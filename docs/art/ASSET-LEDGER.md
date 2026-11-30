@@ -1575,3 +1575,16 @@ Clubhouse resolves the plaque by filename. Native/contact journeys passed headle
 
 The owner-supplied ChatGPT Library share required sign-in; it was not downloaded,
 reviewed or used. PACK-A import settings applied to both new runtime images.
+
+## E21-R09 — Grimewell (2026-11-30, DONE)
+
+Original OpenAI generation/image edit; docs/art/briefs/E21-R09.md records scope,
+prompts and source history. Applicable OpenAI service terms; no donor assets or
+claim of exclusive copyright. Runtime PNGs are the checked-in reproducible
+sources, with no redundant unused source copy exported. Native status is in
+handoffs/E21-R09.md. PACK-A lossy import settings applied.
+
+| Asset | SHA-256 |
+|---|---|
+| `assets/rivals/grimewell.png` | `2ba6540e4c1244642528b705c49f1903def9ea689b5cd9496b0f017012d9fa4e` |
+| `assets/clubhouse/plaque.grimewell.png` | `04a2f43ed768f0b7c8dc05a3a70bd8aac43a439a2f4e441bf69897105e3b9066` |

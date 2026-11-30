@@ -192,6 +192,9 @@ CONTENT.update({"J21R06": "neon_c13"})
 JOURNEYS["J21R08C"] = ("res://tests/moll_art_contact.gd", "ROGUEWOOD_MOLL_CONTACT_OK", "artifacts/e21-r08/contact", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
 JOURNEYS["J21R08"] = ("res://tests/moll_art_journey.gd", "ROGUEWOOD_J03C20_OK", "artifacts/e21-r08/native", tuple("miser_moll_" + s for s in ["intro", "landscape", "normal", "reduced", "reaction", "defeated"]) + ("c20_frugal_house", "c20_dull_pins", "c20_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J21R08"] = "salvage_c20"
+JOURNEYS["J21R09C"] = ("res://tests/grimewell_art_contact.gd", "ROGUEWOOD_GRIMEWELL_CONTACT_OK", "artifacts/e21-r09/contact", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
+JOURNEYS["J21R09"] = ("res://tests/grimewell_art_journey.gd", "ROGUEWOOD_J03C20_OK", "artifacts/e21-r09/native", tuple("grimewell_" + s for s in ["intro", "landscape", "normal", "reduced", "reaction", "defeated"]) + ("c20_frugal_house", "c20_dull_pins", "c20_champion"), 900, ["--fixed-fps", "60"])
+CONTENT["J21R09"] = "salvage_c20"
 CONTENT.update({"J21R07": "neon_c13", "J21R07DJ": "neon_c13", "J22L02RULEART": "neon_c13", "J22L02LIVEART": "house"})
 # Multi-stage journeys whose stages are different scripts, content and save
 # directories: J06 plays the slice's two Divisions, then the E09 lab Division.
