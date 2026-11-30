@@ -1,0 +1,134 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D18",
+ "status": "landed",
+ "note": "Salvage League items, batch 1 (DC-S1): the unlock spine. The four rivals' rewards (Miser Moll: Copper Coating; Grimewell: Polished Pin; Scrapjack: Rebuilt Ball; the champion: Carbon Copy), the title's ball modification (Title Weld) and the initial Chain Pin, written and landed together by E18-C23 on E18-C21's and E18-C22's rule pieces. They land with shop weight 0: the owner kept House and Neon as they are (2026-11-23), so none is offered until E22-L03 registers Salvage's gates, assigns them and sets their weights. Amounts and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "pin.chain",
+   "landed_in": "E18-C23",
+   "design": {
+    "trigger": "When it falls: +6 Value, and +5 more for each neighbouring pin that falls in the frame (spots one pin-spacing apart).",
+    "primitives": [
+     "rules.per_fallen_neighbours"
+    ],
+    "pool": "Initial Salvage pin (PROX-1 P1, E17-L03b). Until then its shop weight is 0, so House and Neon never offer it (owner, 2026-11-23).",
+    "presentation_needs": "Links of chain between it and each fallen neighbour, lit as they count.",
+    "asset_ids": {
+     "icon": "icon.pin.chain",
+     "card": "card.pin.chain",
+     "in_play": "in_play.pin.chain",
+     "rarity_treatment": "rarity_treatment.pin.chain",
+     "activation": "activation.pin.chain",
+     "sound": "sound.pin.chain",
+     "reduced_motion": "reduced_motion.pin.chain"
+    }
+   }
+  },
+  {
+   "id": "pin.polished",
+   "landed_in": "E18-C23",
+   "design": {
+    "trigger": "When it falls: +12 Value. Grimewell's Dull Pins cannot halve it.",
+    "primitives": [
+     "rules.resists_dull_pins"
+    ],
+    "pool": "Grimewell's first-clear reward (gate.grimewell_cleared; assigned by E22-L03). Until then its shop weight is 0, so House and Neon never offer it (owner, 2026-11-23).",
+    "presentation_needs": "A bright polished finish that stays bright on a dull rack; a glint when Dull Pins would halve it and does not.",
+    "asset_ids": {
+     "icon": "icon.pin.polished",
+     "card": "card.pin.polished",
+     "in_play": "in_play.pin.polished",
+     "rarity_treatment": "rarity_treatment.pin.polished",
+     "activation": "activation.pin.polished",
+     "sound": "sound.pin.polished",
+     "reduced_motion": "reduced_motion.pin.polished"
+    }
+   }
+  },
+  {
+   "id": "pin_mod.copper_coating",
+   "landed_in": "E18-C23",
+   "design": {
+    "trigger": "When its pin falls: pays $1; under Miser Moll's Frugal House (which keeps every payout) it adds +25 Value instead of the money it cannot pay.",
+    "primitives": [
+     "rules.condition_rule",
+     "economy.payout"
+    ],
+    "pool": "Miser Moll's first-clear reward (gate.miser_moll_cleared; assigned by E22-L03). Until then its shop weight is 0, so House and Neon never offer it (owner, 2026-11-23).",
+    "presentation_needs": "A copper sheen; the coin turning into Value under Frugal House.",
+    "asset_ids": {
+     "icon": "icon.pin_mod.copper_coating",
+     "card": "card.pin_mod.copper_coating",
+     "rarity_treatment": "rarity_treatment.pin_mod.copper_coating",
+     "activation": "activation.pin_mod.copper_coating",
+     "sound": "sound.pin_mod.copper_coating",
+     "reduced_motion": "reduced_motion.pin_mod.copper_coating"
+    }
+   }
+  },
+  {
+   "id": "ball.rebuilt",
+   "landed_in": "E18-C23",
+   "design": {
+    "trigger": "Thrown with it: +2 Mult for each modification ever fitted to its card. Rust can take a modification off, but not the count. Heavy (1.15× mass) and hooks a little less.",
+    "primitives": [
+     "rules.roll_growth",
+     "physics.mass_scale"
+    ],
+    "pool": "Scrapjack's first-clear reward (gate.scrapjack_cleared; assigned by E22-L03). Until then its shop weight is 0, so House and Neon never offer it (owner, 2026-11-23).",
+    "presentation_needs": "Welded patches, one more for each modification it has carried.",
+    "asset_ids": {
+     "icon": "icon.ball.rebuilt",
+     "card": "card.ball.rebuilt",
+     "in_play": "in_play.ball.rebuilt",
+     "rarity_treatment": "rarity_treatment.ball.rebuilt",
+     "activation": "activation.ball.rebuilt",
+     "sound": "sound.ball.rebuilt",
+     "reduced_motion": "reduced_motion.ball.rebuilt"
+    }
+   }
+  },
+  {
+   "id": "ball_mod.title_weld",
+   "landed_in": "E18-C23",
+   "design": {
+    "trigger": "Thrown with its card: +4 Mult. Rust cannot switch it off.",
+    "primitives": [
+     "rules.resists_rust"
+    ],
+    "pool": "The Salvage title's reward (gate.salvage_champion; assigned by E22-L03), from Division 2. Until then its shop weight is 0, so House and Neon never offer it (owner, 2026-11-23).",
+    "presentation_needs": "A gold weld seam that stays lit when Rust strips everything else.",
+    "asset_ids": {
+     "icon": "icon.ball_mod.title_weld",
+     "card": "card.ball_mod.title_weld",
+     "rarity_treatment": "rarity_treatment.ball_mod.title_weld",
+     "activation": "activation.ball_mod.title_weld",
+     "sound": "sound.ball_mod.title_weld",
+     "reduced_motion": "reduced_motion.ball_mod.title_weld"
+    }
+   }
+  },
+  {
+   "id": "charm.carbon_copy",
+   "landed_in": "E18-C23",
+   "design": {
+    "trigger": "Acts as a full copy of the Charm to its right: its conditions, growth and payouts. At most one in the Charm row.",
+    "primitives": [
+     "rules.copy_right"
+    ],
+    "pool": "The Salvage champion's first-clear reward (gate.salvage_champion_cleared; assigned by E22-L03). Rare, at most one owned (PROX-1 C1). Until then its shop weight is 0, so House and Neon never offer it (owner, 2026-11-23).",
+    "presentation_needs": "A copy link to the Charm on its right, and \"Copy of X\" in the score log.",
+    "asset_ids": {
+     "icon": "icon.charm.carbon_copy",
+     "card": "card.charm.carbon_copy",
+     "rarity_treatment": "rarity_treatment.charm.carbon_copy",
+     "activation": "activation.charm.carbon_copy",
+     "sound": "sound.charm.carbon_copy",
+     "reduced_motion": "reduced_motion.charm.carbon_copy"
+    }
+   }
+  }
+ ]
+}

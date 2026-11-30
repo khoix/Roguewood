@@ -187,6 +187,9 @@ CONTENT = {"J03C18": "neon", "J03C05": "house_c05", "J09": "slice", "J02": "lab"
 CONTENT.update({"J21R03": "house_c05", "J21R04": "house_c05", "J22L01": "house", "J22L02": "house"})
 CONTENT.update({"J03C13": "neon_c13"})
 CONTENT.update({"J03C20": "salvage_c20"})
+# E18-C23 (DC-S1): Salvage's unlock spine on the C20 fixture League.
+JOURNEYS["J03C23"] = ("res://tests/salvage_c23_journey.gd", "ROGUEWOOD_J03C23_OK", "artifacts/e18-c23", (), 1200, ["--fixed-fps", "60"])
+CONTENT["J03C23"] = "salvage_c20"
 CONTENT.update({"J21R05": "neon_c13"})
 CONTENT.update({"J21R06": "neon_c13"})
 JOURNEYS["J21R08C"] = ("res://tests/moll_art_contact.gd", "ROGUEWOOD_MOLL_CONTACT_OK", "artifacts/e21-r08/contact", ("normal", "reduced"), 180, ["--fixed-fps", "60"])

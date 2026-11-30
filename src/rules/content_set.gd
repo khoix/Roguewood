@@ -44,6 +44,32 @@ const SETS := {
 	# J03C20 only (E18-C20): the Salvage rules and lanes on three short Divisions.
 	"salvage_c20": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/salvage_c20_league.json", "unlocks": "res://content/fixtures/salvage_c20_unlocks.json"},
 }
+## E18-C23: items written for a League that is not live yet. Every other content set
+## leaves them out (no shop offers them, the collection does not list them), so House
+## and Neon stay as they are (owner, 2026-11-23); that League's own sets, and its test
+## fixtures (League ids that begin with its id), keep them. E22-L03 removes Salvage's
+## entry when it binds the League.
+const PENDING := {
+	"league.salvage": ["pin.chain", "pin.polished", "pin_mod.copper_coating", "ball.rebuilt", "ball_mod.title_weld", "charm.carbon_copy"],
+}
+
+## The catalogue without the items of Leagues not yet live, unless `league_id` is one.
+static func without_pending(catalogue: Dictionary, league_id: String) -> Dictionary:
+	var withheld: Array = []
+	for pending in PENDING:
+		if not league_id.begins_with(pending):
+			withheld.append_array(PENDING[pending])
+	if withheld.is_empty():
+		return catalogue
+	var out := catalogue.duplicate()
+	out["items"] = catalogue.get("items", []).filter(func(i): return i.get("id", "") not in withheld)
+	return out
+
+static func without_pending_ids(catalogue: Dictionary, ids: Array) -> Dictionary:
+	var out := catalogue.duplicate()
+	out["items"] = catalogue.get("items", []).filter(func(i): return i.get("id", "") not in ids)
+	return out
+
 ## Lab starting kit (fixture items, not the production kit): ten Wood pins and a deck
 ## of two copies of three lab ball types plus one tactical card.
 const LAB_KIT := {"id": "kit.lab", "name": "Lab Kit", "pins": ["pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood"],
@@ -102,6 +128,7 @@ static func load_set(set_id: String, seed_value: int = 1) -> Dictionary:
 		league = spec if spec is Dictionary else {}
 	else:
 		league = {"schema_version": 1, "id": "league.lab", "name": "House League", "kit": LAB_KIT, "divisions": [spec]}
+	out.catalogue = without_pending(out.catalogue, String(league.get("id", "")))
 	out.errors.append_array(League.validate(league, out.catalogue))
 	out.divisions = assign_lanes(league.get("divisions", []))
 	# A League lists its kits (E22-L01) or names one; the first is the default.
@@ -174,6 +201,8 @@ static func career_graph(registry_path: String = UNLOCKS, extra_items: Array = [
 	var registry := UnlockGraph.read(registry_path)
 	var sources := {}
 	var catalogue := {}
+	var catalogue_path := ""
+	var league_ids: Array = []
 	var errors: Array = []
 	for league in registry.get("leagues", []):
 		if not league is Dictionary or not league.get("content_set") is String:
@@ -182,10 +211,20 @@ static func career_graph(registry_path: String = UNLOCKS, extra_items: Array = [
 		if not content.errors.is_empty():
 			errors.append("%s: content set %s invalid" % [league.get("id", "?"), league.content_set])
 			continue
-		if not catalogue.is_empty() and content.catalogue != catalogue:
+		var path: String = SETS.get(league.content_set, SETS[DEFAULT]).catalogue
+		if not catalogue_path.is_empty() and path != catalogue_path:
 			errors.append("%s: Leagues of one registry must share a catalogue" % league.get("id", "?"))
-		catalogue = content.catalogue
+		catalogue_path = path
+		league_ids.append(content.league_id)
 		sources[league.get("id", "")] = graph_source(content)
+	# E18-C23: one catalogue for the registry, keeping a pending League's items when one
+	# of its Leagues is that League (or its fixture).
+	if not catalogue_path.is_empty():
+		catalogue = Contracts.read_json(catalogue_path)
+		var keep: Array = PENDING.keys().filter(func(p): return league_ids.any(func(l): return String(l).begins_with(p)))
+		for pending in PENDING:
+			if pending not in keep:
+				catalogue = without_pending_ids(catalogue, PENDING[pending])
 	if registry.is_empty():
 		errors.append("unlock registry unreadable: " + registry_path)
 	if not extra_items.is_empty():
