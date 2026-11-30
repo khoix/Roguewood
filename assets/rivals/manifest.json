@@ -140,5 +140,17 @@
     "rule": "boss_rule.dull_pins",
     "reward": "",
     "lane": ""
+  },
+  "rival.scrapjack": {
+    "source": "res://assets/rivals/scrapjack.png",
+    "rule": "boss_rule.rust",
+    "reward": "",
+    "lane": ""
+  },
+  "rival.scrapjack_champion": {
+    "source": "res://assets/rivals/scrapjack_champion.png",
+    "rule": "boss_rule.rust",
+    "reward": "",
+    "lane": ""
   }
 }

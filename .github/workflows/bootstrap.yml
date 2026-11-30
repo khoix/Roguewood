@@ -360,6 +360,15 @@ jobs:
           xvfb-run -a python3 tools/qa.py e2e --journey J21R09C --rendered
           python3 tools/qa.py e2e --journey J21R09
           xvfb-run -a python3 tools/qa.py e2e --journey J21R09 --rendered
+      - name: Scrapjack and Salvage champion art (E21-R10)
+        if: matrix.shard == 'art'
+        run: |
+          python3 tools/qa.py e2e --journey J21R10C
+          xvfb-run -a python3 tools/qa.py e2e --journey J21R10C --rendered
+          python3 tools/qa.py e2e --journey J21R10
+          xvfb-run -a python3 tools/qa.py e2e --journey J21R10 --rendered
+          python3 tools/qa.py e2e --journey J21R10SJ
+          xvfb-run -a python3 tools/qa.py e2e --journey J21R10SJ --rendered
       - name: Neon environment and signage art (E22-L02-ART session 1)
         if: matrix.shard == 'art'
         run: |
