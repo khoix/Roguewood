@@ -1,6 +1,6 @@
 # Roguewood — agent checkpoint
 
-Updated: 2026-11-23. Current state only; everything older is in docs/AI-HANDOFF-HISTORY.md (moved verbatim by QA-6, owner 2026-11-20, so this file stays under about 200 lines). E01–E16 DONE and merged; E17–E22 IN_PROGRESS; E23–E29 NOT_STARTED. Waves 1–13 are merged (Wave 13 by PR #33). **Wave 14 is open**: its early merges are PRs #34 and #36–#50 (latest: PR #50, main `75d2dfa`, 2026-11-20). PRs #51–#64 are merged too (latest: PR #64, main `4847f85`, 2026-11-24). The plan to release is docs/ROADMAP.md. Provisional decisions: the E07 equipment model, E08 prices, targets (E24). Device gates (E05, E12, E13) and E26 need phone hardware.
+Updated: 2026-11-25. Current state only; everything older is in docs/AI-HANDOFF-HISTORY.md (moved verbatim by QA-6, owner 2026-11-20, so this file stays under about 200 lines). E01–E16 DONE and merged; E17–E22 IN_PROGRESS; E23–E29 NOT_STARTED. Waves 1–14 are closed (**Wave 14 closed** 2026-11-25 on the full local matrix; its merges are PRs #34, #36–#68, latest PR #68, main `aff4df3`). **Wave 15 is open** ("Wave 15 claims" below). The plan to release is docs/ROADMAP.md. Provisional decisions: the E07 equipment model, E08 prices, targets (E24). Device gates (E05, E12, E13) and E26 need phone hardware.
 
 ## Read first
 
@@ -29,7 +29,7 @@ The owner asked for tests that take less time and fewer tokens. For both agents:
 
 ## Current state
 - **Integration:** the owner merges `claude/roguewood-build` into main by PR. Claude restarts or fast-forwards it from main after each merge. Codex pushes `codex/roguewood-build` and opens no PRs.
-- **Merged:** PRs #51 (main `5f4df32`), #52 (`4c54786`), #53 (`b78b7c2`), #54 (`2605a3b`), #55 (`6536427`) #56 (`6204f4c`), #57 (`7f5f45f`), #58 (`90ed9d3`), #59 (`14a1652`), #60 (`a8622be`), #61 (`388c7bc`), #62 (`e82f0d0`), #63 (`0eaa9fb`) and #64 (`4847f85`), 2026-11-20/24.
+- **Merged:** PRs #51 (main `5f4df32`), #52 (`4c54786`), #53 (`b78b7c2`), #54 (`2605a3b`), #55 (`6536427`) #56 (`6204f4c`), #57 (`7f5f45f`), #58 (`90ed9d3`), #59 (`14a1652`), #60 (`a8622be`), #61 (`388c7bc`), #62 (`e82f0d0`), #63 (`0eaa9fb`), #64 (`4847f85`) and #65 (`3b86e26`), 2026-11-20/24.
 - **For the next PR** (merged into `claude/roguewood-build` after #51): QA-1…QA-8, the testing changes above. Full local matrix: 28 min (was 64). CI #533 PASS: game 21 min, art 31 min (were 44–60 and 60–77).
 - **UI-32 DONE** (handoffs/UI-32.md; the owner's play notes, 2026-11-20): the shop's **Inventory** (Charms in a drag-to-reorder row on top, the other items below, tap to review or sell) and the payout and rack as a themed slip (payout rows and total; the rack as a triangle of pin art; reserves; Charms and Deck chips). Checks: `unit`, `content` and all 73 shop journeys headless; J05, J06, JTUT, JAVC04B, J03C07–C10 and J11 rendered: PASS.
 - **BAL-1 DONE** (handoffs/BAL-1.md; agreed with the owner, 2026-11-20): a release inside the ring adds 10 Value; sweet and perfect add +1 and +2 Mult on top (a plain strike 560 / 600 / 750 / 900). The simulation moves 0–5 points of League wins and 4–9 of Division 1 clears; the targets stay. New fixed values: J03 600/260/70, J05 match 2 25920.
@@ -61,7 +61,13 @@ The owner asked for tests that take less time and fewer tokens. For both agents:
   - **Comet Ball** (`b5338c9`): its markings are painted in the mesh's own space, so they turn with the ball through roll and spin.
   - **E12 motion review repaired** (`e1cae49`, handoffs/E12.md): it had failed on most Codex pushes since 2026-11-16 with "Missing portrait-full/reveal.png". UI-16 removed the inspector's reveal preview; tools/capture_motion.py still required its capture. It now requires the seven current captures per mode; J08's assertions are unchanged. Codex reports `ROGUEWOOD_E12_MATRIX_OK` locally, and the E12 motion review passes in CI on `e1cae49` (run 45170994021).
   - **Checks** (merged tree): `unit`, `content`, `integration`, `web`; J02 (both modes), J03C18, J03C19, J11, J11ART (rendered), J22L01, J22L02, JAVN4 (both modes), JAVN5, JUIA6 and JAVFIX1B: 17 of 17 PASS. CI Bootstrap #564 on `3dcd75a` PASS (game and art, which runs every AV-N4, AV-N5, UI-A6 and AV-FIX1 journey); E11 still review PASS.
-- **Codex's queue:** UI-A9-H (House celebrations; live since 2026-11-24 at the owner's word, polish and the sting audition remain; brief docs/prompts/codex-wave14-ui-a9.md), then the proposed AV-UI1. **Checkpoint `cec80a1`** (2026-11-23, IN_PROGRESS; handoffs/UI-A9-H.md on Codex's branch): 20 celebration candidates, three sting candidates and native review journeys (JUIA9H, JUIA9HR, JUIA9HB). The live manifest stays off. Codex stopped at a 20-minute deadline, with the full-frame benchmark timed out. CI on `cec80a1`: Bootstrap, E11 and E12 PASS. It is not integrated: next come visual and audio review, then performance and Web checks before activation.
+- **Codex integrated** (2026-11-24; `codex/roguewood-build` at `b59ae54`, merged with a merge commit; within its write rules: the workflow and qa.py add-only, its own celebration script, tests and docs): UI-A9-H polish. The delivery story's ball stays clear of its caption, and a boss story with no rival name reads "RIVAL". JUIA9HV checks the live House manifest's triggers. UI-A9-H stays IN_PROGRESS in Codex's handoff (sting audition). Checks: `unit`, `content`, JUIA9HV (both modes), JUIA9HB, JUIA9H (rendered), J22L01: 7 of 7 PASS.
+- **Reassigned to Claude** (owner, 2026-11-24, while Codex is out until Sunday): UI-A9-N (the Neon celebrations, from Wave 15) and AV-UI1 (the button sounds). Owner's choices: Neon goes live at once, with sound; the owner reviews in play.
+- **UI-A9-N DONE** (handoffs/UI-A9-N.md): 18 Neon celebrations drawn in code (5 strikes, 5 spares, 2 endings per rival, the champion's with a gold flourish) and three synth stings, live in the Neon manifest (`celebrations_complete`). The preview's three are kept. JUIA9N (all 18 scenes, both modes) and JUIA9NB (the full Neon League's boss wins and strikes, both modes) are in CI's art shard. Not tried on a phone; the stings were not listened to.
+- **UI-50 DONE** (handoffs/UI-50.md; owner's play notes): the frame review's Charm notes share one centred row, which scrolls sideways inside the panel when they overflow. Its edges show which side has more, and the rack does not move. Codex's two note scripts each changed one line, to use `ScorePanel.add_note`.
+- **AV-UI1 DONE** (handoffs/AV-UI1.md): the final button sounds (House wood and brass at the same paths) and Neon's synth clicks, played during a Neon match. They are levelled to the provisional set's loudness. Not listened to.
+- **House stings:** the owner asked Claude to pick one of Codex's "three candidates". They are one sting each for strike, spare and boss, already live since UI-A9-H went live, so there was nothing to choose between. The owner reviews them in play.
+- **Codex's queue:** UI-A9-H (House celebrations; live since 2026-11-24 at the owner's word, polish and the sting audition remain; brief docs/prompts/codex-wave14-ui-a9.md), AV-UI1 is now Claude's (see above). **Checkpoint `cec80a1`** (2026-11-23, IN_PROGRESS; handoffs/UI-A9-H.md on Codex's branch): 20 celebration candidates, three sting candidates and native review journeys (JUIA9H, JUIA9HR, JUIA9HB). The live manifest stays off. Codex stopped at a 20-minute deadline, with the full-frame benchmark timed out. CI on `cec80a1`: Bootstrap, E11 and E12 PASS. It is not integrated: next come visual and audio review, then performance and Web checks before activation.
 - **PERF-2 DONE** (handoffs/PERF-2.md; the owner's PERF-1 phone log): GPU memory climbed to 385 MB at Low and the page then reloaded, most likely ended for memory. Low's copy cache never let go, and full-size sheets stayed loaded beside their copies (rival portraits, scripted views, the Sell list). Now copies live while drawn plus 24 MB of recent ones; portraits and reaction frames are held weakly; the sweep follows scripted `texture` and `identity` and stops after 8 ms a frame. The log keeps 200 entries, groups a run of long frames into one line, and notes CPU time and draw calls. House League at Low: textures 213 → 165 MB, copies steady at about 110 (were 223 and climbing). Codex's follow-up: the Neon presentations and the House backdrop keep icons in variables. Not tried on a phone.
 - **PR #61 merged** (owner, 2026-11-23; main `388c7bc`): Codex's AV-N4, AV-N5, UI-A6, AV-FIX1, the Comet fix and the E12 repair; PERF-2.
 - **DONE (owner's play notes, 2026-11-23; Claude, Wave 14, one PR; handoffs/UI-40.md to UI-43.md):**
@@ -72,6 +78,18 @@ The owner asked for tests that take less time and fewer tokens. For both agents:
   - **Checks:** see each handoff (J02, J03C05, J06, J10, J11, J22L01, J22L02, JTUT and others, headless and rendered).
 - **UI-44 DONE** (handoffs/UI-44.md; owner: "Make the kept and goal sections thematically appropriate for this page"): the award page shows "New in the Shop" under a gold banner, as framed tiles with item art, plus tickets for a new League or kit. Goals are velvet award cards under their own banner. The repeated first-clear and title text is gone (the shelf shows those). Codex follow-up: kit and League art for the tickets. **UI-45** (owner): New in the Shop is a bordered panel with one sideways-scrolling row, under a gold rule below the shelf.
 - **PR #64 merged** (owner, 2026-11-24; main `4847f85`): UI-A9-H live (the House celebrations) and UI-47.
+- **PR #65 merged** (owner, 2026-11-24; main `3b86e26`): PERF-3 and UI-48.
+- **PR #66 merged** (owner, 2026-11-24; main `4f6938f`): UI-49 (revised), PERF-4, Codex's UI-A9-H polish, UI-A9-N (the Neon celebrations, live) and AV-UI1 (the final button sounds). CI Bootstrap #593 PASS on `116fdef`.
+- **PR #67 merged** (owner, 2026-11-24; main `4d7c23a`): UI-50. CI Bootstrap #595 PASS on `e0a9fad`.
+- **PR #68 merged** (owner, 2026-11-24; main `aff4df3`, published to Pages 22:11 UTC): PACK-A. CI Bootstrap #597 PASS on `1d7c194`.
+- **PR #69 merged** (owner, 2026-11-25; main `21fe95b`): Wave 14 closed (full matrix 296 of 296), the Wave 15 claims, Codex's Wave 15 brief.
+- **PR #72 merged** (owner, 2026-11-25): UI-A8c (the House moon's arch). CI Bootstrap on `9a22add` PASS; main `73adfe1`, fast-forwarded into `claude/roguewood-build`.
+- **PR #71 merged** (owner, 2026-11-25): UI-A8b (the alley's shoulders, the pin deck's flicker). CI Bootstrap on `d71dbb5` PASS; main `5670404`, fast-forwarded into `claude/roguewood-build`.
+- **PR #70 merged** (owner, 2026-11-25): UI-A8 (the League backdrops and the alley), UI-51 (the pin placement sheet), the roadmap update. CI Bootstrap #601 and #602 PASS.
+- **PACK-1 proposed** (docs/ideas/PACK-1.md; owner's request, not started): League asset packs fetched at New Run, after Web image compression (PACK-A). The owner approved PACK-A and moved it to Claude (2026-11-24); PACK-B awaits a decision.
+- **PACK-A DONE** (handoffs/PACK-A.md): painted art imports as lossy WebP 0.9 (`tools/web_textures.py`), and the Web export leaves out never-loaded art. The Web `index.pck` went from 124.7 to 46.4 MB (download ~163 → ~85 MB). `qa.py web` enforces a 55 MB budget, and `qa.py content` checks the import rule. The review captures show no visible change at phone size.
+- **PERF-4 DONE** (handoffs/PERF-4.md; the owner's log on PERF-3's build): the per-aim hitch remained. The log now names timed steps, which showed the hand building a 1983 px fixture illustration for every card dealt; it is built only for items without art. The run's cards and Charms keep their art loaded. Desktop: new-aim long frames 10 → 1 over four Divisions. Follow-ups: shop openings (full-size art); the phone's draw-call and roll-time memory spikes.
+- **UI-49 DONE** (handoffs/UI-49.md; owner's play notes; revised the same day at the owner's word): the frame review's layout is as before. The Charm notes above the rack are lifted 10 px in portrait, clear of the back row's ring. The counters keep a fixed width, so the rack holds its place. The first version's taller rack area and half-row split, which shrank the tally log, are reverted.
 - **UI-48 DONE** (owner's question, 2026-11-24): Late Rally's tradeoff said it "does nothing in Practice, which has no target", a leftover from E09's target-free Practice setting, which UI-39 removed (today's Practice has no Charms). It now reads "Needs a bad first frame to pay." Checks: content, unit, integration.
 - **PERF-3 DONE** (handoffs/PERF-3.md; the owner's phone log of 2026-11-23): a 250–470 ms frame at almost every new aim. `_new_roll` rebuilds the lane per roll (kept), and its dressing wrote a new mural `Shader` (recompiled every aim), new materials and meshes each time. They are now made once per session (desktop `lane.setup` 50 → 13 ms). The log no longer counts time away, and shows script and render time instead of the misleading engine sample. Follow-ups: first-time card art loads; Codex's d04 overlay shaders.
 - **UI-47 DONE** (handoffs/UI-47.md; owner): a tap on a Charm (or the kit) in the match's rail opens a quick view beside it (name, rarity and kind, its rules); another Charm switches, the same or any tap closes, a throw or 6 s closes; the rail never throws or moves the target. J22L01 checks it by real taps.
@@ -211,6 +229,27 @@ All NOT_STARTED tasks are dependency-ineligible until their prerequisites are ac
   - **When:** in Codex's current queue, ahead of Wave 15 if the owner wants it on the phone sooner.
   - **Update (2026-11-17), at the owner's request:** the coordinator matted seven with tools/author_card_mattes.py (ledger, AV-FIX1). A unit guard (tests/card_transparency_test.gd) now fails on any card with a background plate. Spare Jar was left for Codex (its glass needed repainting); **AV-FIX1 is DONE** (2026-11-23, handoffs/AV-FIX1.md). Checks: `unit`, `content`, JAVH3BC, JAVH4AC and JAVH4BC (both modes), and J03C08–J03C11: PASS.
 
+## Wave 15 claims (coordinator: Claude, 2026-11-24)
+Owner, 2026-11-24: "Assign yourself anything you can do. Taking as much off of Codex as possible. And yes, I would like for backdrop to jump the queue as next." Claude takes every art piece drawn in code or a shader, plus audio. Codex keeps the painted raster art. Base: `claude/roguewood-build` at the "Wave 14 closed" commit.
+- **Claude, in order:**
+  1. **UI-A8, League backdrops** (moved from Codex; brief docs/prompts/codex-wave15-ui-a8.md):
+     - House and Neon, every Division and the Championship, drawn in code and shaders: ambient, layered and slow, with still versions for reduced motion and reduced flash.
+     - A demo for the owner first.
+     - Writes the standard the later Leagues follow.
+  2. **PROX-1** (docs/ideas/PROX-1.md): E17-L03b (Salvage's item plan revised), E18-C21 (the neighbour facts and the copy op), then Spread's placement on the rack map.
+  3. **Salvage's theme, the parts drawn in code** (moved from Codex's E22-L03-ART):
+     - **UI-A9-S**, the Salvage celebrations: 5 strikes, 5 spares, and 2 endings each for Miser Moll, Grimewell, Scrapjack and the Salvage Champion, with their stings;
+     - the pin-deck finish (the UI-A6 standard) and the flank backdrop (the UI-A8 standard);
+     - the music, converted from `assets/audio/music/source/salvage.mp3` as MUSIC-1 did;
+     - rule badges, if drawn in code.
+  4. **Salvage's other rule pieces and first items** (DC-S…).
+- **Codex (painted art only):**
+  - E21, Salvage's rival portrait sheets and Clubhouse plaques;
+  - E22-L03-ART's painted parts: the environment and Division rooms, and the trophy;
+  - any painted far-view art UI-A8 asks for;
+  - later, the AV-S item art.
+- **Already done early (Wave 14):** UI-A9-N, AV-UI1, PACK-A.
+
 ## Wave 14 claims (coordinator: Claude, 2026-11-15)
 Open: Wave 13 is merged (PR #33, main `4aefda6`). Base: `claude/roguewood-build` at the "Wave 13 closed" commit or later. Codex merges it into `codex/roguewood-build` with a merge commit before starting (prompt: docs/prompts/codex-wave14-session.md, a new session from 2026-11-15 with AV-T02 first; it replaces codex-wave14.md). Scope: docs/ROADMAP.md, the Wave 14 row and "League template" (wave a for Salvage).
 - **Claude:**
@@ -246,10 +285,24 @@ The full log (every entry and its checks) is in AI-HANDOFF-HISTORY.md; each item
 - **UI-31 DONE** (handoffs/UI-31.md), owner 2026-11-20: the award page opens only for real progress (a within-run goal counts only when completed); the fade out is halved (1.5 s + 0.15 s); and a continuous show runs the whole time the award screen is up: fireworks of five kinds, salvos with bottle rockets, confetti from the top, corner cannons and streamers, with their own sounds.
 - **Full CI matrix (local) on `90330f6`** (UI-30 and UI-31): 252 of 252 commands PASS.
 - **UI-31 follow-up** (owner, 2026-11-20): a League title won again is no new award; it no longer opens or appears on the award page. CI #529 failed on J12R01 because the show's sound throttle used the wall clock; it now counts the ceremony's own time. #528's art job hung in `apt-get update` (Ubuntu mirror) until the 90-minute limit.
-- **Next:**
-  - Claude's UI-40 to UI-43 (the owner's play notes, 2026-11-23);
-  - Codex's UI-A9-H (AV-N4, AV-N5, UI-A6 and AV-FIX1 are integrated), and the proposed AV-UI1 (the final button sounds);
-  - then the full matrix and the "Wave 14 closed" commit.
+- **UI-A8 DONE** (Wave 15, first; handoffs/UI-A8.md):
+  - the League backdrops (House night, Neon city), drawn in code, whose horizon follows the camera;
+  - the alley around the lane in 3D: a T whose top edge is the back wall, no columns along the alleyway, decorated shoulders, every Division dressed, building to the Championship;
+  - JUIA8 in the art shard.
+  - Shaped with the owner in six preview rounds (2026-11-25). Not tried on a phone.
+- **UI-A8b DONE** (handoffs/UI-A8b.md; owner's play notes on PR #70): the alley's shoulders finished (a pixel board or tile floor with shading, shadows and lamp light; outlined, contact-shaded pieces; a trim board by each gutter), and the pin deck's flicker fixed (UI-A8's low back wall sat 0.4 mm from the cushion's face). JUIA8 now checks that no alley face lies on a pin-deck wall's face. Not tried on a phone.
+- **UI-A8c DONE** (handoffs/UI-A8c.md; owner, 2026-11-25: "Have the moon arch across the sky"): the House moon rises from the trees at the left, crosses in 3 minutes (behind the alley's roof at its peak in portrait), sets at the right and rises again 20 s later; it keeps below the HUD where the sky allows. Not tried on a phone.
+- **PROX-1 step 3 DONE** (handoffs/PROX-1-SPREAD.md): fitting Spread to a rack pin asks, on the rack map, which neighbour it reaches. The link belongs to the spot (`RunInventory.mod_links`, saved) and feeds `pin_mod_links`. Cancel leaves it on its own pin, and the next shop asks again. The rack line shows "→6". J05 drives it. PROX-1's engine and placement are complete; Salvage's batches write the four items.
+- **E18-C21 DONE** (handoffs/E18-C21.md; PROX-1 step 2): neighbour facts for pins (`fallen_neighbours`, `standing_neighbours`, `modified_neighbours`, `all_neighbours_fallen`, the pin `modified` flag), the copy op `copy_right` (a full copy of the Charm to its right; growth stays with the original; chains resolve; "Copy of X" in the log) and Spread's reach (`reach: "chosen_neighbour"`, FrameBuilder's `pin_mod_links`). mechanics_c21 in `unit`. Next: Spread's placement.
+- **E17-L03b DONE** (handoffs/E17-L03b.md; PROX-1 step 1): Salvage's item plan takes the copy Charm (`charm.carbon_copy`, the champion's first clear), the Chain Pin (`pin.chain`, initial), Spread (`pin_mod.spread`, initial) and Shared (`pin_mod.shared`, mastery), in place of the champion's open Charm, the scrap pin, the rivet and the mastery modification. Totals unchanged. Next: E18-C21.
+- **UI-52 DONE** (handoffs/UI-52.md; owner, 2026-11-25: "Reset the circular reticle to center at the beginning of every frame"): each frame's first ball aims from the start position again; a spare ball keeps the frame's aim. J02 checks both.
+- **UI-51 DONE** (handoffs/UI-51.md; owner's play notes): the pin placement sheet's numbers sit in each tile's top-left corner, and the tiles are about 25% shorter. Its words are rewritten: each thing said once, in bowling terms ("1-pin: Grower Pin, keeping the Brass Cap / Wood Pin goes to Reserve 1").
+- **Wave 14 closed** (Claude, 2026-11-25), on `claude/roguewood-build` after PR #68:
+  - Full local matrix: **296 of 296 PASS** (2026-11-25; 97 test-minutes; code as main `aff4df3`, PR #68, plus docs).
+  - **UI-A9-H DONE:** the House celebrations are live and merged (PR #64, Codex's polish in #66). Codex's handoff stayed IN_PROGRESS only for the sting audition; under AGENTS.md's completion policy the owner's merge is the approval. The owner reviews the stings in play and sends notes, which become follow-ups.
+  - **Done early from Wave 15, at the owner's word while Codex was away:** UI-A9-N (the Neon celebrations), AV-UI1 (the button sounds), PACK-A (the Web art compression).
+  - **Also done:** UI-40 to UI-50 and PERF-2 to PERF-4 (the owner's play notes and phone logs).
+  - **Still open, not blocking the close:** the owner's phone check of dragging across Binder cards (UI-8); PACK-B and PERF-5 (proposed, awaiting the owner).
 
 ## Standing user preferences
 - Log agent work only; owner merge means approval. Do not mark completed milestones pending the owner. Integration facts are separate.

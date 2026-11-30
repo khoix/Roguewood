@@ -339,6 +339,19 @@ CONTENT["JUIA9HA"] = "house"
 JOURNEYS["JUIA9HM"] = ("res://tests/house_celebration_motion_journey.gd", "ROGUEWOOD_UIA9H_OK", "artifacts/ui-a9-h/motion",
                        _a9h_caps, 600, ["--fixed-fps", "60"])
 
+# UI-A8 (Claude, 2026-11-24): the League backdrops in the real game, every room.
+JOURNEYS["JUIA8"] = ("res://tests/backdrop_journey.gd", "ROGUEWOOD_UIA8_OK", "artifacts/ui-a8",
+                     ("house_d1_portrait", "house_d8c_landscape", "neon_d3_portrait", "neon_d8c_landscape", "house_reduced", "neon_reduced"), 600, [])
+CONTENT["JUIA8"] = "house"
+
+# UI-A9-N (Claude, 2026-11-24): the eighteen Neon celebrations, and the live set in a
+# full Neon League.
+JOURNEYS["JUIA9N"] = ("res://tests/neon_celebration_journey.gd", "ROGUEWOOD_UIA9N_OK", "artifacts/ui-a9-n/scenes",
+                      ("strike_laser_sweep", "spare_bank_shot", "boss_dj_flicker_champion_encore_reduced"), 300, [])
+JOURNEYS["JUIA9NB"] = ("res://tests/neon_celebration_boss_journey.gd", "ROGUEWOOD_J22L02_OK", "artifacts/ui-a9-n/boss",
+                       tuple(f"neon_boss_d{i:02d}" for i in range(1, 9)) + ("j22n_champion",), 1800, ["--fixed-fps", "60"])
+CONTENT["JUIA9NB"] = "house"
+
 JOURNEYS["JUIA9HV"] = ("res://tests/house_celebration_live_journey.gd", "ROGUEWOOD_UIA9HV_OK", "artifacts/ui-a9-h/live",
                        ("live_strike", "live_spare", "celebration_strike", "scoring", "strike", "spare", "open"), 300, ["--fixed-fps", "60"])
 CONTENT["JUIA9HV"] = "house"
@@ -404,6 +417,12 @@ def run(args, marker=None, log_path=None, timeout=120):
         raise RuntimeError(f"Missing completion marker: {marker}")
 
 
+# PACK-A (owner, 2026-11-24): the Web download's budget. index.pck measured 46.4 MB
+# once painted art imported as lossy WebP (was 124.7 MB). A League's art (Salvage,
+# Wave 15) raises it on purpose, in the same change that adds the art.
+WEB_PCK_BUDGET_MB = 55
+
+
 def web_journey(exe, inject_failure):
     import functools, http.server, threading
     target = ROOT / "build/web/index.html"
@@ -417,6 +436,9 @@ def web_journey(exe, inject_failure):
     artifact_dir.mkdir(parents=True)
     (artifact_dir / "sizes.json").write_text(json.dumps(sizes, indent=1))
     print("Web build sizes (bytes):", json.dumps(sizes))
+    pck_mb = sizes.get("index.pck", 0) / 1e6
+    if pck_mb > WEB_PCK_BUDGET_MB:
+        raise RuntimeError("index.pck is %.1f MB, over the %d MB Web budget (PACK-A): check tools/web_textures.py --check, or raise WEB_PCK_BUDGET_MB with the art that needs it" % (pck_mb, WEB_PCK_BUDGET_MB))
 
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args):
@@ -567,6 +589,8 @@ def _dispatch(args):
         print(f"Godot {VERSION}; Python {sys.version.split()[0]}; project={ROOT}")
         return
     run([exe, "--headless", "--path", str(ROOT), "--editor", "--import"])
+    if args.command == "content":
+        run([sys.executable, str(ROOT / "tools/web_textures.py"), "--check"]) # PACK-A: art import rule
     if args.command in ("unit", "content", "integration"):
         run([exe, "--headless", "--path", str(ROOT), "--script", "res://tests/run_tests.gd", "--", args.command], "ROGUEWOOD_" + args.command.upper() + "_OK")
     elif args.command == "physics":

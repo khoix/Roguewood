@@ -239,7 +239,7 @@ static func summary(item: Dictionary, names: Dictionary = {}) -> Dictionary:
 	var effects: Array = item.get("effects", [])
 	var physics: Dictionary = item.get("physics", {})
 	var pick: Dictionary = {}
-	for op in ["multiply_mult", "add_mult", "payout", "retrigger", "add_value", "lose_mult"]:
+	for op in ["copy_right", "multiply_mult", "add_mult", "payout", "retrigger", "add_value", "lose_mult"]:
 		for effect in effects:
 			if effect.op == op and pick.is_empty():
 				pick = effect
@@ -263,6 +263,7 @@ static func summary(item: Dictionary, names: Dictionary = {}) -> Dictionary:
 		"multiply_mult": hint = "×%s Mult" % amount; icon = "mult"
 		"payout": hint = "+$%s" % amount; icon = "money"
 		"retrigger": hint = "Repeat first hit"; icon = category_icon(id)
+		"copy_right": return {"icon": category_icon(id), "hint": "Copies a Charm", "detail": "The one to its right"}
 	var qualifier := ""
 	if pick.has("per"):
 		qualifier = ScoreLog._per_text(String(pick.per), names).strip_edges()

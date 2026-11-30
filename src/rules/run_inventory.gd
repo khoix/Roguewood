@@ -14,6 +14,7 @@ extends RefCounted
 ## E18-C07: shop upgrades are owned for the rest of the attempt and never sold; Pin
 ## Caddy adds a reserve slot (the reserves array's size is the run's capacity).
 const Economy = preload("res://src/rules/economy.gd")
+const Rules = preload("res://src/rules/frame_rules.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
 const SCHEMA_VERSION := 1
 const RACK_SIZE := 10
@@ -35,6 +36,11 @@ var upgrades: Array = [] # E18-C07: owned shop upgrades, in purchase order
 var next_card := 1
 var ledger: Array = [] # {match, kind, amount, item_id}
 var strike_streak := 0
+## E18-C21 / PROX-1 (owner, 2026-11-23): Spread's chosen neighbour, by rack spot
+## (position -> neighbouring position). The link belongs to the spot, not the pin, so
+## it stays when the pin there is replaced or moved; it applies only while that spot's
+## modification reaches (`reach: "chosen_neighbour"`).
+var mod_links: Dictionary = {}
 var _catalogue: Dictionary = {}
 var _items: Dictionary = {}
 
@@ -378,6 +384,27 @@ func stats(for_match: int = 0) -> Dictionary:
 
 # --- Changes -----------------------------------------------------------------
 
+## True when a modification works on a neighbour the player picks (Spread).
+func reaches(mod_id: String) -> bool:
+	return String(item(mod_id).get("reach", "")) == "chosen_neighbour"
+
+## The spots a reaching modification at rack `position` can link to (its neighbours).
+func link_choices(position: int) -> Array:
+	if not rack.has(position) or not reaches(String(rack[position].mod)):
+		return []
+	return Rules.NEIGHBOURS.get(position, []).duplicate()
+
+## Links the reaching modification at rack `position` to a neighbouring spot.
+func link_mod(position: int, neighbour: int) -> Array[String]:
+	var errors: Array[String] = []
+	if not rack.has(position) or not reaches(String(rack[position].mod)):
+		errors.append("no reaching modification at the %d-pin" % position)
+	elif neighbour not in Rules.NEIGHBOURS.get(position, []):
+		errors.append("the %d-pin is not next to the %d-pin" % [neighbour, position])
+	else:
+		mod_links[position] = neighbour
+	return errors
+
 ## Puts a newly bought item at a target from placements(); the caller has already
 ## paid. A replaced item is sold for its sale value. Returns [] or errors (no change).
 func place(item_id: String, paid: int, target: String) -> Array[String]:
@@ -524,8 +551,15 @@ func loadout() -> Dictionary:
 	var pin_growth := {}
 	for position in range(1, RACK_SIZE + 1):
 		pin_growth[position] = int(rack[position].get("growth", 0))
-	return {"pins": pins, "charms": charms.map(func(e): return e.item_id), "pin_mods": pin_mods,
+	var out := {"pins": pins, "charms": charms.map(func(e): return e.item_id), "pin_mods": pin_mods,
 		"pin_growth": pin_growth, "charm_growth": charms.map(func(e): return int(e.get("growth", 0)))}
+	var links := {}
+	for position in mod_links:
+		if pin_mods.has(position) and reaches(pin_mods[position]):
+			links[position] = int(mod_links[position])
+	if not links.is_empty():
+		out["pin_mod_links"] = links
+	return out
 
 ## The deck's cards as uid -> item id.
 func deck_cards() -> Dictionary:
@@ -548,6 +582,11 @@ func to_dict() -> Dictionary:
 		out["effects_state"] = effects_state # additive (E18-C02); absent in older saves
 	if not upgrades.is_empty():
 		out["upgrades"] = upgrades.duplicate(true) # additive (E18-C07)
+	if not mod_links.is_empty():
+		var links := {}
+		for position in mod_links:
+			links[str(position)] = int(mod_links[position])
+		out["mod_links"] = links # additive (E18-C21)
 	return out
 
 static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
@@ -566,6 +605,9 @@ static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
 	inventory.strike_streak = int(data.get("strike_streak", 0))
 	inventory.effects_state = int(data.get("effects_state", 0))
 	inventory.upgrades = data.get("upgrades", []).map(func(e): return _ints(e))
+	var links: Dictionary = data.get("mod_links", {})
+	for key in links:
+		inventory.mod_links[int(key)] = int(links[key])
 	return inventory
 
 static func _ints(entry: Dictionary) -> Dictionary:

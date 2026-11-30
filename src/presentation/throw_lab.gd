@@ -35,6 +35,7 @@ const Sentence = preload("res://src/presentation/sentence.gd")
 const ClubhouseModel = preload("res://src/clubhouse/clubhouse_model.gd")
 const ThrowToasts = preload("res://src/presentation/throw_toasts.gd")
 const CharmQuickView = preload("res://src/presentation/charm_quick_view.gd")
+const AlleyInterior = preload("res://src/presentation/alley_interior.gd")
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const LaneWorld = preload("res://src/simulation/lane_world.gd")
 const Dressing = preload("res://src/presentation/live_dressing.gd")
@@ -127,6 +128,7 @@ var _cues_fired: Dictionary = {}
 var _spin_angle := 0.0
 var _spin_turns := 0 # E05-R5: full turns of the held flywheel, for the optional tick
 var backdrop: Control
+var alley: Node3D # UI-A8: the alley's structure around the lane (alley_interior.gd)
 var panels: Control # UI-2 match panels: slip, rival, Charms, fold toggles
 var regions: Dictionary = {} # UI-2 screen regions (MatchPanels.compute)
 var _ball_line := 0.0 # the aim layout's ball line (the roll view never moves the camera)
@@ -221,7 +223,9 @@ func _ready() -> void:
 	# UI-2: the side space behind the lane is the House night sky (UI-A1-C option 1,
 	# Constellations, the coordinator's default until the owner picks; 0 is Slow
 	# stars). The lane renders over it on a transparent background, full width.
-	backdrop = load("res://assets/ui/backdrops/house.gd").new()
+	# UI-A8 (owner, 2026-11-24): the House night (string lights, the waxing moon,
+	# the treeline); a League with its own flank backdrop replaces it below.
+	backdrop = load("res://assets/ui/backdrops/house_night.gd").new()
 	backdrop.name = "Backdrop"
 	backdrop.option = 1
 	backdrop.reduced = bool(settings.get("reduced_motion", false)) or bool(settings.get("reduced_flash", false))
@@ -360,7 +364,10 @@ func _ready() -> void:
 	shop_panel.reroll_pressed.connect(_on_reroll)
 	shop_panel.remove_pressed.connect(_on_remove)
 	shop_panel.sell_pressed.connect(_on_sell)
-	shop_panel.continue_pressed.connect(_start_next_match)
+	shop_panel.continue_pressed.connect(func():
+		var at := Time.get_ticks_usec()
+		_start_next_match()
+		_span("next match", at))
 	shop_panel.choice_made.connect(_on_choice)
 	shop_panel.choice_cancelled.connect(_on_choice_cancelled)
 	shop_panel.charm_reordered.connect(_on_charm_reordered)
@@ -631,6 +638,9 @@ func _on_cycle() -> void:
 func _refresh_hand() -> void:
 	if card_hand == null or equipment == null:
 		return
+	# PERF-4: the run's cards and Charms keep their art loaded while in the run.
+	var owned: Array = run.deck_cards().values() + run.charms.map(func(e): return String(e.item_id))
+	preload("res://src/presentation/item_assets.gd").hold(owned)
 	var cards: Array = []
 	for option in equipment.options():
 		var item := FrameBuilder.item(_catalogue, option.item_id)
@@ -716,6 +726,7 @@ func _build_ring() -> void:
 ## A fresh lane for the next roll; saves the aim checkpoint unless a restore is
 ## rebuilding a lane for a state that is already saved.
 func _new_roll(save: bool = true) -> void:
+	var started := Time.get_ticks_usec()
 	if lane:
 		_viewport.remove_child(lane)
 		lane.free()
@@ -728,12 +739,16 @@ func _new_roll(save: bool = true) -> void:
 	_viewport.add_child(lane)
 	lane.lane_condition = division.current().get("lane_condition", "lane.house")
 	_arm_lane_rules()
+	var setup_at := Time.get_ticks_usec()
 	lane.setup(rack, _dressing, ItemPhysics.profiles(_catalogue, run.loadout().pins))
+	_span("lane setup", setup_at)
+	dress_stage(division.division_number(), division.division_number() == division.division_count() and division.is_boss())
 	if league_theme != null:
-		var last: bool = division.division_number() == division.division_count()
-		league_theme.show_stage(_viewport, division.division_number(), last and division.is_boss())
 		league_theme.dress_lane(lane, lane.lane_condition)
-	lane.roll_finished.connect(_on_roll_finished)
+	lane.roll_finished.connect(func(report):
+		var at := Time.get_ticks_usec()
+		_on_roll_finished(report)
+		_span("roll end", at))
 	start_x = assist_panel.values().start_x if settings.assist else 0.0
 	lane.place_ball(start_x)
 	state = "aim"
@@ -742,6 +757,7 @@ func _new_roll(save: bool = true) -> void:
 	_update_status()
 	if save:
 		_checkpoint("aim")
+	_span("new roll", started)
 
 func _apply_settings() -> void:
 	if settings.handedness != _handedness:
@@ -787,6 +803,7 @@ func _process(delta: float) -> void:
 		_camera.position = _camera.position.lerp(target, 1.0 - exp(-8.0 * delta))
 		_camera.look_at(Lane.world(0.0, minf(_camera.position.z * -1.0 + 6.0, Lane.HEAD_PIN_F + 0.35), 0.12))
 		_camera.rotate_object_local(Vector3.RIGHT, _pitch)
+	_track_horizon()
 	if hud != null and hud.reaction.visible and reactions.visible_at(_clock_usec).is_empty():
 		hud.hide_reaction()
 	var ringing: bool = state == "holding" or (state == "aim" and settings.assist)
@@ -1144,7 +1161,10 @@ func _on_scored() -> void:
 func celebrate(event: String, context: Dictionary = {}) -> bool:
 	if alley_screen == null or content.get("id", "") == "tutorial":
 		return false
-	return alley_screen.celebrate(event, context)
+	var at := Time.get_ticks_usec()
+	var played: bool = alley_screen.celebrate(event, context)
+	_span("celebration", at)
+	return played
 
 func _celebrate_boss() -> bool:
 	var rival: Dictionary = division.rival_for(division.boss())
@@ -1222,6 +1242,11 @@ func _next_practice_game() -> void:
 func _advance_frame() -> void:
 	frame_number += 1
 	roll_index = 1
+	# UI-52 (owner, 2026-11-25: "Reset the circular reticle to center at the beginning of
+	# every frame"): each frame's first ball aims from the start position again; a spare
+	# ball keeps the aim of the frame's first.
+	target_x = Ring.default_target(_handedness)
+	assist_panel.set_target(target_x)
 	frame_reports = []
 	frame_tactics = {}
 	frame_actions = []
@@ -1257,6 +1282,11 @@ func _open_shop() -> void:
 	shop_panel.continue_button.grab_focus()
 	_update_status()
 	money_changed.emit(run.money)
+	# PROX-1: a Spread on the rack with no neighbour yet (moved, or its pick cancelled)
+	# asks again when the shop opens.
+	var unlinked := _unlinked_spread()
+	if unlinked > 0:
+		_ask_link(unlinked)
 
 ## UI-13: the tutorial's first shop sells fixed items, one per ordinary slot, so
 ## its steps can always point at the same offers. Prices follow the shop's rules.
@@ -1485,6 +1515,12 @@ func _kept_awards() -> Dictionary:
 			opened.append({"kind": "league", "name": String(known.get("name", league_id.trim_prefix("league.").capitalize() + " League"))})
 	return {"items": items, "opened": opened}
 
+## PERF-4: the game's heavy steps report their time to the Performance log, which
+## lists a long frame's largest (Graphics.span); nothing runs while the log is off.
+func _span(label: String, start_usec: int) -> void:
+	var gfx := get_node_or_null("/root/Graphics")
+	if gfx != null and gfx.has_method("span"): gfx.span(label, start_usec)
+
 ## UI-47 (owner, 2026-11-24): "make the in-game charm column tappable to extend out
 ## a quick view/bubble overlay with a short description of what that charm is/does."
 func _on_charm_tapped(at: Vector2) -> void:
@@ -1563,9 +1599,11 @@ func _checkpoint(phase: String) -> void:
 		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
 		"settlement": settlement, "last_scored": last_scored, "pending": pending_launch if phase == "committed" else null,
 		"result": _result_view if phase == "division_over" else null}
+	var saving := Time.get_ticks_usec()
 	var payload := Snapshot.build({"attempt": attempt, "seed": equipment_seed, "phase": phase, "lab": lab, "run": run, "shop": shop,
 		"division": division, "equipment": equipment, "career_attempt": career_attempt}, _content, content.id)
 	var errors: Array[String] = save_store.write("attempt", payload)
+	_span("save", saving)
 	if not errors.is_empty():
 		push_warning("Attempt not saved: " + str(errors))
 		return
@@ -1661,11 +1699,12 @@ func _on_offer(index: int) -> void:
 		return
 	var item_name: String = _names.get(plan.item_id, plan.item_id)
 	var full: bool = options.all(func(o): return not o.replaces.is_empty())
-	var prompt := "Place %s ($%d)" % [item_name, plan.price]
+	# UI-51 (owner, 2026-11-25): "make it less redundant and more thematically aligned".
+	var prompt := "Set the %s · $%d" % [item_name, plan.price]
 	if full:
-		prompt = "No free slot for %s ($%d): Replace one (it is sold) or Cancel." % [item_name, plan.price]
+		prompt = "No room for the %s · $%d: pick one to sell" % [item_name, plan.price]
 	elif RunInventory.slot_kind(run.item(plan.item_id).category) == "mod":
-		prompt = "Attach %s ($%d) to:" % [item_name, plan.price]
+		prompt = "Fit the %s · $%d" % [item_name, plan.price]
 	_choice = {"kind": "buy", "index": index, "targets": options.map(func(o): return o.target)}
 	shop_panel.show_choices(prompt, options.map(_placement_label), options.map(func(o): return _choice_visual(o, plan.item_id)), _rack_art())
 	_refresh_shop()
@@ -1677,6 +1716,38 @@ func _finish_buy(index: int, target: String) -> void:
 	if errors.is_empty():
 		_checkpoint("shop") # payment, the item and the sold offer: one transaction
 	_refresh_shop()
+	# PROX-1 (owner, 2026-11-23): Spread fitted to a rack pin asks which neighbour it reaches.
+	if errors.is_empty() and target.begins_with("rack:") and run.reaches(item_id):
+		_ask_link(int(target.get_slice(":", 1)))
+
+## PROX-1: the first rack spot whose reaching modification (Spread) has no neighbour.
+func _unlinked_spread() -> int:
+	for position in range(1, RunInventory.RACK_SIZE + 1):
+		if not run.link_choices(position).is_empty() and int(run.mod_links.get(position, 0)) not in run.link_choices(position):
+			return position
+	return 0
+
+## PROX-1 (owner, 2026-11-23: "When the player attaches Spread to a pin, they also
+## choose which neighbouring pin it spreads to... on the rack map"): the placement map
+## again, with only that pin's neighbours to pick. The link stays with the spot.
+func _ask_link(position: int) -> void:
+	var choices: Array = run.link_choices(position)
+	if choices.is_empty() or not _choice.is_empty():
+		return
+	var mod_id: String = run.rack[position].mod
+	var targets: Array = choices.map(func(q): return "rack:%d" % q)
+	_choice = {"kind": "link", "position": position, "targets": targets}
+	var rack := _rack_art()
+	rack[position - 1]["host"] = true
+	shop_panel.show_choices("%s on the %d-pin: pick the neighbour it reaches" % [_names.get(mod_id, mod_id), position],
+		targets.map(func(t): return _spot_name(t)), targets.map(func(t): return _link_visual(position, t, mod_id)), rack)
+
+func _link_visual(position: int, target: String, mod_id: String) -> Dictionary:
+	var entry: Dictionary = run.entry_at(target)
+	var name: String = _names.get(mod_id, mod_id)
+	return {"target": target, "item_id": entry.item_id, "mod": String(entry.mod), "caption": target.get_slice(":", 1),
+		"detail": "%s reaches the %s\nIt works on the %d-pin and this one" % [name, _spot_name(target), position],
+		"verb": "Reach", "placing": mod_id, "placing_mod": true, "hint": "Tap a neighbour to see the reach."}
 
 func _on_choice(index: int) -> void:
 	var choice := _choice
@@ -1685,6 +1756,14 @@ func _on_choice(index: int) -> void:
 	match choice.get("kind", ""):
 		"buy":
 			_finish_buy(choice.index, choice.targets[index])
+		"link":
+			var to := int(String(choice.targets[index]).get_slice(":", 1))
+			var mod_id: String = run.rack[int(choice.position)].mod
+			var errors: Array[String] = run.link_mod(int(choice.position), to)
+			shop_message = ("%s reaches from the %d-pin to the %d-pin." % [_names.get(mod_id, mod_id), int(choice.position), to]) if errors.is_empty() else "Can't link: %s." % Sentence.cap(", ".join(errors))
+			if errors.is_empty():
+				_checkpoint("shop")
+			_refresh_shop()
 		"remove":
 			var uid: String = choice.targets[index]
 			var removed: String = _names.get(run.cards[uid].item_id, "")
@@ -1695,9 +1774,13 @@ func _on_choice(index: int) -> void:
 			_refresh_shop()
 
 func _on_choice_cancelled() -> void:
+	var cancelled := _choice
 	_choice = {}
 	shop_panel.hide_choices()
 	shop_message = "Cancelled — nothing changed."
+	if cancelled.get("kind", "") == "link":
+		var mod_id: String = run.rack[int(cancelled.position)].mod
+		shop_message = "%s works on the %d-pin alone for now; the next shop asks again." % [_names.get(mod_id, mod_id), int(cancelled.position)]
 	_refresh_shop()
 	shop_panel.continue_button.grab_focus()
 
@@ -1722,7 +1805,7 @@ func _on_remove() -> void:
 		if owned.ref.begins_with("card:"):
 			targets.append(owned.ref.trim_prefix("card:"))
 	_choice = {"kind": "remove", "targets": targets}
-	shop_panel.show_choices("Remove which card from the run for $%d? (No refund.)" % Economy.REMOVAL_PRICE,
+	shop_panel.show_choices("Retire a card · $%d, no refund" % Economy.REMOVAL_PRICE,
 		targets.map(func(uid): return _ref_label("card:" + uid)),
 		targets.map(func(uid): return _choice_visual({"target": "card:" + uid, "replaces": "", "moves_to": ""}, "", "Remove")))
 	_refresh_shop()
@@ -1799,35 +1882,64 @@ func _ref_label(ref: String) -> String:
 	return "Card " + text
 
 ## UI-12: what the visual placement sheet shows for one choice: the place's current
-## occupant (art, modification badge, a short caption), what is there now and what
-## will change, and the Confirm button's word.
+## occupant (art, modification badge, a short caption), the swap (UI-51) and the
+## Confirm button's word.
 func _choice_visual(option: Dictionary, item_id: String, verb: String = "") -> Dictionary:
 	var target: String = option.target
 	var parts := target.split(":")
 	var entry = run.entry_at(target) if not target.ends_with(":new") else null
-	var places := {"rack": "Rack %s", "reserve": "Reserve %s", "charm": "Charm slot %s", "card": "Deck card"}
-	var place: String = places.get(parts[0], "%s") % parts[1] if parts[0] in ["rack", "reserve", "charm"] else ("Deck" if target == "card:new" else "Deck card")
-	if target == "charm:new": place = "Charm slot %d" % (run.charms.size() + 1)
 	var is_mod: bool = not item_id.is_empty() and RunInventory.slot_kind(String(run.item(item_id).get("category", ""))) == "mod"
-	var now := "empty"
-	if entry != null:
-		now = _names.get(entry.item_id, entry.item_id)
-		if not String(entry.mod).is_empty(): now += " + " + _names.get(entry.mod, entry.mod)
-		elif is_mod: now += " · no modification"
-	elif target == "card:new":
-		now = "%d of %d cards" % [run.cards.size(), RunInventory.DECK_CAP]
 	if verb.is_empty():
 		verb = "Replace" if not String(option.get("replaces", "")).is_empty() else ("Attach" if is_mod else "Place")
-	var caption: String = parts[1] if parts[0] == "rack" else ("New" if target.ends_with(":new") else (_names.get(entry.item_id, "") if entry != null else place))
-	var then := _placement_label(option) if verb != "Remove" else "Removed from the run; no refund."
+	# UI-51: rack and reserve tiles carry their number in the corner (1–10, R1, R2).
+	var caption: String = parts[1] if parts[0] == "rack" else ("R" + parts[1] if parts[0] == "reserve" else
+		("New" if target.ends_with(":new") else (_names.get(entry.item_id, "") if entry != null else _spot_name(target))))
 	var keeps: String = option.get("keeps_mod", "")
-	if is_mod and entry != null: # UI-13: the result, as the preview shows it
-		then = "After: %s + %s" % [_names.get(entry.item_id, entry.item_id), _names.get(item_id, item_id)]
-	elif not keeps.is_empty(): # UI-30: the new pin takes over the modification
-		then += "\nAfter: %s + %s" % [_names.get(item_id, item_id), _names.get(keeps, keeps)]
 	return {"target": target, "item_id": entry.item_id if entry != null else item_id, "mod": String(entry.mod) if entry != null else "",
-		"caption": caption, "detail": "%s · now: %s\n%s" % [place, Sentence.cap(now), then], "verb": verb,
+		"caption": caption, "detail": _swap_text(option, item_id, verb), "verb": verb,
 		"placing": item_id if verb != "Remove" else "", "placing_mod": is_mod, "keeps_mod": keeps} # UI-13: previewed on the picked place
+
+## UI-51 (owner, 2026-11-25: "less redundant and more thematically aligned"): what a
+## place becomes and what happens to what was there, each said once, in two lines.
+## The first line is the place and what will stand there; the second is the old
+## occupant's fate.
+func _swap_text(option: Dictionary, item_id: String, verb: String) -> String:
+	var target: String = option.target
+	var parts := target.split(":")
+	var entry = run.entry_at(target) if not target.ends_with(":new") else null
+	var name: String = _names.get(item_id, item_id)
+	var old: String = _names.get(entry.item_id, entry.item_id) if entry != null else ""
+	var old_mod: String = _names.get(entry.mod, entry.mod) if entry != null and not String(entry.mod).is_empty() else ""
+	var keeps: String = option.get("keeps_mod", "")
+	var spot := _spot_name(target)
+	if verb == "Remove":
+		return "%s leaves the deck
+For good; no refund" % old
+	if target == "card:new":
+		return "Into the deck: %s
+%d of %d cards" % [name, run.cards.size() + 1, RunInventory.DECK_CAP]
+	if RunInventory.slot_kind(String(run.item(item_id).get("category", ""))) == "mod":
+		var on := "%s: %s with the %s" % [spot, old, name] if entry != null else "%s: %s" % [spot, name]
+		return on + "
+" + ("It replaces the %s" % old_mod if not old_mod.is_empty() else "Its first modification")
+	var first := "%s: %s" % [spot, name] + (", keeping the %s" % _names.get(keeps, keeps) if not keeps.is_empty() else "")
+	var fate := "An open spot" if entry == null else ""
+	if not String(option.get("moves_to", "")).is_empty():
+		fate = "%s goes to %s" % [old, _spot_name(option.moves_to)]
+	elif not String(option.get("replaces", "")).is_empty():
+		fate = "%s is sold for $%d" % [old if not old.is_empty() else _ref_label(option.replaces), int(option.get("sale", 0))]
+	return first + ("
+" + fate if not fate.is_empty() else "")
+
+## A place in bowling words: the 1-pin, Reserve 2, Charm slot 3, the deck.
+func _spot_name(ref: String) -> String:
+	var parts := ref.split(":")
+	match parts[0]:
+		"rack": return "%s-pin" % parts[1]
+		"reserve": return "Reserve %s" % parts[1]
+		"charm": return "Charm slot %d" % (run.charms.size() + 1) if parts[1] == "new" else "Charm slot %s" % parts[1]
+		"card": return "The deck"
+	return ref
 
 ## The ten pins for the placement map: {item_id, mod} by position.
 func _rack_art() -> Array:
@@ -1837,26 +1949,23 @@ func _rack_art() -> Array:
 		out.append({"item_id": String(pin.get("item_id", "")), "mod": String(pin.get("mod", ""))})
 	return out
 
+## One short line per place (the tile's tooltip): where, and the swap.
 func _placement_label(option: Dictionary) -> String:
 	var target: String = option.target
 	if target == "card:new":
-		return "Add to the deck"
-	if target == "charm:new":
-		return "Add to Charm slot %d" % (run.charms.size() + 1)
-	var parts := target.split(":")
-	var place := ("Rack %s" % parts[1]) if parts[0] == "rack" else ("Reserve %s" % parts[1]) if parts[0] == "reserve" else ""
+		return "Into the deck"
+	var spot := _spot_name(target)
+	var entry = run.entry_at(target) if not target.ends_with(":new") else null
+	if entry == null:
+		return spot
+	var old: String = _names.get(entry.item_id, entry.item_id)
 	var keeps: String = option.get("keeps_mod", "")
-	var stays := "%s stays on the new pin" % _names.get(keeps, keeps) if not keeps.is_empty() else "" # UI-30
-	if not option.moves_to.is_empty():
-		return "%s — %s moves to %s%s" % [place, _names.get(run.entry_at(target).item_id, ""), option.moves_to.replace("reserve:", "Reserve "),
-			" (%s)" % stays if not stays.is_empty() else ""]
-	if not option.replaces.is_empty():
-		if keeps.is_empty():
-			return "Replace %s (sell +$%d)" % [_ref_label(option.replaces), option.sale]
-		return "Replace %s %s (sell +$%d, %s)" % [place, _names.get(run.entry_at(target).item_id, ""), option.sale, stays]
-	if run.entry_at(target) != null:
-		return "Modify " + _ref_label(target)
-	return place
+	var tail := ", keeping the %s" % _names.get(keeps, keeps) if not keeps.is_empty() else ""
+	if not String(option.get("moves_to", "")).is_empty():
+		return "%s · %s to %s%s" % [spot, old, _spot_name(option.moves_to), tail]
+	if not String(option.get("replaces", "")).is_empty():
+		return "%s · sell %s (+$%d)%s" % [spot, old, int(option.get("sale", 0)), tail]
+	return "%s · %s" % [spot, old]
 
 func _refresh_shop() -> void:
 	if shop_panel == null or state != "shop":
@@ -1896,7 +2005,10 @@ func _refresh_shop() -> void:
 	var pins: Array = []
 	for position in range(1, 11):
 		var pin: Dictionary = run.rack[position]
-		pins.append("%d %s%s" % [position, _names.get(pin.item_id, ""), "+" + _names.get(pin.mod, "") if not String(pin.mod).is_empty() else ""])
+		# PROX-1: a Spread names the neighbour it reaches ("5 Wood+Spread→6").
+		var reach := int(run.mod_links.get(position, 0))
+		var arrow := ("→%d" % reach) if reach in run.link_choices(position) else ""
+		pins.append("%d %s%s%s" % [position, _names.get(pin.item_id, ""), "+" + _names.get(pin.mod, "") if not String(pin.mod).is_empty() else "", arrow])
 	# UI-5b: the commonest pin is named once with its count; the others keep their positions.
 	var counts: Dictionary = {}
 	for entry in pins:
@@ -2139,9 +2251,15 @@ func _update_status() -> void:
 	_place_prompt()
 
 func _compose_status() -> void:
+	var at := Time.get_ticks_usec()
 	_layout_resolution()
+	_span("layout", at)
+	at = Time.get_ticks_usec()
 	_refresh_hand()
+	_span("hand", at)
+	at = Time.get_ticks_usec()
 	_refresh_hud()
+	_span("hud", at)
 	assist_panel.spin_slider.editable = not spin_disabled()
 	if state in ["shop", "intro", "division_over"]:
 		status.text = ""
@@ -2397,6 +2515,38 @@ func _place_prompt() -> void:
 
 ## Fits the aim camera to the layout: vertical framing as before, pitched so the
 ## ball sits on the lane region's ball line (UI-A1-C: 0.667 of its height).
+## UI-A8: the match's room. The League's environment (the room picture, the alley's
+## back wall), the alley's structure around the lane (built again only when the League
+## or room changes; never by a roll) and the backdrop beyond, for Division `number` (or
+## the Championship stage).
+func dress_stage(number: int, at_championship: bool) -> void:
+	if league_theme != null:
+		league_theme.show_stage(_viewport, number, at_championship)
+		var key := String(league_theme.manifest.get("league_id", "")).trim_prefix("league.")
+		if key in ["house", "neon"]:
+			if alley == null:
+				alley = AlleyInterior.new()
+				alley.name = "AlleyInterior"
+				_viewport.add_child(alley)
+			if alley.league != key or alley.division != number or alley.championship != at_championship or alley.get_child_count() == 0:
+				alley.build(key, number, at_championship)
+	if backdrop != null and backdrop.has_method("set_stage"):
+		backdrop.set_stage(number, at_championship)
+
+## UI-A8: the backdrop's horizon follows the camera's eye line (a point far ahead at
+## the camera's height), so the scenery beyond the colonnade lines up with its floor.
+func _track_horizon() -> void:
+	if backdrop == null or not backdrop.has_method("set_horizon") or _camera == null or _viewport == null: return
+	# UI-A8c: the sky shows below the top bar and info row (the lane's region starts there).
+	if backdrop.has_method("set_sky_top") and regions.has("lane") and size.y > 0.0:
+		backdrop.set_sky_top((regions.lane as Rect2).position.y / size.y)
+	var ahead := -_camera.global_transform.basis.z
+	ahead.y = 0.0
+	if ahead.length() < 0.01: return
+	var far := _camera.global_position + ahead.normalized() * 400.0
+	if _camera.is_position_behind(far) or _viewport.size.y <= 0: return
+	backdrop.set_horizon(_camera.unproject_position(far).y / float(_viewport.size.y))
+
 func _frame_camera() -> void:
 	if _camera == null or _viewport == null or regions.is_empty() or _ball_line <= 0.0: return
 	_camera.keep_aspect = Camera3D.KEEP_WIDTH if size.y > size.x else Camera3D.KEEP_HEIGHT

@@ -109,7 +109,8 @@
                     "grow_value",
                     "retrigger",
                     "transform",
-                    "lose_mult"
+                    "lose_mult",
+                    "copy_right"
                   ]
                 },
                 "amount": {
@@ -201,6 +202,9 @@
                     "accurate": {
                       "type": "boolean"
                     },
+                    "all_neighbours_fallen": {
+                      "type": "boolean"
+                    },
                     "lane": {
                       "type": "array",
                       "minItems": 1,
@@ -215,7 +219,7 @@
                 },
                 "per": {
                   "type": "string",
-                  "pattern": "^((growth|retriggers|accurate)|(fallen|standing)(:[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*)?|fallen_at:([1-9]|10)(,([1-9]|10))*)$"
+                  "pattern": "^((growth|retriggers|accurate|fallen_neighbours|standing_neighbours|modified_neighbours)|(fallen|standing)(:[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*)?|fallen_at:([1-9]|10)(,([1-9]|10))*)$"
                 },
                 "into": {
                   "type": "string",
@@ -382,6 +386,12 @@
             },
             "required": [],
             "additionalProperties": false
+          },
+          "reach": {
+            "type": "string",
+            "enum": [
+              "chosen_neighbour"
+            ]
           }
         },
         "required": [
