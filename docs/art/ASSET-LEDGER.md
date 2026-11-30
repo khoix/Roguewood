@@ -1560,13 +1560,13 @@ Original, drawn in code; no images, samples or outside references:
 
 The House and Neon room pictures (Codex's, ledgered above) are reused unchanged as the alley's back wall.
 
-## E21-R08 — Miser Moll (2026-11-30, IN_PROGRESS)
+## E21-R08 — Miser Moll (2026-11-30, DONE)
 
 Original OpenAI image generation and image edit; prompt/provenance record:
 `docs/art/briefs/E21-R08.md`. No external donor art. Applicable OpenAI service
 terms, without a claim of exclusive copyright. Final PNGs are the source assets;
 no redundant source copy is shipped. Runtime manifest binds the portrait and the
-Clubhouse resolves the plaque by filename. Native acceptance remains incomplete.
+Clubhouse resolves the plaque by filename. Native/contact journeys passed headless and rendered; see handoffs/E21-R08.md.
 
 | Asset | SHA-256 |
 |---|---|
