@@ -294,6 +294,11 @@ The full log (every entry and its checks) is in AI-HANDOFF-HISTORY.md; each item
   - Shaped with the owner in six preview rounds (2026-11-25). Not tried on a phone.
 - **UI-A8b DONE** (handoffs/UI-A8b.md; owner's play notes on PR #70): the alley's shoulders finished (a pixel board or tile floor with shading, shadows and lamp light; outlined, contact-shaded pieces; a trim board by each gutter), and the pin deck's flicker fixed (UI-A8's low back wall sat 0.4 mm from the cushion's face). JUIA8 now checks that no alley face lies on a pin-deck wall's face. Not tried on a phone.
 - **UI-A8c DONE** (handoffs/UI-A8c.md; owner, 2026-11-25: "Have the moon arch across the sky"): the House moon rises from the trees at the left, crosses in 3 minutes (behind the alley's roof at its peak in portrait), sets at the right and rises again 20 s later; it keeps below the HUD where the sky allows. Not tried on a phone.
+- **E18-C22 DONE** (handoffs/E18-C22.md): Salvage's rule pieces for its first items:
+  - `resists`: a pin that Dull Pins cannot halve; a modification that Rust cannot switch off;
+  - condition `rule` on the match's rival rules (context `rival_rules`);
+  - a ball card's growth, one per modification fitted, carried into its roll (`roll_growth`).
+  - mechanics_c22 in `unit`. Next: DC-S1, the six unlock-spine items.
 - **UI-A8-S DONE** (handoffs/UI-A8-S.md): Salvage's alley (tread-plate floor, girders, sodium lamps, chain barriers; drums, tyres, scrap and crushed cars by Division; trophies and hazard bunting at the Championship), its scrapyard backdrop (cranes, car stacks, sodium glow) and its pin-deck finish (rusted panels, hazard band). JUIA8 checks them in a House stand-in until E22-L03 binds them (the handoff lists the manifest lines).
 - **Salvage music DONE** (2026-11-30; MUSIC-1's method, handoffs/MUSIC-1.md):
   - The owner's `assets/audio/music/source/salvage.mp3` is now a seamless OGG loop (`assets/audio/music/salvage.ogg`, 2 min 39 s, 2.7 MB, imported looping) and `Soundtrack.TRACKS["league.salvage"]`. Unit checks it with every track.

@@ -178,6 +178,7 @@ var match_frame := 1
 var _equipment_model := ""
 var _kept_last_frame := ""
 var frame_mods: Dictionary = {} # roll index -> ball modification of the thrown card
+var frame_growth: Dictionary = {} # E18-C22: roll index -> the thrown card's growth
 var run: RunInventory
 var shop: Shop
 var shop_panel: ShopPanel
@@ -849,8 +850,8 @@ func card_rules(thrown: Dictionary = {}) -> Dictionary:
 	var mod_id: String = String(thrown.get("mod", run.card_mod(armed_ball) if not armed_ball.is_empty() and equipment != null and equipment.MODEL == "deck" else ""))
 	if not RivalRules.ball_allowed(active_rules(), ball_id):
 		return {} # House Rules throws the House Ball in the card's place
-	if RivalRules.mods_off(active_rules()):
-		mod_id = "" # Rust: the modification does nothing in the roll either
+	if not mod_id.is_empty() and not RivalRules.mod_plays(active_rules(), run.item(mod_id)):
+		mod_id = "" # Rust: the modification does nothing in the roll either (unless it resists, E18-C22)
 	var used: bool = frame_reports.any(func(r): return bool(r.knockdown_log.get("rebounded", false)))
 	var tactic_id: String = String(thrown.get("tactical", _item_of(armed_tactical) if not armed_tactical.is_empty() else ""))
 	return ItemPhysics.roll_rules(run.item(ball_id), run.item(mod_id) if not mod_id.is_empty() else {}, used, run.item(tactic_id) if not tactic_id.is_empty() else {})
@@ -1000,6 +1001,9 @@ func _play_armed() -> void:
 		elif equipment.MODEL == "deck" and not run.card_mod(armed_ball).is_empty():
 			frame_mods[roll_index] = run.card_mod(armed_ball)
 			_last_input.equipment.mod = frame_mods[roll_index]
+		# E18-C22: the card's growth (modifications carried) goes with the roll.
+		if equipment.MODEL == "deck" and run.cards.has(armed_ball) and int(run.cards[armed_ball].get("growth", 0)) > 0:
+			frame_growth[roll_index] = int(run.cards[armed_ball].growth)
 	if not armed_tactical.is_empty():
 		var tactical_id := _item_of(armed_tactical)
 		var errors: Array[String] = equipment.play(armed_tactical, roll_index)
@@ -1077,20 +1081,25 @@ func _advance() -> void:
 ## and the match score against its target (0 in Practice, which has none).
 func frame_context() -> Dictionary:
 	return {"match_frame": match_frame, "strike_streak": run.strike_streak, "match_score": division.match_score,
-		"match_target": 0 if division.practice else division.target(), "lane_condition": lane.lane_condition if lane != null else "lane.house"}
+		"match_target": 0 if division.practice else division.target(), "lane_condition": lane.lane_condition if lane != null else "lane.house",
+		"rival_rules": active_rules().duplicate()} # E18-C22: for conditions on the rules in force
 
 ## Scores the completed frame from its roll reports and plays the explanation.
 func _score_frame() -> void:
 	var extras := {}
 	for roll in [1, 2]:
 		# Rust switches the ball modification off (RivalRules.mods_off); the card still plays.
-		var played: Array = ([frame_mods[roll]] if frame_mods.has(roll) and not RivalRules.mods_off(active_rules()) else []) + frame_tactics.get(roll, [])
+		var mod_id: String = String(frame_mods.get(roll, frame_mods.get(str(roll), "")))
+		var played: Array = ([mod_id] if not mod_id.is_empty() and RivalRules.mod_plays(active_rules(), run.item(mod_id)) else []) + frame_tactics.get(roll, [])
 		if not played.is_empty():
 			extras[roll] = played
 	# House Pins scores every racked pin as plain Wood and Rust drops the pin
 	# modifications (RivalRules.frame_loadout); Dull Pins halves pin Value
 	# (frame_context); a Rule Waiver suspends the rival's rules for the frame (active_rules).
-	var built := FrameBuilder.build(RivalRules.frame_loadout(active_rules(), run.loadout()), _catalogue, frame_reports, extras, RivalRules.frame_context(active_rules(), frame_context()))
+	var loadout: Dictionary = RivalRules.frame_loadout(active_rules(), run.loadout(), run.item)
+	if not frame_growth.is_empty():
+		loadout["roll_growth"] = frame_growth.duplicate()
+	var built := FrameBuilder.build(loadout, _catalogue, frame_reports, extras, RivalRules.frame_context(active_rules(), frame_context()))
 	var result := Rules.resolve(built.frame) if built.ok else {"ok": false, "errors": built.errors}
 	if not result.ok:
 		push_error("Frame could not be scored: " + str(result.errors))
@@ -1251,6 +1260,7 @@ func _advance_frame() -> void:
 	frame_tactics = {}
 	frame_actions = []
 	frame_mods = {}
+	frame_growth = {}
 	rack = Lane.fresh_rack()
 	next_rack.hide()
 	score_panel.hide()
@@ -1596,7 +1606,7 @@ func _checkpoint(phase: String) -> void:
 			"score": s.result.score, "income": s.income, "match_over": s.match_over, "match_won": s.match_won, "frame_number": s.frame_number}
 	var lab := {"frame_number": frame_number, "roll_index": roll_index, "match_number": match_number, "match_frame": match_frame,
 		"total_score": total_score, "launch_serial": _launch_serial, "rack": rack, "frame_reports": frame_reports,
-		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
+		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
 		"settlement": settlement, "last_scored": last_scored, "pending": pending_launch if phase == "committed" else null,
 		"result": _result_view if phase == "division_over" else null}
 	var saving := Time.get_ticks_usec()
@@ -1644,6 +1654,7 @@ func _restore(payload: Dictionary) -> void:
 	frame_tactics = lab.frame_tactics
 	frame_actions = lab.get("frame_actions", [])
 	frame_mods = lab.frame_mods
+	frame_growth = lab.get("frame_growth", {})
 	_kept_last_frame = lab.kept_last_frame
 	_equipment_model = lab.equipment_model
 	settlement = lab.settlement if lab.settlement is Dictionary else {}
