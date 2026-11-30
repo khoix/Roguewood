@@ -1638,3 +1638,14 @@ Native acceptance: handoffs/E21-R10.md. PACK-A lossy settings applied.
 | `assets/rivals/scrapjack_champion.png` | `7e0d409d198336da4bdabdc6d4f82de479315edb1f6ce8f2345500753b85d26b` |
 | `assets/clubhouse/plaque.scrapjack.png` | `2380b951c08cb98e64b596cd4c1d7664f253e332cfbc47e137a1b929ab003908` |
 | `assets/clubhouse/plaque.scrapjack_champion.png` | `0872566c18abcaa8aad64c8cd03a181c6e4c9ff45184e3479cbe0b9583a75d19` |
+
+## E22-L03-ART — Salvage painted rooms and trophy (2026-11-30, DONE painted scope)
+
+Original OpenAI generated art, no donor assets. Applicable OpenAI service terms;
+no exclusive copyright claimed. Intact PNG sources. Brief: briefs/E22-L03-ART.md.
+PACK-A applied; rooms remain excluded from Web until production binding.
+
+| Asset | SHA-256 |
+|---|---|
+| `assets/leagues/salvage/source.environment.png` | `df57030d7473281298c63aa1c0c14366aa5836e66e708fb90da780ae749b5a1d` |
+| `assets/clubhouse/trophy.salvage.png` | `4cdd562563d69fa7341faacc501adc27ca98bf7743115eef72125fefda88e6c6` |

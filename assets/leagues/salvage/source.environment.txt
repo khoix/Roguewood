@@ -1,0 +1,3 @@
+Original OpenAI generated art, 2026-11-30. Intact source.
+Prompt record: docs/art/briefs/E22-L03-ART.md
+SHA-256: df57030d7473281298c63aa1c0c14366aa5836e66e708fb90da780ae749b5a1d
