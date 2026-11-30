@@ -295,6 +295,10 @@ The full log (every entry and its checks) is in AI-HANDOFF-HISTORY.md; each item
 - **UI-A8b DONE** (handoffs/UI-A8b.md; owner's play notes on PR #70): the alley's shoulders finished (a pixel board or tile floor with shading, shadows and lamp light; outlined, contact-shaded pieces; a trim board by each gutter), and the pin deck's flicker fixed (UI-A8's low back wall sat 0.4 mm from the cushion's face). JUIA8 now checks that no alley face lies on a pin-deck wall's face. Not tried on a phone.
 - **UI-A8c DONE** (handoffs/UI-A8c.md; owner, 2026-11-25: "Have the moon arch across the sky"): the House moon rises from the trees at the left, crosses in 3 minutes (behind the alley's roof at its peak in portrait), sets at the right and rises again 20 s later; it keeps below the HUD where the sky allows. Not tried on a phone.
 - **PR #74 merged** (owner, 2026-11-30; main `5bb073d`): Scrapjack (E21-R10), E18-C22, DC-S1. Fast-forwarded into `claude/roguewood-build`.
+- **Codex's E22-L03-ART integrated** (2026-11-30; `codex/roguewood-build` at `e5e6047`, merged into `claude/roguewood-build`):
+  - **Delivered:** Salvage's nine painted rooms (one atlas, nine regions) and its League trophy.
+  - **Checks on the merged tree:** unit, content, J22L03PAINT and J22L03TROPHY in both modes, and JUIA8 all PASS.
+  - **Codex's Wave 15 painted claims are complete.** Its handoff asks Claude to fix the legacy mural that overlaps League rooms, as part of E22-L03.
 - **E18-C28 (DC-S5) DONE** (handoffs/E18-C28.md; the owner approved the design, 2026-11-30):
   - **Goals:** three run-scoped Salvage mastery goals (Mixed Metal, Full Kit, Rust Proof), written in E17-D23 for E22-L03 to bind.
   - **Items:** eight mastery items: Alloy Pin, Mixed Bag, Shared, Rebuild, Full Kit, Mended, Rust Proof, Scrap Pile.
