@@ -31,3 +31,6 @@
 ## Limits and follow-ups
 - Not tried on a phone: the owner checks the flicker and the shoulders in play.
 - The camera's near and far planes are unchanged (near 0.05 m, far default); any other close faces in the lane's own scenery are outside this change.
+
+## Later
+- **PERF-6 (2026-11-30):** the floor shader no longer loops over lamps and shadows per fragment; both are baked into two small maps at each build (handoffs/PERF-6.md).
