@@ -51,6 +51,7 @@ func _changed_share(a: Image, b: Image) -> float:
 func _run() -> void:
 	for league in ["house", "neon"]:
 		await _league(league)
+	await _salvage()
 	if not artifact_dir.is_empty():
 		var file := FileAccess.open(artifact_dir.path_join("report.json"), FileAccess.WRITE)
 		if file: file.store_string(JSON.stringify(report, "\t"))
@@ -137,6 +138,74 @@ func _league(league: String) -> void:
 		report[league + "_frame_ms_hidden"] = hidden
 		print("UIA8 %s frame ms: live %.2f, hidden %.2f" % [league, live, hidden])
 		_check(live < hidden * 1.5 + 2.0, "%s: the backdrop and alley cost little per frame (%.2f against %.2f ms)" % [league, live, hidden])
+	scene.queue_free()
+	for i in 5: await process_frame
+
+## Salvage (2026-11-30): its alley, backdrop and pin deck before the League is live
+## (E22-L03 binds them through its manifest). In a House match the alley is rebuilt for
+## Salvage and its yard backdrop stands in for the House night, so the same checks run
+## on them: every room builds and differs, no collision, nothing on a pin-deck wall's
+## face, slow ambient drift, a still reduced picture, and captures of every room.
+func _salvage() -> void:
+	root.size = Vector2i(540, 960)
+	var scene = load("res://src/bootstrap/bootstrap.tscn").instantiate()
+	root.add_child(scene)
+	await _wait(func(): return scene.get("enter") != null and scene.enter.is_visible_in_tree())
+	for i in 5: await process_frame
+	scene._begin_attempt(1)
+	_check(await _wait(func(): return scene.lab != null and scene.lab.state == "aim"), "salvage: the stand-in match reaches aim")
+	var lab = scene.lab
+	var yard: Control = load("res://assets/ui/backdrops/salvage_normal.tscn").instantiate()
+	lab.backdrop.add_sibling(yard)
+	lab.backdrop.visible = false
+	lab.backdrop = yard
+	var still_scene: Control = load("res://assets/ui/backdrops/salvage_reduced.tscn").instantiate()
+	_check(still_scene.reduced, "salvage: the reduced backdrop scene starts still")
+	still_scene.free()
+	var deck: Material = load("res://assets/leagues/salvage/pin_deck.tres")
+	_check(deck is ShaderMaterial and not "TIME" in (deck as ShaderMaterial).shader.code, "salvage: the pin-deck finish is a static shader")
+	for body in lab.lane.get_children():
+		if body is StaticBody3D and (String(body.name).begins_with("Kickback") or body.name == "Cushion"):
+			for child in body.get_children():
+				if child is MeshInstance3D: child.material_override = deck
+	var alley = lab.alley
+	var pictures := {}
+	for spec in [[1, false], [2, false], [3, false], [4, false], [5, false], [6, false], [7, false], [8, false], [8, true]]:
+		alley.build("salvage", spec[0], spec[1])
+		yard.set_stage(spec[0], spec[1])
+		_check(alley.league == "salvage" and alley.get_child_count() > 0, "salvage: room %s builds" % str(spec))
+		_check(alley.find_children("*", "CollisionObject3D", true, false).is_empty(), "salvage: room %s has no collision" % str(spec))
+		_check_no_shared_faces("salvage room %s" % str(spec), lab, alley)
+		yard.phase = 7.0
+		var key := "d%d%s" % [spec[0], "c" if spec[1] else ""]
+		for size in [Vector2i(540, 960), Vector2i(1280, 720)]:
+			root.size = size
+			for i in 6: await process_frame
+			var image := await _shot()
+			if size.x == 540: pictures[key] = image
+			if _rendered() and not artifact_dir.is_empty():
+				image.save_png(artifact_dir.path_join("salvage_%s_%s.png" % [key, "portrait" if size.x == 540 else "landscape"]))
+	if _rendered():
+		var distinct := {}
+		for key in pictures: distinct[hash(pictures[key].get_data())] = true
+		_check(distinct.size() == pictures.size(), "salvage: every room differs (%d of %d)" % [distinct.size(), pictures.size()])
+	root.size = Vector2i(540, 960)
+	alley.build("salvage", 3, false)
+	yard.set_stage(3, false)
+	yard.phase = 2.0
+	var a := await _shot()
+	yard.phase = 3.5
+	var b := await _shot()
+	if _rendered():
+		var share := _changed_share(a, b)
+		report["salvage_drift_share_1_5s"] = share
+		_check(a.get_data() != b.get_data() and share < 0.05, "salvage: the backdrop moves, ambient (%.2f%% of the screen over 1.5 s)" % (share * 100.0))
+	yard.reduced = true
+	yard.phase = 1.0
+	var still_a := await _shot()
+	yard.phase = 9.0
+	var still_b := await _shot()
+	_check(not _rendered() or still_a.get_data() == still_b.get_data(), "salvage: reduced motion holds one still picture")
 	scene.queue_free()
 	for i in 5: await process_frame
 

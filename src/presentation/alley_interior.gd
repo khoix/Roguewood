@@ -24,6 +24,11 @@ extends Node3D
 ##   has palms; the precision gallery, light posts; the listening room and DJ balcony,
 ##   speakers; the oil hall, drums; the prism salon, prisms; the colonnade, arches; the
 ##   title antechamber, trophies; the Championship, gold crowns.
+## - **Salvage** (2026-11-30): steel tread plate with rust on the floor, rust-red girders
+##   for columns, corrugated iron round the pin deck, sodium work lamps hung from the
+##   crossbar, and a chain barrier on hazard posts along each shoulder. By Division:
+##   oil drums, then tyre stacks, scrap piles with gears, and crushed-car cubes; the
+##   Championship stands trophies on crates and strings hazard-tape bunting.
 ## Cosmetic only: no collision, no physics, never touched by a roll. Each material's
 ## boxes are merged into one mesh, a few draws in all.
 const Lane = preload("res://src/simulation/lane_spec.gd")
@@ -52,7 +57,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled;
 uniform vec3 tone_a; uniform vec3 tone_b; uniform vec3 seam;
 uniform vec3 grid_a; uniform vec3 grid_b;
-uniform int style = 0; // 0: boards (House); 1: tiles (Neon)
+uniform int style = 0; // 0: boards (House); 1: tiles (Neon); 2: tread plate (Salvage)
 uniform float texel = 0.03;
 uniform float gutter_x; uniform float stem_x; uniform float cross_x; uniform float cross_front;
 uniform vec4 lights[24]; uniform vec3 light_colors[24]; uniform int light_count = 0;
@@ -73,11 +78,23 @@ void fragment() {
 		float along = fract((p.y + offset) / 1.4);
 		if (across < texel / 0.18 || along < texel / 1.4) col = seam;
 		if (abs(along - 0.5) < texel / 1.4 && abs(across - 0.5) < texel / 0.18 * 1.5) col = seam * 1.6; // a nail
-	} else {
+	} else if (style == 1) {
 		vec2 cell = floor(p / 0.6);
 		col = mix(tone_a, tone_b, hash(cell) * 0.7);
 		vec2 f = fract(p / 0.6);
 		if (f.x < texel / 0.6 || f.y < texel / 0.6) col = mix(col, mod(cell.x + cell.y, 2.0) < 1.0 ? grid_a : grid_b, 0.3);
+	} else {
+		// Tread plate: 1.2 m plates of raised diamonds, rust in patches, riveted seams.
+		vec2 plate = floor(p / 1.2);
+		col = mix(tone_a, tone_b, hash(plate));
+		vec2 d = fract(p / 0.12) - 0.5;
+		float o = mod(floor(p.x / 0.12) + floor(p.y / 0.12), 2.0) < 1.0 ? 1.0 : -1.0;
+		if (abs(d.x * o + d.y) < 0.14 && abs(d.x - o * d.y) < 0.4) col *= 1.3;
+		float rust = hash(floor(p / 0.36) + plate * 7.0);
+		if (rust > 0.78) col = mix(col, rust > 0.9 ? grid_b : grid_a, 0.55);
+		vec2 f = fract(p / 1.2);
+		if (f.x < texel / 1.2 || f.y < texel / 1.2) col = seam;
+		if (abs(f.x - 0.06) < texel / 1.2 && abs(f.y - 0.06) < texel / 1.2) col = tone_a * 1.5; // a rivet
 	}
 	// Ambient occlusion: darker against the lane's cap and toward the platform's edges.
 	float ax = abs(world.x);
@@ -183,10 +200,13 @@ func build(at_league: String, at_division: int, at_championship: bool) -> void:
 		_box("ceiling", Vector3(0, CEILING + 0.16, slat), Vector3(CROSS_COLUMNS[-1] * 2.0 + 0.6, 0.06, 0.12))
 		slat += 0.55
 	for x in [-3.4, -1.2, 1.2, 3.4]: # the crossbar's lights, pooled on its floor
-		_lights.append([Vector2(x, CROSS_FRONT - 1.2), 1.6, 0.6, _neon_pair()[0] if league == "neon" else Color("ffc46a")])
+		_lights.append([Vector2(x, CROSS_FRONT - 1.2), 1.6, 0.6, _neon_pair()[0] if league == "neon" else (SODIUM if league == "salvage" else Color("ffc46a"))])
 	if league == "neon":
 		_neon_tubes(columns)
 		_neon_shoulders()
+	elif league == "salvage":
+		_salvage_lights()
+		_salvage_shoulders()
 	else:
 		_house_lights()
 		_house_shoulders()
@@ -304,6 +324,94 @@ func _bunting() -> void:
 		_box(key, Vector3(x, y - dip - 0.1, z), Vector3(0.14, 0.18, 0.02))
 		_box("wire", Vector3(x, y - dip, z), Vector3(span / count + 0.02, 0.015, 0.015))
 
+const SODIUM := Color("ffae4a")
+
+## Salvage: sodium work lamps hung on chains under the crossbar's front beam, and
+## hazard-tape bunting at the Championship.
+func _salvage_lights() -> void:
+	for x in [-3.85, -2.95, -1.4, 1.4, 2.95, 3.85]:
+		var z := CROSS_FRONT + 0.3
+		_box("chain", Vector3(x, CEILING - 0.55, z), Vector3(0.02, 0.8, 0.02))
+		_box("lamp_shade", Vector3(x, CEILING - 1.0, z), Vector3(0.34, 0.12, 0.34))
+		_box("lamp", Vector3(x, CEILING - 1.1, z), Vector3(0.22, 0.06, 0.22))
+	if championship:
+		var y := CEILING - 0.6
+		var span := CROSS_COLUMNS[-1] * 2.0
+		for i in 26:
+			var x := -CROSS_COLUMNS[-1] + (i + 0.5) * span / 26
+			var dip := 0.35 * sin(fposmod(x + CROSS_COLUMNS[-1], span / 3.0) / (span / 3.0) * PI)
+			_box("hazard" if i % 2 == 0 else "chain", Vector3(x, y - dip, CROSS_FRONT + 0.3), Vector3(span / 26 + 0.02, 0.06, 0.02))
+
+## Salvage: a chain barrier on hazard posts along the edge, sodium lamp posts, and the
+## Division's scrap between them.
+func _salvage_shoulders() -> void:
+	var shoulder := (Lane.LANE_HALF_WIDTH + Lane.GUTTER_WIDTH + STEM_HALF) * 0.5
+	for side in [-1, 1]:
+		var edge_x: float = side * (STEM_HALF - 0.12)
+		var post := 0.0
+		while post > CROSS_FRONT:
+			_box("post_stripe", Vector3(edge_x, 0.25, post), Vector3(0.07, 0.5, 0.07))
+			for band in [0.12, 0.32]:
+				_box("hazard", Vector3(edge_x, band, post), Vector3(0.075, 0.08, 0.075))
+			if post - 1.6 > CROSS_FRONT: # the chain, sagging between posts
+				for i in 6:
+					var u := (i + 0.5) / 6.0
+					_box("chain", Vector3(edge_x, 0.42 - 0.12 * 4.0 * u * (1.0 - u), post - u * 1.6), Vector3(0.025, 0.025, 1.6 / 6.0 + 0.02))
+			post -= 1.6
+		var spots := _spots()
+		for k in spots.size():
+			var z: float = spots[k] + (0.0 if side < 0 else 1.6)
+			var x: float = side * shoulder
+			if k % 2 == 0: # a sodium lamp post
+				_lights.append([Vector2(x, z), 1.5, 0.9, SODIUM])
+				_shadows.append(Vector3(x, z, 0.32))
+				_box("lamp_post", Vector3(x, 0.7, z), Vector3(0.07, 1.4, 0.07))
+				_box("lamp_post", Vector3(x - side * 0.12, 1.42, z), Vector3(0.3, 0.05, 0.05))
+				_box("lamp_shade", Vector3(x - side * 0.24, 1.38, z), Vector3(0.18, 0.08, 0.14))
+				_box("lamp", Vector3(x - side * 0.24, 1.33, z), Vector3(0.12, 0.03, 0.1))
+			else:
+				_shadows.append(Vector3(x, z, 0.75))
+				_salvage_feature(x, z, k)
+
+## The Salvage scrap by Division (1–2 oil drums, 3–4 tyre stacks, 5–6 scrap piles with
+## gears, 7–8 crushed cars); the Championship's trophies on crates.
+func _salvage_feature(x: float, z: float, k: int) -> void:
+	if championship:
+		_box("crate", Vector3(x, 0.3, z), Vector3(0.5, 0.6, 0.5))
+		_box("crate_slat", Vector3(x, 0.3, z), Vector3(0.52, 0.06, 0.52))
+		_box("trophy", Vector3(x, 0.64, z), Vector3(0.24, 0.06, 0.24))
+		_box("trophy", Vector3(x, 0.74, z), Vector3(0.08, 0.14, 0.08))
+		_box("trophy", Vector3(x, 0.92, z), Vector3(0.26, 0.22, 0.26))
+		for side in [-1, 1]: _box("trophy", Vector3(x + side * 0.16, 0.94, z), Vector3(0.05, 0.12, 0.04))
+		return
+	if division >= 7: # crushed cars, two high
+		var paints := ["cube_a", "cube_b", "cube_c"]
+		for level in 2:
+			_box(paints[(k + level) % 3], Vector3(x, 0.2 + level * 0.4, z), Vector3(0.62 - level * 0.04, 0.38, 0.44), level * 0.25)
+			_box("cube_band", Vector3(x, 0.2 + level * 0.4, z), Vector3(0.64 - level * 0.04, 0.05, 0.46), level * 0.25)
+		return
+	if division >= 5: # a scrap pile with a gear and a bent pipe
+		for i in 4:
+			_box("scrap" if i % 2 == 0 else "drum", Vector3(x + (i - 1.5) * 0.12, 0.1 + (i % 2) * 0.1, z + (i % 3 - 1) * 0.1), Vector3(0.34, 0.16, 0.22), i * 0.7)
+		_box("gear", Vector3(x, 0.42, z), Vector3(0.36, 0.36, 0.05), 0.3)
+		_box("gear", Vector3(x, 0.42, z), Vector3(0.36, 0.36, 0.05), 0.3 + PI / 4.0)
+		_box("pipe", Vector3(x + 0.12, 0.55, z - 0.08), Vector3(0.06, 0.5, 0.06), 0.6)
+		return
+	if division >= 3: # a stack of tyres
+		for level in 3:
+			for turn in [0.0, PI / 4.0]:
+				_box("tyre", Vector3(x, 0.09 + level * 0.17, z), Vector3(0.5, 0.16, 0.5), turn)
+			_box("tyre_hole", Vector3(x, 0.18 + level * 0.17, z), Vector3(0.18, 0.005, 0.18))
+		return
+	# Oil drums, banded (an octagon from two turned boxes).
+	for i in (2 if k % 4 == 1 else 1):
+		var at := Vector3(x + i * 0.22 - (0.11 if k % 4 == 1 else 0.0), 0.0, z + i * 0.18)
+		for turn in [0.0, PI / 4.0]:
+			_box("drum", at + Vector3(0, 0.36, 0), Vector3(0.36, 0.72, 0.36), turn)
+			for band in [0.2, 0.52]:
+				_box("drum_band", at + Vector3(0, band, 0), Vector3(0.375, 0.04, 0.375), turn)
+		_box("drum_lid", at + Vector3(0, 0.725, 0), Vector3(0.3, 0.01, 0.3))
+
 ## Neon: glowing bollards, potted palms, and chevrons on the floor pointing to the pins.
 func _neon_shoulders() -> void:
 	var shoulder := (Lane.LANE_HALF_WIDTH + Lane.GUTTER_WIDTH + STEM_HALF) * 0.5
@@ -404,6 +512,19 @@ func _palette() -> Dictionary:
 			"bollard": [Color("1a1238"), false], "pot": [Color("2a1f58"), false], "trunk": [Color("5a3b2a"), false], "palm": [Color("2f7a5a"), false],
 			"speaker": [Color("120c26"), false], "drum": [Color("2b2050"), false], "cup": [Color("f5cb69"), true],
 		}
+	if league == "salvage":
+		return {
+			"floor": [Color("44484a"), false], "fascia": [Color("1c1d1e"), false], "trim": [Color("1a1b1c"), false], "edge": [Color("e0b030"), false], "cap": [Color("2a2c2e"), false],
+			"column": [Color("7a3a1c"), false], "base": [Color("4a4a46"), false], "capital": [Color("5a2a14"), false], "wall": [Color("4a4440"), false],
+			"beam": [Color("6a3218"), false], "ceiling": [Color("26282a"), false],
+			"chain": [Color("3a3c3e"), false], "lamp_shade": [Color("2a2c2e"), false], "lamp": [SODIUM, true], "lamp_post": [Color("2a2c2e"), false],
+			"post_stripe": [Color("1a1a1a"), false], "hazard": [Color("e8b828"), false],
+			"drum": [Color("8a3e1c"), false], "drum_band": [Color("5a5e60"), false], "drum_lid": [Color("4a2010"), false],
+			"tyre": [Color("1c1c1e"), false], "tyre_hole": [Color("0a0a0a"), true],
+			"scrap": [Color("6a7072"), false], "gear": [Color("7a8084"), false], "pipe": [Color("5a5e60"), false],
+			"cube_a": [Color("7a3a2a"), false], "cube_b": [Color("3e5a6a"), false], "cube_c": [Color("6a6a3a"), false], "cube_band": [Color("2a2a2a"), false],
+			"crate": [Color("6a4a2a"), false], "crate_slat": [Color("4a321c"), false], "trophy": [Color("f2c46a"), true],
+		}
 	var brass := Color("e9b768") if championship else Color("b79050")
 	return {
 		"floor": [Color("5a3b22"), false], "fascia": [Color("24170d"), false], "trim": [Color("2e1d10"), false], "edge": [brass, false], "cap": [Color("3a281a"), false],
@@ -502,13 +623,14 @@ func _floor_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = _floor_shader
 	var neon := league == "neon"
+	var salvage := league == "salvage"
 	var pair: Array = _neon_pair()
-	m.set_shader_parameter("style", 1 if neon else 0)
-	m.set_shader_parameter("tone_a", Color("1c1440") if neon else Color("664427"))
-	m.set_shader_parameter("tone_b", Color("140e2e") if neon else Color("4d311c"))
-	m.set_shader_parameter("seam", Color("0a0716") if neon else Color("2a190d"))
-	m.set_shader_parameter("grid_a", pair[0])
-	m.set_shader_parameter("grid_b", pair[1])
+	m.set_shader_parameter("style", 1 if neon else (2 if salvage else 0))
+	m.set_shader_parameter("tone_a", Color("1c1440") if neon else (Color("4c5153") if salvage else Color("664427")))
+	m.set_shader_parameter("tone_b", Color("140e2e") if neon else (Color("3c4042") if salvage else Color("4d311c")))
+	m.set_shader_parameter("seam", Color("0a0716") if neon else (Color("17191a") if salvage else Color("2a190d")))
+	m.set_shader_parameter("grid_a", Color("6a3418") if salvage else pair[0])
+	m.set_shader_parameter("grid_b", Color("8a4a22") if salvage else pair[1])
 	m.set_shader_parameter("gutter_x", Lane.LANE_HALF_WIDTH + Lane.GUTTER_WIDTH + 0.22)
 	m.set_shader_parameter("stem_x", STEM_HALF)
 	m.set_shader_parameter("cross_x", CROSS_HALF)
