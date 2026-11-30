@@ -1624,3 +1624,17 @@ The owner's Suno track `assets/audio/music/source/salvage.mp3` (added with "New 
 | Source/output | SHA-256 |
 |---|---|
 | `assets/audio/music/salvage.ogg` | `141822848565106c93bde895d25ad0173af7642518d88e41db1d59dbac07f048` |
+
+## E21-R10 — Scrapjack and champion (2026-11-30, DONE)
+
+Original OpenAI generated art and reference edits; no external donor assets.
+Applicable OpenAI service terms; no claim of exclusive copyright. Runtime PNGs
+are reproducible sources, copied intact. Prompts: briefs/E21-R10.md.
+Native acceptance: handoffs/E21-R10.md. PACK-A lossy settings applied.
+
+| Asset | SHA-256 |
+|---|---|
+| `assets/rivals/scrapjack.png` | `bd13c1783f02f19014056f32cf96c77af04a67073bc39fcd28b907de81fc39eb` |
+| `assets/rivals/scrapjack_champion.png` | `7e0d409d198336da4bdabdc6d4f82de479315edb1f6ce8f2345500753b85d26b` |
+| `assets/clubhouse/plaque.scrapjack.png` | `2380b951c08cb98e64b596cd4c1d7664f253e332cfbc47e137a1b929ab003908` |
+| `assets/clubhouse/plaque.scrapjack_champion.png` | `0872566c18abcaa8aad64c8cd03a181c6e4c9ff45184e3479cbe0b9583a75d19` |

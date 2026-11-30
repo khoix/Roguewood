@@ -1,13 +1,13 @@
 # Wave 15 Codex — partial delivery index
 
 Wave IN_PROGRESS, not closed. Timed sessions on 2026-11-30; latest session
-12:03:49–12:13:49 UTC (ten-minute limit).
+17:00:13–17:10:13 UTC (ten-minute limit).
 
 | Item | Status | Handoff |
 |---|---|---|
 | E21-R08 Miser Moll | DONE, pushed `10c658f` | [E21-R08.md](E21-R08.md) |
 | E21-R09 Grimewell | DONE | [E21-R09.md](E21-R09.md) |
-| E21-R10 Scrapjack and champion | NOT_STARTED | Next, High |
+| E21-R10 Scrapjack and champion | IN_PROGRESS | [E21-R10.md](E21-R10.md) |
 | E22-L03-ART rooms/Championship/trophy | NOT_STARTED | After rivals |
 
 ## Owner capture review (local ignored files)
@@ -27,9 +27,12 @@ The previous session's X11 blocker is resolved without changing access control.
 
 ## Exact resume
 
-Miser Moll and Grimewell are complete. Fetch both branches
-and merge coordinator advances into codex/roguewood-build with a merge commit.
-Start Scrapjack and champion's sheets/plaques, High effort, using E21-R07's
-regular/champion pattern and C20 native fixture. Respect Claude's code-drawn
-ownership; request any missing hooks through the handoff. Rooms must be reviewed
-with the 3D alley standing. No Wave 16 item work or PR to main.
+Read E21-R10.md first: four painted assets and contact/native journeys are added,
+but final native validation and non-defeat reaction coverage must be completed
+before marking DONE. Fetch both branches and merge coordinator advances with a
+merge commit. Then E22-L03-ART rooms and trophy (Medium–High), viewed with the
+Salvage alley standing; UI-A8-S code-drawn theme is now merged. No Wave 16 work.
+
+Additional owner review:
+- artifacts/e21-r10/contact/rendered/{normal,reduced,champion_normal,champion_reduced}.png
+- Native evidence/status and exact remaining work in E21-R10.md.

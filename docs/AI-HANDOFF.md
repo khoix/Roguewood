@@ -83,6 +83,8 @@ The owner asked for tests that take less time and fewer tokens. For both agents:
 - **PR #67 merged** (owner, 2026-11-24; main `4d7c23a`): UI-50. CI Bootstrap #595 PASS on `e0a9fad`.
 - **PR #68 merged** (owner, 2026-11-24; main `aff4df3`, published to Pages 22:11 UTC): PACK-A. CI Bootstrap #597 PASS on `1d7c194`.
 - **PR #69 merged** (owner, 2026-11-25; main `21fe95b`): Wave 14 closed (full matrix 296 of 296), the Wave 15 claims, Codex's Wave 15 brief.
+- **PR #73 merged** (owner, 2026-11-30; main `9b7da06`): UI-52, PROX-1 (E17-L03b, E18-C21, Spread's placement), Codex's E21-R08/R09, Salvage's code-drawn theme (UI-A9-S, music, UI-A8-S). Fast-forwarded into `claude/roguewood-build`.
+- **Codex integrated** (2026-11-30, `codex/roguewood-build` at `8100280`): E21-R10 Scrapjack and Scrapjack, Salvage Champion (sheets, plaques, J21R10/J21R10C/J21R10SJ in the art shard). Local: unit, content, all three journeys headless and rendered, and JUIA9S rendered (Scrapjack's celebrations now show his portrait) PASS. Codex's next: E22-L03-ART.
 - **PR #72 merged** (owner, 2026-11-25): UI-A8c (the House moon's arch). CI Bootstrap on `9a22add` PASS; main `73adfe1`, fast-forwarded into `claude/roguewood-build`.
 - **PR #71 merged** (owner, 2026-11-25): UI-A8b (the alley's shoulders, the pin deck's flicker). CI Bootstrap on `d71dbb5` PASS; main `5670404`, fast-forwarded into `claude/roguewood-build`.
 - **PR #70 merged** (owner, 2026-11-25): UI-A8 (the League backdrops and the alley), UI-51 (the pin placement sheet), the roadmap update. CI Bootstrap #601 and #602 PASS.
@@ -292,6 +294,16 @@ The full log (every entry and its checks) is in AI-HANDOFF-HISTORY.md; each item
   - Shaped with the owner in six preview rounds (2026-11-25). Not tried on a phone.
 - **UI-A8b DONE** (handoffs/UI-A8b.md; owner's play notes on PR #70): the alley's shoulders finished (a pixel board or tile floor with shading, shadows and lamp light; outlined, contact-shaded pieces; a trim board by each gutter), and the pin deck's flicker fixed (UI-A8's low back wall sat 0.4 mm from the cushion's face). JUIA8 now checks that no alley face lies on a pin-deck wall's face. Not tried on a phone.
 - **UI-A8c DONE** (handoffs/UI-A8c.md; owner, 2026-11-25: "Have the moon arch across the sky"): the House moon rises from the trees at the left, crosses in 3 minutes (behind the alley's roof at its peak in portrait), sets at the right and rises again 20 s later; it keeps below the HUD where the sky allows. Not tried on a phone.
+- **E18-C23 (DC-S1) DONE** (handoffs/E18-C23.md):
+  - Salvage's unlock spine: Chain Pin, Polished Pin (Grimewell), Copper Coating (Miser Moll), Rebuilt Ball (Scrapjack), Title Weld (the title), Carbon Copy (the champion).
+  - They land with shop weight 0, and `ContentSet.PENDING` keeps them out of House and Neon until E22-L03.
+  - J03C23 plays them on the C20 fixture.
+  - Codex: AV-S art for the six (E17-D18 lists the asset ids).
+- **E18-C22 DONE** (handoffs/E18-C22.md): Salvage's rule pieces for its first items:
+  - `resists`: a pin that Dull Pins cannot halve; a modification that Rust cannot switch off;
+  - condition `rule` on the match's rival rules (context `rival_rules`);
+  - a ball card's growth, one per modification fitted, carried into its roll (`roll_growth`).
+  - mechanics_c22 in `unit`. Next: DC-S1, the six unlock-spine items.
 - **UI-A8-S DONE** (handoffs/UI-A8-S.md): Salvage's alley (tread-plate floor, girders, sodium lamps, chain barriers; drums, tyres, scrap and crushed cars by Division; trophies and hazard bunting at the Championship), its scrapyard backdrop (cranes, car stacks, sodium glow) and its pin-deck finish (rusted panels, hazard band). JUIA8 checks them in a House stand-in until E22-L03 binds them (the handoff lists the manifest lines).
 - **Salvage music DONE** (2026-11-30; MUSIC-1's method, handoffs/MUSIC-1.md):
   - The owner's `assets/audio/music/source/salvage.mp3` is now a seamless OGG loop (`assets/audio/music/salvage.ogg`, 2 min 39 s, 2.7 MB, imported looping) and `Soundtrack.TRACKS["league.salvage"]`. Unit checks it with every track.

@@ -187,6 +187,9 @@ CONTENT = {"J03C18": "neon", "J03C05": "house_c05", "J09": "slice", "J02": "lab"
 CONTENT.update({"J21R03": "house_c05", "J21R04": "house_c05", "J22L01": "house", "J22L02": "house"})
 CONTENT.update({"J03C13": "neon_c13"})
 CONTENT.update({"J03C20": "salvage_c20"})
+# E18-C23 (DC-S1): Salvage's unlock spine on the C20 fixture League.
+JOURNEYS["J03C23"] = ("res://tests/salvage_c23_journey.gd", "ROGUEWOOD_J03C23_OK", "artifacts/e18-c23", (), 1200, ["--fixed-fps", "60"])
+CONTENT["J03C23"] = "salvage_c20"
 CONTENT.update({"J21R05": "neon_c13"})
 CONTENT.update({"J21R06": "neon_c13"})
 JOURNEYS["J21R08C"] = ("res://tests/moll_art_contact.gd", "ROGUEWOOD_MOLL_CONTACT_OK", "artifacts/e21-r08/contact", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
@@ -195,6 +198,11 @@ CONTENT["J21R08"] = "salvage_c20"
 JOURNEYS["J21R09C"] = ("res://tests/grimewell_art_contact.gd", "ROGUEWOOD_GRIMEWELL_CONTACT_OK", "artifacts/e21-r09/contact", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
 JOURNEYS["J21R09"] = ("res://tests/grimewell_art_journey.gd", "ROGUEWOOD_J03C20_OK", "artifacts/e21-r09/native", tuple("grimewell_" + s for s in ["intro", "landscape", "normal", "reduced", "reaction", "defeated"]) + ("c20_frugal_house", "c20_dull_pins", "c20_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J21R09"] = "salvage_c20"
+JOURNEYS["J21R10C"] = ("res://tests/scrapjack_art_contact.gd", "ROGUEWOOD_SCRAPJACK_CONTACT_OK", "artifacts/e21-r10/contact", ("normal", "reduced", "champion_normal", "champion_reduced"), 180, ["--fixed-fps", "60"])
+JOURNEYS["J21R10"] = ("res://tests/scrapjack_art_journey.gd", "ROGUEWOOD_J03C20_OK", "artifacts/e21-r10/champion", tuple("scrapjack_" + s for s in ["intro", "landscape", "normal", "reduced", "reaction", "defeated"]) + ("c20_frugal_house", "c20_dull_pins", "c20_champion"), 900, ["--fixed-fps", "60"])
+CONTENT["J21R10"] = "salvage_c20"
+JOURNEYS["J21R10SJ"] = ("res://tests/scrapjack_regular_art_journey.gd", "ROGUEWOOD_J03C20_OK", "artifacts/e21-r10/regular", tuple("scrapjack_" + s for s in ["intro", "landscape", "normal", "reduced", "reaction", "defeated"]) + ("c20_frugal_house", "c20_dull_pins"), 900, ["--fixed-fps", "60"])
+CONTENT["J21R10SJ"] = "salvage_c20"
 CONTENT.update({"J21R07": "neon_c13", "J21R07DJ": "neon_c13", "J22L02RULEART": "neon_c13", "J22L02LIVEART": "house"})
 # Multi-stage journeys whose stages are different scripts, content and save
 # directories: J06 plays the slice's two Divisions, then the E09 lab Division.

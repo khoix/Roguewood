@@ -151,7 +151,7 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 	var ids := {}
 	for item in items:
 		if version < 2:
-			var uses_v2: bool = item.has("physics") or item.has("reach") or item.effects.any(func(e): return e.has("condition") or e.has("per") or e.op in V2_OPS or e.trigger in V2_TRIGGERS)
+			var uses_v2: bool = item.has("physics") or item.has("reach") or item.has("resists") or item.effects.any(func(e): return e.has("condition") or e.has("per") or e.op in V2_OPS or e.trigger in V2_TRIGGERS)
 			if uses_v2: errors.append(item.id + ": conditions, scaling, retriggers, growth and physics need catalogue v2")
 		if item.has("physics"):
 			# E18-C14: a ball modification may carry what it brings to its ball's roll;
@@ -167,6 +167,11 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			if item.category == "ball" and item.physics.has("bounce"): errors.append(item.id + ": ball bounce is fixed")
 		# E18-C21: Spread's reach (its modification also works on one neighbour the player picks).
 		if item.has("reach") and item.category != "pin_mod": errors.append(item.id + ": only a pin modification reaches a neighbour")
+		# E18-C22: what an item can resist: a pin, Dull Pins; a modification, Rust.
+		for rule in item.get("resists", []):
+			var ok_rule: bool = (item.category == "pin" and rule == "boss_rule.dull_pins") or (item.category in ["pin_mod", "ball_mod"] and rule == "boss_rule.rust")
+			if not ok_rule: errors.append(item.id + ": cannot resist " + str(rule))
+			elif not items.any(func(i): return i.id == rule and i.category == "boss_rule"): errors.append(item.id + ": resists unknown rule " + str(rule))
 		if item.effects.any(func(e): return e.op == "copy_right") and (item.category != "charm" or item.effects.size() != 1):
 			errors.append(item.id + ": a copy is a Charm's only effect")
 		if ids.has(item.id): errors.append("Duplicate item ID: " + item.id)
@@ -204,6 +209,8 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			if effect.has("per") and String(effect.per).contains(":") and not String(effect.per).begins_with("fallen_at:") and not ids.has(String(effect.per).get_slice(":", 1)) and not items.any(func(i): return i.id == String(effect.per).get_slice(":", 1)):
 				errors.append(item.id + ": scales by unknown item " + String(effect.per).get_slice(":", 1))
 			if effect.has("condition") and effect.trigger in ["after_bank", "match_end"]: errors.append(item.id + ": deferred effects are unconditional")
+			for rule in effect.get("condition", {}).get("rule", []):
+				if not items.any(func(i): return i.id == rule and i.category == "boss_rule"): errors.append(item.id + ": condition names unknown rule " + str(rule))
 			var last: Variant = effect.get("condition", {}).get("last_fallen")
 			if last != null and ((last == "self" and item.category != "pin") or (last != "self" and not items.any(func(i): return i.id == last and i.category == "pin"))):
 				errors.append(item.id + ": last_fallen is \"self\" on a pin or names a catalogue pin")

@@ -16,7 +16,10 @@ static func run() -> Array[String]:
 	var catalogue: Dictionary = ContentSet.load_set("slice").catalogue
 	var batches: Array = Authored.load_all()
 	_expect(batches.size() >= 1 and batches[0].data.batch == "E17-D01", "batch E17-D01 is present", failures)
-	_expect(_errors(batches, catalogue).is_empty(), "the shipped batches validate: %s" % str(_errors(batches, catalogue)), failures)
+	# E18-C23: landed entries are checked against the whole catalogue; the slice leaves
+	# out the items of Leagues not live yet (ContentSet.PENDING).
+	var full: Dictionary = load("res://src/contracts/contracts.gd").read_json("res://content/catalogue.json")
+	_expect(_errors(batches, full).is_empty(), "the shipped batches validate: %s" % str(_errors(batches, full)), failures)
 	var d01: Array = batches[0].data.definitions
 	_expect(d01.size() == 6 and batches[0].data.landed.map(func(l): return l.id) == ["pin.glass", "pin.crown", "consumable.nudge", "consumable.reserve_call", "consumable.rule_waiver"]
 		and d01.all(func(d): return d.item.completeness.mechanics == false),
