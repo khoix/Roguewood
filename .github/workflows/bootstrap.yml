@@ -369,6 +369,13 @@ jobs:
           xvfb-run -a python3 tools/qa.py e2e --journey J21R10 --rendered
           python3 tools/qa.py e2e --journey J21R10SJ
           xvfb-run -a python3 tools/qa.py e2e --journey J21R10SJ --rendered
+      - name: Salvage painted rooms and trophy (E22-L03-ART)
+        if: matrix.shard == 'art'
+        run: |
+          python3 tools/qa.py e2e --journey J22L03PAINT
+          xvfb-run -a python3 tools/qa.py e2e --journey J22L03PAINT --rendered
+          python3 tools/qa.py e2e --journey J22L03TROPHY
+          xvfb-run -a python3 tools/qa.py e2e --journey J22L03TROPHY --rendered
       - name: Neon environment and signage art (E22-L02-ART session 1)
         if: matrix.shard == 'art'
         run: |

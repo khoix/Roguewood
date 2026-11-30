@@ -28,6 +28,7 @@ LOSSLESS = {
 # from, identical copies of the Clubhouse ribbons it does load (`ribbon.<goal>`;
 # clubhouse_model.gd asset_id drops "mastery."), and three item sheets only tools read.
 WEB_EXCLUDE = [
+    "assets/leagues/salvage/source.environment.png", # E22-L03-ART staged rooms; remove when Claude binds them.
     "assets/brand/source.icon.png",
     "assets/brand/source.logo.png",
     "assets/clubhouse/sources/*",

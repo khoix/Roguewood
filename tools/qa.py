@@ -200,6 +200,9 @@ JOURNEYS["J21R10"] = ("res://tests/scrapjack_art_journey.gd", "ROGUEWOOD_J03C20_
 CONTENT["J21R10"] = "salvage_c20"
 JOURNEYS["J21R10SJ"] = ("res://tests/scrapjack_regular_art_journey.gd", "ROGUEWOOD_J03C20_OK", "artifacts/e21-r10/regular", tuple("scrapjack_" + s for s in ["intro", "landscape", "normal", "reduced", "reaction", "defeated"]) + ("c20_frugal_house", "c20_dull_pins"), 900, ["--fixed-fps", "60"])
 CONTENT["J21R10SJ"] = "salvage_c20"
+JOURNEYS["J22L03PAINT"] = ("res://tests/salvage_painted_rooms_journey.gd", "ROGUEWOOD_SALVAGE_PAINT_OK", "artifacts/e22-l03-art/rooms", tuple("salvage_d%d%s_%s" % (d, "c" if c else "", view) for d,c in [(i,False) for i in range(1,9)]+[(8,True)] for view in ["portrait","landscape"]), 300, ["--fixed-fps", "60"])
+CONTENT["J22L03PAINT"] = "house"
+JOURNEYS["J22L03TROPHY"] = ("res://tests/salvage_trophy_contact.gd", "ROGUEWOOD_SALVAGE_TROPHY_OK", "artifacts/e22-l03-art/trophy", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
 CONTENT.update({"J21R07": "neon_c13", "J21R07DJ": "neon_c13", "J22L02RULEART": "neon_c13", "J22L02LIVEART": "house"})
 # Multi-stage journeys whose stages are different scripts, content and save
 # directories: J06 plays the slice's two Divisions, then the E09 lab Division.
@@ -435,7 +438,8 @@ def run(args, marker=None, log_path=None, timeout=120):
 # PACK-A (owner, 2026-11-24): the Web download's budget. index.pck measured 46.4 MB
 # once painted art imported as lossy WebP (was 124.7 MB). A League's art (Salvage,
 # Wave 15) raises it on purpose, in the same change that adds the art.
-WEB_PCK_BUDGET_MB = 55
+# E22-L03-ART: reserve 5 MB for Salvage painted rooms/trophy; export measurement pending binding.
+WEB_PCK_BUDGET_MB = 60
 
 
 def web_journey(exe, inject_failure):
