@@ -1,0 +1,43 @@
+{
+  "note": "UI-A9-S (Claude, 2026-11-30): the Salvage League's celebrations and stings. Salvage is not live yet; when its theme is bound (E22-L03), these three keys are copied into assets/leagues/salvage/manifest.json, which LeagueTheme reads.",
+  "celebrations": {
+    "strike": [
+      "res://assets/ui/alley_screen/salvage/strike_crusher.tscn",
+      "res://assets/ui/alley_screen/salvage/strike_magnet.tscn",
+      "res://assets/ui/alley_screen/salvage/strike_weld.tscn",
+      "res://assets/ui/alley_screen/salvage/strike_conveyor.tscn",
+      "res://assets/ui/alley_screen/salvage/strike_scrap_heap.tscn"
+    ],
+    "spare": [
+      "res://assets/ui/alley_screen/salvage/spare_wrench.tscn",
+      "res://assets/ui/alley_screen/salvage/spare_hook.tscn",
+      "res://assets/ui/alley_screen/salvage/spare_patch.tscn",
+      "res://assets/ui/alley_screen/salvage/spare_tin_cans.tscn",
+      "res://assets/ui/alley_screen/salvage/spare_spare_parts.tscn"
+    ],
+    "boss_defeated": {
+      "rival.miser_moll": [
+        "res://assets/ui/alley_screen/salvage/boss_miser_moll_till.tscn",
+        "res://assets/ui/alley_screen/salvage/boss_miser_moll_iou.tscn"
+      ],
+      "rival.grimewell": [
+        "res://assets/ui/alley_screen/salvage/boss_grimewell_scrubbed.tscn",
+        "res://assets/ui/alley_screen/salvage/boss_grimewell_polish.tscn"
+      ],
+      "rival.scrapjack": [
+        "res://assets/ui/alley_screen/salvage/boss_scrapjack_scrapped.tscn",
+        "res://assets/ui/alley_screen/salvage/boss_scrapjack_rust.tscn"
+      ],
+      "rival.scrapjack_champion": [
+        "res://assets/ui/alley_screen/salvage/boss_scrapjack_champion_crowned.tscn",
+        "res://assets/ui/alley_screen/salvage/boss_scrapjack_champion_trophy.tscn"
+      ]
+    }
+  },
+  "celebration_sounds": {
+    "strike": "res://assets/ui/alley_screen/salvage/strike.wav",
+    "spare": "res://assets/ui/alley_screen/salvage/spare.wav",
+    "boss_defeated": "res://assets/ui/alley_screen/salvage/boss_defeated.wav"
+  },
+  "celebrations_complete": true
+}

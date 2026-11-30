@@ -1588,3 +1588,39 @@ handoffs/E21-R09.md. PACK-A lossy import settings applied.
 |---|---|
 | `assets/rivals/grimewell.png` | `2ba6540e4c1244642528b705c49f1903def9ea689b5cd9496b0f017012d9fa4e` |
 | `assets/clubhouse/plaque.grimewell.png` | `04a2f43ed768f0b7c8dc05a3a70bd8aac43a439a2f4e441bf69897105e3b9066` |
+
+## UI-A9-S — Salvage celebrations (Claude, 2026-11-30; scenes ready, live with E22-L03)
+
+Eighteen original scene compositions at 252 × 90, drawn in code:
+- **Five strikes:** Crusher, Magnet, Weld, Conveyor, Scrap Heap.
+- **Five spares:** Wrench, Hook, Patch, Tin Cans, Spare Parts.
+- **Two endings for each Salvage rival:**
+  - Miser Moll: Till, IOU;
+  - Grimewell: Scrubbed, Polish;
+  - Scrapjack: Scrapped, Rust;
+  - Scrapjack, Salvage Champion: Crowned, Trophy, with a gold flourish.
+
+Geometry and motion are authored in `assets/ui/alley_screen/salvage/{salvage_kit,celebration}.gd`; each `.tscn` selects its variant. No external reference image, stock animation, borrowed gag layout or sample. Pixelify Sans and the RivalArt portraits (Codex's E21-R08 and E21-R09; Scrapjack's E21-R10 pending, shown as a "?" frame until then) are reused unchanged under their existing entries. Names come from context.
+
+Three original deterministic PCM stings from `python3 tools/author_salvage_celebration_stings.py`: 44.1 kHz mono, signed 16-bit, peak at most -6 dBFS.
+- **Voices:** struck metal (four inharmonic partials), a ratchet of filtered noise clicks, a sawtooth-like brass chord and a low thud.
+- **Durations:** strike 0.85 s, spare 0.65 s, boss 1.25 s, the same as the House and Neon sets.
+- **Loudness:** each about -20.5 dBFS RMS after a gentle soft clip (House: -20, -19, -25; Neon: -19, -18, -23).
+- **Not auditioned** by Claude (no listening); the owner reviews in play.
+
+| Source/output | SHA-256 |
+|---|---|
+| `assets/ui/alley_screen/salvage/salvage_kit.gd` | `a98443360dfe19978c541eb6c2a65b05632b87ab209136b23991ae870219778c` |
+| `assets/ui/alley_screen/salvage/celebration.gd` | `682cf64cd7df5638700a4394e74456c4bfbf29de9a982a75775bdd3e64ba4bc4` |
+| `tools/author_salvage_celebration_stings.py` | `146ba29eae88519bdeea761344300fc45c44abc0c34de733c1da1df9eca6a6af` |
+| `assets/ui/alley_screen/salvage/strike.wav` | `5fa13b45af0398a9f6a51aef24dc5845021cce733fa7747e75a008b6a54b359e` |
+| `assets/ui/alley_screen/salvage/spare.wav` | `827813278e89e42f19a548d80100677d72070919f6eb40f60b04c2de1f906561` |
+| `assets/ui/alley_screen/salvage/boss_defeated.wav` | `108130181d33582c0745877a3fac308937724eacfc1dba07b8f66715d4d4b363` |
+
+## Salvage League music (owner's track; converted 2026-11-30)
+
+The owner's Suno track `assets/audio/music/source/salvage.mp3` (added with "New music!"), turned into a seamless loop by `tools/author_soundtrack.py` (MUSIC-1's method: cut 3.5 s before the end, 2 s crossfade into the start), Vorbis q5, 44.1 kHz. Loudness as delivered. Excluded from the Web pack until Salvage is live.
+
+| Source/output | SHA-256 |
+|---|---|
+| `assets/audio/music/salvage.ogg` | `141822848565106c93bde895d25ad0173af7642518d88e41db1d59dbac07f048` |

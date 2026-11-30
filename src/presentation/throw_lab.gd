@@ -2523,7 +2523,7 @@ func dress_stage(number: int, at_championship: bool) -> void:
 	if league_theme != null:
 		league_theme.show_stage(_viewport, number, at_championship)
 		var key := String(league_theme.manifest.get("league_id", "")).trim_prefix("league.")
-		if key in ["house", "neon"]:
+		if key in ["house", "neon", "salvage"]:
 			if alley == null:
 				alley = AlleyInterior.new()
 				alley.name = "AlleyInterior"

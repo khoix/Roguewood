@@ -35,6 +35,8 @@ WEB_EXCLUDE = [
     "assets/items/d09/source.AV-H3-B.png",
     "assets/items/d10/source.AV-H4-A.png",
     "assets/items/d10/source.AV-H4-B.png",
+    # Salvage's League music (2026-11-30): not live until E22-L03, which removes this line.
+    "assets/audio/music/salvage.ogg",
 ]
 BASE_EXCLUDE = ["docs/*", "tools/*", "artifacts/*", "tests/*", "build/*"]
 SKIP = ("build/", "artifacts/", ".godot/")
@@ -89,7 +91,8 @@ def problems():
     if not current or current.group(1) != web_filter():
         found.append("export_presets.cfg Web exclude_filter is not tools/web_textures.py's list")
     for pattern in WEB_EXCLUDE:
-        if not any(fnmatch.fnmatch(source, pattern) for source, _ in images()):
+        # Images by their import list; anything else (a League's music) by the file itself.
+        if not any(fnmatch.fnmatch(source, pattern) for source, _ in images()) and not list(ROOT.glob(pattern)):
             found.append(f"WEB_EXCLUDE entry matches nothing: {pattern}")
     return found
 
