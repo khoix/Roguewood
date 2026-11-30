@@ -357,6 +357,10 @@ JOURNEYS["JUIA9N"] = ("res://tests/neon_celebration_journey.gd", "ROGUEWOOD_UIA9
 JOURNEYS["JUIA9NB"] = ("res://tests/neon_celebration_boss_journey.gd", "ROGUEWOOD_J22L02_OK", "artifacts/ui-a9-n/boss",
                        tuple(f"neon_boss_d{i:02d}" for i in range(1, 9)) + ("j22n_champion",), 1800, ["--fixed-fps", "60"])
 CONTENT["JUIA9NB"] = "house"
+# UI-A9-S (Claude, 2026-11-30): the eighteen Salvage celebrations (Salvage is not live
+# yet; its scene list waits beside the scenes for E22-L03).
+JOURNEYS["JUIA9S"] = ("res://tests/salvage_celebration_journey.gd", "ROGUEWOOD_UIA9S_OK", "artifacts/ui-a9-s/scenes",
+                      ("strike_crusher", "spare_wrench", "boss_scrapjack_champion_trophy_reduced"), 300, [])
 
 JOURNEYS["JUIA9HV"] = ("res://tests/house_celebration_live_journey.gd", "ROGUEWOOD_UIA9HV_OK", "artifacts/ui-a9-h/live",
                        ("live_strike", "live_spare", "celebration_strike", "scoring", "strike", "spare", "open"), 300, ["--fixed-fps", "60"])
