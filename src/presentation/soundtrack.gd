@@ -9,6 +9,9 @@ const TRACKS := {
 	"clubhouse": "res://assets/audio/music/clubhouse.ogg",
 	"league.house": "res://assets/audio/music/house.ogg",
 	"league.neon": "res://assets/audio/music/neon.ogg",
+	# 2026-11-30: the owner's Salvage track, ready for when Salvage goes live (E22-L03;
+	# left out of the Web build until then, tools/web_textures.py WEB_EXCLUDE).
+	"league.salvage": "res://assets/audio/music/salvage.ogg",
 	"championship": "res://assets/audio/music/championship.ogg",
 	# UI-22: the award ceremony after a run. The owner's Suno track goes here (run
 	# tools/author_soundtrack.py awards.mp3); until then the ceremony plays without it.

@@ -1616,3 +1616,11 @@ Three original deterministic PCM stings from `python3 tools/author_salvage_celeb
 | `assets/ui/alley_screen/salvage/strike.wav` | `5fa13b45af0398a9f6a51aef24dc5845021cce733fa7747e75a008b6a54b359e` |
 | `assets/ui/alley_screen/salvage/spare.wav` | `827813278e89e42f19a548d80100677d72070919f6eb40f60b04c2de1f906561` |
 | `assets/ui/alley_screen/salvage/boss_defeated.wav` | `108130181d33582c0745877a3fac308937724eacfc1dba07b8f66715d4d4b363` |
+
+## Salvage League music (owner's track; converted 2026-11-30)
+
+The owner's Suno track `assets/audio/music/source/salvage.mp3` (added with "New music!"), turned into a seamless loop by `tools/author_soundtrack.py` (MUSIC-1's method: cut 3.5 s before the end, 2 s crossfade into the start), Vorbis q5, 44.1 kHz. Loudness as delivered. Excluded from the Web pack until Salvage is live.
+
+| Source/output | SHA-256 |
+|---|---|
+| `assets/audio/music/salvage.ogg` | `141822848565106c93bde895d25ad0173af7642518d88e41db1d59dbac07f048` |
