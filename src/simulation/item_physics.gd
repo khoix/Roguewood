@@ -32,6 +32,12 @@ static func roll_rules(ball_item: Dictionary, mod_item: Dictionary = {}, rebound
 		out["gutter_rebound"] = true
 	if mod.has("spin_response"):
 		out["spin_scale"] = float(mod.spin_response)
+	# E18-C24: a modification's weight (Ballast) and a grip that holds the line against
+	# Warped Boards' drift (True Rail).
+	if mod.has("mass_scale"):
+		out["mass_scale"] = float(mod.mass_scale)
+	if bool(mod.get("drift_hold", false)):
+		out["drift_hold"] = true
 	var tactic: Dictionary = tactic_item.get("physics", {})
 	if tactic.has("spin_response"):
 		out["spin_scale"] = float(out.get("spin_scale", 1.0)) * float(tactic.spin_response)

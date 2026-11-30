@@ -70,6 +70,12 @@ extends RefCounted
 ## - roll `growth` (the thrown ball card's growth: the modifications it has carried),
 ##   read by `per growth` on a ball's effects.
 ##
+## E18-C24 adds, all optional:
+## - per `fallen_roll` (a roll's own effects: the pins that roll knocked down);
+## - `per_every` and `per_max` on a per-count effect: the count is divided by
+##   `per_every` (whole steps) and capped at `per_max`. A payout may scale per count
+##   only with a cap (Gold Ball: $1 for every three pins a roll knocks down, at most $3).
+##
 ## E18-C20 adds context `pin_value_scale` (Dull Pins, 0 < scale <= 1): every Value a
 ## pin adds (its own effects, its modification's, and copies or retriggers of them)
 ## is scaled and rounded down per effect; the event keeps the full amount as
@@ -89,7 +95,7 @@ const HOUSE := "ball.house"
 const CONDITIONS := ["category", "match_frame", "standing_count", "curved", "all_house", "streak_min", "leave_min", "behind", "last_fallen",
 	"rebounded", "felled_curved", "first_hit", "left_side", "lane", "accurate", "all_neighbours_fallen", "rule"]
 const LANE_ALIASES := {"lane.house": "lane_condition.house_oil", "lane.dry": "lane_condition.dry_backend"}
-const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours"]
+const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll"]
 const PIN_ONLY_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
 ## Each rack spot's neighbours: the spots one pin-spacing apart (E18-C21; the same
 ## adjacency as Nudge, checked against the lane's geometry in rules_test).
@@ -131,7 +137,7 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		"modified": {}, "unscaled": {}, "rival_rules": context.get("rival_rules", []).duplicate()}
 	for roll in rolls:
 		facts.rolls[int(roll.roll_index)] = {"curved": bool(roll.get("curved", false)), "rebounded": bool(roll.get("rebounded", false)), "first_direct": int(roll.get("first_direct", 0)),
-			"left_side": bool(roll.get("left_side", false)), "accurate": GRADES[roll.accuracy] > 0}
+			"left_side": bool(roll.get("left_side", false)), "accurate": GRADES[roll.accuracy] > 0, "fallen": roll.fallen_positions.size()}
 	for pin in pins:
 		var bucket: Dictionary = facts.fallen if fallen.has(int(pin.position)) else facts.standing
 		bucket[pin.item_id] = int(bucket.get(pin.item_id, 0)) + 1
@@ -272,6 +278,8 @@ static func _count(per: String, owner: Dictionary, facts: Dictionary) -> int:
 		"accurate": return int(facts.accurate)
 		"fallen_at":
 			return Array(per.get_slice(":", 1).split(",")).filter(func(p): return facts.fallen_at.has(int(p))).size()
+		"fallen_roll":
+			return int(facts.rolls.get(int(owner.get("roll_index", 0)), {}).get("fallen", 0)) if owner.has("roll_index") else 0
 		"fallen_neighbours", "standing_neighbours", "modified_neighbours":
 			var n := 0
 			for q in NEIGHBOURS.get(int(owner.get("position", 0)), []):
@@ -310,12 +318,18 @@ static func _apply_effects(state: Dictionary, owner: Dictionary, trigger: String
 			"amount": amount, "scope": effect.scope, "repeat": repeat, "effect_index": index}
 		if effect.has("per"):
 			var count := _count(effect.per, owner, state.facts)
+			if effect.has("per_every"):
+				count = count / int(effect.per_every)
+			if effect.has("per_max"):
+				count = mini(count, int(effect.per_max))
 			if count <= 0:
 				continue
 			event.amount = amount * count
 			event["per"] = effect.per
 			event["count"] = count
 			event["base"] = amount
+			for key in ["per_every", "per_max"]:
+				if effect.has(key): event[key] = int(effect[key])
 		if op == "add_value" and source.begins_with("pin:") and float(state.facts.pin_value_scale) < 1.0 and not state.facts.unscaled.has(source):
 			event["dulled_from"] = event.amount
 			event.amount = floorf(float(event.amount) * float(state.facts.pin_value_scale))
@@ -471,7 +485,7 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 		if not effect is Dictionary:
 			errors.append("effect must be an object")
 			continue
-		_unknown_keys(effect, ["op", "amount", "trigger", "scope"] + (["condition", "per"] if v2 else []) + (["into"] if v2 and effect.get("op") == "transform" else []), errors)
+		_unknown_keys(effect, ["op", "amount", "trigger", "scope"] + (["condition", "per", "per_every", "per_max"] if v2 else []) + (["into"] if v2 and effect.get("op") == "transform" else []), errors)
 		if effect.get("op") == "transform" and (effect.get("trigger") != "fallen" or not _integer_between(effect.get("amount"), 1, 100) or not _valid_id(effect.get("into"), "pin.") or effect.has("per")):
 			errors.append("transform is a fallen pin's 1..100 percent chance to become another pin (into), unscaled")
 		if not effect.get("op") in OPS + (V2_OPS if v2 else []):
@@ -509,15 +523,20 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 					errors.append("condition.rule lists boss rule ids")
 				if c.has("all_neighbours_fallen") and (typeof(c.all_neighbours_fallen) != TYPE_BOOL or prefix != "pin."):
 					errors.append("condition.all_neighbours_fallen is a boolean on a pin's effects")
+		for key in ["per_every", "per_max"]:
+			if effect.has(key) and (not effect.has("per") or not _integer_between(effect[key], 1, 100)):
+				errors.append("%s is a whole 1..100 that shapes a per count" % key)
 		if effect.has("per"):
 			var per: Variant = effect.per
 			var kind: String = String(per).get_slice(":", 0) if per is String else ""
 			if kind not in PER_KINDS or not _valid_per(String(per)):
 				errors.append("unsupported per count")
-			elif effect.get("op") in ["multiply_mult", "payout", "lose_mult"]:
-				errors.append("only additions and growth scale per count")
+			elif effect.get("op") in ["multiply_mult", "lose_mult"] or (effect.get("op") == "payout" and not effect.has("per_max")):
+				errors.append("only additions, growth and capped payouts scale per count")
 			elif kind in PIN_ONLY_PER and prefix != "pin.":
 				errors.append("neighbour counts belong to a pin's effects")
+			elif kind == "fallen_roll" and prefix != "ball.":
+				errors.append("fallen_roll counts a roll's own pins")
 		if not effect.get("scope") in SCOPES:
 			errors.append("unsupported effect scope")
 		if not effect.get("trigger") in triggers:

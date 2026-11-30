@@ -71,7 +71,7 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 				banked = event.score
 			"after_bank":
 				var owner := _effect_owner(event, frame, owners, names, seen, _owner(event.source, pins, balls, charms, names), true) + _copy_text(event, names)
-				var change := ("+$%s" % _n(event.amount)) if event.op == "payout" else ("grows +%s" % _n(event.amount) if event.op == "grow_value" else "%s %s" % [event.op.replace("_", " "), _n(event.amount)])
+				var change := ("+$%s" % _n(event.amount) + (" (%d × $%s for every %d pins this roll)" % [int(event.count), _n(event.base), int(event.per_every)] if event.has("per_every") else "")) if event.op == "payout" else ("grows +%s" % _n(event.amount) if event.op == "grow_value" else "%s %s" % [event.op.replace("_", " "), _n(event.amount)])
 				if event.op == "transform":
 					change = "%s%% chance to become %s" % [_n(event.amount), names.get(event.get("into", ""), event.get("into", ""))]
 				step.text = "After bank: %s %s (%s)" % [owner, change, event.scope]
@@ -210,7 +210,11 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 			"retrigger": text = "Retriggers the first pin it hits directly"
 			"copy_right": text = "Copies the Charm to its right"
 			"grow_value": text = "grows +%s" % amount
-		if effect.has("per"):
+		if effect.has("per") and effect.has("per_every"):
+			# E18-C24: stepped and capped (Gold Ball: "+$1 for every 3 pins a roll knocks down, at most $3").
+			text += " for every %d %s" % [int(effect.per_every), _per_text(String(effect.per), names).trim_prefix(" per ").replace("pin ", "pins ")]
+			if effect.has("per_max"): text += ", at most %s" % (("$%s" % _n(float(effect.amount) * int(effect.per_max))) if effect.op == "payout" else _n(float(effect.amount) * int(effect.per_max)))
+		elif effect.has("per"):
 			text += _per_text(String(effect.per), names)
 		if effect.trigger == "match_end":
 			text += " after each match"
@@ -281,6 +285,7 @@ static func _per_text(per: String, names: Dictionary) -> String:
 		"fallen": return " per %s down" % what
 		"standing": return " per %s standing" % what
 		"accurate": return " per sweet or perfect roll"
+		"fallen_roll": return " per pin this roll"
 		"fallen_neighbours": return " per neighbouring pin down"
 		"standing_neighbours": return " per neighbouring pin standing"
 		"modified_neighbours": return " per modified neighbouring pin"

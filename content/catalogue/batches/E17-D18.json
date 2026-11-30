@@ -56,7 +56,7 @@
      "rules.condition_rule",
      "economy.payout"
     ],
-    "pool": "Miser Moll's first-clear reward (gate.miser_moll_cleared; assigned by E22-L03). Until then its shop weight is 0, so House and Neon never offer it (owner, 2026-11-23).",
+    "pool": "Initial Salvage pin modification: the Frugal House counter, available from the start (E17-L03; corrected by E18-C24, which had first made it Miser Moll's reward). Until then its shop weight is 0, so House and Neon never offer it (owner, 2026-11-23).",
     "presentation_needs": "A copper sheen; the coin turning into Value under Frugal House.",
     "asset_ids": {
      "icon": "icon.pin_mod.copper_coating",

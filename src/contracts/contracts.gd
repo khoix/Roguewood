@@ -157,8 +157,9 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			# E18-C14: a ball modification may carry what it brings to its ball's roll;
 			# E18-C17: a tactical card played with a throw may scale that roll's hook.
 			if item.category not in ["ball", "pin", "ball_mod", "consumable"]: errors.append(item.id + ": only balls, pins, ball modifications and tactical cards have physics profiles")
-			if item.category == "ball_mod" and item.physics.keys().any(func(k): return k not in ["gutter_rebound", "spin_response"]):
-				errors.append(item.id + ": a ball modification's physics is gutter_rebound or spin_response")
+			if item.category == "ball_mod" and item.physics.keys().any(func(k): return k not in ["gutter_rebound", "spin_response", "mass_scale", "drift_hold"]):
+				errors.append(item.id + ": a ball modification's physics is gutter_rebound, spin_response, mass_scale or drift_hold (E18-C24)")
+			if item.physics.has("drift_hold") and item.category != "ball_mod": errors.append(item.id + ": the drift hold belongs to a ball modification")
 			if item.category == "consumable" and item.physics.keys().any(func(k): return k != "spin_response"):
 				errors.append(item.id + ": a tactical card's physics is spin_response")
 			if item.physics.has("oil_hold") and item.category != "ball": errors.append(item.id + ": only a ball holds its hook through oil")
@@ -190,7 +191,10 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			if effect.op == "retrigger":
 				if effect.trigger != "ball" or effect.amount != floor(effect.amount) or effect.amount < 1 or effect.amount > 8: errors.append(item.id + ": a retrigger is 1-8 repeats from a ball")
 				if effect.has("per"): errors.append(item.id + ": a retrigger does not scale")
-			if effect.has("per") and effect.op in ["payout", "multiply_mult", "lose_mult"]: errors.append(item.id + ": payouts, multipliers and Mult losses do not scale per count")
+			if effect.has("per") and effect.op in ["multiply_mult", "lose_mult"]: errors.append(item.id + ": multipliers and Mult losses do not scale per count")
+			if effect.has("per") and effect.op == "payout" and not effect.has("per_max"): errors.append(item.id + ": a payout scales per count only with a cap (per_max)")
+			if (effect.has("per_every") or effect.has("per_max")) and not effect.has("per"): errors.append(item.id + ": per_every and per_max shape a per count")
+			if String(effect.get("per", "")) == "fallen_roll" and item.category not in ["ball", "ball_mod", "consumable"]: errors.append(item.id + ": fallen_roll counts a roll's own pins (balls and what is thrown with them)")
 			for key in ["felled_curved", "first_hit"]:
 				if effect.get("condition", {}).has(key) and (item.category not in ["pin", "pin_mod"] or effect.trigger != "fallen"):
 					errors.append(item.id + ": %s belongs to a pin's fallen effects" % key)

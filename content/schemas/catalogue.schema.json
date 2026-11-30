@@ -227,11 +227,21 @@
                 },
                 "per": {
                   "type": "string",
-                  "pattern": "^((growth|retriggers|accurate|fallen_neighbours|standing_neighbours|modified_neighbours)|(fallen|standing)(:[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*)?|fallen_at:([1-9]|10)(,([1-9]|10))*)$"
+                  "pattern": "^((growth|retriggers|accurate|fallen_roll|fallen_neighbours|standing_neighbours|modified_neighbours)|(fallen|standing)(:[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*)?|fallen_at:([1-9]|10)(,([1-9]|10))*)$"
                 },
                 "into": {
                   "type": "string",
                   "pattern": "^pin\\.[a-z][a-z0-9_]*$"
+                },
+                "per_every": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                "per_max": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
                 }
               },
               "required": [
@@ -389,6 +399,9 @@
                 "type": "boolean"
               },
               "gutter_rebound": {
+                "type": "boolean"
+              },
+              "drift_hold": {
                 "type": "boolean"
               }
             },

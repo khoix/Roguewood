@@ -128,6 +128,8 @@ jobs:
           xvfb-run -a python3 tools/qa.py e2e --journey J03C20 --rendered
           python3 tools/qa.py e2e --journey J03C23
           xvfb-run -a python3 tools/qa.py e2e --journey J03C23 --rendered
+          python3 tools/qa.py e2e --journey J03C24
+          xvfb-run -a python3 tools/qa.py e2e --journey J03C24 --rendered
           python3 tools/qa.py e2e --journey J03C06
           xvfb-run -a python3 tools/qa.py e2e --journey J03C06 --rendered
           python3 tools/qa.py e2e --journey J03C07

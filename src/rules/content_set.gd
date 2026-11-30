@@ -50,7 +50,8 @@ const SETS := {
 ## fixtures (League ids that begin with its id), keep them. E22-L03 removes Salvage's
 ## entry when it binds the League.
 const PENDING := {
-	"league.salvage": ["pin.chain", "pin.polished", "pin_mod.copper_coating", "ball.rebuilt", "ball_mod.title_weld", "charm.carbon_copy"],
+	"league.salvage": ["pin.chain", "pin.polished", "pin_mod.copper_coating", "ball.rebuilt", "ball_mod.title_weld", "charm.carbon_copy",
+		"ball.gold", "pin.iron", "ball_mod.ballast", "ball_mod.true_rail", "pin_mod.spread", "pin_mod.strongbox"],
 }
 
 ## The catalogue without the items of Leagues not yet live, unless `league_id` is one.

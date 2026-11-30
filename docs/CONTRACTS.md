@@ -231,3 +231,14 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **Rust:** `RivalRules.mod_plays(rules, mod_item)`. `frame_loadout(rules, loadout, item_of)` keeps the pin modifications that resist Rust (with no lookup it drops them all, as before). The lab plays a resisting ball modification in the roll and the scoring.
 - **Run state:** fitting a ball modification to a ball card adds one to that card's `growth` (the modifications it has carried). The lab saves the thrown card's growth per roll (`frame_growth`, additive) and passes it as `roll_growth`.
 
+**E18-C24 (Salvage batch 2's rule pieces):**
+- **Frame and catalogue v2:**
+  - Per count `fallen_roll` (a ball's own effects: the pins that roll knocked down).
+  - `per_every` and `per_max` (whole 1–100) on a per-count effect: the count is divided by `per_every` in whole steps and capped at `per_max`; events carry both.
+  - A payout may scale per count only with `per_max` (Gold Ball: $1 for every three pins a roll knocks down, at most $3).
+- **Ball modification `physics`:**
+  - `mass_scale` (Ballast): multiplies the ball's own mass in its roll.
+  - `drift_hold` (True Rail): no Warped Boards drift.
+  - `ItemPhysics.roll_rules` carries both into `LaneWorld.rules`, beside the earlier keys. Grit's drag is unchanged, so a heavier ball loses less speed to it.
+- **The physics digest is unchanged:** the standard lane has neither.
+
