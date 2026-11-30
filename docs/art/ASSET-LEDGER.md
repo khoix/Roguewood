@@ -1639,7 +1639,7 @@ Native acceptance: handoffs/E21-R10.md. PACK-A lossy settings applied.
 | `assets/clubhouse/plaque.scrapjack.png` | `2380b951c08cb98e64b596cd4c1d7664f253e332cfbc47e137a1b929ab003908` |
 | `assets/clubhouse/plaque.scrapjack_champion.png` | `0872566c18abcaa8aad64c8cd03a181c6e4c9ff45184e3479cbe0b9583a75d19` |
 
-## E22-L03-ART — Salvage painted rooms and trophy (2026-11-30 checkpoint)
+## E22-L03-ART — Salvage painted rooms and trophy (2026-11-30, DONE painted scope)
 
 Original OpenAI generated art, no donor assets. Applicable OpenAI service terms;
 no exclusive copyright claimed. Intact PNG sources. Brief: briefs/E22-L03-ART.md.

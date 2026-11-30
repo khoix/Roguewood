@@ -203,7 +203,7 @@ JOURNEYS["J21R10"] = ("res://tests/scrapjack_art_journey.gd", "ROGUEWOOD_J03C20_
 CONTENT["J21R10"] = "salvage_c20"
 JOURNEYS["J21R10SJ"] = ("res://tests/scrapjack_regular_art_journey.gd", "ROGUEWOOD_J03C20_OK", "artifacts/e21-r10/regular", tuple("scrapjack_" + s for s in ["intro", "landscape", "normal", "reduced", "reaction", "defeated"]) + ("c20_frugal_house", "c20_dull_pins"), 900, ["--fixed-fps", "60"])
 CONTENT["J21R10SJ"] = "salvage_c20"
-JOURNEYS["J22L03PAINT"] = ("res://tests/salvage_painted_rooms_journey.gd", "ROGUEWOOD_SALVAGE_PAINT_OK", "artifacts/e22-l03-art/rooms", tuple("salvage_d%d%s_%s" % (d, "c" if c else "", view) for d,c in [(i,False) for i in range(1,9)]+[(8,True)] for view in ["portrait","landscape"]), 300, ["--fixed-fps", "60"])
+JOURNEYS["J22L03PAINT"] = ("res://tests/salvage_painted_rooms_journey.gd", "ROGUEWOOD_SALVAGE_PAINT_OK", "artifacts/e22-l03-art/rooms", tuple("salvage_d%d%s_%s" % (d, "c" if c else "", view) for d,c in [(i,False) for i in range(1,9)]+[(8,True)] for view in ["portrait","landscape"]) + ("legacy_mural_overlap",), 300, ["--fixed-fps", "60"])
 CONTENT["J22L03PAINT"] = "house"
 JOURNEYS["J22L03TROPHY"] = ("res://tests/salvage_trophy_contact.gd", "ROGUEWOOD_SALVAGE_TROPHY_OK", "artifacts/e22-l03-art/trophy", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
 CONTENT.update({"J21R07": "neon_c13", "J21R07DJ": "neon_c13", "J22L02RULEART": "neon_c13", "J22L02LIVEART": "house"})

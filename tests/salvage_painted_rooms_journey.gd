@@ -27,6 +27,16 @@ func _painted_rooms() -> void:
 		if body is StaticBody3D and (String(body.name).begins_with("Kickback") or body.name == "Cushion"):
 			for child in body.get_children():
 				if child is MeshInstance3D: child.material_override = deck
+	# E11's 4.5x2.7m mural at z=-20.5 otherwise occludes every League room.
+	# Hide only this legacy visual in the preview; request production fix from Claude.
+	var legacy_murals := 0
+	var legacy_mural: MeshInstance3D
+	for child in lab.lane.get_node("Lane").get_children():
+		if child is MeshInstance3D and child.mesh == lab._dressing._mural_mesh:
+			child.visible = false
+			legacy_mural = child
+			legacy_murals += 1
+	_check(legacy_murals == 1, "preview hides exactly the legacy lane mural")
 	# Test-only replacement of the stand-in House room. Production hook is Claude's.
 	var room_parent = lab.league_theme.environment.get_parent()
 	room_parent.remove_child(lab.league_theme.environment)
@@ -42,6 +52,8 @@ func _painted_rooms() -> void:
 	wall.material_override = material
 	var alley = lab.alley
 	var pictures := {}
+	# Let the initial hand transition settle before recording room evidence.
+	for i in 45: await process_frame
 	for spec in [[1, false], [2, false], [3, false], [4, false], [5, false], [6, false], [7, false], [8, false], [8, true]]:
 		var room_key := "championship" if spec[1] else "division_%02d" % spec[0]
 		var texture := load("res://assets/leagues/salvage/backdrop.league.salvage." + room_key + ".tres") as AtlasTexture
@@ -61,6 +73,19 @@ func _painted_rooms() -> void:
 			for i in 6: await process_frame
 			var image := await _shot()
 			if size.x == 540: pictures[key] = image
+			if _rendered():
+				# A changing alley alone cannot satisfy painted-wall visibility.
+				wall.visible = false
+				var hidden := await _shot()
+				var wall_share := _changed_share(image, hidden)
+				_check(wall_share > 0.005, "painted wall visible %s %s (%.3f)" % [key, str(size), wall_share])
+				wall.visible = true
+				if key == "d1" and size.x == 1280 and legacy_mural != null:
+					legacy_mural.visible = true
+					var overlap := await _shot()
+					_check(_changed_share(image, overlap) > 0.005, "legacy mural masks the painted wall")
+					if not artifact_dir.is_empty(): overlap.save_png(artifact_dir.path_join("legacy_mural_overlap.png"))
+					legacy_mural.visible = false
 			if _rendered() and not artifact_dir.is_empty():
 				image.save_png(artifact_dir.path_join("salvage_%s_%s.png" % [key, "portrait" if size.x == 540 else "landscape"]))
 	if _rendered():

@@ -1,6 +1,6 @@
 # E22-L03-ART — Salvage painted rooms and trophy
 
-Status: IN_PROGRESS, timed checkpoint 2026-11-30.
+Status: DONE (painted-art scope), 2026-11-30. Production binding is Claude's.
 
 ## Before authoring
 
@@ -30,3 +30,12 @@ service terms; no exclusive copyright or third-party licence asserted.
 Source workspace references (checked-in PNGs are durable sources):
 - /workspace/generated_images/exec-a94eb50e-9ba8-48f9-817e-57fe1cfb011f.png
 - /workspace/generated_images/exec-bbda1f40-6d0a-4656-acd8-d15b848f2ea1.png
+
+## Final validation session
+
+2026-11-30: no new image generation or source changes. Retained the IDs, provenance
+and native capture plan above. Corrected the preview by hiding E11's fallback
+mural only in the fixture; added direct painted-wall visibility checks and an
+overlap diagnostic. All nine stages reviewed in portrait and landscape with
+the real Salvage alley; trophy reviewed at both native sizes. Production mural
+suppression and manifest/environment hooks are handed to Claude in E22-L03-ART.md.

@@ -1,14 +1,15 @@
-# Wave 15 Codex — partial delivery index
+# Wave 15 Codex — painted-art delivery index
 
-Wave IN_PROGRESS, not closed. Timed sessions on 2026-11-30; latest session
-18:10:30–18:20:30 UTC (ten-minute limit).
+Codex's Wave 15 painted-art claims are DONE. The coordinator's wave remains open;
+production League integration is separate. Latest timed session 2026-11-30,
+22:12:39–22:22:39 UTC (ten-minute limit). Coordinator df665a1 merged at 62e0494.
 
 | Item | Status | Handoff |
 |---|---|---|
 | E21-R08 Miser Moll | DONE, pushed `10c658f` | [E21-R08.md](E21-R08.md) |
 | E21-R09 Grimewell | DONE | [E21-R09.md](E21-R09.md) |
 | E21-R10 Scrapjack and champion | DONE, pushed `8100280` | [E21-R10.md](E21-R10.md) |
-| E22-L03-ART rooms/Championship/trophy | IN_PROGRESS | [E22-L03-ART.md](E22-L03-ART.md) |
+| E22-L03-ART rooms/Championship/trophy | DONE (painted scope) | [E22-L03-ART.md](E22-L03-ART.md) |
 
 ## Owner capture review (local ignored files)
 
@@ -27,15 +28,21 @@ The previous session's X11 blocker is resolved without changing access control.
 
 ## Exact resume
 
-Read E22-L03-ART.md first. Resolve the room-preview visual discrepancy and review
-all nine stages, then finish painted-art delivery and hand the production hooks
-to Claude. Fetch/merge coordinator advances with a merge commit. E21-R10 is DONE;
-its native reaction/intro/defeat review and validation passed. No Wave 16 work.
-Next effort: Medium–High for E22-L03-ART.
+Codex's claims are complete. Claude integrates this branch, suppresses the legacy
+E11 mural that obscures League room pictures, and binds the Salvage room/signage,
+trophy and existing code-drawn theme hooks. Exact checklist and reproduction:
+[E22-L03-ART.md](E22-L03-ART.md). No Wave 16 work is authorized here. If live
+integration exposes a painted-art issue, resume its correction at Medium–High.
+
+Latest validation: unit/content and J22L03PAINT/J22L03TROPHY headless/rendered PASS;
+all eighteen room views and both trophy contacts inspected. PACK-A check PASS.
+No Web-export size or physical-device result claimed.
 
 Additional owner review:
 - artifacts/e21-r10/contact/rendered/{normal,reduced,champion_normal,champion_reduced}.png
 - Native evidence/status and exact remaining work in E21-R10.md.
 
-- artifacts/e22-l03-art/rooms/rendered/salvage_d{1..8,8c}_{portrait,landscape}.png (preview investigation pending).
+- artifacts/e22-l03-art/rooms/rendered/salvage_d{1..8,8c}_{portrait,landscape}.png (all eighteen reviewed with the legacy mural hidden in the test fixture).
 - artifacts/e22-l03-art/trophy/rendered/{normal,reduced}.png.
+
+- artifacts/e22-l03-art/rooms/rendered/legacy_mural_overlap.png: diagnostic of the production overlap Claude must fix.
