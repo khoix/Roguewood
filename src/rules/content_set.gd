@@ -52,7 +52,8 @@ const SETS := {
 const PENDING := {
 	"league.salvage": ["pin.chain", "pin.polished", "pin_mod.copper_coating", "ball.rebuilt", "ball_mod.title_weld", "charm.carbon_copy",
 		"ball.gold", "pin.iron", "ball_mod.ballast", "ball_mod.true_rail", "pin_mod.spread", "pin_mod.strongbox",
-		"charm.tin_tally", "charm.rubber_band", "charm.cast_iron", "charm.workshop", "charm.bare_metal", "charm.scrap_dealer"],
+		"charm.tin_tally", "charm.rubber_band", "charm.cast_iron", "charm.workshop", "charm.bare_metal", "charm.scrap_dealer",
+		"pin.patched", "pin_mod.patch", "consumable.quick_fix"],
 }
 
 ## The catalogue without the items of Leagues not yet live, unless `league_id` is one.

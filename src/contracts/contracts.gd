@@ -151,7 +151,7 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 	var ids := {}
 	for item in items:
 		if version < 2:
-			var uses_v2: bool = item.has("physics") or item.has("reach") or item.has("resists") or item.effects.any(func(e): return e.has("condition") or e.has("per") or e.op in V2_OPS or e.trigger in V2_TRIGGERS)
+			var uses_v2: bool = item.has("physics") or item.has("reach") or item.has("resists") or item.has("mends") or item.effects.any(func(e): return e.has("condition") or e.has("per") or e.op in V2_OPS or e.trigger in V2_TRIGGERS)
 			if uses_v2: errors.append(item.id + ": conditions, scaling, retriggers, growth and physics need catalogue v2")
 		if item.has("physics"):
 			# E18-C14: a ball modification may carry what it brings to its ball's roll;
@@ -173,6 +173,13 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			var ok_rule: bool = (item.category == "pin" and rule == "boss_rule.dull_pins") or (item.category in ["pin_mod", "ball_mod"] and rule == "boss_rule.rust")
 			if not ok_rule: errors.append(item.id + ": cannot resist " + str(rule))
 			elif not items.any(func(i): return i.id == rule and i.category == "boss_rule"): errors.append(item.id + ": resists unknown rule " + str(rule))
+		# E18-C26: what mends a modification through Rust: a pin its own, a pin
+		# modification its neighbours' (and then it must itself resist Rust).
+		if item.has("mends"):
+			if item.mends == "own" and item.category != "pin": errors.append(item.id + ": only a pin mends its own modification")
+			elif item.mends == "neighbours" and (item.category != "pin_mod" or "boss_rule.rust" not in item.get("resists", [])):
+				errors.append(item.id + ": only a pin modification that resists Rust mends its neighbours'")
+			elif item.mends not in ["own", "neighbours"]: errors.append(item.id + ": mends is own or neighbours")
 		if item.effects.any(func(e): return e.op == "copy_right") and (item.category != "charm" or item.effects.size() != 1):
 			errors.append(item.id + ": a copy is a Charm's only effect")
 		if ids.has(item.id): errors.append("Duplicate item ID: " + item.id)

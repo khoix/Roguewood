@@ -8,10 +8,15 @@ extends RefCounted
 ##     rack position for this frame; both return after the frame banks.
 ##   tactical.waive_rule (Rule Waiver): in a boss match, the rival's rules do not
 ##     apply for the rest of the frame (launch constraints, scoring loadout, bank).
+##   tactical.mend_match (Quick Fix, E18-C26): in a match with Rust, Rust is lifted for
+##     the rest of the match (every modification works); the lab keeps it as
+##     match_mended, saved with the attempt.
 ## Every play is an action {kind, item_id, roll, ...} kept in the frame's actions and
 ## saved with the attempt, so a reload neither repeats nor loses one.
 const Lane = preload("res://src/simulation/lane_spec.gd")
-const KINDS := {"consumable.nudge": "relocate_pin", "consumable.reserve_call": "reserve_swap", "consumable.rule_waiver": "waive_rule"}
+const RivalRules = preload("res://src/rules/rival_rules.gd")
+const KINDS := {"consumable.nudge": "relocate_pin", "consumable.reserve_call": "reserve_swap", "consumable.rule_waiver": "waive_rule",
+	"consumable.quick_fix": "mend_match"}
 ## Spots are adjacent when they are neighbours in the triangle (one pin spacing).
 const ADJACENT := Lane.PIN_SPACING * 1.05
 
@@ -24,10 +29,11 @@ static func describe(item_id: String) -> String:
 		"relocate_pin": return "Before roll 2: Move a standing pin to an adjacent empty spot"
 		"reserve_swap": return "Before roll 1: A reserve pin plays at a rack position this frame"
 		"waive_rule": return "Boss match: The rival's rules are off for this frame"
+		"mend_match": return "Rust match: Rust is lifted for the rest of the match"
 	return ""
 
 ## Why a tactic cannot be played now ("" when it can). at: {roll_index, thrown (rolls
-## thrown this frame), boss, rules, rack, run, actions}.
+## thrown this frame), boss, rules, rack, run, actions, mended (a Quick Fix this match)}.
 static func blocked(item_id: String, at: Dictionary) -> String:
 	match kind(item_id):
 		"relocate_pin":
@@ -47,6 +53,13 @@ static func blocked(item_id: String, at: Dictionary) -> String:
 				return "Rule Waiver is only played in a boss match."
 			if waived(at.actions):
 				return "Rule Waiver: The rules are already waived this frame."
+		"mend_match":
+			if not RivalRules.mods_off(at.rules):
+				return "Quick Fix is played in a match with Rust."
+			if bool(at.get("mended", false)):
+				return "Quick Fix: Rust is already lifted this match."
+			if waived(at.actions):
+				return "Quick Fix: The rules are already waived this frame."
 		_:
 			return "not an instant tactic"
 	return ""
@@ -101,9 +114,12 @@ static func restore_swaps(run: RefCounted, actions: Array) -> void:
 static func waived(actions: Array) -> bool:
 	return actions.any(func(a): return a.kind == "waive_rule")
 
-## The rules in force: a Rule Waiver this frame suspends all of them.
-static func active_rules(rules: Array, actions: Array) -> Array:
-	return [] if waived(actions) else rules
+## The rules in force: a Rule Waiver this frame suspends all of them; a Quick Fix
+## this match (mended) lifts Rust.
+static func active_rules(rules: Array, actions: Array, mended: bool = false) -> Array:
+	if waived(actions):
+		return []
+	return rules.filter(func(r): return RivalRules.kind(r) != "no_mods") if mended else rules
 
 ## One explanation line per action. names: item id -> name.
 static func text(action: Dictionary, names: Dictionary) -> String:
@@ -115,4 +131,6 @@ static func text(action: Dictionary, names: Dictionary) -> String:
 				names.get(action.called, action.called), int(action.position), names.get(action.displaced, action.displaced), int(action.reserve)]
 		"waive_rule":
 			return "Rule Waiver: %s waived for this frame." % " + ".join(action.rules.map(func(r): return names.get(r, r)))
+		"mend_match":
+			return "Quick Fix: Rust lifted for the rest of this match."
 	return ""

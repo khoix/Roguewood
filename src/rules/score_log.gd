@@ -228,6 +228,10 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 	# E18-C22: the rival rules it shrugs off.
 	for rule in item.get("resists", []):
 		parts.append("Dull Pins cannot halve it" if rule == "boss_rule.dull_pins" else ("Rust cannot switch it off" if rule == "boss_rule.rust" else "resists " + names.get(rule, rule)))
+	# E18-C26: the modifications it keeps working through Rust.
+	match String(item.get("mends", "")):
+		"own": parts.append("its modification works through Rust")
+		"neighbours": parts.append("its neighbours' modifications work through Rust")
 	var physics: Dictionary = item.get("physics", {})
 	if physics.has("spin_response"):
 		parts.append("hook ×%s" % String.num(physics.spin_response, 2))

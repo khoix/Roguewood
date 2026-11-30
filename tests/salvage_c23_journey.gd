@@ -105,6 +105,10 @@ func _champion_spine() -> void:
 	_check(not lines_seen.any(func(l): return l.contains("Copper Coating")), "while the Coating does nothing")
 	_check(lab.run.rack[3].mod == "pin_mod.copper_coating" and lab.run.cards[rebuilt].mod == "ball_mod.title_weld", "the run keeps both modifications")
 
+## The rules the independent resolution applies (J03C26 lifts Rust after a Quick Fix).
+func _expected_rules() -> Array:
+	return lab.division.rules()
+
 ## The card to arm before a frame ("" throws whatever is armed); J03C24 overrides it.
 func _to_arm() -> String:
 	return rebuilt
@@ -113,7 +117,7 @@ func _to_arm() -> String:
 ## against an independent resolution with what resists the rules, the card's modification
 ## and its growth.
 func _rule_frame(shots: Array, spins: Array, label: String) -> Dictionary:
-	var rules: Array = lab.division.rules()
+	var rules: Array = _expected_rules()
 	var uid := _to_arm()
 	if not uid.is_empty():
 		await _aim()

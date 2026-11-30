@@ -418,6 +418,13 @@
               "chosen_neighbour"
             ]
           },
+          "mends": {
+            "type": "string",
+            "enum": [
+              "own",
+              "neighbours"
+            ]
+          },
           "resists": {
             "type": "array",
             "minItems": 1,

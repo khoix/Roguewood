@@ -44,6 +44,12 @@ static func build(parts: Dictionary, content: Dictionary, content_set: String = 
 	# when none were played), so it is not one of the required LAB_KEYS.
 	if not parts.lab.get("frame_actions", []).is_empty():
 		lab["frame_actions"] = parts.lab.frame_actions.duplicate(true)
+	# E18-C22: each thrown ball card's growth this frame (roll -> growth), and E18-C26:
+	# a Quick Fix lifting Rust for the rest of the match. Optional, like frame_actions.
+	if not parts.lab.get("frame_growth", {}).is_empty():
+		lab["frame_growth"] = parts.lab.frame_growth.duplicate(true)
+	if bool(parts.lab.get("match_mended", false)):
+		lab["match_mended"] = true
 	var out := {"attempt": int(parts.attempt), "seed": int(parts.seed), "phase": parts.phase, "content": content.duplicate(),
 		"content_set": content_set, "lab": lab, "run": parts.run.to_dict(), "shop": parts.shop.to_dict(),
 		"division": league_dict(parts.division.to_dict()), "equipment": parts.equipment.to_dict()}
@@ -147,6 +153,11 @@ static func normalized_lab(lab: Dictionary) -> Dictionary:
 			fixed[int(roll)] = out[key][roll]
 		out[key] = fixed
 	out["frame_actions"] = out.get("frame_actions", [])
+	var growth := {}
+	for roll in out.get("frame_growth", {}):
+		growth[int(roll)] = int(out.frame_growth[roll])
+	out["frame_growth"] = growth
+	out["match_mended"] = bool(out.get("match_mended", false))
 	for report in out.frame_reports:
 		_int_launch(report.launch)
 		report.roll_result.roll_index = int(report.roll_result.roll_index)

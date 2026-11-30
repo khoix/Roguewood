@@ -248,3 +248,11 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
   - Condition `unmodified` (boolean): no scored pin and no roll carries a modification. FrameBuilder sets a roll's `modified` when a ball modification was played with it; tactical cards do not count.
 - **Charm trigger `sold`:** an unconditional, unscaled payout. RunInventory pays it (as `item_income`) when another item is sold or replaced in the shop; selling the Charm itself pays nothing. A frame accepts the trigger and never applies it, like `match_end`.
 
+
+**E18-C26 (repair beats Rust; owner, 2026-11-30):**
+- **Catalogue v2 item field `mends`:**
+  - `"own"`, on a pin only (the Patched Pin): the modification on that pin keeps working through Rust.
+  - `"neighbours"`, on a pin modification that itself resists Rust only (the Patch): the modifications on its pin's neighbours (FrameRules `NEIGHBOURS`) keep working through Rust.
+  - `RivalRules.mended(loadout, position, item_of, rules)` decides it; `frame_loadout` keeps a mended modification on the scored rack. Ball modifications are not mended.
+- **Tactic `mend_match` (Quick Fix):** played in a match with Rust (`no_mods`), once a match. Rust is lifted for the rest of the match: `Tactics.active_rules(rules, actions, mended)` drops it, and every other rule stays. The throw lab keeps it as `match_mended`, reset at each new match.
+- **Attempt snapshot (additive, optional keys of `lab`):** `match_mended` (true when set) and `frame_growth` (roll to the thrown ball card's growth, E18-C22; it was restored but not written before). Older saves have neither.

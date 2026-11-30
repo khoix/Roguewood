@@ -179,6 +179,7 @@ var _equipment_model := ""
 var _kept_last_frame := ""
 var frame_mods: Dictionary = {} # roll index -> ball modification of the thrown card
 var frame_growth: Dictionary = {} # E18-C22: roll index -> the thrown card's growth
+var match_mended := false # E18-C26: a Quick Fix lifted Rust for the rest of this match
 var run: RunInventory
 var shop: Shop
 var shop_panel: ShopPanel
@@ -511,7 +512,7 @@ func _on_card(uid: String) -> void:
 ## E18-C06: the rules in force this frame (the rival's, unless a Rule Waiver
 ## suspended them). Introductions, badges and results still name the rival's rules.
 func active_rules() -> Array:
-	return Tactics.active_rules(division.rules(), frame_actions) if division != null else []
+	return Tactics.active_rules(division.rules(), frame_actions, match_mended) if division != null else []
 
 func _refuse_tactic(reason: String) -> void:
 	last_cancel = "tactic"
@@ -523,7 +524,7 @@ func _refuse_tactic(reason: String) -> void:
 func _open_tactic(uid: String) -> void:
 	var item_id := _item_of(uid)
 	var reason := Tactics.blocked(item_id, {"roll_index": roll_index, "thrown": frame_reports.size(), "boss": division.is_boss(),
-		"rules": division.rules(), "rack": rack, "run": run, "actions": frame_actions})
+		"rules": division.rules(), "rack": rack, "run": run, "actions": frame_actions, "mended": match_mended})
 	if reason.is_empty() and roll_index in equipment.tactical_rolls:
 		reason = "One tactical card per roll."
 	if not reason.is_empty():
@@ -570,6 +571,10 @@ func _tactic_step() -> void:
 			text = "Rule Waiver: %s will not apply for the rest of this frame." % " + ".join(rules)
 			labels.append("Waive %s" % " + ".join(rules))
 			values.append(true)
+		"mend_match":
+			text = "Quick Fix: Rust is lifted for the rest of this match, so every modification works."
+			labels.append("Lift Rust")
+			values.append(true)
 	_tactic.values = values
 	tactic_sheet.open(text, labels)
 	_update_status()
@@ -594,6 +599,8 @@ func _on_tactic_choice(index: int) -> void:
 				"displaced": run.rack[value].item_id, "restored": false})
 		"waive_rule":
 			_play_tactic({"rules": division.rules().duplicate()})
+		"mend_match":
+			_play_tactic({})
 
 ## Spends the card and applies the tactic now, before the throw; saved at once.
 func _play_tactic(fields: Dictionary) -> void:
@@ -609,12 +616,14 @@ func _play_tactic(fields: Dictionary) -> void:
 			rack = Tactics.apply_nudge(rack, int(action.position), int(action.to))
 		"reserve_swap":
 			Tactics.swap_reserve(run, int(action.reserve), int(action.position))
+		"mend_match":
+			match_mended = true
 	frame_actions.append(action)
 	frame_tactics[roll_index] = [action.item_id]
 	armed_tactical = "" # one tactical card per roll
 	_tactic = {}
 	tactic_sheet.hide()
-	if action.kind == "waive_rule":
+	if action.kind in ["waive_rule", "mend_match"]:
 		state = "aim"
 		_checkpoint("aim")
 		_update_status()
@@ -1109,6 +1118,8 @@ func _score_frame() -> void:
 	# A rival's rule decides what the match banks; the calculation above stays as resolved.
 	for action in frame_actions: # E18-C06: each tactic played this frame, before the rule lines
 		steps.append({"phase": "rule", "symbol": "◆", "pin": 0, "text": Tactics.text(action, _names), "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": int(result.score)})
+	if match_mended and not frame_actions.any(func(a): return a.kind == "mend_match") and RivalRules.mods_off(division.rules()):
+		steps.append({"phase": "rule", "symbol": "◆", "pin": 0, "text": "Quick Fix: Rust is lifted for this match.", "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": int(result.score)})
 	var banked: Dictionary = RivalRules.bank(active_rules(), result)
 	for note in banked.notes:
 		steps.append({"phase": "rule", "symbol": "✕", "pin": 0, "text": note, "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": banked.score})
@@ -1241,6 +1252,7 @@ func _next_practice_game() -> void:
 	_kept_last_frame = ""
 	_advance_frame()
 	match_number += 1
+	match_mended = false
 	match_frame = 1
 	division.next_match()
 	equipment.start_match()
@@ -1317,6 +1329,7 @@ func _start_next_match() -> void:
 	_kept_last_frame = ""
 	_advance_frame()
 	match_number += 1
+	match_mended = false
 	match_frame = 1
 	division.next_match()
 	if settings.equipment != _equipment_model or _equipment_model == "direct":
@@ -1606,7 +1619,7 @@ func _checkpoint(phase: String) -> void:
 			"score": s.result.score, "income": s.income, "match_over": s.match_over, "match_won": s.match_won, "frame_number": s.frame_number}
 	var lab := {"frame_number": frame_number, "roll_index": roll_index, "match_number": match_number, "match_frame": match_frame,
 		"total_score": total_score, "launch_serial": _launch_serial, "rack": rack, "frame_reports": frame_reports,
-		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
+		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "match_mended": match_mended, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
 		"settlement": settlement, "last_scored": last_scored, "pending": pending_launch if phase == "committed" else null,
 		"result": _result_view if phase == "division_over" else null}
 	var saving := Time.get_ticks_usec()
@@ -1655,6 +1668,7 @@ func _restore(payload: Dictionary) -> void:
 	frame_actions = lab.get("frame_actions", [])
 	frame_mods = lab.frame_mods
 	frame_growth = lab.get("frame_growth", {})
+	match_mended = bool(lab.get("match_mended", false))
 	_kept_last_frame = lab.kept_last_frame
 	_equipment_model = lab.equipment_model
 	settlement = lab.settlement if lab.settlement is Dictionary else {}
@@ -2372,6 +2386,8 @@ func _refresh_hud() -> void:
 			view.badge = "%s ⓘ" % " + ".join(rule_names)
 			if Tactics.waived(frame_actions):
 				view.badge = view.badge.replace(" ⓘ", " — waived this frame ⓘ")
+			elif match_mended:
+				view.badge = view.badge.replace(" ⓘ", " — Rust lifted ⓘ")
 		else:
 			view.badge = "Boss: %s ⓘ" % rival.name
 		view.rule_text = "%s — target %d in two frames.\n%s\nFirst clear: %s" % [rival.name, int(boss.target), RivalRules.summaries(_rival_rules(rival)), reward]
