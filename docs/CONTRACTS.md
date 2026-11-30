@@ -203,3 +203,21 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
   - `mods_off(rules)` tells the lab to play no ball modification, in the scoring or the roll.
 - **Lane conditions:** `LaneSpec.lane_force(condition, f, x, velocity, mass)`. Grit: −1.0 N per m/s of horizontal velocity before 9.144 m. Warped Boards: +0.12 m/s² × mass toward +x from 6.096 to 12.192 m. Zero off the lane surface and for a ball with `oil_hold`. The oil is unchanged.
 - **Score steps:** a payout step under Frugal House may carry `struck: true`.
+
+**E18-C21 (PROX-1, the neighbour items; docs/ideas/PROX-1.md):**
+- **Neighbours:** `FrameRules.NEIGHBOURS`, the rack spots one pin-spacing apart (Nudge's adjacency): 1–2, 2–4, 3–4, 4–4, 5–6, 6–4, 7–2, 8–4, 9–4 and 10–2 neighbours.
+- **Frame v2:** a pin's optional `modified` (boolean; FrameBuilder sets it when the pin carries a modification of its own).
+  - Per counts `fallen_neighbours`, `standing_neighbours` and `modified_neighbours`.
+  - Condition `all_neighbours_fallen` (boolean).
+  - Both belong to a pin's own effects, its modification's included.
+- **Op `copy_right`:** a Charm's only effect (trigger `charm`, amount 1, no condition or `per`).
+  - The Charm acts as a full copy of the Charm to its right: that Charm's charm and after-bank effects, with its conditions and growth, payouts included.
+  - Its `grow_value` is not copied; growth stays with the original.
+  - A chain of copies resolves to the first Charm that is not a copy. The last slot, or a chain that runs off the row, copies nothing.
+  - Copied events keep the copy's own source (`charm:N`) and add `copy_of` (the copied item) and `copy_slot`. The score log reads "Charm N <name> · Copy of <name>".
+- **Catalogue v2:** op `copy_right` (a Charm's only effect); the per counts and condition above (pins and pin modifications only); item `reach: "chosen_neighbour"` (pin modifications only).
+- **Spread's reach:** with `reach: "chosen_neighbour"`, FrameBuilder's `loadout.pin_mod_links` (position → neighbouring position) gives that modification's effects to the linked pin too.
+  - The log names it after the modification.
+  - That pin is not `modified` by it.
+  - A link whose spot carries no such modification does nothing (Rust takes the modifications away). A link to a spot that is not a neighbour is an error.
+  - Saving and choosing the link is the next claim (Spread's placement).

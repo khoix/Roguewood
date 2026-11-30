@@ -189,6 +189,12 @@ CONTENT.update({"J03C13": "neon_c13"})
 CONTENT.update({"J03C20": "salvage_c20"})
 CONTENT.update({"J21R05": "neon_c13"})
 CONTENT.update({"J21R06": "neon_c13"})
+JOURNEYS["J21R08C"] = ("res://tests/moll_art_contact.gd", "ROGUEWOOD_MOLL_CONTACT_OK", "artifacts/e21-r08/contact", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
+JOURNEYS["J21R08"] = ("res://tests/moll_art_journey.gd", "ROGUEWOOD_J03C20_OK", "artifacts/e21-r08/native", tuple("miser_moll_" + s for s in ["intro", "landscape", "normal", "reduced", "reaction", "defeated"]) + ("c20_frugal_house", "c20_dull_pins", "c20_champion"), 900, ["--fixed-fps", "60"])
+CONTENT["J21R08"] = "salvage_c20"
+JOURNEYS["J21R09C"] = ("res://tests/grimewell_art_contact.gd", "ROGUEWOOD_GRIMEWELL_CONTACT_OK", "artifacts/e21-r09/contact", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
+JOURNEYS["J21R09"] = ("res://tests/grimewell_art_journey.gd", "ROGUEWOOD_J03C20_OK", "artifacts/e21-r09/native", tuple("grimewell_" + s for s in ["intro", "landscape", "normal", "reduced", "reaction", "defeated"]) + ("c20_frugal_house", "c20_dull_pins", "c20_champion"), 900, ["--fixed-fps", "60"])
+CONTENT["J21R09"] = "salvage_c20"
 CONTENT.update({"J21R07": "neon_c13", "J21R07DJ": "neon_c13", "J22L02RULEART": "neon_c13", "J22L02LIVEART": "house"})
 # Multi-stage journeys whose stages are different scripts, content and save
 # directories: J06 plays the slice's two Divisions, then the E09 lab Division.
@@ -351,6 +357,10 @@ JOURNEYS["JUIA9N"] = ("res://tests/neon_celebration_journey.gd", "ROGUEWOOD_UIA9
 JOURNEYS["JUIA9NB"] = ("res://tests/neon_celebration_boss_journey.gd", "ROGUEWOOD_J22L02_OK", "artifacts/ui-a9-n/boss",
                        tuple(f"neon_boss_d{i:02d}" for i in range(1, 9)) + ("j22n_champion",), 1800, ["--fixed-fps", "60"])
 CONTENT["JUIA9NB"] = "house"
+# UI-A9-S (Claude, 2026-11-30): the eighteen Salvage celebrations (Salvage is not live
+# yet; its scene list waits beside the scenes for E22-L03).
+JOURNEYS["JUIA9S"] = ("res://tests/salvage_celebration_journey.gd", "ROGUEWOOD_UIA9S_OK", "artifacts/ui-a9-s/scenes",
+                      ("strike_crusher", "spare_wrench", "boss_scrapjack_champion_trophy_reduced"), 300, [])
 
 JOURNEYS["JUIA9HV"] = ("res://tests/house_celebration_live_journey.gd", "ROGUEWOOD_UIA9HV_OK", "artifacts/ui-a9-h/live",
                        ("live_strike", "live_spare", "celebration_strike", "scoring", "strike", "spare", "open"), 300, ["--fixed-fps", "60"])

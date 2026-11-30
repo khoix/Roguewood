@@ -143,13 +143,15 @@ static func _in_enum(value: Variant, options: Array) -> bool:
 ## first-direct-pin retrigger, match-end growth and item physics profiles; a v1
 ## catalogue may use none of them.
 const V2_TRIGGERS := ["match_end"]
-const V2_OPS := ["retrigger", "transform"]
+const V2_OPS := ["retrigger", "transform", "copy_right"]
+## E18-C21: neighbour counts and conditions belong to pins and pin modifications.
+const NEIGHBOUR_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
 
 static func _catalogue(items: Array, version: int, errors: Array[String]) -> void:
 	var ids := {}
 	for item in items:
 		if version < 2:
-			var uses_v2: bool = item.has("physics") or item.effects.any(func(e): return e.has("condition") or e.has("per") or e.op in V2_OPS or e.trigger in V2_TRIGGERS)
+			var uses_v2: bool = item.has("physics") or item.has("reach") or item.effects.any(func(e): return e.has("condition") or e.has("per") or e.op in V2_OPS or e.trigger in V2_TRIGGERS)
 			if uses_v2: errors.append(item.id + ": conditions, scaling, retriggers, growth and physics need catalogue v2")
 		if item.has("physics"):
 			# E18-C14: a ball modification may carry what it brings to its ball's roll;
@@ -163,6 +165,10 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			if item.physics.has("gutter_rebound") and item.category != "ball_mod": errors.append(item.id + ": the gutter rebound belongs to a ball modification")
 			if item.category == "pin" and item.physics.has("spin_response"): errors.append(item.id + ": pins have no spin response")
 			if item.category == "ball" and item.physics.has("bounce"): errors.append(item.id + ": ball bounce is fixed")
+		# E18-C21: Spread's reach (its modification also works on one neighbour the player picks).
+		if item.has("reach") and item.category != "pin_mod": errors.append(item.id + ": only a pin modification reaches a neighbour")
+		if item.effects.any(func(e): return e.op == "copy_right") and (item.category != "charm" or item.effects.size() != 1):
+			errors.append(item.id + ": a copy is a Charm's only effect")
 		if ids.has(item.id): errors.append("Duplicate item ID: " + item.id)
 		ids[item.id] = true
 		if not item.id.begins_with(item.category + "."): errors.append(item.id + ": ID prefix must match category")
@@ -183,6 +189,10 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			for key in ["felled_curved", "first_hit"]:
 				if effect.get("condition", {}).has(key) and (item.category not in ["pin", "pin_mod"] or effect.trigger != "fallen"):
 					errors.append(item.id + ": %s belongs to a pin's fallen effects" % key)
+			if effect.op == "copy_right" and (effect.trigger != "charm" or effect.amount != 1 or effect.has("per") or effect.has("condition")):
+				errors.append(item.id + ": copy_right is an unconditional, unscaled charm effect of amount 1")
+			if (effect.has("per") and String(effect.per) in NEIGHBOUR_PER) or effect.get("condition", {}).has("all_neighbours_fallen"):
+				if item.category not in ["pin", "pin_mod"]: errors.append(item.id + ": neighbour counts and conditions belong to pins and pin modifications")
 			if effect.op == "transform":
 				var into: Variant = effect.get("into")
 				if item.category != "pin" or effect.trigger != "fallen" or effect.amount != floor(effect.amount) or effect.amount < 1 or effect.amount > 100 or effect.has("per"):

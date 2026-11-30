@@ -346,6 +346,20 @@ jobs:
         run: |
           python3 tools/qa.py e2e --journey J21R07C
           xvfb-run -a python3 tools/qa.py e2e --journey J21R07C --rendered
+      - name: Miser Moll art (E21-R08)
+        if: matrix.shard == 'art'
+        run: |
+          python3 tools/qa.py e2e --journey J21R08
+          xvfb-run -a python3 tools/qa.py e2e --journey J21R08 --rendered
+          python3 tools/qa.py e2e --journey J21R08C
+          xvfb-run -a python3 tools/qa.py e2e --journey J21R08C --rendered
+      - name: Grimewell art (E21-R09)
+        if: matrix.shard == 'art'
+        run: |
+          python3 tools/qa.py e2e --journey J21R09C
+          xvfb-run -a python3 tools/qa.py e2e --journey J21R09C --rendered
+          python3 tools/qa.py e2e --journey J21R09
+          xvfb-run -a python3 tools/qa.py e2e --journey J21R09 --rendered
       - name: Neon environment and signage art (E22-L02-ART session 1)
         if: matrix.shard == 'art'
         run: |
@@ -451,6 +465,11 @@ jobs:
           xvfb-run -a python3 tools/qa.py e2e --journey JUIA9N --rendered
           python3 tools/qa.py e2e --journey JUIA9NB
           xvfb-run -a python3 tools/qa.py e2e --journey JUIA9NB --rendered
+      - name: Salvage celebrations, scenes (UI-A9-S)
+        if: matrix.shard == 'art'
+        run: |
+          python3 tools/qa.py e2e --journey JUIA9S
+          xvfb-run -a python3 tools/qa.py e2e --journey JUIA9S --rendered
       - name: House celebration sound routing (UI-A9-H)
         if: matrix.shard == 'art'
         run: |
