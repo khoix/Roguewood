@@ -1559,3 +1559,19 @@ Original, drawn in code; no images, samples or outside references:
 - `src/presentation/alley_interior.gd`: the alley's structure and decorations in 3D, as boxes merged per material, with flat colours and no textures.
 
 The House and Neon room pictures (Codex's, ledgered above) are reused unchanged as the alley's back wall.
+
+## E21-R08 — Miser Moll (2026-11-30, IN_PROGRESS)
+
+Original OpenAI image generation and image edit; prompt/provenance record:
+`docs/art/briefs/E21-R08.md`. No external donor art. Applicable OpenAI service
+terms, without a claim of exclusive copyright. Final PNGs are the source assets;
+no redundant source copy is shipped. Runtime manifest binds the portrait and the
+Clubhouse resolves the plaque by filename. Native acceptance remains incomplete.
+
+| Asset | SHA-256 |
+|---|---|
+| `assets/rivals/miser_moll.png` | `942ab4cbb905088b266371c038e64b7e81be720e22c52825d5caffac4490156b` |
+| `assets/clubhouse/plaque.miser_moll.png` | `11abd788e26354b981fc1bd98c7fd74ca707913bc2c4464ea82e0213c4d04e26` |
+
+The owner-supplied ChatGPT Library share required sign-in; it was not downloaded,
+reviewed or used. PACK-A import settings applied to both new runtime images.

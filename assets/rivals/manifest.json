@@ -128,5 +128,11 @@
     "rule": "boss_rule.clean_sweep",
     "reward": "",
     "lane": "polish"
+  },
+  "rival.miser_moll": {
+    "source": "res://assets/rivals/miser_moll.png",
+    "rule": "boss_rule.frugal_house",
+    "reward": "",
+    "lane": ""
   }
 }

@@ -346,6 +346,11 @@ jobs:
         run: |
           python3 tools/qa.py e2e --journey J21R07C
           xvfb-run -a python3 tools/qa.py e2e --journey J21R07C --rendered
+      - name: Miser Moll contact art (E21-R08)
+        if: matrix.shard == 'art'
+        run: |
+          python3 tools/qa.py e2e --journey J21R08C
+          xvfb-run -a python3 tools/qa.py e2e --journey J21R08C --rendered
       - name: Neon environment and signage art (E22-L02-ART session 1)
         if: matrix.shard == 'art'
         run: |
