@@ -25,7 +25,8 @@ Updated 2026-11-25, Wave 15 open (Waves 1–14 merged; Wave 14 closed by PR #69,
 - **Catalogue (2026-11-25):** 123 entries, all playable: 104 items (10 balls, 13 pins, 52 Charms, 7 ball and 5 pin modifications, 9 tactical cards, 8 shop upgrades), 10 boss rules, 6 lane conditions and 3 kits. 107 have final artwork, and 105 have effects and sound.
 - **Merged (PR #70):** UI-A8, the League backdrops and the 3D alley around the lane, every Division dressed; UI-51, the pin placement sheet.
 - **Also merged:** UI-A8b (PR #71), UI-A8c, the House moon's arch (PR #72).
-- **On `claude/roguewood-build`, awaiting merge (PR #73):** UI-52 (the reticle back to its start each frame); PROX-1 complete: Salvage's plan takes the four neighbour items (E17-L03b), their engine pieces (E18-C21) and Spread's pick on the rack map.
+- **Merged (PR #73):** UI-52; PROX-1; Codex's Miser Moll and Grimewell; Salvage's code-drawn theme (celebrations, music, alley, backdrop, pin deck).
+- **On `claude/roguewood-build`, awaiting merge:** Codex's Scrapjack and his champion (E21-R10); Salvage's rule pieces for its first items (E18-C22); DC-S1, its unlock spine of six items (E18-C23), kept out of House and Neon until Salvage goes live.
 - **Not started:** E23 (difficulty, medals, endless polish), E24 (balance), E25 (onboarding and accessibility beyond the tutorial), the phone builds (E26-P), E27 to E29.
 
 ## What was wrong with the earlier plan, and what changes
@@ -54,7 +55,7 @@ Updated 2026-11-25, Wave 15 open (Waves 1–14 merged; Wave 14 closed by PR #69,
 - Codex never changes scoring, economy or Career rules.
 - **Changed by the owner, 2026-11-24 (Codex was out of tokens until Sunday):** "Assign yourself anything you can do. Taking as much off of Codex as possible."
   - **Claude now makes every art piece that can be drawn in code or a shader, and the audio.** That covers celebrations and their stings, backdrops and the alley around the lane, pin-deck finishes, button sounds, Web art compression, and converting supplied music.
-  - Done so far: UI-A9-N, AV-UI1, PACK-A, UI-A8, UI-A8b, UI-A8c, UI-52, PROX-1 (E17-L03b, E18-C21, Spread's placement).
+  - Done so far: UI-A9-N, AV-UI1, PACK-A, UI-A8, UI-A8b, UI-A8c, UI-52, PROX-1 (E17-L03b, E18-C21, Spread's placement), Salvage's code-drawn theme (UI-A9-S, music, UI-A8-S), E18-C22 and DC-S1 (E18-C23); Codex's E21-R08 to R10.
   - **Codex keeps the painted raster art:** rival portraits and plaques, League environments (the room pictures) and trophies, and item art (AV batches).
   - From Salvage on, each League's theme splits the same way (docs/prompts/codex-wave15-session.md).
 
