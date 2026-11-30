@@ -90,10 +90,19 @@ static func _has(rule_ids: Array, mechanic: String) -> bool:
 static func mods_off(rule_ids: Array) -> bool:
 	return _has(rule_ids, "no_mods")
 
+## E18-C22: whether a modification plays under these rules. Rust switches every
+## modification off, except one that resists it (its item's `resists` lists Rust).
+static func mod_plays(rule_ids: Array, mod_item: Dictionary) -> bool:
+	if not mods_off(rule_ids):
+		return true
+	return rule_ids.any(func(r): return kind(r) == "no_mods" and r in mod_item.get("resists", []))
+
 ## The loadout FrameBuilder scores: House Pins racks plain Wood in every position
 ## (the pins' own effects and growth are off; pin modifications stay attached);
 ## Rust takes the pin modifications off the scored rack.
-static func frame_loadout(rule_ids: Array, loadout: Dictionary) -> Dictionary:
+## `item_of` (E18-C22): looks an item up by id, so a modification that resists Rust
+## stays on the scored rack.
+static func frame_loadout(rule_ids: Array, loadout: Dictionary, item_of: Callable = Callable()) -> Dictionary:
 	if not _has(rule_ids, "plain_rack") and not mods_off(rule_ids):
 		return loadout
 	var out := loadout.duplicate(true)
@@ -102,7 +111,13 @@ static func frame_loadout(rule_ids: Array, loadout: Dictionary) -> Dictionary:
 			out.pins[position] = WOOD
 		out["pin_growth"] = {}
 	if mods_off(rule_ids):
-		out["pin_mods"] = {}
+		var kept := {}
+		if item_of.is_valid():
+			for position in loadout.get("pin_mods", {}):
+				var mod_id: String = loadout.pin_mods[position]
+				if mod_plays(rule_ids, item_of.call(mod_id)):
+					kept[position] = mod_id
+		out["pin_mods"] = kept
 	return out
 
 ## The frame context with what the rules change in the calculation: Dull Pins'

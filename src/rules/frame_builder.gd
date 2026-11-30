@@ -108,6 +108,9 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 			"growth": int(pin_growth.get(position, pin_growth.get(str(position), 0)))})
 		if not mod_id.is_empty():
 			pins[-1]["modified"] = true
+		# E18-C22: a pin that resists Dull Pins keeps its full Value.
+		if "boss_rule.dull_pins" in pin.get("resists", []):
+			pins[-1]["unscaled"] = true
 	_spread(loadout, catalogue, pins, owners, errors)
 	var rolls: Array = []
 	for report in reports:
@@ -132,6 +135,11 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		rolls.append({"roll_index": int(result.roll_index), "ball_id": ball.id, "fallen_positions": result.fallen_positions.duplicate(),
 			"accuracy": result.accuracy, "effects": effects, "first_direct": first_direct(report.knockdown_log), "last_fallen": last_fallen(report.knockdown_log),
 			"curved": Lane.is_curved(float(report.launch.spin))})
+		# E18-C22: the thrown card's growth (the modifications it has carried).
+		var roll_growth: Dictionary = loadout.get("roll_growth", {})
+		var grown := int(roll_growth.get(int(result.roll_index), roll_growth.get(str(int(result.roll_index)), 0)))
+		if grown > 0:
+			rolls[-1]["growth"] = grown
 		for flag in ["rebounded", "left_side"]:
 			if bool(report.knockdown_log.get(flag, false)):
 				rolls[-1][flag] = true
@@ -152,6 +160,8 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		frame_context["lane_condition"] = String(context.lane_condition)
 	if context.has("pin_value_scale") and float(context.pin_value_scale) < 1.0:
 		frame_context["pin_value_scale"] = float(context.pin_value_scale)
+	if not context.get("rival_rules", []).is_empty():
+		frame_context["rival_rules"] = context.rival_rules.duplicate()
 	var frame := {"schema_version": 2, "pins": pins, "rolls": rolls, "charms": charms, "context": frame_context}
 	if errors.is_empty():
 		errors.append_array(Rules.validate(frame))

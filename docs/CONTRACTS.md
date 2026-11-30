@@ -221,3 +221,13 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
   - That pin is not `modified` by it.
   - A link whose spot carries no such modification does nothing (Rust takes the modifications away). A link to a spot that is not a neighbour is an error.
   - Saving and choosing the link is the next claim (Spread's placement).
+
+**E18-C22 (Salvage's rule pieces for its first items):**
+- **Catalogue v2 `resists`** (a list of boss rule ids): a pin may resist `boss_rule.dull_pins`, a pin or ball modification `boss_rule.rust`, and nothing else. Each must be a catalogue boss rule.
+- **Frame v2:**
+  - A pin's optional `unscaled` (boolean; FrameBuilder sets it for a pin whose item resists Dull Pins): `pin_value_scale` does not apply to the Value from that pin, its modification's included.
+  - Context `rival_rules` (the boss rule ids in force; FrameBuilder copies a non-empty list) and condition `rule` (a non-empty list of boss rule ids; one is in force). A catalogue condition must name catalogue boss rules.
+  - A roll's optional `growth` (a whole count; FrameBuilder copies `loadout.roll_growth[roll]`), read by `per growth` on a ball's effects.
+- **Rust:** `RivalRules.mod_plays(rules, mod_item)`. `frame_loadout(rules, loadout, item_of)` keeps the pin modifications that resist Rust (with no lookup it drops them all, as before). The lab plays a resisting ball modification in the roll and the scoring.
+- **Run state:** fitting a ball modification to a ball card adds one to that card's `growth` (the modifications it has carried). The lab saves the thrown card's growth per roll (`frame_growth`, additive) and passes it as `roll_growth`.
+

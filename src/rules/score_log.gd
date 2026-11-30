@@ -219,6 +219,9 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 		if effect.has("condition"):
 			text += " (%s)" % condition_text(effect.condition)
 		parts.append(text)
+	# E18-C22: the rival rules it shrugs off.
+	for rule in item.get("resists", []):
+		parts.append("Dull Pins cannot halve it" if rule == "boss_rule.dull_pins" else ("Rust cannot switch it off" if rule == "boss_rule.rust" else "resists " + names.get(rule, rule)))
 	var physics: Dictionary = item.get("physics", {})
 	if physics.has("spin_response"):
 		parts.append("hook ×%s" % String.num(physics.spin_response, 2))
@@ -261,6 +264,7 @@ static func condition_text(condition: Dictionary, facts: Dictionary = {}, names:
 			"left_side": parts.append("left of centre at 34 ft" if v else "right of centre at 34 ft")
 			"accurate": parts.append("sweet or perfect" if v else "not sweet or perfect")
 			"all_neighbours_fallen": parts.append("every neighbouring pin down" if v else "a neighbouring pin standing")
+			"rule": parts.append("under " + " or ".join(v.map(func(r): return names.get(r, String(r).get_slice(".", 1).replace("_", " ").capitalize()))))
 			"lane":
 				# The match's lane when the result knows it; otherwise the lanes it needs.
 				var lanes: Array = [facts.lane] if facts.has("lane") else v

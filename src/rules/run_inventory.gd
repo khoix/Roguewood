@@ -420,6 +420,10 @@ func place(item_id: String, paid: int, target: String) -> Array[String]:
 		var host: Dictionary = entry_at(target)
 		host.mod = item_id
 		host.mod_paid = paid
+		# E18-C22: a ball card remembers every modification it has carried (its growth),
+		# for balls that score by it; Rust taking the modification off leaves the count.
+		if target.begins_with("card:"):
+			host.growth = int(host.get("growth", 0)) + 1
 		return errors
 	var keeps: String = plan.get("keeps_mod", "")
 	if not plan.replaces.is_empty():

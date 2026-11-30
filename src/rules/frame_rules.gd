@@ -62,6 +62,14 @@ extends RefCounted
 ##   last slot, or a chain that reaches it, copies nothing. Copied events keep the copy's
 ##   own source and add `copy_of` (the copied item) and `copy_slot`.
 ##
+## E18-C22 (Salvage's rule pieces for its first items) adds, all optional:
+## - pin `unscaled`: Dull Pins' `pin_value_scale` does not apply to this pin's Value
+##   (an item that resists Dull Pins; FrameBuilder sets it);
+## - context `rival_rules` (the match's boss rule ids in force) and condition `rule`
+##   (a list of boss rule ids; one of them is in force);
+## - roll `growth` (the thrown ball card's growth: the modifications it has carried),
+##   read by `per growth` on a ball's effects.
+##
 ## E18-C20 adds context `pin_value_scale` (Dull Pins, 0 < scale <= 1): every Value a
 ## pin adds (its own effects, its modification's, and copies or retriggers of them)
 ## is scaled and rounded down per effect; the event keeps the full amount as
@@ -79,7 +87,7 @@ const MAX_SAFE_SCORE = 9007199254740991.0
 const MAX_RETRIGGERS := 8
 const HOUSE := "ball.house"
 const CONDITIONS := ["category", "match_frame", "standing_count", "curved", "all_house", "streak_min", "leave_min", "behind", "last_fallen",
-	"rebounded", "felled_curved", "first_hit", "left_side", "lane", "accurate", "all_neighbours_fallen"]
+	"rebounded", "felled_curved", "first_hit", "left_side", "lane", "accurate", "all_neighbours_fallen", "rule"]
 const LANE_ALIASES := {"lane.house": "lane_condition.house_oil", "lane.dry": "lane_condition.dry_backend"}
 const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours"]
 const PIN_ONLY_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
@@ -120,7 +128,7 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		"leave": 10 - rolls[0].fallen_positions.size(), "behind": match_target > 0 and int(context.get("match_score", 0)) * 2 < match_target,
 		"last_fallen": last_fallen, "last_item": "", "accurate": rolls.filter(func(r): return GRADES[r.accuracy] > 0).size(), "fallen_at": fallen,
 		"rolls": {}, "lane": lane_id(String(context.get("lane_condition", "lane.house"))), "pin_value_scale": float(context.get("pin_value_scale", 1.0)),
-		"modified": {}}
+		"modified": {}, "unscaled": {}, "rival_rules": context.get("rival_rules", []).duplicate()}
 	for roll in rolls:
 		facts.rolls[int(roll.roll_index)] = {"curved": bool(roll.get("curved", false)), "rebounded": bool(roll.get("rebounded", false)), "first_direct": int(roll.get("first_direct", 0)),
 			"left_side": bool(roll.get("left_side", false)), "accurate": GRADES[roll.accuracy] > 0}
@@ -131,6 +139,8 @@ static func resolve(frame: Dictionary) -> Dictionary:
 			facts.last_item = pin.item_id
 		if bool(pin.get("modified", false)):
 			facts.modified[int(pin.position)] = true
+		if bool(pin.get("unscaled", false)):
+			facts.unscaled["pin:%d" % int(pin.position)] = true
 	var bases: Dictionary = {"open": [0.0, 1.0], "spare": [20.0, 2.0], "strike": [40.0, 4.0]}
 	var state: Dictionary = {"value": bases[category][0], "mult": bases[category][1], "events": [], "future": [], "facts": facts}
 	state.events.append({"phase": "category", "category": category, "pin_value": state.value, "mult": state.mult})
@@ -235,6 +245,8 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 				if did != bool(wanted): return false
 			"lane":
 				if facts.lane not in wanted.map(func(l): return lane_id(String(l))): return false
+			"rule":
+				if not wanted.any(func(r): return r in facts.rival_rules): return false
 			"all_neighbours_fallen":
 				var around: Array = NEIGHBOURS.get(int(owner.get("position", 0)), [])
 				var all_down: bool = not around.is_empty() and around.all(func(q): return facts.fallen_at.has(int(q)))
@@ -304,7 +316,7 @@ static func _apply_effects(state: Dictionary, owner: Dictionary, trigger: String
 			event["per"] = effect.per
 			event["count"] = count
 			event["base"] = amount
-		if op == "add_value" and source.begins_with("pin:") and float(state.facts.pin_value_scale) < 1.0:
+		if op == "add_value" and source.begins_with("pin:") and float(state.facts.pin_value_scale) < 1.0 and not state.facts.unscaled.has(source):
 			event["dulled_from"] = event.amount
 			event.amount = floorf(float(event.amount) * float(state.facts.pin_value_scale))
 		if effect.has("condition"):
@@ -345,7 +357,9 @@ static func validate(frame: Dictionary) -> Array[String]:
 		if not context is Dictionary:
 			errors.append("frame.context must be an object")
 		else:
-			_unknown_keys(context, ["match_frame", "strike_streak", "match_score", "match_target", "lane_condition", "pin_value_scale"], errors)
+			_unknown_keys(context, ["match_frame", "strike_streak", "match_score", "match_target", "lane_condition", "pin_value_scale", "rival_rules"], errors)
+			if context.has("rival_rules") and (not context.rival_rules is Array or not context.rival_rules.all(func(r): return _valid_id(r, "boss_rule."))):
+				errors.append("context.rival_rules lists boss rule ids")
 			if context.has("pin_value_scale") and not (_number(context.pin_value_scale) and float(context.pin_value_scale) > 0.0 and float(context.pin_value_scale) <= 1.0):
 				errors.append("context.pin_value_scale must be a number in (0, 1]")
 			if context.has("lane_condition") and not _lane_name(context.lane_condition):
@@ -371,7 +385,9 @@ static func validate(frame: Dictionary) -> Array[String]:
 		if not pin is Dictionary:
 			errors.append("pin must be an object")
 			continue
-		_unknown_keys(pin, ["position", "item_id", "effects", "retriggers"] + (["growth", "modified"] if v2 else []), errors)
+		_unknown_keys(pin, ["position", "item_id", "effects", "retriggers"] + (["growth", "modified", "unscaled"] if v2 else []), errors)
+		if pin.has("unscaled") and typeof(pin.unscaled) != TYPE_BOOL:
+			errors.append("pin unscaled must be a boolean")
 		if pin.has("modified") and typeof(pin.modified) != TYPE_BOOL:
 			errors.append("pin modified must be a boolean")
 		if not _integer_between(pin.get("growth", 0), 0, 1000000):
@@ -392,7 +408,9 @@ static func validate(frame: Dictionary) -> Array[String]:
 		if not roll is Dictionary:
 			errors.append("roll must be an object")
 			continue
-		_unknown_keys(roll, ["roll_index", "ball_id", "fallen_positions", "accuracy", "effects"] + (["first_direct", "curved", "last_fallen", "rebounded", "left_side"] if v2 else []), errors)
+		_unknown_keys(roll, ["roll_index", "ball_id", "fallen_positions", "accuracy", "effects"] + (["first_direct", "curved", "last_fallen", "rebounded", "left_side", "growth"] if v2 else []), errors)
+		if not _integer_between(roll.get("growth", 0), 0, 1000000):
+			errors.append("roll growth must be a whole count")
 		for flag in ["rebounded", "left_side"]:
 			if roll.has(flag) and typeof(roll[flag]) != TYPE_BOOL:
 				errors.append("%s must be a boolean" % flag)
@@ -487,6 +505,8 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 				for key in ["felled_curved", "first_hit"]:
 					if c.has(key) and (prefix != "pin." or effect.get("trigger") != "fallen"):
 						errors.append("condition.%s belongs to a pin's fallen effects" % key)
+				if c.has("rule") and (not c.rule is Array or c.rule.is_empty() or not c.rule.all(func(r): return _valid_id(r, "boss_rule."))):
+					errors.append("condition.rule lists boss rule ids")
 				if c.has("all_neighbours_fallen") and (typeof(c.all_neighbours_fallen) != TYPE_BOOL or prefix != "pin."):
 					errors.append("condition.all_neighbours_fallen is a boolean on a pin's effects")
 		if effect.has("per"):
