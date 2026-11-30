@@ -262,3 +262,12 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **A tactical card's physics may carry `mass_scale`** (Elbow Grease), besides `spin_response`. `ItemPhysics.roll_rules` multiplies it into the roll's `mass_scale` (with a modification's).
 - **Upgrade `mend_spot` (Repair Bench):** bought, it asks for a rack spot on the rack map (`RunInventory.mended_spot`, saved as `mended_spot`, additive). The loadout carries `mended_spots: [spot]` while a modification sits there, and `RivalRules.mended` counts it. Cancelled, the next shop asks again.
 - **Upgrade `sell_mods` (Scrap Stall):** a host's modification sells on its own under the ref `mod-<host ref>` (`mod-rack:7`, `mod-card:card-2`), for its sale value (Trade-In applies). The host stays; a rack spot's link goes; a ball card keeps its growth. A `sold` Charm pays as for any sale.
+
+**E18-C28 (Salvage's mastery items and goals; owner, 2026-11-30):**
+- **Frame and catalogue v2, all optional:**
+  - per `materials`: the distinct pin items among the fallen pins;
+  - per `mended`: the pins carrying a modification while Rust (`boss_rule.rust`) is in force (on Rust's scored rack only what resists or is mended is left);
+  - context `sold_count` (a whole count; items sold or replaced this run, from the run's ledger) and per `sold`;
+  - condition `modified_min` (1..10): at least that many pins carry a modification.
+- **Career metrics:** `modded_strikes` (a strike with five or more modified pins on the run's rack) and `rust_strikes` (a strike while Rust is in force), counted per frame like `strikes`, in Career and attempt scope. `frame_stats` takes a sixth argument, `{modified, rust}`.
+- **The three goals** (Mixed Metal, Full Kit, Rust Proof) are written in batch E17-D23 under `mastery_goals`. E22-L03 binds them into content/career/unlocks.json with the items' unlock fields, so House and Neon never show them before Salvage is live.

@@ -1,0 +1,210 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D23",
+ "status": "landed",
+ "note": "Salvage League items, batch 5 (DC-S5): its eight mastery items and three mastery goals (the owner approved the design on 2026-11-30). Landed by E18-C28 with the rule pieces (per `materials`, `mended` and `sold`, context `sold_count`, condition `modified_min`) and the goals' metrics (`modded_strikes`, `rust_strikes`). The goals below are bound into content/career/unlocks.json by E22-L03, with the items' unlock fields, so they never show on House or Neon's Goals boards before Salvage is live. Amounts, prices and thresholds are provisional (E24).",
+ "definitions": [],
+ "mastery_goals": [
+  {
+   "id": "mastery.mixed_metal",
+   "name": "Mixed Metal",
+   "text": "Knock down pins of four different materials in one run.",
+   "metric": "pin_materials",
+   "threshold": 4,
+   "scope": "attempt",
+   "prerequisites": [],
+   "gates": [
+    "gate.mastery_mixed_metal"
+   ],
+   "reward": "Mixed Metal ribbon for the trophy shelf; Alloy Pin and Mixed Bag join the shop pool from your next run."
+  },
+  {
+   "id": "mastery.full_kit",
+   "name": "Full Kit",
+   "text": "Strike three times in one run with five or more modified pins on the rack.",
+   "metric": "modded_strikes",
+   "threshold": 3,
+   "scope": "attempt",
+   "prerequisites": [],
+   "gates": [
+    "gate.mastery_full_kit"
+   ],
+   "reward": "Full Kit ribbon for the trophy shelf; Shared, Rebuild and Full Kit join the shop pool from your next run."
+  },
+  {
+   "id": "mastery.rust_proof",
+   "name": "Rust Proof",
+   "text": "Strike three times under Rust in one run.",
+   "metric": "rust_strikes",
+   "threshold": 3,
+   "scope": "attempt",
+   "prerequisites": [],
+   "gates": [
+    "gate.mastery_rust_proof"
+   ],
+   "reward": "Rust Proof ribbon for the trophy shelf; Mended, Rust Proof and Scrap Pile join the shop pool from your next run."
+  }
+ ],
+ "landed": [
+  {
+   "id": "pin.alloy",
+   "landed_in": "E18-C28",
+   "design": {
+    "trigger": "+10 Value when it falls, and +5 more for each material among the pins that fall.",
+    "primitives": [
+     "rules.per_materials"
+    ],
+    "pool": "Salvage mastery item, unlocked by Mixed Metal (gate.mastery_mixed_metal) (owner, 2026-11-30). Until E22-L03 binds the goal, it is marked initial with shop weight 0, and ContentSet.PENDING keeps it out of House and Neon.",
+    "presentation_needs": "A pin of welded bands in several metals; each band lights for a material down.",
+    "asset_ids": {
+     "icon": "icon.pin.alloy",
+     "card": "card.pin.alloy",
+     "rarity_treatment": "rarity_treatment.pin.alloy",
+     "activation": "activation.pin.alloy",
+     "sound": "sound.pin.alloy",
+     "reduced_motion": "reduced_motion.pin.alloy"
+    }
+   }
+  },
+  {
+   "id": "charm.mixed_bag",
+   "landed_in": "E18-C28",
+   "design": {
+    "trigger": "+2 Mult for each material among the pins that fall.",
+    "primitives": [
+     "rules.per_materials"
+    ],
+    "pool": "Salvage mastery item, unlocked by Mixed Metal (gate.mastery_mixed_metal) (owner, 2026-11-30). Until E22-L03 binds the goal, it is marked initial with shop weight 0, and ContentSet.PENDING keeps it out of House and Neon.",
+    "presentation_needs": "A canvas bag of mismatched pin offcuts.",
+    "asset_ids": {
+     "icon": "icon.charm.mixed_bag",
+     "card": "card.charm.mixed_bag",
+     "rarity_treatment": "rarity_treatment.charm.mixed_bag",
+     "activation": "activation.charm.mixed_bag",
+     "sound": "sound.charm.mixed_bag",
+     "reduced_motion": "reduced_motion.charm.mixed_bag"
+    }
+   }
+  },
+  {
+   "id": "pin_mod.shared",
+   "landed_in": "E18-C28",
+   "design": {
+    "trigger": "+8 Value when its pin falls, for each neighbouring pin carrying a modification.",
+    "primitives": [
+     "rules.per_modified_neighbours"
+    ],
+    "pool": "Salvage mastery item, unlocked by Full Kit (gate.mastery_full_kit) (owner, 2026-11-30). Until E22-L03 binds the goal, it is marked initial with shop weight 0, and ContentSet.PENDING keeps it out of House and Neon.",
+    "presentation_needs": "Threads from the pin to each modified neighbour.",
+    "asset_ids": {
+     "icon": "icon.pin_mod.shared",
+     "card": "card.pin_mod.shared",
+     "rarity_treatment": "rarity_treatment.pin_mod.shared",
+     "activation": "activation.pin_mod.shared",
+     "sound": "sound.pin_mod.shared",
+     "reduced_motion": "reduced_motion.pin_mod.shared"
+    }
+   }
+  },
+  {
+   "id": "consumable.rebuild",
+   "landed_in": "E18-C28",
+   "design": {
+    "trigger": "Tactical card, played with a throw: +3 Mult for each modified pin on the rack.",
+    "primitives": [
+     "rules.per_modified"
+    ],
+    "pool": "Salvage mastery item, unlocked by Full Kit (gate.mastery_full_kit) (owner, 2026-11-30). Until E22-L03 binds the goal, it is marked initial with shop weight 0, and ContentSet.PENDING keeps it out of House and Neon.",
+    "presentation_needs": "A blueprint unrolled over the rack; each modified pin glows.",
+    "asset_ids": {
+     "icon": "icon.consumable.rebuild",
+     "card": "card.consumable.rebuild",
+     "rarity_treatment": "rarity_treatment.consumable.rebuild",
+     "activation": "activation.consumable.rebuild",
+     "sound": "sound.consumable.rebuild",
+     "reduced_motion": "reduced_motion.consumable.rebuild"
+    }
+   }
+  },
+  {
+   "id": "charm.full_kit",
+   "landed_in": "E18-C28",
+   "design": {
+    "trigger": "×2 Mult when five or more pins carry a modification.",
+    "primitives": [
+     "rules.condition_modified_min"
+    ],
+    "pool": "Salvage mastery item, unlocked by Full Kit (gate.mastery_full_kit) (owner, 2026-11-30). Until E22-L03 binds the goal, it is marked initial with shop weight 0, and ContentSet.PENDING keeps it out of House and Neon.",
+    "presentation_needs": "A full toolbox, every slot filled.",
+    "asset_ids": {
+     "icon": "icon.charm.full_kit",
+     "card": "card.charm.full_kit",
+     "rarity_treatment": "rarity_treatment.charm.full_kit",
+     "activation": "activation.charm.full_kit",
+     "sound": "sound.charm.full_kit",
+     "reduced_motion": "reduced_motion.charm.full_kit"
+    }
+   }
+  },
+  {
+   "id": "charm.mended",
+   "landed_in": "E18-C28",
+   "design": {
+    "trigger": "+3 Mult for each pin modification working through Rust.",
+    "primitives": [
+     "rules.per_mended"
+    ],
+    "pool": "Salvage mastery item, unlocked by Rust Proof (gate.mastery_rust_proof) (owner, 2026-11-30). Until E22-L03 binds the goal, it is marked initial with shop weight 0, and ContentSet.PENDING keeps it out of House and Neon.",
+    "presentation_needs": "A stitched badge; a stitch lights for each mended piece.",
+    "asset_ids": {
+     "icon": "icon.charm.mended",
+     "card": "card.charm.mended",
+     "rarity_treatment": "rarity_treatment.charm.mended",
+     "activation": "activation.charm.mended",
+     "sound": "sound.charm.mended",
+     "reduced_motion": "reduced_motion.charm.mended"
+    }
+   }
+  },
+  {
+   "id": "charm.rust_proof",
+   "landed_in": "E18-C28",
+   "design": {
+    "trigger": "×2 Mult in a match with Rust.",
+    "primitives": [
+     "rules.condition_rule"
+    ],
+    "pool": "Salvage mastery item, unlocked by Rust Proof (gate.mastery_rust_proof) (owner, 2026-11-30). Until E22-L03 binds the goal, it is marked initial with shop weight 0, and ContentSet.PENDING keeps it out of House and Neon.",
+    "presentation_needs": "A tin of rust-proofing paint.",
+    "asset_ids": {
+     "icon": "icon.charm.rust_proof",
+     "card": "card.charm.rust_proof",
+     "rarity_treatment": "rarity_treatment.charm.rust_proof",
+     "activation": "activation.charm.rust_proof",
+     "sound": "sound.charm.rust_proof",
+     "reduced_motion": "reduced_motion.charm.rust_proof"
+    }
+   }
+  },
+  {
+   "id": "charm.scrap_pile",
+   "landed_in": "E18-C28",
+   "design": {
+    "trigger": "+1 Mult for each item sold or replaced this run.",
+    "primitives": [
+     "rules.per_sold"
+    ],
+    "pool": "Salvage mastery item, unlocked by Rust Proof (gate.mastery_rust_proof) (owner, 2026-11-30). Until E22-L03 binds the goal, it is marked initial with shop weight 0, and ContentSet.PENDING keeps it out of House and Neon.",
+    "presentation_needs": "A growing heap of scrap; it grows with each sale.",
+    "asset_ids": {
+     "icon": "icon.charm.scrap_pile",
+     "card": "card.charm.scrap_pile",
+     "rarity_treatment": "rarity_treatment.charm.scrap_pile",
+     "activation": "activation.charm.scrap_pile",
+     "sound": "sound.charm.scrap_pile",
+     "reduced_motion": "reduced_motion.charm.scrap_pile"
+    }
+   }
+  }
+ ]
+}

@@ -83,6 +83,13 @@ extends RefCounted
 ## - Charm trigger `sold` (paid by RunInventory when the player sells or replaces an
 ##   item in the shop), which a frame accepts and never applies, like `match_end`.
 ##
+## E18-C28 (Salvage's mastery items) adds, all optional:
+## - per `materials` (the distinct pin items among the fallen pins);
+## - per `mended` (the pins carrying a modification while Rust is in force: on the
+##   scored rack under Rust, only what resists or is mended is left);
+## - context `sold_count` (items sold or replaced this run) and per `sold`;
+## - condition `modified_min` (at least that many pins carry a modification).
+##
 ## E18-C20 adds context `pin_value_scale` (Dull Pins, 0 < scale <= 1): every Value a
 ## pin adds (its own effects, its modification's, and copies or retriggers of them)
 ## is scaled and rounded down per effect; the event keeps the full amount as
@@ -99,10 +106,11 @@ const INSIDE_VALUE := 10.0
 const MAX_SAFE_SCORE = 9007199254740991.0
 const MAX_RETRIGGERS := 8
 const HOUSE := "ball.house"
+const RUST := "boss_rule.rust" # per `mended` (E18-C28)
 const CONDITIONS := ["category", "match_frame", "standing_count", "curved", "all_house", "streak_min", "leave_min", "behind", "last_fallen",
-	"rebounded", "felled_curved", "first_hit", "left_side", "lane", "accurate", "all_neighbours_fallen", "rule", "unmodified"]
+	"rebounded", "felled_curved", "first_hit", "left_side", "lane", "accurate", "all_neighbours_fallen", "rule", "unmodified", "modified_min"]
 const LANE_ALIASES := {"lane.house": "lane_condition.house_oil", "lane.dry": "lane_condition.dry_backend"}
-const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified"]
+const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified", "materials", "mended", "sold"]
 const PIN_ONLY_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
 ## Each rack spot's neighbours: the spots one pin-spacing apart (E18-C21; the same
 ## adjacency as Nudge, checked against the lane's geometry in rules_test).
@@ -141,7 +149,7 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		"leave": 10 - rolls[0].fallen_positions.size(), "behind": match_target > 0 and int(context.get("match_score", 0)) * 2 < match_target,
 		"last_fallen": last_fallen, "last_item": "", "accurate": rolls.filter(func(r): return GRADES[r.accuracy] > 0).size(), "fallen_at": fallen,
 		"rolls": {}, "lane": lane_id(String(context.get("lane_condition", "lane.house"))), "pin_value_scale": float(context.get("pin_value_scale", 1.0)),
-		"modified": {}, "unscaled": {}, "rival_rules": context.get("rival_rules", []).duplicate()}
+		"modified": {}, "unscaled": {}, "rival_rules": context.get("rival_rules", []).duplicate(), "sold": int(context.get("sold_count", 0))}
 	for roll in rolls:
 		facts.rolls[int(roll.roll_index)] = {"curved": bool(roll.get("curved", false)), "rebounded": bool(roll.get("rebounded", false)), "first_direct": int(roll.get("first_direct", 0)),
 			"left_side": bool(roll.get("left_side", false)), "accurate": GRADES[roll.accuracy] > 0, "fallen": roll.fallen_positions.size(),
@@ -261,6 +269,8 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 				if facts.lane not in wanted.map(func(l): return lane_id(String(l))): return false
 			"rule":
 				if not wanted.any(func(r): return r in facts.rival_rules): return false
+			"modified_min":
+				if facts.modified.size() < int(wanted): return false
 			"unmodified":
 				var bare: bool = facts.modified.is_empty() and not facts.rolls.values().any(func(r): return bool(r.get("modified", false)))
 				if bare != bool(wanted): return false
@@ -291,6 +301,12 @@ static func _count(per: String, owner: Dictionary, facts: Dictionary) -> int:
 			return Array(per.get_slice(":", 1).split(",")).filter(func(p): return facts.fallen_at.has(int(p))).size()
 		"modified":
 			return facts.modified.size()
+		"materials": # E18-C28
+			return facts.fallen.size()
+		"mended":
+			return facts.modified.size() if RUST in facts.rival_rules else 0
+		"sold":
+			return int(facts.sold)
 		"fallen_roll":
 			return int(facts.rolls.get(int(owner.get("roll_index", 0)), {}).get("fallen", 0)) if owner.has("roll_index") else 0
 		"fallen_neighbours", "standing_neighbours", "modified_neighbours":
@@ -384,7 +400,9 @@ static func validate(frame: Dictionary) -> Array[String]:
 		if not context is Dictionary:
 			errors.append("frame.context must be an object")
 		else:
-			_unknown_keys(context, ["match_frame", "strike_streak", "match_score", "match_target", "lane_condition", "pin_value_scale", "rival_rules"], errors)
+			_unknown_keys(context, ["match_frame", "strike_streak", "match_score", "match_target", "lane_condition", "pin_value_scale", "rival_rules", "sold_count"], errors)
+			if context.has("sold_count") and not _integer_between(context.sold_count, 0, 100000):
+				errors.append("context.sold_count is a whole count")
 			if context.has("rival_rules") and (not context.rival_rules is Array or not context.rival_rules.all(func(r): return _valid_id(r, "boss_rule."))):
 				errors.append("context.rival_rules lists boss rule ids")
 			if context.has("pin_value_scale") and not (_number(context.pin_value_scale) and float(context.pin_value_scale) > 0.0 and float(context.pin_value_scale) <= 1.0):
@@ -523,8 +541,8 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 				var c: Dictionary = effect.condition
 				if c.has("category") and (not c.category is Array or c.category.is_empty() or not c.category.all(func(k): return k in ["open", "spare", "strike"])):
 					errors.append("condition.category lists frame categories")
-				for key in ["match_frame", "standing_count", "streak_min", "leave_min"]:
-					if c.has(key) and not _integer_between(c[key], 0 if key == "standing_count" else 1, 10 if key in ["standing_count", "leave_min"] else 100):
+				for key in ["match_frame", "standing_count", "streak_min", "leave_min", "modified_min"]:
+					if c.has(key) and not _integer_between(c[key], 0 if key == "standing_count" else 1, 10 if key in ["standing_count", "leave_min", "modified_min"] else 100):
 						errors.append("condition.%s out of range" % key)
 				if c.has("last_fallen") and not (c.last_fallen is String and c.last_fallen == "self" and prefix == "pin.") and not _valid_id(c.last_fallen, "pin."):
 					errors.append("condition.last_fallen is \"self\" on a pin (it fell last) or a pin item id")

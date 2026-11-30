@@ -54,7 +54,8 @@ const PENDING := {
 		"ball.gold", "pin.iron", "ball_mod.ballast", "ball_mod.true_rail", "pin_mod.spread", "pin_mod.strongbox",
 		"charm.tin_tally", "charm.rubber_band", "charm.cast_iron", "charm.workshop", "charm.bare_metal", "charm.scrap_dealer",
 		"pin.patched", "pin_mod.patch", "consumable.quick_fix",
-		"consumable.strip_and_refit", "consumable.elbow_grease", "shop_upgrade.repair_bench", "shop_upgrade.scrap_stall"],
+		"consumable.strip_and_refit", "consumable.elbow_grease", "shop_upgrade.repair_bench", "shop_upgrade.scrap_stall",
+		"pin.alloy", "pin_mod.shared", "consumable.rebuild", "charm.mixed_bag", "charm.full_kit", "charm.mended", "charm.rust_proof", "charm.scrap_pile"],
 }
 
 ## The catalogue without the items of Leagues not yet live, unless `league_id` is one.

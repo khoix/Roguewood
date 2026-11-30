@@ -200,6 +200,8 @@ JOURNEYS["J03C26"] = ("res://tests/salvage_c26_journey.gd", "ROGUEWOOD_J03C26_OK
 CONTENT["J03C26"] = "salvage_c20"
 JOURNEYS["J03C27"] = ("res://tests/salvage_c27_journey.gd", "ROGUEWOOD_J03C27_OK", "artifacts/e18-c27", (), 1200, ["--fixed-fps", "60"])
 CONTENT["J03C27"] = "salvage_c20"
+JOURNEYS["J03C28"] = ("res://tests/salvage_c28_journey.gd", "ROGUEWOOD_J03C28_OK", "artifacts/e18-c28", (), 1200, ["--fixed-fps", "60"])
+CONTENT["J03C28"] = "salvage_c20"
 CONTENT.update({"J21R05": "neon_c13"})
 CONTENT.update({"J21R06": "neon_c13"})
 JOURNEYS["J21R08C"] = ("res://tests/moll_art_contact.gd", "ROGUEWOOD_MOLL_CONTACT_OK", "artifacts/e21-r08/contact", ("normal", "reduced"), 180, ["--fixed-fps", "60"])

@@ -140,6 +140,8 @@ func _rule_frame(shots: Array, spins: Array, label: String) -> Dictionary:
 		var mod_id: String = lab.frame_mods[roll]
 		if RivalRules.mod_plays(rules, lab.run.item(mod_id)):
 			extras[int(roll)] = [mod_id]
+	for roll in lab.frame_tactics: # a tactical card thrown with the roll (J03C28's Rebuild)
+		extras[int(roll)] = extras.get(int(roll), []) + lab.frame_tactics[roll]
 	if not lab.frame_growth.is_empty():
 		loadout["roll_growth"] = lab.frame_growth.duplicate()
 	var built := Builder.build(loadout, lab.content.catalogue, reports, extras, context)

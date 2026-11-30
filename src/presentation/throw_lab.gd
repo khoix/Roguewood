@@ -1115,7 +1115,8 @@ func _advance() -> void:
 func frame_context() -> Dictionary:
 	return {"match_frame": match_frame, "strike_streak": run.strike_streak, "match_score": division.match_score,
 		"match_target": 0 if division.practice else division.target(), "lane_condition": lane.lane_condition if lane != null else "lane.house",
-		"rival_rules": active_rules().duplicate()} # E18-C22: for conditions on the rules in force
+		"rival_rules": active_rules().duplicate(), # E18-C22: for conditions on the rules in force
+		"sold_count": run.ledger.filter(func(row): return row.kind == "sale").size()} # E18-C28: items sold or replaced this run
 
 ## Scores the completed frame from its roll reports and plays the explanation.
 func _score_frame() -> void:
@@ -1164,7 +1165,8 @@ func _score_frame() -> void:
 	total_score += int(banked.score)
 	# E15: the frame counts toward Career records and mastery once, saved before the
 	# attempt's frame_done checkpoint (a crash between them cannot count it twice).
-	var stats := CareerProfile.frame_stats(result.category, frame_reports, run.loadout().pins, func(spin): return Lane.is_curved(spin), lane.lane_condition)
+	var stats := CareerProfile.frame_stats(result.category, frame_reports, run.loadout().pins, func(spin): return Lane.is_curved(spin), lane.lane_condition,
+		{"modified": run.loadout().pin_mods.size(), "rust": RivalRules.mods_off(active_rules())}) # E18-C28
 	var counted: Dictionary = CareerProfile.bank_frame(career, career_attempt, frame_number, stats, {"league": _league_key(),
 		"practice": division.practice, "division": division.division_number(), "total": total_score, "frame_score": int(banked.score)},
 		career_graph.get("objectives", []))

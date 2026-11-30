@@ -274,6 +274,7 @@ static func condition_text(condition: Dictionary, facts: Dictionary = {}, names:
 			"left_side": parts.append("left of centre at 34 ft" if v else "right of centre at 34 ft")
 			"accurate": parts.append("sweet or perfect" if v else "not sweet or perfect")
 			"unmodified": parts.append("nothing modified" if v else "something modified")
+			"modified_min": parts.append("%d+ modified pins" % int(v)) # E18-C28
 			"all_neighbours_fallen": parts.append("every neighbouring pin down" if v else "a neighbouring pin standing")
 			"rule": parts.append("under " + " or ".join(v.map(func(r): return names.get(r, String(r).get_slice(".", 1).replace("_", " ").capitalize()))))
 			"lane":
@@ -297,6 +298,9 @@ static func _per_text(per: String, names: Dictionary) -> String:
 		"fallen_neighbours": return " per neighbouring pin down"
 		"standing_neighbours": return " per neighbouring pin standing"
 		"modified_neighbours": return " per modified neighbouring pin"
+		"materials": return " per material down" # E18-C28
+		"mended": return " per modification working through Rust"
+		"sold": return " per item sold or replaced this run"
 		"fallen_at":
 			var at := per.trim_prefix("fallen_at:")
 			return " per back-row pin down" if at == "7,8,9,10" else " per pin down at " + at.replace(",", ", ")

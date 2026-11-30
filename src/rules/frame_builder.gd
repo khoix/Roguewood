@@ -159,6 +159,8 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 	for key in ["match_score", "match_target"]:
 		if context.has(key):
 			frame_context[key] = int(context[key])
+	if int(context.get("sold_count", 0)) > 0: # E18-C28: Scrap Pile's count
+		frame_context["sold_count"] = int(context.sold_count)
 	if context.has("lane_condition"):
 		frame_context["lane_condition"] = String(context.lane_condition)
 	if context.has("pin_value_scale") and float(context.pin_value_scale) < 1.0:
