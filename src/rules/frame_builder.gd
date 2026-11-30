@@ -54,6 +54,30 @@ static func last_fallen(knockdown_log: Dictionary) -> int:
 ## maps a roll index to the tactical cards and ball modification played with that
 ## roll; their effects join the roll's. context: {match_frame, strike_streak} and,
 ## when known, {match_score, match_target} before this frame (target 0 in Practice).
+## E18-C21: a modification with `reach: "chosen_neighbour"` (Spread) also works on the
+## neighbouring spot the player linked it to (loadout.pin_mod_links: position ->
+## neighbour). Its effects join that pin's too, named after the modification in the log.
+## A link without such a modification at its spot does nothing (Rust takes the
+## modifications away); a link to a spot that is not a neighbour is an error.
+static func _spread(loadout: Dictionary, catalogue: Dictionary, pins: Array, owners: Dictionary, errors: Array[String]) -> void:
+	var links: Dictionary = loadout.get("pin_mod_links", {})
+	var pin_mods: Dictionary = loadout.get("pin_mods", {})
+	for key in links:
+		var from := int(key)
+		var to := int(links[key])
+		var mod_id: String = pin_mods.get(from, pin_mods.get(str(from), ""))
+		var mod := item(catalogue, mod_id) if not mod_id.is_empty() else {}
+		if mod.is_empty() or mod.get("reach", "") != "chosen_neighbour":
+			continue
+		if to not in Rules.NEIGHBOURS.get(from, []):
+			errors.append("pin modification at %d reaches %d, which is not a neighbour" % [from, to])
+			continue
+		for pin in pins:
+			if int(pin.position) == to:
+				pin.effects.append_array(mod.effects.duplicate(true))
+				for _e in mod.effects:
+					owners["pin:%d" % to].append(mod.id)
+
 static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, extras: Dictionary = {}, context: Dictionary = {}) -> Dictionary:
 	var errors: Array[String] = []
 	if not is_complete(reports):
@@ -82,6 +106,9 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		var pin_growth: Dictionary = loadout.get("pin_growth", {})
 		pins.append({"position": position, "item_id": pin.id, "effects": effects,
 			"growth": int(pin_growth.get(position, pin_growth.get(str(position), 0)))})
+		if not mod_id.is_empty():
+			pins[-1]["modified"] = true
+	_spread(loadout, catalogue, pins, owners, errors)
 	var rolls: Array = []
 	for report in reports:
 		var result: Dictionary = report.roll_result

@@ -70,7 +70,7 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 				step.score = event.score
 				banked = event.score
 			"after_bank":
-				var owner := _effect_owner(event, frame, owners, names, seen, _owner(event.source, pins, balls, charms, names), true)
+				var owner := _effect_owner(event, frame, owners, names, seen, _owner(event.source, pins, balls, charms, names), true) + _copy_text(event, names)
 				var change := ("+$%s" % _n(event.amount)) if event.op == "payout" else ("grows +%s" % _n(event.amount) if event.op == "grow_value" else "%s %s" % [event.op.replace("_", " "), _n(event.amount)])
 				if event.op == "transform":
 					change = "%s%% chance to become %s" % [_n(event.amount), names.get(event.get("into", ""), event.get("into", ""))]
@@ -80,7 +80,7 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 			_:
 				value = event.pin_value
 				mult = event.mult
-				var owner := _effect_owner(event, frame, owners, names, seen, _owner(event.source, pins, balls, charms, names))
+				var owner := _effect_owner(event, frame, owners, names, seen, _owner(event.source, pins, balls, charms, names)) + _copy_text(event, names)
 				var amount := _n(event.amount)
 				match event.op:
 					"add_value":
@@ -170,6 +170,12 @@ static func _cause(cause: String, nth: int, frame: Dictionary, owners: Dictionar
 				return "Roll %d %s" % [index, names.get(listed[i], listed[i])] if i < listed.size() else fallback
 	return fallback
 
+## E18-C21: a copy Charm's events name what they copy ("Copy of X").
+static func _copy_text(event: Dictionary, names: Dictionary) -> String:
+	if not event.has("copy_of"):
+		return ""
+	return " · Copy of %s" % names.get(event.copy_of, event.copy_of)
+
 static func _owner(source: String, pins: Dictionary, balls: Dictionary, charms: Dictionary, names: Dictionary) -> String:
 	var parts := source.split(":")
 	var index := int(parts[1])
@@ -202,6 +208,7 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 			"lose_mult": text = "−%s Mult, never below 1," % amount
 			"payout": text = "+$%s" % amount
 			"retrigger": text = "Retriggers the first pin it hits directly"
+			"copy_right": text = "Copies the Charm to its right"
 			"grow_value": text = "grows +%s" % amount
 		if effect.has("per"):
 			text += _per_text(String(effect.per), names)
@@ -253,6 +260,7 @@ static func condition_text(condition: Dictionary, facts: Dictionary = {}, names:
 			"first_hit": parts.append("the first pin the ball hit" if v else "not the first pin hit")
 			"left_side": parts.append("left of centre at 34 ft" if v else "right of centre at 34 ft")
 			"accurate": parts.append("sweet or perfect" if v else "not sweet or perfect")
+			"all_neighbours_fallen": parts.append("every neighbouring pin down" if v else "a neighbouring pin standing")
 			"lane":
 				# The match's lane when the result knows it; otherwise the lanes it needs.
 				var lanes: Array = [facts.lane] if facts.has("lane") else v
@@ -269,6 +277,9 @@ static func _per_text(per: String, names: Dictionary) -> String:
 		"fallen": return " per %s down" % what
 		"standing": return " per %s standing" % what
 		"accurate": return " per sweet or perfect roll"
+		"fallen_neighbours": return " per neighbouring pin down"
+		"standing_neighbours": return " per neighbouring pin standing"
+		"modified_neighbours": return " per modified neighbouring pin"
 		"fallen_at":
 			var at := per.trim_prefix("fallen_at:")
 			return " per back-row pin down" if at == "7,8,9,10" else " per pin down at " + at.replace(",", ", ")
