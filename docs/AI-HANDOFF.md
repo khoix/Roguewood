@@ -83,6 +83,8 @@ The owner asked for tests that take less time and fewer tokens. For both agents:
 - **PR #67 merged** (owner, 2026-11-24; main `4d7c23a`): UI-50. CI Bootstrap #595 PASS on `e0a9fad`.
 - **PR #68 merged** (owner, 2026-11-24; main `aff4df3`, published to Pages 22:11 UTC): PACK-A. CI Bootstrap #597 PASS on `1d7c194`.
 - **PR #69 merged** (owner, 2026-11-25; main `21fe95b`): Wave 14 closed (full matrix 296 of 296), the Wave 15 claims, Codex's Wave 15 brief.
+- **PR #73 merged** (owner, 2026-11-30; main `9b7da06`): UI-52, PROX-1 (E17-L03b, E18-C21, Spread's placement), Codex's E21-R08/R09, Salvage's code-drawn theme (UI-A9-S, music, UI-A8-S). Fast-forwarded into `claude/roguewood-build`.
+- **Codex integrated** (2026-11-30, `codex/roguewood-build` at `8100280`): E21-R10 Scrapjack and Scrapjack, Salvage Champion (sheets, plaques, J21R10/J21R10C/J21R10SJ in the art shard). Local: unit, content, all three journeys headless and rendered, and JUIA9S rendered (Scrapjack's celebrations now show his portrait) PASS. Codex's next: E22-L03-ART.
 - **PR #72 merged** (owner, 2026-11-25): UI-A8c (the House moon's arch). CI Bootstrap on `9a22add` PASS; main `73adfe1`, fast-forwarded into `claude/roguewood-build`.
 - **PR #71 merged** (owner, 2026-11-25): UI-A8b (the alley's shoulders, the pin deck's flicker). CI Bootstrap on `d71dbb5` PASS; main `5670404`, fast-forwarded into `claude/roguewood-build`.
 - **PR #70 merged** (owner, 2026-11-25): UI-A8 (the League backdrops and the alley), UI-51 (the pin placement sheet), the roadmap update. CI Bootstrap #601 and #602 PASS.
