@@ -6,6 +6,7 @@ func _scrapjack() -> void:
 	var rival: Dictionary = salvage.divisions[2].rivals[0].duplicate(true)
 	_check(rival.id == tested_id and rival.rule == "boss_rule.rust", "authored regular Scrapjack identity")
 	rival.first_clear.unlocks = []
+	rival.first_clear.text = "Fixture League: No Career reward."
 	lab.division.spec.rivals = [rival]
 	lab.division.spec.matches[2].rival = tested_id
 	print("J21R10SJ fixture: regular authored Scrapjack in C20 final Division; target retained, Career reward suppressed; J21R10 keeps original champion")
@@ -20,3 +21,9 @@ func _scrapjack() -> void:
 	_check(RivalRules.frame_loadout(lab.division.rules(), lab.run.loadout()).pin_mods.is_empty(), "Rust suppresses pin modifications")
 	await _win("Regular Scrapjack")
 	_check(lab.run.rack[1].mod == "pin_mod.brass_cap" and lab.run.cards[card].mod == "ball_mod.bumper_guard", "regular Scrapjack preserves owned modifications")
+
+func _win(label: String) -> void:
+	if label == "Regular Scrapjack":
+		var frame := await _rule_frame([GUTTER, GUTTER], [0.0, 0.0], "Scrapjack reaction gutter frame")
+		_check(not frame.match_over, "Scrapjack reaction precedes final defeat")
+	await super._win(label)
