@@ -218,6 +218,8 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 			text += _per_text(String(effect.per), names)
 		if effect.trigger == "match_end":
 			text += " after each match"
+		elif effect.trigger == "sold":
+			text += " when you sell or replace an item"
 		else:
 			text += when.get(effect.trigger, "")
 		if effect.has("condition"):
@@ -267,6 +269,7 @@ static func condition_text(condition: Dictionary, facts: Dictionary = {}, names:
 			"first_hit": parts.append("the first pin the ball hit" if v else "not the first pin hit")
 			"left_side": parts.append("left of centre at 34 ft" if v else "right of centre at 34 ft")
 			"accurate": parts.append("sweet or perfect" if v else "not sweet or perfect")
+			"unmodified": parts.append("nothing modified" if v else "something modified")
 			"all_neighbours_fallen": parts.append("every neighbouring pin down" if v else "a neighbouring pin standing")
 			"rule": parts.append("under " + " or ".join(v.map(func(r): return names.get(r, String(r).get_slice(".", 1).replace("_", " ").capitalize()))))
 			"lane":
@@ -286,6 +289,7 @@ static func _per_text(per: String, names: Dictionary) -> String:
 		"standing": return " per %s standing" % what
 		"accurate": return " per sweet or perfect roll"
 		"fallen_roll": return " per pin this roll"
+		"modified": return " per modified pin"
 		"fallen_neighbours": return " per neighbouring pin down"
 		"standing_neighbours": return " per neighbouring pin standing"
 		"modified_neighbours": return " per modified neighbouring pin"

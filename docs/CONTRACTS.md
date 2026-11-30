@@ -242,3 +242,9 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
   - `ItemPhysics.roll_rules` carries both into `LaneWorld.rules`, beside the earlier keys. Grit's drag is unchanged, so a heavier ball loses less speed to it.
 - **The physics digest is unchanged:** the standard lane has neither.
 
+**E18-C25 (Salvage's Charms):**
+- **Frame and catalogue v2:**
+  - Per count `modified` (the pins carrying a modification of their own).
+  - Condition `unmodified` (boolean): no scored pin and no roll carries a modification. FrameBuilder sets a roll's `modified` when a ball modification was played with it; tactical cards do not count.
+- **Charm trigger `sold`:** an unconditional, unscaled payout. RunInventory pays it (as `item_income`) when another item is sold or replaced in the shop; selling the Charm itself pays nothing. A frame accepts the trigger and never applies it, like `match_end`.
+

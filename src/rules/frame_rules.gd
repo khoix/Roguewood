@@ -76,6 +76,13 @@ extends RefCounted
 ##   `per_every` (whole steps) and capped at `per_max`. A payout may scale per count
 ##   only with a cap (Gold Ball: $1 for every three pins a roll knocks down, at most $3).
 ##
+## E18-C25 (Salvage's Charms) adds, all optional:
+## - per `modified` (the pins carrying a modification of their own) and condition
+##   `unmodified` (no scored pin and no roll carries a modification; roll `modified`
+##   marks a roll thrown with a ball modification, FrameBuilder sets it);
+## - Charm trigger `sold` (paid by RunInventory when the player sells or replaces an
+##   item in the shop), which a frame accepts and never applies, like `match_end`.
+##
 ## E18-C20 adds context `pin_value_scale` (Dull Pins, 0 < scale <= 1): every Value a
 ## pin adds (its own effects, its modification's, and copies or retriggers of them)
 ## is scaled and rounded down per effect; the event keeps the full amount as
@@ -93,9 +100,9 @@ const MAX_SAFE_SCORE = 9007199254740991.0
 const MAX_RETRIGGERS := 8
 const HOUSE := "ball.house"
 const CONDITIONS := ["category", "match_frame", "standing_count", "curved", "all_house", "streak_min", "leave_min", "behind", "last_fallen",
-	"rebounded", "felled_curved", "first_hit", "left_side", "lane", "accurate", "all_neighbours_fallen", "rule"]
+	"rebounded", "felled_curved", "first_hit", "left_side", "lane", "accurate", "all_neighbours_fallen", "rule", "unmodified"]
 const LANE_ALIASES := {"lane.house": "lane_condition.house_oil", "lane.dry": "lane_condition.dry_backend"}
-const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll"]
+const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified"]
 const PIN_ONLY_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
 ## Each rack spot's neighbours: the spots one pin-spacing apart (E18-C21; the same
 ## adjacency as Nudge, checked against the lane's geometry in rules_test).
@@ -137,7 +144,8 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		"modified": {}, "unscaled": {}, "rival_rules": context.get("rival_rules", []).duplicate()}
 	for roll in rolls:
 		facts.rolls[int(roll.roll_index)] = {"curved": bool(roll.get("curved", false)), "rebounded": bool(roll.get("rebounded", false)), "first_direct": int(roll.get("first_direct", 0)),
-			"left_side": bool(roll.get("left_side", false)), "accurate": GRADES[roll.accuracy] > 0, "fallen": roll.fallen_positions.size()}
+			"left_side": bool(roll.get("left_side", false)), "accurate": GRADES[roll.accuracy] > 0, "fallen": roll.fallen_positions.size(),
+			"modified": bool(roll.get("modified", false))}
 	for pin in pins:
 		var bucket: Dictionary = facts.fallen if fallen.has(int(pin.position)) else facts.standing
 		bucket[pin.item_id] = int(bucket.get(pin.item_id, 0)) + 1
@@ -253,6 +261,9 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 				if facts.lane not in wanted.map(func(l): return lane_id(String(l))): return false
 			"rule":
 				if not wanted.any(func(r): return r in facts.rival_rules): return false
+			"unmodified":
+				var bare: bool = facts.modified.is_empty() and not facts.rolls.values().any(func(r): return bool(r.get("modified", false)))
+				if bare != bool(wanted): return false
 			"all_neighbours_fallen":
 				var around: Array = NEIGHBOURS.get(int(owner.get("position", 0)), [])
 				var all_down: bool = not around.is_empty() and around.all(func(q): return facts.fallen_at.has(int(q)))
@@ -278,6 +289,8 @@ static func _count(per: String, owner: Dictionary, facts: Dictionary) -> int:
 		"accurate": return int(facts.accurate)
 		"fallen_at":
 			return Array(per.get_slice(":", 1).split(",")).filter(func(p): return facts.fallen_at.has(int(p))).size()
+		"modified":
+			return facts.modified.size()
 		"fallen_roll":
 			return int(facts.rolls.get(int(owner.get("roll_index", 0)), {}).get("fallen", 0)) if owner.has("roll_index") else 0
 		"fallen_neighbours", "standing_neighbours", "modified_neighbours":
@@ -422,7 +435,9 @@ static func validate(frame: Dictionary) -> Array[String]:
 		if not roll is Dictionary:
 			errors.append("roll must be an object")
 			continue
-		_unknown_keys(roll, ["roll_index", "ball_id", "fallen_positions", "accuracy", "effects"] + (["first_direct", "curved", "last_fallen", "rebounded", "left_side", "growth"] if v2 else []), errors)
+		_unknown_keys(roll, ["roll_index", "ball_id", "fallen_positions", "accuracy", "effects"] + (["first_direct", "curved", "last_fallen", "rebounded", "left_side", "growth", "modified"] if v2 else []), errors)
+		if roll.has("modified") and typeof(roll.modified) != TYPE_BOOL:
+			errors.append("roll modified must be a boolean")
 		if not _integer_between(roll.get("growth", 0), 0, 1000000):
 			errors.append("roll growth must be a whole count")
 		for flag in ["rebounded", "left_side"]:
@@ -467,7 +482,7 @@ static func validate(frame: Dictionary) -> Array[String]:
 			_unknown_keys(charm, ["item_id", "effects"] + (["growth"] if v2 else []), errors)
 			if not _integer_between(charm.get("growth", 0), 0, 1000000):
 				errors.append("Charm growth must be a whole count")
-			_validate_owner(charm, "item_id", "charm.", ["charm", "after_bank", "match_end"], errors, v2)
+			_validate_owner(charm, "item_id", "charm.", ["charm", "after_bank", "match_end"] + (["sold"] if v2 else []), errors, v2)
 			if charm.get("effects") is Array and is_copy(charm) and charm.effects.size() != 1:
 				errors.append("a copy Charm has no other effects")
 	return errors
@@ -494,6 +509,8 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 			errors.append("unsupported effect trigger for owner")
 		if effect.get("trigger") == "match_end" and effect.get("op") != "grow_value":
 			errors.append("match_end only permits growth")
+		if effect.get("trigger") == "sold" and (effect.get("op") != "payout" or effect.has("per") or effect.has("condition")):
+			errors.append("sold only permits an unconditional, unscaled payout")
 		if effect.get("op") == "copy_right" and (prefix != "charm." or effect.get("trigger") != "charm" or effect.get("amount") != 1 or effect.has("per") or effect.has("condition")):
 			errors.append("copy_right is a Charm's unconditional, unscaled charm effect of amount 1")
 		if effect.get("op") == "retrigger" and (effect.get("trigger") != "ball" or not _integer_between(effect.get("amount"), 1, MAX_RETRIGGERS) or effect.has("per")):
@@ -513,7 +530,7 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 					errors.append("condition.last_fallen is \"self\" on a pin (it fell last) or a pin item id")
 				if c.has("lane") and (not c.lane is Array or c.lane.is_empty() or not c.lane.all(func(l): return _lane_name(l))):
 					errors.append("condition.lane lists lane condition ids")
-				for key in ["curved", "all_house", "behind", "rebounded", "felled_curved", "first_hit", "left_side", "accurate"]:
+				for key in ["curved", "all_house", "behind", "rebounded", "felled_curved", "first_hit", "left_side", "accurate", "unmodified"]:
 					if c.has(key) and typeof(c[key]) != TYPE_BOOL:
 						errors.append("condition.%s must be a boolean" % key)
 				for key in ["felled_curved", "first_hit"]:

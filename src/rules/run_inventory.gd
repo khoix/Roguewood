@@ -426,8 +426,10 @@ func place(item_id: String, paid: int, target: String) -> Array[String]:
 			host.growth = int(host.get("growth", 0)) + 1
 		return errors
 	var keeps: String = plan.get("keeps_mod", "")
+	var replaced := ""
 	if not plan.replaces.is_empty():
-		credit(int(plan.sale), "sale", entry_at(plan.replaces).item_id)
+		replaced = entry_at(plan.replaces).item_id
+		credit(int(plan.sale), "sale", replaced)
 	var placed := _entry(item_id, paid)
 	if not keeps.is_empty(): # UI-30: the modification stays in its place, on the new pin
 		var old: Dictionary = entry_at(target)
@@ -459,6 +461,8 @@ func place(item_id: String, paid: int, target: String) -> Array[String]:
 			if Upgrades.kind(item_id) == "reserve_slot":
 				for _i in Upgrades.RESERVE_BONUS:
 					reserves.append(null)
+	if not replaced.is_empty():
+		_on_sold(replaced)
 	return errors
 
 func sell(ref: String) -> Array[String]:
@@ -469,7 +473,21 @@ func sell(ref: String) -> Array[String]:
 	var entry: Dictionary = entry_at(ref)
 	credit(sale_value(ref), "sale", entry.item_id)
 	_drop(ref)
+	_on_sold(entry.item_id)
 	return errors
+
+## E18-C25: each owned Charm with a `sold` payout (Scrap Dealer) pays when an item is
+## sold or replaced (not for itself). Returns the money paid.
+func _on_sold(item_id: String) -> int:
+	var paid := 0
+	for charm in charms:
+		if charm.item_id == item_id:
+			continue
+		for effect in item(charm.item_id).get("effects", []):
+			if effect.get("trigger") == "sold" and effect.get("op") == "payout":
+				credit(int(effect.amount), "item_income", charm.item_id)
+				paid += int(effect.amount)
+	return paid
 
 func _drop(ref: String) -> void:
 	var parts := ref.split(":")

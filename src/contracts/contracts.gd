@@ -142,7 +142,7 @@ static func _in_enum(value: Variant, options: Array) -> bool:
 ## Catalogue v2 (E13, ADR 008) adds effect conditions, per-count scaling, the
 ## first-direct-pin retrigger, match-end growth and item physics profiles; a v1
 ## catalogue may use none of them.
-const V2_TRIGGERS := ["match_end"]
+const V2_TRIGGERS := ["match_end", "sold"]
 const V2_OPS := ["retrigger", "transform", "copy_right"]
 ## E18-C21: neighbour counts and conditions belong to pins and pin modifications.
 const NEIGHBOUR_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
@@ -183,7 +183,8 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 		if item.unlock.kind == "initial" and not item.unlock.prerequisites.is_empty(): errors.append(item.id + ": initial unlock cannot have prerequisites")
 		if item.unlock.kind != "initial" and item.unlock.prerequisites.is_empty(): errors.append(item.id + ": locked item needs prerequisites")
 		for effect in item.effects:
-			var allowed := {"pin": ["fallen", "standing", "after_bank"], "ball": ["ball", "after_bank"], "charm": ["charm", "after_bank", "match_end"]}
+			var allowed := {"pin": ["fallen", "standing", "after_bank"], "ball": ["ball", "after_bank"], "charm": ["charm", "after_bank", "match_end", "sold"]}
+			if effect.trigger == "sold" and (effect.op != "payout" or effect.has("per") or effect.has("condition")): errors.append(item.id + ": a sale pays only an unconditional, unscaled payout")
 			if allowed.has(item.category) and effect.trigger not in allowed[item.category]: errors.append(item.id + ": effect trigger does not match category")
 			if effect.op not in ["payout", "grow_value"] and effect.trigger == "after_bank": errors.append(item.id + ": score mutation cannot follow banking")
 			if effect.op == "multiply_mult" and effect.amount <= 0: errors.append(item.id + ": multiplier must be positive")

@@ -143,6 +143,9 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		for flag in ["rebounded", "left_side"]:
 			if bool(report.knockdown_log.get(flag, false)):
 				rolls[-1][flag] = true
+		# E18-C25: a roll thrown with a ball modification (for `unmodified`).
+		if extras.get(int(result.roll_index), []).any(func(id): return String(item(catalogue, id).get("category", "")) == "ball_mod"):
+			rolls[-1]["modified"] = true
 	var charms: Array = []
 	var charm_growth: Array = loadout.get("charm_growth", [])
 	for i in loadout.charms.size():
