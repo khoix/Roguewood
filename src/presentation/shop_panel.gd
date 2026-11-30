@@ -857,7 +857,8 @@ func show_choices(prompt: String, labels: Array, visuals: Array = [], rack: Arra
 	choice_detail.visible = visual
 	choice_confirm.visible = visual
 	choice_confirm.disabled = true
-	choice_detail.text = "Tap a spot to see the swap." if visual else ""
+	choice_detail.text = String(visuals[0].get("hint", "Tap a spot to see the swap.")) if visual else ""
+	choice_confirm.text = String(visuals[0].get("verb", "Confirm")) if visual else "Confirm"
 	var viewport_size := get_viewport_rect().size
 	var width := minf(600.0, viewport_size.x - 32.0)
 	choice_sheet.get_child(0).custom_minimum_size.x = width - 40.0
@@ -893,6 +894,9 @@ func show_choices(prompt: String, labels: Array, visuals: Array = [], rack: Arra
 						still.disabled = true
 						still.focus_mode = Control.FOCUS_NONE
 						still.modulate.a = 0.55
+						if bool(here.get("host", false)): # PROX-1: the pin a pick starts from stays bright
+							still.modulate.a = 1.0
+							still.add_theme_color_override("icon_disabled_color", Color.WHITE)
 		for i in visuals.size():
 			var target := String(visuals[i].get("target", ""))
 			if not target.begins_with("rack:"):

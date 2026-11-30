@@ -1282,6 +1282,11 @@ func _open_shop() -> void:
 	shop_panel.continue_button.grab_focus()
 	_update_status()
 	money_changed.emit(run.money)
+	# PROX-1: a Spread on the rack with no neighbour yet (moved, or its pick cancelled)
+	# asks again when the shop opens.
+	var unlinked := _unlinked_spread()
+	if unlinked > 0:
+		_ask_link(unlinked)
 
 ## UI-13: the tutorial's first shop sells fixed items, one per ordinary slot, so
 ## its steps can always point at the same offers. Prices follow the shop's rules.
@@ -1711,6 +1716,38 @@ func _finish_buy(index: int, target: String) -> void:
 	if errors.is_empty():
 		_checkpoint("shop") # payment, the item and the sold offer: one transaction
 	_refresh_shop()
+	# PROX-1 (owner, 2026-11-23): Spread fitted to a rack pin asks which neighbour it reaches.
+	if errors.is_empty() and target.begins_with("rack:") and run.reaches(item_id):
+		_ask_link(int(target.get_slice(":", 1)))
+
+## PROX-1: the first rack spot whose reaching modification (Spread) has no neighbour.
+func _unlinked_spread() -> int:
+	for position in range(1, RunInventory.RACK_SIZE + 1):
+		if not run.link_choices(position).is_empty() and int(run.mod_links.get(position, 0)) not in run.link_choices(position):
+			return position
+	return 0
+
+## PROX-1 (owner, 2026-11-23: "When the player attaches Spread to a pin, they also
+## choose which neighbouring pin it spreads to... on the rack map"): the placement map
+## again, with only that pin's neighbours to pick. The link stays with the spot.
+func _ask_link(position: int) -> void:
+	var choices: Array = run.link_choices(position)
+	if choices.is_empty() or not _choice.is_empty():
+		return
+	var mod_id: String = run.rack[position].mod
+	var targets: Array = choices.map(func(q): return "rack:%d" % q)
+	_choice = {"kind": "link", "position": position, "targets": targets}
+	var rack := _rack_art()
+	rack[position - 1]["host"] = true
+	shop_panel.show_choices("%s on the %d-pin: pick the neighbour it reaches" % [_names.get(mod_id, mod_id), position],
+		targets.map(func(t): return _spot_name(t)), targets.map(func(t): return _link_visual(position, t, mod_id)), rack)
+
+func _link_visual(position: int, target: String, mod_id: String) -> Dictionary:
+	var entry: Dictionary = run.entry_at(target)
+	var name: String = _names.get(mod_id, mod_id)
+	return {"target": target, "item_id": entry.item_id, "mod": String(entry.mod), "caption": target.get_slice(":", 1),
+		"detail": "%s reaches the %s\nIt works on the %d-pin and this one" % [name, _spot_name(target), position],
+		"verb": "Reach", "placing": mod_id, "placing_mod": true, "hint": "Tap a neighbour to see the reach."}
 
 func _on_choice(index: int) -> void:
 	var choice := _choice
@@ -1719,6 +1756,14 @@ func _on_choice(index: int) -> void:
 	match choice.get("kind", ""):
 		"buy":
 			_finish_buy(choice.index, choice.targets[index])
+		"link":
+			var to := int(String(choice.targets[index]).get_slice(":", 1))
+			var mod_id: String = run.rack[int(choice.position)].mod
+			var errors: Array[String] = run.link_mod(int(choice.position), to)
+			shop_message = ("%s reaches from the %d-pin to the %d-pin." % [_names.get(mod_id, mod_id), int(choice.position), to]) if errors.is_empty() else "Can't link: %s." % Sentence.cap(", ".join(errors))
+			if errors.is_empty():
+				_checkpoint("shop")
+			_refresh_shop()
 		"remove":
 			var uid: String = choice.targets[index]
 			var removed: String = _names.get(run.cards[uid].item_id, "")
@@ -1729,9 +1774,13 @@ func _on_choice(index: int) -> void:
 			_refresh_shop()
 
 func _on_choice_cancelled() -> void:
+	var cancelled := _choice
 	_choice = {}
 	shop_panel.hide_choices()
 	shop_message = "Cancelled — nothing changed."
+	if cancelled.get("kind", "") == "link":
+		var mod_id: String = run.rack[int(cancelled.position)].mod
+		shop_message = "%s works on the %d-pin alone for now; the next shop asks again." % [_names.get(mod_id, mod_id), int(cancelled.position)]
 	_refresh_shop()
 	shop_panel.continue_button.grab_focus()
 
@@ -1956,7 +2005,10 @@ func _refresh_shop() -> void:
 	var pins: Array = []
 	for position in range(1, 11):
 		var pin: Dictionary = run.rack[position]
-		pins.append("%d %s%s" % [position, _names.get(pin.item_id, ""), "+" + _names.get(pin.mod, "") if not String(pin.mod).is_empty() else ""])
+		# PROX-1: a Spread names the neighbour it reaches ("5 Wood+Spread→6").
+		var reach := int(run.mod_links.get(position, 0))
+		var arrow := ("→%d" % reach) if reach in run.link_choices(position) else ""
+		pins.append("%d %s%s%s" % [position, _names.get(pin.item_id, ""), "+" + _names.get(pin.mod, "") if not String(pin.mod).is_empty() else "", arrow])
 	# UI-5b: the commonest pin is named once with its count; the others keep their positions.
 	var counts: Dictionary = {}
 	for entry in pins:

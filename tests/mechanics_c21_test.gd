@@ -27,6 +27,7 @@ static func run() -> Array[String]:
 	_validation(failures)
 	_spread(failures)
 	_catalogue(failures)
+	_inventory(failures)
 	return failures
 
 static func _expect(condition: bool, label: String, failures: Array[String]) -> void:
@@ -223,3 +224,33 @@ static func _catalogue(failures: Array[String]) -> void:
 		var c := good.duplicate(true)
 		wrong[label].call(c)
 		_expect(not Contracts.validate("catalogue", c).is_empty(), "the catalogue contract refuses " + label, failures)
+
+## RunInventory keeps Spread's link by rack spot, saves it, and gives it to the loadout
+## only while that spot's modification reaches.
+static func _inventory(failures: Array[String]) -> void:
+	var Inventory = load("res://src/rules/run_inventory.gd")
+	var catalogue: Dictionary = Contracts.read_json(Builder.LAB_CATALOGUE).duplicate(true)
+	var spread: Dictionary = catalogue.items.filter(func(i): return i.id == "pin_mod.lab_oak").front().duplicate(true)
+	spread.id = "pin_mod.lab_spread"
+	spread["reach"] = "chosen_neighbour"
+	catalogue.items.append(spread)
+	var pins: Array = []
+	for p in ALL: pins.append("pin.wood")
+	var run = Inventory.create(catalogue, pins, [])
+	run.rack[5].mod = "pin_mod.lab_oak"
+	_expect(run.link_choices(5).is_empty() and not run.link_mod(5, 6).is_empty(), "a modification without reach has no link", failures)
+	run.rack[5].mod = spread.id
+	_expect(run.link_choices(5) == [2, 3, 4, 6, 8, 9], "Spread on the 5-pin can reach its six neighbours", failures)
+	_expect(not run.link_mod(5, 7).is_empty() and run.mod_links.is_empty(), "the 7-pin is not next to the 5-pin: refused, nothing changed", failures)
+	_expect(run.link_mod(5, 6).is_empty() and run.loadout().get("pin_mod_links", {}) == {5: 6}, "a link reaches the loadout", failures)
+	var back = Inventory.from_dict(JSON.parse_string(JSON.stringify(run.to_dict())), catalogue)
+	_expect(back.mod_links == {5: 6} and back.loadout().get("pin_mod_links", {}) == {5: 6}, "the link survives a save", failures)
+	var old = Inventory.from_dict(JSON.parse_string(JSON.stringify(run.to_dict())).merged({"mod_links": {}}, true), catalogue)
+	_expect(old.mod_links.is_empty() and not run.to_dict().is_empty(), "a save without links loads none", failures)
+	run.rack[5] = {"item_id": "pin.wood", "paid": 0, "mod": spread.id, "mod_paid": 3, "growth": 0}
+	_expect(run.loadout().get("pin_mod_links", {}) == {5: 6}, "a new pin at the spot keeps the spot's link", failures)
+	run.rack[5].mod = ""
+	_expect(not run.loadout().has("pin_mod_links"), "with no Spread at the spot, the link does nothing", failures)
+	var plain = Inventory.create(catalogue, pins, [])
+	_expect(not plain.to_dict().has("mod_links"), "a run with no links saves no field (older saves unchanged)", failures)
+

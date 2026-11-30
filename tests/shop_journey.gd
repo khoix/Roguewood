@@ -200,6 +200,7 @@ func _run() -> void:
 	await _reroll_and_funds()
 	await _placements()
 	await _carried_mod()
+	await _spread_link()
 	await _full_slot()
 	await _removal_and_sale()
 	await _next_match()
@@ -474,6 +475,66 @@ func _pin_offer() -> int:
 	var i := _offer_of(["pin"])
 	return i if i >= 0 and lab.run.item(lab.shop.offers[i].item_id).category == "pin" else -1
 
+## PROX-1 / E18-C21 (owner, 2026-11-23): fitting Spread to a rack pin asks, on the
+## same rack map, which neighbour it reaches; only that pin's neighbours can be
+## picked; the link is saved with the spot and reaches the scoring loadout. The lab
+## has no Spread yet (Salvage's batches write it), so a test copy of the lab's Oak
+## with `reach` stands in for it, and is taken off again at the end.
+func _spread_link() -> void:
+	var shop = lab.shop
+	var run = lab.run
+	var spread: Dictionary = run.item("pin_mod.lab_oak").duplicate(true)
+	spread.id = "pin_mod.lab_spread"
+	spread.name = "Test Spread"
+	spread["reach"] = "chosen_neighbour"
+	run._items[spread.id] = spread
+	lab._catalogue.items.append(spread)
+	lab._names[spread.id] = spread.name
+	_grant(20)
+	var slot := _offer_of(["pin_mod", "ball_mod", "charm", "pin", "ball", "consumable"])
+	if slot < 0: slot = 0
+	shop.offers[slot].item_id = spread.id
+	shop.offers[slot].sold = false
+	shop.offers[slot].price = 4
+	var hosts: Array = run.mod_hosts(spread.id)
+	var host := "rack:5" if "rack:5" in hosts else String(hosts.filter(func(h): return String(h).begins_with("rack:")).front())
+	var position := int(host.get_slice(":", 1))
+	await _focus_accept(lab.shop_panel.button_for_offer(slot))
+	var index: int = lab._choice.get("targets", []).find(host)
+	_check(lab.shop_panel.choice_sheet.visible and index >= 0, "Spread is offered for the %d-pin" % position)
+	if index < 0: return
+	await _tap(lab.shop_panel.choice_button(index), false)
+	await _tap(lab.shop_panel.choice_confirm)
+	await process_frame
+	var around: Array = load("res://src/rules/frame_rules.gd").NEIGHBOURS[position]
+	_check(run.rack[position].mod == spread.id, "Spread is fitted to the %d-pin" % position)
+	_check(lab._choice.get("kind", "") == "link" and lab.shop_panel.choice_sheet.visible and lab.shop_panel.choice_count() == around.size()
+		and lab._choice.targets == around.map(func(q): return "rack:%d" % q),
+		"the rack map asks for one of the %d-pin's %d neighbours, and only those" % [position, around.size()])
+	_check(lab.shop_panel.choice_prompt.text.contains("pick the neighbour it reaches"), "the prompt says what to pick (%s)" % lab.shop_panel.choice_prompt.text)
+	await _capture("spread_link")
+	var to: int = around[-1]
+	await _tap(lab.shop_panel.choice_button(around.size() - 1), false)
+	_check(lab.shop_panel.choice_detail.text.contains("reaches the %d-pin" % to), "the picked neighbour previews the reach (%s)" % lab.shop_panel.choice_detail.text)
+	await _tap(lab.shop_panel.choice_confirm)
+	_check(not lab.shop_panel.choice_sheet.visible and int(run.mod_links.get(position, 0)) == to and lab.shop_message.contains("%d-pin to the %d-pin" % [position, to]),
+		"Confirm links the %d-pin's Spread to the %d-pin" % [position, to])
+	_check(run.loadout().get("pin_mod_links", {}) == {position: to}, "the scoring loadout carries the link")
+	var restored = load("res://src/rules/run_inventory.gd").from_dict(JSON.parse_string(JSON.stringify(run.to_dict())), {"items": lab._catalogue.items})
+	_check(int(restored.mod_links.get(position, 0)) == to, "the link is saved with the run")
+	_check(lab.shop_panel.rack_label.text.contains("Test Spread→%d" % to), "the rack line shows the reach (%s)" % lab.shop_panel.rack_label.text)
+	# Cancelling the pick leaves it on its own pin, and says the next shop asks again.
+	run.mod_links.erase(position)
+	_check(lab._unlinked_spread() == position, "an unlinked Spread is found for the next shop")
+	lab._ask_link(position)
+	await process_frame
+	await _tap(lab.shop_panel.cancel_choice)
+	_check(not lab.shop_panel.choice_sheet.visible and lab.shop_message.contains("alone for now") and not run.loadout().has("pin_mod_links"), "Cancel leaves Spread on its own pin (%s)" % lab.shop_message)
+	# Fixture cleanup: the test Spread leaves the rack before the next match.
+	run.rack[position].mod = ""
+	run.rack[position].mod_paid = 0
+	lab._refresh_shop()
+
 func _full_slot() -> void:
 	var shop = lab.shop
 	var run = lab.run
@@ -602,7 +663,7 @@ func _removal_and_sale() -> void:
 		_check(run.money == money - cost + Economy.sale_value(cost, 0) and run.money < money, "buying then selling loses money ($%d → $%d)" % [money, run.money])
 	var stats: Dictionary = run.stats()
 	var granted: int = run.ledger.filter(func(r): return r.kind == "fixture").reduce(func(sum, r): return sum + int(r.amount), 0)
-	_check(granted == 50 and run.money == int(run.ledger[0].amount) + stats.net + granted, "the wallet equals the ledger (plus the $50 of fixture grants)")
+	_check(granted == 70 and run.money == int(run.ledger[0].amount) + stats.net + granted, "the wallet equals the ledger (plus the $70 of fixture grants)")
 
 ## The shop reflows for landscape: a three-column shelf, every offer on screen (UI-2).
 func _landscape() -> void:
