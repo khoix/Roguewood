@@ -295,6 +295,10 @@ The full log (every entry and its checks) is in AI-HANDOFF-HISTORY.md; each item
 - **UI-A8b DONE** (handoffs/UI-A8b.md; owner's play notes on PR #70): the alley's shoulders finished (a pixel board or tile floor with shading, shadows and lamp light; outlined, contact-shaded pieces; a trim board by each gutter), and the pin deck's flicker fixed (UI-A8's low back wall sat 0.4 mm from the cushion's face). JUIA8 now checks that no alley face lies on a pin-deck wall's face. Not tried on a phone.
 - **UI-A8c DONE** (handoffs/UI-A8c.md; owner, 2026-11-25: "Have the moon arch across the sky"): the House moon rises from the trees at the left, crosses in 3 minutes (behind the alley's roof at its peak in portrait), sets at the right and rises again 20 s later; it keeps below the HUD where the sky allows. Not tried on a phone.
 - **PR #74 merged** (owner, 2026-11-30; main `5bb073d`): Scrapjack (E21-R10), E18-C22, DC-S1. Fast-forwarded into `claude/roguewood-build`.
+- **E18-C27 (DC-S4b) DONE** (handoffs/E18-C27.md):
+  - **Items:** Strip and Refit (move a modification), Elbow Grease (a heavier throw against Grit), the Repair Bench (one rack spot mended through Rust) and the Scrap Stall (sell a modification on its own).
+  - **Rule pieces:** tactic `move_mod`, a tactical card's `mass_scale`, upgrades `mend_spot` and `sell_mods`.
+  - **Journey:** J03C27 uses each with real taps.
 - **Owner's decision (2026-11-30):** Salvage's "repair" means keeping modifications working through Rust.
 - **E18-C26 (DC-S4a) DONE** (handoffs/E18-C26.md):
   - **Rule pieces:** item field `mends` (a pin its own modification, a Rust-proof pin modification its neighbours') and tactic `mend_match` (Rust lifted for the rest of a match).

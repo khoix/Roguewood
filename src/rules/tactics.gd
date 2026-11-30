@@ -11,12 +11,14 @@ extends RefCounted
 ##   tactical.mend_match (Quick Fix, E18-C26): in a match with Rust, Rust is lifted for
 ##     the rest of the match (every modification works); the lab keeps it as
 ##     match_mended, saved with the attempt.
+##   tactical.move_mod (Strip and Refit, E18-C27): a pin's modification moves to a pin
+##     without one, for the rest of the run (RunInventory.refit).
 ## Every play is an action {kind, item_id, roll, ...} kept in the frame's actions and
 ## saved with the attempt, so a reload neither repeats nor loses one.
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
 const KINDS := {"consumable.nudge": "relocate_pin", "consumable.reserve_call": "reserve_swap", "consumable.rule_waiver": "waive_rule",
-	"consumable.quick_fix": "mend_match"}
+	"consumable.quick_fix": "mend_match", "consumable.strip_and_refit": "move_mod"}
 ## Spots are adjacent when they are neighbours in the triangle (one pin spacing).
 const ADJACENT := Lane.PIN_SPACING * 1.05
 
@@ -30,6 +32,7 @@ static func describe(item_id: String) -> String:
 		"reserve_swap": return "Before roll 1: A reserve pin plays at a rack position this frame"
 		"waive_rule": return "Boss match: The rival's rules are off for this frame"
 		"mend_match": return "Rust match: Rust is lifted for the rest of the match"
+		"move_mod": return "Move a pin's modification to a pin without one · kept"
 	return ""
 
 ## Why a tactic cannot be played now ("" when it can). at: {roll_index, thrown (rolls
@@ -60,6 +63,9 @@ static func blocked(item_id: String, at: Dictionary) -> String:
 				return "Quick Fix: Rust is already lifted this match."
 			if waived(at.actions):
 				return "Quick Fix: The rules are already waived this frame."
+		"move_mod":
+			if refit_options(at.run).is_empty():
+				return "Strip and Refit needs a modified pin and a pin without a modification."
 		_:
 			return "not an instant tactic"
 	return ""
@@ -88,6 +94,21 @@ static func apply_nudge(rack: Dictionary, position: int, to: int) -> Dictionary:
 		if int(entry.position) == position:
 			entry.x = spot.x
 			entry.f = spot.y
+	return out
+
+## E18-C27: modified rack pins and the pins without a modification they can move to:
+## [{position, to: [positions]}].
+static func refit_options(run: RefCounted) -> Array:
+	var out: Array = []
+	if run == null:
+		return out
+	var free: Array = []
+	for q in range(1, 11):
+		if run.rack.has(q) and String(run.rack[q].mod).is_empty():
+			free.append(q)
+	for p in range(1, 11):
+		if run.rack.has(p) and not String(run.rack[p].mod).is_empty() and not free.is_empty():
+			out.append({"position": p, "to": free.duplicate()})
 	return out
 
 ## Reserve slots (1-based) holding a pin.
@@ -133,4 +154,6 @@ static func text(action: Dictionary, names: Dictionary) -> String:
 			return "Rule Waiver: %s waived for this frame." % " + ".join(action.rules.map(func(r): return names.get(r, r)))
 		"mend_match":
 			return "Quick Fix: Rust lifted for the rest of this match."
+		"move_mod":
+			return "Strip and Refit: %s moved from pin %d to pin %d." % [names.get(action.mod, action.mod), int(action.position), int(action.to)]
 	return ""

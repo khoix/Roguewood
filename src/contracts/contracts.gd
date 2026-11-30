@@ -160,8 +160,8 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			if item.category == "ball_mod" and item.physics.keys().any(func(k): return k not in ["gutter_rebound", "spin_response", "mass_scale", "drift_hold"]):
 				errors.append(item.id + ": a ball modification's physics is gutter_rebound, spin_response, mass_scale or drift_hold (E18-C24)")
 			if item.physics.has("drift_hold") and item.category != "ball_mod": errors.append(item.id + ": the drift hold belongs to a ball modification")
-			if item.category == "consumable" and item.physics.keys().any(func(k): return k != "spin_response"):
-				errors.append(item.id + ": a tactical card's physics is spin_response")
+			if item.category == "consumable" and item.physics.keys().any(func(k): return k not in ["spin_response", "mass_scale"]):
+				errors.append(item.id + ": a tactical card's physics is spin_response or mass_scale (E18-C27)")
 			if item.physics.has("oil_hold") and item.category != "ball": errors.append(item.id + ": only a ball holds its hook through oil")
 			if item.physics.has("gutter_rebound") and item.category != "ball_mod": errors.append(item.id + ": the gutter rebound belongs to a ball modification")
 			if item.category == "pin" and item.physics.has("spin_response"): errors.append(item.id + ": pins have no spin response")

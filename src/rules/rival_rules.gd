@@ -127,8 +127,10 @@ static func frame_loadout(rule_ids: Array, loadout: Dictionary, item_of: Callabl
 ## rack's pin at `position` is mended, so it keeps working through Rust: its pin mends
 ## its own modification (`mends: "own"`, the Patched Pin), or a neighbour carries a
 ## modification that mends its neighbours' (`mends: "neighbours"`, the Patch) and itself
-## plays under these rules.
+## plays under these rules; or (E18-C27) a Repair Bench mends its spot (`mended_spots`).
 static func mended(loadout: Dictionary, position: int, item_of: Callable, rule_ids: Array) -> bool:
+	if position in loadout.get("mended_spots", []): # E18-C27: the Repair Bench's spot
+		return true
 	if not item_of.is_valid():
 		return false
 	var pin_id: String = String(loadout.get("pins", {}).get(position, ""))

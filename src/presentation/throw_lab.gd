@@ -575,6 +575,20 @@ func _tactic_step() -> void:
 			text = "Quick Fix: Rust is lifted for the rest of this match, so every modification works."
 			labels.append("Lift Rust")
 			values.append(true)
+		"move_mod":
+			if not _tactic.has("position"):
+				text = "Strip and Refit: Which pin's modification moves?"
+				for option in Tactics.refit_options(run):
+					labels.append("Pin %d · %s" % [option.position, _names.get(run.rack[option.position].mod, run.rack[option.position].mod)])
+					values.append(option.position)
+			else:
+				var mod_id: String = run.rack[_tactic.position].mod
+				text = "Strip and Refit: Move %s from pin %d to which pin? It stays there for the run." % [_names.get(mod_id, mod_id), _tactic.position]
+				for option in Tactics.refit_options(run):
+					if option.position == _tactic.position:
+						for q in option.to:
+							labels.append("Pin %d · %s" % [q, name_at.call(run.rack[q])])
+							values.append(q)
 	_tactic.values = values
 	tactic_sheet.open(text, labels)
 	_update_status()
@@ -601,6 +615,12 @@ func _on_tactic_choice(index: int) -> void:
 			_play_tactic({"rules": division.rules().duplicate()})
 		"mend_match":
 			_play_tactic({})
+		"move_mod":
+			if not _tactic.has("position"):
+				_tactic.position = value
+				_tactic_step()
+				return
+			_play_tactic({"position": _tactic.position, "to": value, "mod": run.rack[_tactic.position].mod})
 
 ## Spends the card and applies the tactic now, before the throw; saved at once.
 func _play_tactic(fields: Dictionary) -> void:
@@ -618,6 +638,10 @@ func _play_tactic(fields: Dictionary) -> void:
 			Tactics.swap_reserve(run, int(action.reserve), int(action.position))
 		"mend_match":
 			match_mended = true
+		"move_mod":
+			var moved: Array[String] = run.refit(int(action.position), int(action.to))
+			if not moved.is_empty():
+				push_error("Strip and Refit not applied: " + str(moved))
 	frame_actions.append(action)
 	frame_tactics[roll_index] = [action.item_id]
 	armed_tactical = "" # one tactical card per roll
@@ -1309,6 +1333,7 @@ func _open_shop() -> void:
 	var unlinked := _unlinked_spread()
 	if unlinked > 0:
 		_ask_link(unlinked)
+	_ask_mend() # E18-C27: a Repair Bench whose spot was not picked yet
 
 ## UI-13: the tutorial's first shop sells fixed items, one per ordinary slot, so
 ## its steps can always point at the same offers. Prices follow the shop's rules.
@@ -1744,6 +1769,27 @@ func _finish_buy(index: int, target: String) -> void:
 	# PROX-1 (owner, 2026-11-23): Spread fitted to a rack pin asks which neighbour it reaches.
 	if errors.is_empty() and target.begins_with("rack:") and run.reaches(item_id):
 		_ask_link(int(target.get_slice(":", 1)))
+	# E18-C27: a Repair Bench asks which rack spot it mends.
+	if errors.is_empty() and Upgrades.kind(item_id) == "mend_spot":
+		_ask_mend()
+
+## E18-C27: the Repair Bench's spot, picked on the rack map. Cancelled, the next shop
+## asks again (the bench mends nothing until then).
+func _ask_mend() -> void:
+	if not _choice.is_empty() or run.mended_spot > 0 or not Upgrades.owned(run, "mend_spot"):
+		return
+	var targets: Array = range(1, RunInventory.RACK_SIZE + 1).map(func(q): return "rack:%d" % q)
+	_choice = {"kind": "mend", "targets": targets}
+	shop_panel.show_choices("Repair Bench: pick the rack spot it mends",
+		targets.map(func(t): return _spot_name(t)), targets.map(func(t): return _mend_visual(t)), _rack_art())
+
+func _mend_visual(target: String) -> Dictionary:
+	var entry: Dictionary = run.entry_at(target)
+	var mod_id: String = String(entry.mod)
+	var then: String = ("Its %s works through Rust" % _names.get(mod_id, mod_id)) if not mod_id.is_empty() else "Whatever modification goes here works through Rust"
+	return {"target": target, "item_id": entry.item_id, "mod": mod_id, "caption": target.get_slice(":", 1),
+		"detail": "The Repair Bench mends the %s\n%s" % [_spot_name(target), then],
+		"verb": "Mend", "placing": "", "placing_mod": false, "hint": "Tap a pin to see what the bench mends."}
 
 ## PROX-1: the first rack spot whose reaching modification (Spread) has no neighbour.
 func _unlinked_spread() -> int:
@@ -1789,6 +1835,12 @@ func _on_choice(index: int) -> void:
 			if errors.is_empty():
 				_checkpoint("shop")
 			_refresh_shop()
+		"mend":
+			var spot := int(String(choice.targets[index]).get_slice(":", 1))
+			run.mended_spot = spot
+			shop_message = "The Repair Bench mends the %s: its modification works through Rust." % _spot_name(choice.targets[index])
+			_checkpoint("shop")
+			_refresh_shop()
 		"remove":
 			var uid: String = choice.targets[index]
 			var removed: String = _names.get(run.cards[uid].item_id, "")
@@ -1806,6 +1858,8 @@ func _on_choice_cancelled() -> void:
 	if cancelled.get("kind", "") == "link":
 		var mod_id: String = run.rack[int(cancelled.position)].mod
 		shop_message = "%s works on the %d-pin alone for now; the next shop asks again." % [_names.get(mod_id, mod_id), int(cancelled.position)]
+	elif cancelled.get("kind", "") == "mend":
+		shop_message = "The Repair Bench mends nothing yet; the next shop asks again."
 	_refresh_shop()
 	shop_panel.continue_button.grab_focus()
 
@@ -1892,6 +1946,12 @@ func _next_match_short() -> String:
 
 ## A readable name for an owned place, with its modification.
 func _ref_label(ref: String) -> String:
+	if ref.begins_with(RunInventory.MOD_REF): # E18-C27: a modification sold on its own
+		var host_ref := ref.trim_prefix(RunInventory.MOD_REF)
+		var host = run.entry_at(host_ref)
+		if host == null:
+			return ref
+		return "%s off %s" % [_names.get(host.mod, host.mod), ("the " + _spot_name(host_ref)) if host_ref.begins_with("rack:") else _names.get(host.item_id, host.item_id)]
 	var entry = run.entry_at(ref)
 	if entry == null:
 		return ref
@@ -2064,6 +2124,18 @@ func _refresh_shop() -> void:
 				"place": place, "text": _effect_text(item), "rules": _owned_rules(item, String(entry.mod)),
 				# UI-34 (owner, 2026-11-20): no "sells for $" here; the tile and Sell say it.
 				"detail": "%s%s · %s" % [item.get("name", entry.item_id), with_mod, place]})
+	# E18-C27: with a Scrap Stall, each modification can be sold on its own.
+	for owned in run.entries():
+		var mod_ref: String = RunInventory.MOD_REF + String(owned.ref)
+		if run.can_sell(mod_ref):
+			var host: Dictionary = owned.entry
+			var mod_item: Dictionary = run.item(host.mod)
+			var mod_name: String = mod_item.get("name", host.mod)
+			var from: String = "the " + _spot_name(owned.ref) if String(owned.ref).begins_with("rack:") else _names.get(host.item_id, host.item_id)
+			sellables.append({"ref": mod_ref, "label": "%s off %s  +$%d" % [mod_name, from, run.sale_value(mod_ref)],
+				"item_id": host.mod, "mod": "", "name": mod_name, "value": run.sale_value(mod_ref),
+				"place": "Off " + from, "text": _effect_text(mod_item), "rules": _owned_rules(mod_item, ""),
+				"detail": "%s · off %s (it stays)" % [mod_name, from]})
 	var summary := "Match %d paid: Payout $%d · interest $%d (on $%d held) · item income $%d" % [settlement.match, settlement.payout,
 		settlement.interest, settlement.balance_before, settlement.item_income]
 	var notes: Array = []
