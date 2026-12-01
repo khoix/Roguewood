@@ -81,6 +81,22 @@ static func _theme(salvage: Dictionary, failures: Array[String]) -> void:
 	_expect(room.get_node_or_null("SalvageBackdrop") != null and room.get_node("DivisionTitle").text == "DIVISION 03" and room.get_node("LeagueTitle").text == "SALVAGE",
 		"a room shows its painted wall and its sign", failures)
 	room.free()
+	# UI-54: each League's sign in its own style (House marquee, Neon tubes, Salvage
+	# plate on chains), the Championship marked, the lettering in the UI's font.
+	var styles := {}
+	for league in ["house", "neon", "salvage"]:
+		for stage in ["division_02", "championship"]:
+			var r: Node3D = (load("res://assets/leagues/%s/environment.league.%s.%s.tscn" % [league, league, stage]) as PackedScene).instantiate()
+			r._ready()
+			var board: MeshInstance3D = r.get_node_or_null("DivisionSign")
+			var material: ShaderMaterial = board.material_override if board != null else null
+			var title: Label3D = r.get_node_or_null("HouseTitle" if league == "house" else "LeagueTitle")
+			_expect(material != null and material.get_shader_parameter("championship") == (stage == "championship") and title != null and title.font != null
+				and (r.find_children("ChainLink*", "", false, false).size() > 0) == (league == "salvage"),
+				"%s %s: the sign is the League's own" % [league, stage], failures)
+			if material != null: styles[material.get_shader_parameter("style")] = league
+			r.free()
+	_expect(styles.size() == 3, "three Leagues, three sign styles", failures)
 	var listed := {}
 	for d in salvage.divisions:
 		for m in d.matches:

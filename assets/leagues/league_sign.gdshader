@@ -1,0 +1,177 @@
+shader_type spatial;
+// UI-54 (owner, 2026-12-01: "if you're going to have them, they need to be
+// thematically stylized to fit each league"). The Division sign's board, drawn in
+// code on a pixel grid so it reads as the game's pixel art. Static: the room's
+// contract is no animated lighting (J22L02ENV), so bulbs and tubes are simply lit.
+// style: 0 House marquee, 1 Neon tubes, 2 Salvage plate.
+render_mode unshaded, cull_disabled;
+
+uniform int style = 0;
+uniform vec2 grid = vec2(186.0, 66.0); // texels across and down
+uniform bool championship = false;
+uniform float subtitle_row = 0.67; // the Division line's height, as a share of the board
+uniform float subtitle_half = 0.27; // half the Division line's width, as a share
+
+vec3 lin(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)); }
+vec3 hex(int h) { return lin(vec3(float((h >> 16) & 255), float((h >> 8) & 255), float(h & 255)) / 255.0); }
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) {
+	float v = 0.0;
+	float a = 0.5;
+	for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; }
+	return v;
+}
+float rbox(vec2 p, vec2 c, vec2 h, float r) {
+	vec2 q = abs(p - c) - h + r;
+	return length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r;
+}
+
+// A bowling pin, 7 texels wide and 17 tall, its top at `top`: 0 outside, 1 body,
+// 2 the red neck stripe, 3 the shaded side.
+int pin_at(vec2 t, vec2 top) {
+	vec2 d = t - top;
+	if (d.y < 0.0 || d.y > 16.0) return 0;
+	float hw = d.y < 4.0 ? 2.0 - (d.y < 1.0 ? 1.0 : 0.0) : d.y < 7.0 ? 1.0 : d.y < 9.0 ? 2.0 : d.y < 14.0 ? 3.0 : 2.0;
+	if (abs(d.x) > hw) return 0;
+	if (d.y >= 5.0 && d.y < 7.0) return 2;
+	return d.x >= hw - 0.5 && hw > 1.0 ? 3 : 1;
+}
+
+vec4 house(vec2 t, vec2 g) {
+	vec2 e = min(t, g - 1.0 - t);
+	if (e.x + e.y < 4.0) return vec4(0.0); // stepped corners
+	float edge = min(e.x, e.y);
+	float frame = 8.0;
+	vec3 col;
+	if (edge < frame) {
+		bool side = e.x < e.y;
+		vec2 gp = side ? vec2(t.y * 0.10, t.x * 0.8) : vec2(t.x * 0.10, t.y * 0.8);
+		float w = fbm(gp + vec2(0.0, fbm(gp * 0.5) * 3.0));
+		col = w < 0.42 ? hex(0x4a2a14) : w < 0.62 ? hex(0x6b4020) : hex(0x8a5a2c); // walnut
+		if (edge < 1.0) col = (t.y < 2.0 || t.x < 2.0) ? hex(0xa0703c) : hex(0x26140a);
+		if (edge >= frame - 1.0) col = hex(0x2a170b);
+		// marquee bulbs on the frame's centre line, every 12 texels
+		float mid = 3.5;
+		vec2 b;
+		if (side) b = vec2(e.x == t.x ? mid : g.x - 1.0 - mid, clamp(floor((t.y - 6.0) / 12.0 + 0.5) * 12.0 + 6.0, mid, g.y - 1.0 - mid));
+		else b = vec2(clamp(floor((t.x - 9.0) / 12.0 + 0.5) * 12.0 + 9.0, mid, g.x - 1.0 - mid), e.y == t.y ? mid : g.y - 1.0 - mid);
+		float d = length(t - b);
+		vec3 warm = championship ? hex(0xfff6dc) : hex(0xf6b84a);
+		if (d < 1.2) col = hex(0xfff4d2);
+		else if (d < 2.2) col = warm;
+		else if (d < 3.6) col = mix(col, warm, 0.35);
+	} else if (edge < frame + 2.0) {
+		col = edge < frame + 1.0 ? hex(0xe3c27a) : hex(0x8a6a35); // brass bezel
+		if ((t.y > g.y * 0.5 || t.x > g.x * 0.5) && edge < frame + 1.0) col = hex(0xc29a52);
+	} else {
+		col = championship ? hex(0x2c1610) : hex(0x10282e);
+		if (mod(t.x, 6.0) < 1.0) col = championship ? hex(0x3a1d14) : hex(0x15333a);
+		if (edge < frame + 4.0) col *= 0.62; // the bezel's shadow
+		// brass rules either side of the Division line, with a diamond at the inner end
+		float row = floor(g.y * subtitle_row);
+		float gap = g.x * (subtitle_half + 0.03);
+		float dx = abs(t.x + 0.5 - g.x * 0.5);
+		if (dx > gap && dx < g.x * 0.5 - frame - 6.0 && abs(t.y - row) < 1.0) col = hex(0xd9b46a);
+		if (abs(dx - gap) + abs(t.y - row) < 3.0) col = hex(0xf0d48c);
+		// a pin either side of the League's name
+		int p = pin_at(vec2(dx, t.y), vec2(g.x * 0.5 - frame - 14.0, floor(g.y * 0.17)));
+		if (p == 1) col = hex(0xf4e6cd);
+		else if (p == 2) col = hex(0xc0392b);
+		else if (p == 3) col = hex(0xc9b48f);
+	}
+	return vec4(col, 1.0);
+}
+
+vec4 neon(vec2 t, vec2 g) {
+	vec2 p = t + 0.5;
+	vec2 c = g * 0.5;
+	float board = rbox(p, c, c - 0.5, 9.0);
+	if (board > 0.0) return vec4(0.0);
+	vec3 col = hex(0x0b0c1c);
+	if (mod(t.x, 8.0) < 1.0 || mod(t.y, 8.0) < 1.0) col = hex(0x15173a); // the grid
+	if (board > -1.0) col = hex(0x34366a); // the board's rim
+	vec3 pink = championship ? hex(0xffc94a) : hex(0xff4fd8);
+	vec3 cyan = hex(0x3ff0ff);
+	// the outer tube, all the way round
+	float ta = abs(rbox(p, c, c - 5.0, 7.0));
+	// the inner tube: top and bottom runs, each ending in electrodes
+	float tb = abs(rbox(p, c, c - vec2(10.0, 9.5), 3.0));
+	float reach = c.x - 24.0;
+	bool run = abs(p.x - c.x) < reach && abs(p.y - c.y) > c.y - 12.0;
+	col += pink * 0.55 * exp(-ta * 0.55);
+	if (run) col += cyan * 0.40 * exp(-tb * 0.7);
+	if (ta < 0.75) col = mix(pink, vec3(1.0), 0.55);
+	else if (ta < 1.6) col = pink;
+	if (run) {
+		if (tb < 0.6) col = mix(cyan, vec3(1.0), 0.5);
+		else if (tb < 1.3) col = cyan;
+	}
+	// electrode caps at the ends of the inner runs
+	if (abs(abs(p.x - c.x) - reach - 1.5) < 1.5 && abs(abs(p.y - c.y) - (c.y - 9.5)) < 1.5) col = hex(0x8c8fa8);
+	// four-point sparkles in the corners
+	for (int i = 0; i < 2; i++) {
+		vec2 s = vec2(i == 0 ? 16.0 : g.x - 17.0, i == 0 ? g.y - 17.0 : 16.0);
+		vec2 d = abs(t - s);
+		if ((d.x < 0.5 && d.y < 3.5) || (d.y < 0.5 && d.x < 3.5)) col = hex(0xffe66b);
+		else if (d.x < 1.5 && d.y < 1.5) col = mix(col, hex(0xffe66b), 0.5);
+	}
+	return vec4(col, 1.0);
+}
+
+vec4 salvage(vec2 t, vec2 g) {
+	vec2 e = min(t, g - 1.0 - t);
+	float jag = floor(hash(floor(t / 3.0) + 7.0) * 2.0);
+	if (min(e.x, e.y) < jag || e.x + e.y < 3.0) return vec4(0.0); // a torch-cut edge
+	float band = 7.0;
+	float n = fbm(t * 0.09);
+	vec3 col = n < 0.45 ? hex(0x4d5458) : n < 0.6 ? hex(0x5c6468) : hex(0x6b7478); // steel
+	if (mod(t.y, 9.0) < 1.0 && e.y >= band) col *= 0.8; // the plate's rolled ribs
+	if (e.y >= 1.0 && e.y < band) {
+		col = mod(t.x + t.y, 10.0) < 5.0 ? hex(0xe8a62c) : hex(0x1c1c1c); // hazard stripes
+		if (e.y >= band - 1.0) col = hex(0x16181a);
+	}
+	// the weld seam between the two plates
+	float seam = floor(g.x * 0.64);
+	if (abs(t.x - seam) < 1.0 && e.y >= band) col = mod(t.y, 3.0) < 1.5 ? hex(0x7a5a3a) : hex(0x5a3f28);
+	// the stamped Division tag
+	float row = floor(g.y * subtitle_row);
+	vec2 tag_half = vec2(g.x * (subtitle_half + 0.025), 8.0);
+	float tag = rbox(t + 0.5, vec2(g.x * 0.5, row + 0.5), tag_half, 2.0);
+	if (tag < 0.0) {
+		col = championship ? hex(0xd9b25a) : hex(0xb3bcbf);
+		if (fbm(t * 0.2 + 11.0) > 0.68) col = championship ? hex(0xb8903a) : hex(0x9aa3a6); // scuffs
+		if (tag > -1.0) col = hex(0x23292c);
+		float bolt = length(vec2(abs(t.x + 0.5 - g.x * 0.5) - tag_half.x + 4.0, t.y - row));
+		if (bolt < 1.6) col = hex(0x2d3336);
+	}
+	// rust: more toward the edges and the bottom, with streaks below the rivets
+	float edge_rust = 1.0 - smoothstep(0.0, 14.0, min(e.x, e.y));
+	float r = fbm(t * 0.07 + 3.1) + 0.22 * (t.y / g.y) + 0.3 * edge_rust;
+	if (tag >= 0.0 || r > 0.95) {
+		if (r > 0.80) col = mix(col, hex(0x8a4a22), 0.85);
+		if (r > 0.92) col = hex(0x5e2c12);
+	}
+	// rivets along the stripes' inner edges, every 16 texels
+	for (int i = 0; i < 2; i++) {
+		float ry = i == 0 ? band + 2.0 : g.y - 1.0 - band - 2.0;
+		float rx = floor((t.x - 8.0) / 16.0 + 0.5) * 16.0 + 8.0;
+		vec2 d = t - vec2(rx, ry);
+		if (length(d) < 2.1) col = (d.x < 0.0 && d.y < 0.0) ? hex(0xd4dadc) : length(d) < 1.2 ? hex(0x8a9295) : hex(0x2a2f32);
+		else if (i == 0 && d.y > 1.0 && d.y < 7.0 + hash(vec2(rx, 3.0)) * 8.0 && abs(d.x) < 0.5 && tag >= 0.0) col = mix(col, hex(0x7a3a18), 0.7);
+	}
+	return vec4(col, 1.0);
+}
+
+void fragment() {
+	vec2 t = floor(UV * grid);
+	vec4 c = style == 1 ? neon(t, grid) : style == 2 ? salvage(t, grid) : house(t, grid);
+	ALBEDO = c.rgb;
+	ALPHA = c.a;
+	ALPHA_SCISSOR_THRESHOLD = 0.5; // cut, not blended: the lettering sorts cleanly in front
+}

@@ -231,6 +231,10 @@ All NOT_STARTED tasks are dependency-ineligible until their prerequisites are ac
   - **When:** in Codex's current queue, ahead of Wave 15 if the owner wants it on the phone sooner.
   - **Update (2026-11-17), at the owner's request:** the coordinator matted seven with tools/author_card_mattes.py (ledger, AV-FIX1). A unit guard (tests/card_transparency_test.gd) now fails on any card with a background plate. Spare Jar was left for Codex (its glass needed repainting); **AV-FIX1 is DONE** (2026-11-23, handoffs/AV-FIX1.md). Checks: `unit`, `content`, JAVH3BC, JAVH4AC and JAVH4BC (both modes), and J03C08–J03C11: PASS.
 
+- **UI-54 DONE** (handoffs/UI-54.md; owner, 2026-12-01: the Division signs "need to be thematically stylized to fit each league"; added to Wave 16 while Codex finishes AV-S1 and AV-S2):
+  - **One builder, three styles** (assets/leagues/league_sign.gd and .gdshader, drawn in code): House a walnut marquee with brass and lit bulbs; Neon a tube sign; Salvage a rusted, riveted plate on chains with a stamped Division tag. The Championship is marked in each.
+  - **Static,** as the room's contract asks; node names kept. 15-item batch PASS, including J22L02ENV's static-pixel checks.
+  - **Codex:** the sign lines of the three environment.gd files now call the builder; their backdrop code is unchanged.
 - **UI-53 DONE** (handoffs/UI-53.md; owner, 2026-12-01):
   - **The hand's Inspect button is now Pins:** a read-only sheet with the rack in the shop's triangle (its tiles and badges) and the reserves. A tap shows a pin's full description (effect, tradeoff, modification, Spread's link, a mended spot). Landscape puts the rack beside the description. Cards are inspected by holding them.
   - **Pulling a hand card up** slides it out, grows it and shows a strip with its modification. It springs back on release and never plays.

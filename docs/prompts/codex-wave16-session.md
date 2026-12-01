@@ -54,6 +54,7 @@ Repository: https://github.com/khoix/Roguewood.
 ## Ownership and limits
 As docs/prompts/codex-wave14-session.md, "Ownership and limits". In addition:
 - `assets/ui/alley_screen/`, `assets/ui/backdrops/`, `assets/leagues/*/lane.gdshader` and the League manifests' `celebrations`, `celebration_sounds`, `flank` and `lanes` entries are Claude's.
+- **The Division signs** over the pin deck are Claude's since UI-54 (assets/leagues/league_sign.gd and .gdshader); the environment scripts call them. Leave those lines as they are.
 - Item behaviour (catalogue effects, prices, weights, unlocks) is Claude's. Change only asset slots and completeness art and effects flags.
 
 ## Per item
