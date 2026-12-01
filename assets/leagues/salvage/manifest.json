@@ -1,0 +1,196 @@
+{
+ "schema_version": 1,
+ "pin_deck": "res://assets/leagues/salvage/pin_deck.tres",
+ "league_id": "league.salvage",
+ "delivery_status": "integrated",
+ "source": "source.environment.png",
+ "stages": [
+  {
+   "division": 1,
+   "championship": false,
+   "name": "Salvage League · Division 1",
+   "environment_id": "environment.league.salvage.division_01",
+   "signage_id": "signage.league.salvage.division_01",
+   "backdrop_id": "backdrop.league.salvage.division_01",
+   "art_intent": "Yard office · filing cabinets and a time clock"
+  },
+  {
+   "division": 2,
+   "championship": false,
+   "name": "Salvage League · Division 2",
+   "environment_id": "environment.league.salvage.division_02",
+   "signage_id": "signage.league.salvage.division_02",
+   "backdrop_id": "backdrop.league.salvage.division_02",
+   "art_intent": "Parts workshop · pegboard and hoists"
+  },
+  {
+   "division": 3,
+   "championship": false,
+   "name": "Salvage League · Division 3",
+   "environment_id": "environment.league.salvage.division_03",
+   "signage_id": "signage.league.salvage.division_03",
+   "backdrop_id": "backdrop.league.salvage.division_03",
+   "art_intent": "Engine bay · stripped blocks on stands"
+  },
+  {
+   "division": 4,
+   "championship": false,
+   "name": "Salvage League · Division 4",
+   "environment_id": "environment.league.salvage.division_04",
+   "signage_id": "signage.league.salvage.division_04",
+   "backdrop_id": "backdrop.league.salvage.division_04",
+   "art_intent": "Boiler house · pipes and gauges"
+  },
+  {
+   "division": 5,
+   "championship": false,
+   "name": "Salvage League · Division 5",
+   "environment_id": "environment.league.salvage.division_05",
+   "signage_id": "signage.league.salvage.division_05",
+   "backdrop_id": "backdrop.league.salvage.division_05",
+   "art_intent": "Control room · switch panels"
+  },
+  {
+   "division": 6,
+   "championship": false,
+   "name": "Salvage League · Division 6",
+   "environment_id": "environment.league.salvage.division_06",
+   "signage_id": "signage.league.salvage.division_06",
+   "backdrop_id": "backdrop.league.salvage.division_06",
+   "art_intent": "Restored gallery · polished steel ribs"
+  },
+  {
+   "division": 7,
+   "championship": false,
+   "name": "Salvage League · Division 7",
+   "environment_id": "environment.league.salvage.division_07",
+   "signage_id": "signage.league.salvage.division_07",
+   "backdrop_id": "backdrop.league.salvage.division_07",
+   "art_intent": "Machine hall · gantry crane"
+  },
+  {
+   "division": 8,
+   "championship": false,
+   "name": "Salvage League · Division 8",
+   "environment_id": "environment.league.salvage.division_08",
+   "signage_id": "signage.league.salvage.division_08",
+   "backdrop_id": "backdrop.league.salvage.division_08",
+   "art_intent": "Title antechamber · salvaged brass and a rebuilt arch"
+  },
+  {
+   "division": 8,
+   "championship": true,
+   "name": "Salvage Championship",
+   "environment_id": "environment.league.salvage.championship",
+   "signage_id": "signage.league.salvage.championship",
+   "backdrop_id": "backdrop.league.salvage.championship",
+   "art_intent": "Championship wall · a crowned gear"
+  }
+ ],
+ "lanes": [
+  {
+   "condition_id": "lane_condition.house_oil",
+   "visual_id": "lane_visual.lane_condition.house_oil",
+   "name": "House Oil",
+   "oil_end_f": 12.192,
+   "deck_start_f": 17.288
+  },
+  {
+   "condition_id": "lane_condition.grit",
+   "visual_id": "lane_visual.lane_condition.grit",
+   "name": "Grit",
+   "oil_end_f": 12.192,
+   "deck_start_f": 17.288,
+   "grit_end_f": 9.144
+  },
+  {
+   "condition_id": "lane_condition.warped_boards",
+   "visual_id": "lane_visual.lane_condition.warped_boards",
+   "name": "Warped Boards",
+   "oil_end_f": 12.192,
+   "deck_start_f": 17.288,
+   "warp_start_f": 6.096,
+   "warp_end_f": 12.192
+  }
+ ],
+ "flank": {
+  "normal": "backdrop.ui.salvage.normal",
+  "reduced": "backdrop.ui.salvage.reduced"
+ },
+ "assets": {
+  "environment.league.salvage.division_01": "res://assets/leagues/salvage/environment.league.salvage.division_01.tscn",
+  "signage.league.salvage.division_01": "res://assets/leagues/salvage/signage.league.salvage.division_01.tres",
+  "backdrop.league.salvage.division_01": "res://assets/leagues/salvage/backdrop.league.salvage.division_01.tres",
+  "environment.league.salvage.division_02": "res://assets/leagues/salvage/environment.league.salvage.division_02.tscn",
+  "signage.league.salvage.division_02": "res://assets/leagues/salvage/signage.league.salvage.division_02.tres",
+  "backdrop.league.salvage.division_02": "res://assets/leagues/salvage/backdrop.league.salvage.division_02.tres",
+  "environment.league.salvage.division_03": "res://assets/leagues/salvage/environment.league.salvage.division_03.tscn",
+  "signage.league.salvage.division_03": "res://assets/leagues/salvage/signage.league.salvage.division_03.tres",
+  "backdrop.league.salvage.division_03": "res://assets/leagues/salvage/backdrop.league.salvage.division_03.tres",
+  "environment.league.salvage.division_04": "res://assets/leagues/salvage/environment.league.salvage.division_04.tscn",
+  "signage.league.salvage.division_04": "res://assets/leagues/salvage/signage.league.salvage.division_04.tres",
+  "backdrop.league.salvage.division_04": "res://assets/leagues/salvage/backdrop.league.salvage.division_04.tres",
+  "environment.league.salvage.division_05": "res://assets/leagues/salvage/environment.league.salvage.division_05.tscn",
+  "signage.league.salvage.division_05": "res://assets/leagues/salvage/signage.league.salvage.division_05.tres",
+  "backdrop.league.salvage.division_05": "res://assets/leagues/salvage/backdrop.league.salvage.division_05.tres",
+  "environment.league.salvage.division_06": "res://assets/leagues/salvage/environment.league.salvage.division_06.tscn",
+  "signage.league.salvage.division_06": "res://assets/leagues/salvage/signage.league.salvage.division_06.tres",
+  "backdrop.league.salvage.division_06": "res://assets/leagues/salvage/backdrop.league.salvage.division_06.tres",
+  "environment.league.salvage.division_07": "res://assets/leagues/salvage/environment.league.salvage.division_07.tscn",
+  "signage.league.salvage.division_07": "res://assets/leagues/salvage/signage.league.salvage.division_07.tres",
+  "backdrop.league.salvage.division_07": "res://assets/leagues/salvage/backdrop.league.salvage.division_07.tres",
+  "environment.league.salvage.division_08": "res://assets/leagues/salvage/environment.league.salvage.division_08.tscn",
+  "signage.league.salvage.division_08": "res://assets/leagues/salvage/signage.league.salvage.division_08.tres",
+  "backdrop.league.salvage.division_08": "res://assets/leagues/salvage/backdrop.league.salvage.division_08.tres",
+  "environment.league.salvage.championship": "res://assets/leagues/salvage/environment.league.salvage.championship.tscn",
+  "signage.league.salvage.championship": "res://assets/leagues/salvage/signage.league.salvage.championship.tres",
+  "backdrop.league.salvage.championship": "res://assets/leagues/salvage/backdrop.league.salvage.championship.tres",
+  "backdrop.ui.salvage.normal": "res://assets/ui/backdrops/salvage_normal.tscn",
+  "backdrop.ui.salvage.reduced": "res://assets/ui/backdrops/salvage_reduced.tscn",
+  "trophy.salvage": "res://assets/clubhouse/trophy.salvage.png",
+  "lane_visual.lane_condition.house_oil": "res://assets/leagues/salvage/lane_visual.lane_condition.house_oil.tres",
+  "lane_visual.lane_condition.grit": "res://assets/leagues/salvage/lane_visual.lane_condition.grit.tres",
+  "lane_visual.lane_condition.warped_boards": "res://assets/leagues/salvage/lane_visual.lane_condition.warped_boards.tres"
+ },
+ "note": "E22-L03: Salvage's live theme. The nine painted rooms and the trophy are Codex's E22-L03-ART; the pin deck, flank backdrop, celebrations and stings are Claude's (UI-A8-S, UI-A9-S); the music is the owner's track (Soundtrack). Its lane finishes (House Oil, Grit, Warped Boards) are drawn in code (assets/leagues/salvage/lane.gdshader).",
+ "celebrations": {
+  "strike": [
+   "res://assets/ui/alley_screen/salvage/strike_crusher.tscn",
+   "res://assets/ui/alley_screen/salvage/strike_magnet.tscn",
+   "res://assets/ui/alley_screen/salvage/strike_weld.tscn",
+   "res://assets/ui/alley_screen/salvage/strike_conveyor.tscn",
+   "res://assets/ui/alley_screen/salvage/strike_scrap_heap.tscn"
+  ],
+  "spare": [
+   "res://assets/ui/alley_screen/salvage/spare_wrench.tscn",
+   "res://assets/ui/alley_screen/salvage/spare_hook.tscn",
+   "res://assets/ui/alley_screen/salvage/spare_patch.tscn",
+   "res://assets/ui/alley_screen/salvage/spare_tin_cans.tscn",
+   "res://assets/ui/alley_screen/salvage/spare_spare_parts.tscn"
+  ],
+  "boss_defeated": {
+   "rival.miser_moll": [
+    "res://assets/ui/alley_screen/salvage/boss_miser_moll_till.tscn",
+    "res://assets/ui/alley_screen/salvage/boss_miser_moll_iou.tscn"
+   ],
+   "rival.grimewell": [
+    "res://assets/ui/alley_screen/salvage/boss_grimewell_scrubbed.tscn",
+    "res://assets/ui/alley_screen/salvage/boss_grimewell_polish.tscn"
+   ],
+   "rival.scrapjack": [
+    "res://assets/ui/alley_screen/salvage/boss_scrapjack_scrapped.tscn",
+    "res://assets/ui/alley_screen/salvage/boss_scrapjack_rust.tscn"
+   ],
+   "rival.scrapjack_champion": [
+    "res://assets/ui/alley_screen/salvage/boss_scrapjack_champion_crowned.tscn",
+    "res://assets/ui/alley_screen/salvage/boss_scrapjack_champion_trophy.tscn"
+   ]
+  }
+ },
+ "celebration_sounds": {
+  "strike": "res://assets/ui/alley_screen/salvage/strike.wav",
+  "spare": "res://assets/ui/alley_screen/salvage/spare.wav",
+  "boss_defeated": "res://assets/ui/alley_screen/salvage/boss_defeated.wav"
+ },
+ "celebrations_complete": true
+}

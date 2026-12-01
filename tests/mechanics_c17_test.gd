@@ -118,7 +118,7 @@ static func _validation(failures: Array[String]) -> void:
 	var bad: Dictionary = {}
 	for item in ContentSet.load_set("slice").catalogue.items:
 		if item.id == "consumable.hook_shot": bad = item.duplicate(true)
-	bad.physics = {"mass_scale": 2.0}
+	bad.physics = {"bounce": 2.0} # E18-C27 adds mass_scale (Elbow Grease); bounce is still refused
 	var errors: Array[String] = []
 	Contracts._catalogue([bad], 2, errors)
-	_expect(errors.any(func(e): return e.contains("spin_response")), "a tactical card's physics is only spin_response", failures)
+	_expect(errors.any(func(e): return e.contains("spin_response")), "a tactical card's physics is only spin_response or mass_scale", failures)

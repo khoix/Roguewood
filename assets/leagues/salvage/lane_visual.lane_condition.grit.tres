@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[ext_resource type="Shader" path="res://assets/leagues/salvage/lane.gdshader" id="1"]
+[resource]
+shader = ExtResource("1")
+shader_parameter/finish = 1
+shader_parameter/oil_end_f = 12.192
+shader_parameter/deck_start_f = 17.288
+shader_parameter/grit_end_f = 9.144
+shader_parameter/warp_start_f = 6.096
+shader_parameter/warp_end_f = 12.192

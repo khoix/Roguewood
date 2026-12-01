@@ -1,0 +1,72 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D21",
+ "status": "landed",
+ "note": "Salvage League items, batch 4a (DC-S4a): the repair pieces. The owner chose what repair means (2026-11-30): keeping modifications working through Rust. The Patched Pin mends its own modification, the Patch mends its neighbours', and Quick Fix lifts Rust for the rest of a match. Landed by E18-C26 with the rule pieces (item field `mends`, tactic `mend_match`). Like the earlier Salvage batches they land with shop weight 0 and stay out of House and Neon until E22-L03. Amounts and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "pin.patched",
+   "landed_in": "E18-C26",
+   "design": {
+    "trigger": "+10 Value when it falls; the modification on it keeps working through Rust.",
+    "primitives": [
+     "rules.add_value",
+     "rival_rules.mended_own"
+    ],
+    "pool": "Initial Salvage pin (repair). Until E22-L03 its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "A wooden pin with a riveted tin patch; the patch glints when Rust would have switched its modification off.",
+    "asset_ids": {
+     "icon": "icon.pin.patched",
+     "card": "card.pin.patched",
+     "rarity_treatment": "rarity_treatment.pin.patched",
+     "activation": "activation.pin.patched",
+     "sound": "sound.pin.patched",
+     "reduced_motion": "reduced_motion.pin.patched"
+    }
+   }
+  },
+  {
+   "id": "pin_mod.patch",
+   "landed_in": "E18-C26",
+   "design": {
+    "trigger": "+5 Value when its pin falls; Rust cannot switch it off, and the modifications on its pin's neighbours keep working through Rust.",
+    "primitives": [
+     "rules.add_value",
+     "rival_rules.resists",
+     "rival_rules.mended_neighbours"
+    ],
+    "pool": "Initial Salvage pin modification (repair). Until E22-L03 its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "A stitched patch on the pin; under Rust, a short thread of light to each mended neighbour.",
+    "asset_ids": {
+     "icon": "icon.pin_mod.patch",
+     "card": "card.pin_mod.patch",
+     "rarity_treatment": "rarity_treatment.pin_mod.patch",
+     "activation": "activation.pin_mod.patch",
+     "sound": "sound.pin_mod.patch",
+     "reduced_motion": "reduced_motion.pin_mod.patch"
+    }
+   }
+  },
+  {
+   "id": "consumable.quick_fix",
+   "landed_in": "E18-C26",
+   "design": {
+    "trigger": "Tactical card, played in a match with Rust: Rust is lifted for the rest of the match, so every modification works.",
+    "primitives": [
+     "tactics.mend_match"
+    ],
+    "pool": "Initial Salvage tactical card (one-match repair). Until E22-L03 its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "A wrench and a strip of tape; the match badge reads \"Rust lifted\".",
+    "asset_ids": {
+     "icon": "icon.consumable.quick_fix",
+     "card": "card.consumable.quick_fix",
+     "rarity_treatment": "rarity_treatment.consumable.quick_fix",
+     "activation": "activation.consumable.quick_fix",
+     "sound": "sound.consumable.quick_fix",
+     "reduced_motion": "reduced_motion.consumable.quick_fix"
+    }
+   }
+  }
+ ]
+}

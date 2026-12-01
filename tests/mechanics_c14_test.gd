@@ -154,7 +154,9 @@ static func _catalogue(failures: Array[String]) -> void:
 		mod.effects = [LOSS.duplicate(true)]).is_empty(), "a ball modification may carry the rebound and its Mult loss", failures)
 	_expect(problems.call(func(items): of.call(items, "ball_mod")["physics"] = {"spin_response": 0.7}).is_empty(), "or a hook scale", failures)
 	_expect(problems.call(func(items): of.call(items, "ball")["physics"] = {"oil_hold": true}).is_empty(), "a ball may hold its hook through oil", failures)
-	_expect(not problems.call(func(items): of.call(items, "ball_mod")["physics"] = {"mass_scale": 1.2}).is_empty(), "a ball modification's mass waits for its own primitive", failures)
+	# E18-C24 gave a ball modification its weight (Ballast) and a drift hold (True Rail).
+	_expect(problems.call(func(items): of.call(items, "ball_mod")["physics"] = {"mass_scale": 1.2, "drift_hold": true}).is_empty(), "a ball modification's weight and drift hold (E18-C24)", failures)
+	_expect(not problems.call(func(items): of.call(items, "pin")["physics"] = {"drift_hold": true}).is_empty(), "but a pin has no drift hold", failures)
 	_expect(not problems.call(func(items): of.call(items, "pin")["physics"] = {"oil_hold": true}).is_empty(), "a pin has no oil hold", failures)
 	_expect(not problems.call(func(items): of.call(items, "ball")["physics"] = {"gutter_rebound": true}).is_empty(), "the rebound is a modification's, not a ball's", failures)
 	_expect(not problems.call(func(items): of.call(items, "charm")["physics"] = {"oil_hold": true}).is_empty(), "a Charm has no physics", failures)

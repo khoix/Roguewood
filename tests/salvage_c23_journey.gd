@@ -105,17 +105,26 @@ func _champion_spine() -> void:
 	_check(not lines_seen.any(func(l): return l.contains("Copper Coating")), "while the Coating does nothing")
 	_check(lab.run.rack[3].mod == "pin_mod.copper_coating" and lab.run.cards[rebuilt].mod == "ball_mod.title_weld", "the run keeps both modifications")
 
+## The rules the independent resolution applies (J03C26 lifts Rust after a Quick Fix).
+func _expected_rules() -> Array:
+	return lab.division.rules()
+
+## The card to arm before a frame ("" throws whatever is armed); J03C24 overrides it.
+func _to_arm() -> String:
+	return rebuilt
+
 ## Arms the Rebuilt Ball when it is in the hand (a real tap), throws, and checks the bank
 ## against an independent resolution with what resists the rules, the card's modification
 ## and its growth.
 func _rule_frame(shots: Array, spins: Array, label: String) -> Dictionary:
-	var rules: Array = lab.division.rules()
-	if not rebuilt.is_empty():
+	var rules: Array = _expected_rules()
+	var uid := _to_arm()
+	if not uid.is_empty():
 		await _aim()
-		var button = lab.card_hand.button_for(rebuilt)
+		var button = lab.card_hand.button_for(uid)
 		if button != null:
 			await _tap(button)
-			_check(lab.armed_ball == rebuilt, label + ": the Rebuilt Ball is armed")
+			_check(lab.armed_ball == uid, "%s: the %s card is armed" % [label, lab.run.item(lab.run.cards[uid].item_id).name])
 	var context: Dictionary = RivalRules.frame_context(rules, lab.frame_context())
 	var loadout: Dictionary = RivalRules.frame_loadout(rules, lab.run.loadout(), lab.run.item)
 	var before: int = lab.history.size()
@@ -131,6 +140,8 @@ func _rule_frame(shots: Array, spins: Array, label: String) -> Dictionary:
 		var mod_id: String = lab.frame_mods[roll]
 		if RivalRules.mod_plays(rules, lab.run.item(mod_id)):
 			extras[int(roll)] = [mod_id]
+	for roll in lab.frame_tactics: # a tactical card thrown with the roll (J03C28's Rebuild)
+		extras[int(roll)] = extras.get(int(roll), []) + lab.frame_tactics[roll]
 	if not lab.frame_growth.is_empty():
 		loadout["roll_growth"] = lab.frame_growth.duplicate()
 	var built := Builder.build(loadout, lab.content.catalogue, reports, extras, context)

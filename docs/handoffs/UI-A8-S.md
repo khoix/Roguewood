@@ -50,3 +50,6 @@ Elsewhere:
   - Captures: `artifacts/ui-a8/rendered/salvage_*` (not committed).
 - **Batch:** see the commit.
 - **Not tried on a phone.** The room picture behind the T is still House's in the stand-in; Codex paints Salvage's (E22-L03-ART).
+
+## Later
+- **E22-L03 (2026-11-30):** the checklist is done: the manifest binds the pin deck, flank and celebrations; the music and the painted rooms ship on the Web; JUIA8 keeps its stand-in pass, and J22L03 plays the real League.

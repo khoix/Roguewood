@@ -1,6 +1,6 @@
 # Roguewood — agent checkpoint
 
-Updated: 2026-11-25. Current state only; everything older is in docs/AI-HANDOFF-HISTORY.md (moved verbatim by QA-6, owner 2026-11-20, so this file stays under about 200 lines). E01–E16 DONE and merged; E17–E22 IN_PROGRESS; E23–E29 NOT_STARTED. Waves 1–14 are closed (**Wave 14 closed** 2026-11-25 on the full local matrix; its merges are PRs #34, #36–#68, latest PR #68, main `aff4df3`). **Wave 15 is open** ("Wave 15 claims" below). The plan to release is docs/ROADMAP.md. Provisional decisions: the E07 equipment model, E08 prices, targets (E24). Device gates (E05, E12, E13) and E26 need phone hardware.
+Updated: 2026-12-01. Current state only; everything older is in docs/AI-HANDOFF-HISTORY.md (moved verbatim by QA-6, owner 2026-11-20, so this file stays under about 200 lines). E01–E16 DONE and merged; E17–E22 IN_PROGRESS; E23–E29 NOT_STARTED. Waves 1–15 are closed (**Wave 15 closed** 2026-12-01 on the full local matrix; its merges are PRs #69–#74, latest main `5bb073d`, then this wave's closing PR). **Wave 16 is open** ("Wave 16 claims" below). The plan to release is docs/ROADMAP.md. Provisional decisions: the E07 equipment model, E08 prices, targets (E24). Device gates (E05, E12, E13) and E26 need phone hardware.
 
 ## Read first
 
@@ -231,6 +231,46 @@ All NOT_STARTED tasks are dependency-ineligible until their prerequisites are ac
   - **When:** in Codex's current queue, ahead of Wave 15 if the owner wants it on the phone sooner.
   - **Update (2026-11-17), at the owner's request:** the coordinator matted seven with tools/author_card_mattes.py (ledger, AV-FIX1). A unit guard (tests/card_transparency_test.gd) now fails on any card with a background plate. Spare Jar was left for Codex (its glass needed repainting); **AV-FIX1 is DONE** (2026-11-23, handoffs/AV-FIX1.md). Checks: `unit`, `content`, JAVH3BC, JAVH4AC and JAVH4BC (both modes), and J03C08–J03C11: PASS.
 
+## Wave 15 close
+- **Wave 15 closed** (Claude, 2026-12-01), on `claude/roguewood-build` after PR #74:
+  - **Full local matrix: 332 of 332 PASS** (2026-12-01; 117 test-minutes).
+    - The run itself scored 330; J03C07 failed in both modes.
+    - Cause: the shared pool let its License draw Salvage's Repair Bench, whose spot picker then blocked the test.
+    - J03C07 now picks the spot with real taps, and both modes then PASS on the fixed tree.
+    - CI's game shard had earlier stopped on J03C06 for the same reason (fewer tactical cards per reroll); its fixture now tops up money.
+  - **Done in Wave 15:**
+    - UI-A8, UI-A8b, UI-A8c, UI-51, UI-52;
+    - PROX-1 (E17-L03b, E18-C21, Spread's placement);
+    - Salvage's code-drawn theme (UI-A9-S, UI-A8-S, music);
+    - E18-C22 to C28 (DC-S1 to DC-S5, all 33 Salvage items);
+    - PERF-6;
+    - E22-L03, the Salvage League live;
+    - Codex's E21-R08 to R10 and E22-L03-ART.
+  - **The copy-Charm simulation** PROX-1 asked for before Salvage closes is in handoffs/E22-L03.md: no runaway.
+  - **Still open, not blocking the close:**
+    - Salvage's item art (AV-S, Waves 16–17);
+    - the owner's phone check of Salvage;
+    - PACK-B and PERF-5 (proposed, awaiting the owner).
+
+## Wave 16 claims (coordinator: Claude, 2026-12-01)
+Owner, 2026-12-01: "Add the (partial) balance study to your Wave 16. Also add the Royal spec." Base: `claude/roguewood-build` at the "Wave 15 closed" commit. Codex merges it into `codex/roguewood-build` with a merge commit before starting (prompt: docs/prompts/codex-wave16-session.md).
+- **Claude, in order:**
+  1. **E17-L04, the Royal League spec** (High; Phase 3 started early). Royal opens when the House League is won (design §16: "position-sensitive scoring, valuable targets, and demanding clear objectives").
+     - **The spec:** eight Divisions, three rivals and a champion with their rules, the lanes, the kit, the rewards and the specialist tags, and the item plan for its batches. Includes PROX-1's C3 (the ends of the Charm row) and P4 (the mimic pin), settled with the owner on 2026-11-23.
+     - **Registration:** `league.royal` is registered closed behind `gate.house_champion`, so the House title finally opens something.
+     - Written as E17-L02 and E17-L03 were.
+  2. **E24a, a partial balance study** (High; the scoped early part of E24, which stays in Phase 5):
+     - **Three player profiles in the simulator** (tools/slice_strategies.gd): novice, average and accurate.
+     - **A fixed-seed report for the three live Leagues,** kept as a regression baseline (a `qa.py` check against its budgets, J13-style).
+     - **A first, versioned adjustment of targets and prices,** so an accurate player with a coherent build can win titles. Today no build wins one in any League.
+     - **Royal's targets** start from the adjusted curve.
+     - **Final tuning, E23's difficulty tiers and human playtests** stay in Phase 5. A simulation is never presented as proof of fun.
+- **Codex (painted art):**
+  - **AV-S1:** Salvage's unlock spine (E17-D18): Chain Pin, Polished Pin, Copper Coating, Rebuilt Ball, Title Weld and Carbon Copy. Carbon Copy's presentation carries the copy link and "Copy of X".
+  - **AV-S2:** Salvage's second batch (E17-D19): Gold Ball, Iron Pin, Ballast, True Rail, Spread and Strongbox. Spread shows its chosen neighbour.
+  - **Wave 17:** AV-S3 to AV-S5 (the Charms, the repair pieces and upgrades with the Salvage Kit card, and the mastery items with the three goal ribbons).
+  - **Wave 17:** Royal's rivals and painted theme, once E17-L04 lands.
+
 ## Wave 15 claims (coordinator: Claude, 2026-11-24)
 Owner, 2026-11-24: "Assign yourself anything you can do. Taking as much off of Codex as possible. And yes, I would like for backdrop to jump the queue as next." Claude takes every art piece drawn in code or a shader, plus audio. Codex keeps the painted raster art. Base: `claude/roguewood-build` at the "Wave 14 closed" commit.
 - **Claude, in order:**
@@ -294,6 +334,45 @@ The full log (every entry and its checks) is in AI-HANDOFF-HISTORY.md; each item
   - Shaped with the owner in six preview rounds (2026-11-25). Not tried on a phone.
 - **UI-A8b DONE** (handoffs/UI-A8b.md; owner's play notes on PR #70): the alley's shoulders finished (a pixel board or tile floor with shading, shadows and lamp light; outlined, contact-shaded pieces; a trim board by each gutter), and the pin deck's flicker fixed (UI-A8's low back wall sat 0.4 mm from the cushion's face). JUIA8 now checks that no alley face lies on a pin-deck wall's face. Not tried on a phone.
 - **UI-A8c DONE** (handoffs/UI-A8c.md; owner, 2026-11-25: "Have the moon arch across the sky"): the House moon rises from the trees at the left, crosses in 3 minutes (behind the alley's roof at its peak in portrait), sets at the right and rises again 20 s later; it keeps below the HUD where the sky allows. Not tried on a phone.
+- **PR #74 merged** (owner, 2026-11-30; main `5bb073d`): Scrapjack (E21-R10), E18-C22, DC-S1. Fast-forwarded into `claude/roguewood-build`.
+- **E22-L03 DONE: the Salvage League is live** (handoffs/E22-L03.md; owner, 2026-11-30: go live now; Salvage's items shared once unlocked):
+  - **On the League Board:** third, open from the start, with the Salvage Kit.
+  - **Registry:** its gates and the three mastery goals; all 33 items on their gates or initial, weight 1; `PENDING` emptied.
+  - **Theme:** Codex's nine rooms and trophy bound, with native signs; code-drawn Grit and Warped Boards finishes; the rest of the theme.
+  - **Legacy mural:** removed in front of every League's room (House and Neon too).
+  - **Simulation:** includes Salvage. **Journey:** J22L03 plays it end to end.
+  - **Web:** 53.3 MB package.
+  - **Codex next:** AV-S, Salvage's item art.
+- **Codex's E22-L03-ART integrated** (2026-11-30; `codex/roguewood-build` at `e5e6047`, merged into `claude/roguewood-build`):
+  - **Delivered:** Salvage's nine painted rooms (one atlas, nine regions) and its League trophy.
+  - **Checks on the merged tree:** unit, content, J22L03PAINT and J22L03TROPHY in both modes, and JUIA8 all PASS.
+  - **Codex's Wave 15 painted claims are complete.** Its handoff asks Claude to fix the legacy mural that overlaps League rooms, as part of E22-L03.
+- **E18-C28 (DC-S5) DONE** (handoffs/E18-C28.md; the owner approved the design, 2026-11-30):
+  - **Goals:** three run-scoped Salvage mastery goals (Mixed Metal, Full Kit, Rust Proof), written in E17-D23 for E22-L03 to bind.
+  - **Items:** eight mastery items: Alloy Pin, Mixed Bag, Shared, Rebuild, Full Kit, Mended, Rust Proof, Scrap Pile.
+  - **Rule pieces:** per `materials`, `mended` and `sold`, condition `modified_min`, and Career metrics `modded_strikes` and `rust_strikes`.
+  - **Journey:** J03C28.
+  - **Salvage's 33 items are now all written;** E22-L03 is next.
+- **E18-C27 (DC-S4b) DONE** (handoffs/E18-C27.md):
+  - **Items:** Strip and Refit (move a modification), Elbow Grease (a heavier throw against Grit), the Repair Bench (one rack spot mended through Rust) and the Scrap Stall (sell a modification on its own).
+  - **Rule pieces:** tactic `move_mod`, a tactical card's `mass_scale`, upgrades `mend_spot` and `sell_mods`.
+  - **Journey:** J03C27 uses each with real taps.
+- **Owner's decision (2026-11-30):** Salvage's "repair" means keeping modifications working through Rust.
+- **E18-C26 (DC-S4a) DONE** (handoffs/E18-C26.md):
+  - **Rule pieces:** item field `mends` (a pin its own modification, a Rust-proof pin modification its neighbours') and tactic `mend_match` (Rust lifted for the rest of a match).
+  - **Items:** Patched Pin, Patch and Quick Fix.
+  - **Fix:** the attempt snapshot now writes a ball card's growth this frame (E18-C22), which a reload mid-frame had lost.
+  - **Journey:** J03C26 plays Quick Fix with real taps under the champion's Rust.
+- **PERF-6 DONE** (handoffs/PERF-6.md): JW01 failed now and then on CI at 5 fps. The cause was UI-A8b's floor shader, which looped over every lamp and shadow per fragment. The light and shadow are now baked into two small maps at each alley build, and the shader samples them once. The Web roll runs at 10–12 fps locally, up from 7. The look is unchanged apart from pixel-level contour shifts. Not tried on a phone.
+- **E18-C25 (DC-S3) DONE** (handoffs/E18-C25.md):
+  - **Charms:** Salvage's six initial Charms: Tin Tally, Rubber Band, Cast Iron, Workshop, Bare Metal (a Rust counter) and Scrap Dealer.
+  - **Rule pieces:** per `modified`, condition `unmodified`, and the Charm trigger `sold` (a shop payout).
+  - **Journey:** J03C25 sells through the Sell sheet.
+- **E18-C24 (DC-S2) DONE** (handoffs/E18-C24.md):
+  - **Rule pieces:** a stepped, capped per count (`fallen_roll`, `per_every`, `per_max`) and a ball modification's weight and drift hold.
+  - **Items:** Gold Ball, Iron Pin, Ballast, True Rail, Spread (initial), and Strongbox (Miser Moll's reward).
+  - **Correction:** Copper Coating moves to initial.
+  - J03C24 buys Spread and links it with real taps.
 - **E18-C23 (DC-S1) DONE** (handoffs/E18-C23.md):
   - Salvage's unlock spine: Chain Pin, Polished Pin (Grimewell), Copper Coating (Miser Moll), Rebuilt Ball (Scrapjack), Title Weld (the title), Carbon Copy (the champion).
   - They land with shop weight 0, and `ContentSet.PENDING` keeps them out of House and Neon until E22-L03.

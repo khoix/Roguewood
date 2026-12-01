@@ -231,3 +231,50 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **Rust:** `RivalRules.mod_plays(rules, mod_item)`. `frame_loadout(rules, loadout, item_of)` keeps the pin modifications that resist Rust (with no lookup it drops them all, as before). The lab plays a resisting ball modification in the roll and the scoring.
 - **Run state:** fitting a ball modification to a ball card adds one to that card's `growth` (the modifications it has carried). The lab saves the thrown card's growth per roll (`frame_growth`, additive) and passes it as `roll_growth`.
 
+**E18-C24 (Salvage batch 2's rule pieces):**
+- **Frame and catalogue v2:**
+  - Per count `fallen_roll` (a ball's own effects: the pins that roll knocked down).
+  - `per_every` and `per_max` (whole 1–100) on a per-count effect: the count is divided by `per_every` in whole steps and capped at `per_max`; events carry both.
+  - A payout may scale per count only with `per_max` (Gold Ball: $1 for every three pins a roll knocks down, at most $3).
+- **Ball modification `physics`:**
+  - `mass_scale` (Ballast): multiplies the ball's own mass in its roll.
+  - `drift_hold` (True Rail): no Warped Boards drift.
+  - `ItemPhysics.roll_rules` carries both into `LaneWorld.rules`, beside the earlier keys. Grit's drag is unchanged, so a heavier ball loses less speed to it.
+- **The physics digest is unchanged:** the standard lane has neither.
+
+**E18-C25 (Salvage's Charms):**
+- **Frame and catalogue v2:**
+  - Per count `modified` (the pins carrying a modification of their own).
+  - Condition `unmodified` (boolean): no scored pin and no roll carries a modification. FrameBuilder sets a roll's `modified` when a ball modification was played with it; tactical cards do not count.
+- **Charm trigger `sold`:** an unconditional, unscaled payout. RunInventory pays it (as `item_income`) when another item is sold or replaced in the shop; selling the Charm itself pays nothing. A frame accepts the trigger and never applies it, like `match_end`.
+
+
+**E18-C26 (repair beats Rust; owner, 2026-11-30):**
+- **Catalogue v2 item field `mends`:**
+  - `"own"`, on a pin only (the Patched Pin): the modification on that pin keeps working through Rust.
+  - `"neighbours"`, on a pin modification that itself resists Rust only (the Patch): the modifications on its pin's neighbours (FrameRules `NEIGHBOURS`) keep working through Rust.
+  - `RivalRules.mended(loadout, position, item_of, rules)` decides it; `frame_loadout` keeps a mended modification on the scored rack. Ball modifications are not mended.
+- **Tactic `mend_match` (Quick Fix):** played in a match with Rust (`no_mods`), once a match. Rust is lifted for the rest of the match: `Tactics.active_rules(rules, actions, mended)` drops it, and every other rule stays. The throw lab keeps it as `match_mended`, reset at each new match.
+- **Attempt snapshot (additive, optional keys of `lab`):** `match_mended` (true when set) and `frame_growth` (roll to the thrown ball card's growth, E18-C22; it was restored but not written before). Older saves have neither.
+
+**E18-C27 (Salvage's last tactical cards and its shop upgrades):**
+- **Tactic `move_mod` (Strip and Refit):** an instant tactic. A modified rack pin's modification, with what was paid for it, moves to a pin without one, for the run (`RunInventory.refit`). Its link (Spread) moves along when the new pin is beside the old neighbour; otherwise it is dropped and the next shop asks again. The Repair Bench's spot does not move.
+- **A tactical card's physics may carry `mass_scale`** (Elbow Grease), besides `spin_response`. `ItemPhysics.roll_rules` multiplies it into the roll's `mass_scale` (with a modification's).
+- **Upgrade `mend_spot` (Repair Bench):** bought, it asks for a rack spot on the rack map (`RunInventory.mended_spot`, saved as `mended_spot`, additive). The loadout carries `mended_spots: [spot]` while a modification sits there, and `RivalRules.mended` counts it. Cancelled, the next shop asks again.
+- **Upgrade `sell_mods` (Scrap Stall):** a host's modification sells on its own under the ref `mod-<host ref>` (`mod-rack:7`, `mod-card:card-2`), for its sale value (Trade-In applies). The host stays; a rack spot's link goes; a ball card keeps its growth. A `sold` Charm pays as for any sale.
+
+**E18-C28 (Salvage's mastery items and goals; owner, 2026-11-30):**
+- **Frame and catalogue v2, all optional:**
+  - per `materials`: the distinct pin items among the fallen pins;
+  - per `mended`: the pins carrying a modification while Rust (`boss_rule.rust`) is in force (on Rust's scored rack only what resists or is mended is left);
+  - context `sold_count` (a whole count; items sold or replaced this run, from the run's ledger) and per `sold`;
+  - condition `modified_min` (1..10): at least that many pins carry a modification.
+- **Career metrics:** `modded_strikes` (a strike with five or more modified pins on the run's rack) and `rust_strikes` (a strike while Rust is in force), counted per frame like `strikes`, in Career and attempt scope. `frame_stats` takes a sixth argument, `{modified, rust}`.
+- **The three goals** (Mixed Metal, Full Kit, Rust Proof) are written in batch E17-D23 under `mastery_goals`. E22-L03 binds them into content/career/unlocks.json with the items' unlock fields, so House and Neon never show them before Salvage is live.
+
+**E22-L03 (the Salvage League live):**
+- **Content set `salvage`:** content/leagues/salvage.json on the production catalogue and registry (`league.salvage`, open from the start, third on the board).
+- **`ContentSet.PENDING` is empty.** A later League lists its items there until it is live. Once unlocked, a League's items join every League's shop (owner, 2026-11-30).
+- **The League theme manifest's `lanes`** may name finishes for any lane condition. Salvage's are ShaderMaterials of assets/leagues/salvage/lane.gdshader, with `finish` 0 (House Oil), 1 (Grit) or 2 (Warped Boards), drawn over the zones LaneSpec uses.
+- **`LiveDressing.league_room`:** true in a lab wearing a League theme, where E11's fallback mural is not built.
+- **Landed batch entries** may name an `E22-Lxx` integration as `landed_in` (the Salvage Kit, landed by E22-L03).

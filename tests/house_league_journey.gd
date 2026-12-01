@@ -122,8 +122,10 @@ func _resumed_ok() -> bool:
 func _play_match(division: int, m: Dictionary) -> void:
 	for frame in 2:
 		var rules: Array = lab.active_rules()
-		var context: Dictionary = lab.frame_context()
-		var loadout: Dictionary = RivalRules.frame_loadout(rules, lab.run.loadout())
+		# E22-L03: what the rules change in the calculation (Dull Pins' halving) and what
+		# resists or is mended under Rust, as the lab scores it.
+		var context: Dictionary = RivalRules.frame_context(rules, lab.frame_context())
+		var loadout: Dictionary = RivalRules.frame_loadout(rules, lab.run.loadout(), lab.run.item)
 		var before: int = lab.history.size()
 		await _throw(STRIKE)
 		if await _second_roll():

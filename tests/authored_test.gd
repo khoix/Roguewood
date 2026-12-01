@@ -21,12 +21,12 @@ static func run() -> Array[String]:
 	var full: Dictionary = load("res://src/contracts/contracts.gd").read_json("res://content/catalogue.json")
 	_expect(_errors(batches, full).is_empty(), "the shipped batches validate: %s" % str(_errors(batches, full)), failures)
 	var d01: Array = batches[0].data.definitions
-	_expect(d01.size() == 6 and batches[0].data.landed.map(func(l): return l.id) == ["pin.glass", "pin.crown", "consumable.nudge", "consumable.reserve_call", "consumable.rule_waiver"]
+	_expect(d01.size() == 5 and batches[0].data.landed.map(func(l): return l.id) == ["pin.glass", "pin.crown", "consumable.nudge", "consumable.reserve_call", "consumable.rule_waiver", "ball.gold"]
 		and d01.all(func(d): return d.item.completeness.mechanics == false),
-		"D01: six authored; Glass Pin landed by E18-C02, Crown Pin by E18-C03, the three tactical cards by E18-C06", failures)
+		"D01: five authored; Glass Pin landed by E18-C02, Crown Pin by E18-C03, the three tactical cards by E18-C06, Gold Ball by E18-C24", failures)
 	var counts := Authored.counts(catalogue, batches)
-	_expect(counts.ball == {"implemented": 10, "authored": 4, "target": 24} and counts.consumable == {"implemented": 9, "authored": 0, "target": 24}
-		and counts.shop_upgrade == {"implemented": 8, "authored": 0, "target": 16}, "counts per category against the targets", failures)
+	_expect(counts.ball == {"implemented": 12, "authored": 3, "target": 24} and counts.consumable == {"implemented": 13, "authored": 0, "target": 24}
+		and counts.shop_upgrade == {"implemented": 10, "authored": 0, "target": 16}, "counts per category against the targets", failures)
 	_expect(Authored.primitives(batches).has("physics.split_ball") and not Authored.primitives(batches).has("condition.last_fallen"),
 		"the E18 primitive list holds only primitives still to build", failures)
 	var d02: Array = batches[1].data.definitions if batches.size() > 1 else []

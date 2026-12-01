@@ -38,6 +38,8 @@ func _process(_delta: float) -> void:
 			"waive_rule":
 				waived = true
 				lines.append("Rule Waiver · THIS FRAME ONLY")
+	if lab.match_mended: # E18-C26: lasts the match, so it shows on every frame after
+		lines.append("Quick Fix · Rust lifted · THIS MATCH")
 	marker.text = "\n".join(lines)
 	position = lab.card_hand.position + Vector2(0,-76)
 	marker.position = Vector2(56,0)

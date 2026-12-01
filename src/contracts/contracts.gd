@@ -142,7 +142,7 @@ static func _in_enum(value: Variant, options: Array) -> bool:
 ## Catalogue v2 (E13, ADR 008) adds effect conditions, per-count scaling, the
 ## first-direct-pin retrigger, match-end growth and item physics profiles; a v1
 ## catalogue may use none of them.
-const V2_TRIGGERS := ["match_end"]
+const V2_TRIGGERS := ["match_end", "sold"]
 const V2_OPS := ["retrigger", "transform", "copy_right"]
 ## E18-C21: neighbour counts and conditions belong to pins and pin modifications.
 const NEIGHBOUR_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
@@ -151,16 +151,17 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 	var ids := {}
 	for item in items:
 		if version < 2:
-			var uses_v2: bool = item.has("physics") or item.has("reach") or item.has("resists") or item.effects.any(func(e): return e.has("condition") or e.has("per") or e.op in V2_OPS or e.trigger in V2_TRIGGERS)
+			var uses_v2: bool = item.has("physics") or item.has("reach") or item.has("resists") or item.has("mends") or item.effects.any(func(e): return e.has("condition") or e.has("per") or e.op in V2_OPS or e.trigger in V2_TRIGGERS)
 			if uses_v2: errors.append(item.id + ": conditions, scaling, retriggers, growth and physics need catalogue v2")
 		if item.has("physics"):
 			# E18-C14: a ball modification may carry what it brings to its ball's roll;
 			# E18-C17: a tactical card played with a throw may scale that roll's hook.
 			if item.category not in ["ball", "pin", "ball_mod", "consumable"]: errors.append(item.id + ": only balls, pins, ball modifications and tactical cards have physics profiles")
-			if item.category == "ball_mod" and item.physics.keys().any(func(k): return k not in ["gutter_rebound", "spin_response"]):
-				errors.append(item.id + ": a ball modification's physics is gutter_rebound or spin_response")
-			if item.category == "consumable" and item.physics.keys().any(func(k): return k != "spin_response"):
-				errors.append(item.id + ": a tactical card's physics is spin_response")
+			if item.category == "ball_mod" and item.physics.keys().any(func(k): return k not in ["gutter_rebound", "spin_response", "mass_scale", "drift_hold"]):
+				errors.append(item.id + ": a ball modification's physics is gutter_rebound, spin_response, mass_scale or drift_hold (E18-C24)")
+			if item.physics.has("drift_hold") and item.category != "ball_mod": errors.append(item.id + ": the drift hold belongs to a ball modification")
+			if item.category == "consumable" and item.physics.keys().any(func(k): return k not in ["spin_response", "mass_scale"]):
+				errors.append(item.id + ": a tactical card's physics is spin_response or mass_scale (E18-C27)")
 			if item.physics.has("oil_hold") and item.category != "ball": errors.append(item.id + ": only a ball holds its hook through oil")
 			if item.physics.has("gutter_rebound") and item.category != "ball_mod": errors.append(item.id + ": the gutter rebound belongs to a ball modification")
 			if item.category == "pin" and item.physics.has("spin_response"): errors.append(item.id + ": pins have no spin response")
@@ -172,6 +173,13 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			var ok_rule: bool = (item.category == "pin" and rule == "boss_rule.dull_pins") or (item.category in ["pin_mod", "ball_mod"] and rule == "boss_rule.rust")
 			if not ok_rule: errors.append(item.id + ": cannot resist " + str(rule))
 			elif not items.any(func(i): return i.id == rule and i.category == "boss_rule"): errors.append(item.id + ": resists unknown rule " + str(rule))
+		# E18-C26: what mends a modification through Rust: a pin its own, a pin
+		# modification its neighbours' (and then it must itself resist Rust).
+		if item.has("mends"):
+			if item.mends == "own" and item.category != "pin": errors.append(item.id + ": only a pin mends its own modification")
+			elif item.mends == "neighbours" and (item.category != "pin_mod" or "boss_rule.rust" not in item.get("resists", [])):
+				errors.append(item.id + ": only a pin modification that resists Rust mends its neighbours'")
+			elif item.mends not in ["own", "neighbours"]: errors.append(item.id + ": mends is own or neighbours")
 		if item.effects.any(func(e): return e.op == "copy_right") and (item.category != "charm" or item.effects.size() != 1):
 			errors.append(item.id + ": a copy is a Charm's only effect")
 		if ids.has(item.id): errors.append("Duplicate item ID: " + item.id)
@@ -182,7 +190,8 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 		if item.unlock.kind == "initial" and not item.unlock.prerequisites.is_empty(): errors.append(item.id + ": initial unlock cannot have prerequisites")
 		if item.unlock.kind != "initial" and item.unlock.prerequisites.is_empty(): errors.append(item.id + ": locked item needs prerequisites")
 		for effect in item.effects:
-			var allowed := {"pin": ["fallen", "standing", "after_bank"], "ball": ["ball", "after_bank"], "charm": ["charm", "after_bank", "match_end"]}
+			var allowed := {"pin": ["fallen", "standing", "after_bank"], "ball": ["ball", "after_bank"], "charm": ["charm", "after_bank", "match_end", "sold"]}
+			if effect.trigger == "sold" and (effect.op != "payout" or effect.has("per") or effect.has("condition")): errors.append(item.id + ": a sale pays only an unconditional, unscaled payout")
 			if allowed.has(item.category) and effect.trigger not in allowed[item.category]: errors.append(item.id + ": effect trigger does not match category")
 			if effect.op not in ["payout", "grow_value"] and effect.trigger == "after_bank": errors.append(item.id + ": score mutation cannot follow banking")
 			if effect.op == "multiply_mult" and effect.amount <= 0: errors.append(item.id + ": multiplier must be positive")
@@ -190,7 +199,10 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			if effect.op == "retrigger":
 				if effect.trigger != "ball" or effect.amount != floor(effect.amount) or effect.amount < 1 or effect.amount > 8: errors.append(item.id + ": a retrigger is 1-8 repeats from a ball")
 				if effect.has("per"): errors.append(item.id + ": a retrigger does not scale")
-			if effect.has("per") and effect.op in ["payout", "multiply_mult", "lose_mult"]: errors.append(item.id + ": payouts, multipliers and Mult losses do not scale per count")
+			if effect.has("per") and effect.op in ["multiply_mult", "lose_mult"]: errors.append(item.id + ": multipliers and Mult losses do not scale per count")
+			if effect.has("per") and effect.op == "payout" and not effect.has("per_max"): errors.append(item.id + ": a payout scales per count only with a cap (per_max)")
+			if (effect.has("per_every") or effect.has("per_max")) and not effect.has("per"): errors.append(item.id + ": per_every and per_max shape a per count")
+			if String(effect.get("per", "")) == "fallen_roll" and item.category not in ["ball", "ball_mod", "consumable"]: errors.append(item.id + ": fallen_roll counts a roll's own pins (balls and what is thrown with them)")
 			for key in ["felled_curved", "first_hit"]:
 				if effect.get("condition", {}).has(key) and (item.category not in ["pin", "pin_mod"] or effect.trigger != "fallen"):
 					errors.append(item.id + ": %s belongs to a pin's fallen effects" % key)

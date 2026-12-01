@@ -22,8 +22,11 @@ extends RefCounted
 ## Rust switches every modification off: frame_loadout() drops the rack's pin
 ## modifications, and mods_off() tells the lab to play no ball modification, in the
 ## scoring or in the roll (Bumper Guard's rebound, a hook scale). The hosts work as
-## normal, and nothing is removed from the run.
+## normal, and nothing is removed from the run. E18-C26: a mended pin modification
+## keeps working (mended()), and a Quick Fix lifts Rust for the rest of its match
+## (Tactics.active_rules).
 const Lane = preload("res://src/simulation/lane_spec.gd")
+const Rules = preload("res://src/rules/frame_rules.gd")
 const CLEAN_SWEEP := "boss_rule.lab_clean_sweep"
 ## Rule id -> mechanic. The lab fixture and the production rule share Clean Sweep.
 const KINDS := {"boss_rule.lab_clean_sweep": "clean_sweep", "boss_rule.clean_sweep": "clean_sweep", "boss_rule.dead_straight": "dead_straight",
@@ -101,7 +104,7 @@ static func mod_plays(rule_ids: Array, mod_item: Dictionary) -> bool:
 ## (the pins' own effects and growth are off; pin modifications stay attached);
 ## Rust takes the pin modifications off the scored rack.
 ## `item_of` (E18-C22): looks an item up by id, so a modification that resists Rust
-## stays on the scored rack.
+## stays on the scored rack, and so does a mended one (E18-C26, mended()).
 static func frame_loadout(rule_ids: Array, loadout: Dictionary, item_of: Callable = Callable()) -> Dictionary:
 	if not _has(rule_ids, "plain_rack") and not mods_off(rule_ids):
 		return loadout
@@ -115,10 +118,32 @@ static func frame_loadout(rule_ids: Array, loadout: Dictionary, item_of: Callabl
 		if item_of.is_valid():
 			for position in loadout.get("pin_mods", {}):
 				var mod_id: String = loadout.pin_mods[position]
-				if mod_plays(rule_ids, item_of.call(mod_id)):
+				if mod_plays(rule_ids, item_of.call(mod_id)) or mended(loadout, int(position), item_of, rule_ids):
 					kept[position] = mod_id
 		out["pin_mods"] = kept
 	return out
+
+## E18-C26 (owner, 2026-11-30: repair beats Rust): whether the modification on the
+## rack's pin at `position` is mended, so it keeps working through Rust: its pin mends
+## its own modification (`mends: "own"`, the Patched Pin), or a neighbour carries a
+## modification that mends its neighbours' (`mends: "neighbours"`, the Patch) and itself
+## plays under these rules; or (E18-C27) a Repair Bench mends its spot (`mended_spots`).
+static func mended(loadout: Dictionary, position: int, item_of: Callable, rule_ids: Array) -> bool:
+	if position in loadout.get("mended_spots", []): # E18-C27: the Repair Bench's spot
+		return true
+	if not item_of.is_valid():
+		return false
+	var pin_id: String = String(loadout.get("pins", {}).get(position, ""))
+	if not pin_id.is_empty() and String(item_of.call(pin_id).get("mends", "")) == "own":
+		return true
+	var mods: Dictionary = loadout.get("pin_mods", {})
+	for q in Rules.NEIGHBOURS.get(position, []):
+		if not mods.has(q):
+			continue
+		var mender: Dictionary = item_of.call(String(mods[q]))
+		if String(mender.get("mends", "")) == "neighbours" and mod_plays(rule_ids, mender):
+			return true
+	return false
 
 ## The frame context with what the rules change in the calculation: Dull Pins'
 ## pin_value_scale. Unchanged when no rule does.

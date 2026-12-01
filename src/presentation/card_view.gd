@@ -251,6 +251,11 @@ static func summary(item: Dictionary, names: Dictionary = {}) -> Dictionary:
 			return {"icon": category_icon(id), "hint": "Holds its hook", "detail": "On any oil"}
 		if physics.has("spin_response"):
 			return {"icon": category_icon(id), "hint": "Hook ×%s" % String.num(physics.spin_response, 2), "detail": ("Mass ×%s" % String.num(physics.mass_scale, 2)) if physics.has("mass_scale") else "Spin response"}
+		# E18-C24/C27: a heavier roll (Ballast, Elbow Grease) and a line held on Warped Boards (True Rail).
+		if physics.has("mass_scale") and category != "ball":
+			return {"icon": category_icon(id), "hint": "Mass ×%s" % String.num(physics.mass_scale, 2), "detail": "Carries through Grit"}
+		if physics.get("drift_hold", false):
+			return {"icon": category_icon(id), "hint": "Holds the line", "detail": "On Warped Boards"}
 		if id == "ball.house":
 			return {"icon": "ball", "hint": "Reliable roll", "detail": "Standard weight"}
 		return {"icon": category_icon(id), "hint": item.get("name", id), "detail": category.capitalize().replace("_", " ")}

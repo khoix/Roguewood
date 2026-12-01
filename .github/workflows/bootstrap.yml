@@ -128,6 +128,16 @@ jobs:
           xvfb-run -a python3 tools/qa.py e2e --journey J03C20 --rendered
           python3 tools/qa.py e2e --journey J03C23
           xvfb-run -a python3 tools/qa.py e2e --journey J03C23 --rendered
+          python3 tools/qa.py e2e --journey J03C24
+          xvfb-run -a python3 tools/qa.py e2e --journey J03C24 --rendered
+          python3 tools/qa.py e2e --journey J03C25
+          xvfb-run -a python3 tools/qa.py e2e --journey J03C25 --rendered
+          python3 tools/qa.py e2e --journey J03C26
+          xvfb-run -a python3 tools/qa.py e2e --journey J03C26 --rendered
+          python3 tools/qa.py e2e --journey J03C27
+          xvfb-run -a python3 tools/qa.py e2e --journey J03C27 --rendered
+          python3 tools/qa.py e2e --journey J03C28
+          xvfb-run -a python3 tools/qa.py e2e --journey J03C28 --rendered
           python3 tools/qa.py e2e --journey J03C06
           xvfb-run -a python3 tools/qa.py e2e --journey J03C06 --rendered
           python3 tools/qa.py e2e --journey J03C07
@@ -144,6 +154,8 @@ jobs:
           xvfb-run -a python3 tools/qa.py e2e --journey J22L01 --rendered
           python3 tools/qa.py e2e --journey J22L02
           xvfb-run -a python3 tools/qa.py e2e --journey J22L02 --rendered
+          python3 tools/qa.py e2e --journey J22L03
+          xvfb-run -a python3 tools/qa.py e2e --journey J22L03 --rendered
           python3 tools/qa.py e2e --journey J11
           xvfb-run -a python3 tools/qa.py e2e --journey J11 --rendered
           python3 tools/qa.py e2e --journey JTUT
@@ -371,6 +383,13 @@ jobs:
           xvfb-run -a python3 tools/qa.py e2e --journey J21R10 --rendered
           python3 tools/qa.py e2e --journey J21R10SJ
           xvfb-run -a python3 tools/qa.py e2e --journey J21R10SJ --rendered
+      - name: Salvage painted rooms and trophy (E22-L03-ART)
+        if: matrix.shard == 'art'
+        run: |
+          python3 tools/qa.py e2e --journey J22L03PAINT
+          xvfb-run -a python3 tools/qa.py e2e --journey J22L03PAINT --rendered
+          python3 tools/qa.py e2e --journey J22L03TROPHY
+          xvfb-run -a python3 tools/qa.py e2e --journey J22L03TROPHY --rendered
       - name: Neon environment and signage art (E22-L02-ART session 1)
         if: matrix.shard == 'art'
         run: |

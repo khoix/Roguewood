@@ -41,6 +41,11 @@ var strike_streak := 0
 ## it stays when the pin there is replaced or moved; it applies only while that spot's
 ## modification reaches (`reach: "chosen_neighbour"`).
 var mod_links: Dictionary = {}
+## E18-C27: a sale ref for a host's modification alone ("mod-rack:3", "mod-card:card-2").
+const MOD_REF := "mod-"
+## E18-C27: the rack spot a Repair Bench mends (0: none). Like a link, it belongs to the
+## spot: whatever modification sits there works through Rust.
+var mended_spot := 0
 var _catalogue: Dictionary = {}
 var _items: Dictionary = {}
 
@@ -249,6 +254,11 @@ func placements(item_id: String) -> Array:
 ## false (the modification carries to a new pin, UI-30). The House ball is never
 ## owned here, so it can never be sold.
 func sale_value(ref: String, with_mod: bool = true) -> int:
+	if ref.begins_with(MOD_REF):
+		var host = entry_at(ref.trim_prefix(MOD_REF))
+		if host == null or String(host.mod).is_empty():
+			return 0
+		return Upgrades.sale(Economy.sale_value(int(host.mod_paid), int(item(host.mod).get("resale_price", 0))), int(host.mod_paid), self)
 	var entry = entry_at(ref)
 	if entry == null:
 		return 0
@@ -262,6 +272,9 @@ func sale_value(ref: String, with_mod: bool = true) -> int:
 ## Rack pins hold the lineup, so they are replaced or swapped, never sold empty.
 ## Shop upgrades are kept for the attempt.
 func can_sell(ref: String) -> bool:
+	if ref.begins_with(MOD_REF): # E18-C27: with a Scrap Stall, a modification on its own
+		var host = entry_at(ref.trim_prefix(MOD_REF))
+		return host != null and not String(host.mod).is_empty() and Upgrades.owned(self, "sell_mods") and not ref.trim_prefix(MOD_REF).begins_with("upgrade:")
 	return entry_at(ref) != null and not ref.begins_with("rack:") and not ref.begins_with("upgrade:")
 
 # --- Money -----------------------------------------------------------------
@@ -426,8 +439,10 @@ func place(item_id: String, paid: int, target: String) -> Array[String]:
 			host.growth = int(host.get("growth", 0)) + 1
 		return errors
 	var keeps: String = plan.get("keeps_mod", "")
+	var replaced := ""
 	if not plan.replaces.is_empty():
-		credit(int(plan.sale), "sale", entry_at(plan.replaces).item_id)
+		replaced = entry_at(plan.replaces).item_id
+		credit(int(plan.sale), "sale", replaced)
 	var placed := _entry(item_id, paid)
 	if not keeps.is_empty(): # UI-30: the modification stays in its place, on the new pin
 		var old: Dictionary = entry_at(target)
@@ -459,6 +474,8 @@ func place(item_id: String, paid: int, target: String) -> Array[String]:
 			if Upgrades.kind(item_id) == "reserve_slot":
 				for _i in Upgrades.RESERVE_BONUS:
 					reserves.append(null)
+	if not replaced.is_empty():
+		_on_sold(replaced)
 	return errors
 
 func sell(ref: String) -> Array[String]:
@@ -466,10 +483,58 @@ func sell(ref: String) -> Array[String]:
 	if not can_sell(ref):
 		errors.append("cannot sell " + ref)
 		return errors
+	if ref.begins_with(MOD_REF):
+		var host_ref := ref.trim_prefix(MOD_REF)
+		var host: Dictionary = entry_at(host_ref)
+		var mod_id: String = host.mod
+		credit(sale_value(ref), "sale", mod_id)
+		host.mod = ""
+		host.mod_paid = 0
+		if host_ref.begins_with("rack:"):
+			mod_links.erase(int(host_ref.get_slice(":", 1)))
+		_on_sold(mod_id)
+		return errors
 	var entry: Dictionary = entry_at(ref)
 	credit(sale_value(ref), "sale", entry.item_id)
 	_drop(ref)
+	_on_sold(entry.item_id)
 	return errors
+
+## E18-C27: moves the pin modification at rack `from` to the pin at `to` (which has
+## none), with what was paid for it. A link moves along when `to` is next to its
+## neighbour; otherwise it is dropped, and the next shop asks again. The Repair Bench's
+## spot stays where it is.
+func refit(from: int, to: int) -> Array[String]:
+	var errors: Array[String] = []
+	if not rack.has(from) or String(rack[from].mod).is_empty():
+		errors.append("no modification on the %d-pin" % from)
+	elif not rack.has(to) or to == from or not String(rack[to].mod).is_empty():
+		errors.append("the %d-pin cannot take it" % to)
+	if not errors.is_empty():
+		return errors
+	rack[to].mod = rack[from].mod
+	rack[to].mod_paid = rack[from].mod_paid
+	rack[from].mod = ""
+	rack[from].mod_paid = 0
+	if mod_links.has(from):
+		var link := int(mod_links[from])
+		mod_links.erase(from)
+		if link != to and link in Rules.NEIGHBOURS.get(to, []):
+			mod_links[to] = link
+	return errors
+
+## E18-C25: each owned Charm with a `sold` payout (Scrap Dealer) pays when an item is
+## sold or replaced (not for itself). Returns the money paid.
+func _on_sold(item_id: String) -> int:
+	var paid := 0
+	for charm in charms:
+		if charm.item_id == item_id:
+			continue
+		for effect in item(charm.item_id).get("effects", []):
+			if effect.get("trigger") == "sold" and effect.get("op") == "payout":
+				credit(int(effect.amount), "item_income", charm.item_id)
+				paid += int(effect.amount)
+	return paid
 
 func _drop(ref: String) -> void:
 	var parts := ref.split(":")
@@ -563,6 +628,8 @@ func loadout() -> Dictionary:
 			links[position] = int(mod_links[position])
 	if not links.is_empty():
 		out["pin_mod_links"] = links
+	if mended_spot > 0 and pin_mods.has(mended_spot):
+		out["mended_spots"] = [mended_spot] # E18-C27: the Repair Bench's spot
 	return out
 
 ## The deck's cards as uid -> item id.
@@ -591,6 +658,8 @@ func to_dict() -> Dictionary:
 		for position in mod_links:
 			links[str(position)] = int(mod_links[position])
 		out["mod_links"] = links # additive (E18-C21)
+	if mended_spot > 0:
+		out["mended_spot"] = mended_spot # additive (E18-C27)
 	return out
 
 static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
@@ -612,6 +681,7 @@ static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
 	var links: Dictionary = data.get("mod_links", {})
 	for key in links:
 		inventory.mod_links[int(key)] = int(links[key])
+	inventory.mended_spot = int(data.get("mended_spot", 0))
 	return inventory
 
 static func _ints(entry: Dictionary) -> Dictionary:

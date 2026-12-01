@@ -35,8 +35,6 @@ WEB_EXCLUDE = [
     "assets/items/d09/source.AV-H3-B.png",
     "assets/items/d10/source.AV-H4-A.png",
     "assets/items/d10/source.AV-H4-B.png",
-    # Salvage's League music (2026-11-30): not live until E22-L03, which removes this line.
-    "assets/audio/music/salvage.ogg",
 ]
 BASE_EXCLUDE = ["docs/*", "tools/*", "artifacts/*", "tests/*", "build/*"]
 SKIP = ("build/", "artifacts/", ".godot/")

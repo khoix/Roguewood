@@ -13,10 +13,15 @@ extends RefCounted
 ##   sell_bonus       (Trade-In):          a sale returns $1 more, never more than was paid.
 ##   specialist_offer (Specialist Shelf):  one more offer, drawn from the League's
 ##                    specialist items; never offered in a League without specialists.
+## E18-C27 (Salvage):
+##   mend_spot (Repair Bench): mends one rack spot, chosen when bought: the modification
+##                    there works through Rust (RunInventory.mended_spot).
+##   sell_mods (Scrap Stall): a modification can be sold on its own; its host stays.
 const Economy = preload("res://src/rules/economy.gd")
 const KINDS := {"shop_upgrade.punch_card": "free_reroll", "shop_upgrade.pin_caddy": "reserve_slot", "shop_upgrade.clearance_tag": "discount",
 	"shop_upgrade.savings_book": "interest_cap", "shop_upgrade.extra_shelf": "extra_offer", "shop_upgrade.spotlight_sign": "rarity_shift",
-	"shop_upgrade.trade_in": "sell_bonus", "shop_upgrade.specialist_shelf": "specialist_offer"}
+	"shop_upgrade.trade_in": "sell_bonus", "shop_upgrade.specialist_shelf": "specialist_offer",
+	"shop_upgrade.repair_bench": "mend_spot", "shop_upgrade.scrap_stall": "sell_mods"}
 const SELL_BONUS := 1
 const DISCOUNT := 1
 const MIN_PRICE := 1
@@ -38,6 +43,8 @@ static func describe(item_id: String) -> String:
 		"rarity_shift": return "Rarer offers: Uncommon %d%%, rare %d%% · kept" % [SPOTLIGHT_WEIGHTS.uncommon, SPOTLIGHT_WEIGHTS.rare]
 		"sell_bonus": return "Sales return $%d more · kept" % SELL_BONUS
 		"specialist_offer": return "+1 offer from the League's specialists · kept"
+		"mend_spot": return "One rack spot's modification works through Rust · kept"
+		"sell_mods": return "Sell a modification on its own · kept"
 	return ""
 
 ## True when the run owns an upgrade of this kind. inventory: a RunInventory (or null).

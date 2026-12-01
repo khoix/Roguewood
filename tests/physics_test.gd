@@ -255,7 +255,12 @@ func _salvage(tree: SceneTree, fixtures: Array) -> void:
 		["salvage.line", full, line, 0],
 		["salvage.warped", full, line, 0, {}, Lane.WARPED_BOARDS],
 		["salvage.warped#1", full, line, 0, {}, Lane.WARPED_BOARDS],
-		["salvage.held_warped", full, line, 0, {"oil_hold": true}, Lane.WARPED_BOARDS]])
+		["salvage.held_warped", full, line, 0, {"oil_hold": true}, Lane.WARPED_BOARDS],
+		# E18-C24: Ballast's weight on the House ball; True Rail's grip on Warped Boards.
+		["salvage.ballast_house", full, launch_of(by.pocket, "ballast"), 0, {"mass_scale": 1.6}, "lane.house"],
+		["salvage.ballast_grit", full, launch_of(by.pocket, "ballast_grit"), 0, {"mass_scale": 1.6}, Lane.GRIT],
+		["salvage.rail_warped", full, line, 0, {"drift_hold": true}, Lane.WARPED_BOARDS],
+		["salvage.rail_grit", full, launch_of(by.pocket, "rail_grit"), 0, {"drift_hold": true}, Lane.GRIT]])
 	var contact := func(key: String) -> int: return int(results.get(key, {}).get("first_contact_tick", -1))
 	var offset := func(key: String) -> float: return float(results.get(key, {}).get("knockdown_log", {}).get("target_offset", NAN)) * Lane.LANE_HALF_WIDTH
 	var lost: int = contact.call("salvage.grit") - contact.call("salvage.house")
@@ -269,6 +274,11 @@ func _salvage(tree: SceneTree, fixtures: Array) -> void:
 	_check(drift > 0.05 and drift < 0.3, "Warped Boards pushes a straight line right (%.3f m at the pins)" % drift)
 	_check(results.get("salvage.warped", {}).get("final_state") == results.get("salvage.warped#1", {}).get("final_state"), "Warped Boards rolls repeat exactly")
 	_check(results.get("salvage.held_warped", {}).get("final_state") == results.get("salvage.line", {}).get("final_state"), "an oil-holding ball meets Warped Boards as House Oil")
+	var ballast_lost: int = contact.call("salvage.ballast_grit") - contact.call("salvage.ballast_house")
+	_check(ballast_lost > 0 and ballast_lost < lost and ballast_lost == heavy_lost, "Ballast's weight carries through Grit as a heavy ball does (%d ticks against %d)" % [ballast_lost, lost])
+	_check(results.get("salvage.ballast_house", {}).get("final_state") == results.get("salvage.heavy_house", {}).get("final_state"), "Ballast on the House ball rolls exactly as a ball of that weight")
+	_check(results.get("salvage.rail_warped", {}).get("final_state") == results.get("salvage.line", {}).get("final_state"), "True Rail meets Warped Boards with no drift")
+	_check(results.get("salvage.rail_grit", {}).get("final_state") == results.get("salvage.grit", {}).get("final_state"), "True Rail does nothing against Grit")
 	print("PHYSICS salvage grit_ticks=+%d heavy=+%d slow_contact=%d warped_drift=%.3f fallen house=%s grit=%s line=%s warped=%s" % [lost, heavy_lost, contact.call("salvage.slow_grit"), drift,
 		str(results.get("salvage.house", {}).get("roll_result", {}).get("fallen_positions")), str(results.get("salvage.grit", {}).get("roll_result", {}).get("fallen_positions")),
 		str(results.get("salvage.line", {}).get("roll_result", {}).get("fallen_positions")), str(results.get("salvage.warped", {}).get("roll_result", {}).get("fallen_positions"))])

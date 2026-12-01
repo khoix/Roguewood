@@ -19,6 +19,10 @@ func surface(kind: int, color: Color) -> ShaderMaterial:
 ## PERF-3: the mural's shader was written anew for every roll, so the GPU compiled it
 ## again before each aim (slow on a phone's WebGL). It, its material and the rails'
 ## are made once.
+## E22-L03 (Codex's E22-L03-ART finding): E11's fallback mural stood 0.5 m in front of
+## every League's room picture and hid its centre. A lab wearing a League theme sets
+## this, and the mural is left out; a lab without one keeps it as the unthemed fallback.
+var league_room := false
 var _mural_mesh: QuadMesh
 var _mural_material: ShaderMaterial
 var _rail_mesh: BoxMesh
@@ -52,7 +56,8 @@ func dress_static(body: StaticBody3D, dimensions: Vector3, role: String) -> void
 		# Architecture belongs to this roll's nodes and is freed with them; its mesh,
 		# shader and materials are kept for the session (PERF-3).
 		_mural()
-		_mesh_child(body,_mural_mesh,_mural_material,Lane.world(0,20.5,2.0)-body.position)
+		if not league_room:
+			_mesh_child(body,_mural_mesh,_mural_material,Lane.world(0,20.5,2.0)-body.position)
 		for side in [-1,1]:
 			_mesh_child(body,_rail_mesh,_rail_material,Lane.world(side*0.77,10,0.06)-body.position)
 
