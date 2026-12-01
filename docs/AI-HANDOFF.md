@@ -231,6 +231,8 @@ All NOT_STARTED tasks are dependency-ineligible until their prerequisites are ac
   - **When:** in Codex's current queue, ahead of Wave 15 if the owner wants it on the phone sooner.
   - **Update (2026-11-17), at the owner's request:** the coordinator matted seven with tools/author_card_mattes.py (ledger, AV-FIX1). A unit guard (tests/card_transparency_test.gd) now fails on any card with a background plate. Spare Jar was left for Codex (its glass needed repainting); **AV-FIX1 is DONE** (2026-11-23, handoffs/AV-FIX1.md). Checks: `unit`, `content`, JAVH3BC, JAVH4AC and JAVH4BC (both modes), and J03C08–J03C11: PASS.
 
+- **PR #75 merged** (owner, 2026-12-01; main `906726a`): Wave 15 closed (full matrix 332 of 332), Salvage live, PERF-6, the Wave 16 claims. Fast-forwarded into `claude/roguewood-build`.
+
 ## Wave 15 close
 - **Wave 15 closed** (Claude, 2026-12-01), on `claude/roguewood-build` after PR #74:
   - **Full local matrix: 332 of 332 PASS** (2026-12-01; 117 test-minutes).
@@ -265,6 +267,11 @@ Owner, 2026-12-01: "Add the (partial) balance study to your Wave 16. Also add th
      - **A first, versioned adjustment of targets and prices,** so an accurate player with a coherent build can win titles. Today no build wins one in any League.
      - **Royal's targets** start from the adjusted curve.
      - **Final tuning, E23's difficulty tiers and human playtests** stay in Phase 5. A simulation is never presented as proof of fun.
+  3. **UI-53, a Pins view in the match** (owner, 2026-12-01; Medium–High):
+     - **The button:** the card section's Inspect button becomes "Pins".
+     - **The view:** it opens the shop's rack map, static, with the reserves beside it. A tap on a pin opens its detailed description: the pin, its modification, Spread's link and a mended spot.
+     - **The hand:** cards can be dragged out a little further, far enough to read their modifications.
+     - **Tests:** a journey with real taps and drags, in both modes.
 - **Codex (painted art):**
   - **AV-S1:** Salvage's unlock spine (E17-D18): Chain Pin, Polished Pin, Copper Coating, Rebuilt Ball, Title Weld and Carbon Copy. Carbon Copy's presentation carries the copy link and "Copy of X".
   - **AV-S2:** Salvage's second batch (E17-D19): Gold Ball, Iron Pin, Ballast, True Rail, Spread and Strongbox. Spread shows its chosen neighbour.
