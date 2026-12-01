@@ -114,3 +114,12 @@ Session 6 validation: six actual engine audio dispatches and at most four voices
 skip/mute silent with an unmuted positive control. Paired resistance captures
 reviewed. Native checks use Dummy, so there is no speaker/headphone mix claim.
 Completion flags remain false for the remaining evidence listed in the handoff.
+
+## Session 7 — collection evidence plan (2026-12-01)
+IDs: pin.chain, pin.polished, pin_mod.copper_coating, ball.rebuilt,
+ball_mod.title_weld, charm.carbon_copy. Existing six-slot resources and provenance
+remain unchanged; no new art sources. Add JAVS1B for real Clubhouse Binder input
+and six portrait preview captures, checking resolved card art rather than a pending
+mark. Shop evidence remains pending if the timed session cannot reach it. Run
+headless/rendered, unit/content, texture policy and isolated Web checks. Keep flags
+false until remaining native negative/settings/shop evidence is complete.

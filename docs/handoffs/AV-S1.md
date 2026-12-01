@@ -1,7 +1,7 @@
 # AV-S1 — Salvage unlock-spine partial checkpoint
 
-Latest resume: **Session 6** below. Six sound slots are now bound; remaining
-settings/negative and shop/Binder completion evidence comes next.
+Latest resume: **Session 7** below. Six sound slots and Binder evidence are now
+bound/verified; remaining settings/negative and Shop evidence comes next.
 
 Status: IN_PROGRESS, 2026-12-01. Timer 01:18:28–01:28:28 UTC.
 Coordinator 242fa0c (Wave 15 close/Wave 16 claims) merged with merge commit 6a5d3dd.
@@ -357,3 +357,46 @@ Final logs: /tmp/rw11-final-headless.log and /tmp/rw11-final-native.log.
 Isolated Web PASS (68 s): index.pck **55,782,644 bytes** (55.78 MB / 60 MB).
 Log /tmp/rw11-web.log; no budget change. Scoped audio checkpoint validated;
 AV-S1 remains incomplete for the explicit resume work above.
+
+
+## Session 7 — native Binder evidence (2026-12-01)
+
+Eight-minute session began 14:29:32 UTC, deadline 14:37:32 UTC. Fetch completed;
+coordinator 0fcc7bb is already merged (236654f); no new merge needed.
+
+Added JAVS1B (tests/salvage_s1_binder_journey.gd), registered in qa.py and CI art
+shard. Real keyboard input opens the Clubhouse Binder, selects each category and
+all six entries, and opens/closes each native preview. Assertions check selected
+identity, preview visibility, resolved texture and absence of the pending-art
+mark on the actual CardView. No inventory fixtures, catalogue changes or new art
+sources. Existing provenance and source hashes remain valid.
+
+Six portrait captures visually reviewed in artifacts/av-s1/binder/rendered/:
+- s1_binder_pin_chain.png
+- s1_binder_pin_polished.png
+- s1_binder_pin_mod_copper_coating.png
+- s1_binder_ball_rebuilt.png
+- s1_binder_ball_mod_title_weld.png
+- s1_binder_charm_carbon_copy.png
+
+All six show the painted identity with legible native text and Close control.
+Polished, Rebuilt, Title Weld and Carbon Copy correctly show locked/dim art on
+this fresh career; Chain and Copper show available art. This is fresh-career
+Binder evidence, not earned/unlocked or Shop coverage. No production changes.
+
+Checks: web_textures.py PASS (0 updated), final JAVS1B headless 25 s/rendered
+25 s PASS, unit 53 s PASS, content 23 s PASS. Existing JAVS1 was not rerun because
+only the separate Binder journey/QA registration/documentation changed; Session 6
+records the last native activation validation. Web result follows below.
+
+Exact resume: start with six real Pro Shop offer-sheet captures (logged fixture
+stock is acceptable for presentation evidence; do not claim random availability),
+then native deliberate skip/effects-off/settings cases, normal/reduced paid
+activation coverage for every item and Carbon Copy payout/multiplier/quiet-zero/
+missing-neighbour cases. Binder fresh-career evidence is done. Keep completion
+flags false until remaining contract evidence passes; then final AV-S1 validation
+and AV-S2. No Wave 17 work. Next scheduled ten-minute session: 19:29:32 UTC.
+
+Isolated Web PASS (78 s), index.pck 55,782,692 bytes (55.78 / 60 MB).
+PACK-A --check and git diff --check PASS. Captures are local/ignored and
+regenerable using JAVS1B; CI art shard now requires the same six images.

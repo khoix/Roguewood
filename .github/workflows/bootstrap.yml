@@ -396,6 +396,11 @@ jobs:
         run: |
           python3 tools/qa.py e2e --journey JAVS1C
           xvfb-run -a python3 tools/qa.py e2e --journey JAVS1C --rendered
+      - name: Salvage Binder previews (AV-S1 checkpoint)
+        if: matrix.shard == 'art'
+        run: |
+          python3 tools/qa.py e2e --journey JAVS1B
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS1B --rendered
       - name: Salvage painted rooms and trophy (E22-L03-ART)
         if: matrix.shard == 'art'
         run: |

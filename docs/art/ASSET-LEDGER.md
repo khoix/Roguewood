@@ -1707,3 +1707,11 @@ assets/audio/salvage_s1_sources.json. Byte-identical regeneration verified.
 | `sound.charm.carbon_copy.wav` | paper / 680 Hz / 0.32 s | `9c8a1f1d8993b184c889fe7709ef82022cd9939edbc20ae73e9383c36c1990e1` |
 
 Generator SHA-256: `45ec69111905ca206709504fd7078f4d44b5779007767ce492b28655299bb154`.
+
+
+## AV-S1 session 7 — Binder evidence (2026-12-01)
+
+No new source assets or derivatives. Existing six painted identities verified
+through real Binder controls by JAVS1B; six portrait captures in
+artifacts/av-s1/binder/rendered/ (ignored, regenerable). All existing source and
+resource hashes unchanged. Fresh-career locked-state dimming preserved.
