@@ -1,4 +1,5 @@
 extends "res://tests/salvage_c23_journey.gd"
+var paid_captures := {}
 const Presentation = preload("res://src/presentation/salvage_s1_presentation.gd")
 func _fixture_rack() -> void:
 	super._fixture_rack()
@@ -65,7 +66,7 @@ func _win(label: String) -> void:
 	lab.motion.sound.enabled = enabled
 	_check(JSON.stringify(lab.run.to_dict()) == before, "inventory unchanged by presentation")
 	root.size = Vector2i(540, 960)
-	lab.settings.reduced_motion = true
+	lab.settings.reduced_motion = label != "Miser Moll"
 	lab._apply_settings()
 	for i in 12: await process_frame
 	if not rebuilt.is_empty(): await _tap(lab.card_hand.button_for(rebuilt))
@@ -76,3 +77,33 @@ func _surface(body: Node3D) -> Material:
 	for child in body.get_children():
 		if child is MeshInstance3D: return child.material_override
 	return null
+
+func _scored() -> Dictionary:
+	var history_start: int = lab.motion.abilities.history.size()
+	for tick in ROLL_FRAMES * 4:
+		if lab.state in ["scoring", "frame_done"]:
+			var glyph = lab.motion.abilities.glyph
+			if glyph.style != null and glyph.age < glyph.style.duration and glyph.style.item_id in preload("res://src/presentation/salvage_s1_events.gd").IDS:
+				var id: String = glyph.style.item_id
+				var d: Dictionary = glyph.details
+				_check(glyph.still == bool(lab.settings.reduced_motion or lab.settings.reduced_flash), "paid cue respects reduced motion")
+				if id == "pin.chain" and d.get("per", "") == "fallen_neighbours": _check(d.positions.size() == int(d.count), "chain links match actual counted neighbours")
+				if id == "charm.carbon_copy": _check(d.get("copy_of", "") == "charm.flat_bonus", "Copy paid cue retains actual copied identity")
+				if id == "ball.rebuilt": _check(d.count == 2 and d.amount == 4, "Rebuilt cue reads resolver count and amount")
+				if id == "pin_mod.copper_coating": _check(d.amount == (1 if d.op == "payout" else 25), "Copper distinguishes paid money from Frugal Value")
+				var key := "s1_paid_" + id.replace(".", "_") + "_" + String(d.op)
+				if not paid_captures.has(key) and (id != "pin.chain" or d.get("per", "") == "fallen_neighbours"):
+					paid_captures[key] = true
+					await super._capture(key)
+		if lab.state == "frame_done":
+			var scored: Dictionary = lab.scored_frames[-1]
+			var rules: Array = scored.frame.context.get("rival_rules", [])
+			var events: Array = lab.motion.abilities.history.slice(history_start)
+			if "boss_rule.frugal_house" in rules:
+				_check(not events.any(func(e): return e.id == "pin_mod.copper_coating" and e.details.get("op", "") == "payout"), "Frugal House never displays Copper as paid money")
+			if "boss_rule.rust" in rules:
+				_check(not events.any(func(e): return e.id == "pin_mod.copper_coating"), "Rust has no paid Copper cue")
+			return scored
+		await process_frame
+	_check(false, "unskipped Salvage cues finish")
+	return lab.scored_frames[-1]

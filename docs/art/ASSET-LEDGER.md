@@ -1678,3 +1678,13 @@ Only two in_play cosmetic scenes bound; hosts and collision shapes unchanged.
 |---|---|
 | `assets/items/salvage/modification.gd` | `64ad79054753c773ad8619c2804d9526cd85a6eb865837fb8eb7eeff01728f64` |
 | `assets/items/salvage/coating.gdshader` | `be65166579b49a5fe49d9e32c8c56e5755d30d2129701fac2b970b35cd90c552` |
+
+AV-S1 session 5 — six original activation annotations and static variants.
+No donor sources or raster/audio edits. Reduced resources are AtlasTexture views
+of the unchanged identity atlas; normal/reduced cues use the existing AbilityStyle
+contract and resolver-only event attribution.
+
+| Source | SHA-256 |
+|---|---|
+| `src/presentation/salvage_s1_events.gd` | `01f2f067c24cd1e8aa20730d5c83cc531b4f4893092ef65a2926f351c0838a79` |
+| `src/presentation/salvage_s1_glyph.gd` | `b67af3a495338c04e3683cccbf3226f8c8d220e7b0bbb716af980871f4367860` |

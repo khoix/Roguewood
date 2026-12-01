@@ -6636,9 +6636,9 @@
         "card": "res://assets/items/salvage/card.pin.chain.tres",
         "in_play": "res://assets/items/salvage/in_play.pin.chain.tres",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin.chain.tres",
-        "activation": "",
+        "activation": "res://assets/items/salvage/activation.pin.chain.tres",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.pin.chain.tres"
       },
       "completeness": {
         "authored": true,
@@ -6690,9 +6690,9 @@
         "card": "res://assets/items/salvage/card.pin.polished.tres",
         "in_play": "res://assets/items/salvage/in_play.pin.polished.tres",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin.polished.tres",
-        "activation": "",
+        "activation": "res://assets/items/salvage/activation.pin.polished.tres",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.pin.polished.tres"
       },
       "completeness": {
         "authored": true,
@@ -6756,9 +6756,9 @@
         "card": "res://assets/items/salvage/card.pin_mod.copper_coating.tres",
         "in_play": "res://assets/items/salvage/in_play.pin_mod.copper_coating.tscn",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin_mod.copper_coating.tres",
-        "activation": "",
+        "activation": "res://assets/items/salvage/activation.pin_mod.copper_coating.tres",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.pin_mod.copper_coating.tres"
       },
       "completeness": {
         "authored": true,
@@ -6811,9 +6811,9 @@
         "card": "res://assets/items/salvage/card.ball.rebuilt.tres",
         "in_play": "res://assets/items/salvage/in_play.ball.rebuilt.tres",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.ball.rebuilt.tres",
-        "activation": "",
+        "activation": "res://assets/items/salvage/activation.ball.rebuilt.tres",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.ball.rebuilt.tres"
       },
       "completeness": {
         "authored": true,
@@ -6869,9 +6869,9 @@
         "card": "res://assets/items/salvage/card.ball_mod.title_weld.tres",
         "in_play": "res://assets/items/salvage/in_play.ball_mod.title_weld.tscn",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.ball_mod.title_weld.tres",
-        "activation": "",
+        "activation": "res://assets/items/salvage/activation.ball_mod.title_weld.tres",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.ball_mod.title_weld.tres"
       },
       "completeness": {
         "authored": true,
@@ -6926,9 +6926,9 @@
         "card": "res://assets/items/salvage/card.charm.carbon_copy.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.carbon_copy.tres",
-        "activation": "",
+        "activation": "res://assets/items/salvage/activation.charm.carbon_copy.tres",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.carbon_copy.tres"
       },
       "completeness": {
         "authored": true,

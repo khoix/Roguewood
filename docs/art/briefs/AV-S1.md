@@ -86,3 +86,14 @@ Session 4 native review: Copper's orange metal becomes charcoal under Rust;
 Title Weld's gold seam remains visible. Both are static in reduced motion, and
 emission switches off with ability effects. Original hosts and all scoring
 assertions retained. Activation/sound/reduced resource slots remain unfilled.
+
+## Session 5 plan (2026-12-01 11:42:31–11:52:31 UTC)
+
+All six AV-S1 IDs: activation and reduced_motion slots only. Original copper/steel
+annotations around existing intact identity art; no new image/audio sources.
+Project exact resolver events and effect-index ownership, preserving phase,
+amount, growth, copy_of and actual fallen neighbours. Suppressed Frugal payouts
+must not look paid. Static reduced-motion form; skip/effects-off remain silent.
+Extend JAVS1 with native score-reveal captures and independent assertions. Audio,
+shop/Binder evidence and completion flags remain pending. PACK-A, unit/content,
+headless/rendered and isolated Web checks before checkpoint.

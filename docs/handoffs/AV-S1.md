@@ -1,7 +1,7 @@
 # AV-S1 — Salvage unlock-spine partial checkpoint
 
-Latest resume: **Session 4** below. In-play modifications are delivered; next
-are the six resolver-driven activations, audio and reduced-motion resources.
+Latest resume: **Session 5** below. Visual activation/reduced resources are now
+bound; audio and the remaining completion evidence are next.
 
 Status: IN_PROGRESS, 2026-12-01. Timer 01:18:28–01:28:28 UTC.
 Coordinator 242fa0c (Wave 15 close/Wave 16 claims) merged with merge commit 6a5d3dd.
@@ -229,3 +229,74 @@ diff check and semantic audit. Isolated Web PASS in 87 s; index.pck is
 **55,729,316 bytes (55.73 MB / 60 MB)**. Logs: /tmp/rw9-batch.log,
 /tmp/rw9-final-headless.log, /tmp/rw9-final-native.log and /tmp/rw9-web.log.
 No hardware-phone, speaker or performance claim. AV-S1 remains partial.
+
+## Session 5 — six visual activations (2026-12-01)
+
+Timer 11:42:31–11:52:31 UTC maximum. Coordinator origin at 687f6ad already
+merged; no new coordinator commits. AV-S1 remains IN_PROGRESS, AV-S2 untouched.
+
+Bound all six activation and reduced_motion resources. Original copper/ivory
+annotations surround existing identity art. Chain marks actual fallen neighbours
+and draws links from its rack position; Polished has a glint and Dull-resistance
+accent; Copper distinguishes money from Frugal Value; Rebuilt shows recorded
+modification studs/count; Title Weld has a crown/weld cue; Carbon Copy retains
+copy_of and the authoritative Copy of X log and existing neighbour link.
+Copied payouts and multiplier operations retain their proper label units.
+
+salvage_s1_events.gd reads exact effect-index ownership and resolver events,
+including phase, amount, count, operation and copy_of. Chain's links use the
+shared neighbour table intersected with the actual fallen set, not reward math.
+The existing RivalRules.paid filter rejects suppressed income cues. Generic
+projections for these six are replaced to avoid duplicate activations. Keys include
+effect index so Chain's base and neighbour contributions remain distinct.
+
+No new images/audio; six reduced AtlasTexture views preserve the intact painted
+source. Cues remain static under reduced motion/flash using the existing glyph
+contract. Existing skip/effects-off routing is retained. Only twelve catalogue
+activation/reduced_motion fields changed; semantic audit confirms flags, rules,
+prices and unlocks unchanged. Sound slots remain empty and both flags stay false.
+
+JAVS1 now allows natural score reveals and captures seven paid cases, while
+retaining independent banks/payouts and all earlier native observations. It checks
+actual copied identity, Rebuilt count/amount, Chain linked count, Copper units,
+Frugal no-money and Rust no-Copper cases. Initial negative assertion incorrectly
+included earlier matches' payout history; fixed by limiting it to the current
+frame. Captures include early unruled matches, Moll's Value conversion, and
+Grimewell's Rebuilt/Title cues. This is not full all-items × all-settings coverage.
+
+New owner captures (artifacts/av-s1/native/rendered/):
+- s1_paid_pin_chain_add_value.png: six counted neighbours and rack links.
+- s1_paid_pin_polished_add_value.png: Polished paid cue (unruled match).
+- s1_paid_pin_mod_copper_coating_add_value.png: Moll's +25 Value.
+- s1_paid_pin_mod_copper_coating_payout.png: actual +$1 in an unruled match.
+- s1_paid_ball_rebuilt_add_mult.png: recorded growth +4 Mult.
+- s1_paid_ball_mod_title_weld_add_mult.png: Title's +4 Mult.
+- s1_paid_charm_carbon_copy_add_mult.png: Copy of Flat Bonus.
+All are local/ignored; QA now requires 22 captures. Reviewed links, conversion
+and Title cue; review caught a caption/arc overlap, adjusted for final rerun.
+
+Unit 61 s and content 23 s PASS. Corrected JAVS1 headless 18 s / rendered 30 s
+PASS. PACK-A unchanged, semantic audit and diff check PASS. Final validation below.
+
+Exact resume: synthesize/author six distinct item sounds, bind sound slots and
+verify real playback/voice bounds via the native cues. Finish native shop/Binder
+captures, deliberate skip/effects-off paid cases, normal/reduced coverage for
+all six, and targeted Dull-resistance/Title-under-Rust activation captures.
+Review Copy against more than Flat Bonus (payout/multiplier cases) and quiet
+zero/missing-target cases. Run unit/content, affected journeys in both modes,
+PACK-A and isolated Web. Only then enable artwork/effects_audio where the full
+contract is satisfied. Visual identities/in-play/activation/reduced slots are
+already bound; do not regenerate them. Then AV-S2, no Wave 17 work.
+Next ten-minute session scheduled for 2026-12-01 14:22 UTC (06:22 Pacific).
+
+Final native PASS: JAVS1 headless 34 s / rendered 57 s. Final Title caption,
+Carbon Copy +4 Mult with Copy of Flat Bonus log, and actual Copper +$1 capture
+visually reviewed. All 22 required captures exist. First Web export PASS (91 s),
+55,745,564 bytes; final caption-version export is rerunning. No audio/hardware
+claim, and no completion flags enabled.
+
+Final caption-version Web PASS (79 s): index.pck **55,745,756 bytes**
+(55.75 MB / 60 MB). Logs /tmp/rw10-final-headless.log,
+/tmp/rw10-final-native.log, /tmp/rw10-final-web.log; initial assertion failure
+retained in /tmp/rw10-batch.log. This scoped checkpoint is validated; AV-S1
+remains incomplete for the exact resume work above.
