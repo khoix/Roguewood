@@ -21,7 +21,8 @@ Updated 2026-11-25, Wave 15 open (Waves 1–14 merged; Wave 14 closed by PR #69,
   - **House:** complete. 8 Divisions, 40 items, 4 rivals and a champion, theme, music, 20 celebrations.
   - **Neon:** complete. 8 Divisions, 28 items, 3 rivals and a champion, theme, music, 18 celebrations.
   - **Salvage:** live (E22-L03, Wave 15): 33 items, three rivals and the champion, painted rooms and trophy, code-drawn theme. Its item art (AV-S) is Codex's next.
-  - **Royal, Spectral and Foundry:** not started (Phase 3).
+  - **Royal:** spec done (E17-L04, Wave 16): eight Divisions, its rivals and champion, lanes, kits and a 27-item plan. Its rules, lanes, items and theme follow.
+  - **Spectral and Foundry:** not started (Phase 3).
 - **Catalogue (2026-11-25):** 123 entries, all playable: 104 items (10 balls, 13 pins, 52 Charms, 7 ball and 5 pin modifications, 9 tactical cards, 8 shop upgrades), 10 boss rules, 6 lane conditions and 3 kits. 107 have final artwork, and 105 have effects and sound.
 - **Merged (PR #70):** UI-A8, the League backdrops and the 3D alley around the lane, every Division dressed; UI-51, the pin placement sheet.
 - **Also merged:** UI-A8b (PR #71), UI-A8c, the House moon's arch (PR #72).

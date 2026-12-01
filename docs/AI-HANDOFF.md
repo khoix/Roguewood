@@ -231,6 +231,11 @@ All NOT_STARTED tasks are dependency-ineligible until their prerequisites are ac
   - **When:** in Codex's current queue, ahead of Wave 15 if the owner wants it on the phone sooner.
   - **Update (2026-11-17), at the owner's request:** the coordinator matted seven with tools/author_card_mattes.py (ledger, AV-FIX1). A unit guard (tests/card_transparency_test.gd) now fails on any card with a background plate. Spare Jar was left for Codex (its glass needed repainting); **AV-FIX1 is DONE** (2026-11-23, handoffs/AV-FIX1.md). Checks: `unit`, `content`, JAVH3BC, JAVH4AC and JAVH4BC (both modes), and J03C08–J03C11: PASS.
 
+- **E17-L04 DONE** (handoffs/E17-L04.md):
+  - **The Royal League spec:** opened by the House title. Lord Tally (Mult Cap), the Herald (Court Order) and the Duchess (One and Done) recur. The Duchess is champion with One and Done plus Court Order on the Crowned Lane.
+  - **E17-D24:** Brass Inlay and the Crowned Lane, the Royal and Court Kits.
+  - **Also:** the 27-item plan (with PROX-1's C3 and P4) and the rivals' line library. Kits are now exempt from the recolor rule.
+  - **Next Royal claims:** its rules and lanes, then its item batches.
 - **PR #75 merged** (owner, 2026-12-01; main `906726a`): Wave 15 closed (full matrix 332 of 332), Salvage live, PERF-6, the Wave 16 claims. Fast-forwarded into `claude/roguewood-build`.
 
 ## Wave 15 close
@@ -259,7 +264,7 @@ Owner, 2026-12-01: "Add the (partial) balance study to your Wave 16. Also add th
 - **Claude, in order:**
   1. **E17-L04, the Royal League spec** (High; Phase 3 started early). Royal opens when the House League is won (design §16: "position-sensitive scoring, valuable targets, and demanding clear objectives").
      - **The spec:** eight Divisions, three rivals and a champion with their rules, the lanes, the kit, the rewards and the specialist tags, and the item plan for its batches. Includes PROX-1's C3 (the ends of the Charm row) and P4 (the mimic pin), settled with the owner on 2026-11-23.
-     - **Registration:** `league.royal` is registered closed behind `gate.house_champion`, so the House title finally opens something.
+     - **Registration:** deferred to E22-L04 (see handoffs/E17-L04.md): a registered League would show on the board before its rules exist.
      - Written as E17-L02 and E17-L03 were.
   2. **E24a, a partial balance study** (High; the scoped early part of E24, which stays in Phase 5):
      - **Three player profiles in the simulator** (tools/slice_strategies.gd): novice, average and accurate.
