@@ -6632,10 +6632,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.pin.chain.tres",
+        "card": "res://assets/items/salvage/card.pin.chain.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin.chain.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""
@@ -6686,10 +6686,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.pin.polished.tres",
+        "card": "res://assets/items/salvage/card.pin.polished.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin.polished.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""
@@ -6752,10 +6752,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.pin_mod.copper_coating.tres",
+        "card": "res://assets/items/salvage/card.pin_mod.copper_coating.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin_mod.copper_coating.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""
@@ -6807,10 +6807,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.ball.rebuilt.tres",
+        "card": "res://assets/items/salvage/card.ball.rebuilt.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.ball.rebuilt.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""
@@ -6865,10 +6865,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.ball_mod.title_weld.tres",
+        "card": "res://assets/items/salvage/card.ball_mod.title_weld.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.ball_mod.title_weld.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""
@@ -6922,10 +6922,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.charm.carbon_copy.tres",
+        "card": "res://assets/items/salvage/card.charm.carbon_copy.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.carbon_copy.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""

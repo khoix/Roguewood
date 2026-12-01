@@ -1649,3 +1649,13 @@ PACK-A applied; rooms remain excluded from Web until production binding.
 |---|---|
 | `assets/leagues/salvage/source.environment.png` | `df57030d7473281298c63aa1c0c14366aa5836e66e708fb90da780ae749b5a1d` |
 | `assets/clubhouse/trophy.salvage.png` | `4cdd562563d69fa7341faacc501adc27ca98bf7743115eef72125fefda88e6c6` |
+
+## AV-S1 — Salvage unlock-spine identities (2026-12-01, partial)
+
+Original OpenAI image generation; no donor assets. OpenAI service terms apply;
+no exclusive copyright claim. PNG copied intact; six 512-square AtlasTexture
+regions, no pixel editing. Prompt and plan: briefs/AV-S1.md. PACK-A applied.
+
+| Source | SHA-256 |
+|---|---|
+| `assets/items/salvage/source.AV-S1.png` | `05bed1c0246d57bce1ea33e3beabc104ee4b95e96c8efe546fd470bf1def8b80` |

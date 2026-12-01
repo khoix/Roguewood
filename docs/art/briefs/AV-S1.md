@@ -1,0 +1,46 @@
+# AV-S1 — Salvage unlock-spine art
+
+Status: IN_PROGRESS. Session 2026-12-01 01:18:28–01:28:28 UTC.
+
+## Before authoring
+
+IDs: pin.chain, pin.polished, pin_mod.copper_coating, ball.rebuilt,
+ball_mod.title_weld, charm.carbon_copy (E17-D18 / E18-C23).
+Slots per item: icon, card, in_play where supported, rarity_treatment,
+activation, sound, reduced_motion; preserve catalogue behaviour and only change
+assets/artwork/effects_audio when verified. This checkpoint starts identities.
+
+Original OpenAI generated painted pixel art; no external donors or sampled
+recordings. Retain source PNG unchanged, AtlasTextures select six regions.
+Source hashes go in ASSET-LEDGER.md. OpenAI service terms apply; no exclusive
+copyright claim. Scrap steel, rivets, repaired copper/brass, sodium-orange light.
+
+Journeys: JAVS1C canonical cards/small icons; JAVS1 extends J03C23 retaining
+independent banks and native inputs. Captures planned: six cards/shop/Binder,
+Chain fallen-neighbour links, Polished under Dull Pins, Copper money/Value,
+Rebuilt carried-mod count, Title Weld surviving Rust, Carbon Copy's rightward
+Charm link and the authoritative Copy of X log. Reduced cues and silence
+negative cases; unit/content plus affected headless/rendered journeys and Web.
+Partial identity checkpoint must not claim effects or native signals complete.
+
+## Identity source delivered
+
+Source: assets/items/salvage/source.AV-S1.png, 1536x1024 RGBA, transparent
+3x2 grid. Whole 512-square cells are used unchanged, row-major in the ID order
+above. Source workspace copy: /workspace/generated_images/exec-37ded9c5-ece1-4c08-b745-3898b7cc0415.png.
+
+Generation direction: premium painted pixel clusters, ink outlines, no labels,
+no frames or floor shadows, generous margins, original unbranded objects.
+Chain: worn ivory/steel bowling pin with interlocking chain loops and riveted
+copper neck. Polished: bright chrome bowling pin, petrol reflections, gold
+neck rings and restrained white glint. Copper: open copper tin, tipped lid,
+copper-laden brush and stamped droplet. Rebuilt: three-hole steel bowling ball
+with asymmetrical plates, rivets and bronze welds. Title Weld: curved steel
+upgrade plate with gold crown-shaped weld and copper clamp. Carbon Copy: two
+offset petrol-steel plates sharing a stamped diamond, copper joining link,
+carbon-sheet edge and hanging loop. Each complete and separate on transparency.
+
+Only icon/card/rarity_treatment slots are assigned in this checkpoint. Both
+completion flags remain unchanged/false; in_play, activation, sound and
+reduced_motion remain for the next session. Canonical card frames retain the
+existing rarity language. Native 270x386 cards plus 44/72px icons reviewed.

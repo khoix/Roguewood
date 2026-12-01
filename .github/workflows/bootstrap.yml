@@ -383,6 +383,11 @@ jobs:
           xvfb-run -a python3 tools/qa.py e2e --journey J21R10 --rendered
           python3 tools/qa.py e2e --journey J21R10SJ
           xvfb-run -a python3 tools/qa.py e2e --journey J21R10SJ --rendered
+      - name: Salvage unlock-spine identities (AV-S1 checkpoint)
+        if: matrix.shard == 'art'
+        run: |
+          python3 tools/qa.py e2e --journey JAVS1C
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS1C --rendered
       - name: Salvage painted rooms and trophy (E22-L03-ART)
         if: matrix.shard == 'art'
         run: |
