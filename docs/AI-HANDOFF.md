@@ -236,7 +236,7 @@ All NOT_STARTED tasks are dependency-ineligible until their prerequisites are ac
   - **Targets:** one new curve for every League. Bosses go 600, 1500, 2800, 4500, 7000, 10000, 13500, 18000 (were up to 60000). It lives in content/balance/E24a.json, applied by tools/apply_balance.py.
   - **Prices:** Pin Counter and Front Line up to $5; Turkey Club, Underdog and Bare Metal down to $7; Tip Jar and Strike Fund down to $3. Interest and payout unchanged (saving does not beat spending).
   - **Result (simulated):** an accurate, smart player wins 11–34% of titles; an average one 1–9%; novices clear Division 1 56–67% of the time.
-  - **Regression check:** `qa.py balance` holds these as budgets, in CI's game shard. Human play decides; the full E24 stays in Phase 5.
+  - **Regression check:** `qa.py balance` holds these as budgets, in CI's game shard. Full local matrix 333 of 333. Human play decides; the full E24 stays in Phase 5.
 - **E17-L04 DONE** (handoffs/E17-L04.md):
   - **The Royal League spec:** opened by the House title. Lord Tally (Mult Cap), the Herald (Court Order) and the Duchess (One and Done) recur. The Duchess is champion with One and Done plus Court Order on the Crowned Lane.
   - **E17-D24:** Brass Inlay and the Crowned Lane, the Royal and Court Kits.
