@@ -231,6 +231,25 @@ All NOT_STARTED tasks are dependency-ineligible until their prerequisites are ac
   - **When:** in Codex's current queue, ahead of Wave 15 if the owner wants it on the phone sooner.
   - **Update (2026-11-17), at the owner's request:** the coordinator matted seven with tools/author_card_mattes.py (ledger, AV-FIX1). A unit guard (tests/card_transparency_test.gd) now fails on any card with a background plate. Spare Jar was left for Codex (its glass needed repainting); **AV-FIX1 is DONE** (2026-11-23, handoffs/AV-FIX1.md). Checks: `unit`, `content`, JAVH3BC, JAVH4AC and JAVH4BC (both modes), and J03C08–J03C11: PASS.
 
+## Wave 16 claims (coordinator: Claude, 2026-12-01)
+Owner, 2026-12-01: "Add the (partial) balance study to your Wave 16. Also add the Royal spec." Base: `claude/roguewood-build` at the "Wave 15 closed" commit. Codex merges it into `codex/roguewood-build` with a merge commit before starting (prompt: docs/prompts/codex-wave16-session.md).
+- **Claude, in order:**
+  1. **E17-L04, the Royal League spec** (High; Phase 3 started early). Royal opens when the House League is won (design §16: "position-sensitive scoring, valuable targets, and demanding clear objectives").
+     - **The spec:** eight Divisions, three rivals and a champion with their rules, the lanes, the kit, the rewards and the specialist tags, and the item plan for its batches. Includes PROX-1's C3 (the ends of the Charm row) and P4 (the mimic pin), settled with the owner on 2026-11-23.
+     - **Registration:** `league.royal` is registered closed behind `gate.house_champion`, so the House title finally opens something.
+     - Written as E17-L02 and E17-L03 were.
+  2. **E24a, a partial balance study** (High; the scoped early part of E24, which stays in Phase 5):
+     - **Three player profiles in the simulator** (tools/slice_strategies.gd): novice, average and accurate.
+     - **A fixed-seed report for the three live Leagues,** kept as a regression baseline (a `qa.py` check against its budgets, J13-style).
+     - **A first, versioned adjustment of targets and prices,** so an accurate player with a coherent build can win titles. Today no build wins one in any League.
+     - **Royal's targets** start from the adjusted curve.
+     - **Final tuning, E23's difficulty tiers and human playtests** stay in Phase 5. A simulation is never presented as proof of fun.
+- **Codex (painted art):**
+  - **AV-S1:** Salvage's unlock spine (E17-D18): Chain Pin, Polished Pin, Copper Coating, Rebuilt Ball, Title Weld and Carbon Copy. Carbon Copy's presentation carries the copy link and "Copy of X".
+  - **AV-S2:** Salvage's second batch (E17-D19): Gold Ball, Iron Pin, Ballast, True Rail, Spread and Strongbox. Spread shows its chosen neighbour.
+  - **Wave 17:** AV-S3 to AV-S5 (the Charms, the repair pieces and upgrades with the Salvage Kit card, and the mastery items with the three goal ribbons).
+  - **Wave 17:** Royal's rivals and painted theme, once E17-L04 lands.
+
 ## Wave 15 claims (coordinator: Claude, 2026-11-24)
 Owner, 2026-11-24: "Assign yourself anything you can do. Taking as much off of Codex as possible. And yes, I would like for backdrop to jump the queue as next." Claude takes every art piece drawn in code or a shader, plus audio. Codex keeps the painted raster art. Base: `claude/roguewood-build` at the "Wave 14 closed" commit.
 - **Claude, in order:**

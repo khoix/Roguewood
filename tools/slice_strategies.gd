@@ -73,6 +73,10 @@ const NEON_GATES := ["gate.slick_cleared", "gate.laser_lena_cleared", "gate.dj_f
 const SALVAGE_STRATEGIES := {
 	"salvage_materials": {"pins": {"pin.iron": [1, 2, 3, 5], "pin.chain": [4, 6, 8, 9]}, "charms": ["charm.cast_iron", "charm.tin_tally", "charm.flat_bonus", "charm.finisher", "charm.bare_metal"],
 		"balls": ["ball.hammer", "ball.gold", "ball.house"], "spin": false, "plan": "strike"},
+	# The materials build with Carbon Copy (the champion's first-clear Charm, so only in
+	# --unlocked runs), kept leftmost where it copies the Charm beside it.
+	"salvage_copy": {"pins": {"pin.iron": [1, 2, 3, 5], "pin.chain": [4, 6, 8, 9]}, "charms": ["charm.carbon_copy", "charm.cast_iron", "charm.tin_tally", "charm.flat_bonus", "charm.finisher"],
+		"balls": ["ball.hammer", "ball.gold", "ball.house"], "spin": false, "plan": "strike"},
 	"salvage_mods": {"pins": {}, "mods": {"pin_mod.patch": [5], "pin_mod.copper_coating": [2, 3, 8, 9], "pin_mod.spread": [1, 4, 6]},
 		"charms": ["charm.workshop", "charm.flat_bonus", "charm.finisher", "charm.scrap_dealer", "charm.turkey_club"],
 		"balls": ["ball.hammer", "ball.house"], "spin": false, "plan": "strike"},
@@ -351,6 +355,11 @@ static func _order_charms(run) -> void:
 	for pass_number in run.charms.size():
 		for slot in range(2, run.charms.size() + 1):
 			if _multiplies(run, slot - 2) and not _multiplies(run, slot - 1):
+				run.move_charm_left(slot)
+	# E22-L03: a copy Charm goes leftmost, copying the Charm beside it.
+	for pass_number in run.charms.size():
+		for slot in range(2, run.charms.size() + 1):
+			if run.charms[slot - 1].item_id == "charm.carbon_copy":
 				run.move_charm_left(slot)
 
 static func _multiplies(run, index: int) -> bool:

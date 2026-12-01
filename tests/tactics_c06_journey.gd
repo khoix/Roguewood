@@ -79,6 +79,10 @@ func _buy() -> void:
 				called_pin = offer.item_id
 		if bought.size() == CARDS.size() and not called_pin.is_empty():
 			break
+		if lab.run.money < 40: # E22-L03: Salvage's items share the pool, so the cards come up less often
+			lab.run.credit(100, "fixture: C06 tactical sampling top-up")
+			lab._refresh_shop()
+			print("J03C06 fixture: $100 more after %d rerolls" % visit)
 		await _tap(lab.shop_panel.reroll_button)
 		await process_frame
 	print("J03C06 bought: %s and %s in reserve 1" % [str(bought.keys()), called_pin])
