@@ -1,4 +1,5 @@
 extends "res://tests/av_c03_a_journey.gd"
+const HoldPress = preload("res://tests/hold_press.gd") # UI-53: inspect by holding a card
 ## Purchases and card attachments are real. Seeded hands use owned UIDs only;
 ## every arm/consume/throw/report/award is the native game, never fabricated.
 const Deck=preload("res://src/rules/card_deck.gd")
@@ -45,7 +46,7 @@ func _purchase() -> void:
   var uid:=String(host_refs[id]).trim_prefix("card:")
   var button:Button=lab.card_hand.button_for(uid)
   _check(button.icon==Assets.slot(HOST_BALLS[id],"icon") and button.get_node("ModificationBadge").texture==Assets.slot(id,"icon"),"hand preserves host plus exact modification")
-  await _focus_accept(lab.card_hand.inspect_button);await _focus_accept(button)
+  await HoldPress.hold(self, button)
   for i in 8:await process_frame
   _check(lab.inspector.visible and lab.inspector.art.texture==Assets.slot(HOST_BALLS[id],"card"),"inspector host remains")
   _check(lab.inspector.art.get_node("ModificationBadge").texture==Assets.slot(id,"icon"),"inspector exact modification")

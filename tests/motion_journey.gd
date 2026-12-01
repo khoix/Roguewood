@@ -1,4 +1,5 @@
 extends "res://tests/deck_journey.gd"
+const HoldPress = preload("res://tests/hold_press.gd") # UI-53: inspect by holding a card
 ## J08 drives native controls on the actual lab. No direct launch/score injection.
 var metrics_report: Array = []
 var reduced_only := false
@@ -34,8 +35,7 @@ func _run() -> void:
 	await _capture("aim")
 	var uid:=_find("ball")
 	var before: Dictionary=lab.equipment.counts().duplicate(true)
-	await _tap(lab.card_hand.inspect_button)
-	await _click(_card(uid))
+	await HoldPress.hold(self, _card(uid))
 	await _wait_for(func(): return lab.inspector.visible,"inspection opens")
 	await process_frame
 	await process_frame
@@ -85,7 +85,7 @@ func _run() -> void:
 	await _slide(lab.assist_panel.spin_slider,0.25)
 	await _focus_accept(lab.assist_panel.throw_button)
 	_check(lab.state=="rolling","real throw starts")
-	_check(lab.card_hand.inspect_button.disabled,"inspection locked during roll")
+	_check(lab.card_hand.pins_button.disabled,"the hand's buttons are locked during the roll")
 	for i in 30: await process_frame
 	await _capture("rolling")
 	if reduced_only: _check(lab._camera.position==camera_before,"reduced-motion camera remains fixed")
@@ -115,7 +115,7 @@ func _run() -> void:
 	metrics_report.append(lab.motion.metrics())
 	await _focus_accept(lab.next_rack)
 	await _wait_for(func(): return lab.state=="aim","return to decision")
-	_check(not lab.inspector.visible and not lab.card_hand.inspect_button.disabled,"inspection usable after scoring")
+	_check(not lab.inspector.visible and not lab.card_hand.pins_button.disabled,"the hand's buttons are usable after scoring")
 	await _capture("returned")
 	if not artifact_dir.is_empty():
 		var file:=FileAccess.open(artifact_dir.path_join("metrics.json"),FileAccess.WRITE)

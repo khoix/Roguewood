@@ -8,6 +8,7 @@ extends SceneTree
 ##     --path . --script res://tools/capture_phone_tour.gd -- \
 ##     --artifact-dir=<dir> --save-dir=<dir>/saves --size=780x1688
 ## Add --landscape to rotate the window. It asserts nothing; journeys do that.
+const HoldPress = preload("res://tests/hold_press.gd")
 const ROLL_FRAMES := 1800
 const STRIKE := [0.1, 0.0, 0.7]
 const LEAVE := [-0.4, 0.0, 0.6]
@@ -162,15 +163,19 @@ func _run() -> void:
 	await _tap(lab.hud.badge)
 	await _capture("rule_panel")
 	await _tap(lab.hud.badge)
-	if lab.card_hand.inspect_button.visible and not lab.card_hand.buttons.is_empty():
-		await _tap(lab.card_hand.inspect_button)
-		await _capture("inspect_pick")
-		await _tap(lab.card_hand.buttons.values()[0])
+	# UI-53: the hand's Pins button shows the rack; a card is inspected by holding it.
+	if lab.card_hand.pins_button.visible:
+		await _tap(lab.card_hand.pins_button)
+		await _settle(10)
+		await _capture("pins")
+		await _tap(lab.pins_view.close_button)
+		await _settle(10)
+	if not lab.card_hand.buttons.is_empty():
+		await HoldPress.hold(self, lab.card_hand.buttons.values()[0])
 		await _settle(30)
 		await _capture("inspector")
 		await _action("ui_cancel")
 		await _settle(10)
-		if lab.card_hand.inspecting: await _tap(lab.card_hand.inspect_button)
 	await _press(scene.menu_button)
 	await _settle()
 	await _capture("menu")

@@ -231,6 +231,11 @@ All NOT_STARTED tasks are dependency-ineligible until their prerequisites are ac
   - **When:** in Codex's current queue, ahead of Wave 15 if the owner wants it on the phone sooner.
   - **Update (2026-11-17), at the owner's request:** the coordinator matted seven with tools/author_card_mattes.py (ledger, AV-FIX1). A unit guard (tests/card_transparency_test.gd) now fails on any card with a background plate. Spare Jar was left for Codex (its glass needed repainting); **AV-FIX1 is DONE** (2026-11-23, handoffs/AV-FIX1.md). Checks: `unit`, `content`, JAVH3BC, JAVH4AC and JAVH4BC (both modes), and J03C08–J03C11: PASS.
 
+- **UI-53 DONE** (handoffs/UI-53.md; owner, 2026-12-01):
+  - **The hand's Inspect button is now Pins:** a read-only sheet with the rack in the shop's triangle (its tiles and badges) and the reserves. A tap shows a pin's full description (effect, tradeoff, modification, Spread's link, a mended spot). Landscape puts the rack beside the description. Cards are inspected by holding them.
+  - **Pulling a hand card up** slides it out, grows it and shows a strip with its modification. It springs back on release and never plays.
+  - **Also:** the landscape flank's cards fit the hand's section, so Cycle and Pins stay on screen at 844×390.
+  - **Checks:** JUI53 (new; both modes) and a 24-item batch pass. Not tried on a phone.
 - **E24a DONE** (handoffs/E24a.md; owner, 2026-12-01, Extra High, prices included; the owner never won a title, runs ended in D3–4, best D6):
   - **The simulator** has novice, average and accurate profiles and a "smart" buyer that values offers by scoring them; the accurate smart player reproduced the owner's results.
   - **Targets:** one new curve for every League. Bosses go 600, 1500, 2800, 4500, 7000, 10000, 13500, 18000 (were up to 60000). It lives in content/balance/E24a.json, applied by tools/apply_balance.py.

@@ -1,4 +1,5 @@
 extends "res://tests/slice_journey.gd"
+const HoldPress = preload("res://tests/hold_press.gd") # UI-53: inspect by holding a card
 const Assets = preload("res://src/presentation/item_assets.gd")
 
 func _run() -> void:
@@ -23,8 +24,7 @@ func _run() -> void:
 		if id == "ball.echo" and not found:
 			found = true
 			var before: Dictionary = lab.run.to_dict()
-			await _focus_accept(lab.card_hand.inspect_button)
-			await _tap(lab.card_hand.button_for(uid))
+			await HoldPress.hold(self, lab.card_hand.button_for(uid))
 			_check(lab.inspector.visible and lab.inspector.art.texture == Assets.slot(id, "card"), "native inspect shows Echo identity")
 			await _capture("ball_inspect")
 			await _focus_accept(lab.inspector.close_button)
