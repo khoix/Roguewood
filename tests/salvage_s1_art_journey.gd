@@ -9,6 +9,7 @@ func _fixture_rack() -> void:
 func _win(label: String) -> void:
 	await _aim()
 	await _wait_for(func(): return lab.motion.equipment_art.is_visible_in_tree(), "Charm rail visible after intro reaction", 1800)
+	if not rebuilt.is_empty(): await _tap(lab.card_hand.button_for(rebuilt))
 	var before := JSON.stringify(lab.run.to_dict())
 	var key := "moll" if label == "Miser Moll" else "grimewell" if label == "Grimewell" else "rust"
 	var art: Node2D = lab.motion.abilities.salvage_s1
@@ -25,7 +26,24 @@ func _win(label: String) -> void:
 				var card = lab.card_hand.button_for(rebuilt)
 				var badge = card.get_node_or_null("RebuiltHistory") if card != null else null
 				_check(badge != null and badge.text == "2 mods" and badge.get_meta("carried_modifications") == int(lab.run.cards[rebuilt].growth), "Rebuilt count reads carried modifications, including Rust")
+			for position in lab.lane.pins:
+				var id: String = lab.run.rack.get(position, {}).get("item_id", "")
+				if id not in ["pin.chain", "pin.polished"]: continue
+				var material = _surface(lab.lane.pins[position])
+				_check(material is ShaderMaterial and material.get_shader_parameter("identity") == (0 if id == "pin.chain" else 1), "real pin uses its Salvage finish: " + id)
+			if not rebuilt.is_empty():
+				var material = _surface(lab.lane.aim_ball)
+				_check(material is ShaderMaterial and material.get_shader_parameter("identity") == 2 and material.get_shader_parameter("carried_modifications") == 2.0, "held Rebuilt has two repair studs")
 			await _capture("s1_%s_%s_%s" % [key, "portrait" if portrait else "landscape", "reduced" if reduced else "normal"])
+	# Diagnostic camera only: inspect the actual production rack materials up close.
+	var transform: Transform3D = lab._camera.transform
+	lab.set_process(false)
+	var focus: Vector3 = lab.lane.pins[1].global_position + Vector3(0, 0.16, 0)
+	lab._camera.position = focus + Vector3(0.65, 0.48, 1.5)
+	lab._camera.look_at(focus)
+	await _capture("s1_" + key + "_rack_detail")
+	lab._camera.transform = transform
+	lab.set_process(true)
 	var enabled: bool = lab.motion.sound.enabled
 	lab.motion.sound.enabled = false
 	for i in 3: await process_frame
@@ -38,4 +56,12 @@ func _win(label: String) -> void:
 	root.size = Vector2i(540, 960)
 	lab.settings.reduced_motion = true
 	lab._apply_settings()
+	for i in 12: await process_frame
+	if not rebuilt.is_empty(): await _tap(lab.card_hand.button_for(rebuilt))
+	_check(lab.armed_ball.is_empty(), "capture restores unarmed state before inherited throws")
 	await super._win(label)
+
+func _surface(body: Node3D) -> Material:
+	for child in body.get_children():
+		if child is MeshInstance3D: return child.material_override
+	return null

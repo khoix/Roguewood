@@ -219,7 +219,7 @@ CONTENT["J21R10SJ"] = "salvage_c20"
 JOURNEYS["J22L03PAINT"] = ("res://tests/salvage_painted_rooms_journey.gd", "ROGUEWOOD_SALVAGE_PAINT_OK", "artifacts/e22-l03-art/rooms", tuple("salvage_d%d%s_%s" % (d, "c" if c else "", view) for d,c in [(i,False) for i in range(1,9)]+[(8,True)] for view in ["portrait","landscape"]) + ("legacy_mural_overlap",), 300, ["--fixed-fps", "60"])
 CONTENT["J22L03PAINT"] = "house"
 JOURNEYS["J22L03TROPHY"] = ("res://tests/salvage_trophy_contact.gd", "ROGUEWOOD_SALVAGE_TROPHY_OK", "artifacts/e22-l03-art/trophy", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
-JOURNEYS["JAVS1"] = ("res://tests/salvage_s1_art_journey.gd", "ROGUEWOOD_J03C23_OK", "artifacts/av-s1/native", tuple("s1_%s_%s_%s" % (boss, view, motion) for boss in ["moll", "grimewell", "rust"] for view in ["portrait", "landscape"] for motion in ["normal", "reduced"]), 1200, ["--fixed-fps", "60"])
+JOURNEYS["JAVS1"] = ("res://tests/salvage_s1_art_journey.gd", "ROGUEWOOD_J03C23_OK", "artifacts/av-s1/native", tuple("s1_%s_%s_%s" % (boss, view, motion) for boss in ["moll", "grimewell", "rust"] for view in ["portrait", "landscape"] for motion in ["normal", "reduced"]) + tuple("s1_%s_rack_detail" % boss for boss in ["moll", "grimewell", "rust"]), 1200, ["--fixed-fps", "60"])
 CONTENT["JAVS1"] = "salvage_c20"
 JOURNEYS["JAVS1C"] = ("res://tests/salvage_s1_contact.gd", "ROGUEWOOD_SALVAGE_S1_CONTACT_OK", "artifacts/av-s1/contact", ("identities_0", "identities_1"), 180, ["--fixed-fps", "60"])
 CONTENT.update({"J21R07": "neon_c13", "J21R07DJ": "neon_c13", "J22L02RULEART": "neon_c13", "J22L02LIVEART": "house"})

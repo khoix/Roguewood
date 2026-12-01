@@ -55,3 +55,18 @@ calculates a reward. Original code-drawn copper/ivory overlays; no donor art.
 JAVS1 extends unchanged J03C23, retains all scoring assertions, checks inventory
 immutability, target selection, count under Rust, normal/reduced and both sizes.
 Capture plan: Moll copy link, Grimewell counter, Champion counter under Rust.
+
+## Session 3 pre-implementation plan (2026-12-01 03:44:30–03:52:30 UTC)
+
+IDs/slots: pin.chain, pin.polished, ball.rebuilt — in_play only. Original
+item-local steel/copper materials, matching the painted identities: linked iron
+bands, bright polished steel, and welded repair plates. No donor assets or new
+raster/audio. Rebuilt plate accents read authoritative carried-modification
+history; no physics changes. Existing UV/local-space mesh and rotation markers
+stay intact. Extend JAVS1 to verify the actual dressed meshes and captures in
+both layouts/motion modes; unit/content, PACK-A and Web budget checks follow.
+
+Session 3 review: actual mesh slots verified by JAVS1. Static materials preserve
+normal/reduced identity. Close-up capture prompted a brighter Polished finish;
+links and seams readable in final rendered captures. Motion, sound and Rust
+modification treatment remain pending; completion flags stay false.

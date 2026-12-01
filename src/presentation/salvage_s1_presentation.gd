@@ -17,6 +17,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if lab.run == null: return
+	_update_rebuilt_material()
 	copy_target = right_target(lab.run.charms)
 	copy_path.clear()
 	copy_arrow.clear()
@@ -78,3 +79,20 @@ func _draw() -> void:
 	draw_polyline(copy_path, Color("101820"), 5, true)
 	draw_polyline(copy_path, Color("e8a35e"), 2, true)
 	draw_polyline(copy_arrow, Color("ffe2ad"), 2, true)
+
+func _update_rebuilt_material() -> void:
+	if lab.lane == null: return
+	var carried := int(lab.run.cards.get(lab.armed_ball, {}).get("growth", 0))
+	if lab.state in ["rolling", "result", "scoring", "frame_done"]:
+		carried = int(lab.frame_growth.get(lab.roll_index, 0))
+	for body in [lab.lane.ball, lab.lane.aim_ball]:
+		if not is_instance_valid(body) or body.get_meta("art_item_id", "") != "ball.rebuilt": continue
+		for child in body.get_children():
+			if child is MeshInstance3D and child.material_override is ShaderMaterial:
+				var material: ShaderMaterial = child.material_override
+				if not material.has_meta("salvage_private"):
+					material = material.duplicate()
+					material.set_meta("salvage_private", true)
+					child.material_override = material
+				material.set_shader_parameter("carried_modifications", carried)
+				break

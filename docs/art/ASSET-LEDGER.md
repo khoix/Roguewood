@@ -1663,3 +1663,9 @@ regions, no pixel editing. Prompt and plan: briefs/AV-S1.md. PACK-A applied.
 AV-S1 session 2: original repository-authored static copper connector and card
 history-label presentation in src/presentation/salvage_s1_presentation.gd; no
 external source or new raster/audio. Existing atlas hash above unchanged.
+
+AV-S1 session 3: original item-local material source, no donor assets.
+`assets/items/salvage/metal.gdshader` SHA-256 `c9d3a5450dd5a2c02f393f6a3c007502c3039e955a954242b8d29cbfc8293ea4`.
+Three ShaderMaterials bind Chain, Polished and Rebuilt in_play slots. No new
+image/audio; the painted identity source remains unchanged. Static local-space
+finishes; existing ball holes/rotation spots and all collision shapes retained.

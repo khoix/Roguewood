@@ -120,3 +120,59 @@ Final-layer rendered JAVS1 PASS (21 s); Rust landscape capture visually
 confirms the copper connector above the panel and the 2-mod counter.
 Final-layer Web rerun was still pending while preparing the timed checkpoint;
 resume by checking /tmp/rw7-z-web-retry.log if no result is recorded below.
+
+## Session 3 — three in-play finishes (2026-12-01, eight-minute checkpoint)
+
+Timer 03:44:30–03:52:30 UTC. Coordinator c83206f merged by 66e57de.
+Chain Pin now uses linked iron bands with copper collars; Polished Pin uses
+bright satin steel with a gold collar; Rebuilt Ball uses patched steel and copper
+weld seams. Rebuilt's repair studs follow the actual carried-modification count
+and the recorded frame_growth during a throw. Twelve studs maximum are shown;
+the existing numeric badge remains the exact count above that. Shared materials
+are duplicated before instance-specific count updates. No geometry, collision,
+physics, scoring or inventory mutation. Existing grip/rotation markers retained.
+
+Only three catalogue in_play fields changed; semantic audit confirms all other
+fields and completeness flags identical. No new raster/audio. PACK-A applied
+(0 image changes); shader source hash and provenance in the ledger. AV-S1 stays
+IN_PROGRESS and AV-S2 NOT_STARTED.
+
+JAVS1 now checks actual pin/held-ball materials and the two-stud history, in both
+layouts and motion modes. Three extra rack-detail captures use a diagnostic
+camera on the actual production meshes; gameplay camera restored before throws.
+The initial extension failed because its post-resize tap missed the card and
+left it armed. Added a layout wait and a restored-unarmed assertion; inherited
+independent scores and log checks then passed. No mechanics tests weakened.
+Close-up review caught Polished too dark; its static satin reflection was
+brightened for the final rerun. This is not the pending Dull Pins activation.
+
+Owner captures: artifacts/av-s1/native/rendered/s1_grimewell_rack_detail.png
+(Polished in front, Chain behind), s1_grimewell_landscape_normal.png (held
+Rebuilt), s1_rust_portrait_reduced.png (history/link under Rust). All fifteen
+captures remain local/ignored. C20 fixture still uses the unthemed lane.
+
+Exact resume: Copper Coating and Title Weld modification treatments, including
+Title Weld visibly surviving Rust while the Coating dims. Then finish all six
+resolver-driven activations/sounds/reduced-motion slots; add native activation,
+negative and shop/Binder evidence. The three in-play slots above are now bound;
+do not regenerate the painted identities or redo the Copy/history overlays.
+Keep completion flags false until every required slot resolves. Then AV-S2.
+
+Validation so far: unit (71 s), content (17 s), PACK-A and catalogue semantic
+audit PASS. Corrected JAVS1 passed headless (14 s) and rendered (21 s); final
+Polished/camera rerun results follow. Previous session's late Web rerun failed
+at title-screen timeout. This session exported 55,718,776 bytes (55.72/60 MB),
+but concurrent Web testing failed loading-animation geometry and a slow flick
+(5 fps). Retrying separately; no browser/performance pass claimed from that run.
+
+Final material/camera JAVS1 PASS: headless 26 s, rendered 40 s. Final rack
+detail reviewed: Chain links visible behind the bright satin Polished pin; held
+Rebuilt has copper plate seams and preserved rotation spots. PACK-A check and
+diff check PASS. Web retry still hit slow-flick cancellation at 3 fps; it
+overlapped the final native rerun. One final isolated Web check is running.
+
+Final isolated Web PASS (68 s): index.pck **55,718,920 bytes** (55.72 MB),
+below the unchanged 60 MB budget. This final export includes the satin adjustment.
+Successful log: /tmp/rw8-final-web.log; earlier failed logs are preserved.
+All required checks for this scoped checkpoint now pass. AV-S1 remains partial.
+Next ten-minute session is scheduled for 2026-12-01 08:24 UTC.

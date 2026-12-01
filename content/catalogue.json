@@ -6634,7 +6634,7 @@
       "assets": {
         "icon": "res://assets/items/salvage/icon.pin.chain.tres",
         "card": "res://assets/items/salvage/card.pin.chain.tres",
-        "in_play": "",
+        "in_play": "res://assets/items/salvage/in_play.pin.chain.tres",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin.chain.tres",
         "activation": "",
         "sound": "",
@@ -6688,7 +6688,7 @@
       "assets": {
         "icon": "res://assets/items/salvage/icon.pin.polished.tres",
         "card": "res://assets/items/salvage/card.pin.polished.tres",
-        "in_play": "",
+        "in_play": "res://assets/items/salvage/in_play.pin.polished.tres",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin.polished.tres",
         "activation": "",
         "sound": "",
@@ -6809,7 +6809,7 @@
       "assets": {
         "icon": "res://assets/items/salvage/icon.ball.rebuilt.tres",
         "card": "res://assets/items/salvage/card.ball.rebuilt.tres",
-        "in_play": "",
+        "in_play": "res://assets/items/salvage/in_play.ball.rebuilt.tres",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.ball.rebuilt.tres",
         "activation": "",
         "sound": "",
