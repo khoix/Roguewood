@@ -137,3 +137,11 @@ The remaining time also covers JAVS1's existing six-item settings evidence:
 replace direct reduced-motion/effects variable writes with real Options and
 Sound & Effects button input; add three effects-off captures with the actual
 boss loadouts. No resource/provenance changes or new mechanics assertions.
+
+## Session 9 — native Mute/Skip plan (2026-12-01)
+Existing Chain/Polished/Copper/Carbon Copy slots and provenance unchanged.
+JAVS1N uses the logged C23 rack in practice, real throws and Sound & Effects
+Mute input, then real score Skip, then an unmuted positive-control throw.
+Capture muted/skipped/unmuted outcomes, assert resolver scores and non-vacuous
+native cue histories. Rebuilt/Title-specific negative coverage remains separate.
+Run unit/content, headless/rendered and isolated Web; keep completion flags false.

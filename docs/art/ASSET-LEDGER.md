@@ -1725,3 +1725,11 @@ controls. Twelve Shop and three effects-off captures are local/ignored,
 regenerable by the registered journeys. Original source PNG SHA-256 reverified:
 `05bed1c0246d57bce1ea33e3beabc104ee4b95e96c8efe546fd470bf1def8b80`.
 No resource hashes changed.
+
+
+## AV-S1 session 9 — native Mute/Skip evidence (2026-12-01)
+
+No new source/derivative assets; existing identity/effects/audio resources reused.
+JAVS1N adds three ignored native outcome captures with real Mute/Skip input and
+engine dispatch assertions for Chain, Polished, Copper and Carbon Copy. All
+existing source hashes remain unchanged.
