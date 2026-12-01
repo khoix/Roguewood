@@ -29,7 +29,8 @@ Updated 2026-11-25, Wave 15 open (Waves 1–14 merged; Wave 14 closed by PR #69,
 - **Merged (PR #73):** UI-52; PROX-1; Codex's Miser Moll and Grimewell; Salvage's code-drawn theme (celebrations, music, alley, backdrop, pin deck).
 - **Merged (PR #74):** Codex's Scrapjack and his champion (E21-R10); Salvage's rule pieces for its first items (E18-C22); DC-S1, its unlock spine of six items (E18-C23).
 - **Merged (PR #75; Wave 15 closed, full matrix 332 of 332):** DC-S2 and DC-S3, Salvage's second batch and its six initial Charms (E18-C24, E18-C25); PERF-6, the alley floor's lighting baked (the Web roll back to 10–12 fps); DC-S4a and DC-S4b, the repair pieces, tactical cards and shop upgrades (E18-C26, E18-C27; the owner's decision: repair keeps modifications working through Rust); DC-S5, the eight mastery items and three goals (E18-C28). All 33 Salvage items are written; E22-L03 made Salvage live (third on the League Board, with Codex's rooms and trophy; its items shared once unlocked). Salvage's items stay out of House and Neon until Salvage goes live.
-- **Not started:** E23 (difficulty, medals, endless polish), E24 (balance), E25 (onboarding and accessibility beyond the tutorial), the phone builds (E26-P), E27 to E29.
+- **E24a (Wave 16):** a first balance pass. Every League's targets were reworked and seven prices changed, from simulations calibrated to the owner's play; `qa.py balance` guards them. The full E24 stays in Phase 5.
+- **Not started:** E23 (difficulty, medals, endless polish), E24 (the full balance study), E25 (onboarding and accessibility beyond the tutorial), the phone builds (E26-P), E27 to E29.
 
 ## What was wrong with the earlier plan, and what changes
 | Problem | Fix |

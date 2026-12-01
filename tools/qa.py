@@ -1,5 +1,6 @@
 """Roguewood headless verification; unimplemented suites fail explicitly."""
 import argparse
+import concurrent.futures
 import json
 import os
 from pathlib import Path
@@ -590,7 +591,7 @@ def _batch_commands(items):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["doctor", "import", "smoke", "export", "unit", "integration", "content", "physics", "shell", "e2e", "experiment", "slice", "web", "batch", "matrix"])
+    parser.add_argument("command", choices=["doctor", "import", "smoke", "export", "unit", "integration", "content", "physics", "shell", "e2e", "experiment", "slice", "balance", "web", "batch", "matrix"])
     parser.add_argument("items", nargs="*", help="batch: suites and journeys to run, e.g. unit content J05 J06:rendered")
     parser.add_argument("--workers", type=int, default=3, help="batch and matrix: commands at once (3 suits 4 cores)")
     parser.add_argument("--shard", choices=["game", "art"], help="matrix: one CI shard only")
@@ -655,6 +656,45 @@ def _dispatch(args):
             report.unlink(missing_ok=True)
             run([exe, "--headless", "--path", str(ROOT), "--script", "res://tools/slice_strategies.gd", "--", "--runs=%d" % args.runs,
                  "--out=" + str(report), *flags], "ROGUEWOOD_SLICE_SIM_OK", artifact_dir / ("slice-%s.log" % label), timeout=900)
+    elif args.command == "balance":
+        # E24a: the intended difficulty as budgets (content/balance/E24a.json), checked on
+        # fixed-seed simulations of House, Neon and Salvage with three player profiles.
+        balance = json.loads((ROOT / "content/balance/E24a.json").read_text())
+        budgets = balance["budgets"]
+        artifact_dir = ROOT / "artifacts/e24a"
+        artifact_dir.mkdir(parents=True, exist_ok=True)
+        jobs = [(league, profile) for league in ("house", "neon", "salvage") for profile in ("novice", "average", "accurate")]
+        def simulate(job):
+            league, profile = job
+            report = artifact_dir / ("%s-%s.json" % (league, profile))
+            report.unlink(missing_ok=True)
+            run([exe, "--headless", "--path", str(ROOT), "--script", "res://tools/slice_strategies.gd", "--", "--runs=%d" % budgets["runs"],
+                 "--content=" + league, "--profile=" + profile, "--only=smart,house_only,random_buyer", "--out=" + str(report)],
+                "ROGUEWOOD_SLICE_SIM_OK", artifact_dir / ("%s-%s.log" % (league, profile)), timeout=1800)
+            return job, json.loads(report.read_text())["summary"]["strategies"]
+        with concurrent.futures.ThreadPoolExecutor(max(1, min(4, os.cpu_count() or 2))) as pool:
+            results = dict(pool.map(simulate, jobs))
+        def measure(strategy, name):
+            if name == "title":
+                return strategy["win_rate"]
+            reached = strategy["matches_won_distribution"]
+            return sum(reached[3 * int(name[1:]):]) # Division n cleared: 3n matches won
+        failures, lines = [], []
+        for (league, profile), strategies in sorted(results.items()):
+            for check in budgets["checks"]:
+                if check["profile"] != profile:
+                    continue
+                value = measure(strategies[check["strategy"]], check["measure"])
+                ok = value >= check.get("min", 0.0) and value <= check.get("max", 1.0)
+                line = "%s %s %s %s = %.2f (budget %s..%s)" % (league, profile, check["strategy"], check["measure"], value, check.get("min", 0), check.get("max", 1))
+                lines.append(("PASS " if ok else "FAIL ") + line)
+                if not ok:
+                    failures.append(line)
+        (artifact_dir / "budgets.txt").write_text("\n".join(lines) + "\n")
+        if VERBOSE:
+            print("\n".join(lines))
+        if failures:
+            raise RuntimeError("balance budgets missed:\n" + "\n".join(failures))
     elif args.command == "e2e":
         script, marker, artifacts, captures, timeout, engine_flags = JOURNEYS[args.journey]
         flags = ["--audio-driver", "Dummy", *engine_flags]

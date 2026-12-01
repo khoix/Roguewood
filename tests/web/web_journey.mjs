@@ -207,10 +207,12 @@ try {
   await page.mouse.move(bx, by);
   await page.mouse.down();
   await page.waitForTimeout(120);
-  // Software rendering in headless Chromium runs at about 13 fps and delivers each
-  // move a frame or more apart, so the flick is three long steps rather than many
-  // short ones; the gesture still sees a fast forward flick.
-  for (let i = 1; i <= 2; i++) await page.mouse.move(bx, by - i * 150);
+  // Software rendering in headless Chromium runs at 5-13 fps and delivers each move a
+  // frame or more apart. The game measures a flick over its release window (the last
+  // frame or so), so the long stroke must land in the final step: a short lift, then
+  // the rest of the flick with the release. Three equal steps left only 150 px in the
+  // window and read as "slow" at 5-6 fps on CI (E24a, 2026-12-01).
+  await page.mouse.move(bx, by - 60);
   // A flick lifts off while still moving: the last move and the release arrive in
   // the same browser task (separate Playwright calls would land a frame apart).
   await page.evaluate(([x, y]) => {
@@ -218,7 +220,7 @@ try {
     const opts = { clientX: x, clientY: y, bubbles: true, cancelable: true, view: window };
     canvas.dispatchEvent(new MouseEvent("mousemove", { ...opts, buttons: 1 }));
     canvas.dispatchEvent(new MouseEvent("mouseup", { ...opts, button: 0, buttons: 0 }));
-  }, [bx, by - 450]);
+  }, [bx, Math.max(8, by - 480)]);
   s = await waitFor((s) => s.state === "rolling" || s.history >= 1, "the flick commits a throw", 10000);
   check(true, "a mouse flick on the ball commits a throw");
   const fps = [];

@@ -25,8 +25,12 @@ static func run() -> Array[String]:
 	_expect(not house.is_empty() and Leagues.validate_spec(house, roster, ahead, "house.json").is_empty(), "the House spec validates: %s" % str(Leagues.validate_spec(house, roster, ahead, "house.json")), failures)
 	if house.is_empty():
 		return failures
-	_expect(house.divisions[7].matches[2].rival == "rival.custodian_champion" and house.divisions.map(func(d): return int(d.matches[2].target)) == [800, 2400, 5000, 9000, 15000, 24000, 38000, 60000],
-		"eight Divisions; the slice's first two targets kept; Division 8 is the championship", failures)
+	# E24a: every League's targets are content/balance/E24a.json's curve (tools/apply_balance.py).
+	var balance: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/balance/E24a.json"))
+	var curve: Array = balance.targets.map(func(row): return row.map(func(t): return int(t)))
+	_expect(house.divisions[7].matches[2].rival == "rival.custodian_champion" and house.divisions.map(func(d): return d.matches.map(func(m): return int(m.target))) == curve
+		and house.divisions.map(func(d): return int(d.matches[2].target)) == [600, 1500, 2800, 4500, 7000, 10000, 13500, 18000],
+		"eight Divisions on E24a's target curve; Division 8 is the championship", failures)
 	_roster_refusals(roster, ahead, failures)
 	_spec_refusals(house, roster, ahead, failures)
 	_counters(catalogue, failures)

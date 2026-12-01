@@ -16,7 +16,12 @@ extends SceneTree
 ## rules in force and an item lookup (what resists or is mended stays under Rust),
 ## and the builds can buy pin modifications. Every League's shop now also offers
 ## Salvage's items once unlocked (owner, 2026-11-30), so House and Neon numbers move.
-## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon]
+## E24a (owner, 2026-12-01: human runs end in Divisions 3-4, at best 6, never a title):
+## `--profile=novice|average|accurate` sets the player model (PROFILES; average is the
+## E13 model, unchanged); the `smart` strategy buys whatever a real frame says is worth
+## most per dollar (the closest stand-in for a thinking player); every report records
+## where runs end, the money each source paid and what was bought when.
+## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon] [--profile=average]
 const ContentSet = preload("res://src/rules/content_set.gd")
 const League = preload("res://src/rules/league_run.gd")
 const RunInventory = preload("res://src/rules/run_inventory.gd")
@@ -37,6 +42,15 @@ const POCKET := 0.75 # the head pin is the first direct knockdown
 const SPARE := 0.40
 const LEAVE_ONE := 0.50 # an intentional single-pin leave on roll two
 const GRADES := ["miss", "clean", "clean", "sweet", "perfect"]
+const GRADE_ORDER := ["miss", "clean", "sweet", "perfect"]
+## E24a: three players. `average` is the E13 model above. `first` is the uniform range
+## of pins a first roll that is not a strike knocks down.
+const PROFILES := {
+	"novice": {"strike": 0.15, "pocket": 0.55, "spare": 0.25, "first": [4, 8], "grades": ["miss", "miss", "clean", "clean", "sweet"]},
+	"average": {"strike": STRIKE, "pocket": POCKET, "spare": SPARE, "first": [6, 9], "grades": GRADES},
+	"accurate": {"strike": 0.45, "pocket": 0.9, "spare": 0.6, "first": [7, 9], "grades": ["clean", "sweet", "sweet", "perfect", "perfect"]},
+}
+static var profile: Dictionary = PROFILES.average
 ## Strategy: wanted pins (with preferred rack spots), wanted Charms (priority
 ## order), ball preference, whether it charges spin, and its frame plan.
 const STRATEGIES := {
@@ -96,9 +110,15 @@ func _init() -> void:
 		if arg.begins_with("--runs="): runs = int(arg.get_slice("=", 1))
 		if arg.begins_with("--out="): out = arg.get_slice("=", 1)
 	var set_id := "slice"
+	var profile_name := "average"
+	var only: Array = []
+	var targets_path := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--content="): set_id = arg.get_slice("=", 1)
-	var report := simulate(runs, unlocked, set_id)
+		if arg.begins_with("--profile="): profile_name = arg.get_slice("=", 1)
+		if arg.begins_with("--only="): only = Array(arg.get_slice("=", 1).split(","))
+		if arg.begins_with("--targets="): targets_path = arg.get_slice("=", 1)
+	var report := simulate(runs, unlocked, set_id, profile_name, only, targets_path)
 	print(JSON.stringify(report.summary, "  "))
 	if not out.is_empty():
 		var file := FileAccess.open(out, FileAccess.WRITE)
@@ -108,21 +128,35 @@ func _init() -> void:
 
 static func strategies(set_id: String) -> Dictionary:
 	if set_id not in ["neon", "salvage"]:
-		return STRATEGIES
+		var house: Dictionary = STRATEGIES.duplicate()
+		house["smart"] = SMART
+		house["saver"] = SAVER
+		return house
 	var out: Dictionary = (NEON_STRATEGIES if set_id == "neon" else SALVAGE_STRATEGIES).duplicate()
 	for name in (NEON_SHARED if set_id == "neon" else SALVAGE_SHARED):
 		out[name] = STRATEGIES[name]
+	out["smart"] = SMART
+	out["saver"] = SAVER
 	return out
 
-static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice") -> Dictionary:
+## only: run just these strategies. targets_path: a JSON [[opener, feature, boss], …]
+## per Division that replaces the content's targets (E24a's curve search).
+static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice", profile_name: String = "average", only: Array = [], targets_path: String = "") -> Dictionary:
+	profile = PROFILES.get(profile_name, PROFILES.average)
 	var content := ContentSet.load_set(set_id)
+	if not targets_path.is_empty():
+		var curve: Array = JSON.parse_string(FileAccess.get_file_as_string(targets_path))
+		for d in mini(curve.size(), content.divisions.size()):
+			for m in 3:
+				content.divisions[d].matches[m].target = int(curve[d][m])
 	var match_count := 0
 	for d in content.divisions:
 		match_count += d.matches.size()
 	var summary := {"runs": runs, "career_unlocks": unlocked, "targets": content.divisions.map(func(d): return d.matches.map(func(m): return int(m.target))),
 		"outcome_model": {"strike": STRIKE, "ball_strike": BALL_STRIKE, "curve_strike": CURVE_STRIKE, "hook_overcurve": HOOK_OVERCURVE,
-			"anchor_strike": ANCHOR_STRIKE, "pocket": POCKET, "spare": SPARE, "leave_one": LEAVE_ONE, "first_roll_count": "6-9 uniform", "accuracy": GRADES},
-		"strategies": {}}
+			"anchor_strike": ANCHOR_STRIKE, "pocket": profile.pocket, "spare": profile.spare, "leave_one": LEAVE_ONE, "first_roll_count": "%d-%d uniform" % profile.first, "accuracy": profile.grades},
+		"profile": profile_name, "strategies": {}}
+	summary.outcome_model.strike = profile.strike
 	if set_id == "neon":
 		summary["content"] = set_id
 		summary["neon_model"] = NEON_MODEL
@@ -130,9 +164,12 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 		summary["content"] = set_id
 		summary["salvage_model"] = SALVAGE_MODEL
 	var all: Dictionary = strategies(set_id)
+	if not only.is_empty():
+		for name in all.keys():
+			if name not in only: all.erase(name)
 	for name in all:
 		var stats := {"won": 0, "d1": 0, "matches": [], "frames": 0, "frame_scores": [], "non_strike_scores": [], "strike_scores": [],
-			"money_end": [], "bought": {}, "reached": []}
+			"money_end": [], "bought": {}, "reached": [], "ended": {}, "offers": {}, "income": {}, "spend": {}, "bought_by_division": {}, "best_frame_by_division": {}}
 		stats.reached.resize(match_count + 1)
 		stats.reached.fill(0)
 		for seed_value in range(1, runs + 1):
@@ -143,7 +180,12 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 			"matches_won_distribution": stats.reached.map(func(n): return snappedf(float(n) / runs, 0.001)),
 			"frame_score_mean": snappedf(_mean(stats.frame_scores), 0.1), "strike_frame_mean": snappedf(_mean(stats.strike_scores), 0.1),
 			"non_strike_frame_mean": snappedf(_mean(stats.non_strike_scores), 0.1), "money_at_end_mean": snappedf(_mean(stats.money_end), 0.01),
-			"top_purchases": bought.slice(0, 6).map(func(id): return "%s×%d" % [id, stats.bought[id]])}
+			"top_purchases": bought.slice(0, 6).map(func(id): return "%s×%d" % [id, stats.bought[id]]),
+			"ended_at": _sorted_counts(stats.ended, runs), "income_per_run": _per_run(stats.income, runs), "spend_per_run": _per_run(stats.spend, runs),
+			"items_bought_by_division": _per_run(stats.bought_by_division, runs),
+			"best_frame_mean_by_division": _means(stats.best_frame_by_division),
+			# item -> [offered, bought, mean gain per dollar as a share of the frame, unaffordable]
+			"offers": _offer_table(stats.offers)}
 	return {"summary": summary}
 
 ## One attempt: shop between matches, deck frames, synthetic pinfall, real scoring.
@@ -198,6 +240,8 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 			run.credit_frame(RivalRules.paid(league.rules(), result).result, built.frame)
 			run.apply_frame(result, built.frame)
 			var banked: int = RivalRules.bank(league.rules(), result).score
+			var dkey := "D%d" % league.division_number()
+			stats.best_frame_by_division[dkey] = stats.best_frame_by_division.get(dkey, []) + [banked]
 			league.record_frame(banked)
 			stats.frames += 1
 			stats.frame_scores.append(banked)
@@ -206,6 +250,8 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 			if not hand.is_empty():
 				keep = _pick_ball(strategy, deck, policy, league.rules()).uid
 		if league.outcome == "lost":
+			var where := "D%d %s" % [league.division_number(), String(league.current_match().get("kind", "?"))]
+			stats.ended[where] = int(stats.ended.get(where, 0)) + 1
 			break
 		won_matches += 1
 		if league.division_cleared() and league.division_number() == 1:
@@ -217,12 +263,23 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 		run.drop_consumed(deck.exhausted.duplicate())
 		run.settle_match(int(league.results[-1].frames))
 		shop.open_visit(run, league.division_number() + (1 if cleared else 0))
-		_shop(name, strategy, run, shop, policy, stats)
+		var before_buys: int = stats.bought.values().reduce(func(a, n): return a + n, 0)
+		if strategy.get("smart", false):
+			_smart_shop(run, shop, catalogue, stats, int(strategy.get("reserve", 0)))
+		else:
+			_shop(name, strategy, run, shop, policy, stats)
+		var dk := "D%d" % league.division_number()
+		stats.bought_by_division[dk] = int(stats.bought_by_division.get(dk, 0)) + stats.bought.values().reduce(func(a, n): return a + n, 0) - before_buys
 		league.next_match()
 		deck.sync(run.deck_cards())
 		deck.start_match()
 	stats.reached[won_matches] += 1
 	stats.money_end.append(run.money)
+	if league.outcome == "won":
+		stats.ended["title"] = int(stats.ended.get("title", 0)) + 1
+	for row in run.ledger:
+		var bucket: Dictionary = stats.income if int(row.amount) > 0 and row.kind not in ["purchase", "reroll", "removal"] else stats.spend
+		bucket[row.kind] = int(bucket.get(row.kind, 0)) + absi(int(row.amount))
 
 ## The strategy's ball for this roll from the hand ({uid, item_id}); House if none.
 static func _pick_ball(strategy: Dictionary, deck, policy: RandomNumberGenerator, rules: Array) -> Dictionary:
@@ -254,7 +311,7 @@ static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, b
 	# Anchor pins are heavier: they are the last to go.
 	order.sort_custom(func(a, b): return _anchor(run, a) < _anchor(run, b))
 	if roll_index == 1:
-		if rng.randf() < POCKET:
+		if rng.randf() < float(profile.pocket):
 			order.erase(1)
 			order.push_front(1)
 		var anchors := 0
@@ -263,7 +320,7 @@ static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, b
 		var curved := Lane.is_curved(spin)
 		var curve_scale: float = NEON_MODEL.oil_slick_curve_scale if "boss_rule.oil_slick" in rules else 1.0
 		var hook_bonus: float = BALL_STRIKE.get(ball, 0.0) * (curve_scale if ball == "ball.hook" else 1.0)
-		var chance: float = STRIKE + (hook_bonus if ball != "ball.hook" or curved else 0.0) + (CURVE_STRIKE * curve_scale if curved else 0.0) + ANCHOR_STRIKE * anchors
+		var chance: float = float(profile.strike) + (hook_bonus if ball != "ball.hook" or curved else 0.0) + (CURVE_STRIKE * curve_scale if curved else 0.0) + ANCHOR_STRIKE * anchors
 		if "boss_rule.narrow_lane" in rules:
 			chance += NEON_MODEL.narrow_lane_strike
 		var mods_on: bool = not RivalRules.mods_off(rules)
@@ -276,10 +333,10 @@ static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, b
 			return order.slice(0, rng.randi_range(3, 6))
 		if plan == "strike" and rng.randf() < chance:
 			return order
-		return order.slice(0, rng.randi_range(6, 9))
+		return order.slice(0, rng.randi_range(int(profile.first[0]), int(profile.first[1])))
 	if plan == "leave_one" and order.size() >= 2 and rng.randf() < LEAVE_ONE:
 		return order.slice(0, order.size() - 1)
-	if rng.randf() < SPARE + (0.05 if ball == "ball.hammer" else 0.0):
+	if rng.randf() < float(profile.spare) + (0.05 if ball == "ball.hammer" else 0.0):
 		return order
 	return order.slice(0, rng.randi_range(0, order.size() - 1))
 
@@ -292,8 +349,9 @@ static func _report(roll_index: int, fallen: Array, racked: Array, ball: String,
 	for i in fallen.size():
 		knockdowns.append({"position": fallen[i], "sequence": i + 1, "tick": 100 + i, "cause": "ball" if i == 0 else "pin",
 			"source_position": 0 if i == 0 else fallen[0], "chain_depth": 1 if i == 0 else 2, "reason": "tilt"})
-	var grades: Array = NEON_MODEL.strobe_grades if "boss_rule.strobe" in rules else GRADES
-	var accuracy: String = grades[rng.randi_range(0, GRADES.size() - 1)]
+	var accuracy: String = profile.grades[rng.randi_range(0, profile.grades.size() - 1)]
+	if "boss_rule.strobe" in rules: # one step worse under Strobe
+		accuracy = GRADE_ORDER[maxi(GRADE_ORDER.find(accuracy) - 1, 0)]
 	return {"launch": {"schema_version": 1, "launch_id": id, "ball_id": ball, "roll_index": roll_index, "start_x": 0.0, "direction_x": 0.0,
 			"direction_forward": 1.0, "power": 0.5, "spin": spin, "target_x": 0.11, "ring_radius": 0.3},
 		"roll_result": {"schema_version": 1, "launch_id": id, "ball_id": ball, "roll_index": roll_index, "fallen_positions": fallen, "accuracy": accuracy},
@@ -364,6 +422,130 @@ static func _order_charms(run) -> void:
 
 static func _multiplies(run, index: int) -> bool:
 	return run.item(run.charms[index].item_id).effects.any(func(e): return e.op == "multiply_mult")
+
+## E24a: the smart buyer. Every offer is tried in each place it can go and valued by
+## what it adds to a real frame (FrameBuilder and the resolver): a strike, and a frame
+## of eight then one more, weighted by the profile's strike rate. It buys the best gain
+## per dollar while any gain is left, rerolls up to twice when nothing helped, and
+## keeps the Charm row with additions before multipliers. Money effects are valued at
+## SMART_DOLLAR points per dollar of the current Division's targets. It buys no ball
+## cards or upgrades: that is a gap a thinking player does not have.
+const SMART := {"smart": true, "pins": {}, "charms": [], "balls": ["ball.hammer", "ball.house"], "spin": false, "plan": "strike"}
+## The same buyer, but it never spends below the interest cap ($15 held): the design's
+## "does capped interest make saving dominant?" check.
+const SAVER := {"smart": true, "reserve": 15, "pins": {}, "charms": [], "balls": ["ball.hammer", "ball.house"], "spin": false, "plan": "strike"}
+
+static func _frame_value(run, loadout: Dictionary, catalogue: Dictionary) -> float:
+	var total := 0.0
+	var plays := [[ALL, []], [[1, 2, 3, 4, 5, 6, 7, 8], [9]]]
+	var weights := [float(profile.strike), 1.0 - float(profile.strike)]
+	for i in plays.size():
+		var reports: Array = [_report(1, plays[i][0], ALL, "ball.hammer", 0.0, RandomNumberGenerator.new())]
+		if not plays[i][1].is_empty():
+			reports.append(_report(2, plays[i][1], ALL.filter(func(p): return p not in plays[i][0]), "ball.hammer", 0.0, RandomNumberGenerator.new()))
+		var built := Builder.build(loadout, catalogue, reports, {}, {"match_frame": 1})
+		if not built.ok:
+			return -1.0
+		var result := Rules.resolve(built.frame)
+		var money := 0
+		for e in result.get("future_effects", []):
+			if e.op == "payout": money += int(e.amount)
+		total += weights[i] * (float(result.score) + money * SMART_DOLLAR)
+	return total
+
+const SMART_DOLLAR := 40.0
+
+## The loadout as it would be with item_id placed at target.
+static func _with(run, item_id: String, target: String) -> Dictionary:
+	var loadout: Dictionary = run.loadout().duplicate(true)
+	var parts := target.split(":")
+	var category: String = run.item(item_id).category
+	match parts[0]:
+		"charm":
+			if parts[1] == "new": loadout.charms.append(item_id)
+			else: loadout.charms[int(parts[1]) - 1] = item_id
+		"rack":
+			if category == "pin_mod": loadout.pin_mods[int(parts[1])] = item_id
+			else: loadout.pins[int(parts[1])] = item_id
+		_:
+			return {}
+	return loadout
+
+static func _smart_shop(run, shop, catalogue: Dictionary, stats: Dictionary, reserve: int = 0) -> void:
+	for attempt in 3:
+		var bought := false
+		var progress := true
+		var first := true # offers are counted once per visit
+		while progress:
+			progress = false
+			var base := _frame_value(run, run.loadout(), catalogue)
+			var best := {}
+			for index in shop.offers.size():
+				var offer: Dictionary = shop.offers[index]
+				if offer.item_id.is_empty() or offer.sold:
+					continue
+				if run.item(offer.item_id).category not in ["charm", "pin", "pin_mod"]:
+					continue
+				var seen: Array = stats.offers.get(offer.item_id, [0, 0, 0.0, 0])
+				if first: seen[0] += 1
+				if offer.price > run.money - reserve:
+					if first: seen[3] += 1 # offered but unaffordable
+					stats.offers[offer.item_id] = seen
+					continue
+				var item_best := 0.0
+				for option in run.placements(offer.item_id):
+					var loadout := _with(run, offer.item_id, option.target)
+					if loadout.is_empty():
+						continue
+					var gain := _frame_value(run, loadout, catalogue) - base
+					var per_dollar := gain / maxf(1.0, float(offer.price) - float(option.get("sale", 0)))
+					item_best = maxf(item_best, per_dollar / maxf(base, 1.0))
+					if gain > base * 0.03 and (best.is_empty() or per_dollar > best.per_dollar):
+						best = {"index": index, "target": option.target, "per_dollar": per_dollar}
+				if first: seen[2] += item_best
+				stats.offers[offer.item_id] = seen
+			first = false
+			if not best.is_empty() and shop.buy(best.index, best.target, run).is_empty():
+				var id: String = shop.offers[best.index].item_id
+				stats.offers[id][1] += 1
+				stats.bought[id] = int(stats.bought.get(id, 0)) + 1
+				bought = true
+				progress = true
+				_order_charms(run)
+		if bought or attempt == 2 or run.money - reserve < shop.reroll_cost(run) + 4:
+			break
+		shop.reroll(run)
+	_order_charms(run)
+
+static func _offer_table(offers: Dictionary) -> Dictionary:
+	var out := {}
+	for id in offers:
+		var o: Array = offers[id]
+		var priced: int = maxi(1, int(o[0]) - int(o[3]))
+		out[id] = [int(o[0]), int(o[1]), snappedf(float(o[2]) / priced, 0.0001), int(o[3])]
+	return out
+
+static func _sorted_counts(counts: Dictionary, runs: int) -> Dictionary:
+	var keys: Array = counts.keys()
+	keys.sort_custom(func(a, b): return counts[a] > counts[b])
+	var out := {}
+	for k in keys:
+		out[k] = snappedf(float(counts[k]) / runs, 0.001)
+	return out
+
+static func _per_run(counts: Dictionary, runs: int) -> Dictionary:
+	var out := {}
+	for k in counts:
+		out[k] = snappedf(float(counts[k]) / runs, 0.01)
+	return out
+
+static func _means(lists: Dictionary) -> Dictionary:
+	var keys: Array = lists.keys()
+	keys.sort()
+	var out := {}
+	for k in keys:
+		out[k] = snappedf(_mean(lists[k]), 1.0)
+	return out
 
 static func _mean(values: Array) -> float:
 	if values.is_empty():

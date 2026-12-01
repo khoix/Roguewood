@@ -68,19 +68,19 @@
           "id": "match.salvage_d1_opener",
           "kind": "opener",
           "name": "Opener",
-          "target": 300
+          "target": 200
         },
         {
           "id": "match.salvage_d1_feature",
           "kind": "feature",
           "name": "Feature",
-          "target": 500
+          "target": 350
         },
         {
           "id": "match.salvage_d1_boss",
           "kind": "boss",
           "name": "Boss",
-          "target": 800,
+          "target": 600,
           "rival": "rival.miser_moll",
           "lanes": [
             "lane_condition.house_oil"
@@ -121,13 +121,13 @@
           "id": "match.salvage_d2_opener",
           "kind": "opener",
           "name": "Opener",
-          "target": 1100
+          "target": 750
         },
         {
           "id": "match.salvage_d2_feature",
           "kind": "feature",
           "name": "Feature",
-          "target": 1600,
+          "target": 1100,
           "lanes": [
             "lane_condition.grit"
           ]
@@ -136,7 +136,7 @@
           "id": "match.salvage_d2_boss",
           "kind": "boss",
           "name": "Boss",
-          "target": 2400,
+          "target": 1500,
           "rival": "rival.grimewell",
           "lanes": [
             "lane_condition.house_oil"
@@ -177,13 +177,13 @@
           "id": "match.salvage_d3_opener",
           "kind": "opener",
           "name": "Opener",
-          "target": 2700
+          "target": 1700
         },
         {
           "id": "match.salvage_d3_feature",
           "kind": "feature",
           "name": "Feature",
-          "target": 3700,
+          "target": 2200,
           "lanes": [
             "lane_condition.warped_boards"
           ]
@@ -192,7 +192,7 @@
           "id": "match.salvage_d3_boss",
           "kind": "boss",
           "name": "Boss",
-          "target": 5000,
+          "target": 2800,
           "rival": "rival.scrapjack",
           "lanes": [
             "lane_condition.warped_boards"
@@ -233,13 +233,13 @@
           "id": "match.salvage_d4_opener",
           "kind": "opener",
           "name": "Opener",
-          "target": 5600
+          "target": 3100
         },
         {
           "id": "match.salvage_d4_feature",
           "kind": "feature",
           "name": "Feature",
-          "target": 7200,
+          "target": 3800,
           "lanes": [
             "lane_condition.grit"
           ]
@@ -248,7 +248,7 @@
           "id": "match.salvage_d4_boss",
           "kind": "boss",
           "name": "Boss",
-          "target": 9000,
+          "target": 4500,
           "rival": "rival.miser_moll",
           "lanes": [
             "lane_condition.grit"
@@ -289,13 +289,13 @@
           "id": "match.salvage_d5_opener",
           "kind": "opener",
           "name": "Opener",
-          "target": 10000
+          "target": 4750
         },
         {
           "id": "match.salvage_d5_feature",
           "kind": "feature",
           "name": "Feature",
-          "target": 12500,
+          "target": 6000,
           "lanes": [
             "lane_condition.warped_boards"
           ]
@@ -304,7 +304,7 @@
           "id": "match.salvage_d5_boss",
           "kind": "boss",
           "name": "Boss",
-          "target": 15000,
+          "target": 7000,
           "rival": "rival.grimewell",
           "lanes": [
             "lane_condition.warped_boards"
@@ -345,13 +345,13 @@
           "id": "match.salvage_d6_opener",
           "kind": "opener",
           "name": "Opener",
-          "target": 16500
+          "target": 7250
         },
         {
           "id": "match.salvage_d6_feature",
           "kind": "feature",
           "name": "Feature",
-          "target": 20000,
+          "target": 8500,
           "lanes": [
             "lane_condition.grit"
           ]
@@ -360,7 +360,7 @@
           "id": "match.salvage_d6_boss",
           "kind": "boss",
           "name": "Boss",
-          "target": 24000,
+          "target": 10000,
           "rival": "rival.scrapjack",
           "lanes": [
             "lane_condition.grit"
@@ -401,13 +401,13 @@
           "id": "match.salvage_d7_opener",
           "kind": "opener",
           "name": "Opener",
-          "target": 26000
+          "target": 10100
         },
         {
           "id": "match.salvage_d7_feature",
           "kind": "feature",
           "name": "Feature",
-          "target": 31500,
+          "target": 11500,
           "lanes": [
             "lane_condition.warped_boards"
           ]
@@ -416,7 +416,7 @@
           "id": "match.salvage_d7_boss",
           "kind": "boss",
           "name": "Boss",
-          "target": 38000,
+          "target": 13500,
           "rival": "rival.miser_moll",
           "lanes": [
             "lane_condition.warped_boards"
@@ -457,13 +457,13 @@
           "id": "match.salvage_d8_opener",
           "kind": "opener",
           "name": "Opener",
-          "target": 41000
+          "target": 13600
         },
         {
           "id": "match.salvage_d8_feature",
           "kind": "feature",
           "name": "Feature",
-          "target": 50000,
+          "target": 15500,
           "lanes": [
             "lane_condition.grit"
           ]
@@ -472,7 +472,7 @@
           "id": "match.salvage_d8_boss",
           "kind": "boss",
           "name": "Championship",
-          "target": 60000,
+          "target": 18000,
           "rival": "rival.scrapjack_champion",
           "lanes": [
             "lane_condition.grit"
