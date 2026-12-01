@@ -1,45 +1,37 @@
 # Wave 16 Codex — partial delivery index
 
-Wave IN_PROGRESS. Branch codex/roguewood-build. Latest timed session began
-2026-12-01 14:29:32 UTC, deadline 14:37:32 UTC. Coordinator 0fcc7bb merged by
-236654f. No main push, PR, rebase or force-push.
+Wave IN_PROGRESS. Branch codex/roguewood-build. Latest timed session:
+2026-12-01 19:28:06–19:38:06 UTC (ten-minute limit).
+Coordinator 61739d5 merged by f6abff7. No main push, PR, rebase or force-push.
 
 | Item | State | Handoff |
 |---|---|---|
-| AV-S1: six unlock-spine items | IN_PROGRESS; painted identities, five in-play treatments, Copy link/history count and six visual activations and sounds delivered; completion evidence pending | [AV-S1.md](AV-S1.md), Session 7 |
+| AV-S1: six unlock-spine items | IN_PROGRESS; identities, spatial treatments, Copy/history cues, activations/reduced resources and sounds delivered; paid-mode/negative evidence pending | [AV-S1.md](AV-S1.md), Session 8 |
 | AV-S2: six opening-pool items | NOT_STARTED | E17-D19 / E18-C24 |
 
-Owner review (local ignored captures):
-- artifacts/av-s1/contact/rendered/identities_0.png and identities_1.png: six painted identities.
-- artifacts/av-s1/native/rendered/s1_grimewell_rack_detail.png: copper sheen.
-- artifacts/av-s1/native/rendered/s1_rust_rack_detail.png: Copper suppressed, charcoal.
-- artifacts/av-s1/native/rendered/s1_rust_landscape_normal.png: Title Weld remains gold.
-- artifacts/av-s1/native/rendered/s1_rust_portrait_reduced.png: reduced layout, history and copy link.
-- All twelve native s1_{moll,grimewell,rust}_{portrait,landscape}_{normal,reduced}.png and three rack details regenerated.
+Owner review (local ignored, regenerable captures):
+- artifacts/av-s1/shop/rendered/s1_shop_{pin_chain,pin_polished,pin_mod_copper_coating,ball_rebuilt,ball_mod_title_weld,charm_carbon_copy}_{portrait,landscape}.png: twelve native Shop offer sheets; four items correctly locked on fresh Career.
+- artifacts/av-s1/native/rendered/s1_{moll,grimewell,rust}_effects_off.png: three newly reviewed landscape captures after real Ability Effects input; identities remain, optional overlays/glow are hidden.
+- artifacts/av-s1/binder/rendered/s1_binder_{pin_chain,pin_polished,pin_mod_copper_coating,ball_rebuilt,ball_mod_title_weld,charm_carbon_copy}.png: six Binder previews from Session 7.
+- artifacts/av-s1/contact/rendered/identities_{0,1}.png: six painted identities.
+- artifacts/av-s1/native/rendered/s1_{moll,grimewell,rust}_{portrait,landscape}_{normal,reduced}.png: actual loadouts, now driven through native Reduced Motion controls.
+- Same native folder: s1_{moll,grimewell,rust}_rack_detail.png, all paid cue captures, s1_paid_polished_dull.png and s1_paid_title_rust.png.
 
-Exact resume: six native Shop offer previews, then settings/skip/negative evidence. Fresh-career Binder coverage is complete.
-Six sound slots are now bound; native playback dispatch is checked. Activation and reduced resources are now bound. Both completion
-flags stay false until every required slot resolves. The five in-play treatments
-and Carbon Copy link/Rebuilt count are done; do not redo them. AV-S1.md Session 7
-names existing event adapters and the required item-specific signals.
-Then AV-S2, including Spread's chosen neighbour. No Wave 17 work.
-Recommended effort remains High for AV-S1, Medium–High for AV-S2.
+Session 8 checks PASS: unit 45 s, content 14 s, JAVS1S headless 19 s/rendered
+22 s, JAVS1 headless 72 s/rendered 86 s (27 captures). PACK-A --check and diff
+checks PASS. Shop screenshots and new effects-off captures visually reviewed.
+No art/source/catalogue/production changes; original source hash reverified.
+See AV-S1.md Session 8 for fixture limits and exact validation scope.
 
-Unit/content and final JAVS1 headless (73 s) / rendered (86 s) PASS, including
-six native sound dispatches, four-voice bound, skip/mute probes and positive
-control. Isolated Web PASS (68 s), index.pck 55,782,644 bytes (55.78/60 MB). Only six sound fields changed this session; no mechanics
-or completion flags changed. Source/PCM and byte-identical regeneration audits PASS.
-Manual eight-minute session resumed at 14:29:32 UTC. Next ten-minute session scheduled for 19:29:32 UTC.
-New captures: s1_paid_polished_dull.png and s1_paid_title_rust.png (same directory).
-See AV-S1.md Session 7 for current checks and exact limits.
+Exact resume: paid normal/reduced activation coverage for each item, native
+scoring Skip and Mute/effects-off paid cases, Carbon Copy payout/multiplier/quiet
+zero/missing-neighbour cases. Existing mute/skip bridge probes are not native
+control evidence. Native Reduced Motion/Ability Effects controls and spatial
+suppression captures are now done; do not redo Shop/Binder. Keep completion flags
+false until remaining technical evidence passes, then final AV-S1 checks and
+AV-S2 including Spread's chosen neighbour. No Wave 17 work.
+Recommended effort: High for AV-S1, Medium–High for AV-S2.
+This scheduled session creates no further automation.
 
-
-Session 7 adds JAVS1B to qa.py and the CI art shard. Six fresh-career Binder
-previews visually reviewed: artifacts/av-s1/binder/rendered/s1_binder_{pin_chain,
-pin_polished,pin_mod_copper_coating,ball_rebuilt,ball_mod_title_weld,
-charm_carbon_copy}.png. Locked items are correctly dimmed. Final headless/rendered
-JAVS1B PASS (25 s each), unit PASS (53 s), content PASS (23 s), texture policy PASS.
-No new art or catalogue edits. Earlier JAVS1 results above are from Session 6;
-the separate Binder evidence does not replace the remaining native checks.
-Session 7 isolated Web PASS (78 s), index.pck 55,782,692 bytes / 60 MB.
-Checkpoint scope is Binder evidence only; AV-S1 and AV-S2 remain incomplete.
+Session 8 isolated Web PASS (66 s): index.pck 55,793,444 bytes / 60 MB.
+All scoped checks complete; this checkpoint leaves AV-S1 IN_PROGRESS.

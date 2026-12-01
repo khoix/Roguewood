@@ -123,3 +123,17 @@ and six portrait preview captures, checking resolved card art rather than a pend
 mark. Shop evidence remains pending if the timed session cannot reach it. Run
 headless/rendered, unit/content, texture policy and isolated Web checks. Keep flags
 false until remaining native negative/settings/shop evidence is complete.
+
+## Session 8 — native Shop evidence plan (2026-12-01)
+IDs: pin.chain, pin.polished, pin_mod.copper_coating, ball.rebuilt,
+ball_mod.title_weld, charm.carbon_copy. All existing six-slot assets and provenance
+are reused without source changes. JAVS1S will reach the first C20 Pro Shop by
+real throws, then log replacement offer stock for each identity at its production
+price. Real offer/Back input, portrait and landscape captures, resolved texture,
+label, fit and unchanged inventory checks; restore stock afterward. This fixture
+does not establish random stock or unlock availability. Validate headless/rendered,
+unit/content, texture policy and isolated Web. Completion flags stay false.
+The remaining time also covers JAVS1's existing six-item settings evidence:
+replace direct reduced-motion/effects variable writes with real Options and
+Sound & Effects button input; add three effects-off captures with the actual
+boss loadouts. No resource/provenance changes or new mechanics assertions.

@@ -17,8 +17,7 @@ func _win(label: String) -> void:
 	for portrait in [true, false]:
 		root.size = Vector2i(540, 960) if portrait else Vector2i(1280, 720)
 		for reduced in [false, true]:
-			lab.settings.reduced_motion = reduced
-			lab._apply_settings()
+			await _motion_setting(reduced)
 			for i in 12: await process_frame
 			_check(art.copy_target == "charm.flat_bonus" and art.copy_path.size() >= 2, "visible copy link targets Flat Bonus")
 			var source = lab.motion.equipment_art.get_node_or_null("charm_carbon_copy")
@@ -52,7 +51,7 @@ func _win(label: String) -> void:
 	lab._camera.transform = transform
 	lab.set_process(true)
 	var enabled: bool = lab.motion.sound.enabled
-	lab.motion.sound.enabled = false
+	await _effects_setting(false)
 	for i in 3: await process_frame
 	_check(art.copy_path.is_empty(), "ability-effects-off hides the copy connector")
 	if not rebuilt.is_empty():
@@ -63,15 +62,31 @@ func _win(label: String) -> void:
 	if not rebuilt.is_empty():
 		var weld = lab.lane.aim_ball.get_node_or_null("ModificationOverlay")
 		_check(weld != null and weld.active and not weld.effects_enabled and not weld.materials[0].emission_enabled, "effects-off preserves Title identity without glow")
-	lab.motion.sound.enabled = enabled
+	await _capture("s1_" + key + "_effects_off")
+	await _effects_setting(enabled)
 	_check(JSON.stringify(lab.run.to_dict()) == before, "inventory unchanged by presentation")
 	root.size = Vector2i(540, 960)
-	lab.settings.reduced_motion = label != "Miser Moll"
-	lab._apply_settings()
+	await _motion_setting(label != "Miser Moll")
 	for i in 12: await process_frame
 	if not rebuilt.is_empty(): await _tap(lab.card_hand.button_for(rebuilt))
 	_check(lab.armed_ball.is_empty(), "capture restores unarmed state before inherited throws")
 	await super._win(label)
+
+func _motion_setting(reduced: bool) -> void:
+	if lab.settings.reduced_motion == reduced: return
+	await _focus_accept(scene.options)
+	await _focus_accept(lab.settings_panel.reduced_motion)
+	await _focus_accept(lab.settings_panel.close)
+	await _focus_accept(scene.resume)
+	_check(lab.settings.reduced_motion == reduced, "native Reduced Motion setting applies")
+
+func _effects_setting(enabled: bool) -> void:
+	if lab.motion.sound.enabled == enabled: return
+	await _focus_accept(scene.sound_entry)
+	await _focus_accept(lab.motion.sound.effects_button)
+	await _focus_accept(lab.motion.sound.back_button)
+	await _focus_accept(scene.resume)
+	_check(lab.motion.sound.enabled == enabled and lab.settings.ability_effects == enabled, "native Ability Effects setting applies")
 
 func _surface(body: Node3D) -> Material:
 	for child in body.get_children():

@@ -1715,3 +1715,13 @@ No new source assets or derivatives. Existing six painted identities verified
 through real Binder controls by JAVS1B; six portrait captures in
 artifacts/av-s1/binder/rendered/ (ignored, regenerable). All existing source and
 resource hashes unchanged. Fresh-career locked-state dimming preserved.
+
+
+## AV-S1 session 8 — native Shop/settings evidence (2026-12-01)
+
+No new artwork, derivatives or audio sources. JAVS1S uses existing six identity
+resources in real Shop offer sheets; JAVS1 now drives native motion/effects
+controls. Twelve Shop and three effects-off captures are local/ignored,
+regenerable by the registered journeys. Original source PNG SHA-256 reverified:
+`05bed1c0246d57bce1ea33e3beabc104ee4b95e96c8efe546fd470bf1def8b80`.
+No resource hashes changed.

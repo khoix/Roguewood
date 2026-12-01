@@ -1,7 +1,7 @@
 # AV-S1 — Salvage unlock-spine partial checkpoint
 
-Latest resume: **Session 7** below. Six sound slots and Binder evidence are now
-bound/verified; remaining settings/negative and Shop evidence comes next.
+Latest resume: **Session 8** below. Shop/Binder and native motion/effects controls
+are verified. Remaining paid-mode/negative evidence comes next.
 
 Status: IN_PROGRESS, 2026-12-01. Timer 01:18:28–01:28:28 UTC.
 Coordinator 242fa0c (Wave 15 close/Wave 16 claims) merged with merge commit 6a5d3dd.
@@ -400,3 +400,56 @@ and AV-S2. No Wave 17 work. Next scheduled ten-minute session: 19:29:32 UTC.
 Isolated Web PASS (78 s), index.pck 55,782,692 bytes (55.78 / 60 MB).
 PACK-A --check and git diff --check PASS. Captures are local/ignored and
 regenerable using JAVS1B; CI art shard now requires the same six images.
+
+
+## Session 8 — Shop previews and real settings input (2026-12-01)
+
+Scheduled ten-minute session began 19:28:06 UTC; deadline 19:38:06 UTC.
+Fetched coordinator 61739d5 and merged with merge commit f6abff7 (UI-54's
+Division signs). No conflicts; Claude's sign/theme files left unchanged afterward.
+
+JAVS1S reaches the real Pro Shop by a real opener strike (560 banked, independent
+resolution 560), then logs temporary stock for each of the six AV-S1 IDs at its
+production price. Real focused offer input opens each sheet; Back closes it.
+The test checks the actual resolved CardView texture, identity/name/price,
+viewport fit and unchanged inventory/wallet after every preview. Original stock
+is restored. No purchases or unlock bypasses; four locked items show the native
+"Can't buy: Locked" message and disabled Buy. The fixture only proves presentation,
+not natural random stock availability or purchase/unlock behavior.
+
+Twelve captures reviewed: artifacts/av-s1/shop/rendered/
+s1_shop_{pin_chain,pin_polished,pin_mod_copper_coating,ball_rebuilt,
+ball_mod_title_weld,charm_carbon_copy}_{portrait,landscape}.png.
+Cards, silhouettes, titles, full tradeoff text and controls fit in both layouts.
+Initial test compared logical canvas rectangles with physical root dimensions;
+corrected the assertion to scene.get_viewport_rect(). No production layout fix.
+
+JAVS1 now changes Reduced Motion and Ability Effects through actual Options /
+Sound & Effects button input, replacing its direct variable writes. Three new
+landscape captures, artifacts/av-s1/native/rendered/s1_{moll,grimewell,rust}_effects_off.png,
+reviewed: no Copy connector or Rebuilt-history overlay, no Copper/Title emission;
+painted identities remain and Title Weld remains mechanically active through Rust.
+Settings restoration and unchanged inventory are asserted. All independent
+scoring/payout checks and existing native audio-dispatch checks remain intact.
+
+Checks PASS: unit 45 s, content 14 s; JAVS1S headless 19 s / rendered 22 s;
+final JAVS1 headless 72 s / rendered 86 s (27 required captures); texture policy
+(0 updated; --check also passes); git diff --check. Unit/content ran after Shop
+addition; subsequent edits only changed the tested JAVS1 journey/QA capture list.
+Logs: /tmp/rw13-{headless,native}.log, artifacts/av-s1/{shop,native}/{headless,rendered}/journey.log.
+Web result follows below. No assets, catalogue slots/flags, or production code
+changed. Source PNG hash reverified against ASSET-LEDGER; no new provenance.
+
+Exact resume: finish paid normal/reduced coverage for every item (existing paid
+captures do not cover every item in both modes), native deliberate scoring Skip
+and muted/effects-off paid cases (existing silent probes replay observed events,
+not native Skip/Mute input), and Carbon Copy beyond Flat Bonus: payout/multiplier,
+quiet zero and missing-right-neighbour cases. Native Reduced Motion and Ability
+Effects toggles plus effects-off spatial captures are DONE; do not redo Shop or
+Binder previews. Keep flags false until technical coverage is complete, then
+final AV-S1 checks and AV-S2 (Medium–High). AV-S1 remains High. No Wave 17 work.
+No further session scheduled during this automation.
+
+Isolated Web PASS (66 s): index.pck 55,793,444 bytes (55.79 / 60 MB).
+Log /tmp/rw13-web.log. Budget unchanged; all scoped checks complete. Stop at this
+coherent checkpoint within the ten-minute limit; AV-S1 remains IN_PROGRESS.
