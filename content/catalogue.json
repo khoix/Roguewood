@@ -6637,7 +6637,7 @@
         "in_play": "res://assets/items/salvage/in_play.pin.chain.tres",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin.chain.tres",
         "activation": "res://assets/items/salvage/activation.pin.chain.tres",
-        "sound": "",
+        "sound": "res://assets/audio/sound.pin.chain.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.pin.chain.tres"
       },
       "completeness": {
@@ -6691,7 +6691,7 @@
         "in_play": "res://assets/items/salvage/in_play.pin.polished.tres",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin.polished.tres",
         "activation": "res://assets/items/salvage/activation.pin.polished.tres",
-        "sound": "",
+        "sound": "res://assets/audio/sound.pin.polished.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.pin.polished.tres"
       },
       "completeness": {
@@ -6757,7 +6757,7 @@
         "in_play": "res://assets/items/salvage/in_play.pin_mod.copper_coating.tscn",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin_mod.copper_coating.tres",
         "activation": "res://assets/items/salvage/activation.pin_mod.copper_coating.tres",
-        "sound": "",
+        "sound": "res://assets/audio/sound.pin_mod.copper_coating.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.pin_mod.copper_coating.tres"
       },
       "completeness": {
@@ -6812,7 +6812,7 @@
         "in_play": "res://assets/items/salvage/in_play.ball.rebuilt.tres",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.ball.rebuilt.tres",
         "activation": "res://assets/items/salvage/activation.ball.rebuilt.tres",
-        "sound": "",
+        "sound": "res://assets/audio/sound.ball.rebuilt.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.ball.rebuilt.tres"
       },
       "completeness": {
@@ -6870,7 +6870,7 @@
         "in_play": "res://assets/items/salvage/in_play.ball_mod.title_weld.tscn",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.ball_mod.title_weld.tres",
         "activation": "res://assets/items/salvage/activation.ball_mod.title_weld.tres",
-        "sound": "",
+        "sound": "res://assets/audio/sound.ball_mod.title_weld.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.ball_mod.title_weld.tres"
       },
       "completeness": {
@@ -6927,7 +6927,7 @@
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.carbon_copy.tres",
         "activation": "res://assets/items/salvage/activation.charm.carbon_copy.tres",
-        "sound": "",
+        "sound": "res://assets/audio/sound.charm.carbon_copy.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.carbon_copy.tres"
       },
       "completeness": {

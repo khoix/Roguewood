@@ -97,3 +97,20 @@ must not look paid. Static reduced-motion form; skip/effects-off remain silent.
 Extend JAVS1 with native score-reveal captures and independent assertions. Audio,
 shop/Binder evidence and completion flags remain pending. PACK-A, unit/content,
 headless/rendered and isolated Web checks before checkpoint.
+
+## Session 6 plan (2026-12-01 14:19:15–14:29:15 UTC)
+
+Six sound slots: pin.chain (iron triplet), pin.polished (bright steel ping),
+pin_mod.copper_coating (two copper ticks), ball.rebuilt (low repair knock),
+ball_mod.title_weld (rising metal weld notes), charm.carbon_copy (paired paper
+impressions). Original deterministic PCM from tools/author_foley.py plus authored
+rhythms; no samples or recordings. Generate reproducible WAVs with peaks below
+-6 dBFS and bounded duration. Native paid cues must actually dispatch each sound,
+retain four-voice limits, and stay silent on skip/mute. Keep flags false pending
+remaining visual/settings/shop/Binder evidence. PACK-A, unit/content, JAVS1 in
+both modes, source/PCM audit and isolated Web check; no speaker/phone claim.
+
+Session 6 validation: six actual engine audio dispatches and at most four voices;
+skip/mute silent with an unmuted positive control. Paired resistance captures
+reviewed. Native checks use Dummy, so there is no speaker/headphone mix claim.
+Completion flags remain false for the remaining evidence listed in the handoff.

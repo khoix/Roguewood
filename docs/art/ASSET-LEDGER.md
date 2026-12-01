@@ -1688,3 +1688,22 @@ contract and resolver-only event attribution.
 |---|---|
 | `src/presentation/salvage_s1_events.gd` | `01f2f067c24cd1e8aa20730d5c83cc531b4f4893092ef65a2926f351c0838a79` |
 | `src/presentation/salvage_s1_glyph.gd` | `b67af3a495338c04e3683cccbf3226f8c8d220e7b0bbb716af980871f4367860` |
+
+## AV-S1 session 6 — original Salvage item foley (2026-12-01)
+
+No recordings, samples or donor audio. tools/author_salvage_s1_audio.py calls
+the existing original author_foley.py, then applies authored layered rhythms,
+3 ms onset/12 ms tail tapers and -6.745 dBFS peak normalization. Mono 22050 Hz
+16-bit PCM; Godot QOA imports, no loops. Recipes/RMS/source hashes:
+assets/audio/salvage_s1_sources.json. Byte-identical regeneration verified.
+
+| Sound | Material / pitch / duration | SHA-256 |
+|---|---|---|
+| `sound.pin.chain.wav` | metal / 420 Hz / 0.38 s | `e0190b45cdc1b3b3d2c244be5d96e66fbbae60d3a5ded8547526ec2107ef0f8e` |
+| `sound.pin.polished.wav` | metal / 1180 Hz / 0.3 s | `63fcb1603031015d01c8ac599daa045a9077252fec27fc40d4f6f8dfd1984438` |
+| `sound.pin_mod.copper_coating.wav` | metal / 760 Hz / 0.3 s | `96729d2889b98bb5928f2e8ec7fd26552a4e8954a9d6da82d0c3016d66cc7bf8` |
+| `sound.ball.rebuilt.wav` | wood / 185 Hz / 0.36 s | `c904c66b485bc7efe516c678a281c2dcde63b495fa8d62fec3bf9edea1f4fff2` |
+| `sound.ball_mod.title_weld.wav` | metal / 540 Hz / 0.42 s | `f899e11853a6570a4315f288a5e8bc9dd680d4dacc4628a876e8c612d0dc24d3` |
+| `sound.charm.carbon_copy.wav` | paper / 680 Hz / 0.32 s | `9c8a1f1d8993b184c889fe7709ef82022cd9939edbc20ae73e9383c36c1990e1` |
+
+Generator SHA-256: `45ec69111905ca206709504fd7078f4d44b5779007767ce492b28655299bb154`.

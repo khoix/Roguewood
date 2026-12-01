@@ -81,6 +81,8 @@ func _surface(body: Node3D) -> Material:
 func _scored() -> Dictionary:
 	var history_start: int = lab.motion.abilities.history.size()
 	for tick in ROLL_FRAMES * 4:
+		# Dummy audio mixes on wall time even when simulation uses fixed fps.
+		OS.delay_msec(16)
 		if lab.state in ["scoring", "frame_done"]:
 			var glyph = lab.motion.abilities.glyph
 			if glyph.style != null and glyph.age < glyph.style.duration and glyph.style.item_id in preload("res://src/presentation/salvage_s1_events.gd").IDS:
@@ -91,6 +93,12 @@ func _scored() -> Dictionary:
 				if id == "charm.carbon_copy": _check(d.get("copy_of", "") == "charm.flat_bonus", "Copy paid cue retains actual copied identity")
 				if id == "ball.rebuilt": _check(d.count == 2 and d.amount == 4, "Rebuilt cue reads resolver count and amount")
 				if id == "pin_mod.copper_coating": _check(d.amount == (1 if d.op == "payout" else 25), "Copper distinguishes paid money from Frugal Value")
+				var special := ""
+				if id == "pin.polished" and d.get("resisted_dull", false): special = "s1_paid_polished_dull"
+				if id == "ball_mod.title_weld" and "boss_rule.rust" in lab.active_rules(): special = "s1_paid_title_rust"
+				if not special.is_empty() and not paid_captures.has(special):
+					paid_captures[special] = true
+					await super._capture(special)
 				var key := "s1_paid_" + id.replace(".", "_") + "_" + String(d.op)
 				if not paid_captures.has(key) and (id != "pin.chain" or d.get("per", "") == "fallen_neighbours"):
 					paid_captures[key] = true
@@ -107,3 +115,27 @@ func _scored() -> Dictionary:
 		await process_frame
 	_check(false, "unskipped Salvage cues finish")
 	return lab.scored_frames[-1]
+
+func _champion_spine() -> void:
+	await super._champion_spine()
+	var director = lab.motion.abilities
+	var sound = lab.motion.sound
+	for id in preload("res://src/presentation/salvage_s1_events.gd").IDS:
+		_check(director.history.any(func(e): return e.id == id and e.audio_played and not e.skipped), "native paid audio dispatched: " + id)
+	_check(sound.max_active > 0 and sound.max_active <= 4, "native audio stays within four voices")
+	# Replay an observed event through the real presentation bridge as silent probes.
+	var observed_events: Array = director.history.filter(func(e): return e.id == "ball_mod.title_weld" and e.audio_played)
+	if observed_events.is_empty(): return # the native dispatch assertion above already failed
+	var observed: Dictionary = observed_events[0]
+	var played: int = sound.played
+	director.cue(observed.id, observed.event, true, observed.details)
+	_check(sound.played == played and not director.history[-1].audio_played, "skipped paid cue stays silent")
+	OS.delay_msec(500) # let voices/debounce expire so silence cannot pass accidentally
+	var muted: bool = sound.muted
+	sound.muted = true
+	director.cue(observed.id, observed.event, false, observed.details)
+	_check(sound.played == played and not director.history[-1].audio_played, "muted paid cue stays silent")
+	sound.muted = false
+	director.cue(observed.id, observed.event, false, observed.details)
+	_check(sound.played > played and director.history[-1].audio_played, "unmuted positive control plays the same observed cue")
+	sound.muted = muted

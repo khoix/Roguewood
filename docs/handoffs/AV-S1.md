@@ -1,7 +1,7 @@
 # AV-S1 — Salvage unlock-spine partial checkpoint
 
-Latest resume: **Session 5** below. Visual activation/reduced resources are now
-bound; audio and the remaining completion evidence are next.
+Latest resume: **Session 6** below. Six sound slots are now bound; remaining
+settings/negative and shop/Binder completion evidence comes next.
 
 Status: IN_PROGRESS, 2026-12-01. Timer 01:18:28–01:28:28 UTC.
 Coordinator 242fa0c (Wave 15 close/Wave 16 claims) merged with merge commit 6a5d3dd.
@@ -300,3 +300,60 @@ Final caption-version Web PASS (79 s): index.pck **55,745,756 bytes**
 /tmp/rw10-final-native.log, /tmp/rw10-final-web.log; initial assertion failure
 retained in /tmp/rw10-batch.log. This scoped checkpoint is validated; AV-S1
 remains incomplete for the exact resume work above.
+
+## Session 6 — six original item sounds (2026-12-01)
+
+Timer 14:19:15–14:29:15 UTC maximum. Coordinator 0fcc7bb (UI-53) merged with
+236654f. New Pins view/card interactions retained; no coordinator-owned changes.
+AV-S1 remains IN_PROGRESS; AV-S2 untouched. Neither completion flag is enabled.
+
+Bound six sound slots: Chain iron triplet (420 Hz), Polished bright steel ping
+(1180 Hz), Copper paired ticks (760 Hz), Rebuilt low repair knock (185 Hz), Title
+Weld rising metal notes (540 Hz), Carbon Copy paired paper impressions (680 Hz).
+Original procedural foley plus deterministic layered rhythms, no donor samples
+or recordings. Sources are 0.30–0.42 s, mono 22050 Hz 16-bit PCM, -6.745 dBFS
+peak. Zero-valued endpoints and short fades avoid boundary clicks. Godot imports
+use the existing QOA convention, without looping. Regeneration is byte-identical;
+all six hashes are distinct. Recipes, measured RMS and hashes are in
+assets/audio/salvage_s1_sources.json and ASSET-LEDGER.md.
+
+JAVS1 now paces score reveals against wall time (Dummy audio mixes independently
+of fixed-fps simulation). It requires native audio_played history for each item
+and a nonzero maximum of at most four simultaneous voices. Probes replay an
+observed Title Weld event through the real bridge: skipped and muted calls are
+silent; after voices/debounce expire, an unmuted positive control plays. These
+are adapter probes, not a claim of real user taps on mute/skip controls. Existing
+independent scoring, payouts and all visual checks remain intact.
+
+Added two required native captures: s1_paid_polished_dull.png and
+s1_paid_title_rust.png under artifacts/av-s1/native/rendered/. Prior 22 captures
+remain required. These show the paid resistance accents, complementing the
+previous spatial Copper/Title comparison. No capture is committed.
+
+Initial PASS: unit 52 s, content 20 s, JAVS1 headless 84 s and rendered 99 s
+(includes all-six native audio dispatch). Source audit confirms six unique,
+reproducible files with zero endpoints, peak below -6 dBFS and expected formats.
+Catalogue audit confirms ONLY six sound fields changed relative to merged HEAD;
+mechanics, prices, unlocks and flags are identical. PACK-A unchanged. Final
+capture/probe validation and Web result recorded below.
+
+Exact resume: complete shop/Binder captures for all six; native deliberate
+skip/effects-off/settings cases; normal/reduced activation coverage for every
+item; Carbon Copy beyond Flat Bonus (payout/multiplier and quiet zero/missing
+neighbour). The Dull/Rust targeted activation captures are now registered.
+All prior spatial treatments, visual/reduced cues and sounds are bound; do not
+regenerate them. Subjective listening/phone mix was not checked; this session uses Dummy and
+claims engine playback dispatch only. Keep flags false until the
+remaining contract evidence resolves, then run the required checks and finish
+AV-S1 before AV-S2. High effort remains appropriate. No Wave 17 work.
+This is the scheduled session; no further session was scheduled here.
+
+Final native PASS: JAVS1 headless 73 s / rendered 86 s, with all six native
+audio dispatch assertions, four-voice bound, skip/mute silence and unmuted
+positive control. All 24 required captures produced. Dull-resistance and
+Title-under-Rust captures visually reviewed. PACK-A and diff checks PASS.
+Final logs: /tmp/rw11-final-headless.log and /tmp/rw11-final-native.log.
+
+Isolated Web PASS (68 s): index.pck **55,782,644 bytes** (55.78 MB / 60 MB).
+Log /tmp/rw11-web.log; no budget change. Scoped audio checkpoint validated;
+AV-S1 remains incomplete for the explicit resume work above.
