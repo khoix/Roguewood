@@ -137,10 +137,12 @@ static func _definition(definition: Variant, shipped: Dictionary, signatures: Di
 			if assets.get(slot) != "%s.%s" % [slot, id]:
 				errors.append("%s: asset ID %s.%s" % [id, slot, id])
 	# Not a recolor: no two definitions of a category may share effects, physics and primitives.
+	# A kit's behaviour is its loadout in the League spec, so kits are told apart there
+	# (E17-L04: the Royal and Court Kits).
 	var copy: Array = primitives.duplicate()
 	copy.sort()
 	var signature := JSON.stringify([item.get("category"), item.get("effects", []), item.get("physics", {}), copy])
-	if signatures.has(signature):
+	if item.get("category") != "kit" and signatures.has(signature):
 		errors.append("%s: same behaviour as %s (a recolor is not a new type)" % [id, signatures[signature]])
 	signatures[signature] = id
 	return errors

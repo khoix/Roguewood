@@ -5,7 +5,8 @@ extends RefCounted
 ## rivals for a League, seven Divisions, a falling boss target, a lane outside the
 ## pool, a champion with another League's rule, a missing reaction, an unknown kit.
 ## The D05 boss rules' counter tags are met by an initially available item.
-## E17-L02 adds the Neon League spec (_neon); E17-L03 the Salvage League spec (_salvage).
+## E17-L02 adds the Neon League spec (_neon); E17-L03 the Salvage League spec (_salvage);
+## E17-L04 the Royal League spec (_royal).
 const Leagues = preload("res://src/content/league_specs.gd")
 const Authored = preload("res://src/content/authored_batches.gd")
 const ContentSet = preload("res://src/rules/content_set.gd")
@@ -31,6 +32,7 @@ static func run() -> Array[String]:
 	_counters(catalogue, failures)
 	_neon(specs, roster, ahead, catalogue, failures)
 	_salvage(specs, roster, ahead, catalogue, failures)
+	_royal(specs, roster, ahead, catalogue, failures)
 	return failures
 
 ## E17-L02: the Neon League spec. Eight Divisions, open from the start, its three
@@ -116,6 +118,54 @@ static func _salvage(specs: Array, roster: Dictionary, ahead: Dictionary, catalo
 	var copy: Dictionary = salvage.duplicate(true)
 	copy.divisions[5].matches[2].rival = "rival.slick"
 	_expect(not Leagues.validate_spec(copy, roster, ahead, "salvage.json").is_empty(), "another League's rival as a Salvage boss is refused", failures)
+
+## E17-L04: the Royal League spec. Eight Divisions, opened by the House title; Lord
+## Tally, the Herald and the Duchess recur and the Duchess is champion with One and Done
+## plus Court Order on the Crowned Lane; Brass Inlay and the Crowned Lane join House
+## Oil; the Royal Kit racks only items available from the start, and the Court Kit
+## waits for the Royal title. Not live: no content set or registry entry yet (E22-L04).
+static func _royal(specs: Array, roster: Dictionary, ahead: Dictionary, catalogue: Dictionary, failures: Array[String]) -> void:
+	var found: Array = specs.filter(func(s): return s.data.get("id") == "league.royal")
+	_expect(found.size() == 1, "content/leagues/royal.json is the Royal League spec", failures)
+	if found.is_empty():
+		return
+	var royal: Dictionary = found[0].data
+	var errors := Leagues.validate_spec(royal, roster, ahead, "royal.json")
+	_expect(errors.is_empty(), "the Royal spec validates: %s" % str(errors), failures)
+	var bosses: Array = royal.divisions.map(func(d): return String(d.matches[2].rival))
+	_expect(bosses == ["rival.lord_tally", "rival.herald", "rival.duchess", "rival.lord_tally", "rival.herald", "rival.duchess", "rival.lord_tally", "rival.duchess_champion"],
+		"Lord Tally, the Herald and the Duchess recur, and the Duchess is the champion: %s" % str(bosses), failures)
+	var champion: Dictionary = royal.divisions[7].rivals[0]
+	_expect(champion.rule == "boss_rule.one_and_done" and champion.extra_rules == ["boss_rule.court_order"] and royal.divisions[7].matches[2].name == "Championship"
+		and royal.divisions[7].matches[2].lanes == ["lane_condition.crowned"],
+		"the champion plays One and Done plus Court Order on the Crowned Lane in the Championship", failures)
+	var house: Dictionary = specs.filter(func(s): return s.data.id == "league.house")[0].data
+	_expect(royal.access == ["gate.house_champion"] and house.championship.opens == "league.royal" and royal.championship.gates == ["gate.royal_champion"] and not royal.championship.has("opens"),
+		"the House title opens Royal; Royal's title is a branch's end and opens nothing", failures)
+	_expect(royal.lanes == ["lane_condition.house_oil", "lane_condition.inlay", "lane_condition.crowned"]
+		and royal.divisions.slice(1).all(func(d): return d.matches[1].has("lanes")) and royal.divisions.all(func(d): return not d.matches[0].has("lanes"))
+		and royal.divisions.slice(2).all(func(d): return d.matches[2].lanes[0] != "lane_condition.house_oil"),
+		"Brass Inlay and the Crowned Lane join House Oil; features from Division 2 and bosses from Division 3 play a Royal lane, openers keep House Oil", failures)
+	_expect(royal.divisions.map(func(d): return d.matches.map(func(m): return int(m.target))) == house.divisions.map(func(d): return d.matches.map(func(m): return int(m.target))),
+		"Royal's targets follow the House League's curve (provisional until E24, and E24a)", failures)
+	var items := {}
+	for item in ahead.items:
+		items[item.id] = item
+	var kit: Dictionary = royal.kits[0]
+	_expect(royal.kits.size() == 2 and kit.id == "kit.royal" and kit.unlock == "initial" and items.get("kit.royal", {}).get("category") == "kit"
+		and kit.pins.size() == 10 and kit.pins[0] == "pin.ruby" and kit.deck.size() == 6
+		and (kit.pins + kit.deck).all(func(id): return catalogue.items.any(func(i): return i.id == id and i.unlock.kind == "initial")),
+		"the Royal Kit is initial, a Ruby head pin, and racks only shipped items available from the start", failures)
+	_expect(royal.kits[1].id == "kit.court" and royal.kits[1].unlock == "gate.royal_champion" and items.get("kit.court", {}).get("category") == "kit",
+		"the Court Kit waits for the Royal title (its gate is registered with the League, E22-L04)", failures)
+	for lane in ["lane_condition.inlay", "lane_condition.crowned"]:
+		_expect(items.get(lane, {}).get("category") == "lane_condition", "%s is an authored lane condition" % lane, failures)
+	for rule in ["boss_rule.one_and_done", "boss_rule.mult_cap", "boss_rule.court_order"]:
+		_expect(items.get(rule, {}).get("category") == "boss_rule", "%s is an authored boss rule" % rule, failures)
+	_expect(not ContentSet.SETS.has("royal") and not ContentSet.career_graph().leagues.has("league.royal"), "Royal is not live yet: no content set, not in the registry", failures)
+	var copy: Dictionary = royal.duplicate(true)
+	copy.divisions[7].rivals[0].extra_rules = ["boss_rule.rust"]
+	_expect(not Leagues.validate_spec(copy, roster, ahead, "royal.json").is_empty(), "a Royal champion with another League's rule is refused", failures)
 
 static func _expect(condition: bool, label: String, failures: Array[String]) -> void:
 	if not condition:

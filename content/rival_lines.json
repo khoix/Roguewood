@@ -693,6 +693,206 @@
         "Salvage keeps its champion.",
         "You fell to pieces at the finish."
       ]
+    },
+    "rival.lord_tally": {
+      "entrance": [
+        "Pens ready. Every frame goes in the book.",
+        "Twenty is the ceiling. Kindly respect it.",
+        "I have audited better bowlers before breakfast.",
+        "Sit. Bowl. Let me do the arithmetic.",
+        "My ledger has no column for luck.",
+        "Shall we balance the books?"
+      ],
+      "confident": [
+        "Twenty. Precisely twenty. As it should be.",
+        "Over the limit. Struck out in red ink.",
+        "Your Mult has been adjusted. Downward.",
+        "A rounding error, that frame.",
+        "Carried nothing forward, I see.",
+        "The sum disappoints."
+      ],
+      "impressed": [
+        "Value, not Mult. Someone read the rules.",
+        "A tidy figure. Most tidy.",
+        "Under the cap and still enormous. Hm.",
+        "I may need a second ledger.",
+        "You count well. I count better. Usually.",
+        "Remarkable bookkeeping."
+      ],
+      "threatened": [
+        "The totals are getting out of hand.",
+        "More pins, more Value. I can't cap that.",
+        "This column is running off the page.",
+        "Steady. The ledger will hold. Probably.",
+        "Who taught you to add like that?",
+        "I am recounting. Twice."
+      ],
+      "defeated": [
+        "Balanced, signed and closed. You win.",
+        "I concede the account.",
+        "The books show your victory. Grudgingly.",
+        "Filed under: unexpected.",
+        "A clean audit. Well done.",
+        "Take your receipt and go."
+      ],
+      "victorious": [
+        "The ledger closes in my favour.",
+        "Overdrawn. Come back with more Value.",
+        "Your figures did not add up.",
+        "Debited in full.",
+        "The books are balanced. You are not.",
+        "Try again when your sums are bigger."
+      ]
+    },
+    "rival.herald": {
+      "entrance": [
+        "Hear ye! The head pin leads the way!",
+        "Order in the court! The 1-pin goes first.",
+        "By royal decree: the pocket, if you please.",
+        "All rise for the head pin.",
+        "I shall announce your every ball.",
+        "Protocol first. Pins second. Well, one pin first."
+      ],
+      "confident": [
+        "Out of order! Half Value, by decree.",
+        "The 1-pin was kept waiting. Unacceptable.",
+        "A breach of etiquette, recorded.",
+        "Hear ye: a sloppy entry.",
+        "The court frowns on side doors.",
+        "Wrong pin first. The crowd gasps."
+      ],
+      "impressed": [
+        "The head pin, first, as tradition demands.",
+        "Exemplary form. The court approves.",
+        "Straight to the pocket. How proper.",
+        "I shall announce that one twice.",
+        "Impeccable precedence.",
+        "A ball fit for the throne room."
+      ],
+      "threatened": [
+        "The court is in great disorder.",
+        "They keep hitting the head pin first!",
+        "My scroll is running out of praise.",
+        "Such discipline. Such alarm.",
+        "I may need a louder trumpet.",
+        "Order holds, and so does your lead."
+      ],
+      "defeated": [
+        "Let it be proclaimed: you won.",
+        "The court rises for the victor.",
+        "My trumpet salutes you.",
+        "Recorded in the royal rolls.",
+        "Order prevails. Yours, regrettably.",
+        "I announce your triumph, reluctantly."
+      ],
+      "victorious": [
+        "The court has ruled against you.",
+        "Dismissed, for poor manners on the lane.",
+        "Out of turn, out of luck.",
+        "Your entry was refused.",
+        "Hear ye: the challenger has lost.",
+        "Return when you know your precedence."
+      ]
+    },
+    "rival.duchess": {
+      "entrance": [
+        "One roll, darling. I haven't all evening.",
+        "I grant a single audience. Use it well.",
+        "No second chances in my house.",
+        "Shall we? Briefly.",
+        "Impress me in one, or not at all.",
+        "The door closes after your first ball."
+      ],
+      "confident": [
+        "Standing pins. How dreadfully common.",
+        "Audience over. Next.",
+        "One roll and so little to show.",
+        "I've seen better from the footmen.",
+        "Leftovers? I don't do leftovers.",
+        "That was your chance. Pity."
+      ],
+      "impressed": [
+        "All ten. You may stay.",
+        "Now that is an entrance.",
+        "A single ball, and the room is yours.",
+        "Rather splendid, I must admit.",
+        "I'll have the servants remember that.",
+        "Ten pins, one stroke. Charming."
+      ],
+      "threatened": [
+        "Another strike? How tiresome.",
+        "You're making the court nervous.",
+        "One roll is all you seem to need.",
+        "I may have underestimated you.",
+        "Darling, do slow down.",
+        "The guests are starting to whisper."
+      ],
+      "defeated": [
+        "Very well. The ballroom is yours.",
+        "You may kiss the ring.",
+        "I concede, with exquisite manners.",
+        "An audience well spent.",
+        "Take a bow. Just the one.",
+        "The Duchess yields. This once."
+      ],
+      "victorious": [
+        "The audience is over.",
+        "Do see yourself out.",
+        "One roll, one disappointment.",
+        "Next guest, please.",
+        "Come back with better manners.",
+        "Not quite court material, darling."
+      ]
+    },
+    "rival.duchess_champion": {
+      "entrance": [
+        "The title, one roll at a time.",
+        "Head pin first, single audience. Ready?",
+        "The crown watches every ball.",
+        "Down the middle, darling. Nowhere else.",
+        "My court, my crown, my rules.",
+        "Shall we see who leaves crowned?"
+      ],
+      "confident": [
+        "Off-centre and out of order. Tragic.",
+        "The crown has no patience for that.",
+        "One roll, no head pin. Half nothing.",
+        "The lane slopes away from mediocrity.",
+        "That ball belongs in the gutter. It went there.",
+        "Not a champion's roll."
+      ],
+      "impressed": [
+        "Pocket, centre, strike. Sublime.",
+        "The head pin first and all ten after. Bravo.",
+        "That is how royalty bowls.",
+        "The crown tilts toward you.",
+        "One roll. Perfect manners.",
+        "I may have a rival after all."
+      ],
+      "threatened": [
+        "The throne feels warm. Too warm.",
+        "Another perfect entry. Unsettling.",
+        "The court is choosing sides.",
+        "You bowl like you were born to it.",
+        "The crown slips, ever so slightly.",
+        "Hold your nerve, Duchess."
+      ],
+      "defeated": [
+        "Take the crown. Wear it well.",
+        "Long live the champion.",
+        "The court kneels. So do I, almost.",
+        "A royal victory, fairly won.",
+        "My title, your hands. Look after it.",
+        "The ballroom is yours forever."
+      ],
+      "victorious": [
+        "The crown stays where it belongs.",
+        "Champions roll once and roll true.",
+        "Not this season, darling.",
+        "The throne is not for the hasty.",
+        "Bow out gracefully.",
+        "Come back when you can hit the head pin."
+      ]
     }
   }
 }

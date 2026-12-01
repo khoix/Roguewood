@@ -1,0 +1,262 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D24",
+ "status": "authored",
+ "note": "The definitions the Royal League spec (E17-L04) needs: its two lane conditions, Brass Inlay (lane.centre_strip) and the Crowned Lane (lane.crown_drift), and its two kits, the Royal Kit (initial) and the Court Kit (the Royal title). The lanes' mechanics land with Royal's rules and lanes, as E18-C20 did for Salvage; the kits land when the League goes live. Its three boss rules were written in E17-D03 (One and Done, Mult Cap) and E17-D05 (Court Order).",
+ "definitions": [
+  {
+   "item": {
+    "id": "lane_condition.inlay",
+    "name": "Brass Inlay",
+    "category": "lane_condition",
+    "rarity": "common",
+    "pool_weight": 0,
+    "unlock": {
+     "kind": "initial",
+     "prerequisites": []
+    },
+    "earliest_division": 1,
+    "purchase_price": 0,
+    "resale_price": 0,
+    "effects": [],
+    "limits": {
+     "max_owned": 1,
+     "charges": 0,
+     "exhaustion": "none"
+    },
+    "downside": "A ball on the inlay cannot hook until 40 ft: A curve must start off it, and a ball that drifts onto it runs straight from there.",
+    "synergy_tags": [
+     "straight",
+     "precision",
+     "lane",
+     "royal"
+    ],
+    "incompatibilities": [],
+    "assets": {
+     "icon": "",
+     "card": "",
+     "in_play": "",
+     "rarity_treatment": "",
+     "activation": "",
+     "sound": "",
+     "reduced_motion": ""
+    },
+    "completeness": {
+     "authored": true,
+     "mechanics": false,
+     "automated_validation": false,
+     "artwork": false,
+     "effects_audio": false,
+     "unlock_assigned": true,
+     "integrated": false
+    }
+   },
+   "design": {
+    "trigger": "A polished brass strip runs down the centre five boards (boards 18 to 22) from the foul line to 40 ft (12.19 m). On the strip the ball has almost no friction: It keeps its speed and cannot hook, so a straight ball down the middle runs true, and a curve must be thrown from off the strip and turn after it ends. Off the strip the lane is House Oil.",
+    "primitives": [
+     "lane.centre_strip"
+    ],
+    "pool": "Lane condition: never in a shop; listed in a League's lane pool (Royal League spec).",
+    "presentation_needs": "A bright brass strip down the lane's centre that ends at a clear line at 40 ft, readable from the behind-ball view without colour; the HUD and the shop's next-match preview name it.",
+    "asset_ids": {
+     "icon": "icon.lane_condition.inlay",
+     "card": "card.lane_condition.inlay",
+     "rarity_treatment": "rarity_treatment.lane_condition.inlay",
+     "activation": "activation.lane_condition.inlay",
+     "sound": "sound.lane_condition.inlay",
+     "reduced_motion": "reduced_motion.lane_condition.inlay"
+    }
+   }
+  },
+  {
+   "item": {
+    "id": "lane_condition.crowned",
+    "name": "Crowned Lane",
+    "category": "lane_condition",
+    "rarity": "common",
+    "pool_weight": 0,
+    "unlock": {
+     "kind": "initial",
+     "prerequisites": []
+    },
+    "earliest_division": 1,
+    "purchase_price": 0,
+    "resale_price": 0,
+    "effects": [],
+    "limits": {
+     "max_owned": 1,
+     "charges": 0,
+     "exhaustion": "none"
+    },
+    "downside": "An off-centre ball drifts outward between 15 and 45 ft: A wide line or a late hook ends in the gutter.",
+    "synergy_tags": [
+     "positional",
+     "precision",
+     "lane",
+     "royal"
+    ],
+    "incompatibilities": [],
+    "assets": {
+     "icon": "",
+     "card": "",
+     "in_play": "",
+     "rarity_treatment": "",
+     "activation": "",
+     "sound": "",
+     "reduced_motion": ""
+    },
+    "completeness": {
+     "authored": true,
+     "mechanics": false,
+     "automated_validation": false,
+     "artwork": false,
+     "effects_audio": false,
+     "unlock_assigned": true,
+     "integrated": false
+    }
+   },
+   "design": {
+    "trigger": "From 15 to 45 ft (4.57 to 13.72 m) the lane is crowned, higher along its centre. A ball off the centre line is pushed away from it, toward the nearer gutter, with a push that grows with its distance from the centre. On the centre it runs true; the further out, the stronger the drift. The oil and hook are unchanged.",
+    "primitives": [
+     "lane.crown_drift"
+    ],
+    "pool": "Lane condition: never in a shop; listed in a League's lane pool (Royal League spec).",
+    "presentation_needs": "A lane whose boards are visibly raised along the centre between 15 and 45 ft (shading that darkens toward both gutters), readable without colour; the HUD and the shop's next-match preview name it.",
+    "asset_ids": {
+     "icon": "icon.lane_condition.crowned",
+     "card": "card.lane_condition.crowned",
+     "rarity_treatment": "rarity_treatment.lane_condition.crowned",
+     "activation": "activation.lane_condition.crowned",
+     "sound": "sound.lane_condition.crowned",
+     "reduced_motion": "reduced_motion.lane_condition.crowned"
+    }
+   }
+  },
+  {
+   "item": {
+    "id": "kit.royal",
+    "name": "Royal Kit",
+    "category": "kit",
+    "rarity": "common",
+    "pool_weight": 0,
+    "unlock": {
+     "kind": "initial",
+     "prerequisites": []
+    },
+    "earliest_division": 1,
+    "purchase_price": 0,
+    "resale_price": 0,
+    "effects": [],
+    "limits": {
+     "max_owned": 1,
+     "charges": 0,
+     "exhaustion": "none"
+    },
+    "downside": "Little cash: The rack is already rich (a Ruby head pin and two Gold pins behind it), so the first shop buys less.",
+    "synergy_tags": [
+     "positional",
+     "value",
+     "royal"
+    ],
+    "incompatibilities": [],
+    "assets": {
+     "icon": "",
+     "card": "",
+     "in_play": "",
+     "rarity_treatment": "",
+     "activation": "",
+     "sound": "",
+     "reduced_motion": ""
+    },
+    "completeness": {
+     "authored": true,
+     "mechanics": false,
+     "automated_validation": false,
+     "artwork": false,
+     "effects_audio": false,
+     "unlock_assigned": true,
+     "integrated": false
+    }
+   },
+   "design": {
+    "trigger": "Start a Royal League attempt with a Ruby Pin at the head, Gold Pins at 2 and 3 and seven Wood pins, a deck of two Hammer Balls, two Echo Balls and two Spare Balls (the House Ball is always available) and $4.",
+    "primitives": [
+     "kit.loadout"
+    ],
+    "pool": "Starting kit: chosen on the League Board for the Royal League; available when the League opens (the House title).",
+    "presentation_needs": "A kit card of a rack with a ruby head pin and gold pins behind it; the binder shows its loadout.",
+    "asset_ids": {
+     "icon": "icon.kit.royal",
+     "card": "card.kit.royal",
+     "rarity_treatment": "rarity_treatment.kit.royal",
+     "activation": "activation.kit.royal",
+     "sound": "sound.kit.royal",
+     "reduced_motion": "reduced_motion.kit.royal"
+    }
+   }
+  },
+  {
+   "item": {
+    "id": "kit.court",
+    "name": "Court Kit",
+    "category": "kit",
+    "rarity": "common",
+    "pool_weight": 0,
+    "unlock": {
+     "kind": "initial",
+     "prerequisites": []
+    },
+    "earliest_division": 1,
+    "purchase_price": 0,
+    "resale_price": 0,
+    "effects": [],
+    "limits": {
+     "max_owned": 1,
+     "charges": 0,
+     "exhaustion": "none"
+    },
+    "downside": "Four ball cards instead of six, and Anchor pins in the back corners that resist a weak hit.",
+    "synergy_tags": [
+     "positional",
+     "strike",
+     "royal"
+    ],
+    "incompatibilities": [],
+    "assets": {
+     "icon": "",
+     "card": "",
+     "in_play": "",
+     "rarity_treatment": "",
+     "activation": "",
+     "sound": "",
+     "reduced_motion": ""
+    },
+    "completeness": {
+     "authored": true,
+     "mechanics": false,
+     "automated_validation": false,
+     "artwork": false,
+     "effects_audio": false,
+     "unlock_assigned": true,
+     "integrated": false
+    }
+   },
+   "design": {
+    "trigger": "Start a Royal League attempt with a Ruby Pin at the head, Anchor Pins at 7 and 10 and seven Wood pins, a deck of two Hammer Balls and two Hook Balls and $12.",
+    "primitives": [
+     "kit.loadout"
+    ],
+    "pool": "Starting kit: unlocked by the Royal League title (gate.royal_champion), as the Tournament Kit is by the House title. Marked initial here until E22-L04 registers the gate; the League spec names it.",
+    "presentation_needs": "A kit card with the court's colours and the corner Anchors; the binder shows its loadout.",
+    "asset_ids": {
+     "icon": "icon.kit.court",
+     "card": "card.kit.court",
+     "rarity_treatment": "rarity_treatment.kit.court",
+     "activation": "activation.kit.court",
+     "sound": "sound.kit.court",
+     "reduced_motion": "reduced_motion.kit.court"
+    }
+   }
+  }
+ ]
+}
