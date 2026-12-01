@@ -7,6 +7,9 @@ extends RefCounted
 ## - "neon" (E22-L02): the production catalogue and the eight-Division Neon League
 ##   of content/leagues/neon.json: Slick, Laser Lena and DJ Flicker, the Neon lanes
 ##   and the Neon Kit. Chosen on the League Board beside the House League.
+## - "salvage" (E22-L03): the production catalogue and the eight-Division Salvage
+##   League of content/leagues/salvage.json: Miser Moll, Grimewell and Scrapjack, Grit
+##   and Warped Boards, and the Salvage Kit. Third on the League Board.
 ## - "slice": the production catalogue with E13's two-Division House League in
 ##   content/slice/league.json, the vertical slice its journeys play. It has its own
 ##   unlock registry (production's with the slice as the House League).
@@ -29,6 +32,8 @@ const SETS := {
 	"house": {"catalogue": "res://content/catalogue.json", "league": "res://content/leagues/house.json", "unlocks": UNLOCKS},
 	# E22-L02: the eight-Division Neon League of content/leagues/neon.json.
 	"neon": {"catalogue": "res://content/catalogue.json", "league": "res://content/leagues/neon.json", "unlocks": UNLOCKS},
+	# E22-L03: the eight-Division Salvage League of content/leagues/salvage.json.
+	"salvage": {"catalogue": "res://content/catalogue.json", "league": "res://content/leagues/salvage.json", "unlocks": UNLOCKS},
 	"slice": {"catalogue": "res://content/catalogue.json", "league": "res://content/slice/league.json", "unlocks": SLICE_UNLOCKS},
 	"lab": {"catalogue": "res://content/fixtures/lab_catalogue.json", "division": "res://content/fixtures/lab_division.json", "unlocks": LAB_UNLOCKS},
 	# E18-C05 test fixture: the House champion and Old Lou on the production catalogue (J03C05 only).
@@ -47,11 +52,9 @@ const SETS := {
 ## E18-C23: items written for a League that is not live yet. Every other content set
 ## leaves them out (no shop offers them, the collection does not list them), so House
 ## and Neon stay as they are (owner, 2026-11-23); that League's own sets, and its test
-## fixtures (League ids that begin with its id), keep them. E22-L03 removes Salvage's
-## entry when it binds the League.
-const PENDING := {
-	"league.salvage": ["pin.chain", "pin.polished", "pin_mod.copper_coating", "ball.rebuilt", "ball_mod.title_weld", "charm.carbon_copy"],
-}
+## fixtures (League ids that begin with its id), keep them. E22-L03 removed Salvage's
+## entry when it bound the League; a later League lists its items here until it is live.
+const PENDING := {} # E22-L03: Salvage is live; its items are shared once unlocked (owner, 2026-11-30)
 
 ## The catalogue without the items of Leagues not yet live, unless `league_id` is one.
 static func without_pending(catalogue: Dictionary, league_id: String) -> Dictionary:

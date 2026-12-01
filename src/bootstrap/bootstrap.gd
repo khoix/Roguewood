@@ -197,6 +197,8 @@ func _ready() -> void:
 		# E22-L02: the production board lists every live League.
 		league.add_item(ContentSet.load_set("neon").get("name", "Neon League"))
 		league_sets.append("neon")
+		league.add_item(ContentSet.load_set("salvage").get("name", "Salvage League")) # E22-L03
+		league_sets.append("salvage")
 	if content.id == "slice":
 		# The provisional seeded campaign (E14) is a test fixture, not a League: it is
 		# offered only beside the test slice, for J09 (owner, 2026-11-18).
@@ -821,7 +823,7 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 	_clear_lab()
 	# E22-L02: the League's frame kit for everything the attempt builds, and for the
 	# session menu over it. The lab's own Theme carries the kit to its buttons.
-	UiTheme.use_kit(String(content.get("league_id", "")) if content.id in ["house", "neon"] else "")
+	UiTheme.use_kit(String(content.get("league_id", "")) if content.id in ["house", "neon", "salvage"] else "")
 	_menu_sheet.add_theme_stylebox_override("panel", UiTheme.frame("menu", 20.0, 18.0))
 	# Throw lab (E04–E09); the lane draws beneath the session controls.
 	lab = ThrowLab.new()

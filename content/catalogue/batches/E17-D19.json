@@ -1,0 +1,111 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D19",
+ "status": "landed",
+ "note": "Salvage League items, batch 2 (DC-S2): the opening pool's counters and the rack's first link. Iron Pin, Ballast (the Grit counter), True Rail (the Warped Boards counter) and Spread (PROX-1 M2), all initial, and Strongbox, Miser Moll's reward in place of the Copper Coating (which E17-L03 meant to be initial, the Frugal House counter). Landed by E18-C24 with its rule pieces, together with E17-D01's Gold Ball. Like E17-D18 they land with shop weight 0 and stay out of House and Neon until E22-L03. Amounts and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "pin.iron",
+   "landed_in": "E18-C24",
+   "design": {
+    "trigger": "When it falls: +8 Value, and +12 more when it is the first pin the ball hits directly. Heavy (1.5× mass).",
+    "primitives": [
+     "condition.first_hit",
+     "physics.mass_scale"
+    ],
+    "pool": "Initial Salvage pin (E17-L03's iron pin). Until then its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "Dark iron with rivets; a heavy clang when the ball meets it first.",
+    "asset_ids": {
+     "icon": "icon.pin.iron",
+     "card": "card.pin.iron",
+     "in_play": "in_play.pin.iron",
+     "rarity_treatment": "rarity_treatment.pin.iron",
+     "activation": "activation.pin.iron",
+     "sound": "sound.pin.iron",
+     "reduced_motion": "reduced_motion.pin.iron"
+    }
+   }
+  },
+  {
+   "id": "ball_mod.ballast",
+   "landed_in": "E18-C24",
+   "design": {
+    "trigger": "Thrown with its card: the ball weighs 1.3× as much, so Grit slows it less; it hooks 0.85×.",
+    "primitives": [
+     "physics.ball_mod_mass_scale"
+    ],
+    "pool": "Initial Salvage ball modification, the Grit counter (E17-L03). Until then its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "Weights bolted round the ball; a heavier roll sound on Grit.",
+    "asset_ids": {
+     "icon": "icon.ball_mod.ballast",
+     "card": "card.ball_mod.ballast",
+     "rarity_treatment": "rarity_treatment.ball_mod.ballast",
+     "activation": "activation.ball_mod.ballast",
+     "sound": "sound.ball_mod.ballast",
+     "reduced_motion": "reduced_motion.ball_mod.ballast"
+    }
+   }
+  },
+  {
+   "id": "ball_mod.true_rail",
+   "landed_in": "E18-C24",
+   "design": {
+    "trigger": "Thrown with its card: Warped Boards cannot push the ball off its line; it hooks 0.9×.",
+    "primitives": [
+     "physics.drift_hold"
+    ],
+    "pool": "Initial Salvage ball modification, the Warped Boards counter (E17-L03). Until then its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "A guide line along the ball's path that stays straight on Warped Boards.",
+    "asset_ids": {
+     "icon": "icon.ball_mod.true_rail",
+     "card": "card.ball_mod.true_rail",
+     "rarity_treatment": "rarity_treatment.ball_mod.true_rail",
+     "activation": "activation.ball_mod.true_rail",
+     "sound": "sound.ball_mod.true_rail",
+     "reduced_motion": "reduced_motion.ball_mod.true_rail"
+    }
+   }
+  },
+  {
+   "id": "pin_mod.spread",
+   "landed_in": "E18-C24",
+   "design": {
+    "trigger": "When its pin falls: +10 Value, on its own pin and on the neighbouring pin the player linked it to when fitting it (PROX-1 M2).",
+    "primitives": [
+     "rules.reach_chosen_neighbour"
+    ],
+    "pool": "Initial Salvage pin modification (PROX-1 M2, E17-L03b). Until then its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "A link drawn to the chosen neighbour on the rack map and the pin deck.",
+    "asset_ids": {
+     "icon": "icon.pin_mod.spread",
+     "card": "card.pin_mod.spread",
+     "rarity_treatment": "rarity_treatment.pin_mod.spread",
+     "activation": "activation.pin_mod.spread",
+     "sound": "sound.pin_mod.spread",
+     "reduced_motion": "reduced_motion.pin_mod.spread"
+    }
+   }
+  },
+  {
+   "id": "pin_mod.strongbox",
+   "landed_in": "E18-C24",
+   "design": {
+    "trigger": "When its pin is standing at the end of the frame: pays $2.",
+    "primitives": [
+     "economy.payout_standing"
+    ],
+    "pool": "Miser Moll's first-clear reward (gate.miser_moll_cleared; assigned by E22-L03), in place of the Copper Coating. Until then its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "A small locked box on the pin; it clinks when the pin stands.",
+    "asset_ids": {
+     "icon": "icon.pin_mod.strongbox",
+     "card": "card.pin_mod.strongbox",
+     "rarity_treatment": "rarity_treatment.pin_mod.strongbox",
+     "activation": "activation.pin_mod.strongbox",
+     "sound": "sound.pin_mod.strongbox",
+     "reduced_motion": "reduced_motion.pin_mod.strongbox"
+    }
+   }
+  }
+ ]
+}

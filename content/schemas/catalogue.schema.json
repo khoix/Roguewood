@@ -126,7 +126,8 @@
                     "ball",
                     "charm",
                     "after_bank",
-                    "match_end"
+                    "match_end",
+                    "sold"
                   ]
                 },
                 "scope": {
@@ -220,6 +221,14 @@
                         "type": "string",
                         "pattern": "^(lane\\.house|lane\\.dry|lane_condition\\.[a-z][a-z0-9_]*)$"
                       }
+                    },
+                    "modified_min": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10
+                    },
+                    "unmodified": {
+                      "type": "boolean"
                     }
                   },
                   "required": [],
@@ -227,11 +236,21 @@
                 },
                 "per": {
                   "type": "string",
-                  "pattern": "^((growth|retriggers|accurate|fallen_neighbours|standing_neighbours|modified_neighbours)|(fallen|standing)(:[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*)?|fallen_at:([1-9]|10)(,([1-9]|10))*)$"
+                  "pattern": "^((growth|retriggers|accurate|fallen_roll|modified|fallen_neighbours|standing_neighbours|modified_neighbours|materials|mended|sold)|(fallen|standing)(:[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*)?|fallen_at:([1-9]|10)(,([1-9]|10))*)$"
                 },
                 "into": {
                   "type": "string",
                   "pattern": "^pin\\.[a-z][a-z0-9_]*$"
+                },
+                "per_every": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                "per_max": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
                 }
               },
               "required": [
@@ -390,6 +409,9 @@
               },
               "gutter_rebound": {
                 "type": "boolean"
+              },
+              "drift_hold": {
+                "type": "boolean"
               }
             },
             "required": [],
@@ -399,6 +421,13 @@
             "type": "string",
             "enum": [
               "chosen_neighbour"
+            ]
+          },
+          "mends": {
+            "type": "string",
+            "enum": [
+              "own",
+              "neighbours"
             ]
           },
           "resists": {

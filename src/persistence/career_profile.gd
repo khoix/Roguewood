@@ -30,7 +30,8 @@ extends RefCounted
 ## Practice attempts record discoveries and practice records but never gameplay
 ## unlocks, mastery progress or championships.
 const SCHEMA_VERSION := 2
-const COUNTED := ["strikes", "spares", "curved_strikes", "controlled_curves", "rescues"]
+const MODDED_PINS := 5 # E18-C28: Full Kit's rack (owner, 2026-11-30)
+const COUNTED := ["strikes", "spares", "curved_strikes", "controlled_curves", "rescues", "modded_strikes", "rust_strikes"]
 
 static func fresh() -> Dictionary:
 	return {"first_clears": {}, "unlocked": [], "awards": {}, "intros_seen": {}, "attempts": 0, "championships": {},
@@ -207,9 +208,12 @@ static func progress(career: Dictionary, objective: Dictionary, uid: int) -> int
 ## whose first roll was curved), controlled_curves (such a strike released sweet or
 ## perfect, E18-C18), materials (distinct pin items knocked down), and E18-C19's
 ## rescues (a spare or strike with a roll that rebounded off the gutter edge) and
-## halves (a strike on Two-Tone: "left" or "right", the first roll's side at 34 ft)}.
-## `lane`: the match's lane condition.
-static func frame_stats(category: String, reports: Array, pins: Dictionary, curved: Callable, lane: String = "") -> Dictionary:
+## halves (a strike on Two-Tone: "left" or "right", the first roll's side at 34 ft)}, and
+## E18-C28's modded_strikes (a strike with five or more modified pins on the rack) and
+## rust_strikes (a strike while Rust is in force).
+## `lane`: the match's lane condition. `rack`: {modified (pins carrying a modification
+## on the run's rack), rust (Rust in force)}.
+static func frame_stats(category: String, reports: Array, pins: Dictionary, curved: Callable, lane: String = "", rack: Dictionary = {}) -> Dictionary:
 	var materials: Array = []
 	for report in reports:
 		for position in report.roll_result.fallen_positions:
@@ -225,7 +229,8 @@ static func frame_stats(category: String, reports: Array, pins: Dictionary, curv
 		halves.append("left" if bool(reports[0].get("knockdown_log", {}).get("left_side", false)) else "right")
 	return {"strikes": 1 if strike else 0, "spares": 1 if category == "spare" else 0,
 		"curved_strikes": 1 if curved_strike else 0, "controlled_curves": 1 if controlled else 0, "materials": materials,
-		"rescues": 1 if rescued else 0, "halves": halves}
+		"rescues": 1 if rescued else 0, "halves": halves,
+		"modded_strikes": 1 if strike and int(rack.get("modified", 0)) >= MODDED_PINS else 0, "rust_strikes": 1 if strike and bool(rack.get("rust", false)) else 0}
 
 ## Locked, Available, Discovered or Mastered (owned in a League win), per §16.
 static func collection_state(career: Dictionary, item: Dictionary) -> String:

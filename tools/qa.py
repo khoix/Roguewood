@@ -104,6 +104,7 @@ JOURNEYS = {
     "J03C11": ("res://tests/house_c11_journey.gd", "ROGUEWOOD_J03C11_OK", "artifacts/e18-c11", ("c11_shop", "c11_called_shot", "c11_double_take", "c11_spare", "c11_lucky_seven"), 900, ["--fixed-fps", "60"]),
     "J22L01": ("res://tests/house_league_journey.gd", "ROGUEWOOD_J22L01_OK", "artifacts/e22-l01", ("j22_champion", "j22_title", "j22_awards_kept", "j22_awards_kept_end", "j22_tournament"), 1800, ["--fixed-fps", "60"]),
     "J22L02": ("res://tests/neon_league_journey.gd", "ROGUEWOOD_J22L02_OK", "artifacts/e22-l02", ("j22n_champion", "j22n_title", "j22n_attempt2"), 1800, ["--fixed-fps", "60"]),
+    "J22L03": ("res://tests/salvage_league_journey.gd", "ROGUEWOOD_J22L03_OK", "artifacts/e22-l03", ("j22s_d2_grit", "j22s_d3_warped_boards", "j22s_champion", "j22s_title", "j22s_attempt2"), 1800, ["--fixed-fps", "60"]),
     "J03C04": ("res://tests/mods_c04_journey.gd", "ROGUEWOOD_J03C04_OK", "artifacts/e18-c04", ("c04_shop", "c04_strike", "c04_open"), 900, ["--fixed-fps", "60"]),
     "J03C03": ("res://tests/crown_c03_journey.gd", "ROGUEWOOD_J03C03_OK", "artifacts/e18-c03", ("c03_split", "c03_strike"), 600, ["--fixed-fps", "60"]),
     "J03C01": ("res://tests/charm_c01_journey.gd", "ROGUEWOOD_J03C01_OK", "artifacts/e18-c01", ("c01_strike", "c01_streak", "c01_spare", "c01_open"), 600, ["--fixed-fps", "60"]),
@@ -184,12 +185,24 @@ JOURNEYS["J22L02LIVEART"] = _neon_live[:3] + (_neon_live[3] + ("live_pin_deck_no
 # Content set per journey (E13, ADR 008): mechanism journeys keep the lab fixtures;
 # the shell journey and J06 stage 1 play the production slice (the game's default).
 CONTENT = {"J03C18": "neon", "J03C05": "house_c05", "J09": "slice", "J02": "lab", "J03": "lab", "J04": "lab", "J05": "lab", "J07": "lab", "J08": "lab"}
-CONTENT.update({"J21R03": "house_c05", "J21R04": "house_c05", "J22L01": "house", "J22L02": "house"})
+CONTENT.update({"J21R03": "house_c05", "J21R04": "house_c05", "J22L01": "house", "J22L02": "house", "J22L03": "house"})
 CONTENT.update({"J03C13": "neon_c13"})
 CONTENT.update({"J03C20": "salvage_c20"})
 # E18-C23 (DC-S1): Salvage's unlock spine on the C20 fixture League.
 JOURNEYS["J03C23"] = ("res://tests/salvage_c23_journey.gd", "ROGUEWOOD_J03C23_OK", "artifacts/e18-c23", (), 1200, ["--fixed-fps", "60"])
 CONTENT["J03C23"] = "salvage_c20"
+# E18-C24 (DC-S2): Salvage's second batch on the C20 fixture League.
+JOURNEYS["J03C24"] = ("res://tests/salvage_c24_journey.gd", "ROGUEWOOD_J03C24_OK", "artifacts/e18-c24", (), 1200, ["--fixed-fps", "60"])
+CONTENT["J03C24"] = "salvage_c20"
+# E18-C25 (DC-S3): Salvage's six initial Charms on the C20 fixture League.
+JOURNEYS["J03C25"] = ("res://tests/salvage_c25_journey.gd", "ROGUEWOOD_J03C25_OK", "artifacts/e18-c25", (), 1200, ["--fixed-fps", "60"])
+CONTENT["J03C25"] = "salvage_c20"
+JOURNEYS["J03C26"] = ("res://tests/salvage_c26_journey.gd", "ROGUEWOOD_J03C26_OK", "artifacts/e18-c26", (), 1200, ["--fixed-fps", "60"])
+CONTENT["J03C26"] = "salvage_c20"
+JOURNEYS["J03C27"] = ("res://tests/salvage_c27_journey.gd", "ROGUEWOOD_J03C27_OK", "artifacts/e18-c27", (), 1200, ["--fixed-fps", "60"])
+CONTENT["J03C27"] = "salvage_c20"
+JOURNEYS["J03C28"] = ("res://tests/salvage_c28_journey.gd", "ROGUEWOOD_J03C28_OK", "artifacts/e18-c28", (), 1200, ["--fixed-fps", "60"])
+CONTENT["J03C28"] = "salvage_c20"
 CONTENT.update({"J21R05": "neon_c13"})
 CONTENT.update({"J21R06": "neon_c13"})
 JOURNEYS["J21R08C"] = ("res://tests/moll_art_contact.gd", "ROGUEWOOD_MOLL_CONTACT_OK", "artifacts/e21-r08/contact", ("normal", "reduced"), 180, ["--fixed-fps", "60"])

@@ -60,8 +60,13 @@ uniform vec3 grid_a; uniform vec3 grid_b;
 uniform int style = 0; // 0: boards (House); 1: tiles (Neon); 2: tread plate (Salvage)
 uniform float texel = 0.03;
 uniform float gutter_x; uniform float stem_x; uniform float cross_x; uniform float cross_front;
-uniform vec4 lights[24]; uniform vec3 light_colors[24]; uniform int light_count = 0;
-uniform vec3 shadows[48]; uniform int shadow_count = 0;
+// PERF-6: lamp light baked once per build into a small map over the floor (rgb its
+// colour, a its strength, halved), and the blob shadows into another, so a fragment
+// samples twice instead of looping over every lamp and shadow (the loops cost about a
+// third of a frame on software rendering).
+uniform sampler2D light_map : filter_linear, repeat_disable;
+uniform sampler2D shadow_map : filter_linear, repeat_disable;
+uniform vec4 map_rect; // xz origin, xz size
 varying vec3 world;
 void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -101,16 +106,10 @@ void fragment() {
 	float edge = world.z < cross_front ? cross_x : stem_x;
 	float shade = mix(0.5, 1.0, smoothstep(gutter_x, gutter_x + 0.4, ax));
 	shade *= mix(0.62, 1.0, smoothstep(edge, edge - 0.35, ax));
-	for (int i = 0; i < shadow_count; i++) {
-		float d = length(world.xz - shadows[i].xy);
-		shade *= mix(0.42, 1.0, smoothstep(shadows[i].z * 0.45, shadows[i].z, d));
-	}
-	vec3 glow = vec3(0.0);
-	for (int i = 0; i < light_count; i++) {
-		float d = length(world.xz - lights[i].xy);
-		float k = lights[i].w * (1.0 - smoothstep(0.0, lights[i].z, d));
-		glow += light_colors[i] * floor(k * 4.0 + 0.5) / 4.0; // stepped, like pixel light
-	}
+	vec2 uv = (world.xz - map_rect.xy) / map_rect.zw;
+	shade *= texture(shadow_map, uv).r;
+	vec4 lamp = texture(light_map, uv);
+	vec3 glow = lamp.rgb * floor(lamp.a * 8.0 + 0.5) / 4.0; // stepped, like pixel light
 	ALBEDO = col * shade + col * glow * 1.5;
 }
 """
@@ -612,6 +611,55 @@ func _commit(palette: Dictionary) -> void:
 		add_child(node)
 	_parts.clear()
 
+## PERF-6: the floor's light map: 0.1 m a texel over the whole U, with a margin.
+const MAP_ORIGIN := Vector2(-CROSS_HALF - 0.4, CROSS_BACK - 0.4)
+const MAP_SIZE := Vector2(CROSS_HALF * 2.0 + 0.8, FRONT_Z - CROSS_BACK + 0.8)
+const MAP_TEXEL := 0.1
+
+## PERF-6: bakes what the floor shader once looped over per fragment. Each shadow
+## multiplies the shade. Each lamp adds its strength where it reaches the first light
+## step (its fainter tail stepped to nothing before, so tails must not add up now), and
+## its colour, weighted by its whole falloff so pool edges keep their hue.
+func _bake_light_maps() -> Array[ImageTexture]:
+	var w := ceili(MAP_SIZE.x / MAP_TEXEL)
+	var h := ceili(MAP_SIZE.y / MAP_TEXEL)
+	var shade := PackedFloat32Array(); shade.resize(w * h); shade.fill(1.0)
+	var strength := PackedFloat32Array(); strength.resize(w * h)
+	var glow := PackedVector3Array(); glow.resize(w * h)
+	var weight := PackedFloat32Array(); weight.resize(w * h)
+	for s: Vector3 in _shadows:
+		for t: Vector2i in _texels(Vector2(s.x, s.y), s.z, w, h):
+			shade[t.x] *= lerpf(0.42, 1.0, smoothstep(s.z * 0.45, s.z, t.y / 1000.0))
+	for l: Array in _lights:
+		var colour := Vector3(l[3].r, l[3].g, l[3].b)
+		for t: Vector2i in _texels(l[0], l[1], w, h):
+			var k: float = float(l[2]) * (1.0 - smoothstep(0.0, float(l[1]), t.y / 1000.0))
+			glow[t.x] += colour * k
+			weight[t.x] += k
+			if k >= 0.1: strength[t.x] += k # under the first step (0.125) it lit nothing
+	var light := PackedByteArray(); light.resize(w * h * 4)
+	var dark := PackedByteArray(); dark.resize(w * h)
+	for i in w * h:
+		var c := glow[i] / weight[i] if weight[i] > 0.0 else Vector3.ZERO
+		light[i * 4] = clampi(roundi(c.x * 255.0), 0, 255)
+		light[i * 4 + 1] = clampi(roundi(c.y * 255.0), 0, 255)
+		light[i * 4 + 2] = clampi(roundi(c.z * 255.0), 0, 255)
+		light[i * 4 + 3] = clampi(roundi(strength[i] * 0.5 * 255.0), 0, 255)
+		dark[i] = clampi(roundi(shade[i] * 255.0), 0, 255)
+	return [ImageTexture.create_from_image(Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, light)),
+		ImageTexture.create_from_image(Image.create_from_data(w, h, false, Image.FORMAT_L8, dark))]
+
+## The map texels whose centres lie within radius of at: (index, distance in mm).
+func _texels(at: Vector2, radius: float, w: int, h: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var lo := ((at - Vector2(radius, radius) - MAP_ORIGIN) / MAP_TEXEL).floor()
+	var hi := ((at + Vector2(radius, radius) - MAP_ORIGIN) / MAP_TEXEL).ceil()
+	for y in range(maxi(int(lo.y), 0), mini(int(hi.y), h)):
+		for x in range(maxi(int(lo.x), 0), mini(int(hi.x), w)):
+			var d := (MAP_ORIGIN + Vector2(x + 0.5, y + 0.5) * MAP_TEXEL).distance_to(at)
+			if d < radius: out.append(Vector2i(y * w + x, roundi(d * 1000.0)))
+	return out
+
 static var _floor_shader: Shader # compiled once for the session (PERF-3's lesson)
 static var _part_shader: Shader
 
@@ -635,19 +683,8 @@ func _floor_material() -> ShaderMaterial:
 	m.set_shader_parameter("stem_x", STEM_HALF)
 	m.set_shader_parameter("cross_x", CROSS_HALF)
 	m.set_shader_parameter("cross_front", CROSS_FRONT)
-	var lights := PackedVector4Array()
-	var colors := PackedVector3Array()
-	for l in _lights.slice(0, 24):
-		lights.append(Vector4(l[0].x, l[0].y, l[1], l[2]))
-		colors.append(Vector3(l[3].r, l[3].g, l[3].b))
-	while lights.size() < 24:
-		lights.append(Vector4.ZERO)
-		colors.append(Vector3.ZERO)
-	var shadows := PackedVector3Array(_shadows.slice(0, 48))
-	while shadows.size() < 48: shadows.append(Vector3.ZERO)
-	m.set_shader_parameter("lights", lights)
-	m.set_shader_parameter("light_colors", colors)
-	m.set_shader_parameter("light_count", mini(_lights.size(), 24))
-	m.set_shader_parameter("shadows", shadows)
-	m.set_shader_parameter("shadow_count", mini(_shadows.size(), 48))
+	var maps := _bake_light_maps()
+	m.set_shader_parameter("light_map", maps[0])
+	m.set_shader_parameter("shadow_map", maps[1])
+	m.set_shader_parameter("map_rect", Vector4(MAP_ORIGIN.x, MAP_ORIGIN.y, MAP_SIZE.x, MAP_SIZE.y))
 	return m

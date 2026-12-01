@@ -36,7 +36,8 @@ var physics: Dictionary = {}
 ## E18-C14 adds what the thrown card brings to its own roll (ItemPhysics.roll_rules):
 ## gutter_rebound (Bumper Guard: one rebound off the gutter edge), spin_scale (a
 ## modification's hook multiplier) and oil_hold (a ball that meets every lane as
-## House Oil).
+## House Oil). E18-C24 adds mass_scale (a modification's weight, times the ball's)
+## and drift_hold (no Warped Boards drift).
 var rules: Dictionary = {}
 ## The rebound mirrors the ball's sideways speed, as a bumper does; this is the least
 ## it comes back with (m/s), so a ball creeping over the edge still returns.
@@ -241,7 +242,8 @@ func _apply_launch() -> void:
 	remove_child(aim_ball)
 	aim_ball.free()
 	var profile: Dictionary = physics.get("balls", {}).get(launch.ball_id, {})
-	ball.mass = Lane.BALL_MASS * float(profile.get("mass_scale", 1.0))
+	# E18-C24: a modification's weight multiplies the ball's own.
+	ball.mass = Lane.BALL_MASS * float(profile.get("mass_scale", 1.0)) * float(rules.get("mass_scale", 1.0))
 	ball.position = Lane.world(launch.start_x * Lane.LANE_HALF_WIDTH, Lane.BALL_START_F, Lane.BALL_RADIUS)
 	add_child(ball, true)
 	ball.linear_velocity = velocity
@@ -302,6 +304,8 @@ func _oil_pattern() -> void:
 func _lane_push() -> void:
 	if bool(rules.get("oil_hold", false)):
 		return
+	if bool(rules.get("drift_hold", false)) and lane_condition == Lane.WARPED_BOARDS:
+		return # E18-C24: True Rail holds the line
 	var force := Lane.lane_force(lane_condition, -ball.global_position.z, ball.global_position.x, ball.linear_velocity, ball.mass)
 	if force != Vector3.ZERO:
 		ball.apply_central_force(force)

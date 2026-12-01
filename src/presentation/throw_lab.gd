@@ -179,6 +179,7 @@ var _equipment_model := ""
 var _kept_last_frame := ""
 var frame_mods: Dictionary = {} # roll index -> ball modification of the thrown card
 var frame_growth: Dictionary = {} # E18-C22: roll index -> the thrown card's growth
+var match_mended := false # E18-C26: a Quick Fix lifted Rust for the rest of this match
 var run: RunInventory
 var shop: Shop
 var shop_panel: ShopPanel
@@ -300,9 +301,10 @@ func _ready() -> void:
 	if not content.errors.is_empty():
 		push_error("Content set %s invalid: %s" % [content.id, str(content.errors)])
 	_catalogue = content.catalogue
-	if content.get("id", "") in ["house", "neon", "tutorial", "practice"]: # UI-13: the tutorial (and UI-39 practice) wear the House theme
+	if content.get("id", "") in ["house", "neon", "salvage", "tutorial", "practice"]: # UI-13: the tutorial (and UI-39 practice) wear the House theme
 		league_theme = LeagueTheme.for_league(content.get("theme", content.get("league_id", "")))
 		if league_theme != null:
+			_dressing.league_room = true # E22-L03: no fallback mural in front of the League's room
 			add_child(league_theme)
 			league_theme.play_music()
 			# A League's own backdrop replaces the House sky behind the lane.
@@ -511,7 +513,7 @@ func _on_card(uid: String) -> void:
 ## E18-C06: the rules in force this frame (the rival's, unless a Rule Waiver
 ## suspended them). Introductions, badges and results still name the rival's rules.
 func active_rules() -> Array:
-	return Tactics.active_rules(division.rules(), frame_actions) if division != null else []
+	return Tactics.active_rules(division.rules(), frame_actions, match_mended) if division != null else []
 
 func _refuse_tactic(reason: String) -> void:
 	last_cancel = "tactic"
@@ -523,7 +525,7 @@ func _refuse_tactic(reason: String) -> void:
 func _open_tactic(uid: String) -> void:
 	var item_id := _item_of(uid)
 	var reason := Tactics.blocked(item_id, {"roll_index": roll_index, "thrown": frame_reports.size(), "boss": division.is_boss(),
-		"rules": division.rules(), "rack": rack, "run": run, "actions": frame_actions})
+		"rules": division.rules(), "rack": rack, "run": run, "actions": frame_actions, "mended": match_mended})
 	if reason.is_empty() and roll_index in equipment.tactical_rolls:
 		reason = "One tactical card per roll."
 	if not reason.is_empty():
@@ -570,6 +572,24 @@ func _tactic_step() -> void:
 			text = "Rule Waiver: %s will not apply for the rest of this frame." % " + ".join(rules)
 			labels.append("Waive %s" % " + ".join(rules))
 			values.append(true)
+		"mend_match":
+			text = "Quick Fix: Rust is lifted for the rest of this match, so every modification works."
+			labels.append("Lift Rust")
+			values.append(true)
+		"move_mod":
+			if not _tactic.has("position"):
+				text = "Strip and Refit: Which pin's modification moves?"
+				for option in Tactics.refit_options(run):
+					labels.append("Pin %d · %s" % [option.position, _names.get(run.rack[option.position].mod, run.rack[option.position].mod)])
+					values.append(option.position)
+			else:
+				var mod_id: String = run.rack[_tactic.position].mod
+				text = "Strip and Refit: Move %s from pin %d to which pin? It stays there for the run." % [_names.get(mod_id, mod_id), _tactic.position]
+				for option in Tactics.refit_options(run):
+					if option.position == _tactic.position:
+						for q in option.to:
+							labels.append("Pin %d · %s" % [q, name_at.call(run.rack[q])])
+							values.append(q)
 	_tactic.values = values
 	tactic_sheet.open(text, labels)
 	_update_status()
@@ -594,6 +614,14 @@ func _on_tactic_choice(index: int) -> void:
 				"displaced": run.rack[value].item_id, "restored": false})
 		"waive_rule":
 			_play_tactic({"rules": division.rules().duplicate()})
+		"mend_match":
+			_play_tactic({})
+		"move_mod":
+			if not _tactic.has("position"):
+				_tactic.position = value
+				_tactic_step()
+				return
+			_play_tactic({"position": _tactic.position, "to": value, "mod": run.rack[_tactic.position].mod})
 
 ## Spends the card and applies the tactic now, before the throw; saved at once.
 func _play_tactic(fields: Dictionary) -> void:
@@ -609,12 +637,18 @@ func _play_tactic(fields: Dictionary) -> void:
 			rack = Tactics.apply_nudge(rack, int(action.position), int(action.to))
 		"reserve_swap":
 			Tactics.swap_reserve(run, int(action.reserve), int(action.position))
+		"mend_match":
+			match_mended = true
+		"move_mod":
+			var moved: Array[String] = run.refit(int(action.position), int(action.to))
+			if not moved.is_empty():
+				push_error("Strip and Refit not applied: " + str(moved))
 	frame_actions.append(action)
 	frame_tactics[roll_index] = [action.item_id]
 	armed_tactical = "" # one tactical card per roll
 	_tactic = {}
 	tactic_sheet.hide()
-	if action.kind == "waive_rule":
+	if action.kind in ["waive_rule", "mend_match"]:
 		state = "aim"
 		_checkpoint("aim")
 		_update_status()
@@ -1082,7 +1116,8 @@ func _advance() -> void:
 func frame_context() -> Dictionary:
 	return {"match_frame": match_frame, "strike_streak": run.strike_streak, "match_score": division.match_score,
 		"match_target": 0 if division.practice else division.target(), "lane_condition": lane.lane_condition if lane != null else "lane.house",
-		"rival_rules": active_rules().duplicate()} # E18-C22: for conditions on the rules in force
+		"rival_rules": active_rules().duplicate(), # E18-C22: for conditions on the rules in force
+		"sold_count": run.ledger.filter(func(row): return row.kind == "sale").size()} # E18-C28: items sold or replaced this run
 
 ## Scores the completed frame from its roll reports and plays the explanation.
 func _score_frame() -> void:
@@ -1109,6 +1144,8 @@ func _score_frame() -> void:
 	# A rival's rule decides what the match banks; the calculation above stays as resolved.
 	for action in frame_actions: # E18-C06: each tactic played this frame, before the rule lines
 		steps.append({"phase": "rule", "symbol": "◆", "pin": 0, "text": Tactics.text(action, _names), "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": int(result.score)})
+	if match_mended and not frame_actions.any(func(a): return a.kind == "mend_match") and RivalRules.mods_off(division.rules()):
+		steps.append({"phase": "rule", "symbol": "◆", "pin": 0, "text": "Quick Fix: Rust is lifted for this match.", "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": int(result.score)})
 	var banked: Dictionary = RivalRules.bank(active_rules(), result)
 	for note in banked.notes:
 		steps.append({"phase": "rule", "symbol": "✕", "pin": 0, "text": note, "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": banked.score})
@@ -1129,7 +1166,8 @@ func _score_frame() -> void:
 	total_score += int(banked.score)
 	# E15: the frame counts toward Career records and mastery once, saved before the
 	# attempt's frame_done checkpoint (a crash between them cannot count it twice).
-	var stats := CareerProfile.frame_stats(result.category, frame_reports, run.loadout().pins, func(spin): return Lane.is_curved(spin), lane.lane_condition)
+	var stats := CareerProfile.frame_stats(result.category, frame_reports, run.loadout().pins, func(spin): return Lane.is_curved(spin), lane.lane_condition,
+		{"modified": run.loadout().pin_mods.size(), "rust": RivalRules.mods_off(active_rules())}) # E18-C28
 	var counted: Dictionary = CareerProfile.bank_frame(career, career_attempt, frame_number, stats, {"league": _league_key(),
 		"practice": division.practice, "division": division.division_number(), "total": total_score, "frame_score": int(banked.score)},
 		career_graph.get("objectives", []))
@@ -1241,6 +1279,7 @@ func _next_practice_game() -> void:
 	_kept_last_frame = ""
 	_advance_frame()
 	match_number += 1
+	match_mended = false
 	match_frame = 1
 	division.next_match()
 	equipment.start_match()
@@ -1297,6 +1336,7 @@ func _open_shop() -> void:
 	var unlinked := _unlinked_spread()
 	if unlinked > 0:
 		_ask_link(unlinked)
+	_ask_mend() # E18-C27: a Repair Bench whose spot was not picked yet
 
 ## UI-13: the tutorial's first shop sells fixed items, one per ordinary slot, so
 ## its steps can always point at the same offers. Prices follow the shop's rules.
@@ -1317,6 +1357,7 @@ func _start_next_match() -> void:
 	_kept_last_frame = ""
 	_advance_frame()
 	match_number += 1
+	match_mended = false
 	match_frame = 1
 	division.next_match()
 	if settings.equipment != _equipment_model or _equipment_model == "direct":
@@ -1606,7 +1647,7 @@ func _checkpoint(phase: String) -> void:
 			"score": s.result.score, "income": s.income, "match_over": s.match_over, "match_won": s.match_won, "frame_number": s.frame_number}
 	var lab := {"frame_number": frame_number, "roll_index": roll_index, "match_number": match_number, "match_frame": match_frame,
 		"total_score": total_score, "launch_serial": _launch_serial, "rack": rack, "frame_reports": frame_reports,
-		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
+		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "match_mended": match_mended, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
 		"settlement": settlement, "last_scored": last_scored, "pending": pending_launch if phase == "committed" else null,
 		"result": _result_view if phase == "division_over" else null}
 	var saving := Time.get_ticks_usec()
@@ -1655,6 +1696,7 @@ func _restore(payload: Dictionary) -> void:
 	frame_actions = lab.get("frame_actions", [])
 	frame_mods = lab.frame_mods
 	frame_growth = lab.get("frame_growth", {})
+	match_mended = bool(lab.get("match_mended", false))
 	_kept_last_frame = lab.kept_last_frame
 	_equipment_model = lab.equipment_model
 	settlement = lab.settlement if lab.settlement is Dictionary else {}
@@ -1730,6 +1772,27 @@ func _finish_buy(index: int, target: String) -> void:
 	# PROX-1 (owner, 2026-11-23): Spread fitted to a rack pin asks which neighbour it reaches.
 	if errors.is_empty() and target.begins_with("rack:") and run.reaches(item_id):
 		_ask_link(int(target.get_slice(":", 1)))
+	# E18-C27: a Repair Bench asks which rack spot it mends.
+	if errors.is_empty() and Upgrades.kind(item_id) == "mend_spot":
+		_ask_mend()
+
+## E18-C27: the Repair Bench's spot, picked on the rack map. Cancelled, the next shop
+## asks again (the bench mends nothing until then).
+func _ask_mend() -> void:
+	if not _choice.is_empty() or run.mended_spot > 0 or not Upgrades.owned(run, "mend_spot"):
+		return
+	var targets: Array = range(1, RunInventory.RACK_SIZE + 1).map(func(q): return "rack:%d" % q)
+	_choice = {"kind": "mend", "targets": targets}
+	shop_panel.show_choices("Repair Bench: pick the rack spot it mends",
+		targets.map(func(t): return _spot_name(t)), targets.map(func(t): return _mend_visual(t)), _rack_art())
+
+func _mend_visual(target: String) -> Dictionary:
+	var entry: Dictionary = run.entry_at(target)
+	var mod_id: String = String(entry.mod)
+	var then: String = ("Its %s works through Rust" % _names.get(mod_id, mod_id)) if not mod_id.is_empty() else "Whatever modification goes here works through Rust"
+	return {"target": target, "item_id": entry.item_id, "mod": mod_id, "caption": target.get_slice(":", 1),
+		"detail": "The Repair Bench mends the %s\n%s" % [_spot_name(target), then],
+		"verb": "Mend", "placing": "", "placing_mod": false, "hint": "Tap a pin to see what the bench mends."}
 
 ## PROX-1: the first rack spot whose reaching modification (Spread) has no neighbour.
 func _unlinked_spread() -> int:
@@ -1775,6 +1838,12 @@ func _on_choice(index: int) -> void:
 			if errors.is_empty():
 				_checkpoint("shop")
 			_refresh_shop()
+		"mend":
+			var spot := int(String(choice.targets[index]).get_slice(":", 1))
+			run.mended_spot = spot
+			shop_message = "The Repair Bench mends the %s: its modification works through Rust." % _spot_name(choice.targets[index])
+			_checkpoint("shop")
+			_refresh_shop()
 		"remove":
 			var uid: String = choice.targets[index]
 			var removed: String = _names.get(run.cards[uid].item_id, "")
@@ -1792,6 +1861,8 @@ func _on_choice_cancelled() -> void:
 	if cancelled.get("kind", "") == "link":
 		var mod_id: String = run.rack[int(cancelled.position)].mod
 		shop_message = "%s works on the %d-pin alone for now; the next shop asks again." % [_names.get(mod_id, mod_id), int(cancelled.position)]
+	elif cancelled.get("kind", "") == "mend":
+		shop_message = "The Repair Bench mends nothing yet; the next shop asks again."
 	_refresh_shop()
 	shop_panel.continue_button.grab_focus()
 
@@ -1878,6 +1949,12 @@ func _next_match_short() -> String:
 
 ## A readable name for an owned place, with its modification.
 func _ref_label(ref: String) -> String:
+	if ref.begins_with(RunInventory.MOD_REF): # E18-C27: a modification sold on its own
+		var host_ref := ref.trim_prefix(RunInventory.MOD_REF)
+		var host = run.entry_at(host_ref)
+		if host == null:
+			return ref
+		return "%s off %s" % [_names.get(host.mod, host.mod), ("the " + _spot_name(host_ref)) if host_ref.begins_with("rack:") else _names.get(host.item_id, host.item_id)]
 	var entry = run.entry_at(ref)
 	if entry == null:
 		return ref
@@ -2050,6 +2127,18 @@ func _refresh_shop() -> void:
 				"place": place, "text": _effect_text(item), "rules": _owned_rules(item, String(entry.mod)),
 				# UI-34 (owner, 2026-11-20): no "sells for $" here; the tile and Sell say it.
 				"detail": "%s%s · %s" % [item.get("name", entry.item_id), with_mod, place]})
+	# E18-C27: with a Scrap Stall, each modification can be sold on its own.
+	for owned in run.entries():
+		var mod_ref: String = RunInventory.MOD_REF + String(owned.ref)
+		if run.can_sell(mod_ref):
+			var host: Dictionary = owned.entry
+			var mod_item: Dictionary = run.item(host.mod)
+			var mod_name: String = mod_item.get("name", host.mod)
+			var from: String = "the " + _spot_name(owned.ref) if String(owned.ref).begins_with("rack:") else _names.get(host.item_id, host.item_id)
+			sellables.append({"ref": mod_ref, "label": "%s off %s  +$%d" % [mod_name, from, run.sale_value(mod_ref)],
+				"item_id": host.mod, "mod": "", "name": mod_name, "value": run.sale_value(mod_ref),
+				"place": "Off " + from, "text": _effect_text(mod_item), "rules": _owned_rules(mod_item, ""),
+				"detail": "%s · off %s (it stays)" % [mod_name, from]})
 	var summary := "Match %d paid: Payout $%d · interest $%d (on $%d held) · item income $%d" % [settlement.match, settlement.payout,
 		settlement.interest, settlement.balance_before, settlement.item_income]
 	var notes: Array = []
@@ -2372,6 +2461,8 @@ func _refresh_hud() -> void:
 			view.badge = "%s ⓘ" % " + ".join(rule_names)
 			if Tactics.waived(frame_actions):
 				view.badge = view.badge.replace(" ⓘ", " — waived this frame ⓘ")
+			elif match_mended:
+				view.badge = view.badge.replace(" ⓘ", " — Rust lifted ⓘ")
 		else:
 			view.badge = "Boss: %s ⓘ" % rival.name
 		view.rule_text = "%s — target %d in two frames.\n%s\nFirst clear: %s" % [rival.name, int(boss.target), RivalRules.summaries(_rival_rules(rival)), reward]

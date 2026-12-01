@@ -71,7 +71,7 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 				banked = event.score
 			"after_bank":
 				var owner := _effect_owner(event, frame, owners, names, seen, _owner(event.source, pins, balls, charms, names), true) + _copy_text(event, names)
-				var change := ("+$%s" % _n(event.amount)) if event.op == "payout" else ("grows +%s" % _n(event.amount) if event.op == "grow_value" else "%s %s" % [event.op.replace("_", " "), _n(event.amount)])
+				var change := ("+$%s" % _n(event.amount) + (" (%d × $%s for every %d pins this roll)" % [int(event.count), _n(event.base), int(event.per_every)] if event.has("per_every") else "")) if event.op == "payout" else ("grows +%s" % _n(event.amount) if event.op == "grow_value" else "%s %s" % [event.op.replace("_", " "), _n(event.amount)])
 				if event.op == "transform":
 					change = "%s%% chance to become %s" % [_n(event.amount), names.get(event.get("into", ""), event.get("into", ""))]
 				step.text = "After bank: %s %s (%s)" % [owner, change, event.scope]
@@ -210,10 +210,16 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 			"retrigger": text = "Retriggers the first pin it hits directly"
 			"copy_right": text = "Copies the Charm to its right"
 			"grow_value": text = "grows +%s" % amount
-		if effect.has("per"):
+		if effect.has("per") and effect.has("per_every"):
+			# E18-C24: stepped and capped (Gold Ball: "+$1 for every 3 pins a roll knocks down, at most $3").
+			text += " for every %d %s" % [int(effect.per_every), _per_text(String(effect.per), names).trim_prefix(" per ").replace("pin ", "pins ")]
+			if effect.has("per_max"): text += ", at most %s" % (("$%s" % _n(float(effect.amount) * int(effect.per_max))) if effect.op == "payout" else _n(float(effect.amount) * int(effect.per_max)))
+		elif effect.has("per"):
 			text += _per_text(String(effect.per), names)
 		if effect.trigger == "match_end":
 			text += " after each match"
+		elif effect.trigger == "sold":
+			text += " when you sell or replace an item"
 		else:
 			text += when.get(effect.trigger, "")
 		if effect.has("condition"):
@@ -222,6 +228,10 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 	# E18-C22: the rival rules it shrugs off.
 	for rule in item.get("resists", []):
 		parts.append("Dull Pins cannot halve it" if rule == "boss_rule.dull_pins" else ("Rust cannot switch it off" if rule == "boss_rule.rust" else "resists " + names.get(rule, rule)))
+	# E18-C26: the modifications it keeps working through Rust.
+	match String(item.get("mends", "")):
+		"own": parts.append("its modification works through Rust")
+		"neighbours": parts.append("its neighbours' modifications work through Rust")
 	var physics: Dictionary = item.get("physics", {})
 	if physics.has("spin_response"):
 		parts.append("hook ×%s" % String.num(physics.spin_response, 2))
@@ -263,6 +273,8 @@ static func condition_text(condition: Dictionary, facts: Dictionary = {}, names:
 			"first_hit": parts.append("the first pin the ball hit" if v else "not the first pin hit")
 			"left_side": parts.append("left of centre at 34 ft" if v else "right of centre at 34 ft")
 			"accurate": parts.append("sweet or perfect" if v else "not sweet or perfect")
+			"unmodified": parts.append("nothing modified" if v else "something modified")
+			"modified_min": parts.append("%d+ modified pins" % int(v)) # E18-C28
 			"all_neighbours_fallen": parts.append("every neighbouring pin down" if v else "a neighbouring pin standing")
 			"rule": parts.append("under " + " or ".join(v.map(func(r): return names.get(r, String(r).get_slice(".", 1).replace("_", " ").capitalize()))))
 			"lane":
@@ -281,9 +293,14 @@ static func _per_text(per: String, names: Dictionary) -> String:
 		"fallen": return " per %s down" % what
 		"standing": return " per %s standing" % what
 		"accurate": return " per sweet or perfect roll"
+		"fallen_roll": return " per pin this roll"
+		"modified": return " per modified pin"
 		"fallen_neighbours": return " per neighbouring pin down"
 		"standing_neighbours": return " per neighbouring pin standing"
 		"modified_neighbours": return " per modified neighbouring pin"
+		"materials": return " per material down" # E18-C28
+		"mended": return " per modification working through Rust"
+		"sold": return " per item sold or replaced this run"
 		"fallen_at":
 			var at := per.trim_prefix("fallen_at:")
 			return " per back-row pin down" if at == "7,8,9,10" else " per pin down at " + at.replace(",", ", ")

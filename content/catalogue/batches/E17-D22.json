@@ -1,0 +1,92 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D22",
+ "status": "landed",
+ "note": "Salvage League items, batch 4b (DC-S4b): the rest of E17-L03's tactical cards and its two shop upgrades. Strip and Refit moves a modification (the plan's strip-and-reapply), Elbow Grease is the one-throw power boost against Grit, the Repair Bench mends one rack spot for the run (repair beats Rust, owner 2026-11-30), and the Scrap Stall sells a modification on its own. Landed by E18-C27 with the rule pieces (tactic `move_mod`, a tactical card's `mass_scale`, upgrades `mend_spot` and `sell_mods`). Like the earlier Salvage batches they land with shop weight 0 and stay out of House and Neon until E22-L03. Amounts and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "consumable.strip_and_refit",
+   "landed_in": "E18-C27",
+   "design": {
+    "trigger": "Tactical card, played before a throw: a pin's modification moves to a pin without one, for the rest of the run.",
+    "primitives": [
+     "tactics.move_mod",
+     "run_inventory.refit"
+    ],
+    "pool": "Initial Salvage tactical card (strip-and-reapply). Until E22-L03 its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "Pliers lifting a modification off one pin and pressing it onto another.",
+    "asset_ids": {
+     "icon": "icon.consumable.strip_and_refit",
+     "card": "card.consumable.strip_and_refit",
+     "rarity_treatment": "rarity_treatment.consumable.strip_and_refit",
+     "activation": "activation.consumable.strip_and_refit",
+     "sound": "sound.consumable.strip_and_refit",
+     "reduced_motion": "reduced_motion.consumable.strip_and_refit"
+    }
+   }
+  },
+  {
+   "id": "consumable.elbow_grease",
+   "landed_in": "E18-C27",
+   "design": {
+    "trigger": "Tactical card, played with a throw: the ball weighs half again as much for that throw, so Grit slows it less.",
+    "primitives": [
+     "item_physics.tactic_mass_scale"
+    ],
+    "pool": "Initial Salvage tactical card (power boost against Grit). Until E22-L03 its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "A rag and a tin of grease; the ball leaves a darker, heavier trail.",
+    "asset_ids": {
+     "icon": "icon.consumable.elbow_grease",
+     "card": "card.consumable.elbow_grease",
+     "rarity_treatment": "rarity_treatment.consumable.elbow_grease",
+     "activation": "activation.consumable.elbow_grease",
+     "sound": "sound.consumable.elbow_grease",
+     "reduced_motion": "reduced_motion.consumable.elbow_grease"
+    }
+   }
+  },
+  {
+   "id": "shop_upgrade.repair_bench",
+   "landed_in": "E18-C27",
+   "design": {
+    "trigger": "Shop upgrade: bought, it asks for a rack spot on the rack map; the modification at that spot works through Rust for the rest of the run.",
+    "primitives": [
+     "upgrades.mend_spot",
+     "rival_rules.mended_spot"
+    ],
+    "pool": "Initial Salvage shop upgrade (repair). Until E22-L03 its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "A workbench with a vice; the mended spot carries a small wrench mark on the rack map.",
+    "asset_ids": {
+     "icon": "icon.shop_upgrade.repair_bench",
+     "card": "card.shop_upgrade.repair_bench",
+     "rarity_treatment": "rarity_treatment.shop_upgrade.repair_bench",
+     "activation": "activation.shop_upgrade.repair_bench",
+     "sound": "sound.shop_upgrade.repair_bench",
+     "reduced_motion": "reduced_motion.shop_upgrade.repair_bench"
+    }
+   }
+  },
+  {
+   "id": "shop_upgrade.scrap_stall",
+   "landed_in": "E18-C27",
+   "design": {
+    "trigger": "Shop upgrade: the Sell sheet also offers each modification on its own, for its sale value; its pin or card stays.",
+    "primitives": [
+     "upgrades.sell_mods",
+     "run_inventory.sell_mod"
+    ],
+    "pool": "Initial Salvage shop upgrade (scrap economy). Until E22-L03 its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "A stall of loose parts; modification tiles appear in the Sell sheet.",
+    "asset_ids": {
+     "icon": "icon.shop_upgrade.scrap_stall",
+     "card": "card.shop_upgrade.scrap_stall",
+     "rarity_treatment": "rarity_treatment.shop_upgrade.scrap_stall",
+     "activation": "activation.shop_upgrade.scrap_stall",
+     "sound": "sound.shop_upgrade.scrap_stall",
+     "reduced_motion": "reduced_motion.shop_upgrade.scrap_stall"
+    }
+   }
+  }
+ ]
+}

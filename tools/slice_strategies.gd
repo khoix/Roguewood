@@ -10,6 +10,12 @@ extends SceneTree
 ## E22-L02: `--content=neon` plays the eight-Division Neon League with its kit, its
 ## specialist weights and two Neon builds; its rules shift the model as NEON_MODEL
 ## says. The slice's numbers are unchanged by this.
+## E22-L03: `--content=salvage` plays the Salvage League with the Salvage Kit, its
+## specialist weights and two Salvage builds (materials; modifications with a Patch);
+## SALVAGE_MODEL shifts strikes on Grit and Warped Boards. Scoring now passes the
+## rules in force and an item lookup (what resists or is mended stays under Rust),
+## and the builds can buy pin modifications. Every League's shop now also offers
+## Salvage's items once unlocked (owner, 2026-11-30), so House and Neon numbers move.
 ## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon]
 const ContentSet = preload("res://src/rules/content_set.gd")
 const League = preload("res://src/rules/league_run.gd")
@@ -62,6 +68,26 @@ const NEON_SHARED := ["strike_chain", "house_only", "random_buyer"]
 const NEON_MODEL := {"oil_slick_curve_scale": 0.5, "narrow_lane_strike": -0.05, "strobe_grades": ["miss", "miss", "clean", "clean", "sweet"]}
 const NEON_GATES := ["gate.slick_cleared", "gate.laser_lena_cleared", "gate.dj_flicker_cleared", "gate.neon_champion_cleared", "gate.neon_champion"]
 
+## Salvage builds (E22-L03): a material rack, and a modification rack held together by
+## a Patch against Rust.
+const SALVAGE_STRATEGIES := {
+	"salvage_materials": {"pins": {"pin.iron": [1, 2, 3, 5], "pin.chain": [4, 6, 8, 9]}, "charms": ["charm.cast_iron", "charm.tin_tally", "charm.flat_bonus", "charm.finisher", "charm.bare_metal"],
+		"balls": ["ball.hammer", "ball.gold", "ball.house"], "spin": false, "plan": "strike"},
+	# The materials build with Carbon Copy (the champion's first-clear Charm, so only in
+	# --unlocked runs), kept leftmost where it copies the Charm beside it.
+	"salvage_copy": {"pins": {"pin.iron": [1, 2, 3, 5], "pin.chain": [4, 6, 8, 9]}, "charms": ["charm.carbon_copy", "charm.cast_iron", "charm.tin_tally", "charm.flat_bonus", "charm.finisher"],
+		"balls": ["ball.hammer", "ball.gold", "ball.house"], "spin": false, "plan": "strike"},
+	"salvage_mods": {"pins": {}, "mods": {"pin_mod.patch": [5], "pin_mod.copper_coating": [2, 3, 8, 9], "pin_mod.spread": [1, 4, 6]},
+		"charms": ["charm.workshop", "charm.flat_bonus", "charm.finisher", "charm.scrap_dealer", "charm.turkey_club"],
+		"balls": ["ball.hammer", "ball.house"], "spin": false, "plan": "strike"},
+}
+const SALVAGE_SHARED := ["strike_chain", "house_only", "random_buyer"]
+## How Salvage's lanes shift the ordinary-player model (synthetic, provisional): Grit
+## slows the ball (fewer strikes; a heavier Hammer or Gold Ball, or a Ballast card,
+## loses half as much); Warped Boards drifts it right (fewer strikes; True Rail holds).
+const SALVAGE_MODEL := {"grit_strike": -0.06, "warped_strike": -0.06, "heavy_balls": ["ball.hammer", "ball.gold", "ball.rebuilt"]}
+const SALVAGE_GATES := ["gate.miser_moll_cleared", "gate.grimewell_cleared", "gate.scrapjack_cleared", "gate.salvage_champion_cleared", "gate.salvage_champion"]
+
 func _init() -> void:
 	var runs := 400
 	var out := ""
@@ -81,10 +107,10 @@ func _init() -> void:
 	quit(0)
 
 static func strategies(set_id: String) -> Dictionary:
-	if set_id != "neon":
+	if set_id not in ["neon", "salvage"]:
 		return STRATEGIES
-	var out: Dictionary = NEON_STRATEGIES.duplicate()
-	for name in NEON_SHARED:
+	var out: Dictionary = (NEON_STRATEGIES if set_id == "neon" else SALVAGE_STRATEGIES).duplicate()
+	for name in (NEON_SHARED if set_id == "neon" else SALVAGE_SHARED):
 		out[name] = STRATEGIES[name]
 	return out
 
@@ -100,6 +126,9 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 	if set_id == "neon":
 		summary["content"] = set_id
 		summary["neon_model"] = NEON_MODEL
+	if set_id == "salvage":
+		summary["content"] = set_id
+		summary["salvage_model"] = SALVAGE_MODEL
 	var all: Dictionary = strategies(set_id)
 	for name in all:
 		var stats := {"won": 0, "d1": 0, "matches": [], "frames": 0, "frame_scores": [], "non_strike_scores": [], "strike_scores": [],
@@ -128,7 +157,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 	var shop = Shop.create(catalogue, hash([seed_value, "shop"]))
 	shop.specialists = content.get("specialists", {})
 	if unlocked:
-		shop.unlocked = NEON_GATES.duplicate() if content.id == "neon" else ["gate.surveyor_cleared", "gate.custodian_cleared"]
+		shop.unlocked = NEON_GATES.duplicate() if content.id == "neon" else (SALVAGE_GATES.duplicate() if content.id == "salvage" else ["gate.surveyor_cleared", "gate.custodian_cleared"])
 	var deck = Deck.create_with(run.deck_cards(), seed_value)
 	var league = League.create(content.divisions)
 	var won_matches := 0
@@ -152,13 +181,16 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 					plan = "strike" # nothing pays for a leave yet
 				if RivalRules.bank(league.rules(), {"score": 1, "category": "open"}).score == 0:
 					plan = "strike" # Clean Sweep: a leave banks nothing, so clear the rack
-				var fallen := _pinfall(rng, roll_index, rack, ball.item_id, spin, plan, run, league.rules())
+				var lane := String(league.current_match().get("lane_condition", ""))
+				var card_mod: String = run.card_mod(ball.uid) if not ball.uid.is_empty() else ""
+				var fallen := _pinfall(rng, roll_index, rack, ball.item_id, spin, plan, run, league.rules(), lane, card_mod)
 				reports.append(_report(roll_index, fallen, rack, ball.item_id, spin, rng, league.rules()))
 				rack = rack.filter(func(p): return p not in fallen)
 				if rack.is_empty() or roll_index == 2:
 					break
-			var built := Builder.build(RivalRules.frame_loadout(league.rules(), run.loadout()), catalogue, reports, {}, RivalRules.frame_context(league.rules(), {"match_frame": match_frame, "strike_streak": run.strike_streak,
-				"match_score": league.match_score, "match_target": league.target()}))
+			var built := Builder.build(RivalRules.frame_loadout(league.rules(), run.loadout(), run.item), catalogue, reports, {}, RivalRules.frame_context(league.rules(), {"match_frame": match_frame, "strike_streak": run.strike_streak,
+				"match_score": league.match_score, "match_target": league.target(), "rival_rules": league.rules().duplicate(),
+				"sold_count": run.ledger.filter(func(row): return row.kind == "sale").size()}))
 			var result := Rules.resolve(built.frame)
 			if not result.ok:
 				push_error("slice sim frame refused: %s" % str(result.errors))
@@ -212,7 +244,7 @@ static func _pick_ball(strategy: Dictionary, deck, policy: RandomNumberGenerator
 	return {"uid": "", "item_id": "ball.house"}
 
 ## Seeded pinfall for one roll: which racked pins fall, first direct hit first.
-static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, ball: String, spin: float, plan: String, run, rules: Array = []) -> Array:
+static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, ball: String, spin: float, plan: String, run, rules: Array = [], lane: String = "", card_mod: String = "") -> Array:
 	var order: Array = rack.duplicate()
 	for i in range(order.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
@@ -234,6 +266,12 @@ static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, b
 		var chance: float = STRIKE + (hook_bonus if ball != "ball.hook" or curved else 0.0) + (CURVE_STRIKE * curve_scale if curved else 0.0) + ANCHOR_STRIKE * anchors
 		if "boss_rule.narrow_lane" in rules:
 			chance += NEON_MODEL.narrow_lane_strike
+		var mods_on: bool = not RivalRules.mods_off(rules)
+		if lane == Lane.GRIT:
+			var heavy: bool = ball in SALVAGE_MODEL.heavy_balls or (card_mod == "ball_mod.ballast" and mods_on)
+			chance += SALVAGE_MODEL.grit_strike * (0.5 if heavy else 1.0)
+		if lane == Lane.WARPED_BOARDS and not (card_mod == "ball_mod.true_rail" and mods_on):
+			chance += SALVAGE_MODEL.warped_strike
 		if ball == "ball.hook" and curved and rng.randf() < HOOK_OVERCURVE:
 			return order.slice(0, rng.randi_range(3, 6))
 		if plan == "strike" and rng.randf() < chance:
@@ -297,6 +335,12 @@ static func _target(strategy: Dictionary, run, item_id: String, policy: RandomNu
 	var category: String = run.item(item_id).category
 	if category == "charm":
 		return "charm:new" if item_id in strategy.charms and options.any(func(o): return o.target == "charm:new") else ""
+	if category == "pin_mod" and strategy.get("mods", {}).has(item_id):
+		for spot in strategy.mods[item_id]:
+			for o in options:
+				if o.target == "rack:%d" % spot and o.replaces.is_empty() and String(run.rack[spot].mod).is_empty():
+					return o.target
+		return ""
 	if category == "pin" and strategy.pins.has(item_id):
 		for spot in strategy.pins[item_id]:
 			if run.rack[spot].item_id != "pin.wood":
@@ -311,6 +355,11 @@ static func _order_charms(run) -> void:
 	for pass_number in run.charms.size():
 		for slot in range(2, run.charms.size() + 1):
 			if _multiplies(run, slot - 2) and not _multiplies(run, slot - 1):
+				run.move_charm_left(slot)
+	# E22-L03: a copy Charm goes leftmost, copying the Charm beside it.
+	for pass_number in run.charms.size():
+		for slot in range(2, run.charms.size() + 1):
+			if run.charms[slot - 1].item_id == "charm.carbon_copy":
 				run.move_charm_left(slot)
 
 static func _multiplies(run, index: int) -> bool:

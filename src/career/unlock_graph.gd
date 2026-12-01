@@ -20,7 +20,7 @@ extends RefCounted
 ##   the rival it is needed to beat).
 ## Pure data: no scene, file writes or Career state.
 const METRICS := {"strikes": ["career", "attempt"], "spares": ["career", "attempt"], "curved_strikes": ["career", "attempt"], "controlled_curves": ["career", "attempt"], "pin_materials": ["attempt"],
-	"rescues": ["career", "attempt"], "two_tone_halves": ["attempt"]}
+	"rescues": ["career", "attempt"], "two_tone_halves": ["attempt"], "modded_strikes": ["career", "attempt"], "rust_strikes": ["career", "attempt"]}
 const KINDS := ["boss", "championship", "mastery"]
 const COSMETIC_MILESTONES := ["first_clears", "championships", "mastery"]
 

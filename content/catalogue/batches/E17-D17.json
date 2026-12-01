@@ -3,71 +3,7 @@
   "batch": "E17-D17",
   "status": "authored",
   "note": "The definitions the Salvage League spec (E17-L03) needs: its two lane conditions, Grit (lane.front_friction) and Warped Boards (lane.board_drift), and the Salvage Kit. The lanes' mechanics land with Salvage's rules and lanes (Wave 14, as E18-C13 did for Neon); the kit lands when the League goes live. Its three boss rules were written in E17-D03 (Frugal House, Dull Pins) and E17-D05 (Rust). E18-C20 landed Grit and Warped Boards; the Salvage Kit stays here until the League goes live.",
-  "definitions": [
-    {
-      "item": {
-        "id": "kit.salvage",
-        "name": "Salvage Kit",
-        "category": "kit",
-        "rarity": "common",
-        "pool_weight": 0,
-        "unlock": {
-          "kind": "initial",
-          "prerequisites": []
-        },
-        "earliest_division": 1,
-        "purchase_price": 0,
-        "resale_price": 0,
-        "effects": [],
-        "limits": {
-          "max_owned": 1,
-          "charges": 0,
-          "exhaustion": "none"
-        },
-        "downside": "A scrap rack: Two Tin pins are worth half a Wood pin when they fall (though they pay for frames left standing), and two Rubber pins scatter unpredictably.",
-        "synergy_tags": [
-          "material",
-          "rack",
-          "salvage"
-        ],
-        "incompatibilities": [],
-        "assets": {
-          "icon": "",
-          "card": "",
-          "in_play": "",
-          "rarity_treatment": "",
-          "activation": "",
-          "sound": "",
-          "reduced_motion": ""
-        },
-        "completeness": {
-          "authored": true,
-          "mechanics": false,
-          "automated_validation": false,
-          "artwork": false,
-          "effects_audio": false,
-          "unlock_assigned": true,
-          "integrated": false
-        }
-      },
-      "design": {
-        "trigger": "Start a Salvage League attempt with a scrap rack of six Wood, two Tin and two Rubber pins, a deck of two Hammer Balls, two Hook Balls and two Spare Balls (the House Ball is always available) and $8.",
-        "primitives": [
-          "kit.loadout"
-        ],
-        "pool": "Starting kit: chosen on the League Board for the Salvage League; available from the start, as the League is.",
-        "presentation_needs": "A kit card of mismatched, repaired pins and a dented Hammer Ball; the binder shows its loadout.",
-        "asset_ids": {
-          "icon": "icon.kit.salvage",
-          "card": "card.kit.salvage",
-          "rarity_treatment": "rarity_treatment.kit.salvage",
-          "activation": "activation.kit.salvage",
-          "sound": "sound.kit.salvage",
-          "reduced_motion": "reduced_motion.kit.salvage"
-        }
-      }
-    }
-  ],
+  "definitions": [],
   "landed": [
     {
       "id": "lane_condition.grit",
@@ -106,6 +42,26 @@
           "activation": "activation.lane_condition.warped_boards",
           "sound": "sound.lane_condition.warped_boards",
           "reduced_motion": "reduced_motion.lane_condition.warped_boards"
+        }
+      }
+    },
+    {
+      "id": "kit.salvage",
+      "landed_in": "E22-L03",
+      "design": {
+        "trigger": "Start a Salvage League attempt with a scrap rack of six Wood, two Tin and two Rubber pins, a deck of two Hammer Balls, two Hook Balls and two Spare Balls (the House Ball is always available) and $8.",
+        "primitives": [
+          "kit.loadout"
+        ],
+        "pool": "Starting kit: chosen on the League Board for the Salvage League; available from the start, as the League is.",
+        "presentation_needs": "A kit card of mismatched, repaired pins and a dented Hammer Ball; the binder shows its loadout.",
+        "asset_ids": {
+          "icon": "icon.kit.salvage",
+          "card": "card.kit.salvage",
+          "rarity_treatment": "rarity_treatment.kit.salvage",
+          "activation": "activation.kit.salvage",
+          "sound": "sound.kit.salvage",
+          "reduced_motion": "reduced_motion.kit.salvage"
         }
       }
     }

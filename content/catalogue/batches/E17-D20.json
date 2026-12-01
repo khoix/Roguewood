@@ -1,0 +1,129 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D20",
+ "status": "landed",
+ "note": "Salvage League items, batch 3 (DC-S3): its six initial Charms, from E17-L03's roles: material Mult (Tin, Rubber, Iron; Wood already has Wood Grain), Mult per modification (Workshop), Mult for an unmodified build (Bare Metal, which Rust's matches satisfy) and scrap economy (Scrap Dealer). Landed by E18-C25 with its rule pieces. Like the earlier Salvage batches they land with shop weight 0 and stay out of House and Neon until E22-L03. Amounts and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "charm.tin_tally",
+   "landed_in": "E18-C25",
+   "design": {
+    "trigger": "+3 Mult for each Tin pin that falls in the frame.",
+    "primitives": [
+     "rules.per_fallen_item"
+    ],
+    "pool": "Initial Salvage Charm (material Mult: Tin). Until E22-L03 its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "A tally of tin tags, one ticked per Tin pin down.",
+    "asset_ids": {
+     "icon": "icon.charm.tin_tally",
+     "card": "card.charm.tin_tally",
+     "rarity_treatment": "rarity_treatment.charm.tin_tally",
+     "activation": "activation.charm.tin_tally",
+     "sound": "sound.charm.tin_tally",
+     "reduced_motion": "reduced_motion.charm.tin_tally"
+    }
+   }
+  },
+  {
+   "id": "charm.rubber_band",
+   "landed_in": "E18-C25",
+   "design": {
+    "trigger": "+15 Value for each Rubber pin that falls in the frame.",
+    "primitives": [
+     "rules.per_fallen_item"
+    ],
+    "pool": "Initial Salvage Charm (material: Rubber). Until E22-L03 its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "A stretched band that snaps a Value tag per Rubber pin.",
+    "asset_ids": {
+     "icon": "icon.charm.rubber_band",
+     "card": "card.charm.rubber_band",
+     "rarity_treatment": "rarity_treatment.charm.rubber_band",
+     "activation": "activation.charm.rubber_band",
+     "sound": "sound.charm.rubber_band",
+     "reduced_motion": "reduced_motion.charm.rubber_band"
+    }
+   }
+  },
+  {
+   "id": "charm.cast_iron",
+   "landed_in": "E18-C25",
+   "design": {
+    "trigger": "+4 Mult for each Iron Pin that falls in the frame.",
+    "primitives": [
+     "rules.per_fallen_item"
+    ],
+    "pool": "Initial Salvage Charm (material Mult: Iron). Until E22-L03 its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "A cast mark per Iron Pin down.",
+    "asset_ids": {
+     "icon": "icon.charm.cast_iron",
+     "card": "card.charm.cast_iron",
+     "rarity_treatment": "rarity_treatment.charm.cast_iron",
+     "activation": "activation.charm.cast_iron",
+     "sound": "sound.charm.cast_iron",
+     "reduced_motion": "reduced_motion.charm.cast_iron"
+    }
+   }
+  },
+  {
+   "id": "charm.workshop",
+   "landed_in": "E18-C25",
+   "design": {
+    "trigger": "+2 Mult for each pin on the scored rack carrying a modification.",
+    "primitives": [
+     "rules.per_modified"
+    ],
+    "pool": "Initial Salvage Charm (Mult per modification). Until E22-L03 its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "A pegboard of tools, one lit per modified pin.",
+    "asset_ids": {
+     "icon": "icon.charm.workshop",
+     "card": "card.charm.workshop",
+     "rarity_treatment": "rarity_treatment.charm.workshop",
+     "activation": "activation.charm.workshop",
+     "sound": "sound.charm.workshop",
+     "reduced_motion": "reduced_motion.charm.workshop"
+    }
+   }
+  },
+  {
+   "id": "charm.bare_metal",
+   "landed_in": "E18-C25",
+   "design": {
+    "trigger": "×2 Mult when nothing in the frame carries a modification: no modified pin, and no roll thrown with a ball modification. Rust's matches count as bare.",
+    "primitives": [
+     "rules.condition_unmodified"
+    ],
+    "pool": "Initial Salvage Charm (Mult for an unmodified build; a counter to Rust). Until E22-L03 its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "Plain bright steel that doubles when nothing is bolted on.",
+    "asset_ids": {
+     "icon": "icon.charm.bare_metal",
+     "card": "card.charm.bare_metal",
+     "rarity_treatment": "rarity_treatment.charm.bare_metal",
+     "activation": "activation.charm.bare_metal",
+     "sound": "sound.charm.bare_metal",
+     "reduced_motion": "reduced_motion.charm.bare_metal"
+    }
+   }
+  },
+  {
+   "id": "charm.scrap_dealer",
+   "landed_in": "E18-C25",
+   "design": {
+    "trigger": "Pays $2 whenever another item is sold, or replaced in the shop.",
+    "primitives": [
+     "economy.sold_payout"
+    ],
+    "pool": "Initial Salvage Charm (scrap economy). Until E22-L03 its shop weight is 0 and ContentSet.PENDING keeps it out of House and Neon (owner, 2026-11-23).",
+    "presentation_needs": "A coin dropped on the counter at each sale.",
+    "asset_ids": {
+     "icon": "icon.charm.scrap_dealer",
+     "card": "card.charm.scrap_dealer",
+     "rarity_treatment": "rarity_treatment.charm.scrap_dealer",
+     "activation": "activation.charm.scrap_dealer",
+     "sound": "sound.charm.scrap_dealer",
+     "reduced_motion": "reduced_motion.charm.scrap_dealer"
+    }
+   }
+  }
+ ]
+}
