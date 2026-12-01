@@ -1,6 +1,6 @@
 # Roguewood — agent checkpoint
 
-Updated: 2026-11-25. Current state only; everything older is in docs/AI-HANDOFF-HISTORY.md (moved verbatim by QA-6, owner 2026-11-20, so this file stays under about 200 lines). E01–E16 DONE and merged; E17–E22 IN_PROGRESS; E23–E29 NOT_STARTED. Waves 1–14 are closed (**Wave 14 closed** 2026-11-25 on the full local matrix; its merges are PRs #34, #36–#68, latest PR #68, main `aff4df3`). **Wave 15 is open** ("Wave 15 claims" below). The plan to release is docs/ROADMAP.md. Provisional decisions: the E07 equipment model, E08 prices, targets (E24). Device gates (E05, E12, E13) and E26 need phone hardware.
+Updated: 2026-12-01. Current state only; everything older is in docs/AI-HANDOFF-HISTORY.md (moved verbatim by QA-6, owner 2026-11-20, so this file stays under about 200 lines). E01–E16 DONE and merged; E17–E22 IN_PROGRESS; E23–E29 NOT_STARTED. Waves 1–15 are closed (**Wave 15 closed** 2026-12-01 on the full local matrix; its merges are PRs #69–#74, latest main `5bb073d`, then this wave's closing PR). **Wave 16 is open** ("Wave 16 claims" below). The plan to release is docs/ROADMAP.md. Provisional decisions: the E07 equipment model, E08 prices, targets (E24). Device gates (E05, E12, E13) and E26 need phone hardware.
 
 ## Read first
 
@@ -230,6 +230,27 @@ All NOT_STARTED tasks are dependency-ineligible until their prerequisites are ac
   - **The fix:** a clean alpha matte, ledger entries, and a unit guard that every card is transparent at its border.
   - **When:** in Codex's current queue, ahead of Wave 15 if the owner wants it on the phone sooner.
   - **Update (2026-11-17), at the owner's request:** the coordinator matted seven with tools/author_card_mattes.py (ledger, AV-FIX1). A unit guard (tests/card_transparency_test.gd) now fails on any card with a background plate. Spare Jar was left for Codex (its glass needed repainting); **AV-FIX1 is DONE** (2026-11-23, handoffs/AV-FIX1.md). Checks: `unit`, `content`, JAVH3BC, JAVH4AC and JAVH4BC (both modes), and J03C08–J03C11: PASS.
+
+## Wave 15 close
+- **Wave 15 closed** (Claude, 2026-12-01), on `claude/roguewood-build` after PR #74:
+  - **Full local matrix: 332 of 332 PASS** (2026-12-01; 117 test-minutes).
+    - The run itself scored 330; J03C07 failed in both modes.
+    - Cause: the shared pool let its License draw Salvage's Repair Bench, whose spot picker then blocked the test.
+    - J03C07 now picks the spot with real taps, and both modes then PASS on the fixed tree.
+    - CI's game shard had earlier stopped on J03C06 for the same reason (fewer tactical cards per reroll); its fixture now tops up money.
+  - **Done in Wave 15:**
+    - UI-A8, UI-A8b, UI-A8c, UI-51, UI-52;
+    - PROX-1 (E17-L03b, E18-C21, Spread's placement);
+    - Salvage's code-drawn theme (UI-A9-S, UI-A8-S, music);
+    - E18-C22 to C28 (DC-S1 to DC-S5, all 33 Salvage items);
+    - PERF-6;
+    - E22-L03, the Salvage League live;
+    - Codex's E21-R08 to R10 and E22-L03-ART.
+  - **The copy-Charm simulation** PROX-1 asked for before Salvage closes is in handoffs/E22-L03.md: no runaway.
+  - **Still open, not blocking the close:**
+    - Salvage's item art (AV-S, Waves 16–17);
+    - the owner's phone check of Salvage;
+    - PACK-B and PERF-5 (proposed, awaiting the owner).
 
 ## Wave 16 claims (coordinator: Claude, 2026-12-01)
 Owner, 2026-12-01: "Add the (partial) balance study to your Wave 16. Also add the Royal spec." Base: `claude/roguewood-build` at the "Wave 15 closed" commit. Codex merges it into `codex/roguewood-build` with a merge commit before starting (prompt: docs/prompts/codex-wave16-session.md).

@@ -13,7 +13,7 @@ extends "res://tests/charm_c01_journey.gd"
 ##                 free and shows "Reroll free" (Punch Card); the new stock has a sixth
 ##                 Extra Shelf offer before the License (Extra Shelf).
 ##   Division 2:   after The Surveyor, the License offer is redrawn for Division 2 and,
-##                 with every House upgrade owned, offers nothing.
+##                 with every House upgrade owned, offers Trade-In or a Salvage upgrade.
 ## Spotlight Sign's odds are a statistical property, covered by mechanics_c07_test.
 ## Run with --fixed-fps 60.
 const Shop = preload("res://src/rules/shop.gd")
@@ -78,6 +78,16 @@ func _opener_shop() -> void:
 		"an upgrade is listed as kept and offers no sale")
 	if license.item_id in IDS:
 		_check(lab.motion.upgrades.history.back().id == license.item_id and lab.motion.upgrades.history.back().audio, "real License purchase activates art and sound")
+	# E22-L03: Salvage's upgrades share the pool. A Repair Bench asks for its spot on the
+	# rack map; pick the 1-pin's with real taps.
+	if Upgrades.kind(license.item_id) == "mend_spot":
+		_check(lab._choice.get("kind", "") == "mend" and lab.shop_panel.choice_sheet.visible, "the Repair Bench asks for its spot")
+		await _tap(lab.shop_panel.choice_button(0))
+		await process_frame
+		if lab.shop_panel.choice_sheet.visible:
+			await _tap(lab.shop_panel.choice_confirm)
+			await process_frame
+		_check(lab.run.mended_spot == 1, "the Repair Bench mends the 1-pin's spot")
 	await _capture("c07_license")
 	var granted: Array = []
 	for id in IDS:
@@ -129,8 +139,8 @@ func _opener_shop() -> void:
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "shop", "the attempt resumes in the shop")
 	lab = scene.lab
 	lab.trial_log_path = ""
-	_check(lab.run.upgrades.map(func(e): return e.item_id).size() == 6 and lab.run.reserves.size() == 3 and lab.run.reserves[2].item_id == placed
-		and lab.shop.offers[_license_index()].sold and lab.run.money == money, "the resumed shop keeps the six upgrades, the third reserve and the sold License")
+	_check(lab.run.upgrades.map(func(e): return e.item_id).size() == granted.size() + 1 and lab.run.reserves.size() == 3 and lab.run.reserves[2].item_id == placed
+		and lab.shop.offers[_license_index()].sold and lab.run.money == money, "the resumed shop keeps every upgrade, the third reserve and the sold License")
 
 func _feature_shop() -> void:
 	await process_frame
@@ -165,10 +175,13 @@ func _surveyor() -> void:
 	_check(boss.match_won and lab.division.division_cleared(), "The Surveyor is beaten")
 	await _to_shop("division cleared")
 	var index := _license_index()
-	# E18-C18: Neon's Trade-In shares the catalogue; Specialist Shelf is never offered
-	# in a League without specialists, so it is the only upgrade left.
-	_check(index >= 0 and lab.shop.offers[index].division == 2 and lab.shop.offers[index].item_id == "shop_upgrade.trade_in" and _button(index).text.begins_with("License"),
-		"Division 2's License offer is redrawn, and once every House upgrade is owned it offers Trade-In, never Specialist Shelf (%s)" % lab.shop.offers[index].item_id)
+	# E18-C18: Neon's Trade-In shares the catalogue, and (E22-L03) so do Salvage's Repair
+	# Bench and Scrap Stall; Specialist Shelf is never offered in a League without
+	# specialists, so the offer is one of those three not yet owned.
+	var owned: Array = lab.run.upgrades.map(func(e): return e.item_id)
+	var left: Array = ["shop_upgrade.trade_in", "shop_upgrade.repair_bench", "shop_upgrade.scrap_stall"].filter(func(id): return id not in owned)
+	_check(index >= 0 and lab.shop.offers[index].division == 2 and lab.shop.offers[index].item_id in left and _button(index).text.begins_with("License"),
+		"Division 2's License offer is redrawn, and once every House upgrade is owned it offers Trade-In or a Salvage upgrade, never Specialist Shelf (%s)" % lab.shop.offers[index].item_id)
 	await _capture("c07_division_two")
 
 func _capture(label: String) -> void:
