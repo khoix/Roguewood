@@ -1,5 +1,8 @@
 # AV-S1 — Salvage unlock-spine partial checkpoint
 
+Latest resume: **Session 4** below. In-play modifications are delivered; next
+are the six resolver-driven activations, audio and reduced-motion resources.
+
 Status: IN_PROGRESS, 2026-12-01. Timer 01:18:28–01:28:28 UTC.
 Coordinator 242fa0c (Wave 15 close/Wave 16 claims) merged with merge commit 6a5d3dd.
 No main push, PR, rebase or force-push.
@@ -176,3 +179,53 @@ below the unchanged 60 MB budget. This final export includes the satin adjustmen
 Successful log: /tmp/rw8-final-web.log; earlier failed logs are preserved.
 All required checks for this scoped checkpoint now pass. AV-S1 remains partial.
 Next ten-minute session is scheduled for 2026-12-01 08:24 UTC.
+
+## Session 4 — Copper Coating and Title Weld (2026-12-01)
+
+Timed session 08:28:37–08:38:37 UTC maximum. Coordinator 687f6ad merged by
+9161747, including E24a; no coordinator-owned balance data edited afterward.
+AV-S1 remains IN_PROGRESS; AV-S2 NOT_STARTED. Completion flags remain false.
+
+Delivered two in_play scenes. Copper adds a scratched copper sheen to the real
+pin, turning matte charcoal when suppressed. Title Weld adds a gold weld ring
+and crown teeth on the real ball, staying gold through Rust. It is one combined
+visual mesh per ball; holes, rotation spots, host materials and colliders are
+untouched. Cached material updates only run when active/effects state changes.
+No new PNG/audio; original source hashes are recorded in ASSET-LEDGER.md.
+
+The read-only adapter uses RivalRules.frame_loadout for Copper (including the
+existing repair exceptions), and mod_plays for Title Weld. No presentation reward
+calculation, rule duplication or inventory writes. Title Weld's hand badge names
+its active-through-Rust state. Ability-effects-off removes emission; normal and
+reduced motion retain the same static identity. No moving or flashing treatment.
+
+JAVS1 checks actual overlay nodes, shader active state and gold material/emission
+under Moll, Grimewell and Rust, plus effects-off. Existing independent scores,
+log assertions, unchanged-inventory and layout checks remain intact. All fifteen
+captures regenerated. Visually reviewed paired s1_grimewell_rack_detail.png /
+s1_rust_rack_detail.png (copper versus charcoal), and s1_rust_landscape_normal.png
+(gold seam under Rust). These are in artifacts/av-s1/native/rendered/, ignored.
+The rack detail is a diagnostic camera on actual meshes; native layouts are also
+captured. This fixture is not live Salvage environment evidence.
+
+Initial verification PASS: import 7 s, unit 53 s, content 15 s, JAVS1 headless
+29 s and rendered 36 s. PACK-A made no image changes. Semantic catalogue audit:
+only Copper and Title Weld in_play fields changed relative to merged HEAD;
+effects, prices, unlocks, weights and flags identical. Final checks below.
+
+Exact resume: author the six activation/sound/reduced_motion resources. Read
+ability_director.gd _step, ability_score_rows.gd and modification_events.gd to
+project authoritative events. Copper must distinguish actual money from Value
+under Frugal House; Title Weld's paid cue survives Rust. Chain counts actual
+fallen neighbours; Polished signals resistance to Dull Pins; Rebuilt uses recorded
+growth; Carbon Copy names the actual copied Charm. No fabricated reward math.
+Extend JAVS1 with native paid/negative/reduced/skip evidence and shop/Binder
+captures, then enable completion flags only when every required slot resolves.
+The five in-play materials/scenes and Copy/history overlays are already bound.
+Then AV-S2. Do not start Wave 17. No new session scheduled by this automated run.
+
+Final validation PASS: JAVS1 headless 17 s / rendered 26 s; PACK-A check,
+diff check and semantic audit. Isolated Web PASS in 87 s; index.pck is
+**55,729,316 bytes (55.73 MB / 60 MB)**. Logs: /tmp/rw9-batch.log,
+/tmp/rw9-final-headless.log, /tmp/rw9-final-native.log and /tmp/rw9-web.log.
+No hardware-phone, speaker or performance claim. AV-S1 remains partial.

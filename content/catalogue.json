@@ -6754,7 +6754,7 @@
       "assets": {
         "icon": "res://assets/items/salvage/icon.pin_mod.copper_coating.tres",
         "card": "res://assets/items/salvage/card.pin_mod.copper_coating.tres",
-        "in_play": "",
+        "in_play": "res://assets/items/salvage/in_play.pin_mod.copper_coating.tscn",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin_mod.copper_coating.tres",
         "activation": "",
         "sound": "",
@@ -6867,7 +6867,7 @@
       "assets": {
         "icon": "res://assets/items/salvage/icon.ball_mod.title_weld.tres",
         "card": "res://assets/items/salvage/card.ball_mod.title_weld.tres",
-        "in_play": "",
+        "in_play": "res://assets/items/salvage/in_play.ball_mod.title_weld.tscn",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.ball_mod.title_weld.tres",
         "activation": "",
         "sound": "",

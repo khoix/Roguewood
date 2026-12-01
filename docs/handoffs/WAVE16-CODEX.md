@@ -1,31 +1,31 @@
 # Wave 16 Codex — partial delivery index
 
-Wave IN_PROGRESS. First timed session 2026-12-01 01:18:28–01:28:28 UTC.
-Coordinator 242fa0c merged by 6a5d3dd. Codex branch: codex/roguewood-build.
+Wave IN_PROGRESS. Branch codex/roguewood-build. Latest timed session began
+2026-12-01 08:28:37 UTC, deadline 08:38:37 UTC. Coordinator 687f6ad merged by
+9161747. No main push, PR, rebase or force-push.
 
 | Item | State | Handoff |
 |---|---|---|
-| AV-S1: six unlock-spine items | IN_PROGRESS; painted identities, three in-play finishes and Copy/history cues delivered; effects unfinished | [AV-S1.md](AV-S1.md) |
+| AV-S1: six unlock-spine items | IN_PROGRESS; painted identities, five in-play treatments, Copy link/history count delivered; activations/audio unfinished | [AV-S1.md](AV-S1.md), Session 4 |
 | AV-S2: six opening-pool items | NOT_STARTED | E17-D19 / E18-C24 |
 
-Owner captures (local ignored files, not committed):
-- artifacts/av-s1/contact/rendered/identities_0.png
-- artifacts/av-s1/contact/rendered/identities_1.png
+Owner review (local ignored captures):
+- artifacts/av-s1/contact/rendered/identities_0.png and identities_1.png: six painted identities.
+- artifacts/av-s1/native/rendered/s1_grimewell_rack_detail.png: copper sheen.
+- artifacts/av-s1/native/rendered/s1_rust_rack_detail.png: Copper suppressed, charcoal.
+- artifacts/av-s1/native/rendered/s1_rust_landscape_normal.png: Title Weld remains gold.
+- artifacts/av-s1/native/rendered/s1_rust_portrait_reduced.png: reduced layout, history and copy link.
+- All twelve native s1_{moll,grimewell,rust}_{portrait,landscape}_{normal,reduced}.png and three rack details regenerated.
 
-Exact resume: AV-S1.md's checklist, starting with Copper/Title Weld modification treatments and
-resolver-driven cues. Both completion flags remain off. Copy link and Rebuilt count are delivered;
-Title Weld's Rust survival and remaining in-play/effects/audio are still required.
-Then AV-S2, including Spread's chosen neighbour. High effort for AV-S1,
-Medium–High for AV-S2. No Wave 17 work.
+Exact resume: six resolver-driven activation/sound/reduced-motion resources;
+then native paid/negative/reduced/skip and shop/Binder evidence. Both completion
+flags stay false until every required slot resolves. The five in-play treatments
+and Carbon Copy link/Rebuilt count are done; do not redo them. AV-S1.md Session 4
+names existing event adapters and the required item-specific signals.
+Then AV-S2, including Spread's chosen neighbour. No Wave 17 work.
+Recommended effort remains High for AV-S1, Medium–High for AV-S2.
 
-Unit/content, JAVS1C and unchanged J03C23 passed headless/rendered. Earlier Web PASS was 55.68 MB of the 60 MB budget; session 3 export is
-55.72 MB. Final isolated Web PASS (68 s); earlier browser timing failures
-and successful retry are recorded in the handoff. Details
-are recorded in AV-S1.md. Scheduled session resumed at 03:20:45 UTC, with deadline 03:30:45 UTC.
-Coordinator 60ff3b4 merged by 3f7c730. JAVS1 now registered in QA/CI.
-Review artifacts/av-s1/native/rendered/s1_{moll,grimewell,rust}_{portrait,landscape}_{normal,reduced}.png.
-See AV-S1.md Session 2 for exact resume and validation. Session 3 resumed for eight minutes at 03:44:30 UTC. Coordinator c83206f merged
-by 66e57de. Three in-play slots added; AV-S1.md Session 3 records exact resume.
-Additional owner captures: s1_grimewell_rack_detail.png and
-s1_grimewell_landscape_normal.png under artifacts/av-s1/native/rendered/.
-Next ten-minute session scheduled for 08:24 UTC on 2026-12-01.
+Unit/content, final JAVS1 headless (17 s) and rendered (26 s), PACK-A and catalogue
+semantic audit PASS. Only two in_play fields changed this session; no mechanics
+or completion flags changed. Isolated Web PASS (87 s); index.pck 55,729,316 bytes (55.73/60 MB).
+The 08:24 UTC automation resumed at 08:28 UTC. No further session scheduled here.

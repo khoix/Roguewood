@@ -70,3 +70,19 @@ Session 3 review: actual mesh slots verified by JAVS1. Static materials preserve
 normal/reduced identity. Close-up capture prompted a brighter Polished finish;
 links and seams readable in final rendered captures. Motion, sound and Rust
 modification treatment remain pending; completion flags stay false.
+
+## Session 4 pre-implementation plan (2026-12-01 08:28:37–08:38:37 UTC)
+
+IDs: pin_mod.copper_coating and ball_mod.title_weld. Bind their in_play slots to
+original item-local cosmetic scenes: copper skin and gold welded seam. No new
+raster/audio or donor assets. Read RivalRules.frame_loadout/mod_plays for active
+states (including repair exceptions), tint inactive Copper charcoal while Title
+Weld stays gold under Rust. Card badges show the same rule result. Never mutate
+loadout, host meshes or physics. JAVS1 checks active/disabled overlays on actual
+hosts and normal/reduced states; rack close-ups plus held-ball captures. Run
+PACK-A, unit/content, headless/rendered JAVS1, then isolated Web validation.
+
+Session 4 native review: Copper's orange metal becomes charcoal under Rust;
+Title Weld's gold seam remains visible. Both are static in reduced motion, and
+emission switches off with ability effects. Original hosts and all scoring
+assertions retained. Activation/sound/reduced resource slots remain unfilled.

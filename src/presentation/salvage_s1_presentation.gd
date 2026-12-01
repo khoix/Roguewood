@@ -1,5 +1,6 @@
 extends Node2D
 ## AV-S1: read-only inventory cues. No scoring, inventory or physics writes.
+const Rules = preload("res://src/rules/rival_rules.gd")
 var lab: Control
 var copy_target := ""
 var copy_path := PackedVector2Array()
@@ -18,6 +19,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if lab.run == null: return
 	_update_rebuilt_material()
+	_update_modifications()
 	copy_target = right_target(lab.run.charms)
 	copy_path.clear()
 	copy_arrow.clear()
@@ -96,3 +98,25 @@ func _update_rebuilt_material() -> void:
 					child.material_override = material
 				material.set_shader_parameter("carried_modifications", carried)
 				break
+
+func _update_modifications() -> void:
+	if lab.lane == null: return
+	var rules: Array = lab.active_rules()
+	var effective: Dictionary = Rules.frame_loadout(rules, lab.run.loadout(), lab.run.item).get("pin_mods", {})
+	for position in lab.lane.pins:
+		var overlay = lab.lane.pins[position].get_node_or_null("ModificationOverlay")
+		if overlay != null and overlay.item_id == "pin_mod.copper_coating":
+			overlay.set_active(effective.get(position, "") == overlay.item_id, lab.motion.sound.enabled)
+	for body in [lab.lane.ball, lab.lane.aim_ball]:
+		if not is_instance_valid(body): continue
+		var overlay = body.get_node_or_null("ModificationOverlay")
+		if overlay != null and overlay.item_id == "ball_mod.title_weld":
+			overlay.set_active(Rules.mod_plays(rules, lab.run.item(overlay.item_id)), lab.motion.sound.enabled)
+	for uid in lab.card_hand.buttons:
+		var mod: String = lab.run.card_mod(uid)
+		if mod != "ball_mod.title_weld": continue
+		var badge = lab.card_hand.buttons[uid].get_node_or_null("ModificationBadge")
+		if badge != null:
+			var active: bool = Rules.mod_plays(rules, lab.run.item(mod))
+			badge.self_modulate = Color.WHITE if active else Color("686d72")
+			badge.tooltip_text = "Title Weld · active through Rust" if Rules.mods_off(rules) and active else "Title Weld"

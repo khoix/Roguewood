@@ -1669,3 +1669,12 @@ AV-S1 session 3: original item-local material source, no donor assets.
 Three ShaderMaterials bind Chain, Polished and Rebuilt in_play slots. No new
 image/audio; the painted identity source remains unchanged. Static local-space
 finishes; existing ball holes/rotation spots and all collision shapes retained.
+
+AV-S1 session 4 — original item-local Copper skin and Title Weld geometry.
+No donor art, raster edits or new audio; existing identity atlas is unchanged.
+Only two in_play cosmetic scenes bound; hosts and collision shapes unchanged.
+
+| Source | SHA-256 |
+|---|---|
+| `assets/items/salvage/modification.gd` | `64ad79054753c773ad8619c2804d9526cd85a6eb865837fb8eb7eeff01728f64` |
+| `assets/items/salvage/coating.gdshader` | `be65166579b49a5fe49d9e32c8c56e5755d30d2129701fac2b970b35cd90c552` |
