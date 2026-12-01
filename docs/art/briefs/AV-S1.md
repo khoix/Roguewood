@@ -145,3 +145,20 @@ Mute input, then real score Skip, then an unmuted positive-control throw.
 Capture muted/skipped/unmuted outcomes, assert resolver scores and non-vacuous
 native cue histories. Rebuilt/Title-specific negative coverage remains separate.
 Run unit/content, headless/rendered and isolated Web; keep completion flags false.
+
+## Session 10 — six-item paid modes and native controls (2026-12-01)
+Reuse all existing AV-S1 assets; no new source/provenance. Extend JAVS1N's logged
+fixture with Rebuilt Ball carrying two modifications and Title Weld. Cover all
+six IDs in Mute, Skip, unmuted normal, reduced, and effects-off real throws;
+independent score/pay checks, per-item normal/reduced activation captures and
+native settings input. Cross the normal between-match Shop without purchases.
+Run unit/content, both journey modes and isolated Web; flags remain false while
+Carbon Copy's extra source/quiet cases are pending.
+Also add JAVS1COPY: native Carbon Copy with Finisher (×Mult), Tip Jar (spare
+payout), Last Stand on a strike (zero), and no right neighbour. Logged Charm-row
+fixtures, real throws, exact copied identity/op/amount, score-log name, connector,
+quiet-event checks and four captures. Existing art/provenance only.
+Completion audit: required resources resolve; normal/reduced and extra Copy
+cases pass. Enable ONLY artwork/effects_audio for the six IDs, with a semantic
+catalogue comparison proving every other field unchanged. Final regression and
+Web results recorded in AV-S1.md Session 10.

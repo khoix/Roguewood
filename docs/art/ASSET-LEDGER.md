@@ -1733,3 +1733,14 @@ No new source/derivative assets; existing identity/effects/audio resources reuse
 JAVS1N adds three ignored native outcome captures with real Mute/Skip input and
 engine dispatch assertions for Chain, Polished, Copper and Carbon Copy. All
 existing source hashes remain unchanged.
+
+## AV-S1 completion — session 10 (2026-12-01)
+
+No new artwork/audio sources or derivatives. Existing six identity sets, spatial
+treatments, activations/reduced resources and sounds are now fully evidenced;
+only the twelve artwork/effects_audio flags change in the catalogue. Expanded
+JAVS1N supplies all-six paid normal/reduced and native negative/settings evidence;
+JAVS1COPY supplies multiplier/payout/quiet/missing-source cases. Source PNG
+SHA-256 reverified unchanged:
+`05bed1c0246d57bce1ea33e3beabc104ee4b95e96c8efe546fd470bf1def8b80`.
+Captures are ignored/regenerable; see AV-S1.md Session 10.

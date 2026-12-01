@@ -411,6 +411,11 @@ jobs:
         run: |
           python3 tools/qa.py e2e --journey JAVS1N
           xvfb-run -a python3 tools/qa.py e2e --journey JAVS1N --rendered
+      - name: Salvage Carbon Copy cases (AV-S1)
+        if: matrix.shard == 'art'
+        run: |
+          python3 tools/qa.py e2e --journey JAVS1COPY
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS1COPY --rendered
       - name: Salvage painted rooms and trophy (E22-L03-ART)
         if: matrix.shard == 'art'
         run: |

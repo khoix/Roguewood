@@ -1,11 +1,18 @@
-# AV-S1 — Salvage unlock-spine partial checkpoint
+# AV-S1 — Salvage unlock-spine art
 
-Latest resume: **Session 9** below. Native Mute/Skip now covers Chain, Polished,
-Copper and Copy; remaining paid-mode/negative evidence is listed there.
+Status: **DONE**, Codex implementation and verification, 2026-12-01.
+Branch: codex/roguewood-build. Latest verification: **Session 10** below.
+Coordinator 61739d5 was merged by f6abff7; coordinator integration of this
+completion checkpoint is separate from implementation status.
 
-Status: IN_PROGRESS, 2026-12-01. Timer 01:18:28–01:28:28 UTC.
-Coordinator 242fa0c (Wave 15 close/Wave 16 claims) merged with merge commit 6a5d3dd.
-No main push, PR, rebase or force-push.
+All six items have their required painted identities, spatial treatments,
+resolver-driven activations, sounds and reduced resources, with native normal,
+reduced, negative, rule, Shop and Binder evidence. The artwork/effects_audio
+flags are true. No scoring, prices, unlocks or integrated flags changed.
+Next: AV-S2, Medium–High effort. Exact resume and owner captures: Session 10.
+
+The earlier sections below are chronological checkpoint history; their partial
+statuses and pending steps are superseded by Session 10 and this DONE status.
 
 ## Delivered in this checkpoint
 
@@ -489,3 +496,69 @@ the final run; PACK-A --check and diff check PASS. Source PNG hash reverified
 unchanged. Logs: /tmp/rw14-{batch,native-final,headless-final}.log.
 Isolated Web PASS (65 s), index.pck 55,793,492 bytes (55.79 / 60 MB).
 Log /tmp/rw14-web.log. All scoped checks complete; stop within five minutes.
+
+## Session 10 — completion evidence (2026-12-01)
+
+Ten-minute session began 23:41:33 UTC; deadline 23:51:33 UTC. Coordinator
+61739d5 is already merged (f6abff7). No new merge or ownership changes.
+
+JAVS1N now uses all six AV-S1 items, including the logged Rebuilt card with two
+carried modifications and Title Weld from J03C23. Five real throws cover native
+Mute, score Skip, unmuted normal, reduced motion and effects-off. Every frame
+requires all six identities in its resolver-driven cue history and independently
+checks score/payout. Both paid modes require a visible cue for each item, exact
+icon resource, positive resolver amount and the expected still/animated mode.
+Effects-off hides the paid glyph throughout scoring and the Copy connector;
+sounds continue normally, as the existing Ability Effects control specifies.
+The real between-match Shop is crossed without purchases; no match targets,
+prices, scoring or unlock behavior is changed.
+
+JAVS1COPY (new, qa.py and CI art shard) checks four logged Charm-row fixtures by
+real throws: Finisher (Copy ×2 Mult; total bank 2240), Tip Jar on a spare (Copy
++$1, total payout $2 and bank 240), Last Stand on a strike (zero; no Copy success
+cue or sound; bank 560), and no right neighbour (no connector/cue/sound; bank 560).
+The tooltip, connector, copied identity/op/amount and "Copy of X" score-log text
+are checked. Quiet outcomes use event-history absence, not only screenshots.
+All scores and payouts match an independent build/resolution.
+
+New owner-review evidence, local/ignored and regenerable:
+- artifacts/av-s1/negative/rendered/s1_paid_{unmuted,reduced}_{pin_chain,pin_polished,pin_mod_copper_coating,ball_rebuilt,ball_mod_title_weld,charm_carbon_copy}.png: twelve paid cues reviewed, including actual Chain neighbour links, Rebuilt's two count studs, Title Weld and paid Copper.
+- Same directory: s1_native_{muted,skipped,unmuted,reduced,effects_off}.png: five outcomes; effects-off reviewed, identities/scoring remain.
+- artifacts/av-s1/copy/rendered/s1_copy_{multiplier,payout,zero,missing}.png: four cases reviewed; the two paid captions distinguish ×Mult from dollars.
+- Existing JAVS1 boss captures retain Copper/Frugal/Rust and Polished/Dull evidence; Shop/Binder evidence is in Sessions 7–8.
+
+Asset audit: every required slot resolves to an existing authored resource.
+Carbon Copy uses its icon/row connector in play (Charms do not require the
+optional spatial in_play slot). Its six required slots resolve. Source PNG hash
+reverified: 05bed1c0246d57bce1ea33e3beabc104ee4b95e96c8efe546fd470bf1def8b80.
+No new artwork/audio sources or changed derivatives. Catalogue semantic audit
+proves ONLY artwork/effects_audio changed false→true for the six AV-S1 IDs;
+all other item fields, including integrated, remain identical. PACK-A 0 updates.
+
+Verification: expanded JAVS1N and new JAVS1COPY passed headless/rendered before
+flagging. Final after-flag unit/content and affected journey results follow below.
+JAVS1COPY rendered PASS 32 s; final JAVS1N rendered PASS 58 s. Prior unchanged
+JAVS1/Shop/Binder rendered evidence remains from Sessions 7–8; all are rerun
+headless in the final regression batch. No phone/speaker trial is claimed;
+Dummy audio verifies actual engine dispatch/suppression. These are existing
+platform/device limitations, not an additional approval queue.
+
+Exact resume after final checks: AV-S2 (E17-D19 / E18-C24), Medium–High effort:
+Gold Ball, Iron Pin, Ballast, True Rail, Spread and Strongbox. Begin with their
+ID/slot/provenance/capture plan; preserve Spread's chosen-neighbour link and
+Ballast/True Rail's roll signals. No AV-S2 art started here. No Wave 17 work.
+
+
+Final regression PASS after flags: unit 56 s, content 16 s; headless JAVS1
+90 s, JAVS1N 41 s, JAVS1COPY 31 s, JAVS1S 13 s, JAVS1B 11 s (7/7 batch).
+Final JAVS1N rendered 58 s; JAVS1COPY rendered 32 s. All required current captures
+produced. PACK-A --check, diff check and twelve-flags-only catalogue audit PASS.
+Logs: /tmp/rw15-final-batch.log, /tmp/rw15-final-native.log,
+/tmp/rw15-copy-native.log. Web result appended below.
+
+
+Final isolated Web PASS (66 s): index.pck 55,793,524 bytes (55.79 / 60 MB).
+Log /tmp/rw15-web.log. AV-S1 implementation/verification is DONE. Coordinator:
+integrate this Codex checkpoint, retain JAVS1N/JAVS1COPY CI art coverage and the
+six artwork/effects_audio flag pairs. No missing hook requested. AV-S2 remains
+NOT_STARTED and is the exact next task; no Wave 17 work.
