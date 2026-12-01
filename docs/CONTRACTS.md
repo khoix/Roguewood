@@ -278,3 +278,15 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **The League theme manifest's `lanes`** may name finishes for any lane condition. Salvage's are ShaderMaterials of assets/leagues/salvage/lane.gdshader, with `finish` 0 (House Oil), 1 (Grit) or 2 (Warped Boards), drawn over the zones LaneSpec uses.
 - **`LiveDressing.league_room`:** true in a lab wearing a League theme, where E11's fallback mural is not built.
 - **Landed batch entries** may name an `E22-Lxx` integration as `landed_in` (the Salvage Kit, landed by E22-L03).
+
+**E24a (balance data):**
+- **content/balance/E24a.json:** the balance version.
+  - `targets`: [[opener, feature, boss], …] for each of eight Divisions, the curve for every League it lists.
+  - `previous_targets` and `prices` ({item: [before, after]}): the history.
+  - `budgets`: the intended difficulty that `qa.py balance` checks.
+- **tools/apply_balance.py** writes the curve into the League specs; `--check` and league_spec_test refuse a League whose targets differ. Prices live in content/catalogue.json.
+- **tools/slice_strategies.gd** takes:
+  - `--profile=novice|average|accurate`;
+  - `--only=` (a list of strategies);
+  - `--targets=` (a curve file, for searches).
+  - Its strategies include `smart` (values offers by real frames) and `saver` (keeps $15 for interest).

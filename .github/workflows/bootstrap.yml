@@ -165,6 +165,7 @@ jobs:
           xvfb-run -a python3 tools/qa.py e2e --journey J12 --rendered
           python3 tools/qa.py experiment
           python3 tools/qa.py slice
+          python3 tools/qa.py balance
       - name: Import the project for the art shard
         if: matrix.shard == 'art'
         run: python3 tools/qa.py import

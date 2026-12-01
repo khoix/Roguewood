@@ -231,6 +231,12 @@ All NOT_STARTED tasks are dependency-ineligible until their prerequisites are ac
   - **When:** in Codex's current queue, ahead of Wave 15 if the owner wants it on the phone sooner.
   - **Update (2026-11-17), at the owner's request:** the coordinator matted seven with tools/author_card_mattes.py (ledger, AV-FIX1). A unit guard (tests/card_transparency_test.gd) now fails on any card with a background plate. Spare Jar was left for Codex (its glass needed repainting); **AV-FIX1 is DONE** (2026-11-23, handoffs/AV-FIX1.md). Checks: `unit`, `content`, JAVH3BC, JAVH4AC and JAVH4BC (both modes), and J03C08–J03C11: PASS.
 
+- **E24a DONE** (handoffs/E24a.md; owner, 2026-12-01, Extra High, prices included; the owner never won a title, runs ended in D3–4, best D6):
+  - **The simulator** has novice, average and accurate profiles and a "smart" buyer that values offers by scoring them; the accurate smart player reproduced the owner's results.
+  - **Targets:** one new curve for every League. Bosses go 600, 1500, 2800, 4500, 7000, 10000, 13500, 18000 (were up to 60000). It lives in content/balance/E24a.json, applied by tools/apply_balance.py.
+  - **Prices:** Pin Counter and Front Line up to $5; Turkey Club, Underdog and Bare Metal down to $7; Tip Jar and Strike Fund down to $3. Interest and payout unchanged (saving does not beat spending).
+  - **Result (simulated):** an accurate, smart player wins 11–34% of titles; an average one 1–9%; novices clear Division 1 56–67% of the time.
+  - **Regression check:** `qa.py balance` holds these as budgets, in CI's game shard. Human play decides; the full E24 stays in Phase 5.
 - **E17-L04 DONE** (handoffs/E17-L04.md):
   - **The Royal League spec:** opened by the House title. Lord Tally (Mult Cap), the Herald (Court Order) and the Duchess (One and Done) recur. The Duchess is champion with One and Done plus Court Order on the Crowned Lane.
   - **E17-D24:** Brass Inlay and the Crowned Lane, the Royal and Court Kits.
