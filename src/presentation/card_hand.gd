@@ -10,12 +10,12 @@ const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 signal card_pressed(uid: String)
 signal cycle_pressed
 signal inspect_requested(card: Dictionary, origin: Control)
+signal pins_pressed # UI-53: the Pins button (was Inspect)
 
 var cards_row: HFlowContainer
 var cycle_button: Button
 var info: Label
-var inspect_button: Button
-var inspecting := false
+var pins_button: Button
 var card_data: Dictionary = {}
 var buttons: Dictionary = {} # uid -> CardView (a Button)
 var reduced_motion := false
@@ -78,15 +78,15 @@ func _ready() -> void:
 	cycle_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cycle_button.pressed.connect(func(): cycle_pressed.emit())
 	actions.add_child(cycle_button)
-	inspect_button = Button.new()
-	inspect_button.name = "InspectCard"
-	inspect_button.text = "Inspect"
-	inspect_button.custom_minimum_size = Vector2(110,48)
-	inspect_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	inspect_button.pressed.connect(func():
-		inspecting = not inspecting
-		inspect_button.text = "Pick Card" if inspecting else "Inspect")
-	actions.add_child(inspect_button)
+	# UI-53 (owner, 2026-12-01): the Inspect button became Pins, the rack and reserves.
+	# A card is inspected by holding it (UI-1's long press).
+	pins_button = Button.new()
+	pins_button.name = "PinsButton"
+	pins_button.text = "Pins"
+	pins_button.custom_minimum_size = Vector2(110,48)
+	pins_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pins_button.pressed.connect(func(): pins_pressed.emit())
+	actions.add_child(pins_button)
 
 ## cards: [{uid, title, detail, kind}], marks: uid -> "ball"/"tactical"/"keep"/"cycle".
 ## cycle_supported hides the Cycle button for models without one.
@@ -110,11 +110,6 @@ func show_cards(cards: Array, marks: Dictionary, header: String, cycle_supported
 			var uid: String = card.uid
 			button.pressed.connect(func():
 				if button.consume_long_press(): return
-				if inspecting:
-					inspecting = false
-					inspect_button.text = "Inspect"
-					inspect_requested.emit(card_data[uid], buttons[uid])
-					return
 				card_pressed.emit(uid)
 				var now := Time.get_ticks_msec()
 				if keep_mode and _last_tap.uid == uid and now - int(_last_tap.at) <= DOUBLE_TAP_MSEC:
@@ -127,6 +122,8 @@ func show_cards(cards: Array, marks: Dictionary, header: String, cycle_supported
 			cards_row.add_child(button)
 			buttons[card.uid] = button
 		button.reduced_motion = reduced_motion
+		button.pull_enabled = not keep_mode # UI-53: pull a card up to read it and its modification
+		button.peek_text = String(card.get("peek", "%s\n%s" % [card.title, card.detail]))
 		cards_row.move_child(button, wanted.find(card.uid))
 		if button.item_id != card.item_id or button.item_id.is_empty():
 			button.set_item(card.item_id, {}, card.title, preload("res://src/presentation/card_inspector.gd").fallback_for(card.item_id, int(card.get("art_index", 2))))
@@ -142,10 +139,7 @@ func show_cards(cards: Array, marks: Dictionary, header: String, cycle_supported
 		# tapped, and the toast says why).
 		button.modulate = Color(1, 1, 1, 0.45) if bool(card.get("barred", false)) else Color.WHITE
 		button.set_meta("barred", bool(card.get("barred", false)))
-	inspect_button.disabled = not enabled
-	if not enabled:
-		inspecting = false
-		inspect_button.text = "Inspect"
+	pins_button.disabled = not enabled
 	info.text = header
 	_size_cards()
 	cycle_button.visible = cycle_supported
@@ -194,6 +188,12 @@ func _card_size() -> Vector2:
 	match mode:
 		"flank":
 			width = (width_available - gap) / 2.0
+			# UI-53: the rows and the actions below them fit the section the lab gives
+			# the hand, so Cycle and Pins stay on screen in a short landscape.
+			if custom_minimum_size.y > 0.0:
+				var rows := ceili(count / 2.0)
+				var room := custom_minimum_size.y - keep_reserve() + FAN_DROP - actions.get_combined_minimum_size().y - 10.0 - gap * (rows - 1)
+				width = minf(width, maxf(room / rows, 60.0) / CardView.ASPECT)
 		"fan":
 			width = width_available / (1.0 + (1.0 - FAN_OVERLAP) * (count - 1))
 			# UI-9: keeping a card, a full hand overlaps more (up to KEEP_OVERLAP) so the
@@ -207,7 +207,7 @@ func _card_size() -> Vector2:
 	return Vector2(floorf(width), floorf(width * CardView.ASPECT))
 
 ## UI-2 layout modes; `left_handed` puts the fan's thumb rail on the left.
-## "fan" (portrait, UI-3): Cycle and Inspect sit in the header beside the counts,
+## "fan" (portrait, UI-3): Cycle and Pins sit in the header beside the counts,
 ## mirrored for left hands, so the fan gets the panel's full width. "flank"
 ## (landscape): two columns with the actions below.
 func set_mode(new_mode: String, left_handed: bool = false) -> void:
@@ -224,7 +224,7 @@ func set_mode(new_mode: String, left_handed: bool = false) -> void:
 	else:
 		body.add_child(actions)
 	info.add_theme_font_size_override("font_size", 16 if mode == "flank" else 18)
-	for button in [cycle_button, inspect_button]:
+	for button in [cycle_button, pins_button]:
 		button.custom_minimum_size = Vector2(0 if mode == "flank" else 112, 44)
 	_size_cards()
 

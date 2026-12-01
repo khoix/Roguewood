@@ -1,0 +1,166 @@
+extends Control
+## UI-53 (owner, 2026-12-01: "Change the inspection button in the card section to
+## 'Pins'. This should let you see the same pins overview that you get in the shop,
+## but static. Should also show reserves. And let you tap them to get a detailed
+## description."). A read-only sheet over the match: the rack map in the shop's
+## triangle (the shop's own tiles, art and modification badges), the reserve slots,
+## and the description of the pin tapped. Nothing here changes the run.
+signal closed
+
+const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
+const RACK_ROWS := [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]]
+
+var make_tile: Callable # the shop's tile builder (ShopPanel._tile)
+var sheet: PanelContainer
+var title: Label
+var rack_map: VBoxContainer
+var body: BoxContainer # the rack beside its description in landscape, above it in portrait
+var side: VBoxContainer
+var reserves_row: HFlowContainer
+var detail: Label
+var close_button: Button
+var _texts: Dictionary = {} # tile name -> its description
+var _tiles: Array[Button] = []
+
+func _ready() -> void:
+	name = "PinsView"
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP # the lane under it takes no touch
+	var scrim := ColorRect.new()
+	scrim.name = "Scrim"
+	scrim.color = UiTheme.SCRIM
+	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scrim.gui_input.connect(func(event): if _released(event): close())
+	add_child(scrim)
+	sheet = PanelContainer.new()
+	sheet.name = "PinsSheet"
+	sheet.add_theme_stylebox_override("panel", UiTheme.frame("menu", 20.0, 16.0))
+	add_child(sheet)
+	# The tiles and the wrapped description settle over a frame or two: follow them.
+	sheet.minimum_size_changed.connect(func(): if visible: _fit.call_deferred())
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	sheet.add_child(box)
+	title = _label(box, "PinsTitle", 26, "Your pins")
+	body = BoxContainer.new()
+	body.name = "PinsBody"
+	body.vertical = true
+	body.add_theme_constant_override("separation", 12)
+	box.add_child(body)
+	rack_map = VBoxContainer.new()
+	rack_map.name = "RackMap"
+	rack_map.alignment = BoxContainer.ALIGNMENT_CENTER
+	rack_map.add_theme_constant_override("separation", 6)
+	body.add_child(rack_map)
+	side = VBoxContainer.new()
+	side.name = "PinsSide"
+	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	side.add_theme_constant_override("separation", 8)
+	body.add_child(side)
+	_label(side, "ReservesTitle", 18, "Reserves")
+	reserves_row = HFlowContainer.new()
+	reserves_row.name = "Reserves"
+	reserves_row.alignment = FlowContainer.ALIGNMENT_CENTER
+	reserves_row.add_theme_constant_override("h_separation", 8)
+	side.add_child(reserves_row)
+	detail = _label(side, "PinDetail", 19, "")
+	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail.custom_minimum_size.y = 96
+	close_button = Button.new()
+	close_button.name = "ClosePins"
+	close_button.text = "Close"
+	close_button.custom_minimum_size = Vector2(160, 56)
+	close_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close_button.pressed.connect(close)
+	box.add_child(close_button)
+	hide()
+
+func _label(parent: Control, node_name: String, font_size: int, text: String) -> Label:
+	var label := Label.new()
+	label.name = node_name
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	parent.add_child(label)
+	return label
+
+func _released(event: InputEvent) -> bool:
+	return (event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and not event.pressed)
+
+## rack: 10 entries {item_id, mod, text} by position (1..10); reserves: [{item_id,
+## mod, text} or {}]; hint: the line shown before a pin is tapped.
+func open(rack: Array, reserves: Array, hint: String) -> void:
+	for box in [rack_map, reserves_row]:
+		for child in box.get_children():
+			box.remove_child(child)
+			child.queue_free()
+	_texts.clear()
+	_tiles.clear()
+	var viewport_size := get_viewport_rect().size
+	var landscape := viewport_size.y < viewport_size.x
+	var width := minf(600.0, viewport_size.x - 32.0)
+	var pin := floorf(clampf((width - 64.0) / 4.0, 64.0, 104.0))
+	if landscape: # the rack on the left, the reserves and description on the right
+		width = minf(1000.0, viewport_size.x - 32.0)
+		pin = floorf(clampf((viewport_size.y - 260.0) / 5.2, 48.0, 84.0))
+	body.vertical = not landscape
+	side.custom_minimum_size.x = clampf(width - pin * 4.0 - 120.0, 240.0, 460.0) if landscape else 0.0
+	var pin_size := Vector2(pin, floorf(pin * 0.8))
+	for row_positions in RACK_ROWS:
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 6)
+		rack_map.add_child(row)
+		for position in row_positions:
+			var entry: Dictionary = rack[position - 1] if rack.size() >= position else {}
+			_add(row, "Pin_%d" % position, entry, str(position), pin_size)
+	for i in reserves.size():
+		var entry: Dictionary = reserves[i] if reserves[i] is Dictionary else {}
+		_add(reserves_row, "Reserve_%d" % (i + 1), entry, "R%d" % (i + 1), Vector2(floorf(pin * 1.0), floorf(pin * 0.8)))
+	if reserves.is_empty():
+		_label(reserves_row, "NoReserves", 16, "No reserve slots")
+	detail.text = hint
+	sheet.custom_minimum_size.x = width
+	show()
+	move_to_front()
+	_fit()
+	close_button.grab_focus()
+
+## Shrinks the sheet to its content and centres it on the screen. The description
+## wraps, so its height is right only once it has the sheet's width: the width is
+## set first, the height after.
+func _fit() -> void:
+	var viewport_size := get_viewport_rect().size
+	sheet.size = Vector2(sheet.custom_minimum_size.x, 0.0)
+	sheet.size = sheet.get_combined_minimum_size()
+	sheet.position = ((viewport_size - sheet.size) * 0.5).floor().max(Vector2.ZERO)
+
+func _add(parent: Control, node_name: String, entry: Dictionary, caption: String, tile_size: Vector2) -> void:
+	var tile: Button = make_tile.call(parent, node_name, String(entry.get("item_id", "")), String(entry.get("mod", "")), caption, tile_size, true)
+	_texts[node_name] = String(entry.get("text", "Empty"))
+	if String(entry.get("item_id", "")).is_empty():
+		tile.modulate.a = 0.55
+	tile.pressed.connect(func(): select(node_name))
+	_tiles.append(tile)
+
+## Shows the description of the tile with this name, and rings it.
+func select(node_name: String) -> void:
+	for tile in _tiles:
+		var ring := tile.get_node_or_null("Selected")
+		if ring != null: ring.visible = tile.name == node_name
+	detail.text = _texts.get(node_name, "")
+
+func tile(node_name: String) -> Button:
+	for t in _tiles:
+		if t.name == node_name: return t
+	return null
+
+func close() -> void:
+	if not visible: return
+	hide()
+	closed.emit()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		close()
+		get_viewport().set_input_as_handled()
