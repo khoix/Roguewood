@@ -301,9 +301,10 @@ func _ready() -> void:
 	if not content.errors.is_empty():
 		push_error("Content set %s invalid: %s" % [content.id, str(content.errors)])
 	_catalogue = content.catalogue
-	if content.get("id", "") in ["house", "neon", "tutorial", "practice"]: # UI-13: the tutorial (and UI-39 practice) wear the House theme
+	if content.get("id", "") in ["house", "neon", "salvage", "tutorial", "practice"]: # UI-13: the tutorial (and UI-39 practice) wear the House theme
 		league_theme = LeagueTheme.for_league(content.get("theme", content.get("league_id", "")))
 		if league_theme != null:
+			_dressing.league_room = true # E22-L03: no fallback mural in front of the League's room
 			add_child(league_theme)
 			league_theme.play_music()
 			# A League's own backdrop replaces the House sky behind the lane.

@@ -28,6 +28,18 @@
       }
     },
     {
+      "id": "league.salvage",
+      "name": "Salvage League",
+      "content_set": "salvage",
+      "access": [],
+      "championship": {
+        "gates": [
+          "gate.salvage_champion"
+        ],
+        "text": "Salvage League champion trophy for the Clubhouse shelf."
+      }
+    },
+    {
       "id": "league.house_campaign",
       "name": "House Campaign",
       "content_set": "campaign",
@@ -115,6 +127,31 @@
       "name": "Neon League champion"
     },
     {
+      "id": "gate.miser_moll_cleared",
+      "kind": "boss",
+      "name": "Miser Moll cleared"
+    },
+    {
+      "id": "gate.grimewell_cleared",
+      "kind": "boss",
+      "name": "Grimewell cleared"
+    },
+    {
+      "id": "gate.scrapjack_cleared",
+      "kind": "boss",
+      "name": "Scrapjack cleared"
+    },
+    {
+      "id": "gate.salvage_champion_cleared",
+      "kind": "boss",
+      "name": "The Salvage champion cleared"
+    },
+    {
+      "id": "gate.salvage_champion",
+      "kind": "championship",
+      "name": "Salvage League champion"
+    },
+    {
       "id": "gate.mastery_spare_hand",
       "kind": "mastery",
       "name": "Spare Hand"
@@ -143,6 +180,21 @@
       "id": "gate.mastery_rebound_rescue",
       "kind": "mastery",
       "name": "Rebound Rescue"
+    },
+    {
+      "id": "gate.mastery_mixed_metal",
+      "kind": "mastery",
+      "name": "Mixed Metal"
+    },
+    {
+      "id": "gate.mastery_full_kit",
+      "kind": "mastery",
+      "name": "Full Kit"
+    },
+    {
+      "id": "gate.mastery_rust_proof",
+      "kind": "mastery",
+      "name": "Rust Proof"
     }
   ],
   "objectives": [
@@ -223,6 +275,45 @@
         "gate.mastery_rebound_rescue"
       ],
       "reward": "Rebound Rescue ribbon for the trophy shelf; Second Chance joins the shop pool from your next run."
+    },
+    {
+      "id": "mastery.mixed_metal",
+      "name": "Mixed Metal",
+      "text": "Knock down pins of four different materials in one run.",
+      "metric": "pin_materials",
+      "threshold": 4,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_mixed_metal"
+      ],
+      "reward": "Mixed Metal ribbon for the trophy shelf; Alloy Pin and Mixed Bag join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.full_kit",
+      "name": "Full Kit",
+      "text": "Strike three times in one run with five or more modified pins on the rack.",
+      "metric": "modded_strikes",
+      "threshold": 3,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_full_kit"
+      ],
+      "reward": "Full Kit ribbon for the trophy shelf; Shared, Rebuild and Full Kit join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.rust_proof",
+      "name": "Rust Proof",
+      "text": "Strike three times under Rust in one run.",
+      "metric": "rust_strikes",
+      "threshold": 3,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_rust_proof"
+      ],
+      "reward": "Rust Proof ribbon for the trophy shelf; Mended, Rust Proof and Scrap Pile join the shop pool from your next run."
     }
   ],
   "counters": {

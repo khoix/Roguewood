@@ -20,14 +20,14 @@ Updated 2026-11-25, Wave 15 open (Waves 1–14 merged; Wave 14 closed by PR #69,
 - **Leagues:**
   - **House:** complete. 8 Divisions, 40 items, 4 rivals and a champion, theme, music, 20 celebrations.
   - **Neon:** complete. 8 Divisions, 28 items, 3 rivals and a champion, theme, music, 18 celebrations.
-  - **Salvage:** spec, rules and lane conditions done (E17-L03, E18-C20). Its items, rivals and theme are Wave 15 onward.
+  - **Salvage:** live (E22-L03, Wave 15): 33 items, three rivals and the champion, painted rooms and trophy, code-drawn theme. Its item art (AV-S) is Codex's next.
   - **Royal, Spectral and Foundry:** not started (Phase 3).
 - **Catalogue (2026-11-25):** 123 entries, all playable: 104 items (10 balls, 13 pins, 52 Charms, 7 ball and 5 pin modifications, 9 tactical cards, 8 shop upgrades), 10 boss rules, 6 lane conditions and 3 kits. 107 have final artwork, and 105 have effects and sound.
 - **Merged (PR #70):** UI-A8, the League backdrops and the 3D alley around the lane, every Division dressed; UI-51, the pin placement sheet.
 - **Also merged:** UI-A8b (PR #71), UI-A8c, the House moon's arch (PR #72).
 - **Merged (PR #73):** UI-52; PROX-1; Codex's Miser Moll and Grimewell; Salvage's code-drawn theme (celebrations, music, alley, backdrop, pin deck).
 - **Merged (PR #74):** Codex's Scrapjack and his champion (E21-R10); Salvage's rule pieces for its first items (E18-C22); DC-S1, its unlock spine of six items (E18-C23).
-- **On `claude/roguewood-build`, awaiting merge:** DC-S2 and DC-S3, Salvage's second batch and its six initial Charms (E18-C24, E18-C25); PERF-6, the alley floor's lighting baked (the Web roll back to 10–12 fps); DC-S4a and DC-S4b, the repair pieces, tactical cards and shop upgrades (E18-C26, E18-C27; the owner's decision: repair keeps modifications working through Rust); DC-S5, the eight mastery items and three goals (E18-C28). All 33 Salvage items are written; E22-L03 makes Salvage live. Salvage's items stay out of House and Neon until Salvage goes live.
+- **On `claude/roguewood-build`, awaiting merge:** DC-S2 and DC-S3, Salvage's second batch and its six initial Charms (E18-C24, E18-C25); PERF-6, the alley floor's lighting baked (the Web roll back to 10–12 fps); DC-S4a and DC-S4b, the repair pieces, tactical cards and shop upgrades (E18-C26, E18-C27; the owner's decision: repair keeps modifications working through Rust); DC-S5, the eight mastery items and three goals (E18-C28). All 33 Salvage items are written; E22-L03 made Salvage live (third on the League Board, with Codex's rooms and trophy; its items shared once unlocked). Salvage's items stay out of House and Neon until Salvage goes live.
 - **Not started:** E23 (difficulty, medals, endless polish), E24 (balance), E25 (onboarding and accessibility beyond the tutorial), the phone builds (E26-P), E27 to E29.
 
 ## What was wrong with the earlier plan, and what changes

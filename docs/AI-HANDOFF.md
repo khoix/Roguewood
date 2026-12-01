@@ -295,6 +295,14 @@ The full log (every entry and its checks) is in AI-HANDOFF-HISTORY.md; each item
 - **UI-A8b DONE** (handoffs/UI-A8b.md; owner's play notes on PR #70): the alley's shoulders finished (a pixel board or tile floor with shading, shadows and lamp light; outlined, contact-shaded pieces; a trim board by each gutter), and the pin deck's flicker fixed (UI-A8's low back wall sat 0.4 mm from the cushion's face). JUIA8 now checks that no alley face lies on a pin-deck wall's face. Not tried on a phone.
 - **UI-A8c DONE** (handoffs/UI-A8c.md; owner, 2026-11-25: "Have the moon arch across the sky"): the House moon rises from the trees at the left, crosses in 3 minutes (behind the alley's roof at its peak in portrait), sets at the right and rises again 20 s later; it keeps below the HUD where the sky allows. Not tried on a phone.
 - **PR #74 merged** (owner, 2026-11-30; main `5bb073d`): Scrapjack (E21-R10), E18-C22, DC-S1. Fast-forwarded into `claude/roguewood-build`.
+- **E22-L03 DONE: the Salvage League is live** (handoffs/E22-L03.md; owner, 2026-11-30: go live now; Salvage's items shared once unlocked):
+  - **On the League Board:** third, open from the start, with the Salvage Kit.
+  - **Registry:** its gates and the three mastery goals; all 33 items on their gates or initial, weight 1; `PENDING` emptied.
+  - **Theme:** Codex's nine rooms and trophy bound, with native signs; code-drawn Grit and Warped Boards finishes; the rest of the theme.
+  - **Legacy mural:** removed in front of every League's room (House and Neon too).
+  - **Simulation:** includes Salvage. **Journey:** J22L03 plays it end to end.
+  - **Web:** 53.3 MB package.
+  - **Codex next:** AV-S, Salvage's item art.
 - **Codex's E22-L03-ART integrated** (2026-11-30; `codex/roguewood-build` at `e5e6047`, merged into `claude/roguewood-build`):
   - **Delivered:** Salvage's nine painted rooms (one atlas, nine regions) and its League trophy.
   - **Checks on the merged tree:** unit, content, J22L03PAINT and J22L03TROPHY in both modes, and JUIA8 all PASS.

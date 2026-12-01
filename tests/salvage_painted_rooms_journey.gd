@@ -1,5 +1,6 @@
 extends "res://tests/backdrop_journey.gd"
 ## Painted-room preview only; inherited alley/collision/drift assertions retained.
+const LaneSpec = preload("res://src/simulation/lane_spec.gd")
 func _run() -> void:
 	await _painted_rooms()
 	if failures.is_empty(): print("ROGUEWOOD_SALVAGE_PAINT_OK")
@@ -27,16 +28,17 @@ func _painted_rooms() -> void:
 		if body is StaticBody3D and (String(body.name).begins_with("Kickback") or body.name == "Cushion"):
 			for child in body.get_children():
 				if child is MeshInstance3D: child.material_override = deck
-	# E11's 4.5x2.7m mural at z=-20.5 otherwise occludes every League room.
-	# Hide only this legacy visual in the preview; request production fix from Claude.
+	# E11's 4.5x2.7m mural at z=-20.5 used to occlude every League room. E22-L03 leaves
+	# it out whenever a League theme is on (LiveDressing.league_room); the paired
+	# diagnostic below adds one back to show what it hid.
 	var legacy_murals := 0
-	var legacy_mural: MeshInstance3D
 	for child in lab.lane.get_node("Lane").get_children():
 		if child is MeshInstance3D and child.mesh == lab._dressing._mural_mesh:
-			child.visible = false
-			legacy_mural = child
 			legacy_murals += 1
-	_check(legacy_murals == 1, "preview hides exactly the legacy lane mural")
+	_check(legacy_murals == 0 and lab._dressing.league_room, "a League's lab builds no legacy lane mural")
+	lab._dressing._mural()
+	var legacy_mural: MeshInstance3D = lab._dressing._mesh_child(lab.lane.get_node("Lane"), lab._dressing._mural_mesh, lab._dressing._mural_material, LaneSpec.world(0, 20.5, 2.0) - lab.lane.get_node("Lane").position)
+	legacy_mural.visible = false
 	# Test-only replacement of the stand-in House room. Production hook is Claude's.
 	var room_parent = lab.league_theme.environment.get_parent()
 	room_parent.remove_child(lab.league_theme.environment)

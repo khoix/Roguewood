@@ -5630,6 +5630,51 @@
       }
     },
     {
+      "id": "kit.salvage",
+      "name": "Salvage Kit",
+      "category": "kit",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 0,
+      "resale_price": 0,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "A scrap rack: Two Tin pins are worth half a Wood pin when they fall (though they pay for frames left standing), and two Rubber pins scatter unpredictably.",
+      "synergy_tags": [
+        "material",
+        "rack",
+        "salvage"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
       "id": "charm.dry_side",
       "name": "Dry Side",
       "category": "charm",
@@ -6551,7 +6596,7 @@
       "name": "Chain Pin",
       "category": "pin",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -6610,10 +6655,12 @@
       "name": "Polished Pin",
       "category": "pin",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.grimewell_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 6,
@@ -6665,7 +6712,7 @@
       "name": "Copper Coating",
       "category": "pin_mod",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -6728,10 +6775,12 @@
       "name": "Rebuilt Ball",
       "category": "ball",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.scrapjack_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -6785,10 +6834,12 @@
       "name": "Title Weld",
       "category": "ball_mod",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "championship",
+        "prerequisites": [
+          "gate.salvage_champion"
+        ]
       },
       "earliest_division": 2,
       "purchase_price": 10,
@@ -6840,10 +6891,12 @@
       "name": "Carbon Copy",
       "category": "charm",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.salvage_champion_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 10,
@@ -6892,7 +6945,7 @@
       "name": "Gold Ball",
       "category": "ball",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -6949,7 +7002,7 @@
       "name": "Iron Pin",
       "category": "pin",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7013,7 +7066,7 @@
       "name": "Ballast",
       "category": "ball_mod",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7062,7 +7115,7 @@
       "name": "True Rail",
       "category": "ball_mod",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7111,7 +7164,7 @@
       "name": "Spread",
       "category": "pin_mod",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7164,10 +7217,12 @@
       "name": "Strongbox",
       "category": "pin_mod",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.miser_moll_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 7,
@@ -7216,7 +7271,7 @@
       "name": "Tin Tally",
       "category": "charm",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7269,7 +7324,7 @@
       "name": "Rubber Band",
       "category": "charm",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7322,7 +7377,7 @@
       "name": "Cast Iron",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7375,7 +7430,7 @@
       "name": "Workshop",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7428,7 +7483,7 @@
       "name": "Bare Metal",
       "category": "charm",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7483,7 +7538,7 @@
       "name": "Scrap Dealer",
       "category": "charm",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7535,7 +7590,7 @@
       "name": "Patched Pin",
       "category": "pin",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7588,7 +7643,7 @@
       "name": "Patch",
       "category": "pin_mod",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7644,7 +7699,7 @@
       "name": "Quick Fix",
       "category": "consumable",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7689,7 +7744,7 @@
       "name": "Strip and Refit",
       "category": "consumable",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7734,7 +7789,7 @@
       "name": "Elbow Grease",
       "category": "consumable",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7782,7 +7837,7 @@
       "name": "Repair Bench",
       "category": "shop_upgrade",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7827,7 +7882,7 @@
       "name": "Scrap Stall",
       "category": "shop_upgrade",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -7872,10 +7927,12 @@
       "name": "Alloy Pin",
       "category": "pin",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_mixed_metal"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 6,
@@ -7931,10 +7988,12 @@
       "name": "Shared",
       "category": "pin_mod",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_full_kit"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 6,
@@ -7984,10 +8043,12 @@
       "name": "Rebuild",
       "category": "consumable",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_full_kit"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 5,
@@ -8037,10 +8098,12 @@
       "name": "Mixed Bag",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_mixed_metal"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 6,
@@ -8090,10 +8153,12 @@
       "name": "Full Kit",
       "category": "charm",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_full_kit"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -8145,10 +8210,12 @@
       "name": "Mended",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_rust_proof"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 6,
@@ -8198,10 +8265,12 @@
       "name": "Rust Proof",
       "category": "charm",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_rust_proof"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -8255,10 +8324,12 @@
       "name": "Scrap Pile",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_rust_proof"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 5,

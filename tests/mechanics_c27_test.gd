@@ -23,11 +23,11 @@ static func run() -> Array[String]:
 	var items := {}
 	for item in catalogue.items:
 		items[item.id] = item
-	_expect(IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 0.0),
-		"the four are in the Salvage fixture's catalogue, implemented and not offered yet", failures)
+	_expect(IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 1.0),
+		"the four are in the Salvage fixture's catalogue, implemented and offered (E22-L03)", failures)
 	for set_id in ["house", "neon"]:
 		var there: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(not IDS.any(func(id): return id in there), "%s leaves them out" % set_id, failures)
+		_expect(IDS.all(func(id): return id in there), "%s has them too, once unlocked (E22-L03; owner, 2026-11-30)" % set_id, failures)
 	if not IDS.all(func(id): return items.has(id)):
 		return failures
 	_grease(items, failures)

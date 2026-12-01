@@ -1,0 +1,117 @@
+extends RefCounted
+## E22-L03: the Salvage League is live beside the House and Neon Leagues.
+## - The `salvage` content set loads content/leagues/salvage.json on the production
+##   catalogue and registry: eight Divisions, the House League's targets, recurring rivals.
+## - Openers keep House Oil; features and bosses play their listed lane.
+## - The Salvage Kit (six Wood, two Tin, two Rubber; two Hammer, two Hook, two Spare
+##   Ball cards; $8) is landed and open.
+## - The registry lists the League, open from the start, with its four rival gates, its
+##   title and its three mastery goals; the rewards wait for them; nothing is pending.
+## - The theme: nine painted rooms (E22-L03-ART), a lane finish for every lane, the
+##   flank backdrop, the pin deck, the celebrations and the trophy; the House frames.
+const ContentSet = preload("res://src/rules/content_set.gd")
+const LeagueTheme = preload("res://src/presentation/league_theme.gd")
+const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
+const Soundtrack = preload("res://src/presentation/soundtrack.gd")
+const Shop = preload("res://src/rules/shop.gd")
+const UnlockGraph = preload("res://src/career/unlock_graph.gd")
+const REWARDS := {"pin_mod.strongbox": "gate.miser_moll_cleared", "pin.polished": "gate.grimewell_cleared", "ball.rebuilt": "gate.scrapjack_cleared",
+	"charm.carbon_copy": "gate.salvage_champion_cleared", "ball_mod.title_weld": "gate.salvage_champion",
+	"pin.alloy": "gate.mastery_mixed_metal", "charm.mixed_bag": "gate.mastery_mixed_metal",
+	"pin_mod.shared": "gate.mastery_full_kit", "consumable.rebuild": "gate.mastery_full_kit", "charm.full_kit": "gate.mastery_full_kit",
+	"charm.mended": "gate.mastery_rust_proof", "charm.rust_proof": "gate.mastery_rust_proof", "charm.scrap_pile": "gate.mastery_rust_proof"}
+
+static func run() -> Array[String]:
+	var failures: Array[String] = []
+	var salvage: Dictionary = ContentSet.load_set("salvage")
+	var house: Dictionary = ContentSet.load_set("house")
+	_expect(salvage.errors.is_empty() and salvage.league_id == "league.salvage" and salvage.name == "Salvage League" and salvage.divisions.size() == 8
+		and salvage.unlocks == ContentSet.UNLOCKS and salvage.catalogue.items.size() == house.catalogue.items.size(),
+		"the Salvage League (eight Divisions) loads on the production catalogue and registry: %s" % str(salvage.errors), failures)
+	_expect(ContentSet.PENDING.is_empty(), "no League's items are pending any more", failures)
+	var targets := func(set_data): return set_data.divisions.map(func(d): return d.matches.map(func(m): return int(m.target)))
+	_expect(targets.call(salvage) == targets.call(house), "its provisional targets follow the House League's", failures)
+	_expect(salvage.divisions.all(func(d): return not d.matches[0].has("lane_condition")), "openers keep House Oil", failures)
+	var lanes: Array = salvage.divisions.map(func(d): return [d.matches[1].get("lane_condition", ""), d.matches[2].get("lane_condition", "")])
+	_expect(lanes == [["", "lane_condition.house_oil"], ["lane_condition.grit", "lane_condition.house_oil"], ["lane_condition.warped_boards", "lane_condition.warped_boards"],
+		["lane_condition.grit", "lane_condition.grit"], ["lane_condition.warped_boards", "lane_condition.warped_boards"], ["lane_condition.grit", "lane_condition.grit"],
+		["lane_condition.warped_boards", "lane_condition.warped_boards"], ["lane_condition.grit", "lane_condition.grit"]],
+		"features and bosses play their listed lanes: %s" % str(lanes), failures)
+	_expect(salvage.divisions.map(func(d): return d.matches[2].rival) == ["rival.miser_moll", "rival.grimewell", "rival.scrapjack", "rival.miser_moll", "rival.grimewell",
+		"rival.scrapjack", "rival.miser_moll", "rival.scrapjack_champion"], "Miser Moll, Grimewell and Scrapjack recur; the champion is last", failures)
+	var deck: Array = salvage.kit.deck.duplicate()
+	deck.sort()
+	var pins: Array = salvage.kit.pins.duplicate()
+	pins.sort()
+	_expect(salvage.kits.size() == 1 and salvage.kit.id == "kit.salvage" and salvage.kit.unlock == "initial" and int(salvage.kit.money) == 8
+		and deck == ["ball.hammer", "ball.hammer", "ball.hook", "ball.hook", "ball.spare_ball", "ball.spare_ball"]
+		and pins.count("pin.tin") == 2 and pins.count("pin.rubber") == 2 and pins.count("pin.wood") == 6 and ContentSet.validate_kit(salvage.kit, salvage.catalogue).is_empty(),
+		"the Salvage Kit: a scrap rack, two Hammer, two Hook and two Spare Ball cards, $8", failures)
+	var items := {}
+	for item in salvage.catalogue.items:
+		items[item.id] = item
+	_expect(items["kit.salvage"].completeness.mechanics, "the Salvage Kit is landed", failures)
+	for id in REWARDS:
+		_expect(items[id].unlock.kind != "initial" and items[id].unlock.prerequisites == [REWARDS[id]], "%s waits for %s" % [id, REWARDS[id]], failures)
+	var graph: Dictionary = ContentSet.career_graph()
+	_expect(graph.get("errors", []).is_empty() and graph.leagues.has("league.salvage") and graph.get("league_of_set", {}).get("salvage", "") == "league.salvage",
+		"the registry lists the Salvage League: %s" % str(graph.get("errors", [])), failures)
+	var fresh := {"unlocked": [], "first_clears": {}, "championships": {}, "mastery": {}, "records": {}}
+	_expect(UnlockGraph.league_access(graph, fresh, "league.salvage").is_empty(), "it is open to a new Career", failures)
+	for gate in REWARDS.values():
+		_expect(graph.gates.has(gate), "%s is registered" % gate, failures)
+	var goals: Array = graph.objectives.filter(func(o): return o.id in ["mastery.mixed_metal", "mastery.full_kit", "mastery.rust_proof"])
+	_expect(goals.size() == 3 and goals.all(func(o): return o.scope == "attempt"), "its three mastery goals are registered, each within a run", failures)
+	_specialists(salvage, failures)
+	_theme(salvage, failures)
+	return failures
+
+## E22-L03: the theme bound live.
+static func _theme(salvage: Dictionary, failures: Array[String]) -> void:
+	var theme = LeagueTheme.for_league("league.salvage")
+	_expect(theme != null, "the Salvage League has a theme", failures)
+	if theme == null:
+		return
+	_expect(range(1, 9).all(func(d): return theme.stage(d, false).environment_id == "environment.league.salvage.division_%02d" % d)
+		and theme.stage(8, true).environment_id == "environment.league.salvage.championship"
+		and theme.manifest.stages.all(func(s): return ResourceLoader.exists(theme._asset(s.environment_id)) and ResourceLoader.exists(theme._asset(s.backdrop_id))),
+		"stages: each Division's painted room and the Championship resolve", failures)
+	var room: Node3D = (load(theme._asset("environment.league.salvage.division_03")) as PackedScene).instantiate()
+	room._ready()
+	_expect(room.get_node_or_null("SalvageBackdrop") != null and room.get_node("DivisionTitle").text == "DIVISION 03" and room.get_node("LeagueTitle").text == "SALVAGE",
+		"a room shows its painted wall and its sign", failures)
+	room.free()
+	var listed := {}
+	for d in salvage.divisions:
+		for m in d.matches:
+			if m.has("lane_condition"): listed[m.lane_condition] = true
+	var finishes: Array = theme.manifest.lanes.map(func(l): return l.condition_id)
+	_expect(listed.keys().all(func(c): return c in finishes) and theme.manifest.lanes.all(func(l): return ResourceLoader.exists(theme._asset(l.visual_id))),
+		"every lane the League lists has a finish: %s" % str(listed.keys()), failures)
+	var grit: ShaderMaterial = load(theme._asset("lane_visual.lane_condition.grit"))
+	_expect(grit != null and int(grit.get_shader_parameter("finish")) == 1 and not "TIME" in grit.shader.code, "Grit's finish is a static shader", failures)
+	_expect(Soundtrack.has("league.salvage"), "the music resolves", failures)
+	_expect(ResourceLoader.exists(theme.manifest.pin_deck) and ResourceLoader.exists(theme._asset("trophy.salvage")), "the pin deck and the trophy resolve", failures)
+	_expect(bool(theme.manifest.get("celebrations_complete", false)) and LeagueTheme.celebration_gaps(theme.manifest, ["rival.miser_moll", "rival.grimewell", "rival.scrapjack", "rival.scrapjack_champion"]).is_empty(),
+		"the celebrations are complete: five strikes, five spares, two per rival", failures)
+	var flank: Control = theme.flank()
+	_expect(flank != null and "reduced" in flank and flank.get_meta("backdrop_id") == "backdrop.ui.salvage.normal", "the flank backdrop loads and can be stilled", failures)
+	if flank != null: flank.free()
+	theme.free()
+	UiTheme.use_kit("league.salvage")
+	_expect(UiTheme.kit_id() == "house", "Salvage has no frame kit of its own: it keeps the House frames", failures)
+
+static func _specialists(salvage: Dictionary, failures: Array[String]) -> void:
+	_expect(salvage.specialists.tags == ["material", "modification", "repair", "rack", "economy"] and int(salvage.specialists.weight) == 2,
+		"Salvage names its specialist tags", failures)
+	var biased = Shop.create(salvage.catalogue, 11)
+	biased.specialists = salvage.specialists
+	var items := {}
+	for item in salvage.catalogue.items:
+		items[item.id] = item
+	_expect(biased.pool_weight(items["charm.tin_tally"]) == 2.0 and biased.pool_weight(items["pin_mod.patch"]) == 2.0 and biased.pool_weight(items["charm.trophy_case"]) == 1.0,
+		"a specialist counts twice in Salvage", failures)
+
+static func _expect(condition: bool, label: String, failures: Array[String]) -> void:
+	if not condition:
+		failures.append(label)

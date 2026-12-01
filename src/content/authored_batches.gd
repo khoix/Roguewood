@@ -67,8 +67,8 @@ static func validate(batches: Array, catalogue: Dictionary, graph_errors: Array 
 		if definitions.size() + landed.size() == 0 or definitions.size() + landed.size() > BATCH_LIMIT:
 			errors.append("%s: 1 to %d definitions" % [label, BATCH_LIMIT])
 		for entry in landed:
-			if not entry is Dictionary or not shipped.has(entry.get("id")) or not RegEx.create_from_string("^E18-C\\d\\d$").search(str(entry.get("landed_in", ""))) or not entry.get("design") is Dictionary:
-				errors.append("%s: a landed entry names a catalogue item, its E18-Cxx batch and its design: %s" % [label, str(entry.get("id") if entry is Dictionary else entry)])
+			if not entry is Dictionary or not shipped.has(entry.get("id")) or not RegEx.create_from_string("^(E18-C\\d\\d|E22-L\\d\\d)$").search(str(entry.get("landed_in", ""))) or not entry.get("design") is Dictionary:
+				errors.append("%s: a landed entry names a catalogue item, its E18-Cxx (or E22-Lxx) batch and its design: %s" % [label, str(entry.get("id") if entry is Dictionary else entry)])
 		for definition in definitions:
 			errors.append_array(_definition(definition, shipped, signatures, label))
 	# Schema, IDs, prefixes, triggers and incompatibilities as one prospective catalogue.

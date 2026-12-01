@@ -154,6 +154,8 @@ jobs:
           xvfb-run -a python3 tools/qa.py e2e --journey J22L01 --rendered
           python3 tools/qa.py e2e --journey J22L02
           xvfb-run -a python3 tools/qa.py e2e --journey J22L02 --rendered
+          python3 tools/qa.py e2e --journey J22L03
+          xvfb-run -a python3 tools/qa.py e2e --journey J22L03 --rendered
           python3 tools/qa.py e2e --journey J11
           xvfb-run -a python3 tools/qa.py e2e --journey J11 --rendered
           python3 tools/qa.py e2e --journey JTUT

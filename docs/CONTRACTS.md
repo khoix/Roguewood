@@ -271,3 +271,10 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
   - condition `modified_min` (1..10): at least that many pins carry a modification.
 - **Career metrics:** `modded_strikes` (a strike with five or more modified pins on the run's rack) and `rust_strikes` (a strike while Rust is in force), counted per frame like `strikes`, in Career and attempt scope. `frame_stats` takes a sixth argument, `{modified, rust}`.
 - **The three goals** (Mixed Metal, Full Kit, Rust Proof) are written in batch E17-D23 under `mastery_goals`. E22-L03 binds them into content/career/unlocks.json with the items' unlock fields, so House and Neon never show them before Salvage is live.
+
+**E22-L03 (the Salvage League live):**
+- **Content set `salvage`:** content/leagues/salvage.json on the production catalogue and registry (`league.salvage`, open from the start, third on the board).
+- **`ContentSet.PENDING` is empty.** A later League lists its items there until it is live. Once unlocked, a League's items join every League's shop (owner, 2026-11-30).
+- **The League theme manifest's `lanes`** may name finishes for any lane condition. Salvage's are ShaderMaterials of assets/leagues/salvage/lane.gdshader, with `finish` 0 (House Oil), 1 (Grit) or 2 (Warped Boards), drawn over the zones LaneSpec uses.
+- **`LiveDressing.league_room`:** true in a lab wearing a League theme, where E11's fallback mural is not built.
+- **Landed batch entries** may name an `E22-Lxx` integration as `landed_in` (the Salvage Kit, landed by E22-L03).

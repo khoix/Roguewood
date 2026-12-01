@@ -8,7 +8,8 @@ extends Node
 ##   material and geometry are untouched.
 ## - The League's music loops on the Master bus, quietly, for the whole attempt.
 const Soundtrack = preload("res://src/presentation/soundtrack.gd")
-const MANIFESTS := {"league.house": "res://assets/leagues/house/manifest.json", "league.neon": "res://assets/leagues/neon/manifest.json"}
+const MANIFESTS := {"league.house": "res://assets/leagues/house/manifest.json", "league.neon": "res://assets/leagues/neon/manifest.json",
+	"league.salvage": "res://assets/leagues/salvage/manifest.json"} # E22-L03
 const MUSIC_DB := -18.0
 
 var manifest: Dictionary = {}
