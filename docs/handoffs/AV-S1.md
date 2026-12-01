@@ -1,4 +1,4 @@
-# AV-S1 — Salvage unlock-spine identity checkpoint
+# AV-S1 — Salvage unlock-spine partial checkpoint
 
 Status: IN_PROGRESS, 2026-12-01. Timer 01:18:28–01:28:28 UTC.
 Coordinator 242fa0c (Wave 15 close/Wave 16 claims) merged with merge commit 6a5d3dd.
@@ -57,10 +57,10 @@ No physical-phone, speaker or performance claim.
    adapters, preserving all collision/physics and the rotating ball markers.
 3. Add resolver-driven activation/sound and reduced-motion cues: Chain's actual
    fallen-neighbour links; Polished resisting Dull Pins; Copper's money versus
-   Value under Frugal House; Rebuilt's carried-modification count; Title Weld
-   surviving Rust while others dim; Carbon Copy's rightward Charm link and the
+   Value under Frugal House; Rebuilt's activation (count now delivered); Title Weld
+   surviving Rust while others dim; Carbon Copy's activation (rightward link now delivered) and the
    authoritative Copy of X log. No independent presentation reward arithmetic.
-4. Create JAVS1 as an extension of J03C23 with actual native art observations,
+4. Extend the registered JAVS1 extension of J03C23 with remaining native art observations,
    shop/Binder captures and reduced/negative cases; add it to QA/CI's art shard.
    Extend contact evidence to activation/sound/reduced resources. Enable artwork
    and effects_audio only after all required slots and native checks resolve.
@@ -75,3 +75,48 @@ Runtime: see E21-R08 for pinned binary. This session discovered DISPLAY=:0 with
 XAUTHORITY=/dev/shm/codex-orbit-desktop/runtime-rzvbzH/Xauthority, writable XDG
 under /tmp/rw-xdg, LP_NUM_THREADS=2. Web retry also sets
 PLAYWRIGHT_BROWSERS_PATH=/tmp/rw-playwright. Rediscover display path on resume.
+
+## Session 2 — inventory cues (2026-12-01, 03:20:45–03:30:45 UTC limit)
+
+Coordinator 60ff3b4 merged with merge commit 3f7c730. AV-S1 remains partial.
+Added read-only salvage_s1_presentation.gd: Carbon Copy connects to the actual
+next Charm and names it in its tooltip; Rebuilt Ball displays the actual card's
+carried-modification count, including under Rust. Horizontal and wrapped layouts
+have static connectors, identical under reduced motion. Both overlays hide when
+ability effects are disabled. No catalogue fields or game mechanics changed.
+
+JAVS1 is now registered in QA and CI's art shard. It inherits J03C23's actual
+throws and independent score/log checks, adds twelve native captures, validates
+inventory order, absent/rightmost source, counter data, reduced motion, effects
+off, and unchanged inventory. Initial capture checks caught the intro reaction
+hiding the Charm rail: the journey now waits for the rail to be visible.
+Visual inspection also found the landscape panel hiding the connector; its
+presentation layer now draws above that background.
+
+This session: unit/content PASS; JAVS1 headless/rendered PASS before the final
+layer fix, with final reruns recorded below. PACK-A found no image changes.
+No new raster/audio source. Existing source hash is unchanged. The fixture uses
+C20's unthemed lane, not the live Salvage environment; its legacy mural is not
+an environment regression. No phone/audio/performance review claimed.
+
+Owner review: artifacts/av-s1/native/rendered/s1_{moll,grimewell,rust}_{portrait,landscape}_{normal,reduced}.png.
+Especially s1_grimewell_portrait_reduced.png (counter/link) and
+s1_rust_landscape_normal.png (Rust/counter/link). Images remain ignored locally.
+
+Exact next step: finish the six items' in_play resources, beginning with Chain,
+Polished and Rebuilt, then Copper/Title Weld modification treatments. Finish
+resolver-driven activations, sounds and reduced-motion resources and Title Weld's
+visible Rust survival. Extend JAVS1 to these plus shop/Binder and negative cases.
+Carbon Copy link and Rebuilt history count are already implemented; do not redo.
+Completion flags remain false until every required slot and check resolves.
+AV-S2 remains NOT_STARTED. Continue the checklist above from step 2.
+
+Final validation: unit/content and PACK-A check PASS. Final-layer JAVS1 headless
+PASS (17 s). Earlier Web PASS: index.pck 55,679,436 bytes (55.68/60 MB).
+The first final-layer reruns hit sandbox socket/X11 access errors; rerun with
+network/display access without weakening X access controls. See final result below.
+
+Final-layer rendered JAVS1 PASS (21 s); Rust landscape capture visually
+confirms the copper connector above the panel and the 2-mod counter.
+Final-layer Web rerun was still pending while preparing the timed checkpoint;
+resume by checking /tmp/rw7-z-web-retry.log if no result is recorded below.

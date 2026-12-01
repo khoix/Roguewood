@@ -27,6 +27,7 @@ var neon_n2: Node2D
 var neon_n3: Node2D
 var neon_n4: Node2D
 var neon_n5: Node2D
+var salvage_s1: Node2D
 func _ready() -> void:
 	name = "AbilityDirector"
 	marquee = TextureRect.new()
@@ -96,6 +97,9 @@ func _ready() -> void:
 	neon_n5.lab = lab
 	neon_n5.director = self
 	lab.motion.add_child(neon_n5)
+	salvage_s1 = preload("res://src/presentation/salvage_s1_presentation.gd").new()
+	salvage_s1.lab = lab
+	lab.motion.add_child(salvage_s1)
 func _process(_delta: float) -> void:
 	if lab.run != null:
 		marquee.visible = lab.run.charms.any(func(e): return e.item_id == "charm.opening_act")

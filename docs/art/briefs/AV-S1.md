@@ -44,3 +44,14 @@ Only icon/card/rarity_treatment slots are assigned in this checkpoint. Both
 completion flags remain unchanged/false; in_play, activation, sound and
 reduced_motion remain for the next session. Canonical card frames retain the
 existing rarity language. Native 270x386 cards plus 44/72px icons reviewed.
+
+## Session 2 pre-implementation plan (2026-12-01 03:20:45–03:30:45 UTC)
+
+Read-only native cues for charm.carbon_copy and ball.rebuilt; no new raster,
+asset slot or completeness-flag changes. Carbon Copy links its actual rightward
+inventory neighbour, including wrapped portrait layout and no-target state.
+Rebuilt's hand badge reads the card's authoritative growth (mods carried), never
+calculates a reward. Original code-drawn copper/ivory overlays; no donor art.
+JAVS1 extends unchanged J03C23, retains all scoring assertions, checks inventory
+immutability, target selection, count under Rust, normal/reduced and both sizes.
+Capture plan: Moll copy link, Grimewell counter, Champion counter under Rust.

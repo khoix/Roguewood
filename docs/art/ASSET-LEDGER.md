@@ -1659,3 +1659,7 @@ regions, no pixel editing. Prompt and plan: briefs/AV-S1.md. PACK-A applied.
 | Source | SHA-256 |
 |---|---|
 | `assets/items/salvage/source.AV-S1.png` | `05bed1c0246d57bce1ea33e3beabc104ee4b95e96c8efe546fd470bf1def8b80` |
+
+AV-S1 session 2: original repository-authored static copper connector and card
+history-label presentation in src/presentation/salvage_s1_presentation.gd; no
+external source or new raster/audio. Existing atlas hash above unchanged.
