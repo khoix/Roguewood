@@ -16,6 +16,14 @@ func _confirm(control) -> void:
 		spread_captured = true
 	await super._confirm(control)
 
+func _division_one_shop() -> void:
+	# Real controlled gutters exercise the standing payout before the usual win.
+	await _rule_frame([GUTTER,GUTTER],[0.0,0.0],"AV-S2 Strongbox standing")
+	_check(paid_captures.has("s2_paid_pin_mod_strongbox"), "native standing Strongbox capture")
+	_check(lab.motion.abilities.history.any(func(e): return e.id == "pin_mod.strongbox" and e.audio_played and e.details.amount == 2), "native standing Strongbox audio")
+	await _focus_accept(lab.next_rack)
+	await super._division_one_shop()
+
 func _win(label: String) -> void:
 	await _aim()
 	for i in 12: await process_frame
@@ -37,6 +45,7 @@ func _champion_batch() -> void:
 	_check(spread_captured, "native Spread offer captured before purchase")
 	_check(roll_captures.has("rail") and roll_captures.has("ballast"), "native True Rail and Ballast roll signals captured")
 	_check(gold_rolls_checked > 0, "live Gold material checked after real throws")
+	await _audio_checkpoint()
 
 func _surface(body: Node3D) -> Material:
 	for child in body.get_children():
@@ -231,6 +240,7 @@ func _s2_effects(enabled: bool) -> void:
 
 func _scored() -> Dictionary:
 	for tick in ROLL_FRAMES * 4:
+		OS.delay_msec(16) # Dummy audio mixes on wall time, not fixed simulation fps.
 		var glyph = lab.motion.abilities.glyph
 		if lab.state in ["scoring", "frame_done"] and glyph.style != null and glyph.age < glyph.style.duration and glyph.style.item_id in preload("res://src/presentation/salvage_s2_events.gd").IDS:
 			var id: String = glyph.style.item_id
@@ -249,8 +259,36 @@ func _scored() -> Dictionary:
 			var events: Array = lab.motion.abilities.history.slice(paid_start)
 			var rules: Array = scored.frame.context.get("rival_rules",[])
 			if "boss_rule.frugal_house" in rules: _check(not events.any(func(e): return e.id in ["ball.gold","pin_mod.strongbox"]), "Frugal House never displays unpaid dollars")
+			if scored.result.get("category", "") == "strike": _check(not events.any(func(e): return e.id == "pin_mod.strongbox"), "fallen Strongbox has no payout cue/sound")
 			if "boss_rule.rust" in rules: _check(not events.any(func(e): return e.id == "pin_mod.spread"), "Rust never displays a suppressed Spread payment")
 			return scored
 		await process_frame
 	_check(false,"paid opening reveal finishes")
 	return lab.scored_frames[-1]
+
+
+func _audio_checkpoint() -> void:
+	var director = lab.motion.abilities
+	var sound = lab.motion.sound
+	for id in BATCH:
+		_check(director.history.any(func(e): return e.id == id and e.audio_played and not e.skipped), "native AV-S2 audio dispatched: " + id)
+	_check(sound.max_active > 0 and sound.max_active <= 4, "AV-S2 audio respects four-voice cap")
+	# These are observed-event presentation probes, not new rule outcomes.
+	var observed: Array = director.history.filter(func(e): return e.id in BATCH and e.audio_played)
+	for id in BATCH:
+		var candidates := observed.filter(func(e): return e.id == id)
+		if candidates.is_empty(): continue
+		var e: Dictionary = candidates[0]
+		var before: int = sound.played
+		director.cue(id,e.event,true,e.details)
+		_check(sound.played == before and not director.history[-1].audio_played,"skipped sound quiet: " + id)
+		OS.delay_msec(450)
+		await process_frame
+		var muted: bool = sound.muted
+		sound.muted = true
+		director.cue(id,e.event,false,e.details)
+		_check(sound.played == before and not director.history[-1].audio_played,"muted sound quiet: " + id)
+		sound.muted = false
+		director.cue(id,e.event,false,e.details)
+		_check(sound.played > before and director.history[-1].audio_played,"unmuted same-event positive control: " + id)
+		sound.muted = muted

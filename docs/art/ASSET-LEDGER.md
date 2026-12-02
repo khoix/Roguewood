@@ -1864,3 +1864,25 @@ reduced setting. Original atlas provenance unchanged.
 | `assets/items/salvage/reduced_motion.ball_mod.ballast.tres` | `cfb590329a8c1687fbc22f911084251a2ea5d1fa6f09edfd20c14c5157c8ae7c` |
 | `assets/items/salvage/activation.ball_mod.true_rail.tres` | `922cb5641e60cb9d2a3635a7b51b56bf3e3c22a106ebdcab3cea6492fd71cda5` |
 | `assets/items/salvage/reduced_motion.ball_mod.true_rail.tres` | `82b36339486110cfdaf1f75b6d4016a15e16ca86f166de29d049e9a598b89392` |
+
+
+### AV-S2 Session 17 — six material sounds
+
+Original deterministic procedural foley, no recordings or external samples.
+Authoring: tools/author_salvage_s2_audio.py layers the existing author_foley.py
+material synthesizer. Mono 22,050 Hz / 16-bit PCM; 0.28–0.38 seconds, every
+peak -6.745 dBFS, 3 ms attack/12 ms tail taper, Godot compression mode 2.
+Detailed recipes/peak/RMS are assets/audio/salvage_s2_sources.json. These sounds
+are event identities, not a literal count of paid coins or physical impacts.
+
+| Resource | SHA-256 |
+|---|---|
+| `tools/author_salvage_s2_audio.py` | `6245b02a95a1c6f58038affba4a6c16689b691a9912916910d7756d96c6d0099` |
+| `tools/author_foley.py` | `05f2f6ff2bf7af1024bdc5e9cadac5ba1ae9aea2e844c4187ddfae0167614284` |
+| `assets/audio/salvage_s2_sources.json` | `28901a058f089ac35cf7dc38ec62f02ede94e5d624bb4bc09b17277d80c2cebb` |
+| `assets/audio/sound.ball.gold.wav` | `d6b9ed7bf1a8db919c7604151b6bded693c228643a1d6d0aa29f247dc51b81ce` |
+| `assets/audio/sound.pin.iron.wav` | `cb250afa2d60678dc0c185d181410d851150adbb326806d09988bc9c1015d9ca` |
+| `assets/audio/sound.ball_mod.ballast.wav` | `8d5b3d2631a9ba8c752f72fe42e2b28b70114e3156ba5a8f628023ae2fc3b414` |
+| `assets/audio/sound.ball_mod.true_rail.wav` | `3efca9feb50b0da03481980b99f978e81f4d6c5a245fe740c5706e1b056c3bf9` |
+| `assets/audio/sound.pin_mod.spread.wav` | `9d8be8a4f4e6b2d5678ee5769e17820e520c8c028bb0f1a1914d16fef2ac0d84` |
+| `assets/audio/sound.pin_mod.strongbox.wav` | `f569bef0d784c9cddb0421937bc5d3d9c71b099a786e410ca5b62b156e748e97` |

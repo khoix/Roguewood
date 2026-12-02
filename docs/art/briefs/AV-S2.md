@@ -85,3 +85,17 @@ the matching applied lane rule exists; Rust/absent rule stays quiet. Native
 JAVS2 throws validate details, one cue per launch and reduced setting; capture
 s2_ballast_activation and s2_true_rail_activation. Unit/content, both journey
 modes, texture policy and isolated Web; flags remain false.
+
+
+Session 17 before-work plan (2026-12-02 20:23:34 UTC; stop 20:33:34):
+Six sound slots: ball.gold, pin.iron, ball_mod.ballast, ball_mod.true_rail,
+pin_mod.spread, pin_mod.strongbox. Original deterministic procedural foley,
+using the existing author_foley.py generator plus AV-S2-specific pitches/layers:
+Gold short coin pair, Iron low dense ring, Ballast low weight double knock,
+True Rail short slide/catch, Spread paired linked clinks, Strongbox latch/clunk.
+No external recordings. Manifest records PCM hashes/peak/RMS and recipes.
+JAVS2: native audio dispatch for all six; add a real two-gutter opener frame for
+Strongbox and its paid capture, retain strike absence/Frugal/Rust checks; skipped
+and muted observed-event probes with unmuted controls. Dummy audio evidence is
+not subjective listening. Unit/content/JAVS2 both modes, texture policy, isolated
+Web under 60 MB. Catalogue only six sounds; flags unchanged.

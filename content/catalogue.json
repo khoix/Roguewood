@@ -6981,7 +6981,7 @@
         "in_play": "res://assets/items/salvage/in_play.ball.gold.tres",
         "rarity_treatment": "res://assets/items/d01/rarity_treatment.ball.gold.tres",
         "activation": "res://assets/items/salvage/activation.ball.gold.tres",
-        "sound": "",
+        "sound": "res://assets/audio/sound.ball.gold.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.ball.gold.tres"
       },
       "completeness": {
@@ -7045,7 +7045,7 @@
         "in_play": "res://assets/items/salvage/in_play.pin.iron.tres",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin.iron.tres",
         "activation": "res://assets/items/salvage/activation.pin.iron.tres",
-        "sound": "",
+        "sound": "res://assets/audio/sound.pin.iron.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.pin.iron.tres"
       },
       "completeness": {
@@ -7093,7 +7093,7 @@
         "in_play": "res://assets/items/salvage/in_play.ball_mod.ballast.tscn",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.ball_mod.ballast.tres",
         "activation": "res://assets/items/salvage/activation.ball_mod.ballast.tres",
-        "sound": "",
+        "sound": "res://assets/audio/sound.ball_mod.ballast.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.ball_mod.ballast.tres"
       },
       "completeness": {
@@ -7142,7 +7142,7 @@
         "in_play": "res://assets/items/salvage/in_play.ball_mod.true_rail.tscn",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.ball_mod.true_rail.tres",
         "activation": "res://assets/items/salvage/activation.ball_mod.true_rail.tres",
-        "sound": "",
+        "sound": "res://assets/audio/sound.ball_mod.true_rail.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.ball_mod.true_rail.tres"
       },
       "completeness": {
@@ -7198,7 +7198,7 @@
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin_mod.spread.tres",
         "activation": "res://assets/items/salvage/activation.pin_mod.spread.tres",
-        "sound": "",
+        "sound": "res://assets/audio/sound.pin_mod.spread.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.pin_mod.spread.tres"
       },
       "completeness": {
@@ -7253,7 +7253,7 @@
         "in_play": "res://assets/items/salvage/in_play.pin_mod.strongbox.tscn",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin_mod.strongbox.tres",
         "activation": "res://assets/items/salvage/activation.pin_mod.strongbox.tres",
-        "sound": "",
+        "sound": "res://assets/audio/sound.pin_mod.strongbox.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.pin_mod.strongbox.tres"
       },
       "completeness": {
