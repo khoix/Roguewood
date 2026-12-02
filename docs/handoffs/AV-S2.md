@@ -66,4 +66,62 @@ Enable artwork/effects_audio only after required slots and evidence are complete
 Run texture/unit/content, affected headless/rendered journeys and isolated Web;
 append provenance and update this handoff/index. No Wave 17 work.
 
-Next timed session scheduled for 2026-12-02 04:44:03 UTC (ten minutes).
+Session 12 resumed at the scheduled time; see the newer checkpoint below.
+
+
+## Session 12 — live Gold and Iron checkpoint
+
+2026-12-02 04:44:03 UTC start; deadline 04:54:03 UTC. Coordinator 61739d5
+remains integrated; fetch/merge found no advancement. Previous pushed identity
+checkpoint: 2dac8c1d3113b6800ac708e453fdcac971c4d653.
+
+Gold's inherited in_play scene was a preview model: dress_ball only consumes a
+Material, so it never dressed the live ball. The two new in_play materials now
+use the existing adapters on actual Gold balls and Iron pins. Gold has brass
+panels, dark seams, a coin slot and three pips; Iron has charcoal steel, rivets
+and a copper collar. Local-coordinate markings turn with the physical bodies.
+The three original finger holes and six roll spots remain. No new meshes,
+colliders, animation, or gameplay writes.
+
+Catalogue semantic audit: exactly ball.gold/assets/in_play and pin.iron/assets/in_play
+changed. All flags, mechanics, prices and unlocks are unchanged. Source PNGs,
+card/icon assets and D01's historical preview scene are unchanged. Shader and
+resource hashes/provenance are in ASSET-LEDGER; before-work scope in AV-S2 brief.
+
+JAVS2 now checks real held and thrown Gold materials and real Iron material,
+two physical hulls/1.5x mass, retained ball holes/roll markers and unchanged
+inventory. Diagnostic captures move the real camera and temporarily hide only
+the assist controls; restore camera, controls and unarmed state before native
+throws. Native independent bank/payout/physics assertions remain inherited.
+No portrait normal-play visibility or physical phone experience is inferred
+from the unobstructed diagnostic views: the assist panel covers the held ball
+in this fixture's normal portrait view.
+
+New owner review, under artifacts/av-s2/native/rendered/:
+- s2_{moll,grimewell,rust}_held_gold.png — ordinary gameplay view.
+- s2_{moll,grimewell,rust}_gold_detail.png — production Gold body, diagnostic camera.
+- s2_{moll,grimewell,rust}_iron_detail.png — production Iron body, diagnostic camera.
+
+Exact resume (supersedes the earlier Gold/Iron request): implement Ballast,
+True Rail, Spread and Strongbox modification treatments. Spread must read the
+actual selected neighbour (run.mod_links), drawn on rack map and pin deck;
+use the effective loadout to dim suppressed modifications under Rust. Preserve
+Ballast's mass and True Rail's held-line roll signals. Then six activations,
+sounds and reduced resources, Strongbox standing/not-standing, paid/quiet and
+native settings/Shop/Binder evidence before completion flags. Existing Gold,
+True Rail and Spread text requests above still belong to the coordinator.
+No Wave 17 work. Recommended next effort: Medium–High.
+
+Session 12 final Godot validation: unit PASS (51s), content PASS (11s), JAVS2
+headless PASS (29s), JAVS2 rendered PASS (33s). Texture policy and git diff checks
+pass. Catalogue audit confirms exactly the two in_play slots above. Inspected
+final Gold details under Moll/Rust and Iron under Grimewell, plus ordinary held
+view; dark holes and roll markers remain, steel/copper reads independently of
+Dull/Rust. Shader has no time dependency. No activation/audio or modifier
+completion is claimed; no phone hardware check. The original art-shard CI step
+already runs JAVS2 in both modes; its required capture list now includes all nine
+new captures. No workflow rewrite was needed.
+
+Final isolated Web PASS (65s): index.pck 56,056,340 bytes / 60 MB, +3,560 bytes
+from the painted-identity checkpoint; budget unchanged. Session checkpoint is
+ready for coordinator integration; AV-S2 as a whole remains IN_PROGRESS.

@@ -1,13 +1,13 @@
 # Wave 16 Codex — delivery index
 
-Wave IN_PROGRESS. Branch codex/roguewood-build. Session 11:
-2026-12-01 23:53:45–2026-12-02 00:03:45 UTC (ten-minute limit).
+Wave IN_PROGRESS. Branch codex/roguewood-build. Session 12:
+2026-12-02 04:44:03–04:54:03 UTC (ten-minute limit).
 Coordinator 61739d5 already merged by f6abff7. No main push, PR, rebase or force-push.
 
 | Item | State | Handoff |
 |---|---|---|
 | AV-S1: six unlock-spine items | DONE; all required art/effects flags enabled | [AV-S1.md](AV-S1.md), Session 10 |
-| AV-S2: six opening-pool items | IN_PROGRESS; painted identities delivered, flags unchanged | [AV-S2.md](AV-S2.md) |
+| AV-S2: six opening-pool items | IN_PROGRESS; identities plus Gold/Iron live finishes, flags unchanged | [AV-S2.md](AV-S2.md) |
 
 AV-S1 delivers Chain Pin, Polished Pin, Copper Coating, Rebuilt Ball, Title Weld
 and Carbon Copy: painted card/icon identities, rarity treatments, applicable
@@ -45,9 +45,21 @@ Owner review:
 - artifacts/av-s2/native/rendered/s2_spread_offer.png — real purchase sheet.
 - artifacts/av-s2/native/rendered/s2_{moll,grimewell,rust}_inventory.png — native Gold hands.
 
-Exact resume: follow AV-S2.md, starting actual Gold/Iron spatial materials and
-modification treatments, especially Spread's selected-neighbour reach. Then
+Session 12 adds actual Gold/Iron spatial materials through existing adapters;
+only two in_play slots change. JAVS2 adds real held/thrown material assertions,
+Iron hull/mass checks and nine native/diagnostic captures. See AV-S2.md Session 12.
+
+Exact resume: follow AV-S2.md, starting the four modification treatments,
+especially Spread's selected-neighbour reach. Then
 activation/audio/reduced resources and native paid/quiet/settings/Shop/Binder
 checks before completion flags. Coordinator requests for Gold/True Rail/Spread
 UI text are recorded there. Wave 16 remains open; no Wave 17 work.
-Next ten-minute session scheduled for 2026-12-02 04:44:03 UTC.
+The scheduled 04:44 UTC session has run. No further automation created.
+Owner review: artifacts/av-s2/native/rendered/s2_{moll,grimewell,rust}_{held_gold,gold_detail,iron_detail}.png.
+Gold/Iron detail views are diagnostic camera captures with assist controls hidden.
+
+Session 12 final checks: unit 51s, content 11s, JAVS2 headless 29s and rendered
+33s, all PASS. Texture policy/diff/catalogue scope checks PASS. Reviewed native
+and diagnostic surfaces; assistance-panel occlusion in the ordinary portrait
+fixture is documented rather than hidden by the diagnostic evidence.
+Final isolated Web PASS (65s): index.pck 56,056,340 bytes / 60 MB; budget unchanged.

@@ -35,3 +35,13 @@ Add JAVS2 identity-stage native evidence on J03C24: capture Spread's real offer
 before buying it and the boss hand inventories; assert Gold's resolved card and
 retain all independent scoring/physics/link checks. These captures do not claim
 spatial overlays or activations are complete.
+
+Session 12 before-work scope (2026-12-02 04:44:03–04:54:03 UTC):
+Gold Ball and Iron Pin live in_play materials only. Original shader adaptation
+of retained D01 Gold panel motif and AV-S2 Iron steel/rivet/copper identity;
+no new raster generation, no donor textures. Preserve finger holes, turning
+roll spots, mesh dimensions and physics. Only these two catalogue in_play
+slots change; completion flags stay false. Extend JAVS2 with real held Gold,
+real Iron and diagnostic close views; assert inventory and physical properties
+are unchanged. Run unit/content, JAVS2 headless/rendered, texture check and
+isolated Web. Defer all four modification treatments and paid effects/audio.

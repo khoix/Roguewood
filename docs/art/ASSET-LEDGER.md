@@ -1774,3 +1774,19 @@ reuses its existing D01 source/resources unchanged. No activation/audio claim.
 | `assets/items/salvage/icon.pin_mod.strongbox.tres` | `83c99013ba9b13bdbe1fa09d2aa7127ada587511a2e9782517f868117c9c165e` |
 | `assets/items/salvage/card.pin_mod.strongbox.tres` | `83c99013ba9b13bdbe1fa09d2aa7127ada587511a2e9782517f868117c9c165e` |
 | `assets/items/salvage/rarity_treatment.pin_mod.strongbox.tres` | `fc3b8b0abd31bde3515cb1e9dffe4f5557c0a850b3e37ba8a96ac1db6bf7e144` |
+
+## AV-S2 session 12 — live Gold and Iron finishes (2026-12-02)
+
+Original item surface shader authored for the existing production meshes. Gold
+reuses D01's paneled brass identity, with a coin slot and three pips; Iron follows
+the original AV-S2 dark steel, rivets and copper collar. No external donor, new
+raster, audio or changed source PNG. Object-space markings turn with the bodies;
+existing finger holes/roll markers remain. Gold's D01 preview scene remains in
+place for historical authored previews, but the live catalogue now resolves a
+material. Both in_play resources bind through existing presentation adapters.
+
+| Resource | SHA-256 |
+|---|---|
+| `assets/items/salvage/opening_metal.gdshader` | `931cb0fb8981e43b2a12baf59926928cc96e1f5d81715f8bd95f7333c311c64d` |
+| `assets/items/salvage/in_play.ball.gold.tres` | `6ee66d10ed9d38626c0b7822be22553a4886611f2c283db70a0464ef06ab6125` |
+| `assets/items/salvage/in_play.pin.iron.tres` | `94f7770a10c6ba5f3132fff2e6868bf77338440e4d96464ac8d6dc454330fb32` |
