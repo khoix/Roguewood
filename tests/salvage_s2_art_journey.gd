@@ -4,6 +4,8 @@ const Assets = preload("res://src/presentation/item_assets.gd")
 var spread_captured := false
 var gold_rolls_checked := 0
 var roll_captures := {}
+var paid_captures := {}
+var paid_start := 0
 func _confirm(control) -> void:
 	if is_instance_valid(lab) and lab.shop_panel.offer_sheet.visible and lab.shop_panel.offer_card.item_id == "pin_mod.spread" and not spread_captured:
 		for i in 8: await process_frame
@@ -29,6 +31,7 @@ func _win(label: String) -> void:
 
 func _champion_batch() -> void:
 	await super._champion_batch()
+	for key in ["s2_paid_ball_gold","s2_paid_pin_iron_first","s2_paid_pin_mod_spread_5","s2_paid_pin_mod_spread_9"]: _check(paid_captures.has(key), "native paid capture: " + key)
 	_check(spread_captured, "native Spread offer captured before purchase")
 	_check(roll_captures.has("rail") and roll_captures.has("ballast"), "native True Rail and Ballast roll signals captured")
 	_check(gold_rolls_checked > 0, "live Gold material checked after real throws")
@@ -80,6 +83,7 @@ func _throw(shot: Array, spin: float = 0.0, set_spin: bool = true) -> Dictionary
 	await _slide(panel.aim_slider, shot[1])
 	await _slide(panel.power_slider, shot[2])
 	if set_spin: await _slide(panel.spin_slider, spin)
+	if lab.roll_index == 1: paid_start = lab.motion.abilities.history.size()
 	var count: int = lab.history.size()
 	await _focus_accept(panel.throw_button)
 	_check(lab.state == "rolling", "native AV-S2 throw commits")
@@ -211,3 +215,29 @@ func _s2_effects(enabled: bool) -> void:
 	await _focus_accept(scene.resume)
 	for i in 4: await process_frame
 	_check(lab.motion.sound.enabled == enabled, "native ability-effects setting applies")
+
+func _scored() -> Dictionary:
+	for tick in ROLL_FRAMES * 4:
+		var glyph = lab.motion.abilities.glyph
+		if lab.state in ["scoring", "frame_done"] and glyph.style != null and glyph.age < glyph.style.duration and glyph.style.item_id in preload("res://src/presentation/salvage_s2_events.gd").IDS:
+			var id: String = glyph.style.item_id
+			var d: Dictionary = glyph.details
+			_check(glyph.still == bool(lab.settings.reduced_motion or lab.settings.reduced_flash), "paid opening cue follows reduced settings")
+			var key := "s2_paid_" + id.replace(".","_")
+			if id == "pin.iron": key += "_first" if d.get("first_hit",false) else "_base"
+			if id == "pin_mod.spread": key += "_" + str(d.position)
+			if id == "ball.gold": _check(d.amount <= 3 and d.per_every == 3 and d.per_max == 3, "Gold cue carries actual capped payout")
+			if id == "pin_mod.spread": _check(d.position in [5,9] and int(d.amount) in [5,10], "Spread names the actual paid slot and Dull-adjusted amount")
+			if not paid_captures.has(key):
+				paid_captures[key] = true
+				await _capture(key)
+		if lab.state == "frame_done":
+			var scored: Dictionary = lab.scored_frames[-1]
+			var events: Array = lab.motion.abilities.history.slice(paid_start)
+			var rules: Array = scored.frame.context.get("rival_rules",[])
+			if "boss_rule.frugal_house" in rules: _check(not events.any(func(e): return e.id in ["ball.gold","pin_mod.strongbox"]), "Frugal House never displays unpaid dollars")
+			if "boss_rule.rust" in rules: _check(not events.any(func(e): return e.id == "pin_mod.spread"), "Rust never displays a suppressed Spread payment")
+			return scored
+		await process_frame
+	_check(false,"paid opening reveal finishes")
+	return lab.scored_frames[-1]

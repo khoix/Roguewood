@@ -65,3 +65,13 @@ trajectory. Read effective rules for Rust/repair and ability-effects settings.
 No new raster or audio; only these three optional in_play slots, flags unchanged.
 JAVS2 native held/rolling/Strongbox and Rust/effects-off evidence plus diagnostics;
 unit/content, headless/rendered, texture policy, isolated Web under60MB.
+
+Session 15 before-work scope (2026-12-02 15:12:51–15:22:51 UTC):
+ball.gold, pin.iron, pin_mod.spread, pin_mod.strongbox scoring activation and
+reduced_motion slots only. Original copper/steel glyphs around existing painted
+icons; no new raster/audio. Project actual resolver events by effect index and
+pre-bank loadout, including Spread's recipient and payout suppression. Distinct
+Gold capped coins, Iron first-hit mark, Spread paid slot, Strongbox standing
+payout. Native paid captures/quiet assertions in JAVS2; unit projection cases;
+unit/content/headless/rendered/Web. Ballast/True Rail activation/audio and flags
+remain pending. Restore rendered display using current Xauthority.

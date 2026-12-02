@@ -6980,9 +6980,9 @@
         "card": "res://assets/items/d01/card.ball.gold.tres",
         "in_play": "res://assets/items/salvage/in_play.ball.gold.tres",
         "rarity_treatment": "res://assets/items/d01/rarity_treatment.ball.gold.tres",
-        "activation": "",
+        "activation": "res://assets/items/salvage/activation.ball.gold.tres",
         "sound": "",
-        "reduced_motion": "res://assets/items/d01/reduced_motion.ball.gold.tres"
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.ball.gold.tres"
       },
       "completeness": {
         "authored": true,
@@ -7044,9 +7044,9 @@
         "card": "res://assets/items/salvage/card.pin.iron.tres",
         "in_play": "res://assets/items/salvage/in_play.pin.iron.tres",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin.iron.tres",
-        "activation": "",
+        "activation": "res://assets/items/salvage/activation.pin.iron.tres",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.pin.iron.tres"
       },
       "completeness": {
         "authored": true,
@@ -7197,9 +7197,9 @@
         "card": "res://assets/items/salvage/card.pin_mod.spread.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin_mod.spread.tres",
-        "activation": "",
+        "activation": "res://assets/items/salvage/activation.pin_mod.spread.tres",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.pin_mod.spread.tres"
       },
       "completeness": {
         "authored": true,
@@ -7252,9 +7252,9 @@
         "card": "res://assets/items/salvage/card.pin_mod.strongbox.tres",
         "in_play": "res://assets/items/salvage/in_play.pin_mod.strongbox.tscn",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin_mod.strongbox.tres",
-        "activation": "",
+        "activation": "res://assets/items/salvage/activation.pin_mod.strongbox.tres",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.pin_mod.strongbox.tres"
       },
       "completeness": {
         "authored": true,

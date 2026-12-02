@@ -36,6 +36,7 @@ func _draw() -> void:
 	if preload("res://src/presentation/neon_n4_glyph.gd").draw_cue(self,c,t,ink): return
 	if preload("res://src/presentation/neon_n5_glyph.gd").draw_cue(self,c,t,ink): return
 	if preload("res://src/presentation/salvage_s1_glyph.gd").draw_cue(self,c,t,ink): return
+	if preload("res://src/presentation/salvage_s2_glyph.gd").draw_cue(self,c,t,ink): return
 	if _draw_house_cleanup(c,t,ink): return
 	if _draw_house_tacticals(c,t,ink): return
 	if _draw_house_keepsakes(c,t,ink): return

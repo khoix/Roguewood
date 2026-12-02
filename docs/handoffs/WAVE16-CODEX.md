@@ -89,3 +89,38 @@ True Rail rim clearance polished and visually rechecked: content 10s, JAVS2
 headless 18s/rendered 25s PASS. Earlier isolated Web 56,070,248 bytes / 60 MB.
 
 Final post-polish isolated Web PASS (60s): index.pck 56,070,248 bytes / 60 MB; budget unchanged.
+
+
+## Session 15 — four paid scoring activations (2026-12-02)
+
+Delivered resolver-driven activation and reduced-motion slots for ball.gold,
+pin.iron, pin_mod.spread and pin_mod.strongbox. Gold shows actual capped paid
+coins; Iron distinguishes its first-hit bonus; Spread identifies the actual
+recipient and paid amount (including Dull); Strongbox projects only an actual
+standing payout. The pre-score loadout snapshot preserves selected-neighbour
+ownership, and RivalRules.paid filters unpaid Frugal rewards. No mechanics,
+prices, unlocks or completion flags changed. Eight catalogue asset fields only.
+Existing painted icons are reused; no new raster or audio source.
+
+Validation: web_textures.py and --check PASS (zero import edits); unit PASS
+114s, content PASS 48s; final JAVS2 headless PASS 30s and rendered PASS 47s.
+New unit coverage checks strike/standing, Frugal and Rust. Native journey checks
+paid Gold, Iron first/base and Spread host/recipient, including reduced mode.
+Inspected rendered Gold +$3, Iron +12 FIRST and Spread recipient 9 +10 against
+the real score log. Captures under artifacts/av-s2/native/rendered/:
+s2_paid_ball_gold.png, s2_paid_pin_iron_first.png, s2_paid_pin_iron_base.png,
+s2_paid_pin_mod_spread_5.png, s2_paid_pin_mod_spread_9.png.
+Initial test runs exposed a boolean first_hit assumption and numeric Variant
+membership assertion; both corrected before the final passing native runs.
+
+Web was not rerun within this timed session. Last verified Session 14 pack is
+56,070,248 bytes / 60 MB; that is not a measurement of this checkpoint.
+Strongbox standing payout has unit evidence, not a native paid screenshot yet.
+No audio/listening or full completion claim. AV-S2 remains IN PROGRESS.
+
+Exact resume: run isolated qa.py web first, then implement Ballast/True Rail
+resolver-driven activations/reduced resources and all six sounds. Add native
+Strongbox standing/not-standing, negative/quiet/settings and Shop/Binder
+coverage, normal/reduced and portrait/landscape evidence, and Spread alternate
+neighbour/repair case before setting any completion flags. No Wave 17.
+Timer: 15:12:51–15:22:51 UTC; no new automation requested this session.

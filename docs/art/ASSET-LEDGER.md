@@ -1821,3 +1821,26 @@ attaches meshes only; no collision/physics changes. Source PNGs unchanged.
 | `assets/items/salvage/in_play.ball_mod.ballast.tscn` | `7af91bf809d6a697b4c263aba3807aa24fcac65c857aec8d6e351685709cf09f` |
 | `assets/items/salvage/in_play.ball_mod.true_rail.tscn` | `2aedbc31cfa11829c692eed1b170e6d866948b537c52fbe2518ab511e6db4342` |
 | `assets/items/salvage/in_play.pin_mod.strongbox.tscn` | `56c65c72ac0f2cde631ccc54efcfd63e90eb8ac805e62e99ede080c4926ec4fd` |
+
+
+### AV-S2 Session 15 — paid scoring cues
+
+Codex-authored procedural glyphs reuse the existing D01 Gold and AV-S2 painted
+source atlases; their original provenance remains unchanged. No new external
+source, raster editing or audio. Four activation styles plus static reduced
+resources; see AV-S2 handoff for limits.
+
+| Resource | SHA-256 |
+|---|---|
+| `src/presentation/salvage_s2_events.gd` | `d8ec19b8ae2173c21088199d33693820512cb4875a9b9c9fe39f1211cf1eb6d6` |
+| `src/presentation/salvage_s2_glyph.gd` | `ca58fdb4db03b1a20437e10471fd9ac145162642840af07d62227a7d9dacceaf` |
+| `assets/items/d01/source.ball.gold.png` | `a023d9a258003e91be3ea7bdffc7c3be25b97dc21b78327ccf1d7e2e6a113771` |
+| `assets/items/salvage/source.AV-S2.png` | `20bcac15e8e49ad63ae908e6c9de76b9146d6648f51228f3dce2fc21579f75bb` |
+| `assets/items/salvage/activation.ball.gold.tres` | `35da3570ca355b582726f2fb8338d4eae44bb62257c924f378d11d780336b9eb` |
+| `assets/items/salvage/activation.pin.iron.tres` | `dd0c38d2ae2b90e3e702940961f8fd17d8586e9be1e974527c0ab47935095a88` |
+| `assets/items/salvage/activation.pin_mod.spread.tres` | `6a1fd6dcb2ca005f7d2f9f03c65fd8073a259df8a00765c6bc540dd9ee54bc57` |
+| `assets/items/salvage/activation.pin_mod.strongbox.tres` | `0c9ac5d5c449910f8faa8b173cd49ef801fa2846806107fc5b04ed8e46152490` |
+| `assets/items/salvage/reduced_motion.ball.gold.tres` | `e12fcaf50103dec76db5c3b7ea6f98a464017b87fba40619b015c881dc2d3f11` |
+| `assets/items/salvage/reduced_motion.pin.iron.tres` | `6962fe4c5794adf58b8f135ff17168acedb4092a3011adb3149bfc667bf31cd3` |
+| `assets/items/salvage/reduced_motion.pin_mod.spread.tres` | `7fec23a5b58105405c44912a7da023e99803f935aaabd7ae8236157f943d1b99` |
+| `assets/items/salvage/reduced_motion.pin_mod.strongbox.tres` | `83c99013ba9b13bdbe1fa09d2aa7127ada587511a2e9782517f868117c9c165e` |

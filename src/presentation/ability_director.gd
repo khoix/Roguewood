@@ -185,6 +185,9 @@ func _step(step: Dictionary, index: int, skipped: bool) -> void:
 	var salvage = preload("res://src/presentation/salvage_s1_events.gd")
 	activations = activations.filter(func(a): return a.id not in salvage.IDS)
 	activations.append_array(salvage.project(scored.frame,event,owners,scored.result))
+	var opening = preload("res://src/presentation/salvage_s2_events.gd")
+	activations = activations.filter(func(a): return a.id not in opening.IDS)
+	activations.append_array(opening.project(scored.frame,event,opening.owners(scored.frame,Assets._items,snapshot),scored.result))
 	for activation in activations:
 		if _projected.has(activation.key): continue
 		_projected[activation.key] = true
