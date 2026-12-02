@@ -3,6 +3,7 @@ extends "res://tests/salvage_c24_journey.gd"
 const Assets = preload("res://src/presentation/item_assets.gd")
 var spread_captured := false
 var gold_rolls_checked := 0
+var roll_captures := {}
 func _confirm(control) -> void:
 	if is_instance_valid(lab) and lab.shop_panel.offer_sheet.visible and lab.shop_panel.offer_card.item_id == "pin_mod.spread" and not spread_captured:
 		for i in 8: await process_frame
@@ -21,6 +22,7 @@ func _win(label: String) -> void:
 	_check(lab.run.mod_links.get(5, 0) == 9, "native Spread purchase still links 5 to 9")
 	var key := "moll" if label == "Miser Moll" else "grimewell" if label == "Grimewell" else "rust"
 	await _capture("s2_" + key + "_inventory")
+	await _opening_checkpoint(key)
 	await _spread_checkpoint(key)
 	await _spatial_checkpoint(key)
 	await super._win(label)
@@ -28,6 +30,7 @@ func _win(label: String) -> void:
 func _champion_batch() -> void:
 	await super._champion_batch()
 	_check(spread_captured, "native Spread offer captured before purchase")
+	_check(roll_captures.has("rail") and roll_captures.has("ballast"), "native True Rail and Ballast roll signals captured")
 	_check(gold_rolls_checked > 0, "live Gold material checked after real throws")
 
 func _surface(body: Node3D) -> Material:
@@ -71,11 +74,37 @@ func _spatial_checkpoint(key: String) -> void:
 	_check(lab.armed_ball.is_empty() and JSON.stringify(lab.run.to_dict()) == before, "spatial inspection restores unarmed inventory")
 
 func _throw(shot: Array, spin: float = 0.0, set_spin: bool = true) -> Dictionary:
-	var report: Dictionary = await super._throw(shot, spin, set_spin)
-	if lab.lane.launch.get("ball_id", "") == "ball.gold":
-		gold_rolls_checked += 1
-		_check(lab.lane.ball.get_meta("art_item_id", "") == "ball.gold" and _surface(lab.lane.ball) == Assets.slot("ball.gold", "in_play"), "actual thrown Gold retains its live finish")
-	return report
+	await _aim()
+	var panel: Control = lab.assist_panel
+	await _slide(panel.position_slider, shot[0])
+	await _slide(panel.aim_slider, shot[1])
+	await _slide(panel.power_slider, shot[2])
+	if set_spin: await _slide(panel.spin_slider, spin)
+	var count: int = lab.history.size()
+	await _focus_accept(panel.throw_button)
+	_check(lab.state == "rolling", "native AV-S2 throw commits")
+	for tick in ROLL_FRAMES:
+		var art = lab.motion.abilities.salvage_s2
+		var mod: String = lab.frame_mods.get(lab.roll_index, "")
+		if mod == "ball_mod.true_rail" and art.rail_path.size() >= 12 and not roll_captures.has("rail"):
+			roll_captures.rail = true
+			_check(bool(lab.lane.rules.get("drift_hold", false)), "True Rail trace reads the actual drift-hold roll")
+			_check(art.rail_path.size() <= 64, "True Rail trace is bounded")
+			await _capture("s2_true_rail_roll")
+		if mod == "ball_mod.ballast" and lab.lane.rules.has("mass_scale") and tick >= 12 and not roll_captures.has("ballast"):
+			roll_captures.ballast = true
+			var overlay = lab.lane.ball.get_node_or_null("ModificationOverlay")
+			_check(overlay != null and overlay.item_id == mod and overlay.active and is_equal_approx(float(lab.lane.rules.mass_scale),1.3), "Ballast weights remain on the actual heavy rolling ball")
+			await _capture("s2_ballast_roll")
+		if "boss_rule.rust" in lab.active_rules(): _check(art.rail_path.is_empty(), "Rust never draws a held-line signal")
+		if lab.history.size() == count + 1:
+			if lab.lane.launch.get("ball_id", "") == "ball.gold":
+				gold_rolls_checked += 1
+				_check(lab.lane.ball.get_meta("art_item_id", "") == "ball.gold" and _surface(lab.lane.ball) == Assets.slot("ball.gold", "in_play"), "actual thrown Gold retains its live finish")
+			return lab.history[-1]
+		await process_frame
+	_check(false, "AV-S2 roll settles")
+	return lab.history[-1]
 
 func _spread_checkpoint(key: String) -> void:
 	var art = lab.motion.abilities.salvage_s2
@@ -107,6 +136,8 @@ func _spread_checkpoint(key: String) -> void:
 	await _focus_accept(scene.resume)
 	for i in 4: await process_frame
 	_check(not art.effects_enabled and not art.deck.visible, "Ability Effects off hides Spread connector")
+	var box = lab.lane.pins[10].get_node("ModificationOverlay")
+	_check(not box.effects_enabled and box.metals.all(func(m): return not m.emission_enabled), "effects-off keeps Strongbox identity without accents")
 	await _tap(lab.card_hand.pins_button)
 	await _capture("s2_" + key + "_spread_off")
 	await _tap(lab.pins_view.close_button)
@@ -116,3 +147,67 @@ func _spread_checkpoint(key: String) -> void:
 	await _focus_accept(scene.resume)
 	for i in 4: await process_frame
 	_check(art.effects_enabled and art.deck.visible and JSON.stringify(lab.run.to_dict()) == before, "effects positive control restores link without changing inventory")
+
+func _opening_checkpoint(key: String) -> void:
+	var before := JSON.stringify(lab.run.to_dict())
+	var transform: Transform3D = lab._camera.transform
+	var assist_visible: bool = lab.assist_panel.visible
+	for uid in [rail, ballast]:
+		await _tap(lab.card_hand.button_for(uid))
+		for i in 8: await process_frame
+		var body: Node3D = lab.lane.aim_ball
+		var overlay = body.get_node_or_null("ModificationOverlay")
+		var mod: String = lab.run.card_mod(uid)
+		_check(overlay != null and overlay.item_id == mod and overlay.has_method("set_active") and overlay.active == (key != "rust"), "held attachment uses actual mod and Rust state: " + mod)
+		_check(overlay.find_children("*", "CollisionObject3D", true, false).is_empty(), "attachment has no physical bodies")
+		var badge = lab.card_hand.button_for(uid).get_node("ModificationBadge")
+		_check(badge.self_modulate == (Color.WHITE if key != "rust" else Color("686d72")), "owned modification badge follows Rust")
+		_check(overlay.get_child_count() >= (13 if uid == ballast else 4), "complete weight/guide geometry exists")
+		lab.set_process(false)
+		lab.assist_panel.hide()
+		var focus := body.global_position
+		lab._camera.position = focus + Vector3(.25,.22,.65)
+		lab._camera.look_at(focus)
+		await _capture("s2_" + key + "_" + ("ballast" if uid == ballast else "rail") + "_detail")
+		lab._camera.transform = transform
+		lab.assist_panel.visible = assist_visible
+		lab.set_process(true)
+		if key == "moll":
+			await _s2_effects(false)
+			var quiet = lab.lane.aim_ball.get_node("ModificationOverlay")
+			_check(quiet.item_id == mod and quiet.active and not quiet.effects_enabled and quiet.metals.all(func(m): return not m.emission_enabled), "held effects-off preserves identity without accents: " + mod)
+			lab.set_process(false)
+			lab.assist_panel.hide()
+			focus = lab.lane.aim_ball.global_position
+			lab._camera.position = focus + Vector3(.25,.22,.65)
+			lab._camera.look_at(focus)
+			await _capture("s2_" + ("ballast" if uid == ballast else "rail") + "_effects_off")
+			lab._camera.transform = transform
+			lab.assist_panel.visible = assist_visible
+			lab.set_process(true)
+			await _s2_effects(true)
+			_check(lab.lane.aim_ball.get_node("ModificationOverlay").effects_enabled, "held effects positive control restores accents")
+		await _tap(lab.card_hand.button_for(uid))
+	var pin: Node3D = lab.lane.pins[10]
+	var box = pin.get_node_or_null("ModificationOverlay")
+	_check(box != null and box.item_id == "pin_mod.strongbox" and box.active == (key != "rust") and box.get_child_count() == 7, "Strongbox is strapped to the actual 10 pin with Rust state")
+	_check(box.find_children("*", "CollisionObject3D", true, false).is_empty(), "Strongbox adds no physical body")
+	lab.set_process(false)
+	lab.assist_panel.hide()
+	var focus := pin.global_position + Vector3(0,.14,0)
+	lab._camera.position = focus + Vector3(.15,.18,.55)
+	lab._camera.look_at(focus)
+	await _capture("s2_" + key + "_strongbox_detail")
+	lab._camera.transform = transform
+	lab.assist_panel.visible = assist_visible
+	lab.set_process(true)
+	_check(lab.armed_ball.is_empty() and JSON.stringify(lab.run.to_dict()) == before, "attachment inspection changes no inventory or armed card")
+
+func _s2_effects(enabled: bool) -> void:
+	if lab.motion.sound.enabled == enabled: return
+	await _focus_accept(scene.sound_entry)
+	await _focus_accept(lab.motion.sound.effects_button)
+	await _focus_accept(lab.motion.sound.back_button)
+	await _focus_accept(scene.resume)
+	for i in 4: await process_frame
+	_check(lab.motion.sound.enabled == enabled, "native ability-effects setting applies")

@@ -1804,3 +1804,20 @@ catalogue slots or flags changed. Existing source PNG hashes remain unchanged.
 
 Presentation SHA-256: `5ec3325edb011c153ba15dbe8a1795c86a99f5b543286e0668b1657bd2ea62a7`
 (`src/presentation/salvage_s2_presentation.gd`).
+
+## AV-S2 session 14 — opening-pool attachments (2026-12-02)
+
+Original authored steel/copper geometry matching the retained painted Ballast,
+True Rail and Strongbox identities. No external donor, new raster or recordings.
+Ballast: steel collar, six weight blocks, twelve copper bolts. True Rail: dark
+steel/copper guide bands and a bounded trace of actual rolling positions only.
+Strongbox: strapped box, copper rails, lock plate and keyhole. Existing adapter
+attaches meshes only; no collision/physics changes. Source PNGs unchanged.
+
+| Resource | SHA-256 |
+|---|---|
+| `assets/items/salvage/opening_modification.gd` | `c1380a0bd348fb3cd51130b50ce9bddeaaafe5556d954b84cbdd96654eed475d` |
+| `src/presentation/salvage_s2_presentation.gd` | `79429bcce669279cb0d86ae27cbf564e9cd5a1496466d9d2e9ae8d1a53dbe4f2` |
+| `assets/items/salvage/in_play.ball_mod.ballast.tscn` | `7af91bf809d6a697b4c263aba3807aa24fcac65c857aec8d6e351685709cf09f` |
+| `assets/items/salvage/in_play.ball_mod.true_rail.tscn` | `2aedbc31cfa11829c692eed1b170e6d866948b537c52fbe2518ab511e6db4342` |
+| `assets/items/salvage/in_play.pin_mod.strongbox.tscn` | `56c65c72ac0f2cde631ccc54efcfd63e90eb8ac805e62e99ede080c4926ec4fd` |

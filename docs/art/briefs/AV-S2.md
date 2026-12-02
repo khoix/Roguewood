@@ -55,3 +55,13 @@ under reduced motion, dim under Rust, hidden with ability effects off. JAVS2
 will drive the real Pins sheet, retain the actual 5 -> 9 purchase and inspect
 native/diagnostic links, including Rust and effects settings. Unit/content and
 JAVS2 headless/rendered, texture policy and isolated Web before checkpoint.
+
+Session 14 before-work scope (2026-12-02 10:34:53–10:46:53 UTC):
+ball_mod.ballast, ball_mod.true_rail, pin_mod.strongbox in_play attachments through
+existing ModificationArt adapter. Original steel/copper geometry following the
+painted identities: bolted weight collar, guide bands, strapped locked box.
+True Rail adds a bounded trace of actual rolling positions only, no predicted
+trajectory. Read effective rules for Rust/repair and ability-effects settings.
+No new raster or audio; only these three optional in_play slots, flags unchanged.
+JAVS2 native held/rolling/Strongbox and Rust/effects-off evidence plus diagnostics;
+unit/content, headless/rendered, texture policy, isolated Web under60MB.

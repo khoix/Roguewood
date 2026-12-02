@@ -179,3 +179,66 @@ hardware/listening evidence claimed. AV-S2 remains IN_PROGRESS.
 Final isolated Web PASS (62s): index.pck 56,061,108 bytes / 60 MB; +4,768 bytes
 from Session 12, no budget increase. This scoped checkpoint is ready for
 coordinator integration; no PR or main push.
+
+
+## Session 14 — Ballast, True Rail and Strongbox treatments
+
+Started 2026-12-02 10:34:53 UTC, twelve-minute limit through 10:46:53 UTC.
+Clean base 8c5dab9df7b399e441bbd9363fbee1bdffb18329. Coordinator 61739d5
+already integrated; fetch/merge found no advancement. Source/provenance and
+before-work plan: AV-S2 brief and ASSET-LEDGER. No new raster/audio sources.
+
+Three optional in_play scenes now bind through existing ModificationArt:
+Ballast's collar with six bolted weights; True Rail's steel-edged copper guide
+bands; Strongbox's strapped locked box. Cosmetic meshes only, no colliders,
+host material replacement, physics/placement/score writes. The real held and
+rolling ball uses the same attachment. Rust dims ball attachments and their
+owned-card badges. Strongbox follows the effective pin-mod loadout, retaining
+existing repair exceptions. Effects-off keeps identity geometry without accents.
+
+True Rail draws a bounded (64 positions) line along the real roll's past path,
+using actual drift_hold and frame_mods; no predicted path or physics override.
+It clears outside rolling, on suppression or with effects off. No time-driven
+pulses/flashes; the trace follows physical motion in Reduced Motion as well.
+Native capture on Warped Boards shows the straight held line. Ballast's roll
+capture asserts the actual 1.3 mass_scale and attached weight model on Grit.
+Strongbox identity is shown on the actual 10 pin; a paid standing-frame trigger
+is still pending. No activation/sound/reduced resource completion is claimed.
+
+Catalogue audit: exactly three in_play fields change (ball_mod.ballast,
+ball_mod.true_rail, pin_mod.strongbox); all flags, mechanics, prices and unlocks
+remain unchanged. New resources and presentation hashes are in ASSET-LEDGER.
+JAVS2 adds native arm/unarm, actual throws, attachment/collision checks, owned
+badge Rust assertions, native effects-off/positive controls and unchanged
+inventory checks. C24 independent score/payout checks remain. Existing art CI
+runs the extended journey in both modes; thirteen captures added to qa.py.
+
+Owner review under artifacts/av-s2/native/rendered/:
+- s2_{moll,grimewell,rust}_{ballast,rail,strongbox}_detail.png — real production
+  bodies, diagnostic camera with assist controls temporarily hidden/restored.
+- s2_true_rail_roll.png — actual straight roll on Warped Boards and bounded trace.
+- s2_ballast_roll.png — actual weighted roll on Grit.
+- s2_{ballast,rail}_effects_off.png — real settings, retained identity/no accents.
+These extend the prior Spread/Gold/Iron evidence. No phone hardware/listening
+claim; the diagnostic attachment views do not establish distant readability.
+
+Exact resume: all six AV-S2 resolver-driven activations, sounds and reduced
+resources next; no more base identity generation needed. Add Strongbox's paid
+standing/not-standing native case, paid/quiet/settings and Shop/Binder evidence
+before completion flags. Extend normal/reduced/portrait/landscape coverage and
+Spread's alternate neighbour/repair case while doing native evidence. Prior
+Gold/True Rail/Spread text requests remain for the coordinator. No Wave 17.
+Next scheduled ten-minute session: 2026-12-02 15:15:13 UTC (07:15:13 PST).
+
+Session 14 final Godot checks PASS: unit 49s, content 15s, JAVS2 headless 28s
+and rendered 37s. PACK-A and diff checks pass. Inspected final held attachments,
+Rust-grey guides/badges, effects-off retained weights, and native rolling views.
+Catalogue scope audit passes with only the three in_play changes above.
+
+Final polish moved True Rail's copper rim outside its steel backing so it remains
+visible. Rechecked content PASS (10s), JAVS2 headless PASS (18s), rendered PASS
+(25s); visually inspected the final rim. Unit PASS above precedes only this
+geometry-clearance adjustment. Earlier isolated Web PASS (64s), index.pck
+56,070,248 bytes / 60 MB; a final identical-scope export is recorded below.
+
+Final post-polish isolated Web PASS (60s): index.pck 56,070,248 bytes / 60 MB; budget unchanged.

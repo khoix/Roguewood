@@ -1,13 +1,13 @@
 # Wave 16 Codex — delivery index
 
-Wave IN_PROGRESS. Branch codex/roguewood-build. Session 13:
-2026-12-02 10:09:04–10:19:04 UTC (ten-minute limit).
+Wave IN_PROGRESS. Branch codex/roguewood-build. Session 14:
+2026-12-02 10:34:53–10:46:53 UTC (twelve-minute limit).
 Coordinator 61739d5 already merged by f6abff7. No main push, PR, rebase or force-push.
 
 | Item | State | Handoff |
 |---|---|---|
 | AV-S1: six unlock-spine items | DONE; all required art/effects flags enabled | [AV-S1.md](AV-S1.md), Session 10 |
-| AV-S2: six opening-pool items | IN_PROGRESS; identities, Gold/Iron finishes and Spread links; flags unchanged | [AV-S2.md](AV-S2.md) |
+| AV-S2: six opening-pool items | IN_PROGRESS; identities and spatial treatments delivered; effects/flags pending | [AV-S2.md](AV-S2.md) |
 
 AV-S1 delivers Chain Pin, Polished Pin, Copper Coating, Rebuilt Ball, Title Weld
 and Carbon Copy: painted card/icon identities, rarity treatments, applicable
@@ -49,10 +49,10 @@ Session 12 adds actual Gold/Iron spatial materials through existing adapters;
 only two in_play slots change. JAVS2 adds real held/thrown material assertions,
 Iron hull/mass checks and nine native/diagnostic captures. See AV-S2.md Session 12.
 
-Exact resume: follow AV-S2.md, starting Ballast, True Rail and Strongbox treatments. Spread now has
-its in-match Pins-map and pin-deck connection (Session 13). Then
-activation/audio/reduced resources and native paid/quiet/settings/Shop/Binder
-checks before completion flags. Coordinator requests for Gold/True Rail/Spread
+Exact resume: follow AV-S2.md Session 14: six activation/audio/reduced resources
+and native paid/quiet/settings/Shop/Binder checks before completion flags. All
+base identities and spatial treatments are now present; evidence gaps remain
+explicit in the latest handoff. Coordinator requests for Gold/True Rail/Spread
 UI text are recorded there. Wave 16 remains open; no Wave 17 work.
 The scheduled 04:44 UTC session has run. No further automation created.
 Owner review: artifacts/av-s2/native/rendered/s2_{moll,grimewell,rust}_{held_gold,gold_detail,iron_detail}.png.
@@ -74,3 +74,18 @@ Session 13 final Godot checks PASS: unit 55s, content 14s, JAVS2 headless 34s /
 rendered 37s, JUI53 headless 21s / rendered 9s. Texture/diff checks PASS; no
 catalogue changes. Remaining scoped work is recorded in AV-S2.md.
 Session 13 isolated Web PASS (62s): index.pck 56,061,108 bytes / 60 MB; budget unchanged.
+
+
+Session 14 adds Ballast, True Rail and Strongbox in_play attachments plus True
+Rail's bounded actual-roll trace. Three optional in_play slots only; flags and
+mechanics unchanged. JAVS2 captures: s2_{moll,grimewell,rust}_{ballast,rail,strongbox}_detail.png,
+s2_true_rail_roll.png, s2_ballast_roll.png, s2_{ballast,rail}_effects_off.png under
+artifacts/av-s2/native/rendered/. Details are diagnostic views of production bodies.
+Next ten-minute session scheduled for 2026-12-02 15:15:13 UTC (07:15:13 PST).
+Session 14 final Godot checks PASS: unit 49s, content 15s, JAVS2 headless 28s /
+rendered 37s. Texture policy, diff and catalogue scope checks PASS. Base spatial
+work is present; activation/audio completion and broader native evidence remain.
+True Rail rim clearance polished and visually rechecked: content 10s, JAVS2
+headless 18s/rendered 25s PASS. Earlier isolated Web 56,070,248 bytes / 60 MB.
+
+Final post-polish isolated Web PASS (60s): index.pck 56,070,248 bytes / 60 MB; budget unchanged.

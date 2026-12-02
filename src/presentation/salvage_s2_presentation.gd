@@ -10,6 +10,8 @@ var deck: Node3D
 var map_art: Node2D
 var _signature := ""
 var metals: Dictionary = {}
+var rail_path := PackedVector3Array()
+var rail_launch := ""
 
 func _ready() -> void:
 	process_priority = 12
@@ -42,7 +44,10 @@ func _process(_delta: float) -> void:
 		metal.emission = Color("b8783c")
 		metal.emission_energy_multiplier = .35
 	if is_instance_valid(deck): deck.visible = effects_enabled
+	_update_attachments()
+	_update_rail()
 	map_art.queue_redraw()
+	queue_redraw()
 
 func _point(position: int) -> Vector3:
 	var spot := Lane.spot(position)
@@ -115,3 +120,49 @@ func _draw_map() -> void:
 		map_art.draw_polyline(PackedVector2Array([end-forward*6+normal*4,end,end-forward*6-normal*4]), color, 2, true)
 		for rect in [a, b]:
 			map_art.draw_rect(Rect2(map_art.to_local(rect.position),rect.size).grow(1),color,false,2)
+
+func _update_attachments() -> void:
+	var rules: Array = lab.active_rules()
+	var has_box: bool = lab.run.rack.values().any(func(e): return e.get("mod", "") == "pin_mod.strongbox")
+	var effective: Dictionary = Rules.frame_loadout(rules, lab.run.loadout(), lab.run.item).get("pin_mods", {}) if has_box else {}
+	for position in lab.lane.pins:
+		var overlay = lab.lane.pins[position].get_node_or_null("ModificationOverlay")
+		if overlay != null and overlay.item_id == "pin_mod.strongbox":
+			overlay.set_active(effective.get(position, "") == overlay.item_id, effects_enabled)
+	for uid in lab.card_hand.buttons:
+		var badge = lab.card_hand.buttons[uid].get_node_or_null("ModificationBadge")
+		if badge == null: continue
+		var id: String = lab.run.card_mod(uid)
+		if id in ["ball_mod.ballast", "ball_mod.true_rail"]:
+			badge.set_meta("salvage_s2", true)
+			badge.self_modulate = Color.WHITE if Rules.mod_plays(rules, lab.run.item(id)) else Color("686d72")
+		elif badge.has_meta("salvage_s2"):
+			badge.self_modulate = Color.WHITE
+			badge.remove_meta("salvage_s2")
+	for body in [lab.lane.ball, lab.lane.aim_ball]:
+		if not is_instance_valid(body): continue
+		var overlay = body.get_node_or_null("ModificationOverlay")
+		if overlay != null and overlay.item_id in ["ball_mod.ballast", "ball_mod.true_rail"]:
+			overlay.set_active(Rules.mod_plays(rules, lab.run.item(overlay.item_id)), effects_enabled)
+
+func _update_rail() -> void:
+	if lab.state != "rolling" or not effects_enabled or not bool(lab.lane.rules.get("drift_hold", false)) or lab.frame_mods.get(lab.roll_index, "") != "ball_mod.true_rail":
+		rail_path.clear()
+		rail_launch = ""
+		return
+	var launch_id: String = lab.lane.launch.get("launch_id", "")
+	if launch_id != rail_launch:
+		rail_path.clear()
+		rail_launch = launch_id
+	var point: Vector3 = lab.lane.ball.global_position
+	point.y = .020
+	if rail_path.is_empty() or rail_path[-1].distance_to(point) >= .08:
+		rail_path.append(point)
+		if rail_path.size() > 64: rail_path.remove_at(0)
+
+func _draw() -> void:
+	if rail_path.size() < 2: return
+	var points := PackedVector2Array()
+	for point in rail_path: points.append(lab.screen_point(point))
+	draw_polyline(points,Color("15252b"),5,true)
+	draw_polyline(points,Color("e3b577"),2,true)
