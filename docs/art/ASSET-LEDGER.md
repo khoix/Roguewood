@@ -1744,3 +1744,33 @@ JAVS1COPY supplies multiplier/payout/quiet/missing-source cases. Source PNG
 SHA-256 reverified unchanged:
 `05bed1c0246d57bce1ea33e3beabc104ee4b95e96c8efe546fd470bf1def8b80`.
 Captures are ignored/regenerable; see AV-S1.md Session 10.
+
+
+## AV-S2 session 1 — painted identity atlas (2026-12-01)
+
+Original OpenAI-generated artwork; no external donor or sampled source. Style
+reference is original AV-S1 art. Prompt/parameters: assets/items/salvage/source.AV-S2.txt.
+Generated PNG retained intact; AtlasTexture views select five 512px cells, sixth
+cell unused. OpenAI service terms apply; no exclusive copyright claim. Gold Ball
+reuses its existing D01 source/resources unchanged. No activation/audio claim.
+
+| Source/resource | SHA-256 |
+|---|---|
+| `assets/items/salvage/source.AV-S2.png` | `20bcac15e8e49ad63ae908e6c9de76b9146d6648f51228f3dce2fc21579f75bb` |
+| `assets/items/d01/source.ball.gold.png` | `a023d9a258003e91be3ea7bdffc7c3be25b97dc21b78327ccf1d7e2e6a113771` |
+| `tools/author_salvage_s2_identities.py` | `c6e104b7d579a6d88984cca52f3be55ebbca2aad6c406ded99bfa568bc74a8f8` |
+| `assets/items/salvage/icon.pin.iron.tres` | `6962fe4c5794adf58b8f135ff17168acedb4092a3011adb3149bfc667bf31cd3` |
+| `assets/items/salvage/card.pin.iron.tres` | `6962fe4c5794adf58b8f135ff17168acedb4092a3011adb3149bfc667bf31cd3` |
+| `assets/items/salvage/rarity_treatment.pin.iron.tres` | `fc3b8b0abd31bde3515cb1e9dffe4f5557c0a850b3e37ba8a96ac1db6bf7e144` |
+| `assets/items/salvage/icon.ball_mod.ballast.tres` | `cfb590329a8c1687fbc22f911084251a2ea5d1fa6f09edfd20c14c5157c8ae7c` |
+| `assets/items/salvage/card.ball_mod.ballast.tres` | `cfb590329a8c1687fbc22f911084251a2ea5d1fa6f09edfd20c14c5157c8ae7c` |
+| `assets/items/salvage/rarity_treatment.ball_mod.ballast.tres` | `fc3b8b0abd31bde3515cb1e9dffe4f5557c0a850b3e37ba8a96ac1db6bf7e144` |
+| `assets/items/salvage/icon.ball_mod.true_rail.tres` | `82b36339486110cfdaf1f75b6d4016a15e16ca86f166de29d049e9a598b89392` |
+| `assets/items/salvage/card.ball_mod.true_rail.tres` | `82b36339486110cfdaf1f75b6d4016a15e16ca86f166de29d049e9a598b89392` |
+| `assets/items/salvage/rarity_treatment.ball_mod.true_rail.tres` | `fc3b8b0abd31bde3515cb1e9dffe4f5557c0a850b3e37ba8a96ac1db6bf7e144` |
+| `assets/items/salvage/icon.pin_mod.spread.tres` | `7fec23a5b58105405c44912a7da023e99803f935aaabd7ae8236157f943d1b99` |
+| `assets/items/salvage/card.pin_mod.spread.tres` | `7fec23a5b58105405c44912a7da023e99803f935aaabd7ae8236157f943d1b99` |
+| `assets/items/salvage/rarity_treatment.pin_mod.spread.tres` | `fc3b8b0abd31bde3515cb1e9dffe4f5557c0a850b3e37ba8a96ac1db6bf7e144` |
+| `assets/items/salvage/icon.pin_mod.strongbox.tres` | `83c99013ba9b13bdbe1fa09d2aa7127ada587511a2e9782517f868117c9c165e` |
+| `assets/items/salvage/card.pin_mod.strongbox.tres` | `83c99013ba9b13bdbe1fa09d2aa7127ada587511a2e9782517f868117c9c165e` |
+| `assets/items/salvage/rarity_treatment.pin_mod.strongbox.tres` | `fc3b8b0abd31bde3515cb1e9dffe4f5557c0a850b3e37ba8a96ac1db6bf7e144` |

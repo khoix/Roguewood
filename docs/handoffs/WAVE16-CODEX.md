@@ -1,13 +1,13 @@
 # Wave 16 Codex — delivery index
 
-Wave IN_PROGRESS. Branch codex/roguewood-build. Session 10:
-2026-12-01 23:41:33–23:51:33 UTC (ten-minute limit).
+Wave IN_PROGRESS. Branch codex/roguewood-build. Session 11:
+2026-12-01 23:53:45–2026-12-02 00:03:45 UTC (ten-minute limit).
 Coordinator 61739d5 already merged by f6abff7. No main push, PR, rebase or force-push.
 
 | Item | State | Handoff |
 |---|---|---|
 | AV-S1: six unlock-spine items | DONE; all required art/effects flags enabled | [AV-S1.md](AV-S1.md), Session 10 |
-| AV-S2: six opening-pool items | NOT_STARTED | E17-D19 / E18-C24 |
+| AV-S2: six opening-pool items | IN_PROGRESS; painted identities delivered, flags unchanged | [AV-S2.md](AV-S2.md) |
 
 AV-S1 delivers Chain Pin, Polished Pin, Copper Coating, Rebuilt Ball, Title Weld
 and Carbon Copy: painted card/icon identities, rarity treatments, applicable
@@ -32,13 +32,22 @@ boss/Shop/Binder rendered journeys passed in Sessions 7–8. PACK-A and diff che
 pass; catalogue audit proves exactly twelve art/effects flags changed. Engine
 Dummy audio checks dispatch/suppression; phone hardware/listening not claimed.
 
-Exact resume: AV-S2 (Medium–High), Gold Ball, Iron Pin, Ballast, True Rail, Spread
-and Strongbox. Read E17-D19/E18-C24; record IDs/slots, source/provenance and journey
-plan before making art. Preserve Spread's selected-neighbour reach, Ballast's
-mass and True Rail's held line. No AV-S2 assets were started in this session.
-Wave 16 remains open until AV-S2; do not start Wave 17. No automation created.
+AV-S1 completed and pushed at 4ff9e46. Its final isolated Web PASS was
+55,793,524 bytes; see AV-S1.md for the completed evidence.
 
+Session 11: AV-S2 adds Iron Pin, Ballast, True Rail, Spread and Strongbox painted
+identities, retaining Gold Ball's D01 art. Fifteen identity asset fields change;
+completion flags and mechanics remain unchanged. Unit/content and JAVS2C/JAVS2
+headless/rendered pass. Isolated Web PASS: 56,052,780 bytes / 60 MB.
 
-Final isolated Web PASS (66 s): index.pck 55,793,524 bytes / 60 MB. AV-S1 DONE;
-coordinator integration remains a separate branch fact. Retain the two extended/
-new art journeys and all twelve completion flags. Resume AV-S2 only.
+Owner review:
+- artifacts/av-s2/contact/rendered/identities_{0,1}.png — all six cards and 44/72px icons.
+- artifacts/av-s2/native/rendered/s2_spread_offer.png — real purchase sheet.
+- artifacts/av-s2/native/rendered/s2_{moll,grimewell,rust}_inventory.png — native Gold hands.
+
+Exact resume: follow AV-S2.md, starting actual Gold/Iron spatial materials and
+modification treatments, especially Spread's selected-neighbour reach. Then
+activation/audio/reduced resources and native paid/quiet/settings/Shop/Binder
+checks before completion flags. Coordinator requests for Gold/True Rail/Spread
+UI text are recorded there. Wave 16 remains open; no Wave 17 work.
+Next ten-minute session scheduled for 2026-12-02 04:44:03 UTC.

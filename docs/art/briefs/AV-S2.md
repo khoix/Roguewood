@@ -1,0 +1,37 @@
+# AV-S2 — Salvage opening-pool item art
+
+Status: IN_PROGRESS. Session started 2026-12-01 23:53:45 UTC, ten-minute limit
+through 2026-12-02 00:03:45 UTC. Coordinator 61739d5 already merged by f6abff7.
+
+## Before authoring
+
+IDs: ball.gold, pin.iron, ball_mod.ballast, ball_mod.true_rail, pin_mod.spread,
+pin_mod.strongbox (E17-D19, Gold Ball from D01; E18-C24).
+Required slots: icon, card, rarity_treatment, activation, sound, reduced_motion;
+ball/pin also in_play. Applicable modification overlays are scoped to art.
+This checkpoint begins five new painted identities; inspect/reuse Gold Ball's
+existing D01 art and provenance. Do not replace sound/effects or completion flags
+until each is implemented and verified. Catalogue edits only asset slots/flags.
+
+Provenance: original OpenAI-generated painted pixel art, matching the existing
+AV-S1 steel/rivets/rust/sodium palette. No external donor art or recordings.
+Retain the generated PNG intact with hash; use AtlasTexture regions, no pixel
+cleanup/resampling. Existing Gold Ball provenance remains D01's source record.
+OpenAI service terms apply; no exclusive copyright claim.
+
+Identity plan: Iron Pin, charcoal steel/rivet bowling pin; Ballast, bolted weight
+collar; True Rail, straight rail guide hardware; Spread, paired pin collars joined
+by one copper brace; Strongbox, small heavy locked box with a pin mounting strap.
+Each silhouette readable at 44/72px and native card size.
+
+Journeys/captures: JAVS2C canonical cards and icon sizes; JAVS2 extends J03C24
+native Spread purchase and chosen-neighbour link (5 -> 9), Iron first-hit clang,
+Gold's capped payout and Frugal suppression, Ballast on Grit/True Rail on Warped
+Boards, Rust suppression. Add Strongbox standing/not-standing native evidence,
+Shop/Binder, normal/reduced/settings/silence checks. Unit/content, affected
+headless/rendered journeys, web_textures.py and isolated Web (60MB budget).
+Only identity evidence is claimed in this first timed checkpoint.
+Add JAVS2 identity-stage native evidence on J03C24: capture Spread's real offer
+before buying it and the boss hand inventories; assert Gold's resolved card and
+retain all independent scoring/physics/link checks. These captures do not claim
+spatial overlays or activations are complete.
