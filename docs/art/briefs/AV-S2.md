@@ -45,3 +45,13 @@ slots change; completion flags stay false. Extend JAVS2 with real held Gold,
 real Iron and diagnostic close views; assert inventory and physical properties
 are unchanged. Run unit/content, JAVS2 headless/rendered, texture check and
 isolated Web. Defer all four modification treatments and paid effects/audio.
+
+Session 13 before-work scope (2026-12-02 10:09:04–10:19:04 UTC):
+pin_mod.spread chosen-neighbour treatment only. Read RunInventory.mod_links and
+validate against link_choices; original copper connector and steel endpoint
+collars following the painted identity. No new raster/audio sources or catalogue
+completion flags. Pins-map overlay plus production pin-deck connection; static
+under reduced motion, dim under Rust, hidden with ability effects off. JAVS2
+will drive the real Pins sheet, retain the actual 5 -> 9 purchase and inspect
+native/diagnostic links, including Rust and effects settings. Unit/content and
+JAVS2 headless/rendered, texture policy and isolated Web before checkpoint.

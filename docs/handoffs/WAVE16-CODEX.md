@@ -1,19 +1,19 @@
 # Wave 16 Codex — delivery index
 
-Wave IN_PROGRESS. Branch codex/roguewood-build. Session 12:
-2026-12-02 04:44:03–04:54:03 UTC (ten-minute limit).
+Wave IN_PROGRESS. Branch codex/roguewood-build. Session 13:
+2026-12-02 10:09:04–10:19:04 UTC (ten-minute limit).
 Coordinator 61739d5 already merged by f6abff7. No main push, PR, rebase or force-push.
 
 | Item | State | Handoff |
 |---|---|---|
 | AV-S1: six unlock-spine items | DONE; all required art/effects flags enabled | [AV-S1.md](AV-S1.md), Session 10 |
-| AV-S2: six opening-pool items | IN_PROGRESS; identities plus Gold/Iron live finishes, flags unchanged | [AV-S2.md](AV-S2.md) |
+| AV-S2: six opening-pool items | IN_PROGRESS; identities, Gold/Iron finishes and Spread links; flags unchanged | [AV-S2.md](AV-S2.md) |
 
 AV-S1 delivers Chain Pin, Polished Pin, Copper Coating, Rebuilt Ball, Title Weld
 and Carbon Copy: painted card/icon identities, rarity treatments, applicable
 spatial treatments, copy link/history count, resolver-driven activation/sounds
-and reduced-motion resources. Only their artwork/effects_audio flags change in
-this session's catalogue diff. No mechanics, prices, unlocks or integrated flags
+and reduced-motion resources. Only their artwork/effects_audio flags changed in
+Session 10's catalogue diff. No mechanics, prices, unlocks or integrated flags
 change. Source hashes are unchanged; see ASSET-LEDGER and the AV-S1 brief.
 
 Owner review (local ignored captures, regenerable via registered art journeys):
@@ -49,8 +49,8 @@ Session 12 adds actual Gold/Iron spatial materials through existing adapters;
 only two in_play slots change. JAVS2 adds real held/thrown material assertions,
 Iron hull/mass checks and nine native/diagnostic captures. See AV-S2.md Session 12.
 
-Exact resume: follow AV-S2.md, starting the four modification treatments,
-especially Spread's selected-neighbour reach. Then
+Exact resume: follow AV-S2.md, starting Ballast, True Rail and Strongbox treatments. Spread now has
+its in-match Pins-map and pin-deck connection (Session 13). Then
 activation/audio/reduced resources and native paid/quiet/settings/Shop/Binder
 checks before completion flags. Coordinator requests for Gold/True Rail/Spread
 UI text are recorded there. Wave 16 remains open; no Wave 17 work.
@@ -63,3 +63,14 @@ Session 12 final checks: unit 51s, content 11s, JAVS2 headless 29s and rendered
 and diagnostic surfaces; assistance-panel occlusion in the ordinary portrait
 fixture is documented rather than hidden by the diagnostic evidence.
 Final isolated Web PASS (65s): index.pck 56,056,340 bytes / 60 MB; budget unchanged.
+
+
+Session 13: Spread's actual selected-neighbour connection is drawn on the Pins
+map and production pin deck, dimmed using the effective loadout under Rust and
+hidden with Ability Effects off. Catalogue/flags unchanged. See AV-S2.md Session
+13 for exact limits and resume. Owner captures under artifacts/av-s2/native/rendered:
+s2_{moll,grimewell,rust}_spread_{map,deck,off}.png; deck views are diagnostic.
+Session 13 final Godot checks PASS: unit 55s, content 14s, JAVS2 headless 34s /
+rendered 37s, JUI53 headless 21s / rendered 9s. Texture/diff checks PASS; no
+catalogue changes. Remaining scoped work is recorded in AV-S2.md.
+Session 13 isolated Web PASS (62s): index.pck 56,061,108 bytes / 60 MB; budget unchanged.

@@ -238,6 +238,7 @@ JOURNEYS["JAVS2C"] = ("res://tests/salvage_s2_contact.gd", "ROGUEWOOD_SALVAGE_S2
 JOURNEYS["JAVS2"] = ("res://tests/salvage_s2_art_journey.gd", "ROGUEWOOD_J03C24_OK", "artifacts/av-s2/native", ("s2_spread_offer", "s2_moll_inventory", "s2_grimewell_inventory", "s2_rust_inventory"), 1200, ["--fixed-fps", "60"])
 CONTENT["JAVS2"] = "salvage_c20"
 JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + tuple("s2_" + boss + "_" + view for boss in ["moll", "grimewell", "rust"] for view in ["held_gold", "gold_detail", "iron_detail"]), *JOURNEYS["JAVS2"][4:])
+JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + tuple("s2_" + boss + "_spread_" + view for boss in ["moll", "grimewell", "rust"] for view in ["map", "deck", "off"]), *JOURNEYS["JAVS2"][4:])
 # Multi-stage journeys whose stages are different scripts, content and save
 # directories: J06 plays the slice's two Divisions, then the E09 lab Division.
 STAGE_RUNS = {"J06": [("res://tests/slice_journey.gd", "slice"), ("res://tests/division_journey.gd", "lab")]}

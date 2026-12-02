@@ -1790,3 +1790,17 @@ material. Both in_play resources bind through existing presentation adapters.
 | `assets/items/salvage/opening_metal.gdshader` | `931cb0fb8981e43b2a12baf59926928cc96e1f5d81715f8bd95f7333c311c64d` |
 | `assets/items/salvage/in_play.ball.gold.tres` | `6ee66d10ed9d38626c0b7822be22553a4886611f2c283db70a0464ef06ab6125` |
 | `assets/items/salvage/in_play.pin.iron.tres` | `94f7770a10c6ba5f3132fff2e6868bf77338440e4d96464ac8d6dc454330fb32` |
+
+## AV-S2 session 13 — Spread chosen-neighbour treatment (2026-12-02)
+
+Original procedural presentation matching the retained AV-S2 painted paired
+collars/copper brace. No new raster source, external donor, recording or texture
+change. The real Pins map gets a border-to-border directed connector; the actual
+pin deck gets two slot rings and one brace. Read-only RunInventory.mod_links,
+link_choices and RivalRules.frame_loadout supply endpoints and active state.
+Static geometry supports reduced motion; no animation or payout is implied.
+Rust dims the effective suppressed link; Ability Effects off hides it. No
+catalogue slots or flags changed. Existing source PNG hashes remain unchanged.
+
+Presentation SHA-256: `5ec3325edb011c153ba15dbe8a1795c86a99f5b543286e0668b1657bd2ea62a7`
+(`src/presentation/salvage_s2_presentation.gd`).

@@ -125,3 +125,57 @@ new captures. No workflow rewrite was needed.
 Final isolated Web PASS (65s): index.pck 56,056,340 bytes / 60 MB, +3,560 bytes
 from the painted-identity checkpoint; budget unchanged. Session checkpoint is
 ready for coordinator integration; AV-S2 as a whole remains IN_PROGRESS.
+
+
+## Session 13 — Spread chosen-neighbour checkpoint
+
+2026-12-02 10:09:04 UTC start; deadline 10:19:04 UTC. Started clean at
+81e11900ac92b50d410ec9caf997b9d985129164. Coordinator 61739d5 remains integrated;
+fetch and merge found no advancement. Before-work scope is in AV-S2 brief.
+
+Delivered read-only Spread presentation: the native Pins map outlines source
+and chosen neighbour with a directed connector between tile borders. The real
+pin deck has copper slot rings and a brace joining exactly run.mod_links after
+validation with link_choices. The markers stay at the slots if pins move/fall,
+matching Spread's slot-based reach. No collision bodies or placement writes.
+The effective frame_loadout determines active state separately for each origin,
+so repair exceptions follow the existing rules. Rust dims suppressed links;
+Ability Effects off removes both map and deck accents. Static, no motion or
+flashing; no activation or paid effect is claimed. Empty-link runs skip loadout
+projection. No new raster/audio, catalogue edits or completion flags.
+
+JAVS2 retains the real purchase of Spread on 5 with neighbour 9 and every
+independent bank/payout/roll assertion. Added native Pins taps, per-link endpoint
+and Rust-state checks, collision-free art check, real Effects off/on controls,
+and unchanged-inventory assertions. Its existing CI art-shard step covers the
+extension; qa.py adds nine required captures.
+
+Owner review, artifacts/av-s2/native/rendered/:
+- s2_{moll,grimewell,rust}_spread_map.png — actual Pins sheet, source 5 selected.
+- s2_{moll,grimewell,rust}_spread_deck.png — actual production deck, overhead
+  diagnostic camera with assist controls hidden and subsequently restored.
+- s2_{moll,grimewell,rust}_spread_off.png — native Ability Effects off.
+Reviewed map endpoints/arrow, copper and Rust-grey deck connection, and the
+absence of the map connector with effects off. Ordinary distant-camera and
+phone readability are not established by the diagnostic deck captures. This
+fixture uses Reduced Motion; static treatment has no time dependency. No new
+Shop inventory-map overlay is supplied; the link is on the in-match Pins map.
+
+Exact resume: Ballast, True Rail and Strongbox modification treatments next.
+Then all six resolver-driven activations/sounds/reduced resources, Strongbox
+standing/not-standing, normal/reduced/settings/quiet and Shop/Binder evidence
+before completion flags. Check Spread across another selected neighbour and
+portrait/landscape while extending native evidence; repair state reads the
+existing effective loadout but a repaired Spread native case is not yet tested.
+Keep the prior Gold/True Rail/Spread text requests for the coordinator. Do not
+redo completed AV-S1 or Gold/Iron surfaces; do not start Wave 17.
+
+Session 13 final checks: unit PASS (55s), content PASS (14s), JAVS2 headless
+PASS (34s) and rendered PASS (37s), JUI53 headless PASS (21s) and rendered PASS
+(9s). Texture-policy and diff checks pass; catalogue remains byte-for-byte
+unchanged. The standard Pins view also passes without Spread present. No phone
+hardware/listening evidence claimed. AV-S2 remains IN_PROGRESS.
+
+Final isolated Web PASS (62s): index.pck 56,061,108 bytes / 60 MB; +4,768 bytes
+from Session 12, no budget increase. This scoped checkpoint is ready for
+coordinator integration; no PR or main push.

@@ -1,5 +1,5 @@
 extends "res://tests/salvage_c24_journey.gd"
-## Identity checkpoint: retain the native C24 mechanics/purchase journey.
+## AV-S2 native presentation: retain C24 mechanics and the real Spread purchase.
 const Assets = preload("res://src/presentation/item_assets.gd")
 var spread_captured := false
 var gold_rolls_checked := 0
@@ -21,6 +21,7 @@ func _win(label: String) -> void:
 	_check(lab.run.mod_links.get(5, 0) == 9, "native Spread purchase still links 5 to 9")
 	var key := "moll" if label == "Miser Moll" else "grimewell" if label == "Grimewell" else "rust"
 	await _capture("s2_" + key + "_inventory")
+	await _spread_checkpoint(key)
 	await _spatial_checkpoint(key)
 	await super._win(label)
 
@@ -75,3 +76,43 @@ func _throw(shot: Array, spin: float = 0.0, set_spin: bool = true) -> Dictionary
 		gold_rolls_checked += 1
 		_check(lab.lane.ball.get_meta("art_item_id", "") == "ball.gold" and _surface(lab.lane.ball) == Assets.slot("ball.gold", "in_play"), "actual thrown Gold retains its live finish")
 	return report
+
+func _spread_checkpoint(key: String) -> void:
+	var art = lab.motion.abilities.salvage_s2
+	var before := JSON.stringify(lab.run.to_dict())
+	_check(art.links == {5: 9} and art.link_active.get(5, false) == (key != "rust"), "Spread uses the actual selected neighbour and Rust suppression")
+	var bridge = art.deck.get_node_or_null("Link_5_9")
+	_check(bridge != null and bridge.get_meta("origin") == 5 and bridge.get_meta("target") == 9, "pin-deck bridge connects only the purchased 5 to 9")
+	_check(art.deck.find_children("*", "CollisionObject3D", true, false).is_empty(), "Spread art adds no physical bodies")
+	await _tap(lab.card_hand.pins_button)
+	for i in 6: await process_frame
+	_check(lab.pins_view.visible and art.map_art.is_visible_in_tree(), "real Pins sheet displays Spread reach")
+	await _tap(lab.pins_view.tile("Pin_5"))
+	await _capture("s2_" + key + "_spread_map")
+	await _tap(lab.pins_view.close_button)
+	var transform: Transform3D = lab._camera.transform
+	var assist_visible: bool = lab.assist_panel.visible
+	lab.assist_panel.hide()
+	lab.set_process(false)
+	var focus: Vector3 = (art._point(5) + art._point(9)) * .5
+	lab._camera.position = focus + Vector3(.1, 1.65, .25)
+	lab._camera.look_at(focus)
+	await _capture("s2_" + key + "_spread_deck")
+	lab._camera.transform = transform
+	lab.assist_panel.visible = assist_visible
+	lab.set_process(true)
+	await _focus_accept(scene.sound_entry)
+	await _focus_accept(lab.motion.sound.effects_button)
+	await _focus_accept(lab.motion.sound.back_button)
+	await _focus_accept(scene.resume)
+	for i in 4: await process_frame
+	_check(not art.effects_enabled and not art.deck.visible, "Ability Effects off hides Spread connector")
+	await _tap(lab.card_hand.pins_button)
+	await _capture("s2_" + key + "_spread_off")
+	await _tap(lab.pins_view.close_button)
+	await _focus_accept(scene.sound_entry)
+	await _focus_accept(lab.motion.sound.effects_button)
+	await _focus_accept(lab.motion.sound.back_button)
+	await _focus_accept(scene.resume)
+	for i in 4: await process_frame
+	_check(art.effects_enabled and art.deck.visible and JSON.stringify(lab.run.to_dict()) == before, "effects positive control restores link without changing inventory")
