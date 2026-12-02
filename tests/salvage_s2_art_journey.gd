@@ -36,6 +36,15 @@ func _win(label: String) -> void:
 	await _opening_checkpoint(key)
 	await _spread_checkpoint(key)
 	await _spatial_checkpoint(key)
+	if key == "moll":
+		var before: int = lab.run.money
+		var history_start: int = lab.motion.abilities.history.size()
+		var denied := await _rule_frame([GUTTER,GUTTER],[0.0,0.0],"AV-S2 Frugal standing Strongbox")
+		_check(10 in denied.reports[-1].knockdown_log.standing, "Frugal test really leaves Strongbox standing")
+		_check(lab.run.money == before and lab.scored_frames[-1].income == 0, "Frugal standing Strongbox pays no money")
+		_check(lab.scored_frames[-1].steps.any(func(step): return String(step.text).contains("Strongbox") and String(step.text).contains("kept by the house")), "native log explains unpaid Strongbox")
+		_check(not lab.motion.abilities.history.slice(history_start).any(func(e): return e.id == "pin_mod.strongbox"), "Frugal standing Strongbox has no success cue or audio")
+		await _capture("s2_moll_strongbox_denied")
 	await super._win(label)
 
 func _champion_batch() -> void:

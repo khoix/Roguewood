@@ -99,3 +99,20 @@ Strongbox and its paid capture, retain strike absence/Frugal/Rust checks; skippe
 and muted observed-event probes with unmuted controls. Dummy audio evidence is
 not subjective listening. Unit/content/JAVS2 both modes, texture policy, isolated
 Web under 60 MB. Catalogue only six sounds; flags unchanged.
+
+
+Session 18 before-work plan (2026-12-02 21:48:04 UTC; stop 21:58:04):
+IDs ball.gold, pin.iron, ball_mod.ballast, ball_mod.true_rail, pin_mod.spread,
+pin_mod.strongbox. No new asset slots/sources: verify existing painted card
+resources through native Binder and Pro Shop previews in portrait/landscape.
+JAVS2B opens actual Clubhouse filters/cards; JAVS2S earns the real Shop, then
+uses explicitly logged stock fixtures without purchases or price/unlock edits.
+Capture s2_{binder,shop}_{id}_{portrait,landscape}; assert resolved art, selected
+identity, price and bounds, Back navigation and unchanged inventory/wallet.
+Register both in qa.py and CI art shard; unit/content, both modes, texture policy,
+isolated Web. No completion flags, source art, production code or mechanics edits.
+
+Session 18 additional bounded case: JAVS2 will throw two real gutters against
+Miser Moll before its winning frame. Confirm Strongbox pin 10 stands, wallet
+and income remain unchanged, the log explains the kept payout, and no Strongbox
+cue/audio dispatch occurs. Capture s2_moll_strongbox_denied. No rule edits.

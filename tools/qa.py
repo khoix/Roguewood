@@ -241,7 +241,11 @@ JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + tuple("s2_" 
 JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + tuple("s2_" + boss + "_spread_" + view for boss in ["moll", "grimewell", "rust"] for view in ["map", "deck", "off"]), *JOURNEYS["JAVS2"][4:])
 JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + tuple("s2_" + boss + "_" + mod + "_detail" for boss in ["moll", "grimewell", "rust"] for mod in ["ballast", "rail", "strongbox"]) + ("s2_true_rail_roll", "s2_ballast_roll"), *JOURNEYS["JAVS2"][4:])
 JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + ("s2_ballast_effects_off", "s2_rail_effects_off"), *JOURNEYS["JAVS2"][4:])
-JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + ("s2_paid_pin_mod_strongbox", "s2_ballast_activation", "s2_true_rail_activation", "s2_paid_ball_gold", "s2_paid_pin_iron_first", "s2_paid_pin_iron_base", "s2_paid_pin_mod_spread_5", "s2_paid_pin_mod_spread_9"), *JOURNEYS["JAVS2"][4:])
+JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + ("s2_moll_strongbox_denied", "s2_paid_pin_mod_strongbox", "s2_ballast_activation", "s2_true_rail_activation", "s2_paid_ball_gold", "s2_paid_pin_iron_first", "s2_paid_pin_iron_base", "s2_paid_pin_mod_spread_5", "s2_paid_pin_mod_spread_9"), *JOURNEYS["JAVS2"][4:])
+JOURNEYS["JAVS2B"] = ("res://tests/salvage_s2_binder_journey.gd", "ROGUEWOOD_SALVAGE_S2_BINDER_OK", "artifacts/av-s2/binder", tuple("s2_binder_" + item + "_" + view for item in ["ball_gold", "pin_iron", "ball_mod_ballast", "ball_mod_true_rail", "pin_mod_spread", "pin_mod_strongbox"] for view in ["portrait", "landscape"]), 180, ["--fixed-fps", "60"])
+CONTENT["JAVS2B"] = "salvage_c20"
+JOURNEYS["JAVS2S"] = ("res://tests/salvage_s2_shop_journey.gd", "ROGUEWOOD_SALVAGE_S2_SHOP_OK", "artifacts/av-s2/shop", tuple("s2_shop_" + item + "_" + view for item in ["ball_gold", "pin_iron", "ball_mod_ballast", "ball_mod_true_rail", "pin_mod_spread", "pin_mod_strongbox"] for view in ["portrait", "landscape"]), 300, ["--fixed-fps", "60"])
+CONTENT["JAVS2S"] = "salvage_c20"
 # Multi-stage journeys whose stages are different scripts, content and save
 # directories: J06 plays the slice's two Divisions, then the E09 lab Division.
 STAGE_RUNS = {"J06": [("res://tests/slice_journey.gd", "slice"), ("res://tests/division_journey.gd", "lab")]}

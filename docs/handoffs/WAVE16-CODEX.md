@@ -207,3 +207,62 @@ listening claim. Final isolated Web result recorded below.
 Final isolated Web PASS (106s): index.pck 56,112,204 bytes / 60 MB; budget
 unchanged. All bounded Session 17 checks passed. Stop at this coherent audio
 checkpoint; resume the native settings/negative/Shop/Binder evidence above.
+
+
+## Session 18 — native Shop/Binder layouts and Frugal standing case (2026-12-02)
+
+Added JAVS2B and JAVS2S, registered in qa.py and CI's art shard. All six AV-S2
+IDs are opened through actual controls in portrait and landscape. Binder uses
+real filters, entry selection and Close, verifies the painted resource and
+actual preview-panel bounds. Shop is reached by winning a real match; explicitly
+logged offer-stock fixtures then display each item with its actual calculated
+price. No purchases occur, no unlock is granted and the run/wallet stay unchanged.
+Stock is restored. Strongbox's locked Binder art and disabled Buy are expected
+on this fresh fixture profile, not evidence of unlocked availability.
+
+Reviewed all 24 generated captures (montages plus full-size Ballast portrait and
+Spread landscape): identities, titles, text and controls fit. Owner review:
+artifacts/av-s2/{binder,shop}/rendered/s2_{binder,shop}_{id}_{portrait,landscape}.png
+for ball_gold, pin_iron, ball_mod_ballast, ball_mod_true_rail, pin_mod_spread,
+pin_mod_strongbox. Captures are generated artifacts, never committed.
+
+Also extended JAVS2 with two real gutter throws against Miser Moll before the
+winning frame. It requires Strongbox's pin 10 to stand, zero income and unchanged
+wallet, the log to explain the withheld Strongbox payout, and no success cue or
+audio in the native history. Capture: s2_moll_strongbox_denied.png under
+artifacts/av-s2/native/rendered/. This keeps independent score/payout resolution.
+Final validation and visual review of this added case are recorded below.
+
+Coordinator text follow-up (existing production projection, outside this art
+change): Gold's compact card still says “Per pin this roll” despite its full
+Shop text correctly saying every 3, maximum $3. True Rail's compact card shows
+“Spin response” instead of its drift-hold identity. Spread's compact summary
+omits the chosen neighbour and its tradeoff says “only where its link points”
+without explaining the host. The Shop category now correctly says Workshop;
+the old Charm-category observation should not be carried forward as current.
+No new rule hook requested; leave mechanics and owned UI/content text to Claude.
+
+No source art/audio, catalogue slots/flags or production code changed. Existing
+source provenance and hashes remain in ASSET-LEDGER. AV-S2 stays IN PROGRESS.
+Exact resume: native actual Mute/Skip/effects-off controls during paid frames,
+normal/reduced motion and reduced-flash coverage of all six activations plus
+portrait/landscape live cues; Strongbox standing under Rust; Spread alternate
+neighbour/repair. Do not redo Shop/Binder or regenerate assets. Then completeness
+flags and final affected checks when remaining technical evidence is complete.
+No Wave 17. Next ten-minute session scheduled for 2026-12-03 01:28:04 UTC
+(2026-12-02 17:28:04 PST). Current timer 21:48:04–21:58:04 UTC.
+
+Session 18 checks PASS: unit 106s, content 18s; JAVS2S headless 18s/rendered
+31s; final strengthened JAVS2B headless 18s/rendered 22s; extended JAVS2 headless
+108s/rendered 131s. PACK-A applied (0 edits), diff check PASS. Inspected Frugal
+capture: pin 10 stands, the log says Strongbox +$2 kept by the house, total item
+payout is zero. The small legacy Tin glyph visible at the header is a different
+item; history assertions verify no Strongbox cue/audio. Existing Tin payout
+presentation under Frugal is outside AV-S2 and warrants coordinator follow-up.
+No source assets or catalogue fields changed; this checkpoint adds evidence.
+Final isolated Web result follows below.
+
+Final isolated Web PASS (135s): index.pck 56,112,316 bytes / 60 MB; budget
+unchanged. QA/CI syntax and scope audit PASS (no assets, catalogue or production
+changes). All Session 18 checks complete; resume the settings/Rust/Spread
+evidence above. No completion flags changed.

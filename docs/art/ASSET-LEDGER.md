@@ -1886,3 +1886,10 @@ are event identities, not a literal count of paid coins or physical impacts.
 | `assets/audio/sound.ball_mod.true_rail.wav` | `3efca9feb50b0da03481980b99f978e81f4d6c5a245fe740c5706e1b056c3bf9` |
 | `assets/audio/sound.pin_mod.spread.wav` | `9d8be8a4f4e6b2d5678ee5769e17820e520c8c028bb0f1a1914d16fef2ac0d84` |
 | `assets/audio/sound.pin_mod.strongbox.wav` | `f569bef0d784c9cddb0421937bc5d3d9c71b099a786e410ca5b62b156e748e97` |
+
+
+### AV-S2 Session 18 — native evidence only
+
+Shop/Binder portrait and landscape journeys and a Frugal standing-Strongbox
+case use existing art/audio unchanged. No new source or derivative assets.
+See AV-S2 handoff for generated capture paths and remaining evidence.

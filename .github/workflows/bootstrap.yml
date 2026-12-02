@@ -423,6 +423,13 @@ jobs:
           xvfb-run -a python3 tools/qa.py e2e --journey JAVS2C --rendered
           python3 tools/qa.py e2e --journey JAVS2
           xvfb-run -a python3 tools/qa.py e2e --journey JAVS2 --rendered
+      - name: Salvage second-batch Binder and Shop previews (AV-S2)
+        if: matrix.shard == 'art'
+        run: |
+          python3 tools/qa.py e2e --journey JAVS2B
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS2B --rendered
+          python3 tools/qa.py e2e --journey JAVS2S
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS2S --rendered
       - name: Salvage painted rooms and trophy (E22-L03-ART)
         if: matrix.shard == 'art'
         run: |
