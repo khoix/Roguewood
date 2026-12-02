@@ -1844,3 +1844,23 @@ resources; see AV-S2 handoff for limits.
 | `assets/items/salvage/reduced_motion.pin.iron.tres` | `6962fe4c5794adf58b8f135ff17168acedb4092a3011adb3149bfc667bf31cd3` |
 | `assets/items/salvage/reduced_motion.pin_mod.spread.tres` | `7fec23a5b58105405c44912a7da023e99803f935aaabd7ae8236157f943d1b99` |
 | `assets/items/salvage/reduced_motion.pin_mod.strongbox.tres` | `83c99013ba9b13bdbe1fa09d2aa7127ada587511a2e9782517f868117c9c165e` |
+
+
+### AV-S2 Session 16 — committed launch cues
+
+Codex-authored copper weight blocks and straight guide annotations reuse the
+existing AV-S2 painted atlas. No new external/raster/audio source. Ballast
+reads actual mass_scale; True Rail requires actual drift_hold. Static reduced
+textures reuse the original icon regions; glyph motion freezes under either
+reduced setting. Original atlas provenance unchanged.
+
+| Resource | SHA-256 |
+|---|---|
+| `src/presentation/salvage_s2_events.gd` | `80d6b2f1838900ceaaa26b6efe90721c60b748fa4d94c27741c6f4b7d2b4edd8` |
+| `src/presentation/salvage_s2_glyph.gd` | `bb324a2ce135b42c7b133432ab829c5be2419f0c38c1f8be4101644e2ccaae07` |
+| `src/presentation/salvage_s2_presentation.gd` | `fc525a60dd3e8b3bb67175d3e97cc3d4ffba8d22748f88a186d200ffd35eb633` |
+| `assets/items/salvage/source.AV-S2.png` | `20bcac15e8e49ad63ae908e6c9de76b9146d6648f51228f3dce2fc21579f75bb` |
+| `assets/items/salvage/activation.ball_mod.ballast.tres` | `c096907900651bd38935fffeaba70040d8274c7d27830616918bba8b82bb2002` |
+| `assets/items/salvage/reduced_motion.ball_mod.ballast.tres` | `cfb590329a8c1687fbc22f911084251a2ea5d1fa6f09edfd20c14c5157c8ae7c` |
+| `assets/items/salvage/activation.ball_mod.true_rail.tres` | `922cb5641e60cb9d2a3635a7b51b56bf3e3c22a106ebdcab3cea6492fd71cda5` |
+| `assets/items/salvage/reduced_motion.ball_mod.true_rail.tres` | `82b36339486110cfdaf1f75b6d4016a15e16ca86f166de29d049e9a598b89392` |

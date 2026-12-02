@@ -32,4 +32,9 @@ static func run() -> Array[String]:
 			if cues.any(func(c): return c.id == "ball.gold"): failures.append("Gold cannot pay for zero fallen")
 		elif mode == "frugal" and cues.any(func(c): return c.id == "ball.gold"): failures.append("Frugal unpaid Gold")
 		elif mode == "rust" and cues.any(func(c): return c.id in ["pin_mod.spread","pin_mod.strongbox"]): failures.append("Rust suppressed payment")
+	for id in Project.ROLL_IDS:
+		if not Project.launch_cue(id,{},{}).is_empty(): failures.append("No uncommitted launch cue")
+		if not Project.launch_cue(id,{"launch_id":"test"},{}).is_empty(): failures.append("No suppressed roll cue")
+		var applied := {"mass_scale":1.3} if id == "ball_mod.ballast" else {"drift_hold":true}
+		if Project.launch_cue(id,{"launch_id":"test"},applied).get("id","") != id: failures.append("Applied roll cue " + id)
 	return failures

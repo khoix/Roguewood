@@ -75,3 +75,13 @@ Gold capped coins, Iron first-hit mark, Spread paid slot, Strongbox standing
 payout. Native paid captures/quiet assertions in JAVS2; unit projection cases;
 unit/content/headless/rendered/Web. Ballast/True Rail activation/audio and flags
 remain pending. Restore rendered display using current Xauthority.
+
+
+Session 16 before-work plan (2026-12-02 17:53:22 UTC; stop 18:01:22):
+ball_mod.ballast and ball_mod.true_rail activation/reduced_motion slots. Reuse
+existing AV-S2 painted icons, authored copper weight/guide annotations, no new
+external sources/audio. Dispatch once per actual committed launch only when
+the matching applied lane rule exists; Rust/absent rule stays quiet. Native
+JAVS2 throws validate details, one cue per launch and reduced setting; capture
+s2_ballast_activation and s2_true_rail_activation. Unit/content, both journey
+modes, texture policy and isolated Web; flags remain false.

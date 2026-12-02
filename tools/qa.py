@@ -241,7 +241,7 @@ JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + tuple("s2_" 
 JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + tuple("s2_" + boss + "_spread_" + view for boss in ["moll", "grimewell", "rust"] for view in ["map", "deck", "off"]), *JOURNEYS["JAVS2"][4:])
 JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + tuple("s2_" + boss + "_" + mod + "_detail" for boss in ["moll", "grimewell", "rust"] for mod in ["ballast", "rail", "strongbox"]) + ("s2_true_rail_roll", "s2_ballast_roll"), *JOURNEYS["JAVS2"][4:])
 JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + ("s2_ballast_effects_off", "s2_rail_effects_off"), *JOURNEYS["JAVS2"][4:])
-JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + ("s2_paid_ball_gold", "s2_paid_pin_iron_first", "s2_paid_pin_iron_base", "s2_paid_pin_mod_spread_5", "s2_paid_pin_mod_spread_9"), *JOURNEYS["JAVS2"][4:])
+JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + ("s2_ballast_activation", "s2_true_rail_activation", "s2_paid_ball_gold", "s2_paid_pin_iron_first", "s2_paid_pin_iron_base", "s2_paid_pin_mod_spread_5", "s2_paid_pin_mod_spread_9"), *JOURNEYS["JAVS2"][4:])
 # Multi-stage journeys whose stages are different scripts, content and save
 # directories: J06 plays the slice's two Divisions, then the E09 lab Division.
 STAGE_RUNS = {"J06": [("res://tests/slice_journey.gd", "slice"), ("res://tests/division_journey.gd", "lab")]}

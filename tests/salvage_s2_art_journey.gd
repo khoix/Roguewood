@@ -6,6 +6,7 @@ var gold_rolls_checked := 0
 var roll_captures := {}
 var paid_captures := {}
 var paid_start := 0
+var launch_captures := {}
 func _confirm(control) -> void:
 	if is_instance_valid(lab) and lab.shop_panel.offer_sheet.visible and lab.shop_panel.offer_card.item_id == "pin_mod.spread" and not spread_captured:
 		for i in 8: await process_frame
@@ -32,6 +33,7 @@ func _win(label: String) -> void:
 func _champion_batch() -> void:
 	await super._champion_batch()
 	for key in ["s2_paid_ball_gold","s2_paid_pin_iron_first","s2_paid_pin_mod_spread_5","s2_paid_pin_mod_spread_9"]: _check(paid_captures.has(key), "native paid capture: " + key)
+	_check(launch_captures.size() == 2, "both real launch activations captured")
 	_check(spread_captured, "native Spread offer captured before purchase")
 	_check(roll_captures.has("rail") and roll_captures.has("ballast"), "native True Rail and Ballast roll signals captured")
 	_check(gold_rolls_checked > 0, "live Gold material checked after real throws")
@@ -90,6 +92,17 @@ func _throw(shot: Array, spin: float = 0.0, set_spin: bool = true) -> Dictionary
 	for tick in ROLL_FRAMES:
 		var art = lab.motion.abilities.salvage_s2
 		var mod: String = lab.frame_mods.get(lab.roll_index, "")
+		if tick >= 4 and mod in ["ball_mod.ballast","ball_mod.true_rail"]:
+			var entries: Array = lab.motion.abilities.history.filter(func(e): return e.event == "committed_launch" and e.details.get("launch_id","") == lab.lane.launch.get("launch_id",""))
+			if "boss_rule.rust" in lab.active_rules():
+				_check(entries.is_empty(), "Rust suppresses launch activation")
+			else:
+				_check(entries.size() == 1 and entries[0].id == mod, "exactly one cue for committed modified launch")
+				_check(art.roll_glyph.still == (lab.settings.reduced_motion or lab.settings.reduced_flash), "roll activation respects reduced settings")
+				if not launch_captures.has(mod):
+					launch_captures[mod] = true
+					_check(art.roll_glyph.style.item_id == mod and art.roll_glyph.age < art.roll_glyph.style.duration, "actual launch glyph visible")
+					await _capture("s2_ballast_activation" if mod == "ball_mod.ballast" else "s2_true_rail_activation")
 		if mod == "ball_mod.true_rail" and art.rail_path.size() >= 12 and not roll_captures.has("rail"):
 			roll_captures.rail = true
 			_check(bool(lab.lane.rules.get("drift_hold", false)), "True Rail trace reads the actual drift-hold roll")

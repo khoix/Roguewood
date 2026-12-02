@@ -277,3 +277,40 @@ Strongbox standing/not-standing, negative/quiet/settings and Shop/Binder
 coverage, normal/reduced and portrait/landscape evidence, and Spread alternate
 neighbour/repair case before setting any completion flags. No Wave 17.
 Timer: 15:12:51–15:22:51 UTC; no new automation requested this session.
+
+
+## Session 16 — Ballast and True Rail launch activations (2026-12-02)
+
+Added ball_mod.ballast and ball_mod.true_rail activation/reduced_motion slots.
+A read-only projection checks the committed launch ID and actual applied lane
+rules before showing MASS ×1.3 or HOLDS LINE beside the HUD. Cues dispatch once
+per launch, suppress under Rust, follow Ability Effects visibility and freeze
+under reduced motion/flash. No score payout is invented for these physics mods.
+Four catalogue asset fields only; all flags, mechanics/prices/unlocks unchanged.
+No new rasters or sounds. Source hashes recorded in ASSET-LEDGER.
+
+JAVS2 now checks one cue per actual modified launch, Rust suppression and reduced
+mode, with s2_ballast_activation.png and s2_true_rail_activation.png under
+artifacts/av-s2/native/rendered/. Existing CI art shard runs this journey.
+Validation results are appended below after completion.
+
+Exact resume: six AV-S2 sounds and native audio/settings/negative evidence next.
+Strongbox needs native standing/not-standing paid evidence; add Shop/Binder,
+normal/reduced and portrait/landscape coverage, and Spread alternate-neighbour/
+repair evidence before completion flags. Base art and all six visual activation
+resources now exist, but AV-S2 remains IN PROGRESS. No Wave 17.
+Next ten-minute session scheduled for 2026-12-02 20:18:36 UTC / 12:18:36 PST.
+This eight-minute session started 17:53:22 UTC and stops by 18:01:22 UTC.
+
+Session 16 final native validation: unit PASS 107s, content PASS 37s, JAVS2
+headless PASS 50s and rendered PASS 62s (4/4 batch). Texture policy, diff check
+and semantic catalogue scope audit PASS. Inspected both new rendered launch
+captures: copper guide/weight silhouette and caption remain beside the HUD,
+clear of the rolling ball and lane. These captures are reduced-motion portrait;
+normal-mode/landscape and audio evidence remain pending as noted above.
+The pre-change Web check passed in 150s, index.pck 56,081,864 bytes; a final
+isolated export for this session's new resources is running and recorded below.
+
+Final isolated Web PASS (98s): index.pck 56,087,184 bytes / 60 MB. Budget unchanged.
+All checks for this bounded checkpoint passed; no unfinished check is reported
+as complete. Continue with six sounds and the native evidence gaps above.

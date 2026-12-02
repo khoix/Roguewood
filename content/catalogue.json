@@ -7092,9 +7092,9 @@
         "card": "res://assets/items/salvage/card.ball_mod.ballast.tres",
         "in_play": "res://assets/items/salvage/in_play.ball_mod.ballast.tscn",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.ball_mod.ballast.tres",
-        "activation": "",
+        "activation": "res://assets/items/salvage/activation.ball_mod.ballast.tres",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.ball_mod.ballast.tres"
       },
       "completeness": {
         "authored": true,
@@ -7141,9 +7141,9 @@
         "card": "res://assets/items/salvage/card.ball_mod.true_rail.tres",
         "in_play": "res://assets/items/salvage/in_play.ball_mod.true_rail.tscn",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.ball_mod.true_rail.tres",
-        "activation": "",
+        "activation": "res://assets/items/salvage/activation.ball_mod.true_rail.tres",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.ball_mod.true_rail.tres"
       },
       "completeness": {
         "authored": true,

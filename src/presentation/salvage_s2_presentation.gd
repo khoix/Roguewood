@@ -12,9 +12,14 @@ var _signature := ""
 var metals: Dictionary = {}
 var rail_path := PackedVector3Array()
 var rail_launch := ""
+var cued_launch := ""
+var roll_glyph: Control
 
 func _ready() -> void:
 	process_priority = 12
+	roll_glyph = preload("res://src/presentation/ability_glyph.gd").new()
+	roll_glyph.size = Vector2(64,64)
+	add_child(roll_glyph)
 	map_art = Node2D.new()
 	map_art.name = "SpreadReachArt"
 	map_art.z_index = 2
@@ -46,6 +51,7 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(deck): deck.visible = effects_enabled
 	_update_attachments()
 	_update_rail()
+	_update_roll_cue()
 	map_art.queue_redraw()
 	queue_redraw()
 
@@ -166,3 +172,18 @@ func _draw() -> void:
 	for point in rail_path: points.append(lab.screen_point(point))
 	draw_polyline(points,Color("15252b"),5,true)
 	draw_polyline(points,Color("e3b577"),2,true)
+
+
+func _update_roll_cue() -> void:
+	roll_glyph.enabled = effects_enabled
+	roll_glyph.visible = lab.state == "rolling" and not lab.settings_panel.visible
+	# Stable HUD-adjacent position leaves the trajectory unobstructed.
+	roll_glyph.position = Vector2(lab.size.x - 72, 62)
+	if lab.state != "rolling": return
+	var id: String = lab.frame_mods.get(lab.roll_index, "")
+	var event := preload("res://src/presentation/salvage_s2_events.gd").launch_cue(id, lab.lane.launch, lab.lane.rules)
+	if event.is_empty() or event.launch_id == cued_launch: return
+	cued_launch = event.launch_id
+	lab.motion.abilities.cue(id, "committed_launch", false, event)
+	var assets = preload("res://src/presentation/item_assets.gd")
+	roll_glyph.show_cue(assets.slot(id,"activation"), lab.settings.reduced_motion or lab.settings.reduced_flash, assets.slot(id,"icon"), event)

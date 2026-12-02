@@ -33,3 +33,11 @@ static func project(frame: Dictionary, event: Dictionary, owners_by_source: Dict
 	cue.key = "s2:%s:%s:%s:%d:%d" % [id,source,event.phase,index,int(event.get("repeat",0))]
 	cue.first_hit = id == "pin.iron" and bool(event.get("condition",{}).get("first_hit",false))
 	return [cue]
+
+
+const ROLL_IDS = ["ball_mod.ballast", "ball_mod.true_rail"]
+static func launch_cue(id: String, launch: Dictionary, applied: Dictionary) -> Dictionary:
+	if id not in ROLL_IDS or str(launch.get("launch_id", "")).is_empty(): return {}
+	if id == "ball_mod.ballast" and not is_equal_approx(float(applied.get("mass_scale", 1.0)), 1.3): return {}
+	if id == "ball_mod.true_rail" and not bool(applied.get("drift_hold", false)): return {}
+	return {"id":id, "launch_id":launch.launch_id, "mass_scale":float(applied.get("mass_scale",1.0)), "drift_hold":bool(applied.get("drift_hold",false))}
