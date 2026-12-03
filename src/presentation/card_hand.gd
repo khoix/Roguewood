@@ -11,11 +11,13 @@ signal card_pressed(uid: String)
 signal cycle_pressed
 signal inspect_requested(card: Dictionary, origin: Control)
 signal pins_pressed # UI-53: the Pins button (was Inspect)
+signal lane_pressed # UI-61: the Lane button, the lane from above
 
 var cards_row: HFlowContainer
 var cycle_button: Button
 var info: Label
 var pins_button: Button
+var lane_button: Button # UI-61
 var card_data: Dictionary = {}
 var buttons: Dictionary = {} # uid -> CardView (a Button)
 var reduced_motion := false
@@ -87,6 +89,14 @@ func _ready() -> void:
 	pins_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pins_button.pressed.connect(func(): pins_pressed.emit())
 	actions.add_child(pins_button)
+	# UI-61 (owner, 2026-12-03): the lane's conditions from above, beside Pins.
+	lane_button = Button.new()
+	lane_button.name = "LaneButton"
+	lane_button.text = "Lane"
+	lane_button.custom_minimum_size = Vector2(110,48)
+	lane_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lane_button.pressed.connect(func(): lane_pressed.emit())
+	actions.add_child(lane_button)
 
 ## cards: [{uid, title, detail, kind}], marks: uid -> "ball"/"tactical"/"keep"/"cycle".
 ## cycle_supported hides the Cycle button for models without one.
@@ -140,7 +150,11 @@ func show_cards(cards: Array, marks: Dictionary, header: String, cycle_supported
 		button.modulate = Color(1, 1, 1, 0.45) if bool(card.get("barred", false)) else Color.WHITE
 		button.set_meta("barred", bool(card.get("barred", false)))
 	pins_button.disabled = not enabled
+	lane_button.disabled = not enabled
 	info.text = header
+	# UI-61: with no header (the pile counts are gone) the line takes no room, except
+	# in the fan, where it keeps the buttons at the header's end.
+	info.visible = not header.is_empty() or mode == "fan"
 	_size_cards()
 	cycle_button.visible = cycle_supported
 	cycle_button.disabled = not (can_cycle and enabled)
@@ -224,8 +238,8 @@ func set_mode(new_mode: String, left_handed: bool = false) -> void:
 	else:
 		body.add_child(actions)
 	info.add_theme_font_size_override("font_size", 16 if mode == "flank" else 18)
-	for button in [cycle_button, pins_button]:
-		button.custom_minimum_size = Vector2(0 if mode == "flank" else 112, 44)
+	for button in [cycle_button, pins_button, lane_button]:
+		button.custom_minimum_size = Vector2(0 if mode == "flank" else 96, 44)
 	_size_cards()
 
 func _size_cards() -> void:
