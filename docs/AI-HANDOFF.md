@@ -291,7 +291,7 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
   - **PERF-7:** stalls of 5 to 9 s just after releasing the ball, late in a Salvage run, on the phone. The log now times physics and the lane's own render; the Salvage and Neon overlays no longer switch their material's emission. DONE as instrumentation and a likely fix; the cause is unconfirmed (handoffs/PERF-7.md).
   - **UI-55:** the boss intro cuts off a long lane name ("Warped Boards"). DONE: the chip widens with its value and shrinks the font if it must (handoffs/UI-55.md).
   - **UI-56:** League's End after a loss: a large "Opener/Feature/Boss Loss (D#)" in place of the red line under the rival's quote, and the rival's larger portrait. DONE (handoffs/UI-56.md).
-  - **UI-57:** styled description text (the Pins view, the card inspector, the shop's offer and the rest): names, amounts and the tradeoff set apart for reading.
+  - **UI-57:** styled description text: names, amounts and the tradeoff set apart for reading. DONE for the Pins view, the card inspector, the shop's offer and owned-item sheets; the Charm bubble, peek strip, preview and score log are not yet styled (handoffs/UI-57.md).
 
 ## Wave 15 close
 - **Wave 15 closed** (Claude, 2026-12-01), on `claude/roguewood-build` after PR #74:

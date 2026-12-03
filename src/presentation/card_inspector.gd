@@ -3,6 +3,7 @@ extends Control
 ## finish, which tilts with the pointer (owner, 2026-11-18: no finish preview, no reveal).
 const ItemAssets = preload("res://src/presentation/item_assets.gd")
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
+const RulesText = preload("res://src/presentation/rules_text.gd")
 const CardView = preload("res://src/presentation/card_view.gd")
 const ScoreLog = preload("res://src/rules/score_log.gd")
 var _item_texture: Texture2D
@@ -13,7 +14,7 @@ var panel: PanelContainer
 var art: TextureRect # the card's illustration (UI-1: inside the full-size card)
 var card_view: CardView
 var title: Label
-var detail: Label
+var detail: RulesText # UI-57
 var close_button: Button
 ## The whole card tilts as one unit (owner, 2026-11-19): it renders into its own
 ## view, which a perspective shader turns toward the pointer.
@@ -82,9 +83,9 @@ func _ready() -> void:
 	card_view.mouse_filter = MOUSE_FILTER_IGNORE
 	card_port.add_child(card_view)
 	art = card_view.art
-	detail = Label.new()
-	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	detail.add_theme_font_size_override("font_size",20)
+	detail = RulesText.new()
+	detail.name = "InspectedRules"
+	detail.font_size = 20
 	box.add_child(detail)
 	var hint := Label.new()
 	# A phone has no Escape key; Close is the button below.
@@ -129,9 +130,11 @@ func inspect(card: Dictionary, origin: Control, reduce: bool) -> void:
 	card_view.set_item(item_id, {}, str(card.title), fallback_for(item_id, int(card.get("art_index", 0))))
 	ItemAssets._ensure()
 	var rules: String = ScoreLog.item_text(ItemAssets._items.get(item_id, {})) if ItemAssets._items.has(item_id) else str(card.detail)
+	# UI-57: the tradeoff too, as the shop's offer shows it.
+	var downside := String(ItemAssets._items.get(item_id, {}).get("downside", ""))
+	if not downside.is_empty(): rules += "\nTradeoff: " + downside
 	# Full rules live here; the card face carries only the short rule.
 	detail.text = "%s · %s\n%s" % [card.kind.capitalize(),card.get("rarity","common").capitalize(),rules]
-	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.custom_minimum_size.x = 420
 	show()
 	# The card's own finish (a card without its own art keeps the plain one).
