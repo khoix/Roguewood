@@ -148,11 +148,13 @@ func _run() -> void:
 		print("ROGUEWOOD_J07_OK" if stage == 10 else "ROGUEWOOD_J07_STAGE%d_OK" % stage)
 	quit(0 if failures.is_empty() else 1)
 
-## Settings are not saved (E25), so each process sets assist and reduced motion.
+## Assist and reduced motion on. UI-59: settings are saved, so a later process may
+## find them on already; a toggle is pressed only when it is off.
 func _settings() -> void:
 	await _focus_accept(scene.options)
-	await _focus_accept(lab.settings_panel.reduced_motion)
-	await _focus_accept(lab.settings_panel.assist)
+	for toggle in [lab.settings_panel.reduced_motion, lab.settings_panel.assist]:
+		if not toggle.button_pressed: await _focus_accept(toggle)
+	_check(lab.settings.reduced_motion and lab.settings.assist, "assist and reduced motion are on")
 	await _focus_accept(lab.settings_panel.close);await _focus_accept(scene.resume)
 
 func _enter() -> void:

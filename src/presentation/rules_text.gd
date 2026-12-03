@@ -29,6 +29,12 @@ const RULE := Color("3a5158")
 	set(value):
 		font_size = value
 		_render()
+## UI-60 (owner, 2026-12-03: "Make the details between Equipment and Tradeoff the
+## same font size as the header"): the effect line's own size; 0 uses font_size.
+@export var effect_font_size := 0:
+	set(value):
+		effect_font_size = value
+		_render()
 ## Centred (an offer, an inspected card) or set from the left (the Pins view).
 @export var centered := true:
 	set(value):
@@ -78,7 +84,7 @@ func blocks() -> Array:
 		var place := _place.search(line)
 		if i == 0 and place != null:
 			parts.append({"kind": "heading", "label": place.get_string(1), "body": place.get_string(2)})
-		elif i == 0 and line.contains(" · ") and not line.contains(":") and line.length() <= 40:
+		elif i == 0 and _is_meta(line):
 			parts.append({"kind": "meta", "label": "", "body": line})
 		elif line.begins_with("Tradeoff:"):
 			parts.append({"kind": "tradeoff", "label": "Tradeoff", "body": line.trim_prefix("Tradeoff:").strip_edges()})
@@ -91,6 +97,14 @@ func blocks() -> Array:
 		else:
 			parts.append({"kind": "note", "label": "", "body": line})
 	return parts
+
+## "Ball · Rare": a kind and rarity, short words only. UI-60: an effect joined by
+## " · " ("+10 Value when down · +$1 if standing") has amounts, so it is no meta line.
+func _is_meta(line: String) -> bool:
+	if not line.contains(" · ") or line.contains(":") or line.length() > 40: return false
+	for part in line.split(" · "):
+		if part.strip_edges().split(" ", false).size() > 2: return false
+	return RegEx.create_from_string("[0-9$×+]").search(line) == null
 
 func _render() -> void:
 	for child in get_children():
@@ -108,7 +122,7 @@ func _render() -> void:
 			"meta":
 				add_child(_rich("Meta", "[color=#%s]%s[/color]" % [UiTheme.BRASS.to_html(false), _escape(String(part.body).to_upper())], font_size - 5))
 			"effect":
-				add_child(_rich("Effect", highlight(part.body), font_size))
+				add_child(_rich("Effect", highlight(part.body), effect_font_size if effect_font_size > 0 else font_size))
 			"tradeoff":
 				add_child(_box("Tradeoff", "TRADEOFF", TRADEOFF, part.body))
 			"mod":

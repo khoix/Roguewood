@@ -195,7 +195,7 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 
 
 **E18-C20 (the Salvage rules and lanes):**
-- **Frame v2:** context `pin_value_scale` (a number, 0 < scale ≤ 1; FrameBuilder copies it below 1). Every `add_value` whose source is a pin is scaled and rounded down per effect, copies and retriggers included; the event keeps `dulled_from`. Ball and Charm Value and every Mult are unchanged.
+- **Frame v2:** context `pin_value_scale` (a number, 0 < scale ≤ 1; FrameBuilder copies it below 1). Every `add_value` whose source is a pin is scaled (Dull Pins: ×0.75 since BAL-S5) and rounded down per effect, copies and retriggers included; the event keeps `dulled_from`. Ball and Charm Value and every Mult are unchanged.
 - **Boss rules:** `RivalRules` maps `boss_rule.frugal_house` (`no_item_income`), `boss_rule.dull_pins` (`pin_value_scale`) and `boss_rule.rust` (`no_mods`).
   - `paid(rules, result)` returns `{result, kept}`, the result without payouts under Frugal House.
   - `frame_context(rules, context)` adds Dull Pins' scale.

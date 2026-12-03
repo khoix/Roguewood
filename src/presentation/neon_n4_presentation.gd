@@ -29,6 +29,10 @@ var metronome: Texture2D
 var has_metronome := false
 var beat_clock := 0.0
 var border: StyleBoxFlat
+## UI-62 (owner, 2026-12-03): the aiming markers sit in the hand's status row (its
+## top left), not beside the ball.
+var hand_status: TextureRect
+var metronome_status: Control
 func _ready() -> void:
  trail.resize(CAPACITY)
  hand = Assets.slot("consumable.steady_hand","icon")
@@ -43,6 +47,14 @@ func _ready() -> void:
  notice = Label.new(); notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  notice.size_flags_horizontal = Control.SIZE_EXPAND_FILL; notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
  notice.add_theme_font_size_override("font_size",16); row.add_child(notice)
+ hand_status = TextureRect.new(); hand_status.name = "SteadyHandStatus"; hand_status.texture = hand
+ hand_status.custom_minimum_size = Vector2(40,40); hand_status.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+ hand_status.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; hand_status.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+ hand_status.mouse_filter = Control.MOUSE_FILTER_IGNORE; hand_status.hide()
+ lab.card_hand.status_row.add_child(hand_status)
+ metronome_status = MetronomeStatus.new(); metronome_status.name = "MetronomeStatus"; metronome_status.owner_view = self
+ metronome_status.custom_minimum_size = Vector2(40,40); metronome_status.mouse_filter = Control.MOUSE_FILTER_IGNORE; metronome_status.hide()
+ lab.card_hand.status_row.add_child(metronome_status)
 func _icon(id: String) -> TextureRect:
  var picture := TextureRect.new(); picture.texture = Assets.slot(id,"icon")
  picture.custom_minimum_size = Vector2(40,40); picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -88,6 +100,10 @@ func _process(delta: float) -> void:
  if lane_id != lab.lane.get_instance_id():
   lane_id = lab.lane.get_instance_id(); qualified = false; grade = ""; trail_count = 0; trail_cursor = 0
  armed = lab._item_of(lab.armed_tactical) == "consumable.steady_hand" if not lab.armed_tactical.is_empty() else false
+ var aiming: bool = lab.state in ["aim","holding"] and not lab.settings_panel.visible and lab.motion.sound.enabled
+ hand_status.visible = aiming and armed and hand != null
+ metronome_status.visible = aiming and has_metronome and metronome != null
+ if metronome_status.visible: metronome_status.queue_redraw()
  if lab.state == "rolling":
   var launch: Dictionary = lab.lane.launch
   var tracker = lab.lane.tracker
@@ -106,13 +122,6 @@ func _process(delta: float) -> void:
  queue_redraw()
 func _draw() -> void:
  if lab.lane == null or lab.settings_panel.visible or not lab.motion.sound.enabled: return
- if lab.state in ["aim","holding"] and armed and hand:
-  draw_texture_rect(hand,Rect2(lab.ball_screen_position()+Vector2(-20,-65),Vector2(40,40)),false)
- if lab.state in ["aim","holding"] and has_metronome and metronome:
-  var beat: Vector2 = (lab.ball_screen_position()+Vector2(-65,-30)).clamp(Vector2(32,32),lab.size-Vector2(32,32))
-  draw_texture_rect(metronome,Rect2(beat-Vector2(16,20),Vector2(32,32)),false)
-  var swing := 0.0 if reduced else sin(beat_clock*3.2)*10.0
-  draw_line(beat+Vector2(0,7),beat+Vector2(swing,-14),Color("64dacb"),2,true)
  if lab.state != "rolling" or trail_count == 0: return
  var at: Vector2 = lab.screen_point(trail[(trail_cursor-1+CAPACITY)%CAPACITY])
  if reduced:
@@ -122,3 +131,14 @@ func _draw() -> void:
    var start := (trail_cursor-trail_count+CAPACITY)%CAPACITY
    var strength := float(i)/trail_count
    draw_line(lab.screen_point(trail[(start+i-1)%CAPACITY]),lab.screen_point(trail[(start+i)%CAPACITY]),Color(0.39,0.85,0.8,strength*0.7),2+strength*4,true)
+
+## The Metronome's tick in the hand's status row: its icon and a swinging pendulum
+## (still under reduced motion or flash).
+class MetronomeStatus extends Control:
+ var owner_view: Node2D
+ func _draw() -> void:
+  if owner_view == null or owner_view.metronome == null: return
+  var beat := size * 0.5 + Vector2(0, 4)
+  draw_texture_rect(owner_view.metronome, Rect2(beat - Vector2(16, 20), Vector2(32, 32)), false)
+  var swing: float = 0.0 if owner_view.reduced else sin(owner_view.beat_clock * 3.2) * 10.0
+  draw_line(beat + Vector2(0, 7), beat + Vector2(swing, -14), Color("64dacb"), 2, true)

@@ -18,7 +18,7 @@ extends RefCounted
 ## E18-C20 adds the Salvage rules. Frugal House pays no item income in the match
 ## (paid(): the payouts are taken out of what the run credits, and the log shows the
 ## amount the house kept; match pay and interest are not item income). Dull Pins
-## halves every Value a pin adds (frame_context(): FrameRules' pin_value_scale).
+## takes a quarter off every Value a pin adds (BAL-S5, 2026-12-03; it halved it before) (frame_context(): FrameRules' pin_value_scale).
 ## Rust switches every modification off: frame_loadout() drops the rack's pin
 ## modifications, and mods_off() tells the lab to play no ball modification, in the
 ## scoring or in the roll (Bumper Guard's rebound, a hook scale). The hosts work as
@@ -35,7 +35,7 @@ const KINDS := {"boss_rule.lab_clean_sweep": "clean_sweep", "boss_rule.clean_swe
 	"boss_rule.frugal_house": "no_item_income", "boss_rule.dull_pins": "pin_value_scale", "boss_rule.rust": "no_mods"}
 const KNOWN := ["boss_rule.lab_clean_sweep", "boss_rule.clean_sweep", "boss_rule.dead_straight", "boss_rule.house_rules", "boss_rule.house_pins",
 	"boss_rule.oil_slick", "boss_rule.narrow_lane", "boss_rule.strobe", "boss_rule.frugal_house", "boss_rule.dull_pins", "boss_rule.rust"]
-const PIN_VALUE_SCALE := 0.5
+const PIN_VALUE_SCALE := 0.75
 const HOOK_SCALE := 0.5
 const NARROW_BOARDS := 2
 const ZONE_SCALE := 0.5
@@ -182,7 +182,7 @@ static func bank(rule_ids: Array, result: Dictionary) -> Dictionary:
 			"plain_rack":
 				notes.append("House Pins: Every pin was scored as plain Wood")
 			"pin_value_scale":
-				notes.append("Dull Pins: Every pin's Value was halved")
+				notes.append("Dull Pins: Every pin's Value was cut by a quarter")
 			"no_mods":
 				notes.append("Rust: Every modification was switched off")
 			"no_item_income":
@@ -210,7 +210,7 @@ static func summary(rule_id: String) -> String:
 		"no_item_income":
 			return "Frugal House — items pay no money this match; match pay and interest still come."
 		"pin_value_scale":
-			return "Dull Pins — every pin's Value is halved (rounded down); Charms and Mult are untouched."
+			return "Dull Pins — every pin's Value is cut by a quarter (rounded down); Charms and Mult are untouched."
 		"no_mods":
 			return "Rust — every ball and pin modification is switched off this match."
 	return rule_id

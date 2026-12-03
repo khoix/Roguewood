@@ -673,6 +673,7 @@ func _rules(parent: Control, node_name: String, font_size: int) -> RulesText:
 	var rules := RulesText.new()
 	rules.name = node_name
 	rules.font_size = font_size
+	rules.effect_font_size = 28 # UI-60: the effect at the sheet title's size
 	parent.add_child(rules)
 	return rules
 

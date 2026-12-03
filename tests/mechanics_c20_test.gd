@@ -2,7 +2,8 @@ extends RefCounted
 ## E18-C20 (the rules and lanes of E17-L03): the Salvage League's three boss rules
 ## and two lane conditions.
 ## - Frugal House: items pay no money in the match; the house keeps the payouts.
-## - Dull Pins: every Value a pin adds is halved, rounded down per effect, copies
+## - Dull Pins: every Value a pin adds is cut by a quarter (×0.75 since BAL-S5),
+##   rounded down per effect, copies
 ##   and retriggers included; Charm Value and every Mult are untouched.
 ## - Rust: every ball and pin modification is off; the hosts work as normal.
 ## - Grit drags the ball on the front 30 ft; Warped Boards pushes it right between
@@ -64,28 +65,28 @@ static func _frame(rolls: Array, pins: Array = _pins(), charms: Array = [], rule
 
 static func _dull(failures: Array[String]) -> void:
 	var all: Array = range(1, 11)
-	_expect(RivalRules.frame_context([DULL], {"match_frame": 1}) == {"match_frame": 1, "pin_value_scale": 0.5} and RivalRules.frame_context([RUST, FRUGAL], {"match_frame": 1}) == {"match_frame": 1},
+	_expect(RivalRules.frame_context([DULL], {"match_frame": 1}) == {"match_frame": 1, "pin_value_scale": 0.75} and RivalRules.frame_context([RUST, FRUGAL], {"match_frame": 1}) == {"match_frame": 1},
 		"Dull Pins sets the frame's pin_value_scale; no other rule changes the context", failures)
 	var plain: Dictionary = Rules.resolve(_frame([_roll(1, all)]))
 	var dull: Dictionary = Rules.resolve(_frame([_roll(1, all)], _pins(), [], [DULL]))
-	_expect(plain.ok and plain.score == 560 and dull.ok and dull.score == 360, "a Wood strike: (40 + 10 × 10) × 4 = 560; dulled, (40 + 10 × 5) × 4 = 360 (%s)" % str(dull.get("score", dull.get("errors"))), failures)
+	_expect(plain.ok and plain.score == 560 and dull.ok and dull.score == 440, "a Wood strike: (40 + 10 × 10) × 4 = 560; dulled, (40 + 10 × 7) × 4 = 440 (%s)" % str(dull.get("score", dull.get("errors"))), failures)
 	var tin: Dictionary = Rules.resolve(_frame([_roll(1, all)], _pins(TIN, "pin.tin"), [], [DULL]))
-	_expect(tin.ok and tin.pin_value == 60.0, "each Tin pin's 5 rounds down to 2: 40 + 10 × 2 = 60 (%s)" % str(tin.get("pin_value", tin.get("errors"))), failures)
+	_expect(tin.ok and tin.pin_value == 70.0, "each Tin pin's 5 rounds down to 3: 40 + 10 × 3 = 70 (%s)" % str(tin.get("pin_value", tin.get("errors"))), failures)
 	var favourite := {"item_id": "charm.house_favorite", "effects": [{"op": "add_value", "amount": 60, "trigger": "charm", "scope": "frame", "condition": {"all_house": true}}], "growth": 0}
 	var counter := {"item_id": "charm.pin_counter", "effects": [{"op": "add_mult", "amount": 1, "trigger": "charm", "scope": "frame", "per": "fallen"}], "growth": 0}
 	var charmed: Dictionary = Rules.resolve(_frame([_roll(1, all)], _pins(), [favourite, counter], [DULL]))
-	_expect(charmed.ok and charmed.pin_value == 150.0 and charmed.mult == 14.0 and charmed.score == 2100, "Charm Value (+60) and Mult (+10) are untouched: 150 × 14 = 2100 (%s)" % str(charmed.get("score", charmed.get("errors"))), failures)
+	_expect(charmed.ok and charmed.pin_value == 170.0 and charmed.mult == 14.0 and charmed.score == 2380, "Charm Value (+60) and Mult (+10) are untouched: 170 × 14 = 2380 (%s)" % str(charmed.get("score", charmed.get("errors"))), failures)
 	var retrigger := [{"op": "retrigger", "amount": 1, "trigger": "ball", "scope": "roll"}]
 	var echoed: Dictionary = Rules.resolve(_frame([_roll(1, all, retrigger)], _pins(), [], [DULL]))
-	_expect(echoed.ok and echoed.pin_value == 95.0, "a retriggered pin's copy is halved too: 40 + 11 × 5 = 95 (%s)" % str(echoed.get("pin_value", echoed.get("errors"))), failures)
+	_expect(echoed.ok and echoed.pin_value == 117.0, "a retriggered pin's copy is dulled too: 40 + 11 × 7 = 117 (%s)" % str(echoed.get("pin_value", echoed.get("errors"))), failures)
 	var ball_value := [{"op": "add_value", "amount": 15, "trigger": "ball", "scope": "roll"}]
 	var balled: Dictionary = Rules.resolve(_frame([_roll(1, all, ball_value)], _pins(), [], [DULL]))
-	_expect(balled.ok and balled.pin_value == 105.0, "a ball's own Value is not a pin's: 40 + 50 + 15 = 105", failures)
+	_expect(balled.ok and balled.pin_value == 125.0, "a ball's own Value is not a pin's: 40 + 70 + 15 = 125", failures)
 	var event: Dictionary = dull.events.filter(func(e): return e.get("op", "") == "add_value")[0] if dull.ok else {}
-	_expect(event.get("amount", 0.0) == 5.0 and event.get("dulled_from", 0.0) == 10.0, "the event keeps the full amount it was dulled from", failures)
+	_expect(event.get("amount", 0.0) == 7.0 and event.get("dulled_from", 0.0) == 10.0, "the event keeps the full amount it was dulled from", failures)
 	var steps := ScoreLog.steps(dull, _frame([_roll(1, all)], _pins(), [], [DULL]))
-	_expect(steps.any(func(s): return String(s.text).contains("Dull Pins: Half of 10")), "the log marks each halved step", failures)
-	_expect(not RivalRules.bank([DULL], dull).notes.is_empty() and RivalRules.bank([DULL], dull).score == 360, "Dull Pins banks the dulled score, with a rule line", failures)
+	_expect(steps.any(func(s): return String(s.text).contains("Dull Pins: Three quarters of 10")), "the log marks each dulled step", failures)
+	_expect(not RivalRules.bank([DULL], dull).notes.is_empty() and RivalRules.bank([DULL], dull).score == 440, "Dull Pins banks the dulled score, with a rule line", failures)
 	var bad := _frame([_roll(1, all)])
 	bad.context["pin_value_scale"] = 1.5
 	_expect(not Rules.validate(bad).is_empty(), "a pin_value_scale above 1 is refused", failures)

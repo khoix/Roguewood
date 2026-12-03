@@ -66,13 +66,13 @@ func _grimewell() -> void:
 	await _focus_accept(lab.hud.intro_button)
 	await _wait_for(func(): return lab.state == "aim", "Grimewell's match ready")
 	_check(lab.division.rules() == ["boss_rule.dull_pins"] and lab.lane.lane_condition == "lane_condition.grit", "Grimewell: Dull Pins on Grit")
-	_check(lab.status.text.contains("Dull Pins: Every pin's Value is halved") and lab.status.text.contains("Lane: Grit"), "the status names the rule and the lane: %s" % lab.status.text)
+	_check(lab.status.text.contains("Dull Pins: Every pin's Value is cut by a quarter") and lab.status.text.contains("Lane: Grit"), "the status names the rule and the lane: %s" % lab.status.text)
 	_check(not lab.card_rules({"ball_id": "ball.house", "mod": "ball_mod.bumper_guard"}).is_empty(), "without Rust, a Bumper Guard would rebound the roll")
 	await _capture("c20_dull_pins")
 	await _win("Grimewell")
 	var scored: Dictionary = lab.scored_frames[-1]
-	_check(scored.steps.any(func(s): return String(s.text).contains("Dull Pins: Half of 10")) and scored.steps.any(func(s): return String(s.text).contains("Dull Pins: Every pin's Value was halved")),
-		"the log marks the halved pins and the rule")
+	_check(scored.steps.any(func(s): return String(s.text).contains("Dull Pins: Three quarters of 10")) and scored.steps.any(func(s): return String(s.text).contains("Dull Pins: Every pin's Value was cut by a quarter")),
+		"the log marks the dulled pins and the rule")
 
 func _scrapjack() -> void:
 	await _to_boss("Division 3")
