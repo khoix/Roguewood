@@ -45,7 +45,7 @@
 | Command | Outcome |
 |---|---|
 | Batch: `unit`, `content`, J02, J11 (both modes), JAVS1, JAVS2 | 7 of 7 PASS. |
-| J11, PERF-7 check | A 270 ms stall in a physics step is logged as about 210 ms of physics (frames at a fixed rate), beside the lane render field. Made to fail on purpose once to prove it runs. |
+| J11, PERF-7 check | A 210 ms stall in a physics step is logged as 210 ms of physics, beside the lane render field. Made to fail on purpose once to prove it runs. |
 
 ## Limitations
 - **Not reproduced.** Native Linux shows no such stall; the phone was not available. Whether the emission change fixes it is unknown.

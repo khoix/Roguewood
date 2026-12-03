@@ -1544,14 +1544,15 @@ func _result_sections(lines: Array, career_lines: Array, last: Dictionary) -> Di
 	var place: String = "Division" if division.division_count() == 1 else String(content.get("name", "League"))
 	# UI-11 (owner's play notes, 2026-11-16): a lost attempt ends on the boss's own
 	# parting shot when a rival beat it, otherwise on "League's End"; never "Attempt over".
-	var lost := "%s lost · scored %d of the %d target." % [String(last.kind).capitalize(), int(last.score), int(last.target)]
+	# UI-56 (owner, 2026-12-03): the loss is named in large type, "Boss Loss (D2)"; the
+	# score it missed is in the match chips below.
+	var lost := "%s Loss" % String(last.kind).capitalize() + (" (D%d)" % division.division_number() if division.division_count() > 1 else "")
 	var headline := ("%s cleared!" % place) if won else "League's End"
 	var quip := ""
 	if not won and String(last.kind) == "boss" and not division.rival().is_empty():
 		quip = preload("res://src/presentation/rival_lines.gd").line(division.rival(), "victorious")
 	if not quip.is_empty():
 		headline = "“%s”" % quip
-		lost = "— %s · %s" % [division.rival().name, lost]
 	return {
 		"headline": headline,
 		"quip": not quip.is_empty(),

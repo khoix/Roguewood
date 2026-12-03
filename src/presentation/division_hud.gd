@@ -430,10 +430,25 @@ func _fact(value: String, caption: String) -> Control:
 	number.add_theme_color_override("font_color", Color("f0d99b"))
 	number.autowrap_mode = TextServer.AUTOWRAP_OFF
 	number.clip_text = true
+	# UI-55 (owner, 2026-12-03: "Warped Board" cut off on the boss intro): a long
+	# value takes more of the row and shrinks to fit its chip, never clipped.
+	chip.size_flags_stretch_ratio = clampf(value.length() / 6.0, 1.0, 2.2)
+	number.resized.connect(_fit_value.bind(number, 22))
 	var what := _label(box, "Caption", 13)
 	what.text = caption.to_upper()
 	what.add_theme_color_override("font_color", Color("9aa8a6"))
 	return chip
+
+## The largest font size, down to 12, at which the label's text fits its width.
+static func _fit_value(label: Label, largest: int) -> void:
+	var room := label.size.x
+	if room <= 0.0: return
+	var font := label.get_theme_font("font")
+	var size := largest
+	while size > 12 and font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
+		size -= 1
+	if label.get_theme_font_size("font_size") != size:
+		label.add_theme_font_size_override("font_size", size)
 
 ## Places the bar under the session controls; the bubble sits below the status.
 func layout(top: float, bubble_top: float) -> void:
@@ -681,7 +696,8 @@ func _process(delta: float) -> void:
 	intro.get_child(0).add_theme_constant_override("separation", 6 if compact else 12)
 	intro_title.add_theme_font_size_override("font_size", 28 if compact else 34)
 	intro_quote_text.custom_minimum_size.x = minf(maxf(intro.size.x * (0.4 if compact else 0.8) - 40.0, 160.0), 460.0)
-	result_portrait.custom_minimum_size = Vector2(48,48) if compact else Vector2(96,96)
+	# UI-56 (owner, 2026-12-03: "use the larger image of the rival"): the sheet has room.
+	result_portrait.custom_minimum_size = Vector2(112,112) if compact else Vector2(240,240)
 	result.get_child(0).add_theme_constant_override("separation",4 if compact else 12)
 	for portrait in [intro_portrait, reaction_portrait, result_portrait]: portrait.still = reduced_motion
 
@@ -738,7 +754,7 @@ func _build_sections(sections: Dictionary, won: bool) -> void:
 	# UI-11: a rival's parting shot is a quote, set a little smaller than a title.
 	var headline := _label(result_view, "ResultHeadline", 28 if bool(sections.get("quip", false)) else 34)
 	headline.text = String(sections.get("headline", ""))
-	var subtitle := _label(result_view, "ResultSubtitle", 22)
+	var subtitle := _label(result_view, "ResultSubtitle", 22 if won else 36) # UI-56: a loss in large type
 	subtitle.text = String(sections.get("subtitle", ""))
 	subtitle.add_theme_color_override("font_color", WON if won else LOST)
 	var tiles := HBoxContainer.new()

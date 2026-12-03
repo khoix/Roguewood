@@ -289,8 +289,8 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
   - **Then:** Royal's rivals (E21-R11 to R13 and the champion) and Royal's painted theme (E22-L04-ART), from handoffs/E17-L04.md. These may carry into Wave 18.
 - **Added from the owner's play notes (2026-12-03), Claude, before the list above:**
   - **PERF-7:** stalls of 5 to 9 s just after releasing the ball, late in a Salvage run, on the phone. The log now times physics and the lane's own render; the Salvage and Neon overlays no longer switch their material's emission. DONE as instrumentation and a likely fix; the cause is unconfirmed (handoffs/PERF-7.md).
-  - **UI-55:** the boss intro cuts off a long lane name ("Warped Boards").
-  - **UI-56:** League's End after a loss: a large "Opener/Feature/Boss Loss (D#)" in place of the red line under the rival's quote, and the rival's larger portrait.
+  - **UI-55:** the boss intro cuts off a long lane name ("Warped Boards"). DONE: the chip widens with its value and shrinks the font if it must (handoffs/UI-55.md).
+  - **UI-56:** League's End after a loss: a large "Opener/Feature/Boss Loss (D#)" in place of the red line under the rival's quote, and the rival's larger portrait. DONE (handoffs/UI-56.md).
   - **UI-57:** styled description text (the Pins view, the card inspector, the shop's offer and the rest): names, amounts and the tradeoff set apart for reading.
 
 ## Wave 15 close
