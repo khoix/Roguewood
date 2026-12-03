@@ -210,6 +210,10 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 			"retrigger": text = "Retriggers the first pin it hits directly"
 			"copy_right": text = "Copies the Charm to its right"
 			"grow_value": text = "grows +%s" % amount
+		# UI-60 (owner, 2026-12-03: "Says 'When down' twice"): an effect with no words
+		# of its own (Glass Pin's transform) is told by the item's tradeoff; its trigger
+		# alone would repeat the first effect's.
+		if text.is_empty(): continue
 		if effect.has("per") and effect.has("per_every"):
 			# E18-C24: stepped and capped (Gold Ball: "+$1 for every 3 pins a roll knocks down, at most $3").
 			text += " for every %d %s" % [int(effect.per_every), _per_text(String(effect.per), names).trim_prefix(" per ").replace("pin ", "pins ")]
