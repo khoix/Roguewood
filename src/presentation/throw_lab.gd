@@ -33,6 +33,7 @@ signal throw_cue(id: String, charge: float)
 signal chrome_compact_changed(compact: bool)
 const Sentence = preload("res://src/presentation/sentence.gd")
 const PinsView = preload("res://src/presentation/pins_view.gd") # UI-53
+const LaneView = preload("res://src/presentation/lane_view.gd") # UI-61
 const ClubhouseModel = preload("res://src/clubhouse/clubhouse_model.gd")
 const ThrowToasts = preload("res://src/presentation/throw_toasts.gd")
 const CharmQuickView = preload("res://src/presentation/charm_quick_view.gd")
@@ -117,6 +118,7 @@ var scored_frames: Array = []
 var _catalogue: Dictionary = {}
 var _names: Dictionary = {}
 var pins_view: Control # UI-53
+var lane_view: Control # UI-61
 var _viewport: SubViewport
 var _camera: Camera3D
 var _marker: MeshInstance3D
@@ -246,6 +248,8 @@ func _ready() -> void:
 	_viewport = SubViewport.new()
 	_viewport.transparent_bg = true
 	container.add_child(_viewport)
+	var gfx := get_node_or_null("/root/Graphics")
+	if gfx != null and gfx.has_method("measure_viewport"): gfx.measure_viewport(_viewport) # PERF-7
 	_camera = Camera3D.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_CLEAR_COLOR # transparent: the backdrop shows through
@@ -355,6 +359,7 @@ func _ready() -> void:
 	card_hand.cycle_pressed.connect(_on_cycle)
 	card_hand.inspect_requested.connect(_inspect_card)
 	card_hand.pins_pressed.connect(open_pins)
+	card_hand.lane_pressed.connect(open_lane)
 	add_child(card_hand)
 	assist_panel = AssistPanel.new()
 	assist_panel.throw_requested.connect(_assist_throw)
@@ -400,6 +405,8 @@ func _ready() -> void:
 	add_child(inspector)
 	pins_view = PinsView.new() # UI-53
 	add_child(pins_view)
+	lane_view = LaneView.new() # UI-61
+	add_child(lane_view)
 	tactic_sheet = TacticSheet.new()
 	tactic_sheet.chosen.connect(_on_tactic_choice)
 	tactic_sheet.cancelled.connect(_close_tactic)
@@ -708,7 +715,9 @@ func _refresh_hand() -> void:
 	var counts: Dictionary = equipment.counts()
 	var header: String
 	if equipment.MODEL == "deck":
-		header = "Draw %d · Discard %d · Used %d" % [counts.draw, counts.discard, counts.exhausted]
+		# UI-61 (owner, 2026-12-03: "You can remove the 'Draw/Discard/Used' text from the
+		# hand section so there's room for another button"): no pile counts.
+		header = ""
 		if state == "frame_done":
 			header = "Keep a card? (optional) · hold or double-tap to inspect" if not division.match_over() else "Match over — the deck recombines and reshuffles"
 		elif cycling:
@@ -917,6 +926,7 @@ func _input(event: InputEvent) -> void:
 	if inspector and inspector.visible: return
 	if charm_view != null and charm_view.visible: return # UI-47: the next tap only closes it
 	if pins_view != null and pins_view.visible: return # UI-53: the Pins view is over the lane
+	if lane_view != null and lane_view.visible: return # UI-61: so is the Lane view
 	if event is InputEventScreenTouch:
 		if event.pressed and state == "aim" and _touch == -1 and _target_touch == -1 and not _over_ui(event.position):
 			if _on_ball(event.position) and not settings.assist:
@@ -1001,6 +1011,11 @@ func _assist_preview(controls: Dictionary) -> void:
 	lane.place_ball(start_x)
 
 func _commit(launch: Dictionary, source: String) -> void:
+	var releasing := Time.get_ticks_usec()
+	_commit_launch(launch, source)
+	_span("release", releasing) # PERF-7: the release runs in input handling
+
+func _commit_launch(launch: Dictionary, source: String) -> void:
 	_arm_lane_rules()
 	var errors := lane.commit(launch)
 	if not errors.is_empty():
@@ -1144,7 +1159,7 @@ func _score_frame() -> void:
 		if not played.is_empty():
 			extras[roll] = played
 	# House Pins scores every racked pin as plain Wood and Rust drops the pin
-	# modifications (RivalRules.frame_loadout); Dull Pins halves pin Value
+	# modifications (RivalRules.frame_loadout); Dull Pins cuts pin Value by a quarter
 	# (frame_context); a Rule Waiver suspends the rival's rules for the frame (active_rules).
 	var loadout: Dictionary = RivalRules.frame_loadout(active_rules(), run.loadout(), run.item)
 	if not frame_growth.is_empty():
@@ -1177,7 +1192,10 @@ func _score_frame() -> void:
 		steps.append({"phase": "rule", "symbol": "✕", "pin": int(change.position), "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": banked.score,
 			"text": "%s at %d cracked: Now a %s." % [_names.get(change.from, change.from), int(change.position), _names.get(change.into, change.into)]})
 	Tactics.restore_swaps(run, frame_actions) # a Reserve Call lasts one frame; saved with the frame below
-	var outcome: Dictionary = division.record_frame(banked.score)
+	var down := {} # UI-64: the frame's mark (X, / or the pins down) for League's End
+	for roll in built.frame.rolls:
+		for position in roll.fallen_positions: down[int(position)] = true
+	var outcome: Dictionary = division.record_frame(banked.score, Division.frame_mark(String(result.category), down.size()))
 	total_score += int(banked.score)
 	# E15: the frame counts toward Career records and mastery once, saved before the
 	# attempt's frame_done checkpoint (a crash between them cannot count it twice).
@@ -1537,20 +1555,21 @@ func _result_sections(lines: Array, career_lines: Array, last: Dictionary) -> Di
 	var place: String = "Division" if division.division_count() == 1 else String(content.get("name", "League"))
 	# UI-11 (owner's play notes, 2026-11-16): a lost attempt ends on the boss's own
 	# parting shot when a rival beat it, otherwise on "League's End"; never "Attempt over".
-	var lost := "%s lost · scored %d of the %d target." % [String(last.kind).capitalize(), int(last.score), int(last.target)]
+	# UI-56 (owner, 2026-12-03): the loss is named in large type, "Boss Loss (D2)"; the
+	# score it missed is in the match chips below.
+	var lost := "%s Loss" % String(last.kind).capitalize() + (" (D%d)" % division.division_number() if division.division_count() > 1 else "")
 	var headline := ("%s cleared!" % place) if won else "League's End"
 	var quip := ""
 	if not won and String(last.kind) == "boss" and not division.rival().is_empty():
 		quip = preload("res://src/presentation/rival_lines.gd").line(division.rival(), "victorious")
 	if not quip.is_empty():
 		headline = "“%s”" % quip
-		lost = "— %s · %s" % [division.rival().name, lost]
 	return {
 		"headline": headline,
 		"quip": not quip.is_empty(),
 		"subtitle": ("%s defeated." % division.rival().name) if won else lost,
 		"stats": [[str(total_score), "Total"], [reached, "Reached"], ["$%d" % run.money, "Left"], [str(attempt), "Run"]],
-		"matches": division.results.map(func(r): return {"division": int(r.get("division", 1)), "kind": String(r.kind), "score": int(r.score), "target": int(r.target), "won": bool(r.won)}),
+		"matches": division.results.map(func(r): return {"division": int(r.get("division", 1)), "kind": String(r.kind), "score": int(r.score), "target": int(r.target), "won": bool(r.won), "marks": r.get("marks", [])}),
 		# UI-40 (owner, 2026-11-23): the sheet no longer lists what was kept or the
 		# goals; the award page does (_kept_awards). The Career's progress is a bar of
 		# rivals defeated: the shelf's plaques earned.
@@ -2498,6 +2517,30 @@ func _describe(report: Dictionary) -> String:
 	if not knockdowns.standing.is_empty():
 		text += " · standing %s" % str(knockdowns.standing)
 	return text
+
+## UI-61 (owner, 2026-12-03): the hand's Lane button. The lane from above, as the
+## roll will meet it: its condition and the rules in force that change the roll.
+func open_lane() -> void:
+	if state not in ["aim", "frame_done"] or lane == null: return
+	lane_view.open(LaneView.spec(lane.lane_condition, lane_rules(), lane_name(), lane_notes()))
+
+## The lane condition's name ("House Oil" for the standard lane).
+func lane_name() -> String:
+	var id: String = lane.lane_condition if lane != null else ""
+	if id.is_empty() or id == "lane.house": return "House Oil"
+	return String(_names.get(id, _lane_text(id)))
+
+## What the Lane view says under the map: the condition, then each rule in force
+## that changes the roll ("Narrow Lane: …", read as its own box).
+func lane_notes() -> String:
+	var id: String = lane.lane_condition if lane != null else ""
+	var item: Dictionary = run.item(id) if run != null and not id.is_empty() else {}
+	var lines: Array = [Sentence.cap(String(item.get("downside", "")).trim_prefix("No change: ")) if not String(item.get("downside", "")).is_empty() else "The standard oil pattern."]
+	for rule in active_rules():
+		if RivalRules.kind(rule) in ["hook_scale", "lane_width", "ring_scale", "dead_straight"]:
+			var said := RivalRules.summary(rule).split(" — ", true, 1)
+			if said.size() == 2: lines.append("%s: %s" % [said[0], Sentence.cap(said[1])])
+	return "\n".join(lines)
 
 ## UI-53 (owner, 2026-12-01): the hand's Pins button. The run's rack in the shop's
 ## triangle and its reserves, read-only; a tap shows a pin's description.

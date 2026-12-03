@@ -8,6 +8,7 @@ const Sentence = preload("res://src/presentation/sentence.gd")
 const ItemAssets = preload("res://src/presentation/item_assets.gd")
 const CardView = preload("res://src/presentation/card_view.gd")
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
+const RulesText = preload("res://src/presentation/rules_text.gd")
 const ModArt = preload("res://src/presentation/modification_art.gd")
 ## UI-12 (owner's play notes, 2026-11-16): placing an item shows a map of the rack
 ## (each pin with its art and modification badge) and the other places as tiles; a
@@ -48,7 +49,7 @@ var sell_confirm_sheet: PanelContainer
 var sell_card: CardView
 var sell_confirm_title: Label
 var sell_confirm_text: Label
-var sell_confirm_rules: Label
+var sell_confirm_rules: RulesText # UI-57
 var sell_confirm: Button
 var sell_back: Button
 var _sell_pending := ""
@@ -85,7 +86,7 @@ var offer_sheet: PanelContainer
 var offer_card: CardView
 var offer_title: Label
 var offer_kind: Label
-var offer_detail: Label
+var offer_detail: RulesText # UI-57
 var offer_price: Label
 var offer_reason: Label
 var buy_button: Button
@@ -285,9 +286,7 @@ func _ready() -> void:
 	sell_confirm_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sell_confirm_text.add_theme_color_override("font_color", Color("9aa8a6"))
 	# UI-34 (owner, 2026-11-20): the item's full rules, as its offer showed them.
-	sell_confirm_rules = _label(confirm_box, "SellConfirmRules", 22)
-	sell_confirm_rules.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sell_confirm_rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sell_confirm_rules = _rules(confirm_box, "SellConfirmRules", 22)
 	var confirm_row := HBoxContainer.new()
 	confirm_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	confirm_row.add_theme_constant_override("separation", 12)
@@ -330,9 +329,7 @@ func _ready() -> void:
 	offer_kind = _label(offer_box, "OfferKind", 18)
 	offer_kind.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	offer_kind.add_theme_color_override("font_color", UiTheme.BRASS)
-	offer_detail = _label(offer_box, "OfferDetail", 22)
-	offer_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	offer_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	offer_detail = _rules(offer_box, "OfferDetail", 22)
 	offer_reason = _label(offer_box, "OfferReason", 20)
 	offer_reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	offer_reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -671,6 +668,14 @@ func _label(parent: Control, node_name: String, font_size: int) -> Label:
 	label.add_theme_font_size_override("font_size", font_size)
 	parent.add_child(label)
 	return label
+
+func _rules(parent: Control, node_name: String, font_size: int) -> RulesText:
+	var rules := RulesText.new()
+	rules.name = node_name
+	rules.font_size = font_size
+	rules.effect_font_size = 28 # UI-60: the effect at the sheet title's size
+	parent.add_child(rules)
+	return rules
 
 func _button(parent: Control, node_name: String, action: Callable, flags: int = 0) -> Button:
 	var button := Button.new()

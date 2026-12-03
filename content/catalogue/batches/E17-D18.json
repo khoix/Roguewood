@@ -30,12 +30,12 @@
    "id": "pin.polished",
    "landed_in": "E18-C23",
    "design": {
-    "trigger": "When it falls: +12 Value. Grimewell's Dull Pins cannot halve it.",
+    "trigger": "When it falls: +12 Value. Grimewell's Dull Pins cannot dull it.",
     "primitives": [
      "rules.resists_dull_pins"
     ],
     "pool": "Grimewell's first-clear reward (gate.grimewell_cleared; assigned by E22-L03). Until then its shop weight is 0, so House and Neon never offer it (owner, 2026-11-23).",
-    "presentation_needs": "A bright polished finish that stays bright on a dull rack; a glint when Dull Pins would halve it and does not.",
+    "presentation_needs": "A bright polished finish that stays bright on a dull rack; a glint when Dull Pins would dull it and does not.",
     "asset_ids": {
      "icon": "icon.pin.polished",
      "card": "card.pin.polished",

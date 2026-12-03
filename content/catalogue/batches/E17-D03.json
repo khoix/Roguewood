@@ -350,13 +350,13 @@
       "id": "boss_rule.dull_pins",
       "landed_in": "E18-C20",
       "design": {
-        "trigger": "During the boss match every Value a pin adds (its own and copied or retriggered pin effects) is halved, rounded down per effect. Charm Value and Mult from any source are unchanged.",
+        "trigger": "During the boss match every Value a pin adds (its own and copied or retriggered pin effects) is cut by a quarter (×0.75; it was halved until BAL-S5), rounded down per effect. Charm Value and Mult from any source are unchanged.",
         "primitives": [
           "rule.pin_value_scale"
         ],
         "pool": "Boss rule: never in a shop; assigned to rivals by League specs (E17 League batch, E21).",
         "counterplay": "Mult builds: Charms (Flat Bonus, Finisher, Pin Counter), Ruby pins' Mult.",
-        "presentation_needs": "Pins drawn with a matte, dull finish; halved Value steps marked in the log.",
+        "presentation_needs": "Pins drawn with a matte, dull finish; dulled Value steps marked in the log.",
         "asset_ids": {
           "icon": "icon.boss_rule.dull_pins",
           "card": "card.boss_rule.dull_pins",

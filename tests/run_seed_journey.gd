@@ -46,15 +46,27 @@ func _stage_one() -> void:
 	var third := await _enter()
 	_check(third.attempt == 3 and third.seed not in [first.seed, second.seed], "Restart Run is run 3 with another seed (%d)" % third.seed)
 	print("JSEED runs %s" % str([first, second, third]))
+	# UI-59 (owner, 2026-12-03): throw settings outlast a restart. Set two in the
+	# match's own Throw Settings; the shell saves them within half a second.
+	lab.settings_panel.sensitivity.value = 1.25
+	lab.settings_panel.reduced_flash.button_pressed = true
+	for i in 40: await process_frame
+	var saved = JSON.parse_string(FileAccess.get_file_as_string(scene._settings_dir.path_join("settings.json")))
+	_check(saved is Dictionary and is_equal_approx(float(saved.get("sensitivity", 0.0)), 1.25) and bool(saved.get("reduced_flash", false)) and not saved.has("practice"),
+		"UI-59: the changed throw settings are saved (%s)" % str(saved))
 
 func _stage_two() -> void:
 	await _wait_for(func(): return scene.continue_button.visible, "the saved run is offered")
+	_check(is_equal_approx(float(scene.throw_settings.sensitivity), 1.25) and bool(scene.throw_settings.reduced_flash),
+		"UI-59: after a restart the throw settings are as they were left (%s)" % str(scene.throw_settings))
 	var saved: Dictionary = scene._saved_attempt()
 	_check(saved.ok and int(saved.payload.attempt) == 3 and scene.continue_button.text.contains("Run 3"), "Continue offers run 3 (%s)" % scene.continue_button.text)
 	await _focus_accept(scene.continue_button)
 	var resumed := await _enter()
 	_check(resumed.attempt == 3 and resumed.seed == int(saved.payload.seed) and resumed.lab_seed == resumed.seed,
 		"the resumed run keeps its own saved seed (%d)" % resumed.seed)
+	_check(is_equal_approx(lab.settings_panel.sensitivity.value, 1.25) and lab.settings_panel.reduced_flash.button_pressed,
+		"UI-59: the match's Throw Settings show the saved values")
 	await _focus_accept(scene.back)
 	await _wait_for(func(): return scene.screen == "menu", "back in the Clubhouse")
 	scene.start_tutorial()

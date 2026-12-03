@@ -74,6 +74,8 @@ func set_active(value: bool, effects: bool) -> void:
 		coating.set_shader_parameter("effects_enabled", effects)
 	for material in materials:
 		material.albedo_color = Color("edbf55") if active else Color("42474b")
-		material.emission_enabled = active and effects
+		# PERF-7: the glow is switched by its energy, never by enabling emission, which
+		# changes the material's shader (a recompile on a phone's first draw of it).
+		material.emission_enabled = true
 		material.emission = Color("d39a37")
-		material.emission_energy_multiplier = .3
+		material.emission_energy_multiplier = .3 if active and effects else 0.0

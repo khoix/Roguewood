@@ -330,6 +330,10 @@ func _offers_and_purchase() -> void:
 	_check(panel.offer_title.text == run.item(bought).name and panel.buy_button.text == "Buy $%d" % price and panel.buy_button.has_focus()
 		and not panel.offer_detail.text.is_empty() and panel.offer_card.item_id == bought and panel.offer_price.text == "$%d" % price and panel.offer_price.get_global_rect().get_center().x > panel.offer_title.get_global_rect().get_center().x,
 		"the opened offer shows the card, its text, its price and Buy")
+	# UI-60 (owner, 2026-12-03): the effect reads at the title's size, as the effect.
+	var effect_label = panel.offer_detail.get_node_or_null("Effect")
+	_check(effect_label != null and effect_label.get_theme_font_size("normal_font_size") == panel.offer_title.get_theme_font_size("font_size"),
+		"the offer's effect is the title's size (%s)" % str(panel.offer_detail.blocks().map(func(b): return b.kind)))
 	await _capture("offer")
 	_check(panel.offer_sheet.get_global_rect().end.x <= lab.size.x and panel.offer_sheet.get_global_rect().end.y <= lab.size.y and panel.offer_sheet.position.x >= 0.0,
 		"the offer sheet fits the screen (%s in %s)" % [str(panel.offer_sheet.get_global_rect()), str(lab.size)])

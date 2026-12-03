@@ -39,7 +39,7 @@ func _win(label: String) -> void:
 			_check(copper != null and copper.get_node_or_null("CopperSkin") != null, "Copper skin is on the real pin")
 			if not rebuilt.is_empty():
 				var weld = lab.lane.aim_ball.get_node_or_null("ModificationOverlay")
-				_check(weld != null and weld.has_method("set_active") and weld.active and weld.get_node_or_null("TitleSeam") != null and weld.materials[0].emission_enabled and weld.materials[0].albedo_color == Color("edbf55"), "Title Weld stays active on the actual ball including Rust")
+				_check(weld != null and weld.has_method("set_active") and weld.active and weld.get_node_or_null("TitleSeam") != null and weld.materials[0].emission_energy_multiplier > 0.0 and weld.materials[0].albedo_color == Color("edbf55"), "Title Weld stays active on the actual ball including Rust")
 			await _capture("s1_%s_%s_%s" % [key, "portrait" if portrait else "landscape", "reduced" if reduced else "normal"])
 	# Diagnostic camera only: inspect the actual production rack materials up close.
 	var transform: Transform3D = lab._camera.transform
@@ -61,7 +61,7 @@ func _win(label: String) -> void:
 	_check(copper != null and not copper.effects_enabled and not copper.coating.get_shader_parameter("effects_enabled"), "effects-off removes coating emission")
 	if not rebuilt.is_empty():
 		var weld = lab.lane.aim_ball.get_node_or_null("ModificationOverlay")
-		_check(weld != null and weld.active and not weld.effects_enabled and not weld.materials[0].emission_enabled, "effects-off preserves Title identity without glow")
+		_check(weld != null and weld.active and not weld.effects_enabled and weld.materials[0].emission_energy_multiplier == 0.0, "effects-off preserves Title identity without glow")
 	await _capture("s1_" + key + "_effects_off")
 	await _effects_setting(enabled)
 	_check(JSON.stringify(lab.run.to_dict()) == before, "inventory unchanged by presentation")

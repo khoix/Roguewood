@@ -81,6 +81,12 @@ func _tap(control: Control) -> void:
   for i in 3: await process_frame
   evidence.armed = true
   _check(lab.motion.abilities.neon_n4.armed,"Steady Hand armed marker")
+  # UI-62 (owner, 2026-12-03): the marker sits at the hand's top left, not by the ball.
+  var marker: Control = lab.motion.abilities.neon_n4.hand_status
+  var hand_rect: Rect2 = lab.card_hand.get_global_rect()
+  _check(marker.is_visible_in_tree() and marker.get_parent() == lab.card_hand.status_row and hand_rect.encloses(marker.get_global_rect())
+    and marker.get_global_rect().position.x < hand_rect.position.x + hand_rect.size.x * 0.5 and marker.get_global_rect().position.y < hand_rect.position.y + 80.0,
+    "UI-62: Steady Hand's marker is at the hand's top left (%s in %s)" % [str(marker.get_global_rect()), str(hand_rect)])
   await super._capture("n4_armed")
 func _sound_sliders() -> void:
  await super._sound_sliders()
