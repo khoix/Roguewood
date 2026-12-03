@@ -231,6 +231,7 @@ All NOT_STARTED tasks are dependency-ineligible until their prerequisites are ac
   - **When:** in Codex's current queue, ahead of Wave 15 if the owner wants it on the phone sooner.
   - **Update (2026-11-17), at the owner's request:** the coordinator matted seven with tools/author_card_mattes.py (ledger, AV-FIX1). A unit guard (tests/card_transparency_test.gd) now fails on any card with a background plate. Spare Jar was left for Codex (its glass needed repainting); **AV-FIX1 is DONE** (2026-11-23, handoffs/AV-FIX1.md). Checks: `unit`, `content`, JAVH3BC, JAVH4AC and JAVH4BC (both modes), and J03C08–J03C11: PASS.
 
+- **PR #76 merged** (owner, 2026-12-03; main `9fdb50a`): Wave 16 closed (full matrix 357 of 357): E17-L04, E24a, UI-53, UI-54, Codex's AV-S1 and AV-S2. Fast-forwarded into `claude/roguewood-build`.
 - **UI-54 DONE** (handoffs/UI-54.md; owner, 2026-12-01: the Division signs "need to be thematically stylized to fit each league"; added to Wave 16 while Codex finishes AV-S1 and AV-S2):
   - **One builder, three styles** (assets/leagues/league_sign.gd and .gdshader, drawn in code): House a walnut marquee with brass and lit bulbs; Neon a tube sign; Salvage a rusted, riveted plate on chains with a stamped Division tag. The Championship is marked in each.
   - **Static,** as the room's contract asks; node names kept. 15-item batch PASS, including J22L02ENV's static-pixel checks.
@@ -286,6 +287,12 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
   - **AV-S4:** the repair pieces and upgrades (E17-D21, E17-D22), with the Salvage Kit's card.
   - **AV-S5:** the eight mastery items and the three goal ribbons (E17-D23).
   - **Then:** Royal's rivals (E21-R11 to R13 and the champion) and Royal's painted theme (E22-L04-ART), from handoffs/E17-L04.md. These may carry into Wave 18.
+- **Added from the owner's play notes (2026-12-03), Claude, before the list above:**
+  - **PR #77** (opened 2026-12-03 after CI passed on `fd4f590`): these four fixes, mid-wave. Owner, 2026-12-03: "How am I supposed to test the change if you don't open a PR?" The web preview deploys only from main, so fixes the owner must test open their own PR once CI passes, without waiting for the wave to close.
+  - **PERF-7:** stalls of 5 to 9 s just after releasing the ball, late in a Salvage run, on the phone. The log now times physics and the lane's own render; the Salvage and Neon overlays no longer switch their material's emission. DONE as instrumentation and a likely fix; the cause is unconfirmed (handoffs/PERF-7.md).
+  - **UI-55:** the boss intro cuts off a long lane name ("Warped Boards"). DONE: the chip widens with its value and shrinks the font if it must (handoffs/UI-55.md).
+  - **UI-56:** League's End after a loss: a large "Opener/Feature/Boss Loss (D#)" in place of the red line under the rival's quote, and the rival's larger portrait. DONE (handoffs/UI-56.md).
+  - **UI-57:** styled description text: names, amounts and the tradeoff set apart for reading. DONE for the Pins view, the card inspector, the shop's offer and owned-item sheets; the Charm bubble, peek strip, preview and score log are not yet styled (handoffs/UI-57.md).
 
 ## Wave 15 close
 - **Wave 15 closed** (Claude, 2026-12-01), on `claude/roguewood-build` after PR #74:

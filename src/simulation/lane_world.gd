@@ -260,7 +260,10 @@ func _apply_launch() -> void:
 func _physics_process(_delta: float) -> void:
 	if _pending:
 		_pending = false
+		var launching := Time.get_ticks_usec()
 		_apply_launch()
+		var gfx := get_node_or_null("/root/Graphics") # PERF-7: the ball enters the lane
+		if gfx != null and gfx.has_method("span"): gfx.span("launch", launching)
 	elif state == "rolling" and tracker.step(observe()):
 		_finish()
 	if state == "rolling":

@@ -76,6 +76,8 @@ func set_active(value: bool, effects: bool) -> void:
 	effects_enabled = effects
 	for i in metals.size():
 		metals[i].albedo_color = colors[i] if active else Color("343b40")
-		metals[i].emission_enabled = active and effects
+		# PERF-7: the glow is switched by its energy, never by enabling emission, which
+		# changes the material's shader (a recompile on a phone's first draw of it).
+		metals[i].emission_enabled = true
 		metals[i].emission = colors[i]
-		metals[i].emission_energy_multiplier = .08
+		metals[i].emission_energy_multiplier = .08 if active and effects else 0.0

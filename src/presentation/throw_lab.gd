@@ -246,6 +246,8 @@ func _ready() -> void:
 	_viewport = SubViewport.new()
 	_viewport.transparent_bg = true
 	container.add_child(_viewport)
+	var gfx := get_node_or_null("/root/Graphics")
+	if gfx != null and gfx.has_method("measure_viewport"): gfx.measure_viewport(_viewport) # PERF-7
 	_camera = Camera3D.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_CLEAR_COLOR # transparent: the backdrop shows through
@@ -1001,6 +1003,11 @@ func _assist_preview(controls: Dictionary) -> void:
 	lane.place_ball(start_x)
 
 func _commit(launch: Dictionary, source: String) -> void:
+	var releasing := Time.get_ticks_usec()
+	_commit_launch(launch, source)
+	_span("release", releasing) # PERF-7: the release runs in input handling
+
+func _commit_launch(launch: Dictionary, source: String) -> void:
 	_arm_lane_rules()
 	var errors := lane.commit(launch)
 	if not errors.is_empty():
@@ -1537,14 +1544,15 @@ func _result_sections(lines: Array, career_lines: Array, last: Dictionary) -> Di
 	var place: String = "Division" if division.division_count() == 1 else String(content.get("name", "League"))
 	# UI-11 (owner's play notes, 2026-11-16): a lost attempt ends on the boss's own
 	# parting shot when a rival beat it, otherwise on "League's End"; never "Attempt over".
-	var lost := "%s lost · scored %d of the %d target." % [String(last.kind).capitalize(), int(last.score), int(last.target)]
+	# UI-56 (owner, 2026-12-03): the loss is named in large type, "Boss Loss (D2)"; the
+	# score it missed is in the match chips below.
+	var lost := "%s Loss" % String(last.kind).capitalize() + (" (D%d)" % division.division_number() if division.division_count() > 1 else "")
 	var headline := ("%s cleared!" % place) if won else "League's End"
 	var quip := ""
 	if not won and String(last.kind) == "boss" and not division.rival().is_empty():
 		quip = preload("res://src/presentation/rival_lines.gd").line(division.rival(), "victorious")
 	if not quip.is_empty():
 		headline = "“%s”" % quip
-		lost = "— %s · %s" % [division.rival().name, lost]
 	return {
 		"headline": headline,
 		"quip": not quip.is_empty(),

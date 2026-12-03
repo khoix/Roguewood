@@ -106,6 +106,18 @@ func _to_arm() -> String:
 	return ""
 
 func _moll_batch() -> void:
+	# UI-55 (owner, 2026-12-03): the lane's name fits its chip on a phone in portrait.
+	var size_before := root.size
+	root.size = Vector2i(390, 844)
+	for i in 4: await process_frame
+	var chip: Control = lab.hud.intro_facts.find_child("Fact_Lane", false, false)
+	var value: Label = chip.find_child("Value", true, false) if chip != null else null
+	var width := value.get_theme_font("font").get_string_size(value.text, HORIZONTAL_ALIGNMENT_LEFT, -1, value.get_theme_font_size("font_size")).x if value != null else INF
+	_check(value != null and value.text == "Warped Boards" and width <= value.size.x + 0.5 and value.get_theme_font_size("font_size") >= 14,
+		"UI-55: Warped Boards fits its chip in portrait (%.0f of %.0f px)" % [width, value.size.x if value != null else 0.0])
+	await _capture("ui55_moll_intro_portrait")
+	root.size = size_before
+	for i in 2: await process_frame
 	await _focus_accept(lab.hud.intro_button)
 	await _wait_for(func(): return lab.state == "aim", "Miser Moll's match ready")
 	_check(lab.division.rules() == ["boss_rule.frugal_house"] and lab.lane.lane_condition == Lane.WARPED_BOARDS, "Miser Moll: Frugal House on Warped Boards")

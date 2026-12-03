@@ -45,9 +45,10 @@ func _process(_delta: float) -> void:
 	for origin in metals:
 		var metal: StandardMaterial3D = metals[origin]
 		metal.albedo_color = Color("edb16c") if link_active.get(origin, false) else Color("4b5359")
-		metal.emission_enabled = link_active.get(origin, false) and effects_enabled
+		# PERF-7: the glow by energy; emission stays on (switching it changes the shader).
+		metal.emission_enabled = true
 		metal.emission = Color("b8783c")
-		metal.emission_energy_multiplier = .35
+		metal.emission_energy_multiplier = .35 if link_active.get(origin, false) and effects_enabled else 0.0
 	if is_instance_valid(deck): deck.visible = effects_enabled
 	_update_attachments()
 	_update_rail()

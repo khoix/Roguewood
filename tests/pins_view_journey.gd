@@ -56,6 +56,11 @@ func _pins() -> void:
 	await _tap(view.tile("Pin_1"))
 	await process_frame
 	_check(view.detail.text.contains("The 1-pin: Wood Pin") and view.detail.text.contains("Brass Cap"), "tapping the 1-pin describes it and its Brass Cap: " + view.detail.text)
+	# UI-57: the description reads as parts; the Brass Cap is a box of its own.
+	for i in 3: await process_frame
+	_check(view.detail.blocks().map(func(b): return b.kind).slice(0, 2) == ["heading", "effect"] and view.detail.find_child("Modification", false, false) != null
+		and view.sheet.get_global_rect().size.y <= view.get_viewport_rect().size.y, "UI-57: the 1-pin's heading, effect and Brass Cap box, within the screen")
+	await _capture("ui57_pin_mod")
 	await _tap(view.tile("Reserve_1"))
 	await process_frame
 	_check(view.detail.text.contains("Reserve 1: Ruby Pin"), "tapping the reserve describes its Ruby Pin")

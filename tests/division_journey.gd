@@ -288,8 +288,10 @@ func _first_attempt() -> void:
 	var view: Control = lab.hud.result_view
 	var headline: Label = view.find_child("ResultHeadline", true, false)
 	var subtitle: Label = view.find_child("ResultSubtitle", true, false)
-	_check(_says(lab.division.rival(), "victorious", headline.text.trim_prefix("“").trim_suffix("”")) and subtitle.text.begins_with("— %s" % lab.division.rival().name)
-		and not headline.text.contains("Attempt over"), "the end screen leads with the rival's parting shot (%s)" % headline.text)
+	_check(_says(lab.division.rival(), "victorious", headline.text.trim_prefix("“").trim_suffix("”")) and subtitle.text == "Boss Loss"
+		and subtitle.get_theme_font_size("font_size") >= 36 and not headline.text.contains("Attempt over"),
+		"the end screen leads with the rival's parting shot, then \"Boss Loss\" in large type (UI-56; %s / %s)" % [headline.text, subtitle.text])
+	_check(lab.hud.result_portrait.custom_minimum_size.x >= (112.0 if lab.hud.size.x > lab.hud.size.y else 240.0), "UI-56: the rival's larger portrait")
 	await _capture("lost")
 	var old_id: int = lab.get_instance_id() # never capture the freed lab itself
 	await _new_run_from_result()

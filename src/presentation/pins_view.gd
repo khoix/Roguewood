@@ -8,6 +8,7 @@ extends Control
 signal closed
 
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
+const RulesText = preload("res://src/presentation/rules_text.gd")
 const RACK_ROWS := [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]]
 
 var make_tile: Callable # the shop's tile builder (ShopPanel._tile)
@@ -17,7 +18,7 @@ var rack_map: VBoxContainer
 var body: BoxContainer # the rack beside its description in landscape, above it in portrait
 var side: VBoxContainer
 var reserves_row: HFlowContainer
-var detail: Label
+var detail: RulesText # UI-57: the pin's rules, read as parts
 var close_button: Button
 var _texts: Dictionary = {} # tile name -> its description
 var _tiles: Array[Button] = []
@@ -63,9 +64,12 @@ func _ready() -> void:
 	reserves_row.alignment = FlowContainer.ALIGNMENT_CENTER
 	reserves_row.add_theme_constant_override("h_separation", 8)
 	side.add_child(reserves_row)
-	detail = _label(side, "PinDetail", 19, "")
-	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail = RulesText.new()
+	detail.name = "PinDetail"
+	detail.font_size = 19
+	detail.centered = false
 	detail.custom_minimum_size.y = 96
+	side.add_child(detail)
 	close_button = Button.new()
 	close_button.name = "ClosePins"
 	close_button.text = "Close"

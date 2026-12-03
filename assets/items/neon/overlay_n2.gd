@@ -28,6 +28,6 @@ func set_lit(value:bool) -> void:
  lit=value
  if lens!=null:
   lens.material_override.albedo_color=Color("f4e6cd") if lit else Color("786f59")
-  lens.material_override.emission_enabled=lit
+  lens.material_override.emission_enabled=true # PERF-7: lit by energy, the shader unchanged
   lens.material_override.emission=Color("e7bc70")
-  lens.material_override.emission_energy_multiplier=.35
+  lens.material_override.emission_energy_multiplier=.35 if lit else 0.0
