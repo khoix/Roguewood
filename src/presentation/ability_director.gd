@@ -27,6 +27,8 @@ var neon_n2: Node2D
 var neon_n3: Node2D
 var neon_n4: Node2D
 var neon_n5: Node2D
+var salvage_s1: Node2D
+var salvage_s2: Node2D
 func _ready() -> void:
 	name = "AbilityDirector"
 	marquee = TextureRect.new()
@@ -96,6 +98,12 @@ func _ready() -> void:
 	neon_n5.lab = lab
 	neon_n5.director = self
 	lab.motion.add_child(neon_n5)
+	salvage_s1 = preload("res://src/presentation/salvage_s1_presentation.gd").new()
+	salvage_s1.lab = lab
+	lab.motion.add_child(salvage_s1)
+	salvage_s2 = preload("res://src/presentation/salvage_s2_presentation.gd").new()
+	salvage_s2.lab = lab
+	lab.motion.add_child(salvage_s2)
 func _process(_delta: float) -> void:
 	if lab.run != null:
 		marquee.visible = lab.run.charms.any(func(e): return e.item_id == "charm.opening_act")
@@ -174,6 +182,12 @@ func _step(step: Dictionary, index: int, skipped: bool) -> void:
 	activations.append_array(preload("res://src/presentation/neon_n3_events.gd").project(event,owners))
 	activations.append_array(preload("res://src/presentation/neon_n4_events.gd").project(event,owners))
 	activations.append_array(preload("res://src/presentation/neon_n5_events.gd").project(event,owners))
+	var salvage = preload("res://src/presentation/salvage_s1_events.gd")
+	activations = activations.filter(func(a): return a.id not in salvage.IDS)
+	activations.append_array(salvage.project(scored.frame,event,owners,scored.result))
+	var opening = preload("res://src/presentation/salvage_s2_events.gd")
+	activations = activations.filter(func(a): return a.id not in opening.IDS)
+	activations.append_array(opening.project(scored.frame,event,opening.owners(scored.frame,Assets._items,snapshot),scored.result))
 	for activation in activations:
 		if _projected.has(activation.key): continue
 		_projected[activation.key] = true
@@ -243,6 +257,7 @@ func _draw_counted_rack() -> void:
 	var lane = preload("res://src/simulation/lane_spec.gd")
 	var counted := counted_rack_positions()
 	_draw_tactical_rack(view)
+	_draw_salvage_links(view)
 	var front: bool = glyph.style != null and glyph.style.item_id == "charm.front_line" and not counted.is_empty()
 	for position in ([1,2,3] if front else counted):
 		var at: Vector2 = lane.spot(position)
@@ -277,3 +292,14 @@ func _draw_tactical_rack(view:Control) -> void:
 		var pocket:=Vector2(view.size.x*.5+11,view.size.y-62)
 		var color:=Color("e8d69c") if glyph.details.get("lit",true) else Color("667078")
 		view.draw_line(pocket+Vector2(20,20),pocket,color,2,true)
+
+func _draw_salvage_links(view: Control) -> void:
+	if not glyph.enabled or glyph.style == null or glyph.style.item_id != "pin.chain" or glyph.age >= glyph.style.duration: return
+	var lane = preload("res://src/simulation/lane_spec.gd")
+	var origin: Vector2 = lane.spot(int(glyph.details.get("position", 0)))
+	origin = Vector2(view.size.x*.5 + origin.x/lane.PIN_SPACING*44.0, view.size.y-44.0-(origin.y-lane.HEAD_PIN_F)/lane.ROW_SPACING*36.0)
+	for position in glyph.details.get("positions", []):
+		var at: Vector2 = lane.spot(position)
+		at = Vector2(view.size.x*.5+at.x/lane.PIN_SPACING*44.0,view.size.y-44.0-(at.y-lane.HEAD_PIN_F)/lane.ROW_SPACING*36.0)
+		view.draw_line(origin,at,Color("e8a35e"),2,true)
+		for fraction in [.25,.5,.75]: view.draw_arc(origin.lerp(at,fraction),3,0,TAU,8,Color("ffe2ad"),1,true)
