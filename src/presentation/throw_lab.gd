@@ -1192,7 +1192,10 @@ func _score_frame() -> void:
 		steps.append({"phase": "rule", "symbol": "✕", "pin": int(change.position), "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": banked.score,
 			"text": "%s at %d cracked: Now a %s." % [_names.get(change.from, change.from), int(change.position), _names.get(change.into, change.into)]})
 	Tactics.restore_swaps(run, frame_actions) # a Reserve Call lasts one frame; saved with the frame below
-	var outcome: Dictionary = division.record_frame(banked.score)
+	var down := {} # UI-64: the frame's mark (X, / or the pins down) for League's End
+	for roll in built.frame.rolls:
+		for position in roll.fallen_positions: down[int(position)] = true
+	var outcome: Dictionary = division.record_frame(banked.score, Division.frame_mark(String(result.category), down.size()))
 	total_score += int(banked.score)
 	# E15: the frame counts toward Career records and mastery once, saved before the
 	# attempt's frame_done checkpoint (a crash between them cannot count it twice).
@@ -1566,7 +1569,7 @@ func _result_sections(lines: Array, career_lines: Array, last: Dictionary) -> Di
 		"quip": not quip.is_empty(),
 		"subtitle": ("%s defeated." % division.rival().name) if won else lost,
 		"stats": [[str(total_score), "Total"], [reached, "Reached"], ["$%d" % run.money, "Left"], [str(attempt), "Run"]],
-		"matches": division.results.map(func(r): return {"division": int(r.get("division", 1)), "kind": String(r.kind), "score": int(r.score), "target": int(r.target), "won": bool(r.won)}),
+		"matches": division.results.map(func(r): return {"division": int(r.get("division", 1)), "kind": String(r.kind), "score": int(r.score), "target": int(r.target), "won": bool(r.won), "marks": r.get("marks", [])}),
 		# UI-40 (owner, 2026-11-23): the sheet no longer lists what was kept or the
 		# goals; the award page does (_kept_awards). The Career's progress is a bar of
 		# rivals defeated: the shelf's plaques earned.

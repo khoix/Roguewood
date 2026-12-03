@@ -130,8 +130,8 @@ func frames_left() -> int:
 func match_over() -> bool:
 	return active.match_over()
 
-func record_frame(banked: int) -> Dictionary:
-	return active.record_frame(banked)
+func record_frame(banked: int, mark: String = "") -> Dictionary:
+	return active.record_frame(banked, mark)
 
 func is_finished() -> bool:
 	return outcome != ""
