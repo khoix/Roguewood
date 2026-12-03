@@ -253,6 +253,39 @@ All NOT_STARTED tasks are dependency-ineligible until their prerequisites are ac
   - **Next Royal claims:** its rules and lanes, then its item batches.
 - **PR #75 merged** (owner, 2026-12-01; main `906726a`): Wave 15 closed (full matrix 332 of 332), Salvage live, PERF-6, the Wave 16 claims. Fast-forwarded into `claude/roguewood-build`.
 
+## Wave 16 close
+- **Wave 16 closed** (Claude, 2026-12-03), on `claude/roguewood-build`:
+  - **Codex's branch merged** at `c8c667d` (`codex/roguewood-build` `ac99059`): AV-S1 and AV-S2 DONE (handoffs/AV-S1.md, AV-S2.md, WAVE16-CODEX.md).
+    - Salvage's first twelve items have painted art, activations, reduced versions and sounds; their art and effects flags are on.
+    - Eleven art-shard journeys (JAVS1…, JAVS2…). The Web pack is 56.1 of 60 MB.
+  - **Codex's three text notes, fixed at the close** (CardView.summary, the catalogue):
+    - Gold Ball's card reads "+$1 / Per 3 pins · max $3" (it said "Per pin this roll").
+    - True Rail's reads "Holds the line / On Warped Boards" (it said "Spin response").
+    - Spread's reads "+10 Value / Its pin + a neighbour", and its tradeoff says the link belongs to the rack spot.
+    - card_view_test holds all three.
+  - **Full local matrix:** running (recorded in the "Wave 16 closed" commit).
+  - **Done in Wave 16:** E17-L04 (the Royal spec), E24a (targets and prices), UI-53 (the Pins view, the card pull), UI-54 (League-styled Division signs), and Codex's AV-S1 and AV-S2.
+  - **Still open, not blocking the close:**
+    - the owner's phone checks of UI-53 and UI-54, and of E24a's balance in real play;
+    - Codex's note that the Tin Pin's payout reads oddly under Frugal (AV-S2.md, Session 20), to look at in Wave 17;
+    - PACK-B and PERF-5 (proposed, awaiting the owner).
+
+## Wave 17 claims (coordinator: Claude, 2026-12-03)
+Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it into `codex/roguewood-build` with a merge commit before starting (prompt: docs/prompts/codex-wave17-session.md). Proposed at the close; the owner may reorder.
+- **Claude, in order:**
+  1. **E18-C29, Royal's rules and lanes** (High, as E18-C20 was for Salvage):
+     - the rules One and Done, Mult Cap and Court Order;
+     - the lanes Brass Inlay (`lane.centre_strip`) and the Crowned Lane (`lane.crown_drift`), measured against the physics digest, with code-drawn finishes;
+     - the frame facts Royal's items need: the first pin down, a pin's rack spot, a Charm's slot in the row (C3), and a pin copying a neighbour's Value (P4);
+     - mechanism journeys on a Royal fixture League.
+  2. **DC-R1, Royal's first item batch** (Medium–High): the unlock spine (each rival's first clear, the champion's, the title's), as DC-S1 was for Salvage.
+  3. **The Tin Pin under Frugal** (Low): look at Codex's note and fix the text if it is wrong.
+- **Codex (painted art):**
+  - **AV-S3:** Salvage's six initial Charms (E17-D20).
+  - **AV-S4:** the repair pieces and upgrades (E17-D21, E17-D22), with the Salvage Kit's card.
+  - **AV-S5:** the eight mastery items and the three goal ribbons (E17-D23).
+  - **Then:** Royal's rivals (E21-R11 to R13 and the champion) and Royal's painted theme (E22-L04-ART), from handoffs/E17-L04.md. These may carry into Wave 18.
+
 ## Wave 15 close
 - **Wave 15 closed** (Claude, 2026-12-01), on `claude/roguewood-build` after PR #74:
   - **Full local matrix: 332 of 332 PASS** (2026-12-01; 117 test-minutes).

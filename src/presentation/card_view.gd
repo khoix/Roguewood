@@ -263,13 +263,15 @@ static func summary(item: Dictionary, names: Dictionary = {}) -> Dictionary:
 			return {"icon": category_icon(id), "hint": "Gutter rebound", "detail": "Once a frame"}
 		if physics.get("oil_hold", false) and not physics.has("spin_response"):
 			return {"icon": category_icon(id), "hint": "Holds its hook", "detail": "On any oil"}
-		if physics.has("spin_response"):
-			return {"icon": category_icon(id), "hint": "Hook ×%s" % String.num(physics.spin_response, 2), "detail": ("Mass ×%s" % String.num(physics.mass_scale, 2)) if physics.has("mass_scale") else "Spin response"}
-		# E18-C24/C27: a heavier roll (Ballast, Elbow Grease) and a line held on Warped Boards (True Rail).
-		if physics.has("mass_scale") and category != "ball":
-			return {"icon": category_icon(id), "hint": "Mass ×%s" % String.num(physics.mass_scale, 2), "detail": "Carries through Grit"}
+		# E18-C24/C27: a line held on Warped Boards (True Rail) leads its small hook cost
+		# (Wave 16 close, from Codex's AV-S2 note: it read "Spin response").
 		if physics.get("drift_hold", false):
 			return {"icon": category_icon(id), "hint": "Holds the line", "detail": "On Warped Boards"}
+		if physics.has("spin_response"):
+			return {"icon": category_icon(id), "hint": "Hook ×%s" % String.num(physics.spin_response, 2), "detail": ("Mass ×%s" % String.num(physics.mass_scale, 2)) if physics.has("mass_scale") else "Spin response"}
+		# A heavier roll (Ballast, Elbow Grease).
+		if physics.has("mass_scale") and category != "ball":
+			return {"icon": category_icon(id), "hint": "Mass ×%s" % String.num(physics.mass_scale, 2), "detail": "Carries through Grit"}
 		if id == "ball.house":
 			return {"icon": "ball", "hint": "Reliable roll", "detail": "Standard weight"}
 		return {"icon": category_icon(id), "hint": item.get("name", id), "detail": category.capitalize().replace("_", " ")}
@@ -284,8 +286,17 @@ static func summary(item: Dictionary, names: Dictionary = {}) -> Dictionary:
 		"retrigger": hint = "Repeat first hit"; icon = category_icon(id)
 		"copy_right": return {"icon": category_icon(id), "hint": "Copies a Charm", "detail": "The one to its right"}
 	var qualifier := ""
-	if pick.has("per"):
+	if pick.has("per") and int(pick.get("per_every", 1)) > 1:
+		# Gold Ball: "+$1 / Per 3 pins · max $3", not "Per pin this roll" (Codex's AV-S2 note).
+		qualifier = "per %d pins" % int(pick.per_every)
+		if pick.has("per_max"):
+			var most := String.num(float(pick.amount) * int(pick.per_max), 2).trim_suffix(".00").trim_suffix(".0")
+			qualifier += " · max " + ("$" + most if pick.op == "payout" else "%d×" % int(pick.per_max))
+	elif pick.has("per"):
 		qualifier = ScoreLog._per_text(String(pick.per), names).strip_edges()
+	elif String(item.get("reach", "")) == "chosen_neighbour":
+		# Spread: its pin and the neighbour it links to (Codex's AV-S2 note).
+		qualifier = "its pin + a neighbour"
 	elif pick.has("condition"):
 		qualifier = ScoreLog.condition_text(pick.condition, {}, names)
 	elif pick.trigger == "fallen":

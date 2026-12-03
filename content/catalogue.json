@@ -7185,7 +7185,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Pays only where its link points: The spot keeps the link, so a pin moved away leaves it behind.",
+      "downside": "Reaches only the neighbour it links to: The link belongs to the rack spot, so a pin moved off that spot leaves the link behind.",
       "synergy_tags": [
         "rack",
         "modification",
