@@ -287,6 +287,7 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
   - **AV-S4:** the repair pieces and upgrades (E17-D21, E17-D22), with the Salvage Kit's card.
   - **AV-S5:** the eight mastery items and the three goal ribbons (E17-D23).
   - **Then:** Royal's rivals (E21-R11 to R13 and the champion) and Royal's painted theme (E22-L04-ART), from handoffs/E17-L04.md. These may carry into Wave 18.
+  - **Salvage first** (owner, 2026-12-03, "Shouldn't Codex be finishing the Salvage art first?"): Salvage's art is the wave's goal. 11 of its 32 items are painted; Royal's art starts only after AV-S3 to AV-S5 are pushed with every Salvage item's art flags on.
 - **Added from the owner's play notes (2026-12-03), Claude, before the list above:**
   - **Second notes (2026-12-03, after PR #77):**
     - **UI-58:** the boss emblem sat over the Division sign's lettering. DONE: two emblems flank the sign (handoffs/UI-58.md).
