@@ -7,6 +7,7 @@ extends "res://tests/slice_journey.gd"
 ##   a logged fixture step puts the live lane on Warped Boards: the view now draws its
 ##   band from 20 to 40 ft pushing right, and names it;
 ##   landscape: Lane is on screen and the sheet fits, the map beside its notes.
+## UI-62: with a Metronome (a logged fixture step), its tick sits at the hand's top left.
 ## Its captures also show Two-Tone with Narrow Lane and Grit, opened on the same view.
 const LaneSpec = preload("res://src/simulation/lane_spec.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
@@ -40,7 +41,19 @@ func _hand() -> void:
 	for button in [hand.cycle_button, hand.pins_button, hand.lane_button]:
 		_check(button.is_visible_in_tree() and not button.disabled and screen.encloses(button.get_global_rect()), "%s is on screen and usable (%s)" % [button.text, str(button.get_global_rect())])
 	_check(hand.lane_button.text == "Lane" and hand.lane_button.get_parent() == hand.pins_button.get_parent(), "Lane sits beside Pins")
+	# UI-62 (owner, 2026-12-03): an aiming marker (the Metronome's tick) sits at the
+	# hand's top left, not beside the ball.
+	lab.run.charms.append({"item_id": "charm.metronome", "growth": 0})
+	print("JUI61 fixture: a Metronome in the Charms, for its marker")
+	for i in 3: await process_frame
+	var tick: Control = hand.status_row.get_node_or_null("MetronomeStatus")
+	var hand_rect: Rect2 = hand.get_global_rect()
+	_check(tick != null and tick.is_visible_in_tree() and hand_rect.encloses(tick.get_global_rect()) and tick.get_global_rect().position.x < hand_rect.position.x + hand_rect.size.x * 0.5
+		and tick.get_global_rect().position.y < hand_rect.position.y + 80.0, "UI-62: the Metronome's tick is at the hand's top left (%s in %s)" % [str(tick.get_global_rect()) if tick else "none", str(hand_rect)])
 	await _capture("ui61_hand")
+	lab.run.charms.pop_back()
+	for i in 2: await process_frame
+	_check(not tick.visible, "without the Metronome, no tick")
 
 func _house() -> void:
 	await _tap(lab.card_hand.lane_button)

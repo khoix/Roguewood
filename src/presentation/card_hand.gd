@@ -18,6 +18,10 @@ var cycle_button: Button
 var info: Label
 var pins_button: Button
 var lane_button: Button # UI-61
+## UI-62 (owner, 2026-12-03: "Putting the status icon by the ball is strange. Put it
+## in the top left of the hand section instead of tethered to the ball."): small
+## status icons (an owned Charm's tick, an armed tactic) at the hand's top left.
+var status_row: HBoxContainer
 var card_data: Dictionary = {}
 var buttons: Dictionary = {} # uid -> CardView (a Button)
 var reduced_motion := false
@@ -54,6 +58,11 @@ func _ready() -> void:
 	header = HBoxContainer.new()
 	header.add_theme_constant_override("separation", 8)
 	box.add_child(header)
+	status_row = HBoxContainer.new()
+	status_row.name = "StatusIcons"
+	status_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_row.add_theme_constant_override("separation", 6)
+	header.add_child(status_row)
 	header.add_child(info)
 	# UI-2: cards and actions; "flank" stacks them (landscape), "fan" puts the
 	# actions on a thumb rail beside a fanned hand (portrait, mirrored for left hands).
@@ -154,7 +163,7 @@ func show_cards(cards: Array, marks: Dictionary, header: String, cycle_supported
 	info.text = header
 	# UI-61: with no header (the pile counts are gone) the line takes no room, except
 	# in the fan, where it keeps the buttons at the header's end.
-	info.visible = not header.is_empty() or mode == "fan"
+	info.visible = not header.is_empty() or mode == "fan" or status_row.get_children().any(func(c): return c.visible)
 	_size_cards()
 	cycle_button.visible = cycle_supported
 	cycle_button.disabled = not (can_cycle and enabled)
@@ -235,6 +244,7 @@ func set_mode(new_mode: String, left_handed: bool = false) -> void:
 	if mode == "fan":
 		header.add_child(actions)
 		header.move_child(actions, 0 if left_handed else -1)
+		header.move_child(status_row, 1 if left_handed else 0) # UI-62: the icons stay at the cards' top left
 	else:
 		body.add_child(actions)
 	info.add_theme_font_size_override("font_size", 16 if mode == "flank" else 18)
