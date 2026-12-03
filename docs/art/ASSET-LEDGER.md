@@ -1924,3 +1924,13 @@ Rechecked source hashes:
 | `assets/items/d01/source.ball.gold.png` | `a023d9a258003e91be3ea7bdffc7c3be25b97dc21b78327ccf1d7e2e6a113771` |
 | `assets/audio/salvage_s2_sources.json` | `28901a058f089ac35cf7dc38ec62f02ede94e5d624bb4bc09b17277d80c2cebb` |
 | `src/presentation/salvage_s2_presentation.gd` | `d2491a40ed2e48fdffc6b82187036d221f3553c5a3eb920f41f27ecd5ef22df3` |
+
+## AV-S3a — first three Salvage Charm identities (2026-12-03)
+
+Original OpenAI-generated painted pixel atlas, followed by OpenAI transparency
+edit. Final source retained intact: `assets/items/salvage/source.AV-S3a.png`, SHA256 `ffb81ad2797cad3087cd897d71ae492503b80b63a00363dd24e033d74f597509`.
+Prompt/provenance: `assets/items/salvage/source.AV-S3a.txt`. No external donor
+images or recordings; OpenAI service terms apply, no exclusive copyright claim.
+Tin Tally, Rubber Band and Cast Iron each use one 512-square top-row region
+for icon/card; original copper/charcoal StyleBox rarity treatment authored in
+`tools/author_salvage_s3_identities.py`. No activation/audio sources yet.

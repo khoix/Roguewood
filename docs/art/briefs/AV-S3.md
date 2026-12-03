@@ -1,0 +1,27 @@
+# AV-S3 — Salvage Charms
+
+IN_PROGRESS, 2026-12-03. Ten-minute session beginning 22:27:40 UTC.
+Merged origin/claude/roguewood-build before authoring; PERF-7, UI-62 and BAL-S5 read.
+
+Before-work scope: charm.tin_tally, charm.rubber_band, charm.cast_iron identities
+first (three sets). Next: charm.workshop, charm.bare_metal, charm.scrap_dealer.
+Each requires icon, card, rarity_treatment, activation, sound, reduced_motion.
+This checkpoint authors only icon/card/rarity_treatment; flags remain false.
+Original OpenAI-generated painted pixel atlas, retained intact and hashed, with
+AtlasTexture regions; no donor images/audio, no exclusive copyright claim.
+Tin Tally: hanging punched tin tags with tally notches. Rubber Band: amber rubber
+loop stretched around a small Value tag. Cast Iron: heavy foundry stamp with a
+bowling-pin relief. Steel, copper, sodium amber and charcoal match AV-S1/S2.
+
+JAVS3C: production CardView and 44/72px icons, identities_0 capture, both modes.
+Later JAVS3 extends J03C25 for paid/quiet material scoring, Workshop modified
+rack, Bare Metal under Rust, and Scrap Dealer native sale/replacement. Add a
+Rubber-pin fixture (existing J03C25 lacks one). Native Shop/Binder/settings and
+reduced-motion/flash evidence required before flags. Aiming cues belong in
+card_hand.status_row. Never toggle material shader flags at runtime.
+Run texture policy, unit/content, affected journeys and Web (60 MB limit).
+
+Identity validation also covers JAVS3B, actual Binder filter/select/Close inputs
+in portrait and landscape for all three items (six s3_binder_* captures).
+Initial opaque source failed the existing transparency unit check. Corrective
+OpenAI edit removes the plate; retain its final transparent output intact.
