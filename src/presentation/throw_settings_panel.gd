@@ -2,7 +2,7 @@ extends PanelContainer
 ## In-session throw settings: handedness, flick sensitivity, reduced motion, larger
 ## touch targets and the accessible controls (the equipment model is the deck, ADR 004;
 ## E09's practice is a test fixture since UI-39). Values live in the shell's settings
-## dictionary so they survive Restart Session; saving them is E25 work.
+## dictionary, which the shell saves (UI-59, settings.json).
 signal changed
 ## UI-15 (owner, 2026-11-18): Back returns to the menu that opened this page.
 signal back

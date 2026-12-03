@@ -47,8 +47,14 @@ var resume: Button
 var options: Button
 var _restart_armed := false
 var lab: ThrowLab
-## Throw settings shared by every session this run (persistence is E25).
+## Throw settings shared by every session. UI-59 (owner, 2026-12-03: "Throw settings
+## like sensitivity need to be persistent"): kept in settings.json beside the saves,
+## loaded at start and saved whenever they change.
 var throw_settings: Dictionary = {}
+var _settings_dir := "user://saves"
+var _settings_hash := 0
+## Session-only keys: the lab fixture's equipment and practice switches (tests set them).
+const SESSION_ONLY_SETTINGS := ["practice", "equipment"]
 ## The owner's Clubhouse music (2026-11-16): the title and the Clubhouse between
 ## attempts. A League's own music takes over during an attempt.
 var clubhouse_music: AudioStreamPlayer
@@ -110,6 +116,7 @@ var save_notice := ""
 var content: Dictionary = {}
 
 func _ready() -> void:
+	_load_settings()
 	ui_sounds = UiSounds.new()
 	ui_sounds.settings = throw_settings
 	add_child(ui_sounds)
@@ -653,10 +660,40 @@ func close_club_menu() -> void:
 ## The Clubhouse music eases to half while its Options are open (as a match's music
 ## does), and while Talk the Talk is (UI-24).
 func _process(delta: float) -> void:
+	if Engine.get_process_frames() % 30 == 0 and throw_settings.hash() != _settings_hash: save_settings()
 	if clubhouse_music == null or not clubhouse_music.playing: return
 	var dipped := (club_options != null and club_options.is_open()) or (club_glossary != null and club_glossary.is_open())
 	music_duck = move_toward(music_duck, 0.5 if dipped else 1.0, delta * 0.5 / 0.4)
 	clubhouse_music.volume_db = Soundtrack.level_db(throw_settings) + linear_to_db(maxf(music_duck, 0.0001))
+
+## UI-59: the saved settings, merged into the shared dictionary (every page holds
+## this same dictionary). A value of the wrong type is ignored.
+func _load_settings() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--save-dir="): _settings_dir = arg.trim_prefix("--save-dir=")
+	var text := FileAccess.get_file_as_string(_settings_dir.path_join("settings.json"))
+	var data = JSON.parse_string(text) if not text.is_empty() else null
+	if data is Dictionary:
+		var defaults: Dictionary = ClubOptions.SettingsPanel.DEFAULTS
+		for key in data:
+			if key in SESSION_ONLY_SETTINGS: continue
+			var value = data[key]
+			if defaults.has(key) and typeof(value) != typeof(defaults[key]): continue
+			if typeof(value) in [TYPE_BOOL, TYPE_FLOAT, TYPE_STRING, TYPE_DICTIONARY]: throw_settings[key] = value
+	_settings_hash = throw_settings.hash()
+
+func save_settings() -> void:
+	_settings_hash = throw_settings.hash()
+	var kept := {}
+	for key in throw_settings:
+		if key not in SESSION_ONLY_SETTINGS: kept[key] = throw_settings[key]
+	DirAccess.make_dir_recursive_absolute(_settings_dir)
+	var file := FileAccess.open(_settings_dir.path_join("settings.json"), FileAccess.WRITE)
+	if file != null: file.store_string(JSON.stringify(kept))
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT] and throw_settings.hash() != _settings_hash:
+		save_settings()
 
 ## Adds an entry to the session menu and returns its button. `closes` entries close
 ## the menu before they act, so what they open is not under the sheet.

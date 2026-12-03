@@ -41,6 +41,11 @@ func _check_art(label: String) -> void:
 	_check(lab.lane.has_node("RivalLaneArt"), "native cosmetic lane binding " + id)
 	if lab.lane.has_node("RivalLaneArt"):
 		_check(lab.lane.get_node("RivalLaneArt").get_meta("rival_id") == id, "exact lane identity " + id)
+		# UI-58 (owner, 2026-12-03): the rule's emblems flank the Division sign, clear of
+		# its lettering (the sign is 3.2 m wide at most, centred).
+		var emblems: Array = lab.lane.get_node("RivalLaneArt").find_children("Emblem*", "Sprite3D", false, false)
+		_check(emblems.size() == 2 and emblems.all(func(e): return absf(e.position.x) - e.texture.get_width() * e.pixel_size * 0.5 > 1.6),
+			"UI-58: two emblems beside the sign, clear of it " + id)
 	if label in ["c05_house_pins", "proprietor_reaction"]:
 		_check(lab.hud.reaction.visible, "native non-blocking reaction " + id)
 		_check(lab.hud.reaction_portrait.texture != null and lab.hud.reaction_portrait.texture == Art.portrait(id, lab.hud.reaction_portrait.mood), "cooldown-selected portrait " + id)

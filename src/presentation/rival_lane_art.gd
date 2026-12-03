@@ -26,13 +26,21 @@ static func dress(lane: Node3D, rival_id: String) -> void:
 			art.add_child(node)
 	if theme.lane in ["keys", "woodgrain"]:
 		_house_trim(art, theme.lane, material)
-	# Emblem on the backboard is independent of physics and keeps the rack clear.
-	var emblem := Sprite3D.new()
-	emblem.texture = preload("res://src/presentation/rival_art.gd").rule_badge(theme.rule)
-	emblem.pixel_size = 0.01 if theme.lane in ["keys", "woodgrain"] else 0.0012
-	emblem.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	emblem.position = Lane.world(0,20.2,2.0)
-	art.add_child(emblem)
+	# Emblems on the backboard are independent of physics and keep the rack clear.
+	# UI-58 (owner, 2026-12-03: "The boss banner is appearing behind the league banner
+	# text"): a pair flanks the Division sign (UI-54, 3.2 m wide at 1.62 m) instead of
+	# one over its lettering.
+	var badge := preload("res://src/presentation/rival_art.gd").rule_badge(theme.rule)
+	for side in [-1, 1]:
+		var emblem := Sprite3D.new()
+		emblem.name = "Emblem" + ("Left" if side < 0 else "Right")
+		emblem.texture = badge
+		emblem.pixel_size = (0.5 / maxf(badge.get_height(), 1.0)) if badge != null else 0.01 # half a metre tall
+		emblem.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		emblem.position = Lane.world(side * EMBLEM_X, 20.6, 1.62)
+		art.add_child(emblem)
+
+const EMBLEM_X := 2.0 # the sign's half-width (1.6 m) and a margin
 
 ## Decorative rails stay outside the lane and contain no physics bodies.
 static func _house_trim(art: Node3D, style: String, material: Material) -> void:
