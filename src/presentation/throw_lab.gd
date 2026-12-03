@@ -32,6 +32,7 @@ signal throw_cue(id: String, charge: float)
 ## UI-3: true while the ball rolls and the frame scores (the shell hides its bar).
 signal chrome_compact_changed(compact: bool)
 const Sentence = preload("res://src/presentation/sentence.gd")
+const PinsView = preload("res://src/presentation/pins_view.gd") # UI-53
 const ClubhouseModel = preload("res://src/clubhouse/clubhouse_model.gd")
 const ThrowToasts = preload("res://src/presentation/throw_toasts.gd")
 const CharmQuickView = preload("res://src/presentation/charm_quick_view.gd")
@@ -115,6 +116,7 @@ var total_score := 0
 var scored_frames: Array = []
 var _catalogue: Dictionary = {}
 var _names: Dictionary = {}
+var pins_view: Control # UI-53
 var _viewport: SubViewport
 var _camera: Camera3D
 var _marker: MeshInstance3D
@@ -352,6 +354,7 @@ func _ready() -> void:
 	card_hand.card_pressed.connect(_on_card)
 	card_hand.cycle_pressed.connect(_on_cycle)
 	card_hand.inspect_requested.connect(_inspect_card)
+	card_hand.pins_pressed.connect(open_pins)
 	add_child(card_hand)
 	assist_panel = AssistPanel.new()
 	assist_panel.throw_requested.connect(_assist_throw)
@@ -395,6 +398,8 @@ func _ready() -> void:
 	add_child(settings_panel)
 	inspector = preload("res://src/presentation/card_inspector.gd").new()
 	add_child(inspector)
+	pins_view = PinsView.new() # UI-53
+	add_child(pins_view)
 	tactic_sheet = TacticSheet.new()
 	tactic_sheet.chosen.connect(_on_tactic_choice)
 	tactic_sheet.cancelled.connect(_close_tactic)
@@ -686,7 +691,16 @@ func _refresh_hand() -> void:
 			detail += "\n+ " + _names.get(run.card_mod(option.uid), "")
 		# UI-43: a ball the rule in force forbids is marked (dimmed) while aiming.
 		var barred: bool = state == "aim" and option.kind == "ball" and not RivalRules.ball_allowed(active_rules(), option.item_id)
-		cards.append({"uid": option.uid, "item_id": option.item_id, "title": item.get("name", option.item_id), "detail": detail, "kind": option.kind, "rarity": item.get("rarity","common"), "art_index": 3 if option.kind == "tactical" else 2, "barred": barred})
+		# UI-53: what a pulled card shows above itself: its effect, and its modification's.
+		var peek := "%s: %s" % [item.get("name", option.item_id), Sentence.cap(_effect_text(item))]
+		var card_mod: String = run.card_mod(option.uid) if equipment.MODEL == "deck" else ""
+		if not card_mod.is_empty():
+			peek += "\n+ %s: %s" % [_names.get(card_mod, card_mod), Sentence.cap(_effect_text(run.item(card_mod)))]
+			if not RivalRules.mod_plays(active_rules(), run.item(card_mod)):
+				peek += " (off under Rust)"
+		elif option.kind == "ball":
+			peek += "\nNo modification"
+		cards.append({"uid": option.uid, "item_id": option.item_id, "title": item.get("name", option.item_id), "detail": detail, "kind": option.kind, "rarity": item.get("rarity","common"), "art_index": 3 if option.kind == "tactical" else 2, "barred": barred, "peek": peek})
 	var marks := {}
 	if not armed_ball.is_empty(): marks[armed_ball] = "ball"
 	if not armed_tactical.is_empty(): marks[armed_tactical] = "tactical"
@@ -710,7 +724,7 @@ func _refresh_hand() -> void:
 	if portrait and state == "frame_done":
 		var top: float = regions.rival.end.y + 8.0
 		rect = Rect2(rect.position.x, top, rect.size.x, maxf(_score_top - 8.0 - top, 200.0))
-	# UI-8: choosing a card to keep, the hand has no Cycle or Inspect button and its
+	# UI-8: choosing a card to keep, the hand has no Cycle or Pins button and its
 	# cards are as tall as the section allows (the header, the frame, the fan's drop).
 	card_hand.keep_mode = state == "frame_done"
 	# UI-9: keeping a card, the hand itself takes off its chrome (padding, the header
@@ -902,6 +916,7 @@ func _input(event: InputEvent) -> void:
 	if input_paused: return
 	if inspector and inspector.visible: return
 	if charm_view != null and charm_view.visible: return # UI-47: the next tap only closes it
+	if pins_view != null and pins_view.visible: return # UI-53: the Pins view is over the lane
 	if event is InputEventScreenTouch:
 		if event.pressed and state == "aim" and _touch == -1 and _target_touch == -1 and not _over_ui(event.position):
 			if _on_ball(event.position) and not settings.assist:
@@ -2483,6 +2498,37 @@ func _describe(report: Dictionary) -> String:
 	if not knockdowns.standing.is_empty():
 		text += " · standing %s" % str(knockdowns.standing)
 	return text
+
+## UI-53 (owner, 2026-12-01): the hand's Pins button. The run's rack in the shop's
+## triangle and its reserves, read-only; a tap shows a pin's description.
+func open_pins() -> void:
+	if state not in ["aim", "frame_done"] or run == null: return
+	pins_view.make_tile = shop_panel._tile
+	var rack: Array = []
+	for position in range(1, RunInventory.RACK_SIZE + 1):
+		rack.append(_pin_entry(run.rack.get(position, {}), "The %d-pin" % position, position))
+	var reserves: Array = []
+	for i in run.reserves.size():
+		reserves.append(_pin_entry(run.reserves[i] if run.reserves[i] is Dictionary else {}, "Reserve %d" % (i + 1), 0))
+	pins_view.open(rack, reserves, "Tap a pin to read it.")
+
+## A pin's place in the Pins view: art, badge and its full description.
+func _pin_entry(entry: Dictionary, where: String, position: int) -> Dictionary:
+	var item_id := String(entry.get("item_id", ""))
+	if item_id.is_empty():
+		return {"item_id": "", "mod": "", "text": "%s: empty" % where}
+	var item: Dictionary = run.item(item_id)
+	var mod := String(entry.get("mod", ""))
+	var lines: Array = ["%s: %s" % [where, item.get("name", item_id)], Sentence.cap(_effect_text(item))]
+	if not String(item.get("downside", "")).is_empty():
+		lines.append("Tradeoff: " + String(item.downside))
+	if not mod.is_empty():
+		lines.append("%s: %s" % [_names.get(mod, mod), Sentence.cap(_effect_text(run.item(mod)))])
+		if position > 0 and run.reaches(mod) and run.mod_links.has(position):
+			lines.append("%s reaches the %d-pin." % [_names.get(mod, mod), int(run.mod_links[position])])
+	if position > 0 and run.mended_spot == position:
+		lines.append("The Repair Bench mends this spot: its modification works through Rust.")
+	return {"item_id": item_id, "mod": mod, "text": "\n".join(lines)}
 
 func _inspect_card(card: Dictionary, origin: Control) -> void:
 	if state not in ["aim", "frame_done"]: return

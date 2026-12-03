@@ -1,0 +1,133 @@
+[
+  {
+    "id": "pin.chain",
+    "material": "metal",
+    "pitch_hz": 420,
+    "duration": 0.38,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.065,
+        0.63,
+        1.12
+      ],
+      [
+        0.14,
+        0.36,
+        0.91
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.992,
+    "sha256": "e0190b45cdc1b3b3d2c244be5d96e66fbbae60d3a5ded8547526ec2107ef0f8e"
+  },
+  {
+    "id": "pin.polished",
+    "material": "metal",
+    "pitch_hz": 1180,
+    "duration": 0.3,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -23.598,
+    "sha256": "63fcb1603031015d01c8ac599daa045a9077252fec27fc40d4f6f8dfd1984438"
+  },
+  {
+    "id": "pin_mod.copper_coating",
+    "material": "metal",
+    "pitch_hz": 760,
+    "duration": 0.3,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.075,
+        0.52,
+        1.18
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -23.258,
+    "sha256": "96729d2889b98bb5928f2e8ec7fd26552a4e8954a9d6da82d0c3016d66cc7bf8"
+  },
+  {
+    "id": "ball.rebuilt",
+    "material": "wood",
+    "pitch_hz": 185,
+    "duration": 0.36,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.09,
+        0.4,
+        1.7
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -26.16,
+    "sha256": "c904c66b485bc7efe516c678a281c2dcde63b495fa8d62fec3bf9edea1f4fff2"
+  },
+  {
+    "id": "ball_mod.title_weld",
+    "material": "metal",
+    "pitch_hz": 540,
+    "duration": 0.42,
+    "layers": [
+      [
+        0,
+        0.8,
+        1
+      ],
+      [
+        0.075,
+        0.7,
+        1.25
+      ],
+      [
+        0.15,
+        0.55,
+        1.5
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.841,
+    "sha256": "f899e11853a6570a4315f288a5e8bc9dd680d4dacc4628a876e8c612d0dc24d3"
+  },
+  {
+    "id": "charm.carbon_copy",
+    "material": "paper",
+    "pitch_hz": 680,
+    "duration": 0.32,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.115,
+        0.72,
+        1.02
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -24.524,
+    "sha256": "9c8a1f1d8993b184c889fe7709ef82022cd9939edbc20ae73e9383c36c1990e1"
+  }
+]

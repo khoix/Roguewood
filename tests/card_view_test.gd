@@ -18,6 +18,9 @@ static func run() -> Array[String]:
 		"charm.wood_grain": ["value", "+3 Value", "Per Wood Pin down"],
 		"ball.house": ["ball", "Reliable roll", "Standard weight"],
 		"ball.hook": ["ball", "Hook ×1.6", "Spin response"],
+		"ball.gold": ["money", "+$1", "Per 3 pins · max $3"], # Wave 16 close (Codex's AV-S2 notes)
+		"ball_mod.true_rail": ["ball", "Holds the line", "On Warped Boards"],
+		"pin_mod.spread": ["value", "+10 Value", "Its pin + a neighbour"],
 		"consumable.nudge": ["consumable", "", "Before roll 2 · once"],
 		"shop_upgrade.punch_card": ["shop_upgrade", "First reroll each visit is free · kept", "Kept for the run"],
 	}

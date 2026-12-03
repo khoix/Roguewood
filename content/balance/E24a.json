@@ -1,0 +1,169 @@
+{
+ "schema_version": 1,
+ "version": "E24a",
+ "date": "2026-12-01",
+ "note": "E24a, the partial balance study (owner, 2026-12-01: \"never won a title; runs end around Divisions 3-4, at best 6\"). One target curve for every eight-Division League (House, Neon, Salvage, Royal), and price changes, both from seeded simulations with novice, average and accurate player profiles and a buyer that values offers by scoring them (docs/handoffs/E24a.md). tools/apply_balance.py writes the curve into the League specs; qa.py content checks they match. Provisional: the full study is E24 (Phase 5), after E23's difficulty tiers and the remaining Leagues; human play is the judge, not the simulation.",
+ "targets": [
+  [
+   200,
+   350,
+   600
+  ],
+  [
+   750,
+   1100,
+   1500
+  ],
+  [
+   1700,
+   2200,
+   2800
+  ],
+  [
+   3100,
+   3800,
+   4500
+  ],
+  [
+   4750,
+   6000,
+   7000
+  ],
+  [
+   7250,
+   8500,
+   10000
+  ],
+  [
+   10100,
+   11500,
+   13500
+  ],
+  [
+   13600,
+   15500,
+   18000
+  ]
+ ],
+ "previous_targets": [
+  [
+   300,
+   500,
+   800
+  ],
+  [
+   1100,
+   1600,
+   2400
+  ],
+  [
+   2700,
+   3700,
+   5000
+  ],
+  [
+   5600,
+   7200,
+   9000
+  ],
+  [
+   10000,
+   12500,
+   15000
+  ],
+  [
+   16500,
+   20000,
+   24000
+  ],
+  [
+   26000,
+   31500,
+   38000
+  ],
+  [
+   41000,
+   50000,
+   60000
+  ]
+ ],
+ "prices": {
+  "charm.pin_counter": [
+   3,
+   5
+  ],
+  "charm.front_line": [
+   4,
+   5
+  ],
+  "charm.turkey_club": [
+   8,
+   7
+  ],
+  "charm.underdog": [
+   8,
+   7
+  ],
+  "charm.bare_metal": [
+   8,
+   7
+  ],
+  "charm.tip_jar": [
+   4,
+   3
+  ],
+  "charm.strike_fund": [
+   4,
+   3
+  ]
+ },
+ "leagues": [
+  "league.house",
+  "league.neon",
+  "league.salvage",
+  "league.royal"
+ ],
+ "budgets": {
+  "note": "qa.py balance: 60 fixed-seed runs per League and profile with the smart buyer, House-kit-only and the random buyer. The intended difficulty, as bounds: an accurate, thinking player wins titles but not most; an average one reaches Division 3 often and rarely wins; a novice usually clears Division 1; nobody progresses without buying, and buying at random rarely wins.",
+  "runs": 60,
+  "checks": [
+   {
+    "profile": "accurate",
+    "strategy": "smart",
+    "measure": "title",
+    "min": 0.06,
+    "max": 0.45
+   },
+   {
+    "profile": "average",
+    "strategy": "smart",
+    "measure": "title",
+    "max": 0.2
+   },
+   {
+    "profile": "average",
+    "strategy": "smart",
+    "measure": "D3",
+    "min": 0.3
+   },
+   {
+    "profile": "novice",
+    "strategy": "smart",
+    "measure": "D1",
+    "min": 0.45
+   },
+   {
+    "profile": "accurate",
+    "strategy": "house_only",
+    "measure": "D2",
+    "max": 0.15
+   },
+   {
+    "profile": "accurate",
+    "strategy": "random_buyer",
+    "measure": "title",
+    "max": 0.1
+   }
+  ]
+ }
+}

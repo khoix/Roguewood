@@ -1649,3 +1649,278 @@ PACK-A applied; rooms remain excluded from Web until production binding.
 |---|---|
 | `assets/leagues/salvage/source.environment.png` | `df57030d7473281298c63aa1c0c14366aa5836e66e708fb90da780ae749b5a1d` |
 | `assets/clubhouse/trophy.salvage.png` | `4cdd562563d69fa7341faacc501adc27ca98bf7743115eef72125fefda88e6c6` |
+
+## AV-S1 — Salvage unlock-spine identities (2026-12-01, partial)
+
+Original OpenAI image generation; no donor assets. OpenAI service terms apply;
+no exclusive copyright claim. PNG copied intact; six 512-square AtlasTexture
+regions, no pixel editing. Prompt and plan: briefs/AV-S1.md. PACK-A applied.
+
+| Source | SHA-256 |
+|---|---|
+| `assets/items/salvage/source.AV-S1.png` | `05bed1c0246d57bce1ea33e3beabc104ee4b95e96c8efe546fd470bf1def8b80` |
+
+AV-S1 session 2: original repository-authored static copper connector and card
+history-label presentation in src/presentation/salvage_s1_presentation.gd; no
+external source or new raster/audio. Existing atlas hash above unchanged.
+
+AV-S1 session 3: original item-local material source, no donor assets.
+`assets/items/salvage/metal.gdshader` SHA-256 `c9d3a5450dd5a2c02f393f6a3c007502c3039e955a954242b8d29cbfc8293ea4`.
+Three ShaderMaterials bind Chain, Polished and Rebuilt in_play slots. No new
+image/audio; the painted identity source remains unchanged. Static local-space
+finishes; existing ball holes/rotation spots and all collision shapes retained.
+
+AV-S1 session 4 — original item-local Copper skin and Title Weld geometry.
+No donor art, raster edits or new audio; existing identity atlas is unchanged.
+Only two in_play cosmetic scenes bound; hosts and collision shapes unchanged.
+
+| Source | SHA-256 |
+|---|---|
+| `assets/items/salvage/modification.gd` | `64ad79054753c773ad8619c2804d9526cd85a6eb865837fb8eb7eeff01728f64` |
+| `assets/items/salvage/coating.gdshader` | `be65166579b49a5fe49d9e32c8c56e5755d30d2129701fac2b970b35cd90c552` |
+
+AV-S1 session 5 — six original activation annotations and static variants.
+No donor sources or raster/audio edits. Reduced resources are AtlasTexture views
+of the unchanged identity atlas; normal/reduced cues use the existing AbilityStyle
+contract and resolver-only event attribution.
+
+| Source | SHA-256 |
+|---|---|
+| `src/presentation/salvage_s1_events.gd` | `01f2f067c24cd1e8aa20730d5c83cc531b4f4893092ef65a2926f351c0838a79` |
+| `src/presentation/salvage_s1_glyph.gd` | `b67af3a495338c04e3683cccbf3226f8c8d220e7b0bbb716af980871f4367860` |
+
+## AV-S1 session 6 — original Salvage item foley (2026-12-01)
+
+No recordings, samples or donor audio. tools/author_salvage_s1_audio.py calls
+the existing original author_foley.py, then applies authored layered rhythms,
+3 ms onset/12 ms tail tapers and -6.745 dBFS peak normalization. Mono 22050 Hz
+16-bit PCM; Godot QOA imports, no loops. Recipes/RMS/source hashes:
+assets/audio/salvage_s1_sources.json. Byte-identical regeneration verified.
+
+| Sound | Material / pitch / duration | SHA-256 |
+|---|---|---|
+| `sound.pin.chain.wav` | metal / 420 Hz / 0.38 s | `e0190b45cdc1b3b3d2c244be5d96e66fbbae60d3a5ded8547526ec2107ef0f8e` |
+| `sound.pin.polished.wav` | metal / 1180 Hz / 0.3 s | `63fcb1603031015d01c8ac599daa045a9077252fec27fc40d4f6f8dfd1984438` |
+| `sound.pin_mod.copper_coating.wav` | metal / 760 Hz / 0.3 s | `96729d2889b98bb5928f2e8ec7fd26552a4e8954a9d6da82d0c3016d66cc7bf8` |
+| `sound.ball.rebuilt.wav` | wood / 185 Hz / 0.36 s | `c904c66b485bc7efe516c678a281c2dcde63b495fa8d62fec3bf9edea1f4fff2` |
+| `sound.ball_mod.title_weld.wav` | metal / 540 Hz / 0.42 s | `f899e11853a6570a4315f288a5e8bc9dd680d4dacc4628a876e8c612d0dc24d3` |
+| `sound.charm.carbon_copy.wav` | paper / 680 Hz / 0.32 s | `9c8a1f1d8993b184c889fe7709ef82022cd9939edbc20ae73e9383c36c1990e1` |
+
+Generator SHA-256: `45ec69111905ca206709504fd7078f4d44b5779007767ce492b28655299bb154`.
+
+
+## AV-S1 session 7 — Binder evidence (2026-12-01)
+
+No new source assets or derivatives. Existing six painted identities verified
+through real Binder controls by JAVS1B; six portrait captures in
+artifacts/av-s1/binder/rendered/ (ignored, regenerable). All existing source and
+resource hashes unchanged. Fresh-career locked-state dimming preserved.
+
+
+## AV-S1 session 8 — native Shop/settings evidence (2026-12-01)
+
+No new artwork, derivatives or audio sources. JAVS1S uses existing six identity
+resources in real Shop offer sheets; JAVS1 now drives native motion/effects
+controls. Twelve Shop and three effects-off captures are local/ignored,
+regenerable by the registered journeys. Original source PNG SHA-256 reverified:
+`05bed1c0246d57bce1ea33e3beabc104ee4b95e96c8efe546fd470bf1def8b80`.
+No resource hashes changed.
+
+
+## AV-S1 session 9 — native Mute/Skip evidence (2026-12-01)
+
+No new source/derivative assets; existing identity/effects/audio resources reused.
+JAVS1N adds three ignored native outcome captures with real Mute/Skip input and
+engine dispatch assertions for Chain, Polished, Copper and Carbon Copy. All
+existing source hashes remain unchanged.
+
+## AV-S1 completion — session 10 (2026-12-01)
+
+No new artwork/audio sources or derivatives. Existing six identity sets, spatial
+treatments, activations/reduced resources and sounds are now fully evidenced;
+only the twelve artwork/effects_audio flags change in the catalogue. Expanded
+JAVS1N supplies all-six paid normal/reduced and native negative/settings evidence;
+JAVS1COPY supplies multiplier/payout/quiet/missing-source cases. Source PNG
+SHA-256 reverified unchanged:
+`05bed1c0246d57bce1ea33e3beabc104ee4b95e96c8efe546fd470bf1def8b80`.
+Captures are ignored/regenerable; see AV-S1.md Session 10.
+
+
+## AV-S2 session 1 — painted identity atlas (2026-12-01)
+
+Original OpenAI-generated artwork; no external donor or sampled source. Style
+reference is original AV-S1 art. Prompt/parameters: assets/items/salvage/source.AV-S2.txt.
+Generated PNG retained intact; AtlasTexture views select five 512px cells, sixth
+cell unused. OpenAI service terms apply; no exclusive copyright claim. Gold Ball
+reuses its existing D01 source/resources unchanged. No activation/audio claim.
+
+| Source/resource | SHA-256 |
+|---|---|
+| `assets/items/salvage/source.AV-S2.png` | `20bcac15e8e49ad63ae908e6c9de76b9146d6648f51228f3dce2fc21579f75bb` |
+| `assets/items/d01/source.ball.gold.png` | `a023d9a258003e91be3ea7bdffc7c3be25b97dc21b78327ccf1d7e2e6a113771` |
+| `tools/author_salvage_s2_identities.py` | `c6e104b7d579a6d88984cca52f3be55ebbca2aad6c406ded99bfa568bc74a8f8` |
+| `assets/items/salvage/icon.pin.iron.tres` | `6962fe4c5794adf58b8f135ff17168acedb4092a3011adb3149bfc667bf31cd3` |
+| `assets/items/salvage/card.pin.iron.tres` | `6962fe4c5794adf58b8f135ff17168acedb4092a3011adb3149bfc667bf31cd3` |
+| `assets/items/salvage/rarity_treatment.pin.iron.tres` | `fc3b8b0abd31bde3515cb1e9dffe4f5557c0a850b3e37ba8a96ac1db6bf7e144` |
+| `assets/items/salvage/icon.ball_mod.ballast.tres` | `cfb590329a8c1687fbc22f911084251a2ea5d1fa6f09edfd20c14c5157c8ae7c` |
+| `assets/items/salvage/card.ball_mod.ballast.tres` | `cfb590329a8c1687fbc22f911084251a2ea5d1fa6f09edfd20c14c5157c8ae7c` |
+| `assets/items/salvage/rarity_treatment.ball_mod.ballast.tres` | `fc3b8b0abd31bde3515cb1e9dffe4f5557c0a850b3e37ba8a96ac1db6bf7e144` |
+| `assets/items/salvage/icon.ball_mod.true_rail.tres` | `82b36339486110cfdaf1f75b6d4016a15e16ca86f166de29d049e9a598b89392` |
+| `assets/items/salvage/card.ball_mod.true_rail.tres` | `82b36339486110cfdaf1f75b6d4016a15e16ca86f166de29d049e9a598b89392` |
+| `assets/items/salvage/rarity_treatment.ball_mod.true_rail.tres` | `fc3b8b0abd31bde3515cb1e9dffe4f5557c0a850b3e37ba8a96ac1db6bf7e144` |
+| `assets/items/salvage/icon.pin_mod.spread.tres` | `7fec23a5b58105405c44912a7da023e99803f935aaabd7ae8236157f943d1b99` |
+| `assets/items/salvage/card.pin_mod.spread.tres` | `7fec23a5b58105405c44912a7da023e99803f935aaabd7ae8236157f943d1b99` |
+| `assets/items/salvage/rarity_treatment.pin_mod.spread.tres` | `fc3b8b0abd31bde3515cb1e9dffe4f5557c0a850b3e37ba8a96ac1db6bf7e144` |
+| `assets/items/salvage/icon.pin_mod.strongbox.tres` | `83c99013ba9b13bdbe1fa09d2aa7127ada587511a2e9782517f868117c9c165e` |
+| `assets/items/salvage/card.pin_mod.strongbox.tres` | `83c99013ba9b13bdbe1fa09d2aa7127ada587511a2e9782517f868117c9c165e` |
+| `assets/items/salvage/rarity_treatment.pin_mod.strongbox.tres` | `fc3b8b0abd31bde3515cb1e9dffe4f5557c0a850b3e37ba8a96ac1db6bf7e144` |
+
+## AV-S2 session 12 — live Gold and Iron finishes (2026-12-02)
+
+Original item surface shader authored for the existing production meshes. Gold
+reuses D01's paneled brass identity, with a coin slot and three pips; Iron follows
+the original AV-S2 dark steel, rivets and copper collar. No external donor, new
+raster, audio or changed source PNG. Object-space markings turn with the bodies;
+existing finger holes/roll markers remain. Gold's D01 preview scene remains in
+place for historical authored previews, but the live catalogue now resolves a
+material. Both in_play resources bind through existing presentation adapters.
+
+| Resource | SHA-256 |
+|---|---|
+| `assets/items/salvage/opening_metal.gdshader` | `931cb0fb8981e43b2a12baf59926928cc96e1f5d81715f8bd95f7333c311c64d` |
+| `assets/items/salvage/in_play.ball.gold.tres` | `6ee66d10ed9d38626c0b7822be22553a4886611f2c283db70a0464ef06ab6125` |
+| `assets/items/salvage/in_play.pin.iron.tres` | `94f7770a10c6ba5f3132fff2e6868bf77338440e4d96464ac8d6dc454330fb32` |
+
+## AV-S2 session 13 — Spread chosen-neighbour treatment (2026-12-02)
+
+Original procedural presentation matching the retained AV-S2 painted paired
+collars/copper brace. No new raster source, external donor, recording or texture
+change. The real Pins map gets a border-to-border directed connector; the actual
+pin deck gets two slot rings and one brace. Read-only RunInventory.mod_links,
+link_choices and RivalRules.frame_loadout supply endpoints and active state.
+Static geometry supports reduced motion; no animation or payout is implied.
+Rust dims the effective suppressed link; Ability Effects off hides it. No
+catalogue slots or flags changed. Existing source PNG hashes remain unchanged.
+
+Presentation SHA-256: `5ec3325edb011c153ba15dbe8a1795c86a99f5b543286e0668b1657bd2ea62a7`
+(`src/presentation/salvage_s2_presentation.gd`).
+
+## AV-S2 session 14 — opening-pool attachments (2026-12-02)
+
+Original authored steel/copper geometry matching the retained painted Ballast,
+True Rail and Strongbox identities. No external donor, new raster or recordings.
+Ballast: steel collar, six weight blocks, twelve copper bolts. True Rail: dark
+steel/copper guide bands and a bounded trace of actual rolling positions only.
+Strongbox: strapped box, copper rails, lock plate and keyhole. Existing adapter
+attaches meshes only; no collision/physics changes. Source PNGs unchanged.
+
+| Resource | SHA-256 |
+|---|---|
+| `assets/items/salvage/opening_modification.gd` | `c1380a0bd348fb3cd51130b50ce9bddeaaafe5556d954b84cbdd96654eed475d` |
+| `src/presentation/salvage_s2_presentation.gd` | `79429bcce669279cb0d86ae27cbf564e9cd5a1496466d9d2e9ae8d1a53dbe4f2` |
+| `assets/items/salvage/in_play.ball_mod.ballast.tscn` | `7af91bf809d6a697b4c263aba3807aa24fcac65c857aec8d6e351685709cf09f` |
+| `assets/items/salvage/in_play.ball_mod.true_rail.tscn` | `2aedbc31cfa11829c692eed1b170e6d866948b537c52fbe2518ab511e6db4342` |
+| `assets/items/salvage/in_play.pin_mod.strongbox.tscn` | `56c65c72ac0f2cde631ccc54efcfd63e90eb8ac805e62e99ede080c4926ec4fd` |
+
+
+### AV-S2 Session 15 — paid scoring cues
+
+Codex-authored procedural glyphs reuse the existing D01 Gold and AV-S2 painted
+source atlases; their original provenance remains unchanged. No new external
+source, raster editing or audio. Four activation styles plus static reduced
+resources; see AV-S2 handoff for limits.
+
+| Resource | SHA-256 |
+|---|---|
+| `src/presentation/salvage_s2_events.gd` | `d8ec19b8ae2173c21088199d33693820512cb4875a9b9c9fe39f1211cf1eb6d6` |
+| `src/presentation/salvage_s2_glyph.gd` | `ca58fdb4db03b1a20437e10471fd9ac145162642840af07d62227a7d9dacceaf` |
+| `assets/items/d01/source.ball.gold.png` | `a023d9a258003e91be3ea7bdffc7c3be25b97dc21b78327ccf1d7e2e6a113771` |
+| `assets/items/salvage/source.AV-S2.png` | `20bcac15e8e49ad63ae908e6c9de76b9146d6648f51228f3dce2fc21579f75bb` |
+| `assets/items/salvage/activation.ball.gold.tres` | `35da3570ca355b582726f2fb8338d4eae44bb62257c924f378d11d780336b9eb` |
+| `assets/items/salvage/activation.pin.iron.tres` | `dd0c38d2ae2b90e3e702940961f8fd17d8586e9be1e974527c0ab47935095a88` |
+| `assets/items/salvage/activation.pin_mod.spread.tres` | `6a1fd6dcb2ca005f7d2f9f03c65fd8073a259df8a00765c6bc540dd9ee54bc57` |
+| `assets/items/salvage/activation.pin_mod.strongbox.tres` | `0c9ac5d5c449910f8faa8b173cd49ef801fa2846806107fc5b04ed8e46152490` |
+| `assets/items/salvage/reduced_motion.ball.gold.tres` | `e12fcaf50103dec76db5c3b7ea6f98a464017b87fba40619b015c881dc2d3f11` |
+| `assets/items/salvage/reduced_motion.pin.iron.tres` | `6962fe4c5794adf58b8f135ff17168acedb4092a3011adb3149bfc667bf31cd3` |
+| `assets/items/salvage/reduced_motion.pin_mod.spread.tres` | `7fec23a5b58105405c44912a7da023e99803f935aaabd7ae8236157f943d1b99` |
+| `assets/items/salvage/reduced_motion.pin_mod.strongbox.tres` | `83c99013ba9b13bdbe1fa09d2aa7127ada587511a2e9782517f868117c9c165e` |
+
+
+### AV-S2 Session 16 — committed launch cues
+
+Codex-authored copper weight blocks and straight guide annotations reuse the
+existing AV-S2 painted atlas. No new external/raster/audio source. Ballast
+reads actual mass_scale; True Rail requires actual drift_hold. Static reduced
+textures reuse the original icon regions; glyph motion freezes under either
+reduced setting. Original atlas provenance unchanged.
+
+| Resource | SHA-256 |
+|---|---|
+| `src/presentation/salvage_s2_events.gd` | `80d6b2f1838900ceaaa26b6efe90721c60b748fa4d94c27741c6f4b7d2b4edd8` |
+| `src/presentation/salvage_s2_glyph.gd` | `bb324a2ce135b42c7b133432ab829c5be2419f0c38c1f8be4101644e2ccaae07` |
+| `src/presentation/salvage_s2_presentation.gd` | `fc525a60dd3e8b3bb67175d3e97cc3d4ffba8d22748f88a186d200ffd35eb633` |
+| `assets/items/salvage/source.AV-S2.png` | `20bcac15e8e49ad63ae908e6c9de76b9146d6648f51228f3dce2fc21579f75bb` |
+| `assets/items/salvage/activation.ball_mod.ballast.tres` | `c096907900651bd38935fffeaba70040d8274c7d27830616918bba8b82bb2002` |
+| `assets/items/salvage/reduced_motion.ball_mod.ballast.tres` | `cfb590329a8c1687fbc22f911084251a2ea5d1fa6f09edfd20c14c5157c8ae7c` |
+| `assets/items/salvage/activation.ball_mod.true_rail.tres` | `922cb5641e60cb9d2a3635a7b51b56bf3e3c22a106ebdcab3cea6492fd71cda5` |
+| `assets/items/salvage/reduced_motion.ball_mod.true_rail.tres` | `82b36339486110cfdaf1f75b6d4016a15e16ca86f166de29d049e9a598b89392` |
+
+
+### AV-S2 Session 17 — six material sounds
+
+Original deterministic procedural foley, no recordings or external samples.
+Authoring: tools/author_salvage_s2_audio.py layers the existing author_foley.py
+material synthesizer. Mono 22,050 Hz / 16-bit PCM; 0.28–0.38 seconds, every
+peak -6.745 dBFS, 3 ms attack/12 ms tail taper, Godot compression mode 2.
+Detailed recipes/peak/RMS are assets/audio/salvage_s2_sources.json. These sounds
+are event identities, not a literal count of paid coins or physical impacts.
+
+| Resource | SHA-256 |
+|---|---|
+| `tools/author_salvage_s2_audio.py` | `6245b02a95a1c6f58038affba4a6c16689b691a9912916910d7756d96c6d0099` |
+| `tools/author_foley.py` | `05f2f6ff2bf7af1024bdc5e9cadac5ba1ae9aea2e844c4187ddfae0167614284` |
+| `assets/audio/salvage_s2_sources.json` | `28901a058f089ac35cf7dc38ec62f02ede94e5d624bb4bc09b17277d80c2cebb` |
+| `assets/audio/sound.ball.gold.wav` | `d6b9ed7bf1a8db919c7604151b6bded693c228643a1d6d0aa29f247dc51b81ce` |
+| `assets/audio/sound.pin.iron.wav` | `cb250afa2d60678dc0c185d181410d851150adbb326806d09988bc9c1015d9ca` |
+| `assets/audio/sound.ball_mod.ballast.wav` | `8d5b3d2631a9ba8c752f72fe42e2b28b70114e3156ba5a8f628023ae2fc3b414` |
+| `assets/audio/sound.ball_mod.true_rail.wav` | `3efca9feb50b0da03481980b99f978e81f4d6c5a245fe740c5706e1b056c3bf9` |
+| `assets/audio/sound.pin_mod.spread.wav` | `9d8be8a4f4e6b2d5678ee5769e17820e520c8c028bb0f1a1914d16fef2ac0d84` |
+| `assets/audio/sound.pin_mod.strongbox.wav` | `f569bef0d784c9cddb0421937bc5d3d9c71b099a786e410ca5b62b156e748e97` |
+
+
+### AV-S2 Session 18 — native evidence only
+
+Shop/Binder portrait and landscape journeys and a Frugal standing-Strongbox
+case use existing art/audio unchanged. No new source or derivative assets.
+See AV-S2 handoff for generated capture paths and remaining evidence.
+
+
+### AV-S2 Session 19 — native settings and HUD clearance
+
+Existing raster/audio sources unchanged. Authored launch glyph now positions
+below the actual HUD edge, preserving portrait and landscape clearance.
+Native normal/reduced/flash/settings evidence uses the existing resources.
+
+| Resource | SHA-256 |
+|---|---|
+| `src/presentation/salvage_s2_presentation.gd` | `d2491a40ed2e48fdffc6b82187036d221f3553c5a3eb920f41f27ecd5ef22df3` |
+
+
+### AV-S2 Session 21 — final evidence and completion audit
+
+No new raster, audio or presentation source. Native Rust-standing Strongbox
+and alternate/repaired/restored Spread captures reuse the existing sources.
+All 38 category-required resources load in Godot 4.5.2. Three extra modification
+attachments also remain supplied. Spread's optional in_play slot stays empty:
+AuthoredBatches.SLOTS.default requires the six art/effect slots, and its dynamic
+reach is drawn from the live inventory by salvage_s2_presentation.gd.
+Only twelve catalogue artwork/effects_audio booleans change; no gameplay data.
+
+Rechecked source hashes:
+
+| Source | SHA-256 |
+|---|---|
+| `assets/items/salvage/source.AV-S2.png` | `20bcac15e8e49ad63ae908e6c9de76b9146d6648f51228f3dce2fc21579f75bb` |
+| `assets/items/d01/source.ball.gold.png` | `a023d9a258003e91be3ea7bdffc7c3be25b97dc21b78327ccf1d7e2e6a113771` |
+| `assets/audio/salvage_s2_sources.json` | `28901a058f089ac35cf7dc38ec62f02ede94e5d624bb4bc09b17277d80c2cebb` |
+| `src/presentation/salvage_s2_presentation.gd` | `d2491a40ed2e48fdffc6b82187036d221f3553c5a3eb920f41f27ecd5ef22df3` |

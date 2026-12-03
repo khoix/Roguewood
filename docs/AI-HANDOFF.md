@@ -231,6 +231,62 @@ All NOT_STARTED tasks are dependency-ineligible until their prerequisites are ac
   - **When:** in Codex's current queue, ahead of Wave 15 if the owner wants it on the phone sooner.
   - **Update (2026-11-17), at the owner's request:** the coordinator matted seven with tools/author_card_mattes.py (ledger, AV-FIX1). A unit guard (tests/card_transparency_test.gd) now fails on any card with a background plate. Spare Jar was left for Codex (its glass needed repainting); **AV-FIX1 is DONE** (2026-11-23, handoffs/AV-FIX1.md). Checks: `unit`, `content`, JAVH3BC, JAVH4AC and JAVH4BC (both modes), and J03C08–J03C11: PASS.
 
+- **UI-54 DONE** (handoffs/UI-54.md; owner, 2026-12-01: the Division signs "need to be thematically stylized to fit each league"; added to Wave 16 while Codex finishes AV-S1 and AV-S2):
+  - **One builder, three styles** (assets/leagues/league_sign.gd and .gdshader, drawn in code): House a walnut marquee with brass and lit bulbs; Neon a tube sign; Salvage a rusted, riveted plate on chains with a stamped Division tag. The Championship is marked in each.
+  - **Static,** as the room's contract asks; node names kept. 15-item batch PASS, including J22L02ENV's static-pixel checks.
+  - **Codex:** the sign lines of the three environment.gd files now call the builder; their backdrop code is unchanged.
+- **UI-53 DONE** (handoffs/UI-53.md; owner, 2026-12-01):
+  - **The hand's Inspect button is now Pins:** a read-only sheet with the rack in the shop's triangle (its tiles and badges) and the reserves. A tap shows a pin's full description (effect, tradeoff, modification, Spread's link, a mended spot). Landscape puts the rack beside the description. Cards are inspected by holding them.
+  - **Pulling a hand card up** slides it out, grows it and shows a strip with its modification. It springs back on release and never plays.
+  - **Also:** the landscape flank's cards fit the hand's section, so Cycle and Pins stay on screen at 844×390.
+  - **Checks:** JUI53 (new; both modes) and a 24-item batch pass. Not tried on a phone.
+- **E24a DONE** (handoffs/E24a.md; owner, 2026-12-01, Extra High, prices included; the owner never won a title, runs ended in D3–4, best D6):
+  - **The simulator** has novice, average and accurate profiles and a "smart" buyer that values offers by scoring them; the accurate smart player reproduced the owner's results.
+  - **Targets:** one new curve for every League. Bosses go 600, 1500, 2800, 4500, 7000, 10000, 13500, 18000 (were up to 60000). It lives in content/balance/E24a.json, applied by tools/apply_balance.py.
+  - **Prices:** Pin Counter and Front Line up to $5; Turkey Club, Underdog and Bare Metal down to $7; Tip Jar and Strike Fund down to $3. Interest and payout unchanged (saving does not beat spending).
+  - **Result (simulated):** an accurate, smart player wins 11–34% of titles; an average one 1–9%; novices clear Division 1 56–67% of the time.
+  - **Regression check:** `qa.py balance` holds these as budgets, in CI's game shard. Full local matrix 333 of 333. Human play decides; the full E24 stays in Phase 5.
+- **E17-L04 DONE** (handoffs/E17-L04.md):
+  - **The Royal League spec:** opened by the House title. Lord Tally (Mult Cap), the Herald (Court Order) and the Duchess (One and Done) recur. The Duchess is champion with One and Done plus Court Order on the Crowned Lane.
+  - **E17-D24:** Brass Inlay and the Crowned Lane, the Royal and Court Kits.
+  - **Also:** the 27-item plan (with PROX-1's C3 and P4) and the rivals' line library. Kits are now exempt from the recolor rule.
+  - **Next Royal claims:** its rules and lanes, then its item batches.
+- **PR #75 merged** (owner, 2026-12-01; main `906726a`): Wave 15 closed (full matrix 332 of 332), Salvage live, PERF-6, the Wave 16 claims. Fast-forwarded into `claude/roguewood-build`.
+
+## Wave 16 close
+- **Wave 16 closed** (Claude, 2026-12-03), on `claude/roguewood-build`:
+  - **Codex's branch merged** at `c8c667d` (`codex/roguewood-build` `ac99059`): AV-S1 and AV-S2 DONE (handoffs/AV-S1.md, AV-S2.md, WAVE16-CODEX.md).
+    - Salvage's first twelve items have painted art, activations, reduced versions and sounds; their art and effects flags are on.
+    - Eleven art-shard journeys (JAVS1…, JAVS2…). The Web pack is 56.1 of 60 MB.
+  - **Codex's three text notes, fixed at the close** (CardView.summary, the catalogue):
+    - Gold Ball's card reads "+$1 / Per 3 pins · max $3" (it said "Per pin this roll").
+    - True Rail's reads "Holds the line / On Warped Boards" (it said "Spin response").
+    - Spread's reads "+10 Value / Its pin + a neighbour", and its tradeoff says the link belongs to the rack spot.
+    - card_view_test holds all three.
+  - **Full local matrix: 357 of 357 PASS** (2026-12-03; 186 test-minutes), on the merge with Codex's eleven new art journeys.
+    - The three card-text fixes landed while it ran, so the journeys that show those cards were run again on the final tree: unit, content, J03C24, JAVS2, JAVS2B and JAVS2S (both modes), J05, J22L03: 12 of 12 PASS.
+  - **Done in Wave 16:** E17-L04 (the Royal spec), E24a (targets and prices), UI-53 (the Pins view, the card pull), UI-54 (League-styled Division signs), and Codex's AV-S1 and AV-S2.
+  - **Still open, not blocking the close:**
+    - the owner's phone checks of UI-53 and UI-54, and of E24a's balance in real play;
+    - Codex's note that the Tin Pin's payout reads oddly under Frugal (AV-S2.md, Session 20), to look at in Wave 17;
+    - PACK-B and PERF-5 (proposed, awaiting the owner).
+
+## Wave 17 claims (coordinator: Claude, 2026-12-03)
+Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it into `codex/roguewood-build` with a merge commit before starting (prompt: docs/prompts/codex-wave17-session.md). Proposed at the close; the owner may reorder.
+- **Claude, in order:**
+  1. **E18-C29, Royal's rules and lanes** (High, as E18-C20 was for Salvage):
+     - the rules One and Done, Mult Cap and Court Order;
+     - the lanes Brass Inlay (`lane.centre_strip`) and the Crowned Lane (`lane.crown_drift`), measured against the physics digest, with code-drawn finishes;
+     - the frame facts Royal's items need: the first pin down, a pin's rack spot, a Charm's slot in the row (C3), and a pin copying a neighbour's Value (P4);
+     - mechanism journeys on a Royal fixture League.
+  2. **DC-R1, Royal's first item batch** (Medium–High): the unlock spine (each rival's first clear, the champion's, the title's), as DC-S1 was for Salvage.
+  3. **The Tin Pin under Frugal** (Low): look at Codex's note and fix the text if it is wrong.
+- **Codex (painted art):**
+  - **AV-S3:** Salvage's six initial Charms (E17-D20).
+  - **AV-S4:** the repair pieces and upgrades (E17-D21, E17-D22), with the Salvage Kit's card.
+  - **AV-S5:** the eight mastery items and the three goal ribbons (E17-D23).
+  - **Then:** Royal's rivals (E21-R11 to R13 and the champion) and Royal's painted theme (E22-L04-ART), from handoffs/E17-L04.md. These may carry into Wave 18.
+
 ## Wave 15 close
 - **Wave 15 closed** (Claude, 2026-12-01), on `claude/roguewood-build` after PR #74:
   - **Full local matrix: 332 of 332 PASS** (2026-12-01; 117 test-minutes).
@@ -257,7 +313,7 @@ Owner, 2026-12-01: "Add the (partial) balance study to your Wave 16. Also add th
 - **Claude, in order:**
   1. **E17-L04, the Royal League spec** (High; Phase 3 started early). Royal opens when the House League is won (design §16: "position-sensitive scoring, valuable targets, and demanding clear objectives").
      - **The spec:** eight Divisions, three rivals and a champion with their rules, the lanes, the kit, the rewards and the specialist tags, and the item plan for its batches. Includes PROX-1's C3 (the ends of the Charm row) and P4 (the mimic pin), settled with the owner on 2026-11-23.
-     - **Registration:** `league.royal` is registered closed behind `gate.house_champion`, so the House title finally opens something.
+     - **Registration:** deferred to E22-L04 (see handoffs/E17-L04.md): a registered League would show on the board before its rules exist.
      - Written as E17-L02 and E17-L03 were.
   2. **E24a, a partial balance study** (High; the scoped early part of E24, which stays in Phase 5):
      - **Three player profiles in the simulator** (tools/slice_strategies.gd): novice, average and accurate.
@@ -265,6 +321,11 @@ Owner, 2026-12-01: "Add the (partial) balance study to your Wave 16. Also add th
      - **A first, versioned adjustment of targets and prices,** so an accurate player with a coherent build can win titles. Today no build wins one in any League.
      - **Royal's targets** start from the adjusted curve.
      - **Final tuning, E23's difficulty tiers and human playtests** stay in Phase 5. A simulation is never presented as proof of fun.
+  3. **UI-53, a Pins view in the match** (owner, 2026-12-01; Medium–High):
+     - **The button:** the card section's Inspect button becomes "Pins".
+     - **The view:** it opens the shop's rack map, static, with the reserves beside it. A tap on a pin opens its detailed description: the pin, its modification, Spread's link and a mended spot.
+     - **The hand:** cards can be dragged out a little further, far enough to read their modifications.
+     - **Tests:** a journey with real taps and drags, in both modes.
 - **Codex (painted art):**
   - **AV-S1:** Salvage's unlock spine (E17-D18): Chain Pin, Polished Pin, Copper Coating, Rebuilt Ball, Title Weld and Carbon Copy. Carbon Copy's presentation carries the copy link and "Copy of X".
   - **AV-S2:** Salvage's second batch (E17-D19): Gold Ball, Iron Pin, Ballast, True Rail, Spread and Strongbox. Spread shows its chosen neighbour.

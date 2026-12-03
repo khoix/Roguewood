@@ -1,0 +1,535 @@
+{
+  "schema_version": 1,
+  "id": "league.royal",
+  "name": "Royal League",
+  "batch": "E17-L04",
+  "status": "authored",
+  "note": "Royal League spec (E17-L04): eight Divisions, opened by the House League title (design §16: \"position-sensitive scoring, valuable targets, and demanding clear objectives\"). Each boss sets a standard to meet: Lord Tally's Mult Cap stops a frame's Mult at 20 (Value is uncapped), the Herald's Court Order halves a frame's Value unless the head pin falls first, and the Duchess's One and Done ends every frame after its first roll. The champion is the Duchess with One and Done plus Court Order on the Crowned Lane. Targets follow the House League's curve and are provisional until E24. Openers keep House Oil; features from Division 2 and bosses from Division 3 play a Royal lane. The rivals' first-clear items are chosen in the Royal item batches; their gates are named here and registered when the League goes live (E22-L04).",
+  "access": [
+    "gate.house_champion"
+  ],
+  "rivals_recur": true,
+  "lanes": [
+    "lane_condition.house_oil",
+    "lane_condition.inlay",
+    "lane_condition.crowned"
+  ],
+  "specialists": {
+    "tags": [
+      "positional",
+      "value",
+      "strike",
+      "crown"
+    ],
+    "weight": 2,
+    "note": "Provisional until E24: an item with one of these tags counts twice in the shop's pick within its category and rarity. Nothing is excluded."
+  },
+  "kits": [
+    {
+      "id": "kit.royal",
+      "name": "Royal Kit",
+      "unlock": "initial",
+      "pins": [
+        "pin.ruby",
+        "pin.gold",
+        "pin.gold",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood"
+      ],
+      "deck": [
+        "ball.hammer",
+        "ball.hammer",
+        "ball.echo",
+        "ball.echo",
+        "ball.spare_ball",
+        "ball.spare_ball"
+      ],
+      "money": 4
+    },
+    {
+      "id": "kit.court",
+      "name": "Court Kit",
+      "unlock": "gate.royal_champion",
+      "pins": [
+        "pin.ruby",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.anchor",
+        "pin.wood",
+        "pin.wood",
+        "pin.anchor"
+      ],
+      "deck": [
+        "ball.hammer",
+        "ball.hammer",
+        "ball.hook",
+        "ball.hook"
+      ],
+      "money": 12
+    }
+  ],
+  "championship": {
+    "gates": [
+      "gate.royal_champion"
+    ]
+  },
+  "divisions": [
+    {
+      "schema_version": 1,
+      "division": 1,
+      "name": "Royal League · Division 1",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.royal_d1_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 200
+        },
+        {
+          "id": "match.royal_d1_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 350
+        },
+        {
+          "id": "match.royal_d1_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 600,
+          "rival": "rival.lord_tally",
+          "lanes": [
+            "lane_condition.house_oil"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.lord_tally",
+          "name": "Lord Tally",
+          "initials": "LT",
+          "rule": "boss_rule.mult_cap",
+          "intro": "Lord Tally keeps the royal accounts and trusts no number he cannot write in one line. Under Mult Cap a frame's Mult stops at 20, however many Charms stack it. Value is never capped, so rich pins, heavy Value Charms and a full rack of falling pins carry the score past him.",
+          "first_clear": {
+            "unlocks": [
+              "gate.lord_tally_cleared"
+            ],
+            "text": "A Royal item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Twenty, and not a figure more. The ledger insists.",
+            "confident": "Capped. Columns balance so neatly when you lose.",
+            "impressed": "All that from Value alone? Most irregular.",
+            "threatened": "The sum is climbing past my margins.",
+            "defeated": "Entered and initialled. The account is yours.",
+            "victorious": "Audited and found wanting. Do try again."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 2,
+      "name": "Royal League · Division 2",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.royal_d2_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 750
+        },
+        {
+          "id": "match.royal_d2_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 1100,
+          "lanes": [
+            "lane_condition.inlay"
+          ]
+        },
+        {
+          "id": "match.royal_d2_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 1500,
+          "rival": "rival.herald",
+          "lanes": [
+            "lane_condition.house_oil"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.herald",
+          "name": "The Herald",
+          "initials": "TH",
+          "rule": "boss_rule.court_order",
+          "intro": "The Herald announces every ball, and the head pin always goes first. Under Court Order, if the 1-pin is not the first pin knocked down, the frame's Pin Value is halved. Hit the pocket square and early: a straight line, a precise ball, and pins that pay for being first all keep the court in order.",
+          "first_clear": {
+            "unlocks": [
+              "gate.herald_cleared"
+            ],
+            "text": "A Royal item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Make way! The head pin first, by order of the court.",
+            "confident": "Out of turn. Half for you, by decree.",
+            "impressed": "The head pin, first, every time. Proper form.",
+            "threatened": "Such order. The court grows uneasy.",
+            "defeated": "Hear ye: the challenger has won the day.",
+            "victorious": "Dismissed, for want of etiquette."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 3,
+      "name": "Royal League · Division 3",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.royal_d3_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 1700
+        },
+        {
+          "id": "match.royal_d3_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 2200,
+          "lanes": [
+            "lane_condition.crowned"
+          ]
+        },
+        {
+          "id": "match.royal_d3_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 2800,
+          "rival": "rival.duchess",
+          "lanes": [
+            "lane_condition.crowned"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.duchess",
+          "name": "The Duchess",
+          "initials": "TD",
+          "rule": "boss_rule.one_and_done",
+          "intro": "The Duchess gives every guest a single audience. Under One and Done each frame ends after its first roll: a strike scores as a strike, and anything else is an open frame with the pins left standing. There are no spares. Power and pocket accuracy, and the items that reward a first-roll strike, win her court.",
+          "first_clear": {
+            "unlocks": [
+              "gate.duchess_cleared"
+            ],
+            "text": "A Royal item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "One audience each, darling. Make it count.",
+            "confident": "Pins left standing. How very common.",
+            "impressed": "All ten at once. I may remember your name.",
+            "threatened": "Strike after strike. Unseemly, but impressive.",
+            "defeated": "You may kiss the ring. You've earned it.",
+            "victorious": "The audience is over. Show yourself out."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 4,
+      "name": "Royal League · Division 4",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.royal_d4_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 3100
+        },
+        {
+          "id": "match.royal_d4_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 3800,
+          "lanes": [
+            "lane_condition.inlay"
+          ]
+        },
+        {
+          "id": "match.royal_d4_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 4500,
+          "rival": "rival.lord_tally",
+          "lanes": [
+            "lane_condition.inlay"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.lord_tally",
+          "name": "Lord Tally",
+          "initials": "LT",
+          "rule": "boss_rule.mult_cap",
+          "intro": "Lord Tally keeps the royal accounts and trusts no number he cannot write in one line. Under Mult Cap a frame's Mult stops at 20, however many Charms stack it. Value is never capped, so rich pins, heavy Value Charms and a full rack of falling pins carry the score past him.",
+          "first_clear": {
+            "unlocks": [
+              "gate.lord_tally_cleared"
+            ],
+            "text": "A Royal item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Twenty, and not a figure more. The ledger insists.",
+            "confident": "Capped. Columns balance so neatly when you lose.",
+            "impressed": "All that from Value alone? Most irregular.",
+            "threatened": "The sum is climbing past my margins.",
+            "defeated": "Entered and initialled. The account is yours.",
+            "victorious": "Audited and found wanting. Do try again."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 5,
+      "name": "Royal League · Division 5",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.royal_d5_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 4750
+        },
+        {
+          "id": "match.royal_d5_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 6000,
+          "lanes": [
+            "lane_condition.crowned"
+          ]
+        },
+        {
+          "id": "match.royal_d5_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 7000,
+          "rival": "rival.herald",
+          "lanes": [
+            "lane_condition.crowned"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.herald",
+          "name": "The Herald",
+          "initials": "TH",
+          "rule": "boss_rule.court_order",
+          "intro": "The Herald announces every ball, and the head pin always goes first. Under Court Order, if the 1-pin is not the first pin knocked down, the frame's Pin Value is halved. Hit the pocket square and early: a straight line, a precise ball, and pins that pay for being first all keep the court in order.",
+          "first_clear": {
+            "unlocks": [
+              "gate.herald_cleared"
+            ],
+            "text": "A Royal item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Make way! The head pin first, by order of the court.",
+            "confident": "Out of turn. Half for you, by decree.",
+            "impressed": "The head pin, first, every time. Proper form.",
+            "threatened": "Such order. The court grows uneasy.",
+            "defeated": "Hear ye: the challenger has won the day.",
+            "victorious": "Dismissed, for want of etiquette."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 6,
+      "name": "Royal League · Division 6",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.royal_d6_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 7250
+        },
+        {
+          "id": "match.royal_d6_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 8500,
+          "lanes": [
+            "lane_condition.inlay"
+          ]
+        },
+        {
+          "id": "match.royal_d6_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 10000,
+          "rival": "rival.duchess",
+          "lanes": [
+            "lane_condition.inlay"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.duchess",
+          "name": "The Duchess",
+          "initials": "TD",
+          "rule": "boss_rule.one_and_done",
+          "intro": "The Duchess gives every guest a single audience. Under One and Done each frame ends after its first roll: a strike scores as a strike, and anything else is an open frame with the pins left standing. There are no spares. Power and pocket accuracy, and the items that reward a first-roll strike, win her court.",
+          "first_clear": {
+            "unlocks": [
+              "gate.duchess_cleared"
+            ],
+            "text": "A Royal item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "One audience each, darling. Make it count.",
+            "confident": "Pins left standing. How very common.",
+            "impressed": "All ten at once. I may remember your name.",
+            "threatened": "Strike after strike. Unseemly, but impressive.",
+            "defeated": "You may kiss the ring. You've earned it.",
+            "victorious": "The audience is over. Show yourself out."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 7,
+      "name": "Royal League · Division 7",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.royal_d7_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 10100
+        },
+        {
+          "id": "match.royal_d7_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 11500,
+          "lanes": [
+            "lane_condition.crowned"
+          ]
+        },
+        {
+          "id": "match.royal_d7_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 13500,
+          "rival": "rival.lord_tally",
+          "lanes": [
+            "lane_condition.crowned"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.lord_tally",
+          "name": "Lord Tally",
+          "initials": "LT",
+          "rule": "boss_rule.mult_cap",
+          "intro": "Lord Tally keeps the royal accounts and trusts no number he cannot write in one line. Under Mult Cap a frame's Mult stops at 20, however many Charms stack it. Value is never capped, so rich pins, heavy Value Charms and a full rack of falling pins carry the score past him.",
+          "first_clear": {
+            "unlocks": [
+              "gate.lord_tally_cleared"
+            ],
+            "text": "A Royal item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Twenty, and not a figure more. The ledger insists.",
+            "confident": "Capped. Columns balance so neatly when you lose.",
+            "impressed": "All that from Value alone? Most irregular.",
+            "threatened": "The sum is climbing past my margins.",
+            "defeated": "Entered and initialled. The account is yours.",
+            "victorious": "Audited and found wanting. Do try again."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 8,
+      "name": "Royal League · Division 8",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.royal_d8_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 13600
+        },
+        {
+          "id": "match.royal_d8_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 15500,
+          "lanes": [
+            "lane_condition.inlay"
+          ]
+        },
+        {
+          "id": "match.royal_d8_boss",
+          "kind": "boss",
+          "name": "Championship",
+          "target": 18000,
+          "rival": "rival.duchess_champion",
+          "lanes": [
+            "lane_condition.crowned"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.duchess_champion",
+          "name": "The Duchess, Royal Champion",
+          "initials": "TD",
+          "rule": "boss_rule.one_and_done",
+          "extra_rules": [
+            "boss_rule.court_order"
+          ],
+          "of": "rival.duchess",
+          "intro": "The Duchess holds the Royal title night with the Herald at her side, on the crowned lane. Under One and Done every frame is a single roll, and under Court Order the head pin must fall first or the frame's Value is halved. The crown drifts an off-centre ball to the gutter. Only a strike through the pocket, down the middle, will do.",
+          "first_clear": {
+            "unlocks": [
+              "gate.royal_champion_cleared"
+            ],
+            "text": "A Royal reward joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Title night. One roll, head pin first. Do not disappoint me.",
+            "confident": "Off-centre and out of order. Tragic.",
+            "impressed": "Through the pocket, down the middle. Divine.",
+            "threatened": "You strike like you were born to the court.",
+            "defeated": "The crown is yours. Wear it straight.",
+            "victorious": "Crowned? You? Perhaps next season."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -11,7 +11,7 @@ func _ready() -> void:name="ModificationArt"
 func _process(_delta:float) -> void:
  if lab.run==null or lab.lane==null:return
  if lab.state in ["aim","holding","rolling"]:
-  snapshots[lab.frame_number]={"pin_mods":lab.run.loadout().get("pin_mods",{}).duplicate(),"roll_mods":lab.frame_mods.duplicate(),"tactics":lab.frame_tactics.duplicate(true)}
+  snapshots[lab.frame_number]={"pin_mods":lab.run.loadout().get("pin_mods",{}).duplicate(),"roll_mods":lab.frame_mods.duplicate(),"tactics":lab.frame_tactics.duplicate(true),"loadout":lab.run.loadout().duplicate(true)}
   if snapshots.size()>8:snapshots.erase(snapshots.keys()[0])
  for uid in lab.card_hand.buttons:
   _badge(lab.card_hand.buttons[uid],lab.run.card_mod(uid),24)

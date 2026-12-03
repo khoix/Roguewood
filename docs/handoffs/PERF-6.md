@@ -29,3 +29,6 @@
 ## Checks
 - `web` (JW01) twice: PASS.
 - `unit`, JUIA8 (headless and rendered), J01, J02 rendered, J22L02 rendered, J03C25: PASS.
+
+## Later
+- **2026-12-01:** JW01 failed once more on CI (`c83206f`, 6 fps). The cause was the test's flick: three equal 150 px steps left only the last step inside the game's release window, which reads as "slow" at 5–6 fps. The flick is now a short lift, then the rest of the stroke with the release. Locally it passes with the throw committed at 3–4 fps. The game's input rules are unchanged.

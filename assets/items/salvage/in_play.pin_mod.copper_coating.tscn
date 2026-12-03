@@ -1,0 +1,5 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://assets/items/salvage/modification.gd" id="1"]
+[node name="SalvageModification" type="Node3D"]
+script = ExtResource("1")
+item_id = "pin_mod.copper_coating"

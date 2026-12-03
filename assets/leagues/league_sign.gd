@@ -1,0 +1,116 @@
+extends RefCounted
+## UI-54 (owner, 2026-12-01: "I like the division posters, but if you're going to
+## have them, they need to be thematically stylized to fit each league"). Builds the
+## Division sign over the pin deck in the League's own style, drawn in code:
+##   House: a walnut marquee with a brass bezel, lit bulbs and a pin either side;
+##   Neon: a gridded board ringed by magenta and cyan tubes, tube-lit lettering;
+##   Salvage: a torch-cut, riveted, rusting plate in hazard stripes, hung on chains,
+##   the Division stamped on a bolted tag.
+## Static, as the room's contract asks (no animated lighting). The lettering nodes
+## keep their names and stay direct children of the room (`<title_name>`,
+## "DivisionTitle"), as the League journeys read them.
+const SHADER = preload("res://assets/leagues/league_sign.gdshader")
+const FONT = preload("res://assets/ui/fonts/PixelifySans.ttf")
+const CENTRE := Vector3(0.0, 1.62, -20.76)
+
+const STYLES := {
+	"house": {
+		"code": 0, "size": Vector2(3.1, 1.1), "grid": Vector2(186, 66), "tilt": 0.0,
+		"title": {"size": 160, "pixel": 0.0021, "color": "f4e6cd", "outline": "6b4020", "outline_size": 8, "embolden": 0.0, "spacing": 2, "shadow": "07161a"},
+		"subtitle": {"size": 104, "pixel": 0.0020, "color": "e3c27a", "outline": "10282e", "outline_size": 6, "embolden": 0.0, "spacing": 3},
+	},
+	"neon": {
+		"code": 1, "size": Vector2(3.2, 1.15), "grid": Vector2(192, 69), "tilt": 0.0,
+		"title": {"size": 160, "pixel": 0.0021, "color": "ffe8fb", "outline": "ff4fd8", "outline_size": 14, "embolden": 0.0, "spacing": 4, "halo": "ff4fd8"},
+		"subtitle": {"size": 104, "pixel": 0.0020, "color": "e6feff", "outline": "2fd9ff", "outline_size": 10, "embolden": 0.0, "spacing": 3, "halo": "2fd9ff"},
+	},
+	"salvage": {
+		"code": 2, "size": Vector2(3.2, 1.2), "grid": Vector2(192, 72), "tilt": -1.6,
+		"title": {"size": 160, "pixel": 0.0021, "color": "ff9a2e", "outline": "1a1208", "outline_size": 12, "embolden": 0.6, "spacing": 3, "shadow": "3a1a08"},
+		"subtitle": {"size": 100, "pixel": 0.0020, "color": "15191b", "outline": "d0d7d9", "outline_size": 3, "embolden": 0.7, "spacing": 4},
+	},
+}
+
+## Adds the sign to `room` (the League environment, at the lane world's origin).
+## `signage` carries league_title, subtitle and championship.
+static func build(room: Node3D, league: String, signage: Resource, title_name: String = "LeagueTitle") -> void:
+	var style: Dictionary = STYLES.get(league, STYLES.house)
+	var size: Vector2 = style.size
+	var tilt := deg_to_rad(float(style.tilt))
+	var board := MeshInstance3D.new()
+	board.name = "DivisionSign"
+	var quad := QuadMesh.new()
+	quad.size = size
+	board.mesh = quad
+	var material := ShaderMaterial.new()
+	material.shader = SHADER
+	material.set_shader_parameter("style", int(style.code))
+	material.set_shader_parameter("grid", style.grid)
+	material.set_shader_parameter("championship", bool(signage.championship))
+	material.set_shader_parameter("subtitle_row", 0.5 + 0.19 / size.y)
+	material.set_shader_parameter("subtitle_half", _half_width(String(signage.subtitle), style.subtitle) / size.x)
+	board.material_override = material
+	board.position = CENTRE
+	board.rotation.z = tilt
+	room.add_child(board)
+	_lettering(room, title_name, String(signage.league_title), Vector2(0.0, 0.17), style.title, tilt)
+	_lettering(room, "DivisionTitle", String(signage.subtitle), Vector2(0.0, -0.19), style.subtitle, tilt)
+	if league == "salvage":
+		for side in [-1.0, 1.0]:
+			_chain(room, Vector2(side * (size.x * 0.5 - 0.22), size.y * 0.5).rotated(tilt))
+
+## About half the width of a line of lettering, in metres (Pixelify's capitals, with a
+## margin, run about 0.68 em, plus the letter spacing).
+static func _half_width(words: String, text: Dictionary) -> float:
+	return words.length() * (float(text.size) * 0.68 + float(text.spacing)) * float(text.pixel) * 0.5
+
+static func _lettering(room: Node3D, node_name: String, words: String, offset: Vector2, text: Dictionary, tilt: float) -> void:
+	var font := FontVariation.new()
+	font.base_font = FONT
+	font.variation_embolden = float(text.embolden)
+	font.set_spacing(TextServer.SPACING_GLYPH, int(text.spacing))
+	var at := offset.rotated(tilt)
+	var layers := []
+	if text.has("halo"): # a neon tube's glow, behind the tube
+		var glow := Color(String(text.halo))
+		layers.append({"name": node_name + "Glow", "color": Color(glow, 0.22), "outline": Color(glow, 0.22), "outline_size": int(text.outline_size) * 3, "shift": Vector2.ZERO, "z": 0.012})
+	if text.has("shadow"): # painted or cast lettering's drop shadow
+		var shade := Color(String(text.shadow))
+		layers.append({"name": node_name + "Shadow", "color": shade, "outline": shade, "outline_size": int(text.outline_size), "shift": Vector2(0.018, -0.018), "z": 0.014})
+	layers.append({"name": node_name, "color": Color(String(text.color)), "outline": Color(String(text.outline)), "outline_size": int(text.outline_size), "shift": Vector2.ZERO, "z": 0.02})
+	var priority := 0
+	for layer in layers:
+		var label := Label3D.new()
+		label.name = layer.name
+		label.text = words
+		label.font = font
+		label.font_size = int(text.size)
+		label.pixel_size = float(text.pixel)
+		label.modulate = layer.color
+		label.outline_modulate = layer.outline
+		label.outline_size = layer.outline_size
+		label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		label.render_priority = priority
+		label.outline_render_priority = priority - 1
+		priority += 2
+		label.position = CENTRE + Vector3(at.x + layer.shift.x, at.y + layer.shift.y, layer.z)
+		label.rotation.z = tilt
+		room.add_child(label)
+
+## A chain from the sign's top corner (`top`, from its centre) up out of view.
+static func _chain(room: Node3D, top: Vector2) -> void:
+	var steel := StandardMaterial3D.new()
+	steel.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	steel.albedo_color = Color("5a6266")
+	var lit := steel.duplicate()
+	lit.albedo_color = Color("9aa3a7")
+	for i in 14:
+		var link := MeshInstance3D.new()
+		link.name = "ChainLink"
+		var box := BoxMesh.new()
+		var flat := i % 2 == 0
+		box.size = Vector3(0.06 if flat else 0.022, 0.11, 0.022 if flat else 0.06)
+		link.mesh = box
+		link.material_override = lit if flat else steel
+		link.position = CENTRE + Vector3(top.x, top.y + 0.04 + i * 0.085, -0.01)
+		room.add_child(link)

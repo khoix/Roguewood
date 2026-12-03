@@ -1,5 +1,6 @@
 """Roguewood headless verification; unimplemented suites fail explicitly."""
 import argparse
+import concurrent.futures
 import json
 import os
 from pathlib import Path
@@ -201,6 +202,8 @@ JOURNEYS["J03C26"] = ("res://tests/salvage_c26_journey.gd", "ROGUEWOOD_J03C26_OK
 CONTENT["J03C26"] = "salvage_c20"
 JOURNEYS["J03C27"] = ("res://tests/salvage_c27_journey.gd", "ROGUEWOOD_J03C27_OK", "artifacts/e18-c27", (), 1200, ["--fixed-fps", "60"])
 CONTENT["J03C27"] = "salvage_c20"
+JOURNEYS["JUI53"] = ("res://tests/pins_view_journey.gd", "ROGUEWOOD_UI53_OK", "artifacts/ui-53", ("ui53_pins", "ui53_pull", "ui53_pins_landscape"), 600, ["--fixed-fps", "60"])
+CONTENT["JUI53"] = "house"
 JOURNEYS["J03C28"] = ("res://tests/salvage_c28_journey.gd", "ROGUEWOOD_J03C28_OK", "artifacts/e18-c28", (), 1200, ["--fixed-fps", "60"])
 CONTENT["J03C28"] = "salvage_c20"
 CONTENT.update({"J21R05": "neon_c13"})
@@ -219,7 +222,33 @@ CONTENT["J21R10SJ"] = "salvage_c20"
 JOURNEYS["J22L03PAINT"] = ("res://tests/salvage_painted_rooms_journey.gd", "ROGUEWOOD_SALVAGE_PAINT_OK", "artifacts/e22-l03-art/rooms", tuple("salvage_d%d%s_%s" % (d, "c" if c else "", view) for d,c in [(i,False) for i in range(1,9)]+[(8,True)] for view in ["portrait","landscape"]) + ("legacy_mural_overlap",), 300, ["--fixed-fps", "60"])
 CONTENT["J22L03PAINT"] = "house"
 JOURNEYS["J22L03TROPHY"] = ("res://tests/salvage_trophy_contact.gd", "ROGUEWOOD_SALVAGE_TROPHY_OK", "artifacts/e22-l03-art/trophy", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
+JOURNEYS["JAVS1"] = ("res://tests/salvage_s1_art_journey.gd", "ROGUEWOOD_J03C23_OK", "artifacts/av-s1/native", tuple("s1_%s_%s_%s" % (boss, view, motion) for boss in ["moll", "grimewell", "rust"] for view in ["portrait", "landscape"] for motion in ["normal", "reduced"]) + tuple("s1_%s_rack_detail" % boss for boss in ["moll", "grimewell", "rust"]) + tuple("s1_paid_" + id + "_" + op for id, op in [("pin_chain","add_value"),("pin_polished","add_value"),("pin_mod_copper_coating","add_value"),("pin_mod_copper_coating","payout"),("ball_rebuilt","add_mult"),("ball_mod_title_weld","add_mult"),("charm_carbon_copy","add_mult")]) + ("s1_paid_polished_dull", "s1_paid_title_rust") + tuple("s1_" + boss + "_effects_off" for boss in ["moll", "grimewell", "rust"]), 1200, ["--fixed-fps", "60"])
+CONTENT["JAVS1"] = "salvage_c20"
+JOURNEYS["JAVS1C"] = ("res://tests/salvage_s1_contact.gd", "ROGUEWOOD_SALVAGE_S1_CONTACT_OK", "artifacts/av-s1/contact", ("identities_0", "identities_1"), 180, ["--fixed-fps", "60"])
 CONTENT.update({"J21R07": "neon_c13", "J21R07DJ": "neon_c13", "J22L02RULEART": "neon_c13", "J22L02LIVEART": "house"})
+JOURNEYS["JAVS1B"] = ("res://tests/salvage_s1_binder_journey.gd", "ROGUEWOOD_SALVAGE_S1_BINDER_OK", "artifacts/av-s1/binder", tuple("s1_binder_" + item for item in ["pin_chain", "pin_polished", "pin_mod_copper_coating", "ball_rebuilt", "ball_mod_title_weld", "charm_carbon_copy"]), 180, ["--fixed-fps", "60"])
+CONTENT["JAVS1B"] = "salvage_c20"
+JOURNEYS["JAVS1S"] = ("res://tests/salvage_s1_shop_journey.gd", "ROGUEWOOD_SALVAGE_S1_SHOP_OK", "artifacts/av-s1/shop", tuple("s1_shop_" + item + "_" + view for item in ["pin_chain", "pin_polished", "pin_mod_copper_coating", "ball_rebuilt", "ball_mod_title_weld", "charm_carbon_copy"] for view in ["portrait", "landscape"]), 300, ["--fixed-fps", "60"])
+CONTENT["JAVS1S"] = "salvage_c20"
+JOURNEYS["JAVS1N"] = ("res://tests/salvage_s1_negative_journey.gd", "ROGUEWOOD_SALVAGE_S1_NEGATIVE_OK", "artifacts/av-s1/negative", tuple("s1_native_" + mode for mode in ["muted", "skipped", "unmuted", "reduced", "effects_off"]) + tuple("s1_paid_" + mode + "_" + item for mode in ["unmuted", "reduced"] for item in ["pin_chain", "pin_polished", "pin_mod_copper_coating", "charm_carbon_copy", "ball_rebuilt", "ball_mod_title_weld"]), 300, ["--fixed-fps", "60"])
+CONTENT["JAVS1N"] = "salvage_c20"
+JOURNEYS["JAVS1COPY"] = ("res://tests/salvage_s1_copy_journey.gd", "ROGUEWOOD_SALVAGE_S1_COPY_OK", "artifacts/av-s1/copy", tuple("s1_copy_" + case for case in ["multiplier", "payout", "zero", "missing"]), 300, ["--fixed-fps", "60"])
+CONTENT["JAVS1COPY"] = "salvage_c20"
+JOURNEYS["JAVS2C"] = ("res://tests/salvage_s2_contact.gd", "ROGUEWOOD_SALVAGE_S2_CONTACT_OK", "artifacts/av-s2/contact", ("identities_0", "identities_1"), 180, ["--fixed-fps", "60"])
+JOURNEYS["JAVS2"] = ("res://tests/salvage_s2_art_journey.gd", "ROGUEWOOD_J03C24_OK", "artifacts/av-s2/native", ("s2_spread_offer", "s2_moll_inventory", "s2_grimewell_inventory", "s2_rust_inventory"), 1200, ["--fixed-fps", "60"])
+CONTENT["JAVS2"] = "salvage_c20"
+JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + tuple("s2_" + boss + "_" + view for boss in ["moll", "grimewell", "rust"] for view in ["held_gold", "gold_detail", "iron_detail"]), *JOURNEYS["JAVS2"][4:])
+JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + tuple("s2_" + boss + "_spread_" + view for boss in ["moll", "grimewell", "rust"] for view in ["map", "deck", "off"]), *JOURNEYS["JAVS2"][4:])
+JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + tuple("s2_" + boss + "_" + mod + "_detail" for boss in ["moll", "grimewell", "rust"] for mod in ["ballast", "rail", "strongbox"]) + ("s2_true_rail_roll", "s2_ballast_roll"), *JOURNEYS["JAVS2"][4:])
+JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + ("s2_ballast_effects_off", "s2_rail_effects_off"), *JOURNEYS["JAVS2"][4:])
+JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + ("s2_moll_strongbox_denied", "s2_paid_pin_mod_strongbox", "s2_ballast_activation", "s2_true_rail_activation", "s2_paid_ball_gold", "s2_paid_pin_iron_first", "s2_paid_pin_iron_base", "s2_paid_pin_mod_spread_5", "s2_paid_pin_mod_spread_9"), *JOURNEYS["JAVS2"][4:])
+JOURNEYS["JAVS2"] = (*JOURNEYS["JAVS2"][:3], JOURNEYS["JAVS2"][3] + ("s2_rust_strongbox_denied",) + tuple("s2_spread_" + state + "_" + view for state in ["alternate", "repaired", "restored"] for view in ["map", "deck"]), *JOURNEYS["JAVS2"][4:])
+JOURNEYS["JAVS2B"] = ("res://tests/salvage_s2_binder_journey.gd", "ROGUEWOOD_SALVAGE_S2_BINDER_OK", "artifacts/av-s2/binder", tuple("s2_binder_" + item + "_" + view for item in ["ball_gold", "pin_iron", "ball_mod_ballast", "ball_mod_true_rail", "pin_mod_spread", "pin_mod_strongbox"] for view in ["portrait", "landscape"]), 180, ["--fixed-fps", "60"])
+CONTENT["JAVS2B"] = "salvage_c20"
+JOURNEYS["JAVS2S"] = ("res://tests/salvage_s2_shop_journey.gd", "ROGUEWOOD_SALVAGE_S2_SHOP_OK", "artifacts/av-s2/shop", tuple("s2_shop_" + item + "_" + view for item in ["ball_gold", "pin_iron", "ball_mod_ballast", "ball_mod_true_rail", "pin_mod_spread", "pin_mod_strongbox"] for view in ["portrait", "landscape"]), 300, ["--fixed-fps", "60"])
+CONTENT["JAVS2S"] = "salvage_c20"
+JOURNEYS["JAVS2N"] = ("res://tests/salvage_s2_settings_journey.gd", "ROGUEWOOD_SALVAGE_S2_SETTINGS_OK", "artifacts/av-s2/settings", tuple("s2_settings_" + mode + "_" + outcome for mode in ["muted", "skipped", "unmuted", "reduced", "flash", "effects_off"] for outcome in ["strike", "standing"]) + tuple("s2_settings_paid_" + mode + "_" + item for mode in ["unmuted", "reduced", "flash"] for item in ["ball_gold", "pin_iron", "ball_mod_ballast", "ball_mod_true_rail", "pin_mod_spread", "pin_mod_strongbox"]), 600, ["--fixed-fps", "60"])
+CONTENT["JAVS2N"] = "salvage_c20"
 # Multi-stage journeys whose stages are different scripts, content and save
 # directories: J06 plays the slice's two Divisions, then the E09 lab Division.
 STAGE_RUNS = {"J06": [("res://tests/slice_journey.gd", "slice"), ("res://tests/division_journey.gd", "lab")]}
@@ -587,7 +616,7 @@ def _batch_commands(items):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["doctor", "import", "smoke", "export", "unit", "integration", "content", "physics", "shell", "e2e", "experiment", "slice", "web", "batch", "matrix"])
+    parser.add_argument("command", choices=["doctor", "import", "smoke", "export", "unit", "integration", "content", "physics", "shell", "e2e", "experiment", "slice", "balance", "web", "batch", "matrix"])
     parser.add_argument("items", nargs="*", help="batch: suites and journeys to run, e.g. unit content J05 J06:rendered")
     parser.add_argument("--workers", type=int, default=3, help="batch and matrix: commands at once (3 suits 4 cores)")
     parser.add_argument("--shard", choices=["game", "art"], help="matrix: one CI shard only")
@@ -652,6 +681,45 @@ def _dispatch(args):
             report.unlink(missing_ok=True)
             run([exe, "--headless", "--path", str(ROOT), "--script", "res://tools/slice_strategies.gd", "--", "--runs=%d" % args.runs,
                  "--out=" + str(report), *flags], "ROGUEWOOD_SLICE_SIM_OK", artifact_dir / ("slice-%s.log" % label), timeout=900)
+    elif args.command == "balance":
+        # E24a: the intended difficulty as budgets (content/balance/E24a.json), checked on
+        # fixed-seed simulations of House, Neon and Salvage with three player profiles.
+        balance = json.loads((ROOT / "content/balance/E24a.json").read_text())
+        budgets = balance["budgets"]
+        artifact_dir = ROOT / "artifacts/e24a"
+        artifact_dir.mkdir(parents=True, exist_ok=True)
+        jobs = [(league, profile) for league in ("house", "neon", "salvage") for profile in ("novice", "average", "accurate")]
+        def simulate(job):
+            league, profile = job
+            report = artifact_dir / ("%s-%s.json" % (league, profile))
+            report.unlink(missing_ok=True)
+            run([exe, "--headless", "--path", str(ROOT), "--script", "res://tools/slice_strategies.gd", "--", "--runs=%d" % budgets["runs"],
+                 "--content=" + league, "--profile=" + profile, "--only=smart,house_only,random_buyer", "--out=" + str(report)],
+                "ROGUEWOOD_SLICE_SIM_OK", artifact_dir / ("%s-%s.log" % (league, profile)), timeout=1800)
+            return job, json.loads(report.read_text())["summary"]["strategies"]
+        with concurrent.futures.ThreadPoolExecutor(max(1, min(4, os.cpu_count() or 2))) as pool:
+            results = dict(pool.map(simulate, jobs))
+        def measure(strategy, name):
+            if name == "title":
+                return strategy["win_rate"]
+            reached = strategy["matches_won_distribution"]
+            return sum(reached[3 * int(name[1:]):]) # Division n cleared: 3n matches won
+        failures, lines = [], []
+        for (league, profile), strategies in sorted(results.items()):
+            for check in budgets["checks"]:
+                if check["profile"] != profile:
+                    continue
+                value = measure(strategies[check["strategy"]], check["measure"])
+                ok = value >= check.get("min", 0.0) and value <= check.get("max", 1.0)
+                line = "%s %s %s %s = %.2f (budget %s..%s)" % (league, profile, check["strategy"], check["measure"], value, check.get("min", 0), check.get("max", 1))
+                lines.append(("PASS " if ok else "FAIL ") + line)
+                if not ok:
+                    failures.append(line)
+        (artifact_dir / "budgets.txt").write_text("\n".join(lines) + "\n")
+        if VERBOSE:
+            print("\n".join(lines))
+        if failures:
+            raise RuntimeError("balance budgets missed:\n" + "\n".join(failures))
     elif args.command == "e2e":
         script, marker, artifacts, captures, timeout, engine_flags = JOURNEYS[args.journey]
         flags = ["--audio-driver", "Dummy", *engine_flags]

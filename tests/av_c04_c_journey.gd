@@ -1,4 +1,5 @@
 extends "res://tests/av_c03_a_journey.gd"
+const HoldPress = preload("res://tests/hold_press.gd") # UI-53: inspect by holding a card
 const Deck=preload("res://src/rules/card_deck.gd")
 var host_refs:Dictionary={}
 var hook_ref:=""
@@ -47,7 +48,7 @@ func _purchase() -> void:
  var card:Button=lab.card_hand.button_for(uid)
  _check(card.icon==Assets.slot("ball.hammer","icon") and card.get_node("ModificationBadge").texture==Assets.slot(CHARGE,"icon"),"Hammer hand identity plus Charge clasp")
  await _capture("inventory")
- await _focus_accept(lab.card_hand.inspect_button);await _focus_accept(card)
+ await HoldPress.hold(self, card)
  for i in 8:await process_frame
  _check(lab.inspector.art.texture==Assets.slot("ball.hammer","card") and lab.inspector.art.get_node("ModificationBadge").texture==Assets.slot(CHARGE,"icon"),"exact inspector host and modification")
  await _capture("ball_mod_echo_charge_inspector");await _focus_accept(lab.inspector.close_button)

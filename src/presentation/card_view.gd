@@ -63,6 +63,18 @@ var _press_started := 0
 var _held := 0.0 # seconds the press has lasted, on the frame clock
 var _long_fired := false
 var _lift := 0.0
+## UI-53 (owner, 2026-12-01: "make it so you can drag the cards out a little further,
+## this way you can view mods"): a hand card pulled upward slides out of the hand and
+## grows, up to PULL_MAX of its height, with `peek_text` (its effect and its
+## modification) in a strip above it. It springs back on release; a pull never plays.
+const PULL_MAX := 0.75 # of the card's height
+const PULL_GROW := 0.35 # extra scale at the full pull
+const PULL_THRESHOLD := 14.0 # px before a press counts as a pull
+var pull_enabled := false
+var peek_text := ""
+var pull := 0.0 # px the face is pulled up now
+var _press_pos := Vector2.ZERO
+var _peek: Label
 var fan_angle := 0.0 # radians
 var fan_drop := 0.0
 var _tween: Tween
@@ -138,7 +150,9 @@ func _init() -> void:
 	resized.connect(_layout)
 	button_down.connect(_on_down)
 	button_up.connect(func(): _press_started = 0; _settle())
-	mouse_exited.connect(func(): _press_started = 0; _settle())
+	mouse_exited.connect(func():
+		if pull > 0.0 and is_pressed(): return # UI-53: a pull leaves the card's rect upward
+		_press_started = 0; _settle())
 
 func _ready() -> void:
 	_layout()
@@ -249,13 +263,15 @@ static func summary(item: Dictionary, names: Dictionary = {}) -> Dictionary:
 			return {"icon": category_icon(id), "hint": "Gutter rebound", "detail": "Once a frame"}
 		if physics.get("oil_hold", false) and not physics.has("spin_response"):
 			return {"icon": category_icon(id), "hint": "Holds its hook", "detail": "On any oil"}
-		if physics.has("spin_response"):
-			return {"icon": category_icon(id), "hint": "Hook ×%s" % String.num(physics.spin_response, 2), "detail": ("Mass ×%s" % String.num(physics.mass_scale, 2)) if physics.has("mass_scale") else "Spin response"}
-		# E18-C24/C27: a heavier roll (Ballast, Elbow Grease) and a line held on Warped Boards (True Rail).
-		if physics.has("mass_scale") and category != "ball":
-			return {"icon": category_icon(id), "hint": "Mass ×%s" % String.num(physics.mass_scale, 2), "detail": "Carries through Grit"}
+		# E18-C24/C27: a line held on Warped Boards (True Rail) leads its small hook cost
+		# (Wave 16 close, from Codex's AV-S2 note: it read "Spin response").
 		if physics.get("drift_hold", false):
 			return {"icon": category_icon(id), "hint": "Holds the line", "detail": "On Warped Boards"}
+		if physics.has("spin_response"):
+			return {"icon": category_icon(id), "hint": "Hook ×%s" % String.num(physics.spin_response, 2), "detail": ("Mass ×%s" % String.num(physics.mass_scale, 2)) if physics.has("mass_scale") else "Spin response"}
+		# A heavier roll (Ballast, Elbow Grease).
+		if physics.has("mass_scale") and category != "ball":
+			return {"icon": category_icon(id), "hint": "Mass ×%s" % String.num(physics.mass_scale, 2), "detail": "Carries through Grit"}
 		if id == "ball.house":
 			return {"icon": "ball", "hint": "Reliable roll", "detail": "Standard weight"}
 		return {"icon": category_icon(id), "hint": item.get("name", id), "detail": category.capitalize().replace("_", " ")}
@@ -270,8 +286,17 @@ static func summary(item: Dictionary, names: Dictionary = {}) -> Dictionary:
 		"retrigger": hint = "Repeat first hit"; icon = category_icon(id)
 		"copy_right": return {"icon": category_icon(id), "hint": "Copies a Charm", "detail": "The one to its right"}
 	var qualifier := ""
-	if pick.has("per"):
+	if pick.has("per") and int(pick.get("per_every", 1)) > 1:
+		# Gold Ball: "+$1 / Per 3 pins · max $3", not "Per pin this roll" (Codex's AV-S2 note).
+		qualifier = "per %d pins" % int(pick.per_every)
+		if pick.has("per_max"):
+			var most := String.num(float(pick.amount) * int(pick.per_max), 2).trim_suffix(".00").trim_suffix(".0")
+			qualifier += " · max " + ("$" + most if pick.op == "payout" else "%d×" % int(pick.per_max))
+	elif pick.has("per"):
 		qualifier = ScoreLog._per_text(String(pick.per), names).strip_edges()
+	elif String(item.get("reach", "")) == "chosen_neighbour":
+		# Spread: its pin and the neighbour it links to (Codex's AV-S2 note).
+		qualifier = "its pin + a neighbour"
 	elif pick.has("condition"):
 		qualifier = ScoreLog.condition_text(pick.condition, {}, names)
 	elif pick.trigger == "fallen":
@@ -467,6 +492,9 @@ func _on_down() -> void:
 
 func _settle() -> void:
 	if _face == null: return
+	if pull > 0.0:
+		_release_pull()
+		return
 	_face.position.y = _rest_y()
 	if _face.rotation != fan_angle and not reduced_motion and is_inside_tree():
 		var settle := create_tween()
@@ -497,8 +525,75 @@ func _process(delta: float) -> void:
 			long_pressed.emit()
 
 func _gui_input(event: InputEvent) -> void:
+	# Where the press landed, from the press itself: the pointer's position is not the
+	# finger's on a touch screen.
+	if (event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT)) and event.pressed:
+		_press_pos = event.position
 	if (event is InputEventMouseMotion or event is InputEventScreenDrag) and is_pressed():
 		tilt_toward(event.position)
+		if pull_enabled:
+			set_pull(_press_pos.y - event.position.y)
+
+## UI-53: pulls the face `amount` px up (clamped), growing it and showing the peek strip.
+## Past PULL_THRESHOLD the press becomes a pull: no long press, and the release that
+## follows is not a play (consume_long_press answers true).
+func set_pull(amount: float) -> void:
+	var r := card_rect()
+	pull = clampf(amount, 0.0, r.size.y * PULL_MAX)
+	if pull > PULL_THRESHOLD and not _long_fired:
+		_long_fired = true # the release is not a play
+		_press_started = 0 # nor a long press
+	var grow := 1.0 + PULL_GROW * pull / maxf(r.size.y * PULL_MAX, 1.0)
+	_face.scale = Vector2(grow, grow)
+	_face.position.y = _rest_y() - pull
+	z_index = 10 if pull > 0.0 else 0
+	if pull > 0.0 and _peek == null and not peek_text.is_empty():
+		_peek = Label.new()
+		_peek.name = "Peek"
+		_peek.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_peek.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_peek.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_peek.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		_peek.add_theme_font_size_override("font_size", 14)
+		_peek.add_theme_color_override("font_color", Color("f4e9cf"))
+		_peek.add_theme_color_override("font_outline_color", Color("101820"))
+		_peek.add_theme_constant_override("outline_size", 5)
+		var back := StyleBoxFlat.new()
+		back.bg_color = Color(0.06, 0.09, 0.11, 0.9)
+		back.set_corner_radius_all(6)
+		back.content_margin_left = 6
+		back.content_margin_right = 6
+		back.content_margin_top = 4
+		back.content_margin_bottom = 4
+		_peek.add_theme_stylebox_override("normal", back)
+		_face.add_child(_peek)
+	if _peek != null:
+		_peek.text = peek_text
+		var width := maxf(r.size.x * 1.5, 150.0)
+		_peek.size = Vector2(width, 0.0)
+		_peek.reset_size()
+		_peek.size.x = width
+		_peek.position = Vector2((r.size.x - width) * 0.5, -_peek.size.y - 6.0)
+		# The end cards' strip stays on the screen.
+		var screen := get_viewport_rect().grow(-4.0)
+		var strip := _peek.get_global_rect()
+		var shift := maxf(screen.position.x - strip.position.x, 0.0) + minf(screen.end.x - strip.end.x, 0.0)
+		_peek.position.x += shift / maxf(_face.get_global_transform().get_scale().x, 0.01)
+		_peek.modulate.a = clampf(pull / maxf(r.size.y * 0.25, 1.0), 0.0, 1.0)
+		_peek.visible = pull > 0.0
+
+## Springs the pulled face back into the hand.
+func _release_pull() -> void:
+	pull = 0.0
+	z_index = 0
+	if _peek != null: _peek.visible = false
+	if reduced_motion or not is_inside_tree():
+		_face.scale = Vector2.ONE
+		_face.position.y = _rest_y()
+		return
+	var back := create_tween().set_parallel(true)
+	back.tween_property(_face, "scale", Vector2.ONE, 0.14)
+	back.tween_property(_face, "position:y", _rest_y(), 0.14)
 
 func _kill_tween() -> void:
 	if _tween and _tween.is_running():
