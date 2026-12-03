@@ -86,9 +86,38 @@ func _ready() -> void:
 	_first.on_start = _frame_started
 	_last_mark = FrameMark.new()
 	_last_mark.process_priority = 1000000
-	for mark in [_first, _last_mark]:
+	# PERF-7: physics steps (scripts and the engine's solve) run before the frame's
+	# _process calls: from the first step's scripts to the first _process call.
+	_physics_first = PhysicsMark.new()
+	_physics_first.process_physics_priority = -1000000
+	_physics_first.on_step = _physics_step
+	for mark in [_first, _last_mark, _physics_first]:
 		mark.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(mark)
+
+## PERF-7 (the owner's log, 2026-12-03: 5 to 9 s stalls just after releasing the
+## ball, with 1 to 2 ms of script and under 1 ms of render): physics steps and the
+## lane's own 3D view were not measured. A long frame now reports both.
+var _physics_first: Node
+var _physics_start := 0
+var _physics_usec := 0
+var _lane_viewport := RID()
+
+## The lane's 3D view, rendered apart from the root (the log's "render" is the root's).
+func measure_viewport(viewport: Viewport) -> void:
+	_lane_viewport = viewport.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(_lane_viewport, true)
+
+func _physics_step(usec: int) -> void:
+	if _physics_start == 0: _physics_start = usec
+
+func _lane_render() -> float:
+	return RenderingServer.viewport_get_measured_render_time_cpu(_lane_viewport) if _lane_viewport.is_valid() else 0.0
+
+class PhysicsMark extends Node:
+	var on_step := Callable()
+	func _physics_process(_delta: float) -> void:
+		on_step.call(Time.get_ticks_usec())
 
 class FrameMark extends Node:
 	var stamp := 0
@@ -111,6 +140,8 @@ func span(label: String, start_usec: int) -> void:
 func _frame_started() -> void:
 	_prev_spans = _spans
 	_spans = {}
+	_physics_usec = Time.get_ticks_usec() - _physics_start if _physics_start > 0 else 0
+	_physics_start = 0
 
 ## The previous frame's largest spans, as "name N ms" (at most three).
 func _top_spans() -> Array:
@@ -452,7 +483,7 @@ func _process(delta: float) -> void:
 		# app is not a frame.
 		if ms >= LONG_FRAME_MS and not _away and ms < AWAY_MS:
 			var script := (_last_mark.stamp - _first.previous) / 1000.0 if _last_mark.stamp > _first.previous and _first.previous > 0 else 0.0
-			_record(ms, "", script, RenderingServer.viewport_get_measured_render_time_cpu(rid))
+			_record(ms, "", script, RenderingServer.viewport_get_measured_render_time_cpu(rid), _physics_usec / 1000.0, _lane_render())
 	_away = false
 	_last_usec = now
 	_added = 0
@@ -478,7 +509,7 @@ func where() -> String:
 	if lab != null and is_instance_valid(lab): text += " · %s · roll %d" % [lab.state, lab.history.size() + 1]
 	return text
 
-func _record(ms: float, what: String = "", script: float = 0.0, render: float = 0.0) -> void:
+func _record(ms: float, what: String = "", script: float = 0.0, render: float = 0.0, physics: float = 0.0, lane: float = 0.0) -> void:
 	long_frames += 1
 	var here := where()
 	var now := Time.get_ticks_msec()
@@ -496,6 +527,8 @@ func _record(ms: float, what: String = "", script: float = 0.0, render: float = 
 		last.ms = maxi(int(last.ms), roundi(ms))
 		last.script = maxf(float(last.get("script", 0.0)), snappedf(script, 0.1))
 		last.render = maxf(float(last.get("render", 0.0)), snappedf(render, 0.1))
+		last.physics = maxf(float(last.get("physics", 0.0)), snappedf(physics, 0.1))
+		last.lane = maxf(float(last.get("lane", 0.0)), snappedf(lane, 0.1))
 		last.draws = maxi(int(last.get("draws", 0)), draws)
 		for step in steps:
 			if step not in last.get("steps", []): last["steps"] = last.get("steps", []) + [step]
@@ -507,7 +540,7 @@ func _record(ms: float, what: String = "", script: float = 0.0, render: float = 
 		_refresh_page()
 		return
 	var entry := {"at": Time.get_datetime_string_from_system(false, true), "ms": roundi(ms), "where": here, "vram": snappedf(_vram(), 0.1), "added": _added,
-		"script": snappedf(script, 0.1), "render": snappedf(render, 0.1), "draws": draws, "count": 1, "tick": now, "steps": steps, "tex": textures}
+		"script": snappedf(script, 0.1), "render": snappedf(render, 0.1), "physics": snappedf(physics, 0.1), "lane": snappedf(lane, 0.1), "draws": draws, "count": 1, "tick": now, "steps": steps, "tex": textures}
 	if not what.is_empty(): entry.what = what
 	log_entries.append(entry)
 	while log_entries.size() > LOG_SIZE: log_entries.pop_front()
@@ -539,7 +572,9 @@ func log_text() -> String:
 		if int(e.get("count", 1)) > 1: timing = "%d frames to %s, longest %d ms" % [int(e.count), String(e.get("until", "")).get_slice(" ", 1), int(e.ms)]
 		var cost := ""
 		if e.has("script") and int(e.ms) > 0:
-			cost = "  script %.0f ms · render %.0f ms · %d draws" % [float(e.script), float(e.get("render", 0.0)), int(e.get("draws", 0))]
+			cost = "  script %.0f ms · render %.0f ms" % [float(e.script), float(e.get("render", 0.0))]
+			if e.has("physics"): cost += " · physics %.0f ms · lane render %.0f ms" % [float(e.physics), float(e.get("lane", 0.0))]
+			cost += " · %d draws" % int(e.get("draws", 0))
 			if e.has("tex"): cost += " · tex %.0f MB" % float(e.tex)
 			if not e.get("steps", []).is_empty(): cost += " · " + ", ".join(e.steps)
 		elif e.has("cpu") and int(e.ms) > 0: # a log saved before PERF-3

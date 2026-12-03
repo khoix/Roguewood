@@ -214,6 +214,20 @@ func _perf1_graphics() -> void:
 	_check(gfx.log_entries.size() == lines and int(last.get("count", 1)) >= 2 and last.has("script") and last.has("render") and last.has("draws") and last.has("tex") and last.has("steps")
 		and gfx.log_text().contains("frames to") and gfx.log_text().contains("script ") and gfx.log_text().contains("render "),
 		"PERF-2/3: a run of long frames is one line, with script time, render time and draw calls (%s)" % gfx.log_text().get_slice("\n", 1))
+	# PERF-7 (the owner's log: 5 to 9 s stalls after releasing the ball, little script
+	# or render time): a stall in a physics step is reported as physics time.
+	var stall := Node.new()
+	var code := GDScript.new()
+	code.source_code = "extends Node\nvar once := true\nfunc _physics_process(_d: float) -> void:\n\tif once:\n\t\tonce = false\n\t\tOS.delay_msec(%d)\n" % (int(gfx.LONG_FRAME_MS) + 60)
+	code.reload()
+	stall.set_script(code)
+	stall.process_mode = Node.PROCESS_MODE_ALWAYS
+	root.add_child(stall)
+	for i in 4: await process_frame
+	stall.free()
+	last = gfx.log_entries.back()
+	_check(float(last.get("physics", 0.0)) >= float(gfx.LONG_FRAME_MS) and last.has("lane") and gfx.log_text().contains("physics ") and gfx.log_text().contains("lane render "),
+		"PERF-7: a physics stall is logged as physics time, beside the lane's render time (%s)" % str(last))
 	# PERF-3 (the owner's log: 38 s to 2,199 s "frames"): time away from the app is no
 	# long frame.
 	var before: int = gfx.long_frames

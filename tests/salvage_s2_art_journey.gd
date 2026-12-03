@@ -182,7 +182,7 @@ func _spread_checkpoint(key: String) -> void:
 	for i in 4: await process_frame
 	_check(not art.effects_enabled and not art.deck.visible, "Ability Effects off hides Spread connector")
 	var box = lab.lane.pins[10].get_node("ModificationOverlay")
-	_check(not box.effects_enabled and box.metals.all(func(m): return not m.emission_enabled), "effects-off keeps Strongbox identity without accents")
+	_check(not box.effects_enabled and box.metals.all(func(m): return m.emission_energy_multiplier == 0.0), "effects-off keeps Strongbox identity without accents")
 	await _tap(lab.card_hand.pins_button)
 	await _capture("s2_" + key + "_spread_off")
 	await _tap(lab.pins_view.close_button)
@@ -220,7 +220,7 @@ func _opening_checkpoint(key: String) -> void:
 		if key == "moll":
 			await _s2_effects(false)
 			var quiet = lab.lane.aim_ball.get_node("ModificationOverlay")
-			_check(quiet.item_id == mod and quiet.active and not quiet.effects_enabled and quiet.metals.all(func(m): return not m.emission_enabled), "held effects-off preserves identity without accents: " + mod)
+			_check(quiet.item_id == mod and quiet.active and not quiet.effects_enabled and quiet.metals.all(func(m): return m.emission_energy_multiplier == 0.0), "held effects-off preserves identity without accents: " + mod)
 			lab.set_process(false)
 			lab.assist_panel.hide()
 			focus = lab.lane.aim_ball.global_position
@@ -326,7 +326,7 @@ func _spread_repair_checkpoint() -> void:
 		for i in 8: await process_frame
 		_check(art.links == {5: target}, "live link follows selected neighbour: " + state)
 		_check(art.link_active.get(5,false) == (state == "repaired"), "repair alone restores Spread through Rust: " + state)
-		_check(art.metals[5].emission_enabled == (state == "repaired"), "deck emission matches repair: " + state)
+		_check((art.metals[5].emission_energy_multiplier > 0.0) == (state == "repaired"), "deck emission matches repair: " + state)
 		_check(art.deck.get_node_or_null("Link_5_%d" % target) != null and art.deck.get_node_or_null("Link_5_%d" % (2 if target == 9 else 9)) == null, "no stale neighbour bridge: " + state)
 		await _tap(lab.card_hand.pins_button)
 		await _tap(lab.pins_view.tile("Pin_5"))
