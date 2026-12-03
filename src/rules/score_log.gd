@@ -100,7 +100,7 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 				if event.has("condition"):
 					step.text += " (%s)" % condition_text(event.condition, facts, names)
 				if event.has("dulled_from"):
-					step.text += " (Dull Pins: Half of %s, rounded down)" % _n(event.dulled_from)
+					step.text += " (Dull Pins: Three quarters of %s, rounded down)" % _n(event.dulled_from)
 				if event.phase == "standing":
 					step.text += " (standing)"
 				if int(event.get("repeat", 0)) > 0:
@@ -227,7 +227,7 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 		parts.append(text)
 	# E18-C22: the rival rules it shrugs off.
 	for rule in item.get("resists", []):
-		parts.append("Dull Pins cannot halve it" if rule == "boss_rule.dull_pins" else ("Rust cannot switch it off" if rule == "boss_rule.rust" else "resists " + names.get(rule, rule)))
+		parts.append("Dull Pins cannot dull it" if rule == "boss_rule.dull_pins" else ("Rust cannot switch it off" if rule == "boss_rule.rust" else "resists " + names.get(rule, rule)))
 	# E18-C26: the modifications it keeps working through Rust.
 	match String(item.get("mends", "")):
 		"own": parts.append("its modification works through Rust")

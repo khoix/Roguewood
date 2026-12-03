@@ -1151,7 +1151,7 @@ func _score_frame() -> void:
 		if not played.is_empty():
 			extras[roll] = played
 	# House Pins scores every racked pin as plain Wood and Rust drops the pin
-	# modifications (RivalRules.frame_loadout); Dull Pins halves pin Value
+	# modifications (RivalRules.frame_loadout); Dull Pins cuts pin Value by a quarter
 	# (frame_context); a Rule Waiver suspends the rival's rules for the frame (active_rules).
 	var loadout: Dictionary = RivalRules.frame_loadout(active_rules(), run.loadout(), run.item)
 	if not frame_growth.is_empty():

@@ -269,7 +269,7 @@ func _scored() -> Dictionary:
 			if id == "pin.iron": key += "_first" if d.get("first_hit",false) else "_base"
 			if id == "pin_mod.spread": key += "_" + str(d.position)
 			if id == "ball.gold": _check(d.amount <= 3 and d.per_every == 3 and d.per_max == 3, "Gold cue carries actual capped payout")
-			if id == "pin_mod.spread": _check(d.position in [5,9] and int(d.amount) in [5,10], "Spread names the actual paid slot and Dull-adjusted amount")
+			if id == "pin_mod.spread": _check(d.position in [5,9] and int(d.amount) in [7,10], "Spread names the actual paid slot and Dull-adjusted amount (BAL-S5: 10 dulls to 7)")
 			if not paid_captures.has(key):
 				paid_captures[key] = true
 				await _capture(key)

@@ -87,7 +87,7 @@ func _grimewell_spine() -> void:
 	await _win("Grimewell")
 	_check(lines_seen.any(func(l): return l.begins_with("Pin 1 Polished Pin +12 Value")) and not lines_seen.any(func(l): return l.contains("Polished Pin") and l.contains("Half of")),
 		"the Polished Pin keeps its 12 under Dull Pins")
-	_check(lines_seen.any(func(l): return l.contains("Dull Pins: Half of 10")), "while the Wood pins are halved")
+	_check(lines_seen.any(func(l): return l.contains("Dull Pins: Three quarters of 10")), "while the Wood pins are dulled")
 	_check(lines_seen.any(func(l): return l.contains("Rebuilt Ball +4 Mult") and l.contains("per growth")), "the Rebuilt Ball adds +2 Mult for each of its two modifications")
 	_check(lines_seen.any(func(l): return l.contains("Title Weld +4 Mult")), "the Title Weld adds +4 Mult")
 

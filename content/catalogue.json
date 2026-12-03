@@ -4661,7 +4661,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Pins give half their Value in the boss match.",
+      "downside": "Pins give three quarters of their Value in the boss match.",
       "synergy_tags": [
         "mult",
         "charm",

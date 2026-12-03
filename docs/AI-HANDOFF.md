@@ -291,7 +291,7 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
   - **Second notes (2026-12-03, after PR #77):**
     - **UI-58:** the boss emblem sat over the Division sign's lettering. DONE: two emblems flank the sign (handoffs/UI-58.md).
     - **UI-59:** throw settings were lost on restart. DONE: saved in settings.json beside the saves (handoffs/UI-59.md).
-    - **BAL-S5:** Salvage's Division 5 boss (Grimewell, Dull Pins on Grit) may be too hard; measure first (handoffs/BAL-S5.md).
+    - **BAL-S5:** Salvage's Division 5 boss (Grimewell, Dull Pins on Grit) was too hard: the simulation agreed (novice / average / accurate lost 53 / 34 / 15% of the runs reaching it). DONE: Dull Pins now takes a quarter off pin Value (×0.75), the owner's first option; the losses fall to 33 / 11 / 10% (`qa.py balance`) and every E24a budget holds (handoffs/BAL-S5.md).
   - **PR #77** (opened 2026-12-03 after CI passed on `fd4f590`): these four fixes, mid-wave. Owner, 2026-12-03: "How am I supposed to test the change if you don't open a PR?" The web preview deploys only from main, so fixes the owner must test open their own PR once CI passes, without waiting for the wave to close.
   - **PERF-7:** stalls of 5 to 9 s just after releasing the ball, late in a Salvage run, on the phone. The log now times physics and the lane's own render; the Salvage and Neon overlays no longer switch their material's emission. DONE as instrumentation and a likely fix; the cause is unconfirmed (handoffs/PERF-7.md).
   - **UI-55:** the boss intro cuts off a long lane name ("Warped Boards"). DONE: the chip widens with its value and shrinks the font if it must (handoffs/UI-55.md).
@@ -451,7 +451,7 @@ The full log (every entry and its checks) is in AI-HANDOFF-HISTORY.md; each item
   - J03C23 plays them on the C20 fixture.
   - Codex: AV-S art for the six (E17-D18 lists the asset ids).
 - **E18-C22 DONE** (handoffs/E18-C22.md): Salvage's rule pieces for its first items:
-  - `resists`: a pin that Dull Pins cannot halve; a modification that Rust cannot switch off;
+  - `resists`: a pin that Dull Pins cannot dull; a modification that Rust cannot switch off;
   - condition `rule` on the match's rival rules (context `rival_rules`);
   - a ball card's growth, one per modification fitted, carried into its roll (`roll_growth`).
   - mechanics_c22 in `unit`. Next: DC-S1, the six unlock-spine items.

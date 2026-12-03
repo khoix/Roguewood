@@ -149,7 +149,7 @@
           "name": "Grimewell",
           "initials": "GW",
           "rule": "boss_rule.dull_pins",
-          "intro": "Grimewell never cleans a pin; he says the grime is character. Under Dull Pins every pin's Value is halved in his match, its own and any it copies. Charm Value and every Mult are untouched, so a Mult build shrugs the grime off.",
+          "intro": "Grimewell never cleans a pin; he says the grime is character. Under Dull Pins every pin's Value is cut by a quarter in his match, its own and any it copies. Charm Value and every Mult are untouched, so a Mult build shrugs the grime off.",
           "first_clear": {
             "unlocks": [
               "gate.grimewell_cleared"
@@ -317,7 +317,7 @@
           "name": "Grimewell",
           "initials": "GW",
           "rule": "boss_rule.dull_pins",
-          "intro": "Grimewell never cleans a pin; he says the grime is character. Under Dull Pins every pin's Value is halved in his match, its own and any it copies. Charm Value and every Mult are untouched, so a Mult build shrugs the grime off.",
+          "intro": "Grimewell never cleans a pin; he says the grime is character. Under Dull Pins every pin's Value is cut by a quarter in his match, its own and any it copies. Charm Value and every Mult are untouched, so a Mult build shrugs the grime off.",
           "first_clear": {
             "unlocks": [
               "gate.grimewell_cleared"
@@ -489,7 +489,7 @@
             "boss_rule.dull_pins"
           ],
           "of": "rival.scrapjack",
-          "intro": "Scrapjack takes the Salvage title night with Grimewell's grime on every pin, on the gritty lane. Under Rust your modifications are switched off, and under Dull Pins every pin's Value is halved. The grit slows the ball before it reaches the rack. Charms and their Mult, and a heavy base ball that carries through the pins, are what still work.",
+          "intro": "Scrapjack takes the Salvage title night with Grimewell's grime on every pin, on the gritty lane. Under Rust your modifications are switched off, and under Dull Pins every pin's Value is cut by a quarter. The grit slows the ball before it reaches the rack. Charms and their Mult, and a heavy base ball that carries through the pins, are what still work.",
           "first_clear": {
             "unlocks": [
               "gate.salvage_champion_cleared"
