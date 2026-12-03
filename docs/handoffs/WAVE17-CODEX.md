@@ -13,3 +13,10 @@ local artifacts, reproducible through JAVS3C and JAVS3B.
 
 Resume Tin Tally/Rubber Band/Cast Iron effects/audio and native paid/quiet
 material-pin evidence, then the remaining AV-S3 Charms. Recommended Medium–High.
+
+Session 2: the first three AV-S3 Charms now have effects/audio/reduced resources
+and live reduced-motion paid captures. Still 11/32 finished. Exact resume:
+native quiet/settings/audio-dispatch evidence for these three, then remaining
+three AV-S3 identities/effects; see AV-S3.md Session 2. Review the three
+artifacts/av-s3/native/rendered/s3_paid_charm_*.png captures. Next ten-minute
+session scheduled once for 2026-12-04 03:31:23 UTC.

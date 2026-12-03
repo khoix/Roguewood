@@ -25,3 +25,12 @@ Identity validation also covers JAVS3B, actual Binder filter/select/Close inputs
 in portrait and landscape for all three items (six s3_binder_* captures).
 Initial opaque source failed the existing transparency unit check. Corrective
 OpenAI edit removes the plate; retain its final transparent output intact.
+
+Session 2 before-work (2026-12-03 23:16:12 UTC, seven minutes): three material
+Charm activations/sounds/reduced resources. Read existing resolver count/amount
+through AbilityEvents; original tally ticks, elastic outline, foundry stamps.
+Reuse transparent atlas; no new image sources. Original deterministic metal,
+rubber and low iron foley using author_foley.py, no external recordings.
+JAVS3 extends J03C25, adds a logged Rubber pin/Charm fixture and captures live
+paid glyphs. Completion flags stay false pending normal/reduced/settings/quiet
+and Shop evidence. Run unit/content, JAVS3 both modes, and isolated Web.

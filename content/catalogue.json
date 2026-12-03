@@ -7305,9 +7305,9 @@
         "card": "res://assets/items/salvage/card.charm.tin_tally.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.tin_tally.tres",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "activation": "res://assets/items/salvage/activation.charm.tin_tally.tres",
+        "sound": "res://assets/audio/sound.charm.tin_tally.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.tin_tally.tres"
       },
       "completeness": {
         "authored": true,
@@ -7358,9 +7358,9 @@
         "card": "res://assets/items/salvage/card.charm.rubber_band.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.rubber_band.tres",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "activation": "res://assets/items/salvage/activation.charm.rubber_band.tres",
+        "sound": "res://assets/audio/sound.charm.rubber_band.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.rubber_band.tres"
       },
       "completeness": {
         "authored": true,
@@ -7411,9 +7411,9 @@
         "card": "res://assets/items/salvage/card.charm.cast_iron.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.cast_iron.tres",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "activation": "res://assets/items/salvage/activation.charm.cast_iron.tres",
+        "sound": "res://assets/audio/sound.charm.cast_iron.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.cast_iron.tres"
       },
       "completeness": {
         "authored": true,

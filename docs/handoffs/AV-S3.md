@@ -75,3 +75,59 @@ Final isolated Web PASS (63s): index.pck 54,308,224 bytes (54.31 MB), under the
 60 MB budget. Initial browser attempt lacked Playwright's matching Chromium;
 installed its official headless shell in the task toolchain and reran successfully.
 No repository dependency or budget changes. Checkpoint ready for branch push.
+
+## Session 2 — three material-Charm effects/audio resources
+
+2026-12-03 23:16:12–23:23:12 UTC, seven-minute timebox. Started clean at
+0e34e59; fetched origin and coordinator remained already merged at 45533ad.
+Salvage finished count remains **11/32**, verified against D18–D23. No Royal.
+
+Added activation and reduced-motion resources plus original deterministic foley
+for charm.tin_tally, charm.rubber_band and charm.cast_iron. These now have all six
+required slots populated, but completeness flags remain false pending broader
+native negative/settings evidence. No mechanics or economy edits. Exactly nine
+catalogue fields change (activation/sound/reduced_motion for the three IDs).
+
+The existing AbilityEvents path already projects nonzero Charm resolver events;
+no new event or rules hook was necessary. salvage_s3_glyph draws one tally tick,
+elastic ring or foundry stamp per actual count, with the actual amount below the
+painted identity. Reduced motion/flash holds markers still. No shader flags or
+aiming markers are introduced. Sound recipes are tin tags (1780 Hz, two taps),
+rubber pluck (520 Hz), and low iron stamp (185 Hz); 0.26–0.34s mono PCM, normalized
+below -6 dBFS. Recipes, measured RMS and source hashes are in the audio manifest
+and ASSET-LEDGER. No external samples or new raster art.
+
+JAVS3 extends native J03C25. A logged fixture puts a Rubber Pin at spot 2 and
+replaces Bare Metal with Rubber Band for the first two matches, then restores
+Bare Metal before C25's boss assertions. All independent bank/paid assertions
+and native sale flow remain inherited. Captures/assertions verify positive
+resolver count/amount, the reduced-mode flag and each actual live glyph; sound
+resources resolve. Native dispatch/suppression and listening are not yet claimed.
+The first fixture incorrectly appended a sixth Charm; the frame contract caught
+it. Corrected to temporary replacement within the five-Charm cap. Initial failing
+journeys do not count as validation; the obsolete rendered run was stopped.
+
+Checks: unit PASS (64s), content PASS (17s), corrected JAVS3 headless PASS (17s),
+rendered PASS (24s). All three paid captures inspected: the marker and amount
+match the corresponding visible log row, clear of that row. Texture policy,
+CI YAML, Python syntax, PCM hashes, catalogue semantic audit and diff check PASS.
+Web result recorded below. CI art shard now runs JAVS3 in both modes.
+
+Review: artifacts/av-s3/native/rendered/s3_paid_charm_{tin_tally,rubber_band,cast_iron}.png.
+These are reduced-motion portrait captures; normal animation, landscape,
+reduced-flash, mute/skip/effects-off and quiet material-pin frames remain open.
+
+Exact resume (supersedes Session 1): keep these three identities and effects/audio
+resources. Add native paid/quiet frames and actual settings controls, proving
+all three sound dispatches and suppression, plus normal/reduced/flash and
+landscape captures. Then Workshop/Bare Metal/Scrap Dealer identities and their
+activations/audio, native Shop evidence and all-six completion audit. Do not
+turn completion flags on yet. Next effort Medium–High. AV-S4 then AV-S5;
+Royal remains gated on all 32 Salvage items finished and pushed.
+
+The user requested a further ten-minute session; scheduled once for
+2026-12-04 03:31:23 UTC (December 3, 19:31 Pacific). No further recurrence.
+
+Session 2 final isolated Web PASS (66s): index.pck 54,327,332 bytes (54.33 MB),
+under 60 MB; +19,108 bytes from the identity checkpoint. PCM format, silent
+endpoints and below -6 dBFS peak checks PASS. No budget increase.

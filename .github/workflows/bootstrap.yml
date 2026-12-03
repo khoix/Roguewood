@@ -421,6 +421,8 @@ jobs:
       - name: Salvage Charm identities (AV-S3 checkpoint)
         if: matrix.shard == 'art'
         run: |
+          python3 tools/qa.py e2e --journey JAVS3
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS3 --rendered
           python3 tools/qa.py e2e --journey JAVS3B
           xvfb-run -a python3 tools/qa.py e2e --journey JAVS3B --rendered
           python3 tools/qa.py e2e --journey JAVS3C

@@ -1934,3 +1934,18 @@ images or recordings; OpenAI service terms apply, no exclusive copyright claim.
 Tin Tally, Rubber Band and Cast Iron each use one 512-square top-row region
 for icon/card; original copper/charcoal StyleBox rarity treatment authored in
 `tools/author_salvage_s3_identities.py`. No activation/audio sources yet.
+
+### AV-S3a material activations and sound (2026-12-03)
+
+Original code-drawn tally ticks, elastic rings and foundry stamps in
+`src/presentation/salvage_s3_glyph.gd`, driven by resolver count/amount. Static
+under reduced motion/flash. Reduced resources reuse intact AV-S3a atlas regions.
+No new raster sources or shader variants.
+
+Original deterministic synthesized foley, no external samples or recordings,
+authored with `tools/author_salvage_s3_audio.py` and existing author_foley.py.
+Mono 22050 Hz PCM, peaks -6.745 dBFS. Manifest records recipes, RMS and hashes:
+`assets/audio/salvage_s3_sources.json`.
+- charm.tin_tally: metal, 1780 Hz, 0.26 s; SHA256 `7e983854415cb508b48e4f61b5c65f5d6638edda0e49b16e72cdb65ba1f3125a`.
+- charm.rubber_band: rubber, 520 Hz, 0.3 s; SHA256 `d64b693870b864c35fd890a2aba77ac1b1f9382b7e858aef3590e43d8b2b0f5a`.
+- charm.cast_iron: metal, 185 Hz, 0.34 s; SHA256 `53a152ffd78d5b1e9c5f69c9d263f5f4f8da7104ad82aa3a86e37d0664d56dd7`.
