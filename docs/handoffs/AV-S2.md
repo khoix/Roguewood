@@ -463,3 +463,23 @@ its complete guide and caption now clear the HUD. Independent scoring/payout,
 all-six native Mute and unmuted audio controls, actual Skip silence and all-six
 normal/reduced/flash cue requirements passed. No catalogue changes.
 Final isolated Web PASS in 104s: index.pck 56,112,396 bytes (56.11 MB), below the 60 MB budget. Inspected the final six-item reduced-mode contact sheet as well; the launch cues clear the HUD. AV-S2 remains incomplete pending the exact resume above.
+
+
+### Session 20 — two-minute static slot audit (2026-12-03)
+Timer 02:37:43–02:39:43 UTC. Fetched origin; coordinator already merged.
+Audited ball.gold, pin.iron, ball_mod.ballast, ball_mod.true_rail,
+pin_mod.spread and pin_mod.strongbox. All 41 populated catalogue asset paths
+and their recursively referenced .tres/.tscn external source paths exist
+(46 unique source files). This is a filesystem audit, not a new native render.
+Spread's in_play slot is empty; its live map/deck reach is currently built by
+salvage_s2_presentation.gd from RunInventory.mod_links. Resolve whether this
+needs a catalogue-backed resource or an explicit applicable-slot exception
+before completion; do not fill it with an unrelated placeholder.
+No asset, runtime, catalogue or completeness-flag changes. Existing source
+provenance remains unchanged. Texture-policy --check PASS. No new captures;
+unit/native/Web were not rerun for this documentation-only checkpoint.
+Exact resume: Strongbox standing under Rust, then Spread alternate-neighbour
+and repair native evidence; resolve the Spread in_play applicability above,
+then completion audit/flags and final tests. AV-S2 remains IN PROGRESS.
+Another ten-minute session is scheduled for 2026-12-03 06:27:59 UTC.
+Content validation PASS in 13s; final diff check PASS.

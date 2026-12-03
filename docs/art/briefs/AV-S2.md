@@ -130,3 +130,10 @@ Observed landscape capture overlap: fixed y=62 launch cue intrudes on taller
 HUD. Scope extends to own salvage_s2_presentation.gd cue placement: derive y
 from actual HUD lower edge; native assertion checks clearance. No UI layout,
 physics, slots or flags changed.
+
+### Session 20: two-minute slot audit (2026-12-03)
+Before work: audit ball.gold, pin.iron, ball_mod.ballast, ball_mod.true_rail,
+pin_mod.spread and pin_mod.strongbox; icon/card/in_play/rarity_treatment/activation/
+sound/reduced_motion where applicable. Reuse the ledger's existing sources; no
+new art or provenance. Static catalogue/resource audit only; no new captures.
+Native remaining evidence stays Strongbox under Rust and Spread relink/repair.
