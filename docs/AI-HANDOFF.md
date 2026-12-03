@@ -263,7 +263,8 @@ All NOT_STARTED tasks are dependency-ineligible until their prerequisites are ac
     - True Rail's reads "Holds the line / On Warped Boards" (it said "Spin response").
     - Spread's reads "+10 Value / Its pin + a neighbour", and its tradeoff says the link belongs to the rack spot.
     - card_view_test holds all three.
-  - **Full local matrix:** running (recorded in the "Wave 16 closed" commit).
+  - **Full local matrix: 357 of 357 PASS** (2026-12-03; 186 test-minutes), on the merge with Codex's eleven new art journeys.
+    - The three card-text fixes landed while it ran, so the journeys that show those cards were run again on the final tree: unit, content, J03C24, JAVS2, JAVS2B and JAVS2S (both modes), J05, J22L03: 12 of 12 PASS.
   - **Done in Wave 16:** E17-L04 (the Royal spec), E24a (targets and prices), UI-53 (the Pins view, the card pull), UI-54 (League-styled Division signs), and Codex's AV-S1 and AV-S2.
   - **Still open, not blocking the close:**
     - the owner's phone checks of UI-53 and UI-54, and of E24a's balance in real play;
