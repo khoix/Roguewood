@@ -116,3 +116,17 @@ Session 18 additional bounded case: JAVS2 will throw two real gutters against
 Miser Moll before its winning frame. Confirm Strongbox pin 10 stands, wallet
 and income remain unchanged, the log explains the kept payout, and no Strongbox
 cue/audio dispatch occurs. Capture s2_moll_strongbox_denied. No rule edits.
+
+
+Session 19 before-work plan (2026-12-03 01:27:24–01:37:24 UTC): JAVS2N
+native Mute/Skip/effects controls, normal/reduced/flash cue evidence for all six
+AV-S2 IDs. Existing six slots and provenance unchanged. Logged target-free
+practice/C24 inventory plus Spread 5->9; real gutter/strike frames with independent
+resolution. Normal portrait, reduced landscape, flash portrait captures. No
+production/mechanics/catalogue edits. Unit/content, journey headless/rendered,
+texture policy and isolated Web; exact remaining gaps in handoff.
+
+Observed landscape capture overlap: fixed y=62 launch cue intrudes on taller
+HUD. Scope extends to own salvage_s2_presentation.gd cue placement: derive y
+from actual HUD lower edge; native assertion checks clearance. No UI layout,
+physics, slots or flags changed.

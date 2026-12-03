@@ -260,9 +260,53 @@ payout is zero. The small legacy Tin glyph visible at the header is a different
 item; history assertions verify no Strongbox cue/audio. Existing Tin payout
 presentation under Frugal is outside AV-S2 and warrants coordinator follow-up.
 No source assets or catalogue fields changed; this checkpoint adds evidence.
-Final isolated Web result follows below.
+Final isolated Web PASS in 104s: index.pck 56,112,396 bytes (56.11 MB), below the 60 MB budget. Inspected the final six-item reduced-mode contact sheet as well; the launch cues clear the HUD. AV-S2 remains incomplete pending the exact resume above.
 
 Final isolated Web PASS (135s): index.pck 56,112,316 bytes / 60 MB; budget
 unchanged. QA/CI syntax and scope audit PASS (no assets, catalogue or production
 changes). All Session 18 checks complete; resume the settings/Rust/Spread
 evidence above. No completion flags changed.
+
+
+## Session 19 — native settings and live cue modes (2026-12-03)
+
+Added JAVS2N to qa.py and CI art shard. Logged target-free practice/C24 fixture
+plus Spread 5->9; real gutters leave Strongbox standing and real strikes pay
+Gold/Iron/Spread. True Rail and Ballast are armed through actual card taps for
+the corresponding real launches. Each frame checks an independent resolution.
+Actual Sound & Effects and Options inputs select Mute, normal sound, Ability
+Effects, Reduced Motion and Reduced Flash; actual score-panel Skip advances the
+reveal. All six IDs must occur in every mode. Mute suppresses all six sounds;
+Skip suppresses the skipped scoring events (launch sounds occurred before Skip).
+Unmuted/reduced/flash/effects-off cases require real audio dispatch for all six.
+Effects-off disables scoring and roll glyphs and Spread accents while sound
+continues, matching the existing setting's semantics.
+
+Required captures: 12 frame outcomes s2_settings_{mode}_{standing,strike}.png;
+18 cue captures s2_settings_paid_{unmuted,reduced,flash}_{id}.png under
+artifacts/av-s2/settings/rendered/. Normal is portrait; reduced is landscape;
+reduced-flash is portrait. These prove the actual resolved icon and still flag,
+not phone-device feel or subjective listening. No new raster/audio or catalogue
+slots/flags. Source provenance unchanged except the presentation hash below.
+
+Visual inspection found the fixed y=62 roll glyph overlapped landscape's taller
+HUD. Its y now comes from the actual HUD lower edge plus six pixels; the journey
+asserts at least four pixels of clearance. No HUD layout or mechanics change.
+An initial harness assertion assumed ability_effects was stored at its default;
+corrected to get(..., true). Initial failing runs are not counted as passing.
+Final verification results and post-fix capture inspection are recorded below.
+
+Exact resume: Strongbox standing under Rust, Spread alternate-neighbour/repair
+native evidence, then audit applicable six slots and set completion flags only
+when those remaining checks pass. Do not redo Shop/Binder or regenerate art or
+sounds. AV-S2 remains IN PROGRESS. No Wave 17. This scheduled session ran;
+no new automation requested. Timer 01:27:24–01:37:24 UTC.
+
+Final post-fix checks PASS: unit 83s, content 25s, JAVS2N headless 77s and
+rendered 124s. All 30 required captures generated. QA/CI syntax, texture policy
+(0 imports changed) and diff check PASS. The initial default-dictionary failures
+were corrected before these runs. Inspected the fresh landscape True Rail cue:
+its complete guide and caption now clear the HUD. Independent scoring/payout,
+all-six native Mute and unmuted audio controls, actual Skip silence and all-six
+normal/reduced/flash cue requirements passed. No catalogue changes.
+Final isolated Web PASS in 104s: index.pck 56,112,396 bytes (56.11 MB), below the 60 MB budget. Inspected the final six-item reduced-mode contact sheet as well; the launch cues clear the HUD. AV-S2 remains incomplete pending the exact resume above.

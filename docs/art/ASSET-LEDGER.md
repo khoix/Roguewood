@@ -1893,3 +1893,14 @@ are event identities, not a literal count of paid coins or physical impacts.
 Shop/Binder portrait and landscape journeys and a Frugal standing-Strongbox
 case use existing art/audio unchanged. No new source or derivative assets.
 See AV-S2 handoff for generated capture paths and remaining evidence.
+
+
+### AV-S2 Session 19 — native settings and HUD clearance
+
+Existing raster/audio sources unchanged. Authored launch glyph now positions
+below the actual HUD edge, preserving portrait and landscape clearance.
+Native normal/reduced/flash/settings evidence uses the existing resources.
+
+| Resource | SHA-256 |
+|---|---|
+| `src/presentation/salvage_s2_presentation.gd` | `d2491a40ed2e48fdffc6b82187036d221f3553c5a3eb920f41f27ecd5ef22df3` |

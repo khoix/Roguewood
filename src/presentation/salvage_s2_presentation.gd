@@ -178,7 +178,7 @@ func _update_roll_cue() -> void:
 	roll_glyph.enabled = effects_enabled
 	roll_glyph.visible = lab.state == "rolling" and not lab.settings_panel.visible
 	# Stable HUD-adjacent position leaves the trajectory unobstructed.
-	roll_glyph.position = Vector2(lab.size.x - 72, 62)
+	roll_glyph.position = Vector2(lab.size.x - 72, lab.hud.bar.get_global_rect().end.y - lab.get_global_rect().position.y + 6)
 	if lab.state != "rolling": return
 	var id: String = lab.frame_mods.get(lab.roll_index, "")
 	var event := preload("res://src/presentation/salvage_s2_events.gd").launch_cue(id, lab.lane.launch, lab.lane.rules)
