@@ -36,6 +36,16 @@ func _win(label: String) -> void:
 	await _opening_checkpoint(key)
 	await _spread_checkpoint(key)
 	await _spatial_checkpoint(key)
+	if key == "rust":
+		await _spread_repair_checkpoint()
+		var history_start: int = lab.motion.abilities.history.size()
+		var denied := await _rule_frame([GUTTER,GUTTER],[0.0,0.0],"AV-S2 Rust standing Strongbox")
+		_check(10 in denied.reports[-1].knockdown_log.standing, "Rust really leaves Strongbox standing")
+		_check(not lab.scored_frames[-1].steps.any(func(step): return String(step.text).contains("Strongbox")), "Rust log has no Strongbox payment")
+		_check(not lab.motion.abilities.history.slice(history_start).any(func(e): return e.id == "pin_mod.strongbox"), "Rust standing Strongbox has no success cue/audio")
+		await _capture("s2_rust_strongbox_denied")
+		lab.division.current().target = lab.division.match_score + 1
+		print("JAVS2 fixture: champion target set one above current score after diagnostic gutters; no balance assertion")
 	if key == "moll":
 		var before: int = lab.run.money
 		var history_start: int = lab.motion.abilities.history.size()
@@ -301,3 +311,36 @@ func _audio_checkpoint() -> void:
 		director.cue(id,e.event,false,e.details)
 		_check(sound.played > before and director.history[-1].audio_played,"unmuted same-event positive control: " + id)
 		sound.muted = muted
+
+
+func _spread_repair_checkpoint() -> void:
+	var art = lab.motion.abilities.salvage_s2
+	var before := JSON.stringify(lab.run.to_dict())
+	var old_mended: int = lab.run.mended_spot
+	_check(lab.run.link_mod(5,2).is_empty(), "alternate Spread neighbour is legal")
+	print("JAVS2 diagnostic fixture: Spread 5->2; Repair Bench mended spot 5; restore both after native inspection")
+	for state in ["alternate","repaired","restored"]:
+		lab.run.mended_spot = 5 if state == "repaired" else old_mended
+		if state == "restored": _check(lab.run.link_mod(5,9).is_empty(), "restore purchased neighbour")
+		var target := 9 if state == "restored" else 2
+		for i in 8: await process_frame
+		_check(art.links == {5: target}, "live link follows selected neighbour: " + state)
+		_check(art.link_active.get(5,false) == (state == "repaired"), "repair alone restores Spread through Rust: " + state)
+		_check(art.metals[5].emission_enabled == (state == "repaired"), "deck emission matches repair: " + state)
+		_check(art.deck.get_node_or_null("Link_5_%d" % target) != null and art.deck.get_node_or_null("Link_5_%d" % (2 if target == 9 else 9)) == null, "no stale neighbour bridge: " + state)
+		await _tap(lab.card_hand.pins_button)
+		await _tap(lab.pins_view.tile("Pin_5"))
+		await _capture("s2_spread_" + state + "_map")
+		await _tap(lab.pins_view.close_button)
+		var transform: Transform3D = lab._camera.transform
+		var assist_visible: bool = lab.assist_panel.visible
+		lab.assist_panel.hide()
+		lab.set_process(false)
+		var focus: Vector3 = (art._point(5) + art._point(target)) * .5
+		lab._camera.position = focus + Vector3(.1,1.65,.25)
+		lab._camera.look_at(focus)
+		await _capture("s2_spread_" + state + "_deck")
+		lab._camera.transform = transform
+		lab.assist_panel.visible = assist_visible
+		lab.set_process(true)
+	_check(JSON.stringify(lab.run.to_dict()) == before, "diagnostic restores exact original inventory")

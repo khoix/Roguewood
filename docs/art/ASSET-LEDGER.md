@@ -1904,3 +1904,23 @@ Native normal/reduced/flash/settings evidence uses the existing resources.
 | Resource | SHA-256 |
 |---|---|
 | `src/presentation/salvage_s2_presentation.gd` | `d2491a40ed2e48fdffc6b82187036d221f3553c5a3eb920f41f27ecd5ef22df3` |
+
+
+### AV-S2 Session 21 — final evidence and completion audit
+
+No new raster, audio or presentation source. Native Rust-standing Strongbox
+and alternate/repaired/restored Spread captures reuse the existing sources.
+All 38 category-required resources load in Godot 4.5.2. Three extra modification
+attachments also remain supplied. Spread's optional in_play slot stays empty:
+AuthoredBatches.SLOTS.default requires the six art/effect slots, and its dynamic
+reach is drawn from the live inventory by salvage_s2_presentation.gd.
+Only twelve catalogue artwork/effects_audio booleans change; no gameplay data.
+
+Rechecked source hashes:
+
+| Source | SHA-256 |
+|---|---|
+| `assets/items/salvage/source.AV-S2.png` | `20bcac15e8e49ad63ae908e6c9de76b9146d6648f51228f3dce2fc21579f75bb` |
+| `assets/items/d01/source.ball.gold.png` | `a023d9a258003e91be3ea7bdffc7c3be25b97dc21b78327ccf1d7e2e6a113771` |
+| `assets/audio/salvage_s2_sources.json` | `28901a058f089ac35cf7dc38ec62f02ede94e5d624bb4bc09b17277d80c2cebb` |
+| `src/presentation/salvage_s2_presentation.gd` | `d2491a40ed2e48fdffc6b82187036d221f3553c5a3eb920f41f27ecd5ef22df3` |

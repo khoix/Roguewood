@@ -1,5 +1,62 @@
 # AV-S2 — Salvage opening-pool art
 
+DONE, Session 21 (2026-12-03). This section supersedes
+the historical checkpoints below. AV-S1 remains DONE at 4ff9e46.
+
+Delivered for ball.gold, pin.iron, ball_mod.ballast, ball_mod.true_rail,
+pin_mod.spread and pin_mod.strongbox: painted identities, rarity treatments,
+applicable spatial materials/attachments, selected-neighbour map/deck links,
+six resolver/launch-driven activations, six reduced resources and six sounds.
+All 38 required resources loaded in pinned Godot 4.5.2. Spread's optional
+in_play slot is deliberately empty: AuthoredBatches.SLOTS.default requires
+six slots, and the production inventory-driven connector supplies its spatial
+presentation. No placeholder or new exception is introduced.
+
+Session 21 adds Strongbox standing under Rust: two real gutter throws leave
+pin 10 standing, but no Strongbox log payment, success cue or sound occurs.
+Tin pins still pay their own $2 total; the test does not mistake that for a
+Strongbox payout. Spread diagnostic fixtures change 5->9 to 5->2, mend spot 5,
+then restore the original link and repair state. Native Pins taps and production
+deck captures show the correct endpoint, dim/active state and no stale bridge;
+exact inventory restoration is asserted. The original purchase still chooses
+5->9 through real shop inputs. The diagnostic does not claim a repair purchase.
+
+Initial checks passed unit/content and every new art assertion but the extra
+gutter frame prevented the champion win. Corrected the logged journey-only
+target after the diagnostic to current score +1 (as J03C26 does); no production
+targets or balance assertions change. Corrected JAVS2 PASS headless 92s and
+rendered 140s. QA registration adds all seven captures to the existing art-shard
+journey; no new CI path is needed. The earlier malformed batch invocation ran
+no tests and is not counted as validation.
+
+Final catalogue semantic audit: exactly twelve artwork/effects_audio booleans
+change to true for these six IDs; mechanics, prices, weights, unlocks, assets
+and integrated flags unchanged. Source hashes rechecked in ASSET-LEDGER.md.
+Final after-flag PASS: unit 94s, content 24s, JAVS2N settings 95s, JAVS2B
+Binder 34s and JAVS2S Shop 21s. Texture policy (zero import changes), QA
+syntax, all seven new capture files and diff checks PASS. Final isolated Web PASS in 132s: index.pck 56,112,380 bytes (56.11 MB), below the 60 MB budget.
+
+Exact resume: AV-S2 and Codex Wave 16 claims are complete. Stop; coordinator
+integrates the branch and closes the wave. No Wave 17 work started. Proposed
+effort for the next assigned Salvage art batch: Medium–High.
+
+Owner review: artifacts/av-s2/native/rendered/s2_rust_strongbox_denied.png and
+s2_spread_{alternate,repaired,restored}_{map,deck}.png. Inspected all seven,
+plus the retained six-item normal/reduced-flash contact sheets from JAVS2N.
+Other captures are indexed in WAVE16-CODEX.md. Device feel and subjective audio
+listening remain unclaimed; native Dummy audio validates dispatch/suppression.
+
+Coordinator-only text follow-up remains: Gold's compact caption omits the
+per-three/cap-three payout; True Rail should say Holds the line; Spread's offer
+subtitle incorrectly says Charm. The art communicates these identities and
+signals; UI wording belongs to the coordinator. No missing art hook remains.
+
+Timer: initial automated work 06:24:35 UTC, interrupted before checkpoint;
+owner resumed at 11:25:04 UTC with a new deadline of 11:35:04 UTC. Fetch found
+coordinator already merged; no rebase, force-push, main push or PR.
+
+## Historical checkpoints
+
 IN_PROGRESS, Session 11 (2026-12-01 23:53:45 UTC; deadline December 2 00:03:45).
 Coordinator 61739d5 already integrated by f6abff7. AV-S1 remains DONE at 4ff9e46.
 

@@ -137,3 +137,22 @@ pin_mod.spread and pin_mod.strongbox; icon/card/in_play/rarity_treatment/activat
 sound/reduced_motion where applicable. Reuse the ledger's existing sources; no
 new art or provenance. Static catalogue/resource audit only; no new captures.
 Native remaining evidence stays Strongbox under Rust and Spread relink/repair.
+
+Session 21 before-work plan (2026-12-03 06:24:35–06:34:35 UTC):
+Strongbox and Spread remaining native evidence. Reuse all existing authored
+sources/slots. Extend JAVS2 with actual two-gutter standing Strongbox under Rust;
+no success cue/audio/payout. Log a temporary alternate-neighbour fixture (5->2)
+and Repair Bench mended-spot fixture at 5; inspect the production Pins map/deck
+and exact dim/active/restored state, then restore original inventory. No Wave17
+item art. Capture s2_rust_strongbox_denied and s2_spread_{alternate,repaired,
+restored}_{map,deck}. Validate unit/content, JAVS2 headless/rendered, texture
+policy and isolated Web. Audit completeness only after remaining evidence passes.
+
+Session 21 continued by owner request at 11:25:04 UTC, stop 11:35:04.
+Initial added negative frame passed art assertions but consumed one of the
+champion's two frames, leaving its normal target unreachable. As J03C26 does,
+log a journey-only target of current score +1 after the diagnostic gutters.
+No production balance assertion or mechanics change. All required six-slot
+resources and optional in_play material/attachments will be audited before flags.
+Spread in_play is optional under AuthoredBatches.SLOTS.default; its dynamic
+map/deck connector is covered by the native journey, not a placeholder resource.
