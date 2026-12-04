@@ -19,6 +19,7 @@ const ClubOptions = preload("res://src/clubhouse/clubhouse_options.gd")
 const GlossaryPage = preload("res://src/clubhouse/glossary_page.gd")
 const PlayerData = preload("res://src/persistence/player_data.gd")
 const DataFiles = preload("res://src/platform/data_files.gd")
+const ConfirmOverlay = preload("res://src/presentation/confirm_overlay.gd")
 const TutorialCoach = preload("res://src/presentation/tutorial_coach.gd")
 ## UI-13: the tutorial's practice lane always deals the same cards.
 const TUTORIAL_SEED := 7
@@ -47,7 +48,8 @@ var session_menu: Control
 var menu_list: VBoxContainer
 var resume: Button
 var options: Button
-var _restart_armed := false
+## UI-67: the pop-up that asks before Reset My Data, leaving a run and Restart Run.
+var confirm: ConfirmOverlay
 var lab: ThrowLab
 ## Throw settings shared by every session. UI-59 (owner, 2026-12-03: "Throw settings
 ## like sensitivity need to be persistent"): kept in settings.json beside the saves,
@@ -261,6 +263,8 @@ func _ready() -> void:
 	clubhouse.career_changed.connect(_save_career)
 	_build_session_menu()
 	_build_club_menu()
+	confirm = ConfirmOverlay.new()
+	add_child(confirm)
 	resized.connect(_place_menu)
 	_viewport_layout()
 	enter.pressed.connect(_start_session)
@@ -482,16 +486,32 @@ func _build_session_menu() -> void:
 	# PERF-1 (owner, 2026-11-21): resolution, texture detail and the performance log.
 	graphics_entry = add_menu_entry("Graphics", "GraphicsOptions", func(): pass, false)
 	graphics_entry.pressed.connect(func(): _open_page("graphics"))
-	back = add_menu_entry("Clubhouse", "BackToMenu", exit_to_clubhouse)
-	# Restart discards the attempt, so it asks once: the first press arms it.
+	# UI-67 (owner, 2026-12-04): leaving and restarting ask in a pop-up over the menu
+	# (Restart's button no longer changes to "Press Again"); Cancel leaves the menu open.
+	back = add_menu_entry("Clubhouse", "BackToMenu", func(): pass, false)
+	back.pressed.connect(ask_leave_run)
 	reset = add_menu_entry("Restart Run", "ResetSession", func(): pass, false)
-	reset.pressed.connect(func():
-		if _restart_armed:
+	reset.pressed.connect(ask_restart_run)
+
+## UI-67: "Leave the run?" Its run is saved, so Continue picks it up.
+func ask_leave_run() -> void:
+	var saved: bool = content.id not in ["tutorial", "practice"]
+	_ask("Leave This Run?" if saved else "Leave Practice?",
+		"Your run is saved. Continue it from the Clubhouse." if saved else "Head back to the Clubhouse.",
+		"Leave", func():
 			close_menu()
-			_start_session()
-		else:
-			_restart_armed = true
-			reset.text = "Discard This Run? Press Again")
+			exit_to_clubhouse())
+
+## UI-67: "Restart the run?" The run in progress is discarded.
+func ask_restart_run() -> void:
+	_ask("Restart Run?", "This run ends here and a new one begins. Its progress is lost.", "Restart", func():
+		close_menu()
+		_start_session(), true)
+
+## The pop-up, in the League's look during a run.
+func _ask(title: String, text: String, label: String, action: Callable, warning: bool = false) -> void:
+	confirm.theme = session_menu.theme if screen == "session" else null
+	confirm.ask(title, text, label, action, warning)
 
 ## PERF-1: the Graphics autoload (src/platform/graphics.gd).
 func graphics() -> Node:
@@ -663,6 +683,9 @@ func _build_player_data(sheet: Control) -> void:
 		_data_reset()
 		data_import.grab_focus())
 	data_cancel.hide()
+	# UI-67 (owner, 2026-12-04): "an option to reset data on that submenu", asked in a pop-up.
+	var reset_button := _button(club_data_list, "Reset My Data", "ResetPlayerData", 320)
+	reset_button.pressed.connect(ask_reset_player_data)
 	data_status = _data_caption("")
 	data_status.name = "PlayerDataStatus"
 	data_status.hide()
@@ -737,6 +760,27 @@ func _apply_import() -> void:
 	_load_career()
 	_load_settings()
 	save_notice = "Player data imported."
+	close_club_menu()
+	_show_menu()
+
+func ask_reset_player_data() -> void:
+	_data_reset()
+	_ask("Reset Player Data?", "Your Career, any run in progress, and your throw and sound settings are deleted from this device. This cannot be undone; export first to keep a copy.",
+		"Reset", reset_player_data, true)
+
+## UI-67: a fresh start on this device. Graphics stay, as they do on import.
+func reset_player_data() -> void:
+	store.clear("career")
+	store.clear("attempt")
+	var kept := {}
+	for key in SESSION_ONLY_SETTINGS:
+		if throw_settings.has(key): kept[key] = throw_settings[key]
+	throw_settings.clear()
+	throw_settings.merge(kept)
+	ClubOptions.SettingsPanel.with_defaults(throw_settings)
+	save_settings()
+	_load_career()
+	save_notice = "Player data reset."
 	close_club_menu()
 	_show_menu()
 
@@ -844,8 +888,6 @@ func add_menu_entry(label: String, node_name: String, action: Callable, closes: 
 
 func open_menu() -> void:
 	if screen != "session": return
-	_restart_armed = false
-	reset.text = "Restart Run"
 	session_menu.show()
 	if lab: lab.input_paused = true
 	resume.grab_focus()

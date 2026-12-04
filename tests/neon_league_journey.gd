@@ -185,7 +185,30 @@ func _matches_scroll(matches: Control) -> void:
 	var grid: Control = scroll.find_child("MatchesGrid", true, false)
 	var kinds: Control = matches.find_child("MatchKinds", true, false)
 	var page: ScrollContainer = lab.hud.result_sections.get_parent()
-	_check(grid.size.x > scroll.size.x + 100.0 and scroll.scroll_horizontal == 0, "the eight Divisions are wider than the frame (%.0f in %.0f)" % [grid.size.x, scroll.size.x])
+	_check(grid.size.x > scroll.size.x + 100.0, "the eight Divisions are wider than the frame (%.0f in %.0f)" % [grid.size.x, scroll.size.x])
+	# UI-68: the matches go to the last Division. Reduced motion is on: they are there at once.
+	for i in 4: await process_frame
+	var last: Control = grid.get_child(grid.columns - 1) # the last Division's heading
+	_check(not lab.hud.revealing_matches() and scroll.scroll_horizontal == lab.hud._matches_end(scroll) and last.text == "D8"
+		and scroll.get_global_rect().grow(1.0).encloses(last.get_global_rect()), "reduced motion: the matches open at D8, in view (%d)" % scroll.scroll_horizontal)
+	# With motion: a beat at D1, then a visible glide to D8.
+	print("J22L02 fixture: the reveal again with reduced motion off")
+	lab.hud.reduced_motion = false
+	scroll.scroll_horizontal = 0
+	lab.hud._reveal_last_division()
+	for i in 8: await process_frame
+	_check(lab.hud.revealing_matches() and scroll.scroll_horizontal == 0, "with motion the matches open at D1, then glide (%d)" % scroll.scroll_horizontal)
+	var seen := 0
+	var glide := 0
+	while lab.hud.revealing_matches() and glide < 180:
+		await process_frame
+		glide += 1
+		if scroll.scroll_horizontal > 0 and scroll.scroll_horizontal < lab.hud._matches_end(scroll): seen += 1
+	lab.hud.reduced_motion = lab.settings.reduced_motion
+	_check(scroll.scroll_horizontal == lab.hud._matches_end(scroll) and seen >= 10 and last.text == "D8"
+		and scroll.get_global_rect().grow(1.0).encloses(last.get_global_rect()),
+		"the matches scroll visibly (%d frames between) to D8, in view at the frame's right (%d of %d)" % [seen, scroll.scroll_horizontal, lab.hud._matches_end(scroll)])
+	await _capture("j22n_matches_revealed")
 	_check(page.get_v_scroll_bar().max_value <= page.size.y + 1.0, "portrait: the page holds everything without scrolling (%.0f of %.0f)" % [page.get_v_scroll_bar().max_value, page.size.y])
 	_check(lab.get_viewport_rect().encloses(matches.get_global_rect()), "the matches frame is on screen (%s)" % str(matches.get_global_rect()))
 	var kinds_at := kinds.get_global_rect().position
@@ -193,14 +216,14 @@ func _matches_scroll(matches: Control) -> void:
 	for i in 8:
 		for pressed in [true, false]:
 			var wheel := InputEventMouseButton.new()
-			wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+			wheel.button_index = MOUSE_BUTTON_WHEEL_UP # back toward D1
 			wheel.pressed = pressed
 			wheel.position = at
 			wheel.global_position = at
 			Input.parse_input_event(wheel)
 		await process_frame
 	await process_frame
-	_check(scroll.scroll_horizontal > 0 and kinds.get_global_rect().position == kinds_at and page.scroll_vertical == 0,
+	_check(scroll.scroll_horizontal < lab.hud._matches_end(scroll) and kinds.get_global_rect().position == kinds_at and page.scroll_vertical == 0,
 		"the wheel scrolls the matches sideways (%d), not the page; the kind names stay" % scroll.scroll_horizontal)
 	await _capture("j22n_matches_scrolled")
 	scroll.scroll_horizontal = 0

@@ -4,7 +4,8 @@ extends "res://tests/slice_journey.gd"
 ## for reproducible shops). Two engine processes share one save directory:
 ##   1 a fresh Career: Enter League is run 1 with a fresh seed; back to the
 ##     Clubhouse, Enter League again is run 2 with a different seed; Restart Run
-##     is run 3 with another; leave run 3 saved;
+##     is run 3 with another; leave run 3 saved. UI-67: leaving and Restart Run ask
+##     in a pop-up over the menu: Cancel and Escape change nothing;
 ##   2 restart: Continue resumes run 3 with its own saved seed (the shop and deck
 ##     streams follow it), and the Tutorial still uses its fixed seed.
 var stage := 1
@@ -29,20 +30,42 @@ func _enter() -> Dictionary:
 	lab = scene.lab
 	return {"attempt": int(scene.session.attempt), "seed": int(scene.session.seed), "lab_seed": int(lab.equipment_seed), "shop": int(lab.shop.rng_seed)}
 
+## Presses a control as a player does, without answering a pop-up it opens.
+func _press(control: Control) -> void:
+	await _reach(control)
+	control.grab_focus()
+	await _action("ui_accept")
+
+func _on_screen(control: Control) -> bool:
+	return control.is_visible_in_tree() and scene.get_viewport_rect().encloses(control.get_global_rect())
+
 func _stage_one() -> void:
 	_check(not scene.continue_button.visible, "a fresh Career has no run to continue")
 	await _focus_accept(scene.enter)
 	var first := await _enter()
 	_check(first.attempt == 1 and first.seed == first.lab_seed and first.seed != 1, "Enter League is run 1 with its own seed (%d)" % first.seed)
-	await _focus_accept(scene.back)
+	# UI-67: the menu's Clubhouse asks in a pop-up. Cancel keeps the run, and the menu.
+	await _press(scene.back)
+	_check(scene.confirm.visible and scene.confirm.heading.text == "Leave This Run?" and scene.confirm.cancel_button.has_focus() and scene.session_menu.visible,
+		"Clubhouse asks in a pop-up over the menu, Cancel focused ('%s')" % scene.confirm.heading.text)
+	_check(_on_screen(scene.confirm.confirm_button) and _on_screen(scene.confirm.cancel_button), "the pop-up's buttons are on screen")
+	await _capture("jseed_leave_popup")
+	await _press(scene.confirm.cancel_button)
+	_check(not scene.confirm.visible and scene.screen == "session" and scene.session_menu.visible and scene.back.has_focus(), "Cancel keeps the run and the menu")
+	await _press(scene.back)
+	await _action("ui_cancel")
+	_check(not scene.confirm.visible and scene.screen == "session" and scene.session_menu.visible, "Escape cancels the pop-up, not the menu")
+	await _focus_accept(scene.back) # then Leave
 	await _wait_for(func(): return scene.screen == "menu", "back in the Clubhouse")
 	await _focus_accept(scene.enter)
 	var second := await _enter()
 	_check(second.attempt == 2 and second.seed != first.seed and second.shop != first.shop,
 		"Enter League again is run 2 with a different seed (%d, then %d) and a different shop stream" % [first.seed, second.seed])
-	await _focus_accept(scene.reset)
-	_check(scene.reset.text.contains("Press Again"), "Restart Run asks to be pressed again")
-	await _focus_accept(scene.reset)
+	await _press(scene.reset)
+	_check(scene.confirm.visible and scene.confirm.heading.text == "Restart Run?" and scene.reset.text == "Restart Run" and int(scene.session.attempt) == 2,
+		"Restart Run asks in a pop-up; its button is unchanged ('%s')" % scene.confirm.heading.text)
+	await _capture("jseed_restart_popup")
+	await _press(scene.confirm.confirm_button)
 	var third := await _enter()
 	_check(third.attempt == 3 and third.seed not in [first.seed, second.seed], "Restart Run is run 3 with another seed (%d)" % third.seed)
 	print("JSEED runs %s" % str([first, second, third]))

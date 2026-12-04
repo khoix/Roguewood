@@ -10,7 +10,10 @@ extends "res://tests/slice_journey.gd"
 ##     nothing; then the export: the page says what it holds and waits; Cancel
 ##     changes nothing; Import again and Replace My Data: the Career, the run
 ##     (Continue Run 1) and the setting are this game's;
-##   3 restart: the imported Career, run and setting are still there.
+##   3 restart: the imported Career, run and setting are still there. UI-67: Reset
+##     My Data asks in a pop-up (it fits in landscape); Cancel changes nothing;
+##     Reset deletes the Career, the run and the settings;
+##   4 restart: still a fresh Career, no run, default settings.
 ## The Web's download and file picker are the browser's (src/platform/data_files.gd).
 var stage := 1
 
@@ -26,9 +29,10 @@ func _run() -> void:
 	await _wait_for(func(): return scene.screen == "menu", "menu")
 	if stage == 1: await _stage_one()
 	elif stage == 2: await _stage_two()
-	else: await _stage_three()
+	elif stage == 3: await _stage_three()
+	else: await _stage_four()
 	if "--inject-failure" in OS.get_cmdline_user_args(): _check(false, "Injected diagnostic failure")
-	if failures.is_empty(): print("ROGUEWOOD_JDATA_OK" if stage == 3 else "ROGUEWOOD_JDATA_STAGE%d_OK" % stage)
+	if failures.is_empty(): print("ROGUEWOOD_JDATA_OK" if stage == 4 else "ROGUEWOOD_JDATA_STAGE%d_OK" % stage)
 	quit(0 if failures.is_empty() else 1)
 
 ## The Clubhouse's captures: no match to describe.
@@ -165,3 +169,29 @@ func _stage_three() -> void:
 	_check(buttons.all(func(b): return screen.encloses(b.get_global_rect())) and about.get_global_rect().end.y <= buttons[0].get_global_rect().position.y,
 		"landscape: the Player Data page fits, its note above the buttons (%s; %s)" % [str(about.get_global_rect()), str(buttons.map(func(b): return b.get_global_rect()))])
 	await _capture("jdata_landscape")
+	await _reset_data()
+
+## UI-67: Reset My Data, asked in a pop-up over the page.
+func _reset_data() -> void:
+	var reset: Button = scene.club_data_list.get_node("ResetPlayerData")
+	var screen: Rect2 = scene.get_viewport_rect()
+	_check(screen.encloses(reset.get_global_rect()), "Reset My Data is on the page, on screen (%s)" % str(reset.get_global_rect()))
+	await _tap(reset)
+	var popup = scene.confirm
+	_check(popup.visible and popup.heading.text == "Reset Player Data?" and popup.cancel_button.has_focus()
+		and screen.encloses(popup.confirm_button.get_global_rect()) and screen.encloses(popup.message.get_global_rect()),
+		"Reset My Data asks in a pop-up that fits the landscape screen ('%s'; %s)" % [popup.heading.text, str(popup.card.get_global_rect())])
+	await _capture("jdata_reset_popup")
+	await _tap(popup.cancel_button)
+	_check(not popup.visible and scene.club_data_list.visible and int(scene.career.attempts) == 1 and scene.store.read("attempt").ok, "Cancel changes nothing")
+	await _tap(reset)
+	await _tap(popup.confirm_button)
+	await _wait_for(func(): return not scene.club_menu.visible and scene.screen == "menu", "back in the Clubhouse after the reset")
+	_check(int(scene.career.attempts) == 0 and not scene.continue_button.visible and not scene.store.read("career").ok and not scene.store.read("attempt").ok
+		and is_equal_approx(float(scene.throw_settings.sensitivity), 0.4) and scene.notice.text.contains("reset"),
+		"Reset: a fresh Career, no run, default settings (%s; %s)" % [scene.notice.text, str(scene.throw_settings.sensitivity)])
+	await _capture("jdata_reset")
+
+func _stage_four() -> void:
+	_check(int(scene.career.attempts) == 0 and not scene.continue_button.visible and is_equal_approx(float(scene.throw_settings.sensitivity), 0.4),
+		"after a restart the reset holds: a fresh Career, no run, default settings")
