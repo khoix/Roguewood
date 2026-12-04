@@ -83,7 +83,8 @@ func _run() -> void:
 	if not scene.session_menu.visible or not scene.resume.has_focus(): failures.append("the menu did not open on Resume")
 	scene.reset.grab_focus()
 	await _accept()
-	if scene.session.get("score") != 999 or not scene.session_menu.visible: failures.append("the first Restart press must only ask")
+	if scene.session.get("score") != 999 or not scene.session_menu.visible or not scene.confirm.visible: failures.append("Restart must only ask, in a pop-up (UI-67)")
+	scene.confirm.confirm_button.grab_focus()
 	await _accept()
 	# The owner (2026-11-19): Restart Run is a fresh run: the next run number and its
 	# own seed, with the score and Division back at the start.
@@ -99,6 +100,9 @@ func _run() -> void:
 	scene.menu_button.grab_focus()
 	await _accept()
 	scene.back.grab_focus()
+	await _accept()
+	if not scene.confirm.visible: failures.append("Clubhouse must ask in a pop-up (UI-67)")
+	scene.confirm.confirm_button.grab_focus()
 	await _accept()
 	await _wait_for(func(): return scene.screen == "menu", "return", 6000) # UI-25: a 3.3 s fade out
 	await _capture("returned")

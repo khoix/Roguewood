@@ -95,6 +95,12 @@ func _reach(control: Control) -> void:
 ## UI-5b: a tapped offer opens large; a player then presses Buy (or Back when it
 ## cannot be bought).
 func _confirm(control) -> void: # untyped: a pressed row may already be freed
+	# UI-67: the match menu's Clubhouse and Restart Run ask in a pop-up; a player who
+	# meant it presses its confirm button (JSEED checks the pop-up itself).
+	if scene != null and scene.get("confirm") != null and scene.confirm.visible and is_instance_valid(control) and control in [scene.back, scene.reset]:
+		scene.confirm.confirm_button.grab_focus()
+		await _action("ui_accept")
+		return
 	if scene == null or scene.lab == null or not is_instance_valid(control): return
 	var shop: Control = scene.lab.shop_panel
 	if shop.offer_sheet.visible and control in shop.offer_buttons:
