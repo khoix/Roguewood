@@ -1,5 +1,7 @@
 # AV-S4 — Salvage repair pieces, upgrades and Kit
 
+Current checkpoint: Session 2 below; Salvage **17/32**, flags still false.
+
 IN_PROGRESS. Session 1, 2026-12-04 11:17:47–11:27:47 UTC timebox.
 Finished Salvage art: **17/32**. AV-S3 is complete; this identity checkpoint
 keeps all AV-S4 artwork/effects_audio flags false. AV-S5/Royal not started.
@@ -81,3 +83,64 @@ Final isolated Web PASS (79s), including DATA-1 browser checks. index.pck is
 unchanged; text-file EOF whitespace corrected before the final clean diff check.
 Four identity sets ready for coordinator integration; AV-S4 remains IN_PROGRESS,
 Salvage 17/32. Stop at this coherent checkpoint; resume effects as recorded above.
+
+
+## Session 2 — repair resources and native causal evidence
+
+2026-12-04 13:43:48 UTC, ten-minute timebox. Fetched and merged coordinator
+a7eb0c1 (UI-67/68/69). Read current brief, AGENTS, claims, roadmap and changed
+handoffs. No rules, economy, persistence or coordinator UI behavior edits.
+
+Patched Pin, Patch and Quick Fix now have activation/sound/reduced resources.
+Patched Pin has an object-space wood/tin/rivet shader on the unchanged physics
+body; Patch has a stitched cloth visual attachment. Original code-authored art
+and deterministic foley (wood 530Hz, metal stitch taps1150Hz, wrench780Hz), mono
+22050Hz, peak -6.745dBFS. Recipes/hashes: assets/audio/salvage_s4_sources.json,
+tools/author_salvage_s4_audio.py and ASSET-LEDGER. Existing PNGs unchanged.
+
+Causal scoring projection uses the effective Rust loadout's exact effect-index
+ownership, positive fallen add_value only; no inferred payment from ownership.
+Quick Fix reuses the existing confirmed tactic signal/audio. Its persistent icon
+uses card_hand.status_row, shown from match_mended without replaying sound.
+The Pins view reads the effective loadout: gold ticks for protected modifications,
+gray slashes for suppressed ones, and a short Patch thread to protected neighbours.
+No runtime shader-feature toggling added. Patch effects respect Sound & Effects.
+
+JAVS4 extends C26's real throws and native Quick Fix confirm, retaining its
+independent bank oracle and protected/unprotected Brass Cap checks. Checks paid
+pin/Patch amounts and positions, sound dispatch, reduced cues, attached geometry,
+Quick Fix status parent, Rust map states1/6/10 protected versus4 suppressed and
+Patch link6→10. Captures are artifacts/av-s4/repair/{headless,rendered}/s4_*.png:
+in_play, paid_pin_patched, paid_pin_mod_patch, quick_fix, rust_map_portrait and
+rust_map_landscape. Registered QA and CI art shard.
+
+Initial unit53s/content17s/JAVS4 headless61s/rendered67s PASS. With protection map,
+unit52s/content16s/headless57s/rendered66s PASS. Visual review caught a pin-number
+mark collision and a landscape capture before the sheet reopened after resize;
+marks moved to bottom-right, input waits for layout and asserts sheet visibility.
+Final revised-journey and Web results follow below. No hardware audio listening
+or phone claim; Dummy driver checks dispatch only.
+
+Exact resume (supersedes Session1): finish these three repair items' native
+normal/reduced-flash, mute/skip/effects-off and quiet/no-Rust/restored-state evidence;
+inspect in-play close views of Patched Pin and stitched Patch (wide lane capture
+is not a close material review). Check Quick Fix status clears with the match and
+is suppressed by effects-off. Audit all slots, then enable three pairs of flags.
+Keep the existing four identities. After these three, remaining AV-S4 identities
+and effects: Strip and Refit, Elbow Grease, Repair Bench, Scrap Stall; Kit slot
+audit remains. AV-S5 follows; Royal stays blocked. Recommended Medium–High.
+Salvage remains **17/32 finished**. This scheduled session ran; no new schedule.
+
+Final revised JAVS4 PASS: headless49s, rendered56s. Inspected final landscape
+Pins sheet: all pin numbers clear, protected1/6/10 ticks and suppressed4 slash,
+Patch6→10 thread, complete centred description. Quick Fix icon visible at the
+hand's top-left status row. Native screenshot evidence now matches assertions.
+Semantic catalogue audit PASS: eleven new resource slots only, no flag/rule changes.
+Audio hashes, texture policy, Python syntax and staged diff checks PASS.
+
+Coordinator merge commit: 6a4a791. No rebase, force-push, main push or PR.
+The pending settings/close-view work is a technical gap, not an owner approval gate.
+
+Final isolated Web PASS (75s), including browser player-data flow. index.pck is
+55,023,424 bytes (55.02 MB), below the unchanged 60 MB budget. Stop here;
+resume Session2's remaining technical evidence. Salvage finished count:17/32.

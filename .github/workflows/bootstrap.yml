@@ -423,6 +423,8 @@ jobs:
       - name: Salvage repair identities (AV-S4 checkpoint)
         if: matrix.shard == 'art'
         run: |
+          python3 tools/qa.py e2e --journey JAVS4
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS4 --rendered
           python3 tools/qa.py e2e --journey JAVS4S
           xvfb-run -a python3 tools/qa.py e2e --journey JAVS4S --rendered
           python3 tools/qa.py e2e --journey JAVS4C

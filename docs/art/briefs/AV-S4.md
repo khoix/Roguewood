@@ -28,3 +28,12 @@ A battered open steel toolbox holding contrasting timber, tin and rubber bowling
 pins and a scuffed ball, compact isolated group. Original transparent OpenAI PNG,
 immutable source prompt/hash; no donor. Add to JAVS4C/B, not Shop (kit is not sold).
 This reaches four identity sets; no further sets or abilities this session.
+
+Session 2 before-work (2026-12-04 13:43:48 UTC, ten minutes): pin.patched,
+pin_mod.patch, consumable.quick_fix activation/sound/reduced resources, Patched Pin
+wood/tin material and Patch stitched overlay. Three abilities; reuse painted art.
+Read-only effect-index projection uses effective Rust loadout. Quick Fix reuses
+confirmed tactic signal. Original deterministic wood/cloth/metal foley; no donors.
+JAVS4 extends C26's native throws and independent scoring; captures paid pin/Patch,
+Quick Fix, Rust-protected versus suppressed overlays. Flags remain false pending
+complete mode/audio/in-play evidence. No runtime shader-feature toggles.

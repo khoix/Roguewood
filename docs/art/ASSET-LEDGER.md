@@ -1995,3 +1995,13 @@ Sound SHA256 `1be6ae77847a239cfb32c6ff6a424b5139b74a7e5b22d744c94a27bd2e785d1d`.
 - Prompt: source.AV-S4-kit.txt beside the PNG.
 - SHA256: `cb79fbfd236646d18410d3a018689410bfe6078821ac2833a7e737ea106bc610`.
 - OpenAI service terms apply, no exclusive copyright claim. No audio this session.
+
+## AV-S4 repair presentation/audio (2026-12-04)
+
+Original code-authored wood/tin shader, stitched Patch overlay, repair glyphs and
+Rust protection map; existing painted identities reused intact. Original synthetic
+foley, no donor recordings. Reproduce with tools/author_salvage_s4_audio.py;
+mono 22050 Hz, peak -6.745 dBFS, manifest assets/audio/salvage_s4_sources.json.
+- pin.patched: wood 530 Hz, 0.3s, SHA256 `dc78f7955e45503c3a81b6c2a4032c44e89a8151aa22cdf8d8cf0894a3680d31`.
+- pin_mod.patch: metal 1150 Hz, 0.26s, SHA256 `59d1261bb44704c3d4d2111462680374ab78a61d01c2e3e06e40166b813ff031`.
+- consumable.quick_fix: metal 780 Hz, 0.38s, SHA256 `8f872ebc10f89f73b7a344735b27aa0bd381e6cce4228e5ab133ccd089a913a2`.
