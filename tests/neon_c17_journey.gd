@@ -80,11 +80,9 @@ func _run() -> void:
 		"keep cards fill the section's height (%.0f of %.0f) or its width" % [hand_cards[0].size.y, tallest])
 	_check(not lab.card_hand.get_global_rect().intersects(lab.score_panel.get_global_rect()), "the keep section stays above the review")
 	var panel = lab.score_panel
-	var wrapped: Array = panel.log_list.get_children().filter(func(l): return l is Button and l.size.y > panel.log_font * 2.0)
-	# UI-12: the size fits the 75th-percentile line, so only the longer quarter may wrap.
-	var lines: int = panel.log_list.get_children().filter(func(l): return l is Button).size()
-	_check(panel.log_font == panel.LOG_MIN or wrapped.size() <= int(ceil(lines * (1.0 - panel.LOG_FIT_SHARE))),
-		"a log scaled to %d px wraps only its longest quarter (%d of %d wrap)" % [panel.log_font, wrapped.size(), lines])
+	# UI-71: the log's size follows the review's width only, never its lines.
+	_check(panel.log_font == panel.size_for_width(panel.log_scroll.size.x) and panel.log_list.get_children().all(func(l): return not l is Button or l.get_theme_font_size("font_size") == panel.log_font),
+		"the log is %d px, set by the review's width (%.0f), on every line" % [panel.log_font, panel.log_scroll.size.x])
 	var first: Button = lab.card_hand.buttons.values()[0]
 	var kept: String = lab.keep_card
 	await _tap(first)

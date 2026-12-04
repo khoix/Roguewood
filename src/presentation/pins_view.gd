@@ -121,6 +121,7 @@ func open(rack: Array, reserves: Array, hint: String) -> void:
 	for i in reserves.size():
 		var entry: Dictionary = reserves[i] if reserves[i] is Dictionary else {}
 		_add(reserves_row, "Reserve_%d" % (i + 1), entry, "R%d" % (i + 1), Vector2(floorf(pin * 1.0), floorf(pin * 0.8)))
+		_bench(_tiles[-1])
 	if reserves.is_empty():
 		_label(reserves_row, "NoReserves", 16, "No reserve slots")
 	detail.text = hint
@@ -146,6 +147,28 @@ func _add(parent: Control, node_name: String, entry: Dictionary, caption: String
 		tile.modulate.a = 0.55
 	tile.pressed.connect(func(): select(node_name))
 	_tiles.append(tile)
+
+## UI-70 (owner, 2026-12-04: the reserve slots "look too much like the regular pin
+## slots ... varied ... in a minimalistic way"): a reserve is on the bench, not the
+## deck: a plain thin sea-glass outline on a darker fill instead of the rack's brass
+## frame, and its number in sea-glass. The selection ring and focus stay as the rack's.
+const BENCH_FILL := Color("0e1a1f")
+const BENCH_LINE := Color(UiTheme.SEA_GLASS, 0.5)
+
+static func bench_style(hover: bool = false) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = BENCH_FILL.lightened(0.06) if hover else BENCH_FILL
+	style.border_color = Color(UiTheme.SEA_GLASS, 0.75) if hover else BENCH_LINE
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	return style
+
+func _bench(tile: Button) -> void:
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		tile.add_theme_stylebox_override(state, bench_style(state in ["hover", "pressed"]))
+	var number := tile.get_node_or_null("Number") as Label
+	if number != null: number.add_theme_color_override("font_color", UiTheme.SEA_GLASS)
+	tile.set_meta("bench", true)
 
 ## Shows the description of the tile with this name, and rings it.
 func select(node_name: String) -> void:
