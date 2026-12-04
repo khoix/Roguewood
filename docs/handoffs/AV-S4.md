@@ -1,6 +1,7 @@
 # AV-S4 — Salvage repair pieces, upgrades and Kit
 
-Current checkpoint: Session 2 below; Salvage **17/32**, flags still false.
+Current checkpoint: Session 3 below; Salvage **20/32**. Patched Pin, Patch and
+Quick Fix DONE; AV-S4 remains IN_PROGRESS.
 
 IN_PROGRESS. Session 1, 2026-12-04 11:17:47–11:27:47 UTC timebox.
 Finished Salvage art: **17/32**. AV-S3 is complete; this identity checkpoint
@@ -144,3 +145,64 @@ The pending settings/close-view work is a technical gap, not an owner approval g
 Final isolated Web PASS (75s), including browser player-data flow. index.pck is
 55,023,424 bytes (55.02 MB), below the unchanged 60 MB budget. Stop here;
 resume Session2's remaining technical evidence. Salvage finished count:17/32.
+
+
+## Session 3 — first three repair items DONE
+
+2026-12-04 18:44:49 UTC, fifteen-minute timebox. Fetched origin and merged
+coordinator 888c4e4 with merge commit f5135c6 (UI-70 through UI-74). Read current
+prompt, AGENTS, claims, roadmap and relevant handoffs. No production art, rules,
+economy, save or coordinator UI changes this session. Existing identities,
+materials and foley reused; original PNG and all three audio hashes verified.
+
+Completed IDs: **pin.patched, pin_mod.patch, consumable.quick_fix**. Their six
+required slots resolve; pin and modification also retain their in_play resources.
+Exactly six catalogue booleans changed: artwork/effects_audio true for those IDs.
+No other catalogue fields changed. Salvage finished count: **20/32**.
+
+JAVS4N/M/K/R/F/E share a native C26-derived settings journey: normal, muted,
+skipped, reduced motion, reduced flash and effects off. Actual settings inputs,
+throws and Quick Fix confirmation retain C26's independent bank oracle. A gutter
+frame pays neither repair item and dispatches neither sound; no-Rust state has no
+protection markers. Paid repair glyphs follow effects/motion settings, mute
+suppresses audio, and skipped scoring events dispatch no sound. Quick Fix status
+is absent before use, visible after confirmed use, suppressed by effects-off and
+hidden at match completion. Native Clubhouse/Continue restores its status without
+replaying the activation or sound. Normal mode additionally captures diagnostic
+close cameras on the production pin bodies, asserting unchanged mass/colliders.
+These camera views are material evidence, not new gameplay cameras.
+
+All six modes passed headless and rendered. Final headless N53s/M54s/K25s,
+R62s/F59s/E62s; rendered N92s/M85s/K27s/R54s/F51s/E49s. The initial N/M/K headless
+runs preceded the argument-parser fix and are superseded by the final runs;
+all final logs explicitly name their requested mode. Registered in qa.py and CI.
+Unit43s/content12s PASS. Texture policy changed no imports; Python syntax,
+semantic catalogue audit, audio/source hashes and diff checks PASS.
+
+Inspected normal close views: timber grain, tin belly plate and copper rivets;
+separate teal cloth Patch with copper cross-stitches. Inspected restored Quick Fix
+status, effects-off absence and the landscape reduced-motion paid Patch capture:
+status is in the hand row, paid amount remains readable, no input obstruction.
+No physical phone or hardware audio listening claim; Dummy audio checks dispatch.
+Captures remain ignored and reproducible:
+- artifacts/av-s4/settings/<mode>/rendered/s4_settings_*.png
+- normal/s4_settings_detail_{1,6}.png — close production materials.
+- normal/s4_settings_restored.png — native Continue, no replay.
+- reduced/s4_settings_paid_pin_mod_patch.png — landscape static paid cue.
+- effects_off/s4_settings_quick_fix.png — cosmetic status suppressed.
+
+Exact resume (supersedes Sessions1/2): **continue AV-S4 with Strip and Refit,
+Elbow Grease, Repair Bench and Scrap Stall identities** (four-set ceiling); read
+E18-C26/C27 and write the before-work brief. Reuse finished first-three resources.
+Then supply their effects in batches of at most three abilities, preserving native
+paid/quiet, settings and sound evidence. Repair Bench must show its selected mend
+on the rack map and Pins description. Audit remaining Salvage Kit slots against
+selection behavior; its card/icon/rarity are already supplied, flags still false.
+Finish AV-S4 and push, then AV-S5. Royal remains blocked until all 32 Salvage items
+are finished and AV-S3/S4/S5 pushed. Recommended effort Medium–High.
+No new automation requested or created. Final isolated Web result follows below.
+
+Final isolated Web PASS (72s), including browser player-data checks. index.pck is
+55,024,464 bytes (55.02 MB), below the unchanged 60 MB budget. Checkpoint includes
+no production resource changes beyond the six completion flags. Stop at this
+coherent checkpoint; exact resume above. Salvage finished count: **20/32**.

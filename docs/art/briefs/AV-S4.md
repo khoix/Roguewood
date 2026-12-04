@@ -37,3 +37,10 @@ confirmed tactic signal. Original deterministic wood/cloth/metal foley; no donor
 JAVS4 extends C26's native throws and independent scoring; captures paid pin/Patch,
 Quick Fix, Rust-protected versus suppressed overlays. Flags remain false pending
 complete mode/audio/in-play evidence. No runtime shader-feature toggles.
+
+Session3 before-work (2026-12-04 18:44:49 UTC, fifteen minutes): finish evidence
+for pin.patched, pin_mod.patch, consumable.quick_fix; no new identity/ability sets.
+JAVS4 settings variants drive native controls, gutter/paid frames, Quick Fix,
+leave/Continue restore, and diagnostic close cameras on production bodies. Keep
+C26's independent scoring oracle. Check normal/mute/skip/reduced/flash/effects-off,
+then all-slot audit and completion flags only when passed. Existing sources reused.

@@ -236,6 +236,12 @@ JOURNEYS["JAVS1N"] = ("res://tests/salvage_s1_negative_journey.gd", "ROGUEWOOD_S
 CONTENT["JAVS1N"] = "salvage_c20"
 JOURNEYS["JAVS1COPY"] = ("res://tests/salvage_s1_copy_journey.gd", "ROGUEWOOD_SALVAGE_S1_COPY_OK", "artifacts/av-s1/copy", tuple("s1_copy_" + case for case in ["multiplier", "payout", "zero", "missing"]), 300, ["--fixed-fps", "60"])
 CONTENT["JAVS1COPY"] = "salvage_c20"
+for suffix, mode in [("N","normal"),("M","muted"),("K","skipped"),("R","reduced"),("F","flash"),("E","effects_off")]:
+    captures = ("s4_settings_quiet", "s4_settings_quick_fix", "s4_settings_finished")
+    if mode != "skipped": captures += ("s4_settings_paid_pin_patched", "s4_settings_paid_pin_mod_patch")
+    if mode == "normal": captures += ("s4_settings_detail_1", "s4_settings_detail_6", "s4_settings_restored")
+    JOURNEYS["JAVS4"+suffix] = ("res://tests/salvage_s4_settings_journey.gd", "ROGUEWOOD_J03C26_OK", "artifacts/av-s4/settings/"+mode, captures, 600, ["--fixed-fps", "60", "--repair-mode="+mode])
+    CONTENT["JAVS4"+suffix] = "salvage_c20"
 JOURNEYS["JAVS4"] = ("res://tests/salvage_s4_art_journey.gd", "ROGUEWOOD_J03C26_OK", "artifacts/av-s4/repair", ("s4_in_play", "s4_quick_fix", "s4_paid_pin_patched", "s4_paid_pin_mod_patch", "s4_rust_map_portrait", "s4_rust_map_landscape"), 600, ["--fixed-fps", "60"])
 CONTENT["JAVS4"] = "salvage_c20"
 JOURNEYS["JAVS4S"] = ("res://tests/salvage_s4_shop_journey.gd", "ROGUEWOOD_SALVAGE_S4_SHOP_OK", "artifacts/av-s4/shop", tuple("s4_shop_" + item + "_" + view for item in ["pin_patched", "pin_mod_patch", "consumable_quick_fix"] for view in ["portrait", "landscape"]), 300, ["--fixed-fps", "60"])

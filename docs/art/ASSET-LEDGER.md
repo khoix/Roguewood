@@ -2005,3 +2005,8 @@ mono 22050 Hz, peak -6.745 dBFS, manifest assets/audio/salvage_s4_sources.json.
 - pin.patched: wood 530 Hz, 0.3s, SHA256 `dc78f7955e45503c3a81b6c2a4032c44e89a8151aa22cdf8d8cf0894a3680d31`.
 - pin_mod.patch: metal 1150 Hz, 0.26s, SHA256 `59d1261bb44704c3d4d2111462680374ab78a61d01c2e3e06e40166b813ff031`.
 - consumable.quick_fix: metal 780 Hz, 0.38s, SHA256 `8f872ebc10f89f73b7a344735b27aa0bd381e6cce4228e5ab133ccd089a913a2`.
+
+AV-S4 Session3 completion audit (2026-12-04): no new sources. Original repair atlas
+and the three WAV hashes above verified unchanged. Native close production views
+and six settings modes complete evidence for pin.patched, pin_mod.patch and
+consumable.quick_fix; both art flags now true. See AV-S4 handoff Session3.
