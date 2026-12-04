@@ -304,6 +304,7 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
   - **Fourth notes (2026-12-04, after PR #79):**
     - **UI-65:** League's End's matches grid was Divisions down, kinds across, and scrolled with the page. DONE: the matches sit in their own thin brass frame, kinds down a fixed column, Divisions across and scrolling sideways; larger score text; the portrait shrinks before the page would scroll (handoffs/UI-65.md).
     - **UI-66:** with too few Divisions to span the frame, the chips widen to fill it (handoffs/UI-65.md).
+    - **PR #80** opened 2026-12-04 for UI-65 and UI-66 (CI PASS on `2d06966`).
     - **Codex's prompt** updated for what changed since Wave 16's close (docs/prompts/codex-wave17-session.md); Codex had not started Wave 17.
   - **PR #77** (opened 2026-12-03 after CI passed on `fd4f590`): these four fixes, mid-wave. Owner, 2026-12-03: "How am I supposed to test the change if you don't open a PR?" The web preview deploys only from main, so fixes the owner must test open their own PR once CI passes, without waiting for the wave to close.
   - **PERF-7:** stalls of 5 to 9 s just after releasing the ball, late in a Salvage run, on the phone. The log now times physics and the lane's own render; the Salvage and Neon overlays no longer switch their material's emission. DONE as instrumentation and a likely fix; the cause is unconfirmed (handoffs/PERF-7.md).
