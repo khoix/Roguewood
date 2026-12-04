@@ -719,10 +719,45 @@ func show_result(title: String, body: String, won: bool, retry_label: String = "
 	result_title.visible = sections.is_empty() # the sections carry a shorter headline
 	_build_sections(sections, won)
 	_fit_result()
+	_reveal_last_division()
 	retry_button.text = "New Run" if won else retry_label
 	endless_button.hide()
 	result.show()
 	retry_button.grab_focus()
+
+## UI-68 (owner, 2026-12-04: "have the Matches window open and visually scroll to
+## the last division"): once the sheet has settled, a beat at D1, then the matches
+## ease sideways to the last Division played. Reduced motion jumps there. A touch,
+## click or wheel on the matches stops the glide where it is.
+const REVEAL_WAIT := 0.45
+const REVEAL_TIME := 0.9
+var matches_scroll: ScrollContainer
+var _reveal: Tween
+
+func _reveal_last_division() -> void:
+	if _reveal != null: _reveal.kill()
+	var scroll := matches_scroll
+	if scroll == null: return
+	for i in 6: # after _fit_result's four frames, so the widths are final
+		await get_tree().process_frame
+		if not is_instance_valid(scroll) or not scroll.is_visible_in_tree(): return
+	var end := _matches_end(scroll)
+	if end <= 0: return
+	if reduced_motion:
+		scroll.scroll_horizontal = end
+		return
+	_reveal = create_tween()
+	_reveal.tween_interval(REVEAL_WAIT)
+	_reveal.tween_property(scroll, "scroll_horizontal", end, REVEAL_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+## How far the matches scroll at most: the last Division's column at the right edge.
+static func _matches_end(scroll: ScrollContainer) -> int:
+	var bar := scroll.get_h_scroll_bar()
+	return int(maxf(bar.max_value - bar.page, 0.0))
+
+## True while the matches are gliding to the last Division.
+func revealing_matches() -> bool:
+	return _reveal != null and _reveal.is_valid() and _reveal.is_running()
 
 ## The result reads as one centred block: the body takes the height its text needs
 ## (scrolling only when the sheet cannot hold it), not all the height there is.
@@ -760,6 +795,7 @@ func _build_sections(sections: Dictionary, won: bool) -> void:
 		result_view.remove_child(child)
 		child.queue_free()
 	result_view.visible = not sections.is_empty()
+	matches_scroll = null
 	if sections.is_empty(): return
 	# UI-11: a rival's parting shot is a quote, set a little smaller than a title.
 	var headline := _label(result_view, "ResultHeadline", 28 if bool(sections.get("quip", false)) else 34)
@@ -844,6 +880,10 @@ func _matches_frame(matches: Array) -> Control:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(scroll)
+	matches_scroll = scroll
+	scroll.gui_input.connect(func(event): # the player takes over from the glide
+		if event is InputEventMouseButton or event is InputEventScreenTouch or event is InputEventScreenDrag:
+			if _reveal != null: _reveal.kill())
 	var pad := MarginContainer.new() # room under the chips for the scroll bar
 	pad.add_theme_constant_override("margin_bottom", 12)
 	pad.mouse_filter = Control.MOUSE_FILTER_PASS
