@@ -55,3 +55,10 @@ peg marks per modified pin, paired steel outlines for confirmed ×2; static unde
 reduced motion/flash. Original deterministic metal foley, no donor recordings.
 Extend JAVS3 paid captures and Rust/modified silence assertions; existing bank
 checks retained. Scrap Dealer sale/replacement hook deferred. Flags stay false.
+
+Session 5 before-work (2026-12-04 08:39:37 UTC; ten minutes): Scrap Dealer's
+activation/sound/reduced slots and read-only shop ledger presentation. Existing
+AV-S3b source reused, original coin-drop glyph and deterministic metal coin foley.
+Observe only new positive item_income rows for this ID; initialize cursor on a
+new run to avoid historical replay. Native sale/replacement/cancel/self-sale,
+normal/reduced/muted/effects-off evidence in JAVS3D. No economy/UI rule changes.

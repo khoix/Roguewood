@@ -1,6 +1,6 @@
 extends RefCounted
-## Material Charms annotate only resolver-projected, nonzero scoring events.
-const IDS = ["charm.tin_tally", "charm.rubber_band", "charm.cast_iron", "charm.workshop", "charm.bare_metal"]
+## Charms annotate confirmed scoring events or the Dealer's credited sale amount.
+const IDS = ["charm.tin_tally", "charm.rubber_band", "charm.cast_iron", "charm.workshop", "charm.bare_metal", "charm.scrap_dealer"]
 const FONT = preload("res://assets/ui/fonts/PixelifySans.ttf")
 static func draw_cue(view: Control, c: Vector2, t: float, ink: Color) -> bool:
 	var id: String = view.style.item_id
@@ -9,6 +9,11 @@ static func draw_cue(view: Control, c: Vector2, t: float, ink: Color) -> bool:
 	var amount := int(view.details.get("amount",0))
 	var lift := 0.0 if view.still else sin(t*PI)*3.0
 	if view.identity: view.draw_texture_rect(view.identity,Rect2(c-Vector2(17,23),Vector2(34,34)),false)
+	if id == "charm.scrap_dealer":
+		view.draw_arc(c+Vector2(0,-28+lift),4,0,TAU,16,ink,2,true)
+		view.draw_line(c+Vector2(-25,14),c+Vector2(25,14),ink,2,true)
+		view.draw_string(FONT,c+Vector2(-31,27),"+$%d" % amount,HORIZONTAL_ALIGNMENT_CENTER,62,11,ink)
+		return true
 	if id == "charm.bare_metal":
 		for side in [-1,1]: view.draw_rect(Rect2(c+Vector2(side*23-3,-22-lift),Vector2(6,30)),ink,false,2)
 		view.draw_string(FONT,c+Vector2(-31,27),"×%d MULT" % amount,HORIZONTAL_ALIGNMENT_CENTER,62,11,ink)

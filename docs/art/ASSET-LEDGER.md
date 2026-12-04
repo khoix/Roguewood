@@ -1968,3 +1968,12 @@ foley via tools/author_salvage_s3b_audio.py and author_foley.py, no donor sample
 Mono 22050 Hz PCM; peaks -6.745 dBFS; recipes/RMS in salvage_s3b_sources.json.
 - charm.workshop: 740 Hz, 0.3 s; SHA256 `09f6cfdb61baa1728d8fbbd1bca9d23cbf60e5663ca084bba9c2ba3bad513128`.
 - charm.bare_metal: 960 Hz, 0.36 s; SHA256 `283189e5d1a106b4052e480cf12431be7893cc9ae53be54f7ce402548b3bc6a6`.
+
+### AV-S3 — Scrap Dealer confirmed shop payout (2026-12-04)
+
+Original code-drawn dropping coin/counter line in salvage_s3_glyph.gd;
+read-only ledger presentation in salvage_s3_shop.gd. AV-S3b atlas reused intact
+for reduced resource. Original deterministic 1640 Hz metal coin foley, two taps,
+0.32s mono 22050 Hz PCM, peak -6.745 dBFS. No donor samples. Authoring script
+`tools/author_salvage_s3d_audio.py`; recipe/levels in salvage_s3d_sources.json.
+Sound SHA256 `1be6ae77847a239cfb32c6ff6a424b5139b74a7e5b22d744c94a27bd2e785d1d`.

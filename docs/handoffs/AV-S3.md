@@ -1,8 +1,8 @@
 # AV-S3 — Salvage Charm art
 
-Current checkpoint (Session 4): **14/32 Salvage items finished**. Tin Tally,
-Rubber Band and Cast Iron DONE; other three identities painted, effects pending.
-Session 4 at the end is the current resume; earlier sections are history.
+Current checkpoint (Session 5): **17/32 Salvage items finished**. All six AV-S3
+Charms DONE, artwork/effects_audio true. Session 5 at the end is the current
+resume; earlier sections are history.
 
 IN_PROGRESS. Session 1, 2026-12-03, 22:27:40–22:37:40 UTC timebox.
 Finished Salvage items: **11 of 32**; this identity checkpoint does not increase
@@ -238,3 +238,54 @@ Coordinator merged at 70c545f; no force/rebase/main push or PR. Web result below
 
 Final isolated Web PASS (70s), including the coordinator's new DATA-1 browser
 checks: index.pck 54,545,424 bytes (54.55 MB), below the unchanged 60 MB budget.
+
+
+## Session 5 — AV-S3 complete
+
+2026-12-04 08:39:37 UTC, ten-minute timebox. Fetched and merged coordinator
+f2c1a84 with merge commit 03f320f. Read merged brief, AGENTS, Wave 17 roadmap,
+claims and prior checkpoints; respected coordinator ownership.
+
+Scrap Dealer now has all six slots. Original 0.32-second mono 22050 Hz metal
+coin foley, peak -6.745 dBFS; reproducible recipe and hashes in
+assets/audio/salvage_s3d_sources.json and ASSET-LEDGER. Existing AV-S3b painted
+identity reused without edits. Coin-drop glyph and actual +$amount appear in a
+Shop row only after a new positive Dealer ledger credit. Cancel, Dealer self-sale,
+and historical credits stay quiet. No economy changes. Reduced motion/flash hold
+the glyph still; mute suppresses sound; effects-off hides the cue but keeps sound.
+
+JAVS3D uses native sales, Buy/Cancel and full-slot replacement, independently
+checks wallet deltas and event counts, and captures normal, reduced landscape,
+muted, reduced flash, effects-off and self-sale. JAVS3W checks Workshop/Bare Metal
+with modified and bare racks across normal, mute, skip, reduced, flash and
+effects-off, including independent scoring and opposite-item silence. Both are
+registered in QA and the art CI shard. Workshop passed headless 69s/rendered 77s.
+Dealer rendered passed 11s; initial accelerated headless audio assertion exposed
+finite voice/debounce timing. Added 400ms wall-time spacing between transactions
+in the test only; final headless passed 13s. No audio-budget exception.
+
+All six Charms' six-slot paths resolve; final three artwork/effects_audio flags
+are true. Semantic audit confirms only Dealer's three asset slots and the final
+three pairs of flags changed in catalogue. Salvage finished count **17/32**.
+First-three and all-six identity/Binder/Shop evidence remains from Sessions 2–4.
+Inspected native Dealer sale/replacement and Workshop normal/Bare Metal reduced
+captures: payout labels fit portrait/landscape and actual modifiers match logs.
+Audio evidence is Dummy-driver dispatch/suppression, not subjective listening.
+Captures: artifacts/av-s3/dealer/{headless,rendered}/s3_dealer_*.png and
+artifacts/av-s3/workshop/{headless,rendered}/s3_workshop_*.png (ignored).
+
+Exact resume: AV-S4. Read its E17-D21/D22 repair/upgrades and Salvage Kit brief,
+record a before-work art brief, then choose a bounded batch (at most four identity
+sets or three abilities), keeping original sources/provenance and native evidence.
+AV-S5 follows AV-S4. Royal remains blocked until all 32 Salvage items are finished
+and AV-S3/S4/S5 pushed with artwork/effects_audio flags true. Recommended effort
+Medium–High. This scheduled session ran; no new automation requested or created.
+Final post-flag checks and Web result follow below.
+
+Final post-flag unit PASS 43s, content PASS 11s, Dealer rendered PASS 18s.
+Texture policy, Python syntax, six-slot/semantic catalogue audit and diff checks
+PASS. Web result below. No new identity images or donor assets this session.
+
+Final isolated Web PASS (76s), including DATA-1 browser checks. index.pck
+54,554,228 bytes (54.55 MB), below the unchanged 60 MB budget. AV-S3 DONE;
+stop here and resume AV-S4. No Royal work, no PR, no main push.

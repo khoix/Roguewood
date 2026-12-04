@@ -1,0 +1,23 @@
+[
+  {
+    "id": "charm.scrap_dealer",
+    "material": "metal",
+    "pitch_hz": 1640,
+    "duration": 0.32,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.075,
+        0.45,
+        1.35
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -24.097,
+    "sha256": "1be6ae77847a239cfb32c6ff6a424b5139b74a7e5b22d744c94a27bd2e785d1d"
+  }
+]

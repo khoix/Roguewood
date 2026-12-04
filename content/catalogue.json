@@ -7472,8 +7472,8 @@
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -7527,8 +7527,8 @@
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -7571,16 +7571,16 @@
         "card": "res://assets/items/salvage/card.charm.scrap_dealer.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.scrap_dealer.tres",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "activation": "res://assets/items/salvage/activation.charm.scrap_dealer.tres",
+        "sound": "res://assets/audio/sound.charm.scrap_dealer.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.scrap_dealer.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
