@@ -252,7 +252,9 @@ func _first_frame() -> void:
 		swap = deck.hand[0] if deck.hand[0] != ball else deck.hand[1]
 	var draw_before: int = deck.draw_pile.size()
 	await _focus_accept(lab.card_hand.cycle_button)
-	_check(lab.cycling and lab.card_hand.info.text.contains("Cycle"), "Cycle waits for a card")
+	var prompt: Label = lab.card_hand.info
+	_check(lab.cycling and prompt.text == "Select discard:" and prompt.autowrap_mode == TextServer.AUTOWRAP_OFF and prompt.get_line_count() == 1,
+		"Cycle waits for a card: 'Select discard:' on one line (UI-72)")
 	await _focus_accept(_card(swap))
 	_check(not lab.cycling and swap in deck.discard and deck.hand.size() == 4 and deck.draw_pile.size() == draw_before - 1, "cycle discards one and draws one")
 	_check(lab.card_hand.cycle_button.disabled and not deck.can_cycle(), "cycle is spent for the frame")

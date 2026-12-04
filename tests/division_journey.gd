@@ -312,6 +312,16 @@ func _first_attempt() -> void:
 	var scroller: Control = frame.find_child("MatchesScroll", true, false)
 	_check(absf(score.get_parent().get_parent().size.x - scroller.size.x) <= 2.0 and scroller.size.x > CHIP_W + 40.0,
 		"UI-66: the one column of chips fills the frame (%.0f of %.0f)" % [score.get_parent().get_parent().size.x, scroller.size.x])
+	# UI-74 (owner, 2026-12-04): the kind names on a lighter column with a thin right line, level with their chips.
+	var column: PanelContainer = frame.find_child("MatchKindsColumn", true, false)
+	var column_style := column.get_theme_stylebox("panel") as StyleBoxFlat
+	var frame_style := frame.get_theme_stylebox("panel") as StyleBoxFlat
+	var first_kind: Control = frame.find_child("MatchKinds", true, false).get_child(1)
+	var first_chip: Control = grid.get_child(grid.columns)
+	_check(column_style != null and column_style.border_width_right == 1 and column_style.border_width_left == 0
+		and column_style.bg_color.get_luminance() > frame_style.bg_color.get_luminance() and column.size.y >= scroller.size.y - 1.0
+		and absf(first_kind.get_global_rect().get_center().y - first_chip.get_global_rect().get_center().y) <= 2.0,
+		"UI-74: the kinds' column is lighter, with a right line, its names level with the chips")
 	await _capture("lost")
 	var old_id: int = lab.get_instance_id() # never capture the freed lab itself
 	await _new_run_from_result()
@@ -352,7 +362,7 @@ func _second_attempt() -> void:
 	lab = scene.lab
 
 func _third_attempt() -> void:
-	_check(lab.career_attempt == 3 and "gate.lab_rival" in lab.shop.unlocked and lab.hud.rule_text.text.contains("already cleared"), "the first clear carries into the next attempt")
+	_check(lab.career_attempt == 3 and "gate.lab_rival" in lab.shop.unlocked and lab.hud.rule_text.text.contains("Reward already earned in an earlier run."), "the first clear carries into the next attempt")
 	for frame in 2:
 		await _throw(LEAVE)
 		await _aim()

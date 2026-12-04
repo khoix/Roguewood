@@ -721,7 +721,7 @@ func _refresh_hand() -> void:
 		if state == "frame_done":
 			header = "Keep a card? (optional) · hold or double-tap to inspect" if not division.match_over() else "Match over — the deck recombines and reshuffles"
 		elif cycling:
-			header = "Cycle: Tap a card to discard it and draw one"
+			header = "Select discard:" # UI-72 (owner, 2026-12-04), one line
 	else:
 		header = "Bag · House always ready · specials %d uses left this match" % counts.special_uses
 	var choosing: bool = state == "aim" or (state == "frame_done" and equipment.can_retain() and not division.match_over())
@@ -1405,6 +1405,13 @@ func _start_next_match() -> void:
 		_show_intro()
 
 ## The rival's entrance before the boss match: skippable, shorter once seen.
+## UI-73 (owner, 2026-12-04: 'What does "First clear: Already cleared" mean?'): the
+## reward for beating a rival the first time. Once the Career has it, the line says so.
+func _first_clear_line(rival: Dictionary) -> String:
+	if career.first_clears.has(rival.id):
+		return "Reward already earned in an earlier run."
+	return "First clear: " + String(rival.first_clear.text)
+
 func _show_intro() -> void:
 	var rival: Dictionary = division.rival()
 	var seen: bool = career.intros_seen.has(rival.id)
@@ -1418,7 +1425,7 @@ func _show_intro() -> void:
 	var kicker := "Championship" if String(division.current().get("name", "")) == "Championship" else "Boss match"
 	if division.division_count() > 1:
 		kicker += " · Division %d of %d" % [division.division_number(), division.division_count()]
-	hud.show_intro(rival, division.target(), RivalRules.summaries(_rival_rules(rival)), rival.first_clear.text, seen,
+	hud.show_intro(rival, division.target(), RivalRules.summaries(_rival_rules(rival)), _first_clear_line(rival), seen,
 		{"rules": _rival_rules(rival), "frames": division.frames_per_match(), "lane": lane_name, "kicker": kicker})
 	_update_status()
 
@@ -1958,8 +1965,7 @@ func _next_match_preview() -> String:
 	var text := "Next: %s%s — target %d in two frames." % [where, next.match.name, int(next.match.target)]
 	var rival: Dictionary = next.rival
 	if not rival.is_empty():
-		text += "\n%s: %s\nFirst clear: %s" % [rival.name, RivalRules.summaries(_rival_rules(rival)),
-			rival.first_clear.text if not career.first_clears.has(rival.id) else "already cleared"]
+		text += "\n%s: %s\n%s" % [rival.name, RivalRules.summaries(_rival_rules(rival)), _first_clear_line(rival)]
 	else:
 		text += "\nBoss later: %s (%s)." % [next.boss_rival.name, RivalRules.summaries(_rival_rules(next.boss_rival)).trim_suffix(".")]
 	if content.id == "campaign":
@@ -2487,7 +2493,6 @@ func _refresh_hud() -> void:
 		if content.id == "campaign": view.text += " · " + ("Dry backend" if m.get("lane_condition") == "lane.dry" else "House oil")
 		var boss: Dictionary = division.boss()
 		var rival: Dictionary = division.rival_for(boss)
-		var reward: String = rival.first_clear.text if not career.first_clears.has(rival.id) else "already cleared"
 		if division.is_boss():
 			view.text = "%s · %s" % [rival.name, view.text]
 			view.title = "%s · %s" % [rival.name, view.title]
@@ -2499,7 +2504,7 @@ func _refresh_hud() -> void:
 				view.badge = view.badge.replace(" ⓘ", " — Rust lifted ⓘ")
 		else:
 			view.badge = "Boss: %s ⓘ" % rival.name
-		view.rule_text = "%s — target %d in two frames.\n%s\nFirst clear: %s" % [rival.name, int(boss.target), RivalRules.summaries(_rival_rules(rival)), reward]
+		view.rule_text = "%s — target %d in two frames.\n%s\n%s" % [rival.name, int(boss.target), RivalRules.summaries(_rival_rules(rival)), _first_clear_line(rival)]
 	hud.show_match(view)
 	if size.y >= size.x and not _compact and not is_equal_approx(hud.bar_extra(), _bar_extra):
 		_layout_resolution() # a two-rule badge makes portrait's bar a line taller

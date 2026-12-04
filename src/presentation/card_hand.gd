@@ -44,6 +44,8 @@ var keep_mode := false
 const DOUBLE_TAP_MSEC := 350
 var _last_tap := {"uid": "", "at": -100000}
 
+const SHORT_HEADER := 24 # characters; a header this short never wraps
+
 func _ready() -> void:
 	name = "CardHand"
 	add_theme_stylebox_override("panel", UiTheme.frame("panel", 14.0, 10.0))
@@ -161,6 +163,9 @@ func show_cards(cards: Array, marks: Dictionary, header: String, cycle_supported
 	pins_button.disabled = not enabled
 	lane_button.disabled = not enabled
 	info.text = header
+	# UI-72 (owner, 2026-12-04: "Select discard:" with word wrap off): a short prompt
+	# keeps one line; a longer header still wraps.
+	info.autowrap_mode = TextServer.AUTOWRAP_OFF if header.length() <= SHORT_HEADER else TextServer.AUTOWRAP_WORD_SMART
 	# UI-61: with no header (the pile counts are gone) the line takes no room, except
 	# in the fan, where it keeps the buttons at the header's end.
 	info.visible = not header.is_empty() or mode == "fan" or status_row.get_children().any(func(c): return c.visible)

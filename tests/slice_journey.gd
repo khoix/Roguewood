@@ -585,7 +585,7 @@ func _second_attempt() -> void:
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "Enter League starts attempt 2")
 	lab = scene.lab
 	_check(lab.career_attempt == 2 and lab.division.division_number() == 1 and lab.run.money == Economy.STARTING_MONEY and lab.run.charms.is_empty(), "attempt 2 starts over at Division 1")
-	_check("gate.surveyor_cleared" in lab.shop.unlocked and "gate.custodian_cleared" in lab.shop.unlocked and lab.hud.rule_text.text.contains("already cleared"),
+	_check("gate.surveyor_cleared" in lab.shop.unlocked and "gate.custodian_cleared" in lab.shop.unlocked and lab.hud.rule_text.text.contains("Reward already earned in an earlier run."),
 		"both unlocks join attempt 2's shop pool")
 	for frame in 2:
 		await _throw(LEAVE)
