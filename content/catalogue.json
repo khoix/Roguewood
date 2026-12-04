@@ -7766,10 +7766,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.consumable.strip_and_refit.tres",
+        "card": "res://assets/items/salvage/card.consumable.strip_and_refit.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.consumable.strip_and_refit.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""
@@ -7811,10 +7811,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.consumable.elbow_grease.tres",
+        "card": "res://assets/items/salvage/card.consumable.elbow_grease.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.consumable.elbow_grease.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""
@@ -7859,10 +7859,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.shop_upgrade.repair_bench.tres",
+        "card": "res://assets/items/salvage/card.shop_upgrade.repair_bench.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.shop_upgrade.repair_bench.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""
@@ -7904,10 +7904,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.shop_upgrade.scrap_stall.tres",
+        "card": "res://assets/items/salvage/card.shop_upgrade.scrap_stall.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.shop_upgrade.scrap_stall.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""

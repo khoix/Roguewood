@@ -1,7 +1,7 @@
 extends SceneTree
 ## AV-S4 identity checkpoint only. No activation/audio completion claim.
 const Assets = preload("res://src/presentation/item_assets.gd")
-const IDS = ["pin.patched", "pin_mod.patch", "consumable.quick_fix", "kit.salvage"]
+const IDS = ["pin.patched", "pin_mod.patch", "consumable.quick_fix", "kit.salvage", "consumable.strip_and_refit", "consumable.elbow_grease", "shop_upgrade.repair_bench", "shop_upgrade.scrap_stall"]
 var destination := ""
 var failed := false
 func _initialize() -> void: call_deferred("run")
@@ -10,7 +10,7 @@ func run() -> void:
 		if arg.begins_with("--artifact-dir="): destination = arg.trim_prefix("--artifact-dir=")
 	root.size = Vector2i(960, 540)
 	root.content_scale_size = root.size
-	for group in 2:
+	for group in ceili(IDS.size() / 3.0):
 		var bg := ColorRect.new()
 		bg.color = Color("101820")
 		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

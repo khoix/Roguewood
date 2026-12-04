@@ -44,3 +44,13 @@ JAVS4 settings variants drive native controls, gutter/paid frames, Quick Fix,
 leave/Continue restore, and diagnostic close cameras on production bodies. Keep
 C26's independent scoring oracle. Check normal/mute/skip/reduced/flash/effects-off,
 then all-slot audit and completion flags only when passed. Existing sources reused.
+
+Session4 before-work (2026-12-04 19:00:35 UTC, ten minutes): four remaining
+identity sets only, within the four-set ceiling: consumable.strip_and_refit,
+consumable.elbow_grease, shop_upgrade.repair_bench, shop_upgrade.scrap_stall.
+Slots: icon/card/rarity_treatment. Original transparent OpenAI-painted 2x2 atlas,
+no donor images; retain immutable source, prompt and hash. Pliers transferring a
+brass pin cap; rag and grease tin; timber vice bench; compact loose-parts stall.
+Extend existing contact, native Binder and Shop journeys in both layouts; imports,
+unit/content and isolated Web. Keep flags false until later effects/audio/modes.
+Read E18-C27 and E17-D22 batch presentation requirements. No gameplay changes.

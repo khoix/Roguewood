@@ -2010,3 +2010,17 @@ AV-S4 Session3 completion audit (2026-12-04): no new sources. Original repair at
 and the three WAV hashes above verified unchanged. Native close production views
 and six settings modes complete evidence for pin.patched, pin_mod.patch and
 consumable.quick_fix; both art flags now true. See AV-S4 handoff Session3.
+
+## AV-S4b — remaining repair identities (2026-12-04)
+
+- IDs: consumable.strip_and_refit, consumable.elbow_grease,
+  shop_upgrade.repair_bench, shop_upgrade.scrap_stall; card/icon/rarity only.
+- Original OpenAI generation; no donor images or local pixel editing. Prompt:
+  assets/items/salvage/source.AV-S4b.txt. OpenAI service terms apply; no exclusive
+  copyright claim. Full immutable RGBA source retained, 1254×1254.
+- Source: assets/items/salvage/source.AV-S4b.png.
+- SHA256: `9953831172b71e300892ba8dbbb5cac368a3ddd263a5c77412386f1dd1769534`.
+- Four 627-square AtlasTexture quadrants, in the ID order above. No resizing,
+  cropping or postprocessing of the source. Existing copper/charcoal rarity style.
+- No effects/audio completion claim. Native contact, Binder and Shop evidence in
+  AV-S4 handoff Session4. WebP0.9 import policy; original PNG remains intact.

@@ -28,9 +28,9 @@ func _run() -> void:
 	_check(lab.division.outcome != "lost", "real match earns the Shop")
 	var before := JSON.stringify(lab.run.to_dict())
 	var original: Array = lab.shop.offers.duplicate(true)
-	for id in ["pin.patched", "pin_mod.patch", "consumable.quick_fix"]:
+	for id in ["pin.patched", "pin_mod.patch", "consumable.quick_fix", "consumable.strip_and_refit", "consumable.elbow_grease", "shop_upgrade.repair_bench", "shop_upgrade.scrap_stall"]:
 		var item: Dictionary = lab.run.item(id)
-		var slot := 0 if id.begins_with("charm.") else 4 if "_mod." in id else 2
+		var slot: int = lab.shop.LICENSE if id.begins_with("shop_upgrade.") else 0 if id.begins_with("charm.") else 4 if "_mod." in id else 2
 		var price: int = lab.shop._price(item, lab.run)
 		print("JAVS4S presentation fixture: %s slot=%d price=%d (stock only; no purchase)" % [id, slot, price])
 		lab.shop.offers = [{"slot": slot, "item_id": id, "price": price, "sold": false}]

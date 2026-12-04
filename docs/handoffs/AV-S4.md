@@ -1,7 +1,7 @@
 # AV-S4 — Salvage repair pieces, upgrades and Kit
 
-Current checkpoint: Session 3 below; Salvage **20/32**. Patched Pin, Patch and
-Quick Fix DONE; AV-S4 remains IN_PROGRESS.
+Current checkpoint: Session 4 below; Salvage **20/32**. First three repair items
+DONE; all four remaining repair identities supplied, effects pending. AV-S4 IN_PROGRESS.
 
 IN_PROGRESS. Session 1, 2026-12-04 11:17:47–11:27:47 UTC timebox.
 Finished Salvage art: **17/32**. AV-S3 is complete; this identity checkpoint
@@ -206,3 +206,78 @@ Final isolated Web PASS (72s), including browser player-data checks. index.pck i
 55,024,464 bytes (55.02 MB), below the unchanged 60 MB budget. Checkpoint includes
 no production resource changes beyond the six completion flags. Stop at this
 coherent checkpoint; exact resume above. Salvage finished count: **20/32**.
+
+
+## Session 4 — remaining four repair identities supplied
+
+2026-12-04 19:00:35 UTC, ten-minute session. Base f0be558. Fetched origin;
+coordinator 888c4e4 was already merged, so no redundant merge commit. Current
+brief, AGENTS, claims and handoffs unchanged. Read E18-C27 and E17-D22's asset
+requirements. Preserved PERF-7/UI-62/BAL-S5 and coordinator UI ownership.
+
+Four identity sets (the session ceiling), each card/icon/rarity_treatment:
+- consumable.strip_and_refit: red-handled pliers moving a brass pin cap.
+- consumable.elbow_grease: open teal grease tin, lid and ochre rag.
+- shop_upgrade.repair_bench: timber bench, teal vice, clamped pin and wrench.
+- shop_upgrade.scrap_stall: ochre-awning counter with trays of loose modifications.
+
+Original OpenAI transparent pixel-painted atlas, no donors or local pixel edits.
+Immutable source.AV-S4b.png is 1254-square; four 627-square AtlasTexture regions.
+Prompt beside source; SHA256 and provenance in ASSET-LEDGER. Source preserved;
+WebP0.9 import follows unchanged policy. Twelve catalogue asset slots changed,
+no flags or gameplay fields changed. **Salvage remains 20/32 finished**: these
+four items need their activation/audio/reduced and causal presentation work.
+
+Extended existing CI-registered JAVS4C/B/S. Contact now covers eight supplied
+identities in three captures, with 44/72px icons. Binder uses real filters,
+entry/Close controls, portrait/landscape bounds and resolved texture checks.
+Shop earns its entry through a real match, logs the seven-item stock fixture,
+uses the License slot for upgrades and actual offer/Back inputs; asserts title,
+price, bounds, resolved texture and unchanged wallet/inventory. Kit stays Binder
+only. No purchase/effect coverage claimed by these identity journeys.
+
+PASS: unit49s; contact headless12s/rendered7s; Binder headless16s/rendered25s;
+final content14s and Shop headless19s/rendered15s. Initial content found the new
+engine import's default compression; web_textures.py set WebP0.9 after import.
+Initial Shop parse needed an explicit int for its dynamic License slot. Both
+failures are fixed and superseded by the passing final runs. Python syntax,
+semantic catalogue audit (exactly twelve slots), source hash and diff checks PASS.
+
+Inspected all four cards/icons, portrait Repair Bench and Elbow Grease Shop,
+landscape Scrap Stall Shop and Strip and Refit Binder: distinct materials and
+silhouettes, transparent windows, complete bench/stall, readable descriptions and
+controls within the viewport. No phone or effects/audio evidence claimed.
+Captures (ignored, reproducible):
+- artifacts/av-s4/contact/rendered/identities_{1,2}.png
+- artifacts/av-s4/binder/rendered/s4_binder_<item>_{portrait,landscape}.png
+- artifacts/av-s4/shop/rendered/s4_shop_<item>_{portrait,landscape}.png
+
+Exact resume (supersedes Session3): **finish AV-S4 effects for Strip and Refit,
+Elbow Grease and Repair Bench first**, at most three abilities per batch, then
+Scrap Stall and the Kit slot/selection audit. Reuse all painted identities.
+Extend C27's native actions and independent scoring oracle: modification moves
+8→1, Grease arms/throws with mass×1.5, Bench purchase picks rack spot3 and works
+through Rust; Scrap Stall sells the modification while its host remains. Include
+normal/reduced/flash, mute/skip/effects-off, quiet/cancel and restored-state checks.
+Bench must mark its chosen mend on the shop rack map and Pins view description.
+Enable each item's flags only after its resources and native evidence pass.
+
+Implementation pointers from read-only review: Strip and Refit already emits
+lab.tactic_played after a successful move, consumed by tactical_art.gd; reuse that
+causal event. Elbow Grease is armed and consumed with a throw (C27 _grease), so do
+not assume it emits the pre-throw tactic signal. upgrade_art.gd currently watches
+six House upgrades, not these two. For new transaction cues, reuse a real ledger
+cursor like salvage_s3_shop.gd, without replay on initial/restored ownership.
+Keep all aiming markers in card_hand.status_row; do not change shader features
+at runtime. Read E17-D17's Kit selection requirements before choosing its slots.
+
+Finish/push AV-S4, then AV-S5; Royal stays blocked until all32 finished and all
+three batches pushed. Recommended effort Medium–High. Requested next ten-minute
+session scheduled for 2026-12-04 23:45:44 UTC (15:45:44 Pacific), once only.
+Final isolated Web result follows below.
+
+Final isolated Web PASS (86s), including browser player-data checks. index.pck is
+55,597,656 bytes (55.60 MB), below the unchanged 60 MB budget. Also inspected the
+portrait Strip and Refit/Scrap Stall Shop and Repair Bench Binder: descriptions,
+price and Back/Buy/Close controls fit. Stop at the identity checkpoint; effects
+resume above. Salvage finished count remains **20/32**.
