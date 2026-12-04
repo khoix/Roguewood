@@ -20,6 +20,7 @@ static func run() -> Array[String]:
 	_spec_refusals(spec, catalogue, failures)
 	_flow(spec, failures)
 	_practice(spec, failures)
+	_marks(spec, failures)
 	_clean_sweep(catalogue, failures)
 	_reactions(failures)
 	return failures
@@ -76,6 +77,18 @@ static func _flow(spec: Dictionary, failures: Array[String]) -> void:
 	mid.record_frame(120)
 	var mid_saved = Division.from_dict(JSON.parse_string(JSON.stringify(mid.to_dict())), spec)
 	_expect(mid_saved.record_frame(200).won and mid_saved.match_score == 320, "a restored match continues", failures)
+
+## UI-64: each frame's mark is kept with its match, through a save mid-match.
+static func _marks(spec: Dictionary, failures: Array[String]) -> void:
+	_expect(Division.frame_mark("strike", 10) == "X" and Division.frame_mark("spare", 10) == "/" and Division.frame_mark("open", 7) == "7"
+		and Division.frame_mark("open", 0) == "-", "frame marks: X, /, the pins down, - for none", failures)
+	var d = Division.create(spec, false)
+	d.record_frame(120, "7")
+	var saved = Division.from_dict(JSON.parse_string(JSON.stringify(d.to_dict())), spec)
+	saved.record_frame(400, "X")
+	_expect(saved.results[-1].marks == ["7", "X"], "a match keeps its frames' marks across a save (%s)" % str(saved.results[-1].get("marks")), failures)
+	saved.next_match()
+	_expect(saved.match_marks.is_empty(), "the next match starts without marks", failures)
 
 static func _practice(spec: Dictionary, failures: Array[String]) -> void:
 	var p = Division.create(spec, true)

@@ -153,10 +153,28 @@ class LaneMap extends Control:
 	const LANE_SHARE := 0.45 # of the map's width, the rest for the labels
 	const FOOT_INV := 1.0 / 0.3048
 
-	## Where the lane is drawn: its surface, between the gutters.
+	const LABEL_GAP := 30.0 # from the right gutter to the labels' text
+
+	## Where the lane is drawn: its surface, between the gutters. The whole
+	## drawing (distance marks, lane, labels) is centred in the map (UI-63).
 	func lane_rect() -> Rect2:
 		var lane_w := clampf((size.x - TICKS_PX) * LANE_SHARE, 90.0, 170.0)
-		return Rect2(TICKS_PX + GUTTER_PX, 14.0, lane_w, size.y - 40.0)
+		var left := maxf(0.0, floorf((size.x - content_width(lane_w)) * 0.5))
+		return Rect2(left + TICKS_PX + GUTTER_PX, 14.0, lane_w, size.y - 40.0)
+
+	## The drawing's width: distance marks, gutters, lane and the widest label.
+	func content_width(lane_w: float) -> float:
+		return TICKS_PX + GUTTER_PX * 2.0 + lane_w + LABEL_GAP + labels_width()
+
+	func labels_width() -> float:
+		var font := get_theme_default_font()
+		var widest := 0.0
+		var items := _items()
+		for i in items.size():
+			var lines := String(items[i].text).split("\n")
+			for j in lines.size():
+				widest = maxf(widest, 3.0 * i + font.get_string_size(lines[j], HORIZONTAL_ALIGNMENT_LEFT, -1, 17 if j == 0 else 15).x)
+		return widest
 
 	## The point on the map of lane offset x (m, + to the right) and distance f (m).
 	func at(x: float, f: float) -> Vector2:
@@ -226,14 +244,36 @@ class LaneMap extends Control:
 		# Distance marks every 10 ft, on the left.
 		for ft in range(0, 70, 10):
 			var y := at(0.0, ft * FOOT).y
-			draw_line(Vector2(TICKS_PX - 6.0, y), Vector2(r.position.x - GUTTER_PX, y), Color(MARK, 0.6), 1.0)
-			draw_string(font, Vector2(0.0, y + 5.0), "%d ft" % ft, HORIZONTAL_ALIGNMENT_RIGHT, TICKS_PX - 10.0, 14, Color(MARK, 0.8))
+			var left := r.position.x - GUTTER_PX - TICKS_PX
+			draw_line(Vector2(left + TICKS_PX - 6.0, y), Vector2(r.position.x - GUTTER_PX, y), Color(MARK, 0.6), 1.0)
+			draw_string(font, Vector2(left, y + 5.0), "%d ft" % ft, HORIZONTAL_ALIGNMENT_RIGHT, TICKS_PX - 10.0, 14, Color(MARK, 0.8))
 		_labels(font, r)
 
 	## Labels on the right, each with a bracket over the stretch it names; pushed
 	## apart so they never overlap.
 	func _labels(font: Font, r: Rect2) -> void:
+		var items := _items()
+		var x := r.end.x + GUTTER_PX + 12.0
+		var width := size.x - x
+		var last := -INF
+		for i in items.size():
+			var item: Dictionary = items[i]
+			var y0 := at(0.0, float(item.to)).y
+			var y1 := at(0.0, float(item.from)).y
+			var bx := x + 3.0 * i
+			draw_line(Vector2(bx, y0 + 1), Vector2(bx, y1 - 1), item.color, 3.0)
+			draw_line(Vector2(bx, y0 + 1), Vector2(bx - 6, y0 + 1), item.color, 2.0)
+			draw_line(Vector2(bx, y1 - 1), Vector2(bx - 6, y1 - 1), item.color, 2.0)
+			var lines := String(item.text).split("\n")
+			var y := maxf((y0 + y1) * 0.5 - lines.size() * 9.0 + 14.0, last + 6.0)
+			for j in lines.size():
+				draw_string(font, Vector2(x + 18.0, y + j * 19.0), lines[j], HORIZONTAL_ALIGNMENT_LEFT, width - 20.0, 17 if j == 0 else 15, item.color.lightened(0.35) if j == 0 else Color(MARK, 0.85))
+			last = y + (lines.size() - 1) * 19.0 + 8.0
+
+	## The labels, top of the map first.
+	func _items() -> Array:
 		var items: Array = []
+		if spec.is_empty(): return items
 		var oil_l := float(spec.oil_left)
 		var oil_r := float(spec.oil_right)
 		if is_equal_approx(oil_l, oil_r):
@@ -246,24 +286,8 @@ class LaneMap extends Control:
 			items.append({"from": float(zone.from), "to": float(zone.to), "color": GRIT if zone.kind == "grit" else WARP, "text": String(zone.label)})
 		if float(spec.get("edge", Lane.LANE_HALF_WIDTH)) < Lane.LANE_HALF_WIDTH - 0.001:
 			items.append({"from": 0.0, "to": F_MAX, "color": NARROW, "text": "Narrow Lane\n2 boards in"})
-		var x := r.end.x + GUTTER_PX + 12.0
-		var width := size.x - x
-		var last := -INF
-		var sorted := items.duplicate()
-		sorted.sort_custom(func(a, b): return float(a.from + a.to) > float(b.from + b.to)) # top of the map first
-		for i in sorted.size():
-			var item: Dictionary = sorted[i]
-			var y0 := at(0.0, float(item.to)).y
-			var y1 := at(0.0, float(item.from)).y
-			var bx := x + 3.0 * i
-			draw_line(Vector2(bx, y0 + 1), Vector2(bx, y1 - 1), item.color, 3.0)
-			draw_line(Vector2(bx, y0 + 1), Vector2(bx - 6, y0 + 1), item.color, 2.0)
-			draw_line(Vector2(bx, y1 - 1), Vector2(bx - 6, y1 - 1), item.color, 2.0)
-			var lines := String(item.text).split("\n")
-			var y := maxf((y0 + y1) * 0.5 - lines.size() * 9.0 + 14.0, last + 6.0)
-			for j in lines.size():
-				draw_string(font, Vector2(x + 18.0, y + j * 19.0), lines[j], HORIZONTAL_ALIGNMENT_LEFT, width - 20.0, 17 if j == 0 else 15, item.color.lightened(0.35) if j == 0 else Color(MARK, 0.85))
-			last = y + (lines.size() - 1) * 19.0 + 8.0
+		items.sort_custom(func(a, b): return float(a.from + a.to) > float(b.from + b.to))
+		return items
 
 	func _dashes(a: Vector2, b: Vector2, color: Color) -> void:
 		var length := a.distance_to(b)

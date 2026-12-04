@@ -292,6 +292,11 @@ func _first_attempt() -> void:
 		and subtitle.get_theme_font_size("font_size") >= 36 and not headline.text.contains("Attempt over"),
 		"the end screen leads with the rival's parting shot, then \"Boss Loss\" in large type (UI-56; %s / %s)" % [headline.text, subtitle.text])
 	_check(lab.hud.result_portrait.custom_minimum_size.x >= (112.0 if lab.hud.size.x > lab.hud.size.y else 240.0), "UI-56: the rival's larger portrait")
+	# UI-64 (owner, 2026-12-03): each match chip shows its frames' marks under the score.
+	var down: int = 10 - leave.knockdown_log.standing.size() # the gutter ball added none
+	var shown: Array = view.find_child("ResultMatches", true, false).find_children("FrameMarks", "", true, false).map(
+		func(row): return row.get_children().map(func(c): return c.text))
+	_check(shown == [["X"], ["X"], ["X", str(down)]], "the chips show each frame's mark: opener X, feature X, boss X then %d (%s)" % [down, str(shown)])
 	await _capture("lost")
 	var old_id: int = lab.get_instance_id() # never capture the freed lab itself
 	await _new_run_from_result()

@@ -7,6 +7,7 @@ extends "res://tests/slice_journey.gd"
 ##   a logged fixture step puts the live lane on Warped Boards: the view now draws its
 ##   band from 20 to 40 ft pushing right, and names it;
 ##   landscape: Lane is on screen and the sheet fits, the map beside its notes.
+## UI-63: in each lane shown, portrait and landscape, the drawing is centred in the map.
 ## UI-62: with a Metronome (a logged fixture step), its tick sits at the hand's top left.
 ## Its captures also show Two-Tone with Narrow Lane and Grit, opened on the same view.
 const LaneSpec = preload("res://src/simulation/lane_spec.gd")
@@ -62,6 +63,7 @@ func _house() -> void:
 	_check(view.visible and view.title.text == "The lane: House Oil", "Lane opens the lane from above: '%s'" % view.title.text)
 	_check(view.spec_shown.oil_left == LaneSpec.OIL_END_F and view.spec_shown.oil_right == LaneSpec.OIL_END_F and view.spec_shown.zones.is_empty(), "House Oil: oil to 40 ft, nothing else")
 	_check(view.get_viewport_rect().encloses(view.sheet.get_global_rect()) and view.map.size.y >= 280.0, "portrait: the sheet fits the screen, the map tall (%s)" % str(view.sheet.get_global_rect()))
+	_centred(view, "House Oil")
 	await _capture("ui61_house")
 	_check(lab.state == "aim" and lab.history.is_empty(), "nothing was thrown under the sheet")
 	await _tap(view.close_button)
@@ -78,6 +80,7 @@ func _warped() -> void:
 	_check(view.title.text == "The lane: Warped Boards" and zones.size() == 1 and zones[0].kind == "warp" and zones[0].from == LaneSpec.WARP_START_F and zones[0].to == LaneSpec.WARP_END_F,
 		"Warped Boards: its band from 20 to 40 ft (%s)" % view.title.text)
 	_check(view.notes.text.contains("right gutter"), "the notes say where it pushes: %s" % view.notes.text)
+	_centred(view, "Warped Boards")
 	await _capture("ui61_warped")
 	await _tap(view.close_button)
 	lab.lane.lane_condition = "lane.house"
@@ -87,11 +90,22 @@ func _others() -> void:
 	view.open(view.spec(LaneSpec.TWO_TONE, RivalRules.lane_rules(["boss_rule.narrow_lane"]), "Two-Tone", "The lane's two halves hook differently.\nNarrow Lane: Each gutter edge is two boards in; crossing it is a gutter ball."))
 	for i in 3: await process_frame
 	_check(view.notes.find_child("Modification", false, false) != null, "a rule in force reads as its own box")
+	_centred(view, "Two-Tone, Narrow Lane")
 	await _capture("ui61_two_tone_narrow")
 	view.open(view.spec(LaneSpec.GRIT, {}, "Grit", "The ball loses speed on the gritty front of the lane."))
 	for i in 3: await process_frame
+	_centred(view, "Grit")
 	await _capture("ui61_grit")
 	view.close()
+
+## UI-63: the drawing (distance marks, lane, labels) sits in the middle of the
+## map, its margins equal to within a pixel.
+func _centred(view, label: String) -> void:
+	var map = view.map
+	var r: Rect2 = map.lane_rect()
+	var left: float = r.position.x - map.GUTTER_PX - map.TICKS_PX
+	var right: float = map.size.x - (left + map.content_width(r.size.x))
+	_check(left > 8.0 and absf(left - right) <= 1.5, "%s: the lane drawing is centred (margins %.0f and %.0f)" % [label, left, right])
 
 func _landscape() -> void:
 	root.size = Vector2i(844, 390)
@@ -103,5 +117,6 @@ func _landscape() -> void:
 	var view = lab.lane_view
 	var sheet: Rect2 = view.sheet.get_global_rect()
 	_check(view.visible and view.get_viewport_rect().encloses(sheet) and not view.body.vertical, "landscape: the sheet fits the screen, the map beside its notes (%s)" % str(sheet))
+	_centred(view, "landscape")
 	await _capture("ui61_landscape")
 	await _tap(view.close_button)

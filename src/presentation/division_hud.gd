@@ -859,12 +859,40 @@ func _match_chip(m: Dictionary) -> Control:
 	var chip := PanelContainer.new()
 	chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chip.add_theme_stylebox_override("panel", _flat(Color("1b3330") if won else Color("3a2224"), WON if won else LOST))
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	chip.add_child(box)
 	var label := Label.new()
 	label.text = "%s  %d / %d" % ["✓" if won else "✗", int(m.get("score", 0)), int(m.get("target", 0))]
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 15)
 	label.add_theme_color_override("font_color", UiTheme.IVORY)
-	chip.add_child(label)
+	box.add_child(label)
+	# UI-64 (owner, 2026-12-03): each frame's mark under the score, as a scorecard's
+	# boxes: X a strike, / a spare, else the pins down.
+	var marks: Array = m.get("marks", [])
+	if not marks.is_empty():
+		var row := HBoxContainer.new()
+		row.name = "FrameMarks"
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 4)
+		box.add_child(row)
+		for mark in marks:
+			var cell := Label.new()
+			cell.name = "FrameMark"
+			cell.text = String(mark)
+			cell.custom_minimum_size = Vector2(24, 22)
+			cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			cell.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			cell.add_theme_font_size_override("font_size", 14)
+			var special := String(mark) in ["X", "/"]
+			cell.add_theme_color_override("font_color", UiTheme.BRASS if special else UiTheme.IVORY)
+			var cell_style := _flat(Color(UiTheme.BRASS, 0.14) if special else Color("0d161b"), Color(WON if won else LOST, 0.45))
+			cell_style.set_border_width_all(1)
+			cell_style.set_corner_radius_all(3)
+			cell_style.set_content_margin_all(1)
+			cell.add_theme_stylebox_override("normal", cell_style)
+			row.add_child(cell)
 	return chip
 
 func _goal_row(goal: Dictionary) -> Control:

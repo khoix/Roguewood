@@ -287,6 +287,7 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
   - **AV-S4:** the repair pieces and upgrades (E17-D21, E17-D22), with the Salvage Kit's card.
   - **AV-S5:** the eight mastery items and the three goal ribbons (E17-D23).
   - **Then:** Royal's rivals (E21-R11 to R13 and the champion) and Royal's painted theme (E22-L04-ART), from handoffs/E17-L04.md. These may carry into Wave 18.
+  - **Salvage first** (owner, 2026-12-03, "Shouldn't Codex be finishing the Salvage art first?"): Salvage's art is the wave's goal. 11 of its 32 items are painted; Royal's art starts only after AV-S3 to AV-S5 are pushed with every Salvage item's art flags on.
 - **Added from the owner's play notes (2026-12-03), Claude, before the list above:**
   - **Second notes (2026-12-03, after PR #77):**
     - **UI-58:** the boss emblem sat over the Division sign's lettering. DONE: two emblems flank the sign (handoffs/UI-58.md).
@@ -295,7 +296,12 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
     - **UI-60:** the offer's effect line (owner's screenshot of the Glass Pin). DONE: no second "when down" for an effect without words of its own; the effect at the title's size, no longer read as the kind line (handoffs/UI-60.md).
     - **UI-61:** lane conditions were hard to see before a throw. DONE: a Lane button beside Pins opens the lane from above (oil, dry backend, Grit, Warped Boards and its push, Narrow Lane, with the rules in force); the pile counts are gone; JUI61 (handoffs/UI-61.md). E18-C29 adds Royal's lanes to it.
     - **UI-62:** the Metronome's tick and Steady Hand's marker were drawn beside the ball while aiming. DONE: a status row at the hand's top left holds them (a placement change in AV-N4's presentation, Codex's lane; art unchanged) (handoffs/UI-62.md). Any later aiming marker goes in `card_hand.status_row`.
-    - **PR #78** (opened 2026-12-03 after CI passed on `c21c253`): UI-58 to UI-62 and BAL-S5, for the owner to test.
+    - **PR #78 merged** (owner, 2026-12-03; main `90f4538`): UI-58 to UI-62 and BAL-S5. Fast-forwarded into `claude/roguewood-build`.
+  - **Third notes (2026-12-03, after PR #78):**
+    - **UI-63:** the Lane view drew from the map's left edge. DONE: the drawing is centred (handoffs/UI-63.md).
+    - **UI-64:** League's End showed only each match's score. DONE: each chip shows its frames' marks (X, /, the pins down) under the score; marks are saved with the match (handoffs/UI-64.md).
+    - **PR #79** opened 2026-12-03 for UI-63, UI-64 and Codex's updated brief (CI PASS on 8e0ab52; 45533ad is docs only).
+    - **Codex's prompt** updated for what changed since Wave 16's close (docs/prompts/codex-wave17-session.md); Codex had not started Wave 17.
   - **PR #77** (opened 2026-12-03 after CI passed on `fd4f590`): these four fixes, mid-wave. Owner, 2026-12-03: "How am I supposed to test the change if you don't open a PR?" The web preview deploys only from main, so fixes the owner must test open their own PR once CI passes, without waiting for the wave to close.
   - **PERF-7:** stalls of 5 to 9 s just after releasing the ball, late in a Salvage run, on the phone. The log now times physics and the lane's own render; the Salvage and Neon overlays no longer switch their material's emission. DONE as instrumentation and a likely fix; the cause is unconfirmed (handoffs/PERF-7.md).
   - **UI-55:** the boss intro cuts off a long lane name ("Warped Boards"). DONE: the chip widens with its value and shrinks the font if it must (handoffs/UI-55.md).

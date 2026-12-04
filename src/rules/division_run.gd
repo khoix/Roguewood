@@ -14,7 +14,8 @@ var practice := false
 var match_index := 0
 var match_score := 0
 var frames_played := 0
-var results: Array = [] # {id, kind, target, score, frames, won}
+var match_marks: Array = [] # the current match's frame marks so far (UI-64)
+var results: Array = [] # {id, kind, target, score, frames, won, marks}
 var outcome := "" # "", "won" (boss defeated) or "lost"
 var started := 1 # matches started so far
 
@@ -106,17 +107,26 @@ func frames_left() -> int:
 func match_over() -> bool:
 	return results.size() == started
 
-## Banks one frame's score. Returns {over, won} for the current match.
-func record_frame(banked: int) -> Dictionary:
+## A frame's mark on a scorecard: X a strike, / a spare, else the pins down (- none).
+static func frame_mark(category: String, down: int) -> String:
+	if category == "strike": return "X"
+	if category == "spare": return "/"
+	return str(down) if down > 0 else "-"
+
+## Banks one frame's score, with its mark (UI-64: shown on League's End). Returns
+## {over, won} for the current match.
+func record_frame(banked: int, mark: String = "") -> Dictionary:
 	if match_over():
 		return {"over": true, "won": false, "error": "match already over"}
 	match_score += maxi(banked, 0)
 	frames_played += 1
+	if not mark.is_empty():
+		match_marks.append(mark)
 	var won: bool = not practice and match_score >= target()
 	var over: bool = won or frames_played >= frames_per_match()
 	if over:
 		var m := current()
-		results.append({"id": m.id, "kind": m.kind, "target": target(), "score": match_score, "frames": frames_played, "won": won or practice})
+		results.append({"id": m.id, "kind": m.kind, "target": target(), "score": match_score, "frames": frames_played, "won": won or practice, "marks": match_marks.duplicate()})
 		if not practice:
 			if not won:
 				outcome = "lost"
@@ -141,18 +151,21 @@ func next_match() -> Array[String]:
 	started += 1
 	match_score = 0
 	frames_played = 0
+	match_marks = []
 	return errors
 
 func to_dict() -> Dictionary:
 	return {"schema_version": SCHEMA_VERSION, "practice": practice, "match_index": match_index, "match_score": match_score,
-		"frames_played": frames_played, "results": results.duplicate(true), "outcome": outcome, "started": started}
+		"frames_played": frames_played, "match_marks": match_marks.duplicate(), "results": results.duplicate(true), "outcome": outcome, "started": started}
 
 static func from_dict(data: Dictionary, division_spec: Dictionary) -> RefCounted:
 	var run = create(division_spec, bool(data.practice))
 	run.match_index = int(data.match_index)
 	run.match_score = int(data.match_score)
 	run.frames_played = int(data.frames_played)
-	run.results = data.results.map(func(r): return {"id": r.id, "kind": r.kind, "target": int(r.target), "score": int(r.score), "frames": int(r.frames), "won": bool(r.won)})
+	run.match_marks = Array(data.get("match_marks", [])).map(func(m): return String(m))
+	run.results = data.results.map(func(r): return {"id": r.id, "kind": r.kind, "target": int(r.target), "score": int(r.score), "frames": int(r.frames), "won": bool(r.won),
+		"marks": Array(r.get("marks", [])).map(func(m): return String(m))})
 	run.outcome = data.outcome
 	run.started = int(data.started)
 	return run
