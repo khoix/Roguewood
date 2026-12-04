@@ -54,3 +54,10 @@ brass pin cap; rag and grease tin; timber vice bench; compact loose-parts stall.
 Extend existing contact, native Binder and Shop journeys in both layouts; imports,
 unit/content and isolated Web. Keep flags false until later effects/audio/modes.
 Read E18-C27 and E17-D22 batch presentation requirements. No gameplay changes.
+
+Session5 before-work (2026-12-04 23:46:18 UTC, ten minutes): finish the first
+remaining ability, consumable.strip_and_refit, before Grease/Bench. Activation,
+reduced-motion resource, original deterministic two-click metal foley, painted
+identity reused. Native C27 successful transfer, cancel, actual sound/options,
+normal/reduced/flash/effects-off/muted and no replay evidence. Keep independent
+bank oracle. No rule/UI behavior edits. Flag pair only after all checks pass.

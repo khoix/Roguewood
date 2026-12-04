@@ -1,7 +1,7 @@
 # AV-S4 — Salvage repair pieces, upgrades and Kit
 
-Current checkpoint: Session 4 below; Salvage **20/32**. First three repair items
-DONE; all four remaining repair identities supplied, effects pending. AV-S4 IN_PROGRESS.
+Current checkpoint: Session 5 below; Salvage **21/32**. Strip and Refit DONE,
+plus the first three repair items. Remaining AV-S4 effects/Kit audit pending.
 
 IN_PROGRESS. Session 1, 2026-12-04 11:17:47–11:27:47 UTC timebox.
 Finished Salvage art: **17/32**. AV-S3 is complete; this identity checkpoint
@@ -281,3 +281,72 @@ Final isolated Web PASS (86s), including browser player-data checks. index.pck i
 portrait Strip and Refit/Scrap Stall Shop and Repair Bench Binder: descriptions,
 price and Back/Buy/Close controls fit. Stop at the identity checkpoint; effects
 resume above. Salvage finished count remains **20/32**.
+
+
+## Session 5 — Strip and Refit transfer presentation
+
+2026-12-04 23:46:18 UTC, ten-minute scheduled session. Base d9ec87a; fetched
+origin, coordinator 888c4e4 still already merged. Read prompt, AGENTS, Wave17
+claims/roadmap and latest checkpoint. One ability, no new identity/source PNG.
+No rules, inventory, save or coordinator UI behavior changes.
+
+consumable.strip_and_refit now has activation/sound/reduced resources. The real
+successful move_mod tactic event supplies its source/destination pin numbers;
+an ephemeral pliers icon, copper transfer dot/arrow and endpoint text appear in
+card_hand.status_row. Reduced-motion/reduced-flash keep the cue static; effects
+off hides it. Original 960Hz layered metal clicks, 0.42s, mono22050Hz, peak-6.745dBFS;
+recipe/hashes in author_salvage_s4b_audio.py, salvage_s4b_sources.json and ledger.
+Existing atlas unchanged. No shader features toggled or gameplay inferred from
+ownership. No sound or cue on cancellation or restored transfer history.
+
+JAVS4TN/TM/TK/TR/TF/TE extend C27's real successful transfer8→1 and independent
+bank oracle through all three Divisions. Actual options/sound controls cover
+normal/muted/skipped/reduced/flash/effects-off; cancellation at the second pick
+keeps the full run/card unchanged. Check exactly one success cue, actual endpoint
+values, correct parent, static mode, effects flag and audio dispatch. Inherited
+native scoring Skip does not replay the pre-throw transfer cue. Normal mode leaves
+to Clubhouse and Continues: the modification stays moved, cue/audio histories are
+empty. Continue after the won match resumes the next match's aim state.
+Registered in qa.py and CI art shard. Captures are ignored/reproducible:
+artifacts/av-s4/refit/<mode>/rendered/refit_{cancel,transfer}.png, plus normal's
+refit_restored.png. No hardware audio listening or physical phone claim.
+
+Initial evidence caught a test's incorrect frame_done-only Continue expectation
+and a visual overlap with the rival-rule panel at the legacy tactical position.
+Corrected the state wait and gave this cue its own status-row control (UI-62);
+all final runs use that placement. Inspected final normal portrait: full icon,
+transfer arrow and8>1 visible above the cards, clear of rival text and buttons.
+Final validation and completion status follow below.
+
+
+Strip and Refit **DONE**: six asset slots resolve; artwork/effects_audio true.
+Salvage finished count **21/32**. Semantic audit: exactly activation/sound/reduced
+slots and this pair of flags changed; all other catalogue fields unchanged.
+Source atlas unchanged, foley hash verified, texture policy and Python syntax PASS.
+Final unit59s/content11s PASS. All twelve final native runs PASS (headless/rendered):
+N29/37s, M24/37s, R22/36s, F21/34s, K22/35s, E20/25s. Final logs/results are in
+artifacts/av-s4/refit/final-results.json; supersede all initial/aborted iterations.
+Inspected normal portrait, reduced landscape and effects-off portrait: the
+status-row transfer cue is readable, its static version fits, and it disappears
+with effects disabled. No device/audio-listening claim; Dummy driver dispatch.
+
+Exact resume (supersedes Session4): **Elbow Grease and Repair Bench effects next,
+then Scrap Stall** (at most three abilities in a batch). Their identities are
+already supplied. Reuse C27's native arming/throw, purchase/mend spot3, Rust and
+modification-only sale oracles. Bench still needs its selected mend shown on the
+shop rack map and in the Pins description; Grease needs a truthful heavy roll
+cue from its committed throw, not the pre-throw tactic signal. Complete native
+normal/reduced/flash/mute/effects-off, quiet/cancel/restored evidence before flags.
+Then audit Salvage Kit's remaining slots/selection; finish/push AV-S4, then AV-S5.
+Royal remains blocked until all32 and all three batches are finished/pushed.
+Recommended Medium–High. This scheduled session ran; no new schedule requested.
+Final flagged content and isolated Web results follow below.
+
+Final flagged content PASS (8s). Concurrent headless flash run logged one Jolt
+job-capacity warning and completed with the independent bank checks passing;
+rendered runs logged the existing llvmpipe V-Sync capability warning. No final
+journey failure or script error. These are software-rendered checks.
+
+Final isolated Web PASS (68s), including browser player-data checks. index.pck is
+55,605,692 bytes (55.61 MB), under the unchanged 60 MB budget. Strip and Refit
+DONE; checkpoint at **21/32**. Resume the remaining three AV-S4 abilities above.

@@ -237,6 +237,10 @@ CONTENT["JAVS1N"] = "salvage_c20"
 JOURNEYS["JAVS1COPY"] = ("res://tests/salvage_s1_copy_journey.gd", "ROGUEWOOD_SALVAGE_S1_COPY_OK", "artifacts/av-s1/copy", tuple("s1_copy_" + case for case in ["multiplier", "payout", "zero", "missing"]), 300, ["--fixed-fps", "60"])
 CONTENT["JAVS1COPY"] = "salvage_c20"
 for suffix, mode in [("N","normal"),("M","muted"),("K","skipped"),("R","reduced"),("F","flash"),("E","effects_off")]:
+    captures = ("refit_cancel", "refit_transfer") + (("refit_restored",) if mode == "normal" else ())
+    JOURNEYS["JAVS4T"+suffix] = ("res://tests/salvage_s4_refit_journey.gd", "ROGUEWOOD_J03C27_OK", "artifacts/av-s4/refit/"+mode, captures, 600, ["--fixed-fps", "60", "--refit-mode="+mode])
+    CONTENT["JAVS4T"+suffix] = "salvage_c20"
+for suffix, mode in [("N","normal"),("M","muted"),("K","skipped"),("R","reduced"),("F","flash"),("E","effects_off")]:
     captures = ("s4_settings_quiet", "s4_settings_quick_fix", "s4_settings_finished")
     if mode != "skipped": captures += ("s4_settings_paid_pin_patched", "s4_settings_paid_pin_mod_patch")
     if mode == "normal": captures += ("s4_settings_detail_1", "s4_settings_detail_6", "s4_settings_restored")

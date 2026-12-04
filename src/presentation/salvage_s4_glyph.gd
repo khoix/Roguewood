@@ -1,10 +1,18 @@
 extends RefCounted
-const IDS = ["pin.patched", "pin_mod.patch", "consumable.quick_fix"]
+const IDS = ["pin.patched", "pin_mod.patch", "consumable.quick_fix", "consumable.strip_and_refit"]
 const FONT = preload("res://assets/ui/fonts/PixelifySans.ttf")
 static func draw_cue(view: Control, c: Vector2, t: float, ink: Color) -> bool:
 	var id: String = view.style.item_id
 	if id not in IDS: return false
 	if view.identity: view.draw_texture_rect(view.identity, Rect2(c-Vector2(18,25),Vector2(36,36)),false)
+	if id == "consumable.strip_and_refit":
+		var x := 0.0 if view.still else lerpf(-19.0,19.0,clampf(t*1.7,0,1))
+		view.draw_line(c+Vector2(-23,17),c+Vector2(23,17),ink,2)
+		view.draw_polyline(PackedVector2Array([c+Vector2(18,12),c+Vector2(23,17),c+Vector2(18,22)]),ink,2)
+		view.draw_circle(c+Vector2(x,17),3,ink)
+		var transfer := "%d > %d" % [int(view.details.get("position",0)),int(view.details.get("to",0))]
+		view.draw_string(FONT,c+Vector2(-32,30),transfer,HORIZONTAL_ALIGNMENT_CENTER,64,12,ink)
+		return true
 	var spread := 0.0 if view.still else sin(t*PI)*3.0
 	if id == "pin.patched":
 		for side in [-1,1]:

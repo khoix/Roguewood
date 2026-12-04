@@ -4,6 +4,7 @@ const Assets = preload("res://src/presentation/item_assets.gd")
 var lab: Control
 var marker: Label
 var glyph: Control
+var refit_glyph: Control
 var played: Array = []
 var waived := false
 var audio_events: Array = []
@@ -18,12 +19,17 @@ func _ready() -> void:
 	glyph = preload("res://src/presentation/ability_glyph.gd").new()
 	glyph.size = Vector2(48,48)
 	add_child(glyph)
+	refit_glyph = preload("res://src/presentation/ability_glyph.gd").new()
+	refit_glyph.name = "RefitTransferCue"
+	refit_glyph.hide()
+	lab.card_hand.status_row.add_child(refit_glyph)
 	lab.tactic_played.connect(_played)
 	lab.hud.badge.draw.connect(_badge)
 func _played(action: Dictionary) -> void:
 	var id: String = action.item_id
 	played.append(id)
-	glyph.show_cue(Assets.slot(id,"activation"), lab.settings.reduced_motion or lab.settings.reduced_flash, Assets.slot(id,"icon"))
+	var target: Control = refit_glyph if id == "consumable.strip_and_refit" else glyph
+	target.show_cue(Assets.slot(id,"activation"), lab.settings.reduced_motion or lab.settings.reduced_flash, Assets.slot(id,"icon"), action if action.kind == "move_mod" else {})
 	var before: int = lab.motion.sound.played
 	lab.motion.sound.cue(id, Assets.slot(id,"sound"), 2)
 	audio_events.append(lab.motion.sound.played > before)
@@ -46,6 +52,8 @@ func _process(_delta: float) -> void:
 	marker.size = Vector2(maxf(100, lab.card_hand.size.x-56),72)
 	visible = lab.state in ["aim", "holding", "rolling", "result", "tactic"] and not lab.settings_panel.visible
 	glyph.enabled = lab.motion.sound.enabled
+	refit_glyph.enabled = lab.motion.sound.enabled
+	refit_glyph.visible = refit_glyph.enabled and refit_glyph.style != null and refit_glyph.age < refit_glyph.style.duration and lab.state in ["aim","holding"] and not lab.settings_panel.visible and not lab.motion.sound.panel.visible
 	lab.hud.badge.queue_redraw()
 func _badge() -> void:
 	if not waived: return

@@ -1,21 +1,20 @@
 # Wave 17 — Codex checkpoint index
 
-IN_PROGRESS, 2026-12-04. Salvage finished art: **20/32**.
+IN_PROGRESS, 2026-12-04. Salvage finished art: **21/32**.
 
 - AV-S3: all six Charms DONE, artwork/effects_audio true; see AV-S3.md Session 5.
-- AV-S4: Patched Pin, Patch and Quick Fix DONE, artwork/effects_audio true.
-  Salvage Kit card and all four remaining repair identities supplied; their
-  effects/flags and Kit slot audit remain. See AV-S4.md Session 4.
+- AV-S4: Patched Pin, Patch, Quick Fix and Strip and Refit DONE, both flags true.
+  Grease/Bench/Stall identities and Kit card supplied; their effects/flags and
+  Kit slot audit remain. See AV-S4.md Session 5.
 - AV-S5: not started.
 - Royal rivals/theme: not started; blocked on all 32 Salvage items finished.
 
-Exact resume: AV-S4 Session4 — effects for Strip and Refit, Elbow Grease and
-Repair Bench (three-ability ceiling), then Scrap Stall and remaining Kit slots.
-Reuse all painted identities and C27's native actions/independent bank oracle.
-Repair Bench needs its selected mend on rack map/Pins description. Finish/push
-AV-S4, then AV-S5; Royal only after all32 finished and all three batches pushed.
-Recommended Medium–High. Next requested ten-minute session scheduled once for
-2026-12-04 23:45:44 UTC (15:45:44 Pacific).
+Exact resume: AV-S4 Session5 — Elbow Grease and Repair Bench effects, then Scrap
+Stall (three-ability ceiling). Reuse supplied identities and C27's native actions.
+Repair Bench needs its selected mend on rack map/Pins description. Audit remaining
+Kit slots; finish/push AV-S4, then AV-S5. Royal only after all32 finished and all
+three batches pushed. Recommended Medium–High. Scheduled session ran; no new
+schedule requested or created.
 
 Owner review (ignored, reproducible artifacts):
 - artifacts/av-s3/contact/rendered/identities_{0,1}.png — all six identities.
@@ -36,3 +35,8 @@ AV-S4 identity review:
   reduced/flash/effects_off native evidence, including paid/quiet and Quick Fix.
 - artifacts/av-s4/settings/normal/rendered/s4_settings_detail_{1,6}.png — close materials.
 - artifacts/av-s4/settings/normal/rendered/s4_settings_restored.png — Continue status.
+
+- artifacts/av-s4/refit/<mode>/rendered/refit_{cancel,transfer}.png — successful
+  Strip and Refit, quiet second-pick cancel, sound/motion/effects settings.
+- artifacts/av-s4/refit/normal/rendered/refit_restored.png — native Continue,
+  modification persists, no replay.

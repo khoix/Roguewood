@@ -2024,3 +2024,15 @@ consumable.quick_fix; both art flags now true. See AV-S4 handoff Session3.
   cropping or postprocessing of the source. Existing copper/charcoal rarity style.
 - No effects/audio completion claim. Native contact, Binder and Shop evidence in
   AV-S4 handoff Session4. WebP0.9 import policy; original PNG remains intact.
+
+## AV-S4 Strip and Refit transfer cue (2026-12-04)
+
+Existing painted identity/source.AV-S4b.png reused intact. Original code-authored
+transfer arrow with the actual source/destination positions; moving copper dot
+in normal mode, static in reduced-motion/reduced-flash. Ephemeral cue in the hand
+status row. Original deterministic metal foley, no donor recordings:
+- consumable.strip_and_refit: 960Hz, 0.42s, clicks at 0/0.17s, mono22050Hz,
+  peak -6.745dBFS, RMS -21.215dBFS.
+- SHA256 `f1bc3d5fc76dd830d7b7f00d96f7fcbef3c078e05055703902f8eabe520541f0`.
+- Recipe: tools/author_salvage_s4b_audio.py; measured metadata and hash in
+  assets/audio/salvage_s4b_sources.json. No new image sources.

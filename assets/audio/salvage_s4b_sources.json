@@ -1,0 +1,23 @@
+[
+  {
+    "id": "consumable.strip_and_refit",
+    "material": "metal",
+    "pitch_hz": 960,
+    "duration": 0.42,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.17,
+        0.7,
+        0.72
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.215,
+    "sha256": "f1bc3d5fc76dd830d7b7f00d96f7fcbef3c078e05055703902f8eabe520541f0"
+  }
+]

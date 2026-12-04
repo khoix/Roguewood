@@ -7770,16 +7770,16 @@
         "card": "res://assets/items/salvage/card.consumable.strip_and_refit.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.consumable.strip_and_refit.tres",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "activation": "res://assets/items/salvage/activation.consumable.strip_and_refit.tres",
+        "sound": "res://assets/audio/sound.consumable.strip_and_refit.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.consumable.strip_and_refit.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
