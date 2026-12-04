@@ -1958,3 +1958,13 @@ Prompt/provenance beside it in source.AV-S3b.txt. OpenAI service terms apply;
 no external donor sources, no exclusive copyright claim. Three 512-square
 top-row regions supply icon/card; original copper/charcoal rarity StyleBoxes.
 Authoring: tools/author_salvage_s3b_identities.py. No effects/audio sources yet.
+
+### AV-S3b — Workshop/Bare Metal cues and foley (2026-12-04)
+
+Original code-drawn tool pegs per resolver count and paired steel outlines for
+confirmed Bare Metal ×2; static under reduced motion/flash. Existing transparent
+AV-S3b atlas reused intact for reduced resources. Original synthesized metal
+foley via tools/author_salvage_s3b_audio.py and author_foley.py, no donor samples.
+Mono 22050 Hz PCM; peaks -6.745 dBFS; recipes/RMS in salvage_s3b_sources.json.
+- charm.workshop: 740 Hz, 0.3 s; SHA256 `09f6cfdb61baa1728d8fbbd1bca9d23cbf60e5663ca084bba9c2ba3bad513128`.
+- charm.bare_metal: 960 Hz, 0.36 s; SHA256 `283189e5d1a106b4052e480cf12431be7893cc9ae53be54f7ce402548b3bc6a6`.

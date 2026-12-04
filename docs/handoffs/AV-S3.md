@@ -1,8 +1,8 @@
 # AV-S3 — Salvage Charm art
 
-Current checkpoint (Session 3): **14/32 Salvage items finished**. Tin Tally,
+Current checkpoint (Session 4): **14/32 Salvage items finished**. Tin Tally,
 Rubber Band and Cast Iron DONE; other three identities painted, effects pending.
-Session 3 at the end is the current resume; earlier sections are history.
+Session 4 at the end is the current resume; earlier sections are history.
 
 IN_PROGRESS. Session 1, 2026-12-03, 22:27:40–22:37:40 UTC timebox.
 Finished Salvage items: **11 of 32**; this identity checkpoint does not increase
@@ -195,3 +195,46 @@ Final isolated Web PASS (64s): index.pck 54,520,952 bytes (54.52 MB), below the
 60 MB budget. All 21 settings, 12 Binder, 12 Shop and two contact captures exist.
 No budget change. First three Charms DONE; AV-S3 remains IN_PROGRESS pending
 Workshop/Bare Metal/Scrap Dealer effects/audio and native activation evidence.
+
+## Session 4 — Workshop and Bare Metal resources
+
+2026-12-04 04:10:10 UTC, five-minute timebox. Fetched and merged coordinator
+4900312 (DATA-1 player-data import/export); read its handoff and operating/claim
+updates. No edits to coordinator-owned data or gameplay logic.
+
+Added Workshop/Bare Metal activation, sound and reduced resources, six catalogue
+asset fields only. Both flags remain false; Salvage stays **14/32**. Existing
+AV-S3b identities unchanged. Workshop draws one tool peg per actual modified-pin
+count and its resolved +Mult. Bare Metal draws paired steel outlines and actual
+×2; both hold still under reduced motion/flash. Existing nonzero Charm event
+projection supplies the cues without new gameplay hooks. Original deterministic
+metal foley (740 Hz tool taps, 960 Hz paired steel tones), 0.30/0.36 seconds,
+mono 22050 Hz, peak -6.745 dBFS; source recipes/hashes in manifest and ledger.
+
+JAVS3 now captures five paid identities and retains C25's independent bank/income
+checks. Per-frame history asserts no Workshop under Rust and no Bare Metal while
+the rack is modified; the live glyph checks actual Workshop count×2 and Bare
+Metal multiplier 2. Existing CI JAVS3 step covers the expanded captures.
+No Scrap Dealer hook or completion flag added. Native audio dispatch/settings
+and normal/flash/landscape checks for these two remain to be completed.
+
+Exact resume (supersedes Session 3): implement Scrap Dealer's confirmed native
+sale/replacement payout presentation and its three missing slots; selling itself
+must remain quiet. Then finish native sound dispatch/suppression, settings and
+mode evidence for Workshop, Bare Metal and Scrap Dealer, and all-six AV-S3
+completion audit. Reuse all existing art/sounds. AV-S4 and AV-S5 follow; Royal
+stays blocked. Next effort Medium–High.
+
+Requested next ten-minute session scheduled once for 2026-12-04 08:35:10 UTC
+(00:35 Pacific), 4h25m after this request. Validation results follow below.
+
+Session 4 checks PASS: unit 50s, content 15s, expanded JAVS3 headless 30s and
+rendered 38s. Inspected s3_paid_charm_workshop.png and s3_paid_charm_bare_metal.png:
++2 Mult matches one modified pin; ×2 matches the Rust champion's bare-frame log.
+Both are reduced-motion portrait evidence; further modes/audio checks remain.
+Texture policy (0 changes), Python syntax, diff check, audio source hashes and
+semantic catalogue audit PASS (six slots only, all flags/mechanics unchanged).
+Coordinator merged at 70c545f; no force/rebase/main push or PR. Web result below.
+
+Final isolated Web PASS (70s), including the coordinator's new DATA-1 browser
+checks: index.pck 54,545,424 bytes (54.55 MB), below the unchanged 60 MB budget.

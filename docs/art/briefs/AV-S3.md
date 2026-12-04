@@ -48,3 +48,10 @@ metal balance with coin pan). Three new identity sets, within four-set limit.
 Fill icon/card/rarity only, effects/audio flags remain false. Original OpenAI
 transparent pixel atlas retained intact, hashed; no donor images. JAVS3C/B/S
 expanded to all six identities in cards, Binder and Shop. No new abilities.
+
+Session 4 before-work (2026-12-04 04:10:10 UTC; five minutes): Workshop and
+Bare Metal activation/sound/reduced only. Reuse AV-S3b identities. Original
+peg marks per modified pin, paired steel outlines for confirmed ×2; static under
+reduced motion/flash. Original deterministic metal foley, no donor recordings.
+Extend JAVS3 paid captures and Rust/modified silence assertions; existing bank
+checks retained. Scrap Dealer sale/replacement hook deferred. Flags stay false.
