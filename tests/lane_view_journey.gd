@@ -106,6 +106,13 @@ func _centred(view, label: String) -> void:
 	var left: float = r.position.x - map.GUTTER_PX - map.TICKS_PX
 	var right: float = map.size.x - (left + map.content_width(r.size.x))
 	_check(left > 8.0 and absf(left - right) <= 1.5, "%s: the lane drawing is centred (margins %.0f and %.0f)" % [label, left, right])
+	# UI-69: the caption is centred in its own thin frame.
+	var frame: PanelContainer = view.notes_frame
+	var style := frame.get_theme_stylebox("panel") as StyleBoxFlat
+	var line: Control = view.notes.get_child(0) if view.notes.get_child_count() > 0 else null
+	_check(frame.visible and view.notes.centered and style != null and style.border_width_top == 1 and line is RichTextLabel
+		and (line as RichTextLabel).text.begins_with("[center]") and view.sheet.get_global_rect().encloses(frame.get_global_rect()),
+		"%s: the caption is centred, in a thin border (%s)" % [label, str(frame.get_global_rect())])
 
 func _landscape() -> void:
 	root.size = Vector2i(844, 390)

@@ -34,6 +34,7 @@ var title: Label
 var map: Control # the drawn lane (LaneMap)
 var body: BoxContainer # the map beside its notes in landscape, above them in portrait
 var notes: RulesText
+var notes_frame: PanelContainer # UI-69: the notes' thin frame
 var close_button: Button
 var spec_shown: Dictionary = {}
 
@@ -85,13 +86,29 @@ func _ready() -> void:
 	map.name = "LaneMap"
 	map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(map)
+	# UI-69 (owner, 2026-12-04: "The caption also needs to be centered, and maybe
+	# minimally stylized with a border"): centred, in a thin brass frame.
+	notes_frame = PanelContainer.new()
+	notes_frame.name = "LaneNotesFrame"
+	notes_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	notes_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("101b20", 0.6)
+	style.border_color = Color(UiTheme.BRASS, 0.55)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 8
+	style.content_margin_bottom = 10
+	notes_frame.add_theme_stylebox_override("panel", style)
+	body.add_child(notes_frame)
 	notes = RulesText.new()
 	notes.name = "LaneNotes"
 	notes.font_size = 18
-	notes.centered = false
+	notes.centered = true
 	notes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	notes.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	body.add_child(notes)
+	notes_frame.add_child(notes)
 	close_button = Button.new()
 	close_button.name = "CloseLane"
 	close_button.text = "Close"
@@ -117,11 +134,11 @@ func open(lane_spec: Dictionary) -> void:
 		width = minf(960.0, viewport_size.x - 32.0)
 		tall = clampf(viewport_size.y - 170.0, 240.0, 600.0)
 	map.custom_minimum_size = Vector2(minf(width - 40.0, 420.0) if landscape else 0.0, tall)
-	notes.custom_minimum_size.x = clampf(width - 460.0, 260.0, 480.0) if landscape else 0.0
+	notes_frame.custom_minimum_size.x = clampf(width - 460.0, 260.0, 480.0) if landscape else 0.0
 	map.spec = lane_spec
 	map.queue_redraw()
 	notes.text = String(lane_spec.get("text", ""))
-	notes.visible = not notes.text.is_empty()
+	notes_frame.visible = not notes.text.is_empty()
 	sheet.custom_minimum_size.x = width
 	show()
 	move_to_front()

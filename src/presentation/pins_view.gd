@@ -67,7 +67,7 @@ func _ready() -> void:
 	detail = RulesText.new()
 	detail.name = "PinDetail"
 	detail.font_size = 19
-	detail.centered = false
+	detail.centered = true # UI-69 (owner, 2026-12-04): the caption centred, as the Lane view's
 	detail.custom_minimum_size.y = 96
 	side.add_child(detail)
 	close_button = Button.new()

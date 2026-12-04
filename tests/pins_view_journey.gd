@@ -53,6 +53,8 @@ func _pins() -> void:
 	_check(view.visible and view.rack_map.get_child_count() == 4 and range(1, 11).all(func(p): return view.tile("Pin_%d" % p) != null), "Pins opens the rack in the shop's triangle")
 	_check(view.tile("Pin_1").get_node_or_null("ModificationBadge") != null and view.tile("Pin_1").get_node("ModificationBadge").visible, "the 1-pin carries its modification's badge")
 	_check(view.tile("Reserve_1") != null and view.tile("Reserve_2") != null, "and the reserves beside it")
+	var hint: Control = view.detail.get_child(0) if view.detail.get_child_count() > 0 else null
+	_check(view.detail.centered and hint is RichTextLabel and (hint as RichTextLabel).text.begins_with("[center]"), "UI-69: the caption is centred")
 	await _tap(view.tile("Pin_1"))
 	await process_frame
 	_check(view.detail.text.contains("The 1-pin: Wood Pin") and view.detail.text.contains("Brass Cap"), "tapping the 1-pin describes it and its Brass Cap: " + view.detail.text)
