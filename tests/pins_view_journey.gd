@@ -53,6 +53,13 @@ func _pins() -> void:
 	_check(view.visible and view.rack_map.get_child_count() == 4 and range(1, 11).all(func(p): return view.tile("Pin_%d" % p) != null), "Pins opens the rack in the shop's triangle")
 	_check(view.tile("Pin_1").get_node_or_null("ModificationBadge") != null and view.tile("Pin_1").get_node("ModificationBadge").visible, "the 1-pin carries its modification's badge")
 	_check(view.tile("Reserve_1") != null and view.tile("Reserve_2") != null, "and the reserves beside it")
+	# UI-70: the reserves read as a bench: a plain thin sea-glass outline, not the rack's frame.
+	var reserve: Button = view.tile("Reserve_2")
+	var rack_style: StyleBox = view.tile("Pin_7").get_theme_stylebox("normal")
+	var bench := reserve.get_theme_stylebox("normal") as StyleBoxFlat
+	_check(bench != null and bench.border_width_top == 1 and bench.border_color.is_equal_approx(view.BENCH_LINE) and not (rack_style is StyleBoxFlat and (rack_style as StyleBoxFlat).border_color.is_equal_approx(view.BENCH_LINE))
+		and reserve.get_node("Number").get_theme_color("font_color").is_equal_approx(view.UiTheme.SEA_GLASS) and not view.tile("Pin_7").get_node("Number").get_theme_color("font_color").is_equal_approx(view.UiTheme.SEA_GLASS),
+		"UI-70: the reserves are framed and numbered unlike the rack")
 	var hint: Control = view.detail.get_child(0) if view.detail.get_child_count() > 0 else null
 	_check(view.detail.centered and hint is RichTextLabel and (hint as RichTextLabel).text.begins_with("[center]"), "UI-69: the caption is centred")
 	await _tap(view.tile("Pin_1"))
