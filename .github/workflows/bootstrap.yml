@@ -420,6 +420,15 @@ jobs:
         run: |
           python3 tools/qa.py e2e --journey JAVS1COPY
           xvfb-run -a python3 tools/qa.py e2e --journey JAVS1COPY --rendered
+      - name: Salvage repair identities (AV-S4 checkpoint)
+        if: matrix.shard == 'art'
+        run: |
+          python3 tools/qa.py e2e --journey JAVS4S
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS4S --rendered
+          python3 tools/qa.py e2e --journey JAVS4C
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS4C --rendered
+          python3 tools/qa.py e2e --journey JAVS4B
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS4B --rendered
       - name: Salvage Charm identities (AV-S3 checkpoint)
         if: matrix.shard == 'art'
         run: |

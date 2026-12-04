@@ -1977,3 +1977,21 @@ for reduced resource. Original deterministic 1640 Hz metal coin foley, two taps,
 0.32s mono 22050 Hz PCM, peak -6.745 dBFS. No donor samples. Authoring script
 `tools/author_salvage_s3d_audio.py`; recipe/levels in salvage_s3d_sources.json.
 Sound SHA256 `1be6ae77847a239cfb32c6ff6a424b5139b74a7e5b22d744c94a27bd2e785d1d`.
+
+## AV-S4a — repair identities (2026-12-04)
+
+- IDs: pin.patched, pin_mod.patch, consumable.quick_fix; card/icon/rarity only.
+- Original OpenAI generation plus transparent-background edit; full prompts in
+  assets/items/salvage/source.AV-S4a.txt. No donor image, no local pixel editing.
+- Immutable final PNG: assets/items/salvage/source.AV-S4a.png (1536×1024).
+- SHA256: `0acafc2cc09392fcffd0237074ada1798230209e6f6f2a841410be7b5137d916`.
+- Three top-row 512×512 AtlasTexture regions; original source retained intact.
+- OpenAI service terms apply; no exclusive copyright claim. No audio this session.
+
+## AV-S4 Kit — identity (2026-12-04)
+
+- kit.salvage card/icon/rarity: original OpenAI image, no donor or local pixel edit.
+- Source: assets/items/salvage/source.AV-S4-kit.png (1254×1254), retained intact.
+- Prompt: source.AV-S4-kit.txt beside the PNG.
+- SHA256: `cb79fbfd236646d18410d3a018689410bfe6078821ac2833a7e737ea106bc610`.
+- OpenAI service terms apply, no exclusive copyright claim. No audio this session.

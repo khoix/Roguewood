@@ -1,0 +1,30 @@
+# AV-S4 — Salvage repair pieces and upgrades
+
+IN_PROGRESS. Session 1, 2026-12-04 11:17:47 UTC, ten minutes.
+Fetched origin; coordinator f2c1a84 already merged. AV-S3 is DONE, Salvage 17/32.
+
+Before-work scope: pin.patched, pin_mod.patch, consumable.quick_fix identity sets
+(icon, card, rarity_treatment only). Three sets within the four-set ceiling.
+Patched Pin: wooden bowling pin with riveted tin repair plate, warm worn timber.
+Patch: separate woven repair patch with copper stitches, visibly unlike tin plate.
+Quick Fix: wrench and curling cloth repair tape, a readable compact crossed shape.
+Original OpenAI-generated transparent pixel-painted atlas retained intact, hashed,
+with immutable source prompt; no donor images or copyright exclusivity claim.
+Three square regions supply production card/icon resources, copper/charcoal frames.
+
+JAVS4C production-card and 44/72px icon contact, JAVS4B native Binder controls in
+portrait/landscape. Add both to qa.py and CI art shard. Run imports, texture policy,
+unit/content, affected headless/rendered journeys and isolated Web (60 MB cap).
+Flags remain false until later activation, sound, reduced, in-play/repair evidence.
+Later scope: Strip and Refit, Elbow Grease, Repair Bench, Scrap Stall, Salvage Kit
+card; then all AV-S4 effects. Mended pins/rack spots and Rust passing them by need
+native evidence. No gameplay changes or runtime shader-feature toggles.
+
+Before native checks: add JAVS4S, real match into Shop, logged stock fixture,
+actual offer/Back controls, portrait/landscape and unchanged wallet/inventory.
+
+Session 1 fourth and final identity set before-work: kit.salvage card/icon/rarity.
+A battered open steel toolbox holding contrasting timber, tin and rubber bowling
+pins and a scuffed ball, compact isolated group. Original transparent OpenAI PNG,
+immutable source prompt/hash; no donor. Add to JAVS4C/B, not Shop (kit is not sold).
+This reaches four identity sets; no further sets or abilities this session.

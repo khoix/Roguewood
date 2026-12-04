@@ -5656,10 +5656,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.kit.salvage.tres",
+        "card": "res://assets/items/salvage/card.kit.salvage.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.kit.salvage.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""
@@ -7619,10 +7619,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.pin.patched.tres",
+        "card": "res://assets/items/salvage/card.pin.patched.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin.patched.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""
@@ -7672,10 +7672,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.pin_mod.patch.tres",
+        "card": "res://assets/items/salvage/card.pin_mod.patch.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin_mod.patch.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""
@@ -7721,10 +7721,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.consumable.quick_fix.tres",
+        "card": "res://assets/items/salvage/card.consumable.quick_fix.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.consumable.quick_fix.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""
