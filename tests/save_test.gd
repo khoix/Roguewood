@@ -27,7 +27,45 @@ static func run() -> Array[String]:
 	_snapshots(catalogue, spec, failures)
 	_golden(catalogue, spec, failures)
 	_career(spec, failures)
+	_player_data(failures)
 	return failures
+
+## DATA-1: the player data file. An export carries the Career, the run and the
+## settings; it reads back whole into another store; a bad or newer file is refused
+## before anything is written; a v1 Career in a file is migrated; with no run in the
+## file, the importing game's run is cleared.
+static func _player_data(failures: Array[String]) -> void:
+	var PlayerData = load("res://src/persistence/player_data.gd")
+	var CareerProfile = load("res://src/persistence/career_profile.gd")
+	var here := _dir("data_from")
+	var store = Store.create(here)
+	var career: Dictionary = CareerProfile.fresh()
+	career.attempts = 4
+	career.first_clears = {"rival.surveyor": {"attempt": 2}}
+	store.write("career", career)
+	store.write("attempt", {"attempt": 4, "phase": "aim"})
+	var settings := FileAccess.open(here.path_join("settings.json"), FileAccess.WRITE)
+	settings.store_string(JSON.stringify({"sensitivity": 1.4}))
+	settings.close()
+	var text: String = PlayerData.export_text(store, here)
+	var there := _dir("data_to")
+	var other = Store.create(there)
+	other.write("career", CareerProfile.fresh())
+	var parsed: Dictionary = PlayerData.parse(text, other)
+	_expect(parsed.ok and int(parsed.career.attempts) == 4 and int(parsed.attempt.attempt) == 4 and is_equal_approx(float(parsed.settings.sensitivity), 1.4),
+		"an export reads back whole: Career, run, settings", failures)
+	_expect(PlayerData.apply(parsed, other, there).is_empty() and int(other.read("career").payload.attempts) == 4 and other.read("attempt").ok
+		and is_equal_approx(float(JSON.parse_string(FileAccess.get_file_as_string(there.path_join("settings.json"))).sensitivity), 1.4), "an import replaces the Career, run and settings", failures)
+	for bad in ["", "not json", "{\"format\": \"other\"}", JSON.stringify({"format": PlayerData.FORMAT, "version": 1}),
+			JSON.stringify({"format": PlayerData.FORMAT, "version": 2, "career": {"schema_version": 2, "payload": {}}}),
+			JSON.stringify({"format": PlayerData.FORMAT, "version": 1, "career": {"schema_version": 9, "payload": CareerProfile.fresh()}}),
+			JSON.stringify({"format": PlayerData.FORMAT, "version": 1, "career": {"schema_version": 2, "payload": {"attempts": 1}}})]:
+		_expect(not PlayerData.parse(bad, other).ok and not PlayerData.parse(bad, other).error.is_empty(), "refused: %s" % bad.left(60), failures)
+	var v1: Dictionary = CareerProfile.fresh()
+	v1.unlocked = ["gate.proprietor_cleared"]
+	var old: Dictionary = PlayerData.parse(JSON.stringify({"format": PlayerData.FORMAT, "version": 1, "career": {"schema_version": 1, "payload": v1}}), other)
+	_expect(old.ok and old.career.awards.has("gate.proprietor_cleared") and old.attempt == null, "a v1 Career in a file is migrated", failures)
+	_expect(PlayerData.apply(old, other, there).is_empty() and not other.read("attempt").ok, "a file with no run clears this game's run", failures)
 
 static func _dir(name: String) -> String:
 	var path := ProjectSettings.globalize_path(ROOT).path_join(name)

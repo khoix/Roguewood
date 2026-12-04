@@ -17,6 +17,8 @@ const Soundtrack = preload("res://src/presentation/soundtrack.gd")
 const UiSounds = preload("res://src/presentation/ui_sounds.gd")
 const ClubOptions = preload("res://src/clubhouse/clubhouse_options.gd")
 const GlossaryPage = preload("res://src/clubhouse/glossary_page.gd")
+const PlayerData = preload("res://src/persistence/player_data.gd")
+const DataFiles = preload("res://src/platform/data_files.gd")
 const TutorialCoach = preload("res://src/presentation/tutorial_coach.gd")
 ## UI-13: the tutorial's practice lane always deals the same cards.
 const TUTORIAL_SEED := 7
@@ -75,6 +77,13 @@ var club_options: ClubOptions
 ## UI-24 (owner, 2026-11-19): How to Play offers a choice, the tutorial or Talk the
 ## Talk (the words the game uses, with pictures), on a second page of the menu sheet.
 var club_how_list: VBoxContainer
+## DATA-1: the menu's Player Data page, its file layer and an import waiting to be confirmed.
+var club_data_list: VBoxContainer
+var data_files: Node
+var data_status: Label
+var data_import: Button
+var data_cancel: Button
+var _data_pending: Dictionary = {}
 var club_glossary: GlossaryPage
 var music_duck := 1.0 # the Clubhouse music eases to half under its Options
 ## UI-23 (owner, 2026-11-19): leaving a run for the Clubhouse is a slow fade: the
@@ -570,9 +579,12 @@ func _build_club_menu() -> void:
 					club_menu.show()
 					club_menu_list.get_node("ClubGraphics").grab_focus())
 			else: club_options.open(page))
+	var data_button := _button(club_menu_list, "Player Data", "ClubPlayerData", 320)
+	data_button.pressed.connect(show_player_data)
 	var close_button := _button(club_menu_list, "Close", "CloseClubMenu", 320)
 	close_button.pressed.connect(close_club_menu)
 	_build_how_to_play(sheet)
+	_build_player_data(sheet)
 	club_options = ClubOptions.new()
 	club_options.settings = throw_settings
 	add_child(club_options)
@@ -619,6 +631,128 @@ func _build_how_to_play(sheet: Control) -> void:
 		club_menu.show()
 		show_how_to_play("ClubTalkTheTalk"))
 
+## DATA-1 (owner, 2026-12-04: "a way to export/import player data between games"):
+## the menu's Player Data page. Export saves the Career, any run in progress and the
+## settings to a file (a download on the Web); Import reads one, says what it holds,
+## and replaces this game's data only when Replace My Data is pressed.
+func _build_player_data(sheet: Control) -> void:
+	club_data_list = VBoxContainer.new()
+	club_data_list.name = "PlayerData"
+	club_data_list.add_theme_constant_override("separation", 10)
+	club_data_list.hide()
+	sheet.add_child(club_data_list)
+	var heading := Label.new()
+	heading.text = "Player Data"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 30)
+	club_data_list.add_child(heading)
+	var about := _data_caption("Your Career, any run in progress,\nand your throw and sound settings.\nGraphics stay with this device.")
+	about.name = "PlayerDataAbout"
+	about.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var gap := Control.new() # the buttons' frames and focus ring reach past their rects
+	gap.custom_minimum_size.y = 6
+	club_data_list.add_child(gap)
+	var export_button := _button(club_data_list, "Export to File", "ExportPlayerData", 320)
+	export_button.pressed.connect(export_player_data)
+	data_import = _button(club_data_list, "Import from File", "ImportPlayerData", 320)
+	data_import.pressed.connect(func():
+		if _data_pending.is_empty(): import_player_data()
+		else: _apply_import())
+	data_cancel = _button(club_data_list, "Cancel", "CancelImport", 320)
+	data_cancel.pressed.connect(func():
+		_data_reset()
+		data_import.grab_focus())
+	data_cancel.hide()
+	data_status = _data_caption("")
+	data_status.name = "PlayerDataStatus"
+	data_status.hide()
+	club_data_list.move_child(data_status, about.get_index() + 1) # what happened, read before the buttons
+	var back_button := _button(club_data_list, "Back", "PlayerDataBack", 320)
+	back_button.pressed.connect(func():
+		_show_club_entries()
+		club_menu_list.get_node("ClubPlayerData").grab_focus())
+	data_files = DataFiles.new()
+	data_files.name = "DataFiles"
+	add_child(data_files)
+	data_files.picker_button = data_import # the Web opens its picker from this tap
+	data_files.saved.connect(func(where: String, error: String):
+		_data_say("Could not export: %s." % error if not error.is_empty() else "Exported to %s." % where.get_file(), not error.is_empty()))
+	data_files.opened.connect(_import_read)
+
+func _data_caption(text: String) -> Label:
+	var caption := Label.new()
+	caption.text = text
+	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	caption.custom_minimum_size.x = 320
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.add_theme_font_size_override("font_size", 16)
+	caption.add_theme_color_override("font_color", Color("9aa8a6"))
+	club_data_list.add_child(caption)
+	return caption
+
+func show_player_data() -> void:
+	club_menu_list.hide()
+	_data_reset()
+	club_data_list.show()
+	club_data_list.get_node("ExportPlayerData").grab_focus()
+
+func export_player_data() -> void:
+	_data_reset()
+	data_files.save_text(PlayerData.file_name(), PlayerData.export_text(store, _settings_dir))
+
+func import_player_data() -> void:
+	_data_reset()
+	data_files.open_text()
+
+## A chosen file: checked whole, then described; nothing is written yet.
+func _import_read(text: String, error: String) -> void:
+	if not club_data_list.visible: return
+	if text.is_empty() and error.is_empty(): return # cancelled
+	if not error.is_empty():
+		_data_say("Could not read the file: %s." % error, true)
+		return
+	var parsed := PlayerData.parse(text, store)
+	if not parsed.ok:
+		_data_say(parsed.error, true)
+		return
+	_data_pending = parsed
+	var s := CareerProfile.stats(parsed.career, career_graph.get("objectives", []))
+	var run := "a run in progress" if parsed.attempt != null else "no run in progress"
+	var when := String(parsed.exported).substr(0, 10)
+	_data_say("This file%s: %d rival%s cleared, %d run%s, %s.\nReplace your Career, run and settings with it?" % [
+		" (%s)" % when if not when.is_empty() else "", int(s.rivals), "" if int(s.rivals) == 1 else "s",
+		int(s.attempts), "" if int(s.attempts) == 1 else "s", run], false)
+	data_import.text = "Replace My Data"
+	data_files.picker_button = null # this press replaces; it opens no picker
+	data_cancel.show()
+	data_import.grab_focus()
+
+func _apply_import() -> void:
+	var parsed := _data_pending
+	_data_reset()
+	var errors := PlayerData.apply(parsed, store, _settings_dir)
+	if not errors.is_empty():
+		_data_say("Could not import: %s." % errors[0], true)
+		return
+	_load_career()
+	_load_settings()
+	save_notice = "Player data imported."
+	close_club_menu()
+	_show_menu()
+
+func _data_reset() -> void:
+	_data_pending = {}
+	if data_import == null: return
+	data_import.text = "Import from File"
+	data_files.picker_button = data_import
+	data_cancel.hide()
+	data_status.hide()
+
+func _data_say(text: String, problem: bool) -> void:
+	data_status.text = text
+	data_status.add_theme_color_override("font_color", Color(1.0, 0.75, 0.5) if problem else UiTheme.IVORY)
+	data_status.show()
+
 func _how_caption(text: String) -> void:
 	var caption := Label.new()
 	caption.text = text
@@ -639,6 +773,9 @@ func how_to_play_back() -> void:
 
 func _show_club_entries() -> void:
 	club_how_list.hide()
+	if club_data_list != null:
+		club_data_list.hide()
+		_data_reset()
 	club_menu_list.show()
 
 func open_glossary() -> void:
