@@ -697,7 +697,8 @@ func _process(delta: float) -> void:
 	intro_title.add_theme_font_size_override("font_size", 28 if compact else 34)
 	intro_quote_text.custom_minimum_size.x = minf(maxf(intro.size.x * (0.4 if compact else 0.8) - 40.0, 160.0), 460.0)
 	# UI-56 (owner, 2026-12-03: "use the larger image of the rival"): the sheet has room.
-	result_portrait.custom_minimum_size = Vector2(112,112) if compact else Vector2(240,240)
+	# UI-65: it gives up height (to 150) before the sheet would scroll.
+	result_portrait.custom_minimum_size = Vector2(112,112) if compact else Vector2.ONE * result_portrait_fit
 	result.get_child(0).add_theme_constant_override("separation",4 if compact else 12)
 	for portrait in [intro_portrait, reaction_portrait, result_portrait]: portrait.still = reduced_motion
 
@@ -725,11 +726,14 @@ func show_result(title: String, body: String, won: bool, retry_label: String = "
 
 ## The result reads as one centred block: the body takes the height its text needs
 ## (scrolling only when the sheet cannot hold it), not all the height there is.
+var result_portrait_fit := 240.0
+
 func _fit_result() -> void:
 	var scroll: ScrollContainer = result_sections.get_parent()
 	var box: VBoxContainer = scroll.get_parent()
 	scroll.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	for i in 2:
+	result_portrait_fit = 240.0
+	for i in 4:
 		await get_tree().process_frame
 		if not is_inside_tree() or not result.visible: return
 		var others := 0.0
@@ -737,7 +741,13 @@ func _fit_result() -> void:
 			if child != scroll and (child as Control).visible:
 				others += (child as Control).get_combined_minimum_size().y + box.get_theme_constant("separation")
 		var room := maxf(result.size.y - 32.0 - others, 80.0)
-		scroll.custom_minimum_size.y = minf(result_sections.get_combined_minimum_size().y, room)
+		var needed := result_sections.get_combined_minimum_size().y
+		scroll.custom_minimum_size.y = minf(needed, room)
+		# UI-65 (owner, 2026-12-04: only the matches scroll): in portrait, a smaller
+		# portrait makes room before the sheet scrolls.
+		if needed > room + 0.5 and result_portrait.visible and size.y > size.x:
+			result_portrait_fit = maxf(150.0, result_portrait.custom_minimum_size.y - (needed - room))
+			result_portrait.custom_minimum_size = Vector2.ONE * result_portrait_fit
 
 const WON := Color("95d9cb")
 const LOST := Color("e08a7a")
@@ -767,44 +777,7 @@ func _build_sections(sections: Dictionary, won: bool) -> void:
 	var matches: Array = sections.get("matches", [])
 	if not matches.is_empty():
 		_section_heading("Matches")
-		var grid := VBoxContainer.new()
-		grid.name = "ResultMatches"
-		grid.add_theme_constant_override("separation", 6)
-		result_view.add_child(grid)
-		# One header row names the match kinds; each Division's chips follow it.
-		var kinds: Array = []
-		for m in matches:
-			if String(m.get("kind", "")) not in kinds: kinds.append(String(m.get("kind", "")))
-		var head := HBoxContainer.new()
-		head.add_theme_constant_override("separation", 6)
-		grid.add_child(head)
-		var corner := Control.new()
-		corner.custom_minimum_size.x = 44
-		head.add_child(corner)
-		for kind in kinds:
-			var label := Label.new()
-			label.text = kind.capitalize()
-			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			label.add_theme_font_size_override("font_size", 16)
-			label.add_theme_color_override("font_color", NOTE)
-			head.add_child(label)
-		var rows := {}
-		for m in matches:
-			var key := int(m.get("division", 1))
-			if not rows.has(key):
-				var row := HBoxContainer.new()
-				row.add_theme_constant_override("separation", 6)
-				grid.add_child(row)
-				var label := Label.new()
-				label.text = "D%d" % key
-				label.custom_minimum_size.x = 44
-				label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-				label.add_theme_font_size_override("font_size", 18)
-				label.add_theme_color_override("font_color", NOTE)
-				row.add_child(label)
-				rows[key] = row
-			rows[key].add_child(_match_chip(m))
+		result_view.add_child(_matches_frame(matches))
 	# UI-40: the Career's progress as a bar of rivals defeated (was a line of text).
 	var rivals: Dictionary = sections.get("rivals", {})
 	if int(rivals.get("threshold", 0)) > 0 and int(rivals.get("progress", 0)) > 0:
@@ -817,6 +790,94 @@ func _build_sections(sections: Dictionary, won: bool) -> void:
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		note.text = String(text)
 		note.add_theme_color_override("font_color", NOTE)
+
+## UI-65 (owner, 2026-12-04): the matches sit in their own frame, the only part of
+## the sheet that scrolls: one row per match kind (named in a fixed column on the
+## left) and one column per Division, scrolling sideways. Every row is the same
+## height so the kind names line up with their chips.
+const CHIP_SIZE := Vector2(150, 66)
+const MATCH_HEAD := 26.0
+
+func _matches_frame(matches: Array) -> Control:
+	var frame := PanelContainer.new()
+	frame.name = "ResultMatches"
+	var style := _flat(Color("101b20", 0.7), Color(UiTheme.BRASS, 0.55))
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 8
+	style.content_margin_bottom = 6
+	frame.add_theme_stylebox_override("panel", style)
+	# The stylized part: a brass diamond on each corner, over the thin line.
+	frame.draw.connect(func():
+		for corner in [Vector2.ZERO, Vector2(frame.size.x, 0), Vector2(0, frame.size.y), frame.size]:
+			var c := Vector2(4.0 if corner.x == 0 else frame.size.x - 4.0, 4.0 if corner.y == 0 else frame.size.y - 4.0)
+			frame.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -4), c + Vector2(4, 0), c + Vector2(0, 4), c + Vector2(-4, 0)]), UiTheme.BRASS))
+	var body := HBoxContainer.new()
+	body.add_theme_constant_override("separation", 8)
+	frame.add_child(body)
+	var kinds: Array = []
+	var divisions: Array = []
+	for m in matches:
+		if String(m.get("kind", "")) not in kinds: kinds.append(String(m.get("kind", "")))
+		if int(m.get("division", 1)) not in divisions: divisions.append(int(m.get("division", 1)))
+	var names := VBoxContainer.new()
+	names.name = "MatchKinds"
+	names.add_theme_constant_override("separation", 6)
+	body.add_child(names)
+	var corner_gap := Control.new()
+	corner_gap.custom_minimum_size.y = MATCH_HEAD
+	names.add_child(corner_gap)
+	for kind in kinds:
+		var label := Label.new()
+		label.name = "MatchKind"
+		label.text = kind.capitalize()
+		label.custom_minimum_size.y = CHIP_SIZE.y
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 17)
+		label.add_theme_color_override("font_color", NOTE)
+		names.add_child(label)
+	var scroll := ScrollContainer.new()
+	scroll.name = "MatchesScroll"
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(scroll)
+	var pad := MarginContainer.new() # room under the chips for the scroll bar
+	pad.add_theme_constant_override("margin_bottom", 12)
+	pad.mouse_filter = Control.MOUSE_FILTER_PASS
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL # UI-66: fills a frame it does not span
+	scroll.add_child(pad)
+	var grid := GridContainer.new()
+	grid.name = "MatchesGrid"
+	grid.columns = divisions.size()
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	pad.add_child(grid)
+	for d in divisions:
+		var label := Label.new()
+		label.name = "MatchDivision"
+		label.text = "D%d" % d
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.custom_minimum_size.y = MATCH_HEAD
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 18)
+		label.add_theme_color_override("font_color", NOTE)
+		grid.add_child(label)
+	for kind in kinds:
+		for d in divisions:
+			var found: Array = matches.filter(func(m): return String(m.get("kind", "")) == kind and int(m.get("division", 1)) == d)
+			if found.is_empty(): # a Division that ended before this match
+				var gap := Control.new()
+				gap.custom_minimum_size = CHIP_SIZE
+				gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				grid.add_child(gap)
+			else:
+				grid.add_child(_match_chip(found[0]))
+	return frame
 
 func _section_heading(text: String) -> void:
 	var heading := _label(result_view, "ResultHeading", 20)
@@ -857,15 +918,20 @@ func _tile(value: String, caption: String) -> Control:
 func _match_chip(m: Dictionary) -> Control:
 	var won: bool = bool(m.get("won", false))
 	var chip := PanelContainer.new()
+	chip.custom_minimum_size = CHIP_SIZE
+	# UI-66 (owner, 2026-12-04): too few Divisions to span the frame, the chips widen to fill it.
 	chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	chip.add_theme_stylebox_override("panel", _flat(Color("1b3330") if won else Color("3a2224"), WON if won else LOST))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	chip.add_child(box)
 	var label := Label.new()
 	label.text = "%s  %d / %d" % ["✓" if won else "✗", int(m.get("score", 0)), int(m.get("target", 0))]
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 15)
+	label.add_theme_font_size_override("font_size", 18) # UI-65: a little larger
 	label.add_theme_color_override("font_color", UiTheme.IVORY)
 	box.add_child(label)
 	# UI-64 (owner, 2026-12-03): each frame's mark under the score, as a scorecard's
@@ -875,16 +941,17 @@ func _match_chip(m: Dictionary) -> Control:
 		var row := HBoxContainer.new()
 		row.name = "FrameMarks"
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_theme_constant_override("separation", 4)
 		box.add_child(row)
 		for mark in marks:
 			var cell := Label.new()
 			cell.name = "FrameMark"
 			cell.text = String(mark)
-			cell.custom_minimum_size = Vector2(24, 22)
+			cell.custom_minimum_size = Vector2(26, 24)
 			cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			cell.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			cell.add_theme_font_size_override("font_size", 14)
+			cell.add_theme_font_size_override("font_size", 16)
 			var special := String(mark) in ["X", "/"]
 			cell.add_theme_color_override("font_color", UiTheme.BRASS if special else UiTheme.IVORY)
 			var cell_style := _flat(Color(UiTheme.BRASS, 0.14) if special else Color("0d161b"), Color(WON if won else LOST, 0.45))
