@@ -146,6 +146,8 @@ func _slide(slider: HSlider, value: float) -> void:
 	var steps := roundi((value - slider.value) / slider.step)
 	await _action("ui_right" if steps > 0 else "ui_left", absi(steps))
 
+const CHIP_W := 150.0
+
 func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--artifact-dir="): artifact_dir = arg.trim_prefix("--artifact-dir=")
@@ -306,6 +308,10 @@ func _first_attempt() -> void:
 	var score: Label = grid.get_child(grid.columns).get_child(0).get_child(0)
 	_check(kinds == ["Opener", "Feature", "Boss"] and divisions.size() == 1 and frame.find_child("MatchesScroll", true, false).vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED
 		and score.get_theme_font_size("font_size") >= 18, "UI-65: kinds down the side, Divisions across, larger scores (%s, %s)" % [str(kinds), str(divisions)])
+	# UI-66 (owner, 2026-12-04): one Division does not span the frame; its chips widen to fill it.
+	var scroller: Control = frame.find_child("MatchesScroll", true, false)
+	_check(absf(score.get_parent().get_parent().size.x - scroller.size.x) <= 2.0 and scroller.size.x > CHIP_W + 40.0,
+		"UI-66: the one column of chips fills the frame (%.0f of %.0f)" % [score.get_parent().get_parent().size.x, scroller.size.x])
 	await _capture("lost")
 	var old_id: int = lab.get_instance_id() # never capture the freed lab itself
 	await _new_run_from_result()

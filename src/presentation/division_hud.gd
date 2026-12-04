@@ -847,10 +847,12 @@ func _matches_frame(matches: Array) -> Control:
 	var pad := MarginContainer.new() # room under the chips for the scroll bar
 	pad.add_theme_constant_override("margin_bottom", 12)
 	pad.mouse_filter = Control.MOUSE_FILTER_PASS
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL # UI-66: fills a frame it does not span
 	scroll.add_child(pad)
 	var grid := GridContainer.new()
 	grid.name = "MatchesGrid"
 	grid.columns = divisions.size()
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
 	pad.add_child(grid)
@@ -858,6 +860,7 @@ func _matches_frame(matches: Array) -> Control:
 		var label := Label.new()
 		label.name = "MatchDivision"
 		label.text = "D%d" % d
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		label.custom_minimum_size.y = MATCH_HEAD
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -870,6 +873,7 @@ func _matches_frame(matches: Array) -> Control:
 			if found.is_empty(): # a Division that ended before this match
 				var gap := Control.new()
 				gap.custom_minimum_size = CHIP_SIZE
+				gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				grid.add_child(gap)
 			else:
 				grid.add_child(_match_chip(found[0]))
@@ -915,6 +919,8 @@ func _match_chip(m: Dictionary) -> Control:
 	var won: bool = bool(m.get("won", false))
 	var chip := PanelContainer.new()
 	chip.custom_minimum_size = CHIP_SIZE
+	# UI-66 (owner, 2026-12-04): too few Divisions to span the frame, the chips widen to fill it.
+	chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	chip.add_theme_stylebox_override("panel", _flat(Color("1b3330") if won else Color("3a2224"), WON if won else LOST))
 	var box := VBoxContainer.new()
