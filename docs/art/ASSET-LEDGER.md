@@ -1949,3 +1949,12 @@ Mono 22050 Hz PCM, peaks -6.745 dBFS. Manifest records recipes, RMS and hashes:
 - charm.tin_tally: metal, 1780 Hz, 0.26 s; SHA256 `7e983854415cb508b48e4f61b5c65f5d6638edda0e49b16e72cdb65ba1f3125a`.
 - charm.rubber_band: rubber, 520 Hz, 0.3 s; SHA256 `d64b693870b864c35fd890a2aba77ac1b1f9382b7e858aef3590e43d8b2b0f5a`.
 - charm.cast_iron: metal, 185 Hz, 0.34 s; SHA256 `53a152ffd78d5b1e9c5f69c9d263f5f4f8da7104ad82aa3a86e37d0664d56dd7`.
+
+### AV-S3b — Workshop, Bare Metal, Scrap Dealer (2026-12-04)
+
+Original OpenAI-generated transparent painted pixel atlas, retained intact at
+`assets/items/salvage/source.AV-S3b.png`, SHA256 `5335251549534f7da191640af9dcb0dfa1c159bfc7da4c430151f575db3b1220`.
+Prompt/provenance beside it in source.AV-S3b.txt. OpenAI service terms apply;
+no external donor sources, no exclusive copyright claim. Three 512-square
+top-row regions supply icon/card; original copper/charcoal rarity StyleBoxes.
+Authoring: tools/author_salvage_s3b_identities.py. No effects/audio sources yet.

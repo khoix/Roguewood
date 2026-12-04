@@ -34,3 +34,17 @@ rubber and low iron foley using author_foley.py, no external recordings.
 JAVS3 extends J03C25, adds a logged Rubber pin/Charm fixture and captures live
 paid glyphs. Completion flags stay false pending normal/reduced/settings/quiet
 and Shop evidence. Run unit/content, JAVS3 both modes, and isolated Web.
+
+Session 3 before-work (2026-12-04 03:33:12 UTC, ten-minute limit): evidence only
+for Tin Tally, Rubber Band, Cast Iron. Existing six slots and provenance retained.
+JAVS3N: native settings, gutters/paid frames, sound dispatch/suppression, normal,
+reduced-motion landscape, reduced-flash portrait. JAVS3S: three Shop previews in
+both layouts, real controls, logged stock fixture, unchanged wallet/inventory.
+No new sources. Flags only after evidence and six-slot audit; batch still partial.
+
+Session 3 remaining identities before-work: charm.workshop (tool pegboard),
+charm.bare_metal (unadorned polished steel ingot), charm.scrap_dealer (reclaimed
+metal balance with coin pan). Three new identity sets, within four-set limit.
+Fill icon/card/rarity only, effects/audio flags remain false. Original OpenAI
+transparent pixel atlas retained intact, hashed; no donor images. JAVS3C/B/S
+expanded to all six identities in cards, Binder and Shop. No new abilities.

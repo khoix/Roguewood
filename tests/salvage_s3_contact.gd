@@ -1,7 +1,7 @@
 extends SceneTree
 ## AV-S3 identity checkpoint only. No activation/audio completion claim.
 const Assets = preload("res://src/presentation/item_assets.gd")
-const IDS = ["charm.tin_tally", "charm.rubber_band", "charm.cast_iron"]
+const IDS = ["charm.tin_tally", "charm.rubber_band", "charm.cast_iron", "charm.workshop", "charm.bare_metal", "charm.scrap_dealer"]
 var destination := ""
 var failed := false
 func _initialize() -> void: call_deferred("run")
@@ -10,7 +10,7 @@ func run() -> void:
 		if arg.begins_with("--artifact-dir="): destination = arg.trim_prefix("--artifact-dir=")
 	root.size = Vector2i(960, 540)
 	root.content_scale_size = root.size
-	for group in 1:
+	for group in 2:
 		var bg := ColorRect.new()
 		bg.color = Color("101820")
 		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

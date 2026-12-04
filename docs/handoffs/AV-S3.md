@@ -1,5 +1,9 @@
 # AV-S3 — Salvage Charm art
 
+Current checkpoint (Session 3): **14/32 Salvage items finished**. Tin Tally,
+Rubber Band and Cast Iron DONE; other three identities painted, effects pending.
+Session 3 at the end is the current resume; earlier sections are history.
+
 IN_PROGRESS. Session 1, 2026-12-03, 22:27:40–22:37:40 UTC timebox.
 Finished Salvage items: **11 of 32**; this identity checkpoint does not increase
 that count. AV-S4, AV-S5 and Royal have not started.
@@ -131,3 +135,63 @@ The user requested a further ten-minute session; scheduled once for
 Session 2 final isolated Web PASS (66s): index.pck 54,327,332 bytes (54.33 MB),
 under 60 MB; +19,108 bytes from the identity checkpoint. PCM format, silent
 endpoints and below -6 dBFS peak checks PASS. No budget increase.
+
+## Session 3 — material Charms completed; remaining identities
+
+2026-12-04, start 03:33:12 UTC; ten-minute session. Fetched and merged
+coordinator 62e4ade with merge commit b15d7cd (UI-65/UI-66 League's End layout).
+Re-read merged brief, operating rules, Wave 17 claims, roadmap and latest handoff.
+
+Tin Tally, Rubber Band and Cast Iron now have artwork/effects_audio true.
+Salvage finished count: **14/32**. AV-S3 as a whole remains IN_PROGRESS.
+
+JAVS3N uses native Mute, Skip, effects, reduced-motion and reduced-flash controls.
+Every mode plays real gutters (all ten standing, no material success event/sound)
+and a paid frame (all three Charm events), with independent bank and income
+assertions. All three sounds dispatch in unmuted/reduced/flash/effects-off modes;
+Mute suppresses all three, and skipped scoring events are silent. Effects-off
+hides the glyphs while sound continues. Native captures cover normal portrait,
+reduced-motion landscape and reduced-flash portrait for all three identities.
+Dummy audio validates engine dispatch/suppression, not subjective phone listening.
+
+JAVS3S reaches the real Shop, then uses logged offer-stock fixtures and actual
+open/back controls in portrait/landscape. Painted textures, title, current price
+and sheet bounds are asserted; inventory/wallet unchanged and stock restored.
+No random availability, purchase, unlock or device-feel claim.
+
+Initial checks PASS: unit 57s, content 20s, JAVS3N headless 67s/rendered 76s,
+three-item JAVS3S headless 15s/rendered 11s. Inspected nine mode cue captures and
+six Shop captures. All 18 applicable slots/external paths exist, and source hash
+is unchanged. These results justify enabling exactly six completion booleans.
+Final expanded identity checks and Web measurement recorded below.
+
+Also painted the remaining three AV-S3 identities: charm.workshop (tool pegboard),
+charm.bare_metal (plain steel ingot), charm.scrap_dealer (reclaimed balance scale).
+New original transparent atlas source.AV-S3b.png retained intact; prompt and hash
+in its .txt and ASSET-LEDGER. Nine icon/card/rarity slots filled; their activation,
+sound and reduced_motion remain empty and both completion flags remain false.
+JAVS3C/B/S now cover all six identities (two contact sheets, twelve Binder and
+twelve Shop captures). No new effects or gameplay logic in this session.
+
+Exact resume (supersedes Session 2): implement Workshop, Bare Metal and Scrap
+Dealer activation/sound/reduced resources. Workshop reads the modified-pin count;
+Bare Metal must stay quiet with a modification and double under Rust; Scrap Dealer
+must cue only confirmed native sale/replacement payouts (not selling itself).
+Extend existing J03C25/JAVS3 and native Shop/settings evidence for these three.
+Reuse both painted atlases; do not redo the first three completed Charms. Then
+all-six audit/flags to finish AV-S3, followed by AV-S4 and AV-S5. Royal not started.
+Recommended effort Medium–High. This scheduled session ran; no new schedule made.
+
+Final post-flag, six-identity checks PASS: unit 58s, content 15s, JAVS3C headless
+14s/rendered 16s, JAVS3B headless 26s/rendered 29s, JAVS3S headless 20s/rendered
+11s. New source imported in pinned 4.5.2, then web_textures.py applied one lossy
+import; final policy check PASS. Catalogue audit: exactly six completion flags
+(first three) and nine identity slots (remaining three), all other fields intact.
+CI YAML/Python syntax/diff checks PASS. Inspected new identity sheet and all six
+new-item Shop and six Binder captures: distinct silhouettes, no plate, complete
+previews and readable labels. No source cleanup/resizing or donor assets.
+
+Final isolated Web PASS (64s): index.pck 54,520,952 bytes (54.52 MB), below the
+60 MB budget. All 21 settings, 12 Binder, 12 Shop and two contact captures exist.
+No budget change. First three Charms DONE; AV-S3 remains IN_PROGRESS pending
+Workshop/Bare Metal/Scrap Dealer effects/audio and native activation evidence.

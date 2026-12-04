@@ -13,7 +13,7 @@ func _run() -> void:
 	for portrait in [true, false]:
 		root.size = PORTRAIT if portrait else Vector2i(1280,720)
 		for i in 8: await process_frame
-		for id in ["charm.tin_tally", "charm.rubber_band", "charm.cast_iron"]:
+		for id in ["charm.tin_tally", "charm.rubber_band", "charm.cast_iron", "charm.workshop", "charm.bare_metal", "charm.scrap_dealer"]:
 			await _focus_accept(scene.clubhouse.filter_button(id.get_slice(".", 0)))
 			var card = scene.clubhouse.entry_button(id)
 			_check(card != null, "Binder entry exists: " + id)

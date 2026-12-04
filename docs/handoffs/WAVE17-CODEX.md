@@ -1,22 +1,21 @@
 # Wave 17 — Codex checkpoint index
 
-IN_PROGRESS, 2026-12-03. Salvage finished art: **11/32**.
+IN_PROGRESS, 2026-12-04. Salvage finished art: **14/32**.
 
-- AV-S3: first three Charm identities delivered; effects/audio still pending.
-  See AV-S3.md for verification, provenance and exact resume.
+- AV-S3: Tin Tally, Rubber Band and Cast Iron DONE, artwork/effects_audio true.
+  Workshop, Bare Metal and Scrap Dealer have painted identities; effects/audio
+  and reduced resources remain pending. See AV-S3.md Session 3 for exact resume.
 - AV-S4 and AV-S5: not started.
 - Royal rivals/theme: not started; blocked on all 32 Salvage items finished.
 
-Owner review: artifacts/av-s3/contact/rendered/identities_0.png, plus the six
-portrait/landscape Binder captures indexed in AV-S3.md. Captures are ignored
-local artifacts, reproducible through JAVS3C and JAVS3B.
+Owner review (ignored local artifacts, reproducible):
+- artifacts/av-s3/contact/rendered/identities_{0,1}.png — all six identities.
+- artifacts/av-s3/{binder,shop}/rendered/s3_{binder,shop}_charm_*_{portrait,landscape}.png.
+- artifacts/av-s3/settings/rendered/s3_settings_paid_{unmuted,reduced,flash}_charm_*.png
+  — first three Charms' live cues across accessibility modes (JAVS3N).
+- artifacts/av-s3/settings/rendered/s3_settings_*_{standing,strike}.png — native
+  Mute, Skip, normal, reduced, flash, effects-off and quiet/paid outcomes.
 
-Resume Tin Tally/Rubber Band/Cast Iron effects/audio and native paid/quiet
-material-pin evidence, then the remaining AV-S3 Charms. Recommended Medium–High.
-
-Session 2: the first three AV-S3 Charms now have effects/audio/reduced resources
-and live reduced-motion paid captures. Still 11/32 finished. Exact resume:
-native quiet/settings/audio-dispatch evidence for these three, then remaining
-three AV-S3 identities/effects; see AV-S3.md Session 2. Review the three
-artifacts/av-s3/native/rendered/s3_paid_charm_*.png captures. Next ten-minute
-session scheduled once for 2026-12-04 03:31:23 UTC.
+Resume Workshop/Bare Metal/Scrap Dealer effects/audio (three abilities maximum),
+then complete AV-S3 before AV-S4. Recommended Medium–High. The scheduled session
+for December 4 ran; no new automation requested or created.
