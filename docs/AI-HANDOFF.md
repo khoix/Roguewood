@@ -314,6 +314,7 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
     - **PR #82 merged** (owner; main `991358a`). Fast-forwarded, then UI-70's branch merged in (`c0acf5d`).
     - **UI-70:** the Pins view's reserves looked like the rack's slots. DONE: drawn as a bench, a plain sea-glass outline with sea-glass numbers (handoffs/UI-70.md).
     - **UI-71 to UI-74** (the owner's phone notes): the tally log one size for every frame (it was fitted to each frame's lines); "Select discard:" on one line; "Reward already earned in an earlier run." instead of "First clear: already cleared"; the Matches name column lighter, with a right line (handoffs/UI-71.md).
+    - **PR #83** opened for UI-70 to UI-74 (CI PASS on 31cc17d).
     - **Codex's prompt** updated for what changed since Wave 16's close (docs/prompts/codex-wave17-session.md); Codex had not started Wave 17.
   - **PR #77** (opened 2026-12-03 after CI passed on `fd4f590`): these four fixes, mid-wave. Owner, 2026-12-03: "How am I supposed to test the change if you don't open a PR?" The web preview deploys only from main, so fixes the owner must test open their own PR once CI passes, without waiting for the wave to close.
   - **PERF-7:** stalls of 5 to 9 s just after releasing the ball, late in a Salvage run, on the phone. The log now times physics and the lane's own render; the Salvage and Neon overlays no longer switch their material's emission. DONE as instrumentation and a likely fix; the cause is unconfirmed (handoffs/PERF-7.md).
