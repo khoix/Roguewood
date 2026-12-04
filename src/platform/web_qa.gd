@@ -20,7 +20,7 @@ static func requested() -> bool:
 func _process(delta: float) -> void:
 	_clock += delta
 	var status := snapshot()
-	var key := "%s|%s|%d" % [status.screen, status.get("state", ""), int(status.get("history", 0))]
+	var key := "%s|%s|%d|%s" % [status.screen, status.get("state", ""), int(status.get("history", 0)), JSON.stringify(status.get("data", {}))]
 	if key != _last or _clock >= 1.0:
 		_last = key
 		_clock = 0.0
@@ -53,6 +53,15 @@ func snapshot() -> Dictionary:
 	for pair in [["enter", shell.enter], ["continue", shell.continue_button]]:
 		var button: Button = pair[1]
 		out[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center())}
+	# DATA-1: the Clubhouse menu's Player Data page.
+	out.runs = int(shell.career.get("attempts", 0))
+	out.menu = {"visible": shell.club_menu_button.is_visible_in_tree(), "at": _point(to_window * shell.club_menu_button.get_global_rect().get_center())}
+	if shell.club_data_list != null:
+		var data := {"status": shell.data_status.text if shell.data_status.visible else ""}
+		for pair in [["entry", shell.club_menu_list.get_node("ClubPlayerData")], ["export", shell.club_data_list.get_node("ExportPlayerData")], ["import", shell.data_import]]:
+			var button: Button = pair[1]
+			data[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center()), "text": button.text}
+		out.data = data
 	var lab = shell.lab
 	if lab != null and is_instance_valid(lab) and lab.lane != null:
 		out.state = lab.state

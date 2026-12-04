@@ -3,7 +3,7 @@
 // checks the Roguewood loading screen, favicon and apple-touch-icon (UI-7), taps
 // through the title screen, enters the League, throws with a real mouse drag on the ball (touch emulation),
 // waits for the roll to settle and the attempt save, reloads the page, and
-// continues the saved attempt. Records load time, frame rate and download size.
+// exports and imports player data (DATA-1), and continues the saved attempt. Records load time, frame rate and download size.
 // Usage: node tests/web/web_journey.mjs <url> <artifact-dir> [--inject-failure]
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -35,10 +35,15 @@ const errors = [];
 page.on("console", (msg) => {
   const text = msg.text();
   if (text.startsWith("ROGUEWOOD_WEB_INPUT")) log.push("INPUT " + text.slice(20));
+  else if (text.startsWith("ROGUEWOOD_WEB_FILE")) log.push("INFO " + text.slice(19));
   else if (text.startsWith("ROGUEWOOD_WEB ")) status = JSON.parse(text.slice(14));
   else if (msg.type() === "error" || /SCRIPT ERROR|^ERROR:/.test(text)) errors.push(text);
 });
 page.on("pageerror", (e) => errors.push(String(e)));
+// DATA-1: the file picker is intercepted from the start (a listener added at the
+// tap can miss it); the latest chooser waits here for the journey.
+let chooserSeen = null;
+page.on("filechooser", (c) => { chooserSeen = c; });
 page.on("response", async (r) => { const len = Number(r.headers()["content-length"] || 0); bytes += len; });
 
 async function waitFor(pred, label, ms = 60000) {
@@ -242,7 +247,36 @@ try {
   check(second.head.cap === 2 && cap === 0 && second.s.graphics.resolution === "normal",
     `PERF-1: a saved Low resolution caps the density at 2x while the engine loads; the game's setting then rules (${second.head.cap} → ${cap})`);
   check(second.s.saved && second.s.continue.visible, "after a reload the menu offers Continue Attempt from IndexedDB");
-  await click(second.s.continue.at);
+  // DATA-1 (owner, 2026-12-04): Menu > Player Data. Export is a browser download;
+  // Import opens the browser's file picker, says what the file holds, and Replace
+  // My Data makes it this game's (here a copy with its run count changed to 7).
+  await click(second.s.menu.at);
+  s = await waitFor((s) => s.data && s.data.entry.visible, "the Clubhouse menu lists Player Data", 15000);
+  await click(s.data.entry.at);
+  s = await waitFor((s) => s.data.export.visible, "the Player Data page", 15000);
+  await page.screenshot({ path: path.join(outDir, "web_player_data.png") });
+  const [download] = await Promise.all([page.waitForEvent("download", { timeout: 15000 }), click(s.data.export.at)]);
+  const exported = path.join(outDir, "player-data.json");
+  await download.saveAs(exported);
+  const data = JSON.parse(fs.readFileSync(exported, "utf8"));
+  check(/^roguewood-player-data-\d{4}-\d{2}-\d{2}\.json$/.test(download.suggestedFilename()) && data.format === "roguewood-player-data" && data.career.payload.attempts >= 1 && data.attempt,
+    `DATA-1: Export downloads the Career and the saved run (${download.suggestedFilename()})`);
+  data.career.payload.attempts = 7;
+  const edited = path.join(outDir, "player-data-7.json");
+  fs.writeFileSync(edited, JSON.stringify(data));
+  await click(s.data.import.at);
+  for (let i = 0; i < 100 && !chooserSeen; i++) await page.waitForTimeout(100);
+  check(!!chooserSeen, "DATA-1: a tap on Import from File opens the browser's file picker");
+  const chooser = chooserSeen;
+  await chooser.setFiles(edited);
+  s = await waitFor((s) => s.data.import.text === "Replace My Data", "the page says what the file holds", 15000);
+  check(s.data.status.includes("7 runs") && s.runs !== 7, `DATA-1: Import reads the chosen file and waits (${s.data.status.split("\n")[0]})`);
+  await page.screenshot({ path: path.join(outDir, "web_player_data_confirm.png") });
+  await click(s.data.import.at);
+  s = await waitFor((s) => s.screen === "menu" && s.runs === 7 && s.continue.visible, "Replace My Data", 15000);
+  check(true, "DATA-1: Replace My Data makes the file's Career and run this game's");
+  await page.waitForTimeout(1500); // let the browser flush user:// to IndexedDB
+  await click(s.continue.at);
   s = await waitFor((s) => s.screen === "session" && s.history >= 1, "the attempt resumes with its roll", 30000);
   check(s.history >= 1, `the resumed attempt keeps its committed roll (history ${s.history}, state ${s.state})`);
   await page.screenshot({ path: path.join(outDir, "web_resumed.png") });
