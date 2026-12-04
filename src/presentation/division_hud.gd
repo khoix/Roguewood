@@ -652,7 +652,7 @@ func show_intro(rival: Dictionary, target: int, rule_summary: String, reward: St
 	intro_title.text = String(rival.name)
 	var frames := int(match_info.get("frames", 2))
 	var frames_words := {1: "one frame", 2: "two frames", 3: "three frames"}
-	var body := "Posted target %d in %s.\n%s\nFirst clear: %s" % [target, frames_words.get(frames, "%d frames" % frames), rule_summary, reward]
+	var body := "Posted target %d in %s.\n%s\n%s" % [target, frames_words.get(frames, "%d frames" % frames), rule_summary, reward]
 	var entrance := RivalLines.line(rival, "entrance") # one line for the whole introduction
 	intro_line = entrance
 	if not seen_before:
@@ -674,7 +674,7 @@ func show_intro(rival: Dictionary, target: int, rule_summary: String, reward: St
 	intro_facts.add_child(_fact(str(frames), "Frames"))
 	if not String(match_info.get("lane", "")).is_empty():
 		intro_facts.add_child(_fact(String(match_info.lane), "Lane"))
-	intro_reward_text.text = "First clear: " + reward
+	intro_reward_text.text = reward # the whole line: "First clear: …" or already earned (UI-73)
 	intro_story.text = String(rival.get("intro", ""))
 	intro_story.visible = false
 	intro_story_button.text = "Scouting Report +"
@@ -858,10 +858,25 @@ func _matches_frame(matches: Array) -> Control:
 	for m in matches:
 		if String(m.get("kind", "")) not in kinds: kinds.append(String(m.get("kind", "")))
 		if int(m.get("division", 1)) not in divisions: divisions.append(int(m.get("division", 1)))
+	# UI-74 (owner, 2026-12-04: "a shade lighter ... or a right border"): the kind
+	# names sit on a lighter column with a thin line at its right, so chips scrolling
+	# under its edge read as passing behind it.
+	var column := PanelContainer.new()
+	column.name = "MatchKindsColumn"
+	var column_style := _flat(Color("1c2c33"), Color(UiTheme.BRASS, 0.45))
+	column_style.set_border_width_all(0)
+	column_style.border_width_right = 1
+	column_style.set_corner_radius_all(4)
+	column_style.content_margin_left = 8
+	column_style.content_margin_right = 10
+	column_style.content_margin_top = 0
+	column_style.content_margin_bottom = 12 # level with the chips above the scroll bar
+	column.add_theme_stylebox_override("panel", column_style)
+	body.add_child(column)
 	var names := VBoxContainer.new()
 	names.name = "MatchKinds"
 	names.add_theme_constant_override("separation", 6)
-	body.add_child(names)
+	column.add_child(names)
 	var corner_gap := Control.new()
 	corner_gap.custom_minimum_size.y = MATCH_HEAD
 	names.add_child(corner_gap)
