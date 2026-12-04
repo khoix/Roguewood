@@ -297,6 +297,15 @@ func _first_attempt() -> void:
 	var shown: Array = view.find_child("ResultMatches", true, false).find_children("FrameMarks", "", true, false).map(
 		func(row): return row.get_children().map(func(c): return c.text))
 	_check(shown == [["X"], ["X"], ["X", str(down)]], "the chips show each frame's mark: opener X, feature X, boss X then %d (%s)" % [down, str(shown)])
+	# UI-65 (owner, 2026-12-04): the kinds read down the side, the Divisions across,
+	# in a frame of their own; the scores are set larger.
+	var frame: Control = view.find_child("ResultMatches", true, false)
+	var kinds: Array = frame.find_child("MatchKinds", true, false).get_children().filter(func(c): return c is Label).map(func(l): return l.text)
+	var grid: GridContainer = frame.find_child("MatchesGrid", true, false)
+	var divisions: Array = grid.get_children().slice(0, grid.columns).map(func(l): return l.text)
+	var score: Label = grid.get_child(grid.columns).get_child(0).get_child(0)
+	_check(kinds == ["Opener", "Feature", "Boss"] and divisions.size() == 1 and frame.find_child("MatchesScroll", true, false).vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED
+		and score.get_theme_font_size("font_size") >= 18, "UI-65: kinds down the side, Divisions across, larger scores (%s, %s)" % [str(kinds), str(divisions)])
 	await _capture("lost")
 	var old_id: int = lab.get_instance_id() # never capture the freed lab itself
 	await _new_run_from_result()

@@ -167,13 +167,44 @@ func _title() -> void:
 	var view: Control = lab.hud.result_view
 	var matches: Control = view.find_child("ResultMatches", true, false)
 	_check(view.visible and not lab.hud.result_body.visible and view.find_child("ResultHeadline", true, false).text == "Neon League cleared!"
-		and view.find_child("ResultStats", true, false).get_child_count() == 4 and matches != null and matches.get_child_count() == 9
+		and view.find_child("ResultStats", true, false).get_child_count() == 4 and matches != null and matches.find_child("MatchesGrid", true, false).columns == 8 and matches.find_child("MatchKinds", true, false).get_child_count() == 4
 		and view.find_children("ResultHighlight", "", true, false).is_empty() and not lab._pending_awards.get("awards", {}).get("kept", {}).get("items", []).is_empty(),
-		"the end screen is sections: headline, four tiles and eight Division rows; what was kept waits for the awards (UI-40)")
+		"the end screen is sections: headline, four tiles and the matches, eight Division columns by three kinds (UI-65); what was kept waits for the awards (UI-40)")
+	await _matches_scroll(matches)
 	_check(RULES.keys().all(func(r): return career.first_clears.has(r)), "Slick, Laser Lena, DJ Flicker and the champion are first clears")
 	_check(GATES.all(func(g): return g in career.unlocked) and int(career.championships.get("league.neon", {}).get("wins", 0)) == 1
 		and not career.championships.has("league.house"), "the four rival gates and the Neon title are in the Career; the House title is not")
 	await _capture("j22n_title")
+
+## UI-65 (owner, 2026-12-04): only the matches scroll, sideways, in their own frame.
+## Real input: the mouse wheel over the frame moves it right; the page itself does not
+## scroll in portrait, and the kind names stay put.
+func _matches_scroll(matches: Control) -> void:
+	for i in 4: await process_frame # the sheet settles its height (_fit_result)
+	var scroll: ScrollContainer = matches.find_child("MatchesScroll", true, false)
+	var grid: Control = scroll.find_child("MatchesGrid", true, false)
+	var kinds: Control = matches.find_child("MatchKinds", true, false)
+	var page: ScrollContainer = lab.hud.result_sections.get_parent()
+	_check(grid.size.x > scroll.size.x + 100.0 and scroll.scroll_horizontal == 0, "the eight Divisions are wider than the frame (%.0f in %.0f)" % [grid.size.x, scroll.size.x])
+	_check(page.get_v_scroll_bar().max_value <= page.size.y + 1.0, "portrait: the page holds everything without scrolling (%.0f of %.0f)" % [page.get_v_scroll_bar().max_value, page.size.y])
+	_check(lab.get_viewport_rect().encloses(matches.get_global_rect()), "the matches frame is on screen (%s)" % str(matches.get_global_rect()))
+	var kinds_at := kinds.get_global_rect().position
+	var at := root.get_screen_transform() * scroll.get_global_rect().get_center()
+	for i in 8:
+		for pressed in [true, false]:
+			var wheel := InputEventMouseButton.new()
+			wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+			wheel.pressed = pressed
+			wheel.position = at
+			wheel.global_position = at
+			Input.parse_input_event(wheel)
+		await process_frame
+	await process_frame
+	_check(scroll.scroll_horizontal > 0 and kinds.get_global_rect().position == kinds_at and page.scroll_vertical == 0,
+		"the wheel scrolls the matches sideways (%d), not the page; the kind names stay" % scroll.scroll_horizontal)
+	await _capture("j22n_matches_scrolled")
+	scroll.scroll_horizontal = 0
+	await process_frame
 
 func _next_attempt() -> void:
 	await _focus_accept(lab.hud.menu_button)
