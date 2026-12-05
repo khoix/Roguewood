@@ -11,9 +11,9 @@ func _run() -> void:
 	scene = load("res://src/bootstrap/bootstrap.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
-	await _focus_accept(scene.league)
-	await _action("ui_down")
-	await _action("ui_accept")
+	# UI-75: the provisional campaign is the slice board's second card; Right turns to it.
+	scene.carousel.grab_focus()
+	await _action("ui_right")
 	await process_frame
 	_check(scene.content.id == "campaign", "campaign selected through menu")
 	if stage == 1:
