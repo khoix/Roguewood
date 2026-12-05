@@ -70,6 +70,9 @@
      - #717: the game job lost its connection midway through the 1.3 GB export templates (curl 56, which `--retry` alone does not retry). Downloads now use `--retry-all-errors`, and only the game job, the one that exports, fetches the templates.
      - #718: JUI53 rendered passed its checks but logged "ERROR: Can't create shader cache folder" and so failed. On a fresh machine, rendered runs that start together race to create `user://shader_cache`. The first rendered run of each job now runs alone, before the others.
    - **Result:** CI #718 (`15f6adf`): 26 min from push to finish, against 85–90 before (#715 and #716, both old-style, hit the 90-minute limit on art and were cancelled). Game 25 min, art 1/2 17 min, art 2/2 25 min. 163 of 164 art commands passed; the one failure was the shader-cache race above. The local game shard, three at a time: 93 of 93 in 21 min.
+   - **Verified:**
+     - CI #719 (`aeee7ea`) PASS, every job: 27 min from push to finish (game 27, art 1/2 16, art 2/2 20).
+     - CI #720: the same commit pushed to `claude/roguewood-coordinator-builder-inu2hb` finished in 19 s; `already-tested` gave run=false with "Already tested: this code passed in Bootstrap #719", and the tests were skipped. Cosmetic: a skipped matrix job shows its unexpanded name template, because GitHub does not expand the matrix of a job it skips.
    - **Not chosen:**
      - The Neon art journeys (JAVN2, JAVN3, JAVN3R, JAVN5, JAVN5R) sleep 16 ms per headless frame for the whole run so Dummy audio keeps pace, about 95 s against about 28 s rendered. Codex's later Salvage journeys sleep only while waiting for a sound. That change is Codex's to make.
      - `balance` is not repeatable: the Salvage accurate player's title rate was 0.30 and 0.27 on the same commit (#713, #714) and 0.52 on code identical to a PR head that passed at 0.28 (#711, main, failed). Some randomness or ordering reaches the fixed-seed simulation.
