@@ -65,7 +65,7 @@ Claude fixed these mid-wave. Three touched files in your lane; read their handof
   - set `artwork` and `effects_audio` only when the slots resolve;
   - give every activation a reduced-motion version.
 - **Imports:** run `python3 tools/web_textures.py` after adding images, and report the Web pack's size from `qa.py web`. The budget is 60 MB and the pack is 56.1 MB now. If a batch would pass it, stop and report rather than raise the budget.
-- **Journeys:** an art journey per batch, registered in `qa.py` and CI's art shard, headless and `--rendered`.
+- **Journeys:** an art journey per batch, registered in `qa.py` and in CI's art shard, headless and `--rendered`. Since QA-10 (2026-12-05) CI's list is `tools/ci_suites.yml`, not the workflow: add the journey's two lines to a suite there with `shard: art`. Its commands run three at a time, in any order, across two jobs, so each must stand alone.
   - Salvage's mechanism journeys J03C22 to J03C28 already place these items, and are good stages for captures.
   - The Pins view (UI-53) is a stage for pin and modification art.
 

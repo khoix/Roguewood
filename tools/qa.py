@@ -560,64 +560,84 @@ def web_journey(exe, inject_failure):
 
 
 SERIAL = ("doctor", " import", " export", " web") # matrix commands that must run alone, first
+# QA-10: the long poles start first, so they never finish last on their own.
+FIRST = ("tools/qa.py balance", "tools/qa.py slice")
 
 
-def _workflow_commands(shard=None):
-    """The CI workflow's test commands, in order (QA-4): the same list CI runs."""
+def _workflow_commands(shard=None, part="1/1"):
+    """CI's test commands, in order (QA-4): the list in tools/ci_suites.yml that CI runs
+    (QA-10). `part` k/n deals a shard's commands across n jobs: every k-th command, with
+    doctor, export and web in part 1 only and import in every part."""
     import re
     try:
         import yaml
     except ImportError as error:
         raise RuntimeError("qa.py matrix needs PyYAML (pip install pyyaml)") from error
-    workflow = yaml.safe_load((ROOT / ".github/workflows/bootstrap.yml").read_text())
+    suites = yaml.safe_load((ROOT / "tools/ci_suites.yml").read_text())["suites"]
     out = []
-    for job in workflow["jobs"].values():
-        for step in job.get("steps", []):
-            body = step.get("run")
-            condition = str(step.get("if", ""))
-            if not body or (shard and "matrix.shard" in condition and f"'{shard}'" not in condition):
-                continue
-            lines = [line.strip() for line in body.splitlines()]
-            i = 0
-            while i < len(lines):
-                loop = re.match(r"for (\w+) in (.+); do$", lines[i])
-                if loop:
-                    var, items, block = loop.group(1), loop.group(2).split(), []
-                    i += 1
-                    while lines[i] != "done":
-                        block.append(lines[i])
-                        i += 1
-                    expanded = [b.replace("${%s}" % var, it).replace("$%s" % var, it) for it in items for b in block]
-                else:
-                    expanded = [lines[i]]
-                for command in expanded:
-                    if "tools/qa.py" in command or "--script" in command:
-                        command = command.replace('"', "").replace("$GODOT_BIN", engine())
-                        if command not in out:
-                            out.append(command)
+    for suite in suites:
+        if shard and suite["shard"] != shard:
+            continue
+        lines = [line.strip() for line in suite["run"].splitlines()]
+        i = 0
+        while i < len(lines):
+            loop = re.match(r"for (\w+) in (.+); do$", lines[i])
+            if loop:
+                var, items, block = loop.group(1), loop.group(2).split(), []
                 i += 1
-    return out
+                while lines[i] != "done":
+                    block.append(lines[i])
+                    i += 1
+                expanded = [b.replace("${%s}" % var, it).replace("$%s" % var, it) for it in items for b in block]
+            else:
+                expanded = [lines[i]]
+            for command in expanded:
+                if re.search(r"python3 tools/\w+\.py", command) or "--script" in command:
+                    command = command.replace('"', "").replace("$GODOT_BIN", engine())
+                    if command not in out:
+                        out.append(command)
+            i += 1
+    k, n = (int(x) for x in part.split("/"))
+    if not 1 <= k <= n:
+        raise RuntimeError(f"--part {part}: expected k/n with 1 <= k <= n")
+    serial = [c for c in out if any(key in c for key in SERIAL)]
+    rest = [c for c in out if c not in serial]
+    mine = [c for c in serial if k == 1 or " import" in c] + rest[k - 1::n]
+    return [c for c in mine if any(key in c for key in FIRST)] + [c for c in mine if not any(key in c for key in FIRST)]
 
 
 def _run_many(commands, workers, out_dir, timeout=1500):
     """Runs shell commands, `workers` at a time (SERIAL ones alone, first); one line
     each, then every failure's quiet output. Returns the number that failed (QA-4)."""
     import concurrent.futures
+    import signal
+    import threading
     shutil.rmtree(out_dir, ignore_errors=True)
     out_dir.mkdir(parents=True)
     results = {}
     env = dict(os.environ)
     env.pop("QA_VERBOSE", None) # children stay quiet; their logs keep everything
+    # QA-10: `xvfb-run -a` picks the first display without a lock file, so two started
+    # together can pick the same one. Displays start one at a time, a second apart.
+    display_start = threading.Lock()
 
     def one(index):
         command = commands[index]
         log = out_dir / ("%03d.log" % (index + 1))
         started = time.monotonic()
-        try:
-            done = subprocess.run(["bash", "-c", command], cwd=ROOT, stdout=open(log, "w"), stderr=subprocess.STDOUT, timeout=timeout, env=env)
-            code = done.returncode
-        except subprocess.TimeoutExpired:
-            code = 124
+        with open(log, "w") as sink:
+            if "xvfb-run" in command:
+                with display_start:
+                    process = subprocess.Popen(["bash", "-c", command], cwd=ROOT, stdout=sink, stderr=subprocess.STDOUT, env=env, start_new_session=True)
+                    time.sleep(1.0)
+            else:
+                process = subprocess.Popen(["bash", "-c", command], cwd=ROOT, stdout=sink, stderr=subprocess.STDOUT, env=env, start_new_session=True)
+            try:
+                code = process.wait(timeout=max(1, timeout - (time.monotonic() - started)))
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL) # the whole group: Xvfb and Godot too
+                process.wait()
+                code = 124
         seconds = time.monotonic() - started
         results[index] = (code, seconds)
         with open(out_dir / "results.txt", "a") as table:
@@ -632,7 +652,8 @@ def _run_many(commands, workers, out_dir, timeout=1500):
     failed = sorted(i for i, (code, _) in results.items() if code != 0)
     for i in failed:
         print("\n--- FAIL %s (log %s)" % (commands[i], (out_dir / ("%03d.log" % (i + 1))).relative_to(ROOT)))
-        print("\n".join((out_dir / ("%03d.log" % (i + 1))).read_text().splitlines()[-TAIL:]))
+        lines = (out_dir / ("%03d.log" % (i + 1))).read_text(errors="replace").splitlines()
+        print("\n".join(lines if VERBOSE else lines[-TAIL:])) # QA-10: CI prints a failure's whole log
     total = sum(seconds for _, seconds in results.values())
     print("\n%d of %d passed; %.0f test-min; results in %s" % (len(commands) - len(failed), len(commands), total / 60, (out_dir / "results.txt").relative_to(ROOT)))
     return len(failed)
@@ -658,7 +679,9 @@ def main():
     parser.add_argument("command", choices=["doctor", "import", "smoke", "export", "unit", "integration", "content", "physics", "shell", "e2e", "experiment", "slice", "balance", "web", "batch", "matrix"])
     parser.add_argument("items", nargs="*", help="batch: suites and journeys to run, e.g. unit content J05 J06:rendered")
     parser.add_argument("--workers", type=int, default=3, help="batch and matrix: commands at once (3 suits 4 cores)")
-    parser.add_argument("--shard", choices=["game", "art"], help="matrix: one CI shard only")
+    parser.add_argument("--shard", choices=["game", "art"], help="matrix: one CI shard only (tools/ci_suites.yml)")
+    parser.add_argument("--part", default="1/1", help="matrix: k/n, this job's share of the shard (QA-10: CI splits art in two)")
+    parser.add_argument("--list", action="store_true", help="batch and matrix: print the commands, run nothing")
     parser.add_argument("--runs", type=int, default=50,
                         help="slice: seeded games per strategy. QA-7: 50 shows the simulation still runs; 400 regenerates ADR 008's balance report")
     parser.add_argument("--journey", choices=sorted(JOURNEYS), default="J01")
@@ -676,7 +699,10 @@ def main():
         # (for a wave close or a CI outage); day to day, run what a change touches.
         if args.command == "batch" and not args.items:
             parser.error("batch needs suites or journeys, e.g. unit content J05 J06:rendered")
-        commands = _batch_commands(args.items) if args.command == "batch" else _workflow_commands(args.shard)
+        commands = _batch_commands(args.items) if args.command == "batch" else _workflow_commands(args.shard, args.part)
+        if args.list:
+            print("\n".join(commands))
+            sys.exit(0)
         out_dir = ROOT / "artifacts/qa" / args.command
         sys.exit(1 if _run_many(commands, args.workers, out_dir) else 0)
     started = time.monotonic()
