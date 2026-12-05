@@ -22,7 +22,9 @@ static func run() -> Array[String]:
 		"ball_mod.true_rail": ["ball", "Holds the line", "On Warped Boards"],
 		"pin_mod.spread": ["value", "+10 Value", "Its pin + a neighbour"],
 		"consumable.nudge": ["consumable", "", "Before roll 2 · once"],
-		"shop_upgrade.punch_card": ["shop_upgrade", "First reroll each visit is free · kept", "Kept for the run"],
+		"shop_upgrade.punch_card": ["shop_upgrade", "Free first reroll", "Kept for the run"], # UI-81 shorthand
+		"consumable.strip_and_refit": ["consumable", "Move a mod", "Once"], # UI-81: not "Once · once"
+		"charm.sweet_spot": ["mult", "+3 Mult", "Per Sweet+ roll"],
 	}
 	for id in cases:
 		var got := CardView.summary(ItemAssets._items[id], names)
@@ -33,6 +35,12 @@ static func run() -> Array[String]:
 	for item in ItemAssets._items.values():
 		var got := CardView.summary(item, names)
 		_expect(not String(got.hint).is_empty() and ResourceLoader.exists("res://assets/ui/cards/%s.svg" % got.icon), "%s has a short rule and a known icon" % item.id, failures)
+		# UI-81: each face line fits on one line at its own size; never "…" on a card.
+		var hint_w := CardView.FONT.get_string_size(got.hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		var detail_w := CardView.FONT.get_string_size(got.detail, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		_expect(hint_w <= CardView.FACE_LINE and detail_w <= CardView.FACE_LINE, "UI-81: %s's face fits its line (%s %d px / %s %d px of %d); add shorthand to CardView.SHORT" % [item.id, got.hint, hint_w, got.detail, detail_w, CardView.FACE_LINE], failures)
+	for id in CardView.SHORT:
+		_expect(ItemAssets._items.has(id), "UI-81: shorthand for %s names a catalogue item" % id, failures)
 	# States: SOLD and LOCKED stamp the art; armed lifts with a tab; the text stays readable.
 	var card := CardView.new()
 	card.size = Vector2(210, 300)
