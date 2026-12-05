@@ -424,6 +424,8 @@ jobs:
         if: matrix.shard == 'art'
         run: |
           for mode in N M K R F E; do
+            python3 tools/qa.py e2e --journey JAVS4G$mode
+            xvfb-run -a python3 tools/qa.py e2e --journey JAVS4G$mode --rendered
             python3 tools/qa.py e2e --journey JAVS4T$mode
             xvfb-run -a python3 tools/qa.py e2e --journey JAVS4T$mode --rendered
             python3 tools/qa.py e2e --journey JAVS4$mode

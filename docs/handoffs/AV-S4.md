@@ -1,7 +1,7 @@
 # AV-S4 — Salvage repair pieces, upgrades and Kit
 
-Current checkpoint: Session 5 below; Salvage **21/32**. Strip and Refit DONE,
-plus the first three repair items. Remaining AV-S4 effects/Kit audit pending.
+Current checkpoint: Session 6 below; Salvage **22/32**. Elbow Grease DONE.
+Repair Bench/Scrap Stall effects and the Kit audit remain.
 
 IN_PROGRESS. Session 1, 2026-12-04 11:17:47–11:27:47 UTC timebox.
 Finished Salvage art: **17/32**. AV-S3 is complete; this identity checkpoint
@@ -350,3 +350,61 @@ journey failure or script error. These are software-rendered checks.
 Final isolated Web PASS (68s), including browser player-data checks. index.pck is
 55,605,692 bytes (55.61 MB), under the unchanged 60 MB budget. Strip and Refit
 DONE; checkpoint at **21/32**. Resume the remaining three AV-S4 abilities above.
+
+
+## Session 6 — Elbow Grease committed-throw art
+
+2026-12-05 00:47:05 UTC, ten-minute session. Fetched origin and merged coordinator
+b133a56 (UI-75) with merge commit85ec2f9. Read carousel handoff and current brief,
+AGENTS, Wave17 claims/roadmap and AV-S4 checkpoint. Preserve new League carousel
+and run-button behavior. One ability this session; no new painted identity.
+
+consumable.elbow_grease activation/sound/reduced resources use the existing tin
+and rag. A quiet armed icon sits in card_hand.status_row; disarming removes it.
+The committed checkpoint event reads the actual consumed tactical from the saved
+launch input and plays one original low thud, with a MASSx1.5 cue below the rival
+reaction panel. A two-tone dark trail follows the observed ball path, at most64
+points. Reduced-motion/reduced-flash use a static cue and no animated trail;
+effects-off hides both; mute suppresses sound. Ordinary throws do not trigger it.
+No inventory, rules, physics-body or save changes. Restoring state does not emit
+a new committed event, so the presentation does not infer activation from ownership.
+Audio recipe/hash/levels in the ledger and salvage_s4b_sources.json; prior Strip
+and Refit WAV and all source PNGs unchanged.
+
+JAVS4GN/GM/GK/GR/GF/GE extend C27's native heavy throw and three-Division independent
+bank oracle. Actual sound/options controls, native arming/disarming and Throw.
+Check quiet ordinary throws and disarming with unchanged run/card; status parent;
+one committed cue/audio event; static/effects settings; bounded/no reduced trail;
+spent card and trail clearing. Native scoring Skip does not replay the throw cue.
+Normal mode leaves to Clubhouse/Continues after the won match: no replayed sound
+or trail. Registered in qa.py and CI art shard. Captures (ignored/reproducible):
+artifacts/av-s4/grease/<mode>/rendered/grease_{armed,quiet,roll}.png, plus normal's
+grease_restored.png. No physical phone or hardware audio-listening claim.
+
+Initial visual capture caught the roll cue inside the hand, which hides during
+rolls. Moved that cue to a separate cosmetic layer below the actual rival reaction
+bounds; the armed icon stays in the hand. Added is_visible_in_tree assertions.
+Final validation/completion status follows below.
+
+Read-only next-step finding: throw_lab._pin_entry already includes
+"The Repair Bench mends this spot: its modification works through Rust."
+for run.mended_spot. Preserve/reuse that existing Pins description and test it.
+The shop choice map comes from ShopPanel.choice_map/show_choices; _rack_art()
+currently supplies item/mod only. Add cosmetic mend marks through the art layer,
+without taking ownership of coordinator map/selection behavior.
+
+
+Session6 validation recovered at the next scheduled start (2026-12-05 04:51 UTC):
+the prior turn ended before its push, but all final validation files remain.
+Unit58s/content11s PASS; all twelve native modes PASS (headless/rendered):
+N23/36s, M24/38s, R24/37s, F24/36s, K23/36s, E19/23s. The subsequent flagged
+content log ends ROGUEWOOD_CONTENT_OK; isolated Web log ends ROGUEWOOD_JW01_OK,
+including player-data flow, no script errors. Retained pack55,629,812 bytes
+(55.63MB), under60MB. Do not invent an elapsed Web duration from the lost tool result.
+All six slots resolve, only three slots and two flags changed; source/foley hashes
+verified. Elbow Grease DONE, both art flags true; Salvage **22/32**.
+Exact resume: Repair Bench effects/map marks first, then Scrap Stall, then Kit
+slot/selection audit; AV-S5 after AV-S4. Existing identities and native C27 oracle
+are ready. Royal blocked. Recommended Medium–High.
+Requested four-hour follow-up was scheduled once for2026-12-05 04:47:18 UTC;
+that scheduled session has now started. No further schedule requested.

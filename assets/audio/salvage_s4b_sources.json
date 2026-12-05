@@ -19,5 +19,26 @@
     "peak_dbfs": -6.745,
     "rms_dbfs": -21.215,
     "sha256": "f1bc3d5fc76dd830d7b7f00d96f7fcbef3c078e05055703902f8eabe520541f0"
+  },
+  {
+    "id": "consumable.elbow_grease",
+    "material": "wood",
+    "pitch_hz": 180,
+    "duration": 0.44997732426303855,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.07,
+        0.5,
+        0.6
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -25.124,
+    "sha256": "6a0771d1c244a65d4df53e96d63429b9bfc4584336f6e6bce15c6a098c4d79aa"
   }
 ]

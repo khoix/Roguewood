@@ -2036,3 +2036,15 @@ status row. Original deterministic metal foley, no donor recordings:
 - SHA256 `f1bc3d5fc76dd830d7b7f00d96f7fcbef3c078e05055703902f8eabe520541f0`.
 - Recipe: tools/author_salvage_s4b_audio.py; measured metadata and hash in
   assets/audio/salvage_s4b_sources.json. No new image sources.
+
+## AV-S4 Elbow Grease throw presentation (2026-12-05)
+
+Existing grease-tin/rag identity source.AV-S4b.png reused intact. Original
+code-authored dark two-tone trail (at most64 observed world-space ball samples),
+static mass cue and armed status-row icon. Geometry/materials/physics unchanged;
+no shader-feature toggles. Original deterministic low wooden thud, no donors:
+- consumable.elbow_grease: 180Hz, approximately0.45s, layers at0/0.07s,
+  mono22050Hz, peak-6.745dBFS, RMS-25.124dBFS.
+- SHA256 `6a0771d1c244a65d4df53e96d63429b9bfc4584336f6e6bce15c6a098c4d79aa`.
+- Recipe: tools/author_salvage_s4b_audio.py; measured metadata and hashes in
+  assets/audio/salvage_s4b_sources.json. Regenerated Strip and Refit bytes unchanged.

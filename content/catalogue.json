@@ -7815,16 +7815,16 @@
         "card": "res://assets/items/salvage/card.consumable.elbow_grease.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.consumable.elbow_grease.tres",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "activation": "res://assets/items/salvage/activation.consumable.elbow_grease.tres",
+        "sound": "res://assets/audio/sound.consumable.elbow_grease.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.consumable.elbow_grease.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },

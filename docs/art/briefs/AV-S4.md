@@ -61,3 +61,11 @@ reduced-motion resource, original deterministic two-click metal foley, painted
 identity reused. Native C27 successful transfer, cancel, actual sound/options,
 normal/reduced/flash/effects-off/muted and no replay evidence. Keep independent
 bank oracle. No rule/UI behavior edits. Flag pair only after all checks pass.
+
+Session6 before-work (2026-12-05 00:47:05 UTC, ten minutes): one ability,
+consumable.elbow_grease. Reuse painted grease tin/rag; activation/reduced/sound.
+Original low wood/metal foley; committed checkpoint event only, no re-scoring.
+Aiming icon in status_row, bounded darker roll trail, static reduced/flash cue.
+C27 native arming, quiet disarm, actual heavy throw and consumed card, settings,
+restore without replay. Preserve independent bank oracle and physics bodies.
+No flags until six slots and affected native evidence pass. Merge UI-75 retained.

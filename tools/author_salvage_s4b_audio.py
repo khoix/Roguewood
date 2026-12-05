@@ -5,7 +5,7 @@ from pathlib import Path
 import hashlib, json, math, struct, subprocess, sys, wave
 ROOT = Path(__file__).resolve().parents[1]
 # id, material, fundamental Hz, duration seconds, (onset, gain, speed) layers
-RECIPES = [('consumable.strip_and_refit', 'metal', 960, .42, [(0,1,1),(.17,.7,.72)])]
+RECIPES = [('consumable.strip_and_refit', 'metal', 960, .42, [(0,1,1),(.17,.7,.72)]), ('consumable.elbow_grease', 'wood', 180, .45, [(0,1,1),(.07,.5,.6)])]
 manifest = []
 text = (ROOT/'content/catalogue.json').read_text()
 data = json.loads(text)
@@ -40,4 +40,4 @@ for item_id, material, pitch, duration, layers in RECIPES:
     text=text[:start]+'      "assets": '+json.dumps(item['assets'],indent=2).replace('\n','\n      ')+text[end:]
 (ROOT/'content/catalogue.json').write_text(text)
 (ROOT/'assets/audio/salvage_s4b_sources.json').write_text(json.dumps(manifest,indent=2)+'\n')
-print('Authored Strip and Refit transfer clicks; see manifest for measured levels.')
+print('Authored repair tactical foley; see manifest for measured levels.')

@@ -1,15 +1,15 @@
 # Wave 17 — Codex checkpoint index
 
-IN_PROGRESS, 2026-12-04. Salvage finished art: **21/32**.
+IN_PROGRESS, 2026-12-04. Salvage finished art: **22/32**.
 
-- AV-S3: all six Charms DONE, artwork/effects_audio true; see AV-S3.md Session 5.
-- AV-S4: Patched Pin, Patch, Quick Fix and Strip and Refit DONE, both flags true.
-  Grease/Bench/Stall identities and Kit card supplied; their effects/flags and
-  Kit slot audit remain. See AV-S4.md Session 5.
+- AV-S3: all six Charms DONE, artwork/effects_audio true; see AV-S3.md Session 6.
+- AV-S4: Patched Pin, Patch, Quick Fix, Strip and Refit and Elbow Grease DONE, both flags true.
+  Bench/Stall identities and Kit card supplied; their effects/flags and
+  Kit slot audit remain. See AV-S4.md Session 6.
 - AV-S5: not started.
 - Royal rivals/theme: not started; blocked on all 32 Salvage items finished.
 
-Exact resume: AV-S4 Session5 — Elbow Grease and Repair Bench effects, then Scrap
+Exact resume: AV-S4 Session6 — Repair Bench effects/map marks, then Scrap
 Stall (three-ability ceiling). Reuse supplied identities and C27's native actions.
 Repair Bench needs its selected mend on rack map/Pins description. Audit remaining
 Kit slots; finish/push AV-S4, then AV-S5. Royal only after all32 finished and all
@@ -40,3 +40,6 @@ AV-S4 identity review:
   Strip and Refit, quiet second-pick cancel, sound/motion/effects settings.
 - artifacts/av-s4/refit/normal/rendered/refit_restored.png — native Continue,
   modification persists, no replay.
+
+- artifacts/av-s4/grease/<mode>/rendered/grease_{armed,quiet,roll}.png — native
+  committed heavy throw, quiet disarming and settings; normal/grease_restored.png.
