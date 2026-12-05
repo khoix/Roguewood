@@ -121,7 +121,7 @@ func open(rack: Array, reserves: Array, hint: String) -> void:
 	for i in reserves.size():
 		var entry: Dictionary = reserves[i] if reserves[i] is Dictionary else {}
 		_add(reserves_row, "Reserve_%d" % (i + 1), entry, "R%d" % (i + 1), Vector2(floorf(pin * 1.0), floorf(pin * 0.8)))
-		_bench(_tiles[-1])
+		bench(_tiles[-1])
 	if reserves.is_empty():
 		_label(reserves_row, "NoReserves", 16, "No reserve slots")
 	detail.text = hint
@@ -163,7 +163,8 @@ static func bench_style(hover: bool = false) -> StyleBoxFlat:
 	style.set_corner_radius_all(6)
 	return style
 
-func _bench(tile: Button) -> void:
+## UI-76: the shop's placement sheet draws its reserve tiles the same way.
+static func bench(tile: Button) -> void:
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		tile.add_theme_stylebox_override(state, bench_style(state in ["hover", "pressed"]))
 	var number := tile.get_node_or_null("Number") as Label

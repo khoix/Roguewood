@@ -21,6 +21,8 @@ const CARDS := ["consumable.nudge", "consumable.reserve_call", "consumable.rule_
 
 var called_pin := ""
 
+const PinsView = preload("res://src/presentation/pins_view.gd")
+
 func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--artifact-dir="): artifact_dir = arg.trim_prefix("--artifact-dir=")
@@ -73,7 +75,16 @@ func _buy() -> void:
 				await _tap(lab.shop_panel.button_for_offer(index))
 				await process_frame
 				_check(lab.shop_panel.choice_sheet.visible, "a pin opens the placement sheet")
-				await _tap(lab.shop_panel.choice_button(targets.find("reserve:1")))
+				# UI-76: on the sheet the reserves read as a bench, set apart from the rack.
+				var bench_tile: Button = lab.shop_panel.choice_button(targets.find("reserve:1"))
+				var rack_tile: Button = lab.shop_panel.choice_button(targets.find("rack:1"))
+				var bench := bench_tile.get_theme_stylebox("normal") as StyleBoxFlat
+				_check(bench != null and bench.border_width_top == 1 and bench.border_color.is_equal_approx(PinsView.BENCH_LINE) and bench_tile.get_meta("bench", false)
+					and bench_tile.get_node("Number").get_theme_color("font_color").is_equal_approx(PinsView.UiTheme.SEA_GLASS)
+					and rack_tile != null and not rack_tile.get_meta("bench", false) and not rack_tile.get_theme_stylebox("normal") == bench,
+					"UI-76: the placement sheet's reserves are a bench: a thin sea-glass outline and number, unlike the rack's tiles")
+				await _capture("c06_reserve_bench")
+				await _tap(bench_tile)
 				await process_frame
 				_check(lab.run.reserves[0] != null and lab.run.reserves[0].item_id == offer.item_id, "%s placed in reserve 1" % offer.item_id)
 				called_pin = offer.item_id

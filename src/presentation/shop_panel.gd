@@ -10,6 +10,7 @@ const CardView = preload("res://src/presentation/card_view.gd")
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const RulesText = preload("res://src/presentation/rules_text.gd")
 const ModArt = preload("res://src/presentation/modification_art.gd")
+const PinsView = preload("res://src/presentation/pins_view.gd")
 ## UI-12 (owner's play notes, 2026-11-16): placing an item shows a map of the rack
 ## (each pin with its art and modification badge) and the other places as tiles; a
 ## tap selects one and shows what is there now and what will change, and Confirm
@@ -935,6 +936,9 @@ func _choice_tile(parent: Control, index: int, tile_size: Vector2) -> Button:
 	var target := String(v.get("target", ""))
 	var corner := target.begins_with("rack:") or target.begins_with("reserve:")
 	var tile := _tile(parent, "Choice_%d" % index, String(v.get("item_id", "")), String(v.get("mod", "")), String(v.get("caption", str(index + 1))), tile_size, corner)
+	# UI-76 (owner, 2026-12-05): the reserves read as a bench here too, as in the Pins
+	# view (UI-70): a plain thin sea-glass outline and sea-glass numbers.
+	if target.begins_with("reserve:"): PinsView.bench(tile)
 	tile.tooltip_text = _choice_labels[index]
 	tile.pressed.connect(func():
 		var by_pointer := _pointer

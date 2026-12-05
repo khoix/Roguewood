@@ -87,6 +87,7 @@ func _choose_neon() -> void:
 	var carousel: Control = scene.carousel
 	_check(not scene.league.visible and carousel.entries.size() == scene.league.item_count and carousel.selected == 0
 		and carousel.prev_button.visible and carousel.next_button.visible, "UI-75: the board shows one card per League, House in the middle, with arrows")
+	await _scroll_on_carousel()
 	await _swipe_carousel(1)
 	_check(swipe_followed, "UI-75: the cards follow the finger during the swipe")
 	await _wait_for(func(): return scene.league.selected == 1 and scene.content.id == "neon" and not carousel.sliding(), "the Neon League chosen")
@@ -113,6 +114,26 @@ func _show_carousel() -> void:
 		(scroll as ScrollContainer).ensure_control_visible(scene.carousel)
 		await process_frame
 		await process_frame
+
+## UI-77 (owner, 2026-12-05): a finger that starts on the cards and moves up scrolls
+## the board, and leaves the League as it was.
+func _scroll_on_carousel() -> void:
+	var scroll: Node = scene.carousel.get_parent()
+	while scroll != null and not (scroll is ScrollContainer): scroll = scroll.get_parent()
+	var page := scroll as ScrollContainer
+	page.scroll_vertical = 0
+	await process_frame
+	var start: Vector2 = scene.carousel.get_global_rect().get_center()
+	var chosen: int = scene.carousel.selected
+	await _touch(start, true)
+	for i in 8:
+		await _drag(start + Vector2(0, -15.0 * (i + 1)), Vector2(0, -15))
+	await _touch(start + Vector2(0, -120), false)
+	for i in 5: await process_frame
+	_check(page.scroll_vertical > 40 and scene.carousel.selected == chosen and scene.content.id == "house",
+		"UI-77: an upward drag that starts on the cards scrolls the board (%d px) and keeps the League" % page.scroll_vertical)
+	page.scroll_vertical = 0
+	await process_frame
 
 ## A finger drawn across the carousel's middle, from right to left for `direction` 1.
 func _swipe_carousel(direction: int) -> void:
@@ -186,8 +207,15 @@ func _save_and_resume() -> void:
 	# UI-75: Continue and New Run share the row, half each.
 	_check(scene.enter.text == "New Run" and scene.continue_button.get_parent() == scene.enter.get_parent()
 		and is_equal_approx(scene.continue_button.global_position.y, scene.enter.global_position.y)
-		and absf(scene.continue_button.size.x - scene.enter.size.x) <= 1.0 and scene.continue_button.text.contains("\nmatch "),
-		"UI-75: Continue (%s) and New Run share one row, half each" % scene.continue_button.text.replace("\n", " / "))
+		and absf(scene.continue_button.size.x - scene.enter.size.x) <= 1.0 and scene.continue_button.text.contains("\nmatch ")
+		and is_equal_approx(scene.continue_button.size.y, scene.enter.size.y)
+		and (scene.enter.get_theme_stylebox("normal") as StyleBoxFlat).border_width_bottom == (scene.continue_button.get_theme_stylebox("normal") as StyleBoxFlat).border_width_bottom
+		and (scene.enter.get_theme_stylebox("normal") as StyleBoxFlat).shadow_size == (scene.continue_button.get_theme_stylebox("normal") as StyleBoxFlat).shadow_size,
+		"UI-75 and UI-77: Continue (%s) and New Run share one row, half each, the same height with the same lip and shadow" % scene.continue_button.text.replace("\n", " / "))
+	var holder: Node = scene.run_actions.get_parent()
+	while holder != null and not (holder is ScrollContainer): holder = holder.get_parent()
+	(holder as ScrollContainer).ensure_control_visible(scene.run_actions)
+	for i in 3: await process_frame
 	await _board_capture("jui75_continue_row")
 	# Right on the keys turns the cards; past the last League they wrap round to the House.
 	scene.carousel.grab_focus()
@@ -196,6 +224,9 @@ func _save_and_resume() -> void:
 		_check(scene.carousel.has_focus(), "UI-75: the cards keep the keyboard focus as they turn")
 	await _wait_for(func(): return scene.content.id == "house" and scene.continue_button.visible and not scene.carousel.sliding(), "the board on the House League, Continue still offered")
 	_check(UiTheme.kit_id() == "house" and scene.clubhouse.visible, "back at the Clubhouse the House frames return")
+	await process_frame
+	_check(is_equal_approx(scene.continue_button.size.y, scene.enter.size.y) and is_equal_approx(scene.continue_button.size.y, scene.run_actions.size.y),
+		"UI-78: after the cards turn, Continue (%.0f) is still New Run's height (%.0f)" % [scene.continue_button.size.y, scene.enter.size.y])
 	await _focus_accept(scene.continue_button)
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "shop", "the attempt resumes in Division 5's shop")
 	lab = scene.lab
