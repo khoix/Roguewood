@@ -1207,13 +1207,15 @@ func _show_menu() -> void:
 	menu_button.hide()
 	club_menu_button.show()
 	# UI-9: the action to take is the brass one: Continue when an attempt is saved.
-	Clubhouse.primary_style(continue_button if saved.ok else enter)
+	# UI-78 (owner, 2026-12-05: "Continue button changes height size when
+	# manipulating the carousel"): each style takes its final font size at once. A
+	# passing 26 grew Continue's two lines past the row, and a Control keeps the size
+	# it grew to when its minimum shrinks back, so it stayed taller than New Run.
+	Clubhouse.primary_style(continue_button if saved.ok else enter, 20 if saved.ok else 26)
 	Clubhouse.secondary_style(enter if saved.ok else continue_button)
 	for action in [continue_button, enter]:
 		action.custom_minimum_size.y = 68
-	if saved.ok:
-		continue_button.add_theme_font_size_override("font_size", 20)
-		enter.add_theme_font_size_override("font_size", 22)
+	run_actions.queue_sort() # the row sets both heights again
 	details.add_theme_color_override("font_color", Color("9aa8a6") if details.text == "The lanes are waiting." else Color(1.0, 0.75, 0.5))
 	if not carousel.has_focus(): # turning the cards with the keys keeps them in hand
 		(continue_button if saved.ok else enter).grab_focus()

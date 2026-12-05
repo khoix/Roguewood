@@ -224,6 +224,9 @@ func _save_and_resume() -> void:
 		_check(scene.carousel.has_focus(), "UI-75: the cards keep the keyboard focus as they turn")
 	await _wait_for(func(): return scene.content.id == "house" and scene.continue_button.visible and not scene.carousel.sliding(), "the board on the House League, Continue still offered")
 	_check(UiTheme.kit_id() == "house" and scene.clubhouse.visible, "back at the Clubhouse the House frames return")
+	await process_frame
+	_check(is_equal_approx(scene.continue_button.size.y, scene.enter.size.y) and is_equal_approx(scene.continue_button.size.y, scene.run_actions.size.y),
+		"UI-78: after the cards turn, Continue (%.0f) is still New Run's height (%.0f)" % [scene.continue_button.size.y, scene.enter.size.y])
 	await _focus_accept(scene.continue_button)
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "shop", "the attempt resumes in Division 5's shop")
 	lab = scene.lab
