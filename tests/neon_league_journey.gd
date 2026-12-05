@@ -44,7 +44,9 @@ func _run() -> void:
 		"the board lists the Neon League after the House League, open from the start (Salvage third, E22-L03), and no test Campaign")
 	await _choose_neon()
 	_check(scene.content.id == "neon" and scene.content.divisions.size() == 8 and scene.kit.item_count == 1 and scene.kit.get_item_text(0) == "Neon Kit"
-		and not scene.kit.is_item_disabled(0) and scene.enter.text == "Enter League", "choosing it offers the eight-Division League and the Neon Kit")
+		and not scene.kit.is_item_disabled(0) and scene.enter.text == "Start Run", "choosing it offers the eight-Division League and the Neon Kit")
+	_check(not scene.continue_button.visible and is_equal_approx(scene.enter.size.x, scene.run_actions.size.x),
+		"UI-75: with no saved run, Start Run takes the whole row")
 	await _focus_accept(scene.enter)
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "throw lab ready")
 	lab = scene.lab
@@ -79,12 +81,52 @@ func _run() -> void:
 	if failures.is_empty(): print("ROGUEWOOD_J22L02_OK")
 	quit(0 if failures.is_empty() else 1)
 
+## UI-75 (owner, 2026-12-05): the League is chosen on the carousel of title cards. A
+## finger swipe to the left brings the next League, Neon, to the middle.
 func _choose_neon() -> void:
-	scene.league.grab_focus()
-	await _action("ui_accept")
-	await _action("ui_down")
-	await _action("ui_accept")
-	await _wait_for(func(): return scene.league.selected == 1 and scene.content.id == "neon", "the Neon League chosen")
+	var carousel: Control = scene.carousel
+	_check(not scene.league.visible and carousel.entries.size() == scene.league.item_count and carousel.selected == 0
+		and carousel.prev_button.visible and carousel.next_button.visible, "UI-75: the board shows one card per League, House in the middle, with arrows")
+	await _swipe_carousel(1)
+	_check(swipe_followed, "UI-75: the cards follow the finger during the swipe")
+	await _wait_for(func(): return scene.league.selected == 1 and scene.content.id == "neon" and not carousel.sliding(), "the Neon League chosen")
+	_check(carousel.selected == 1 and is_equal_approx(carousel.offset(1), 0.0) and is_equal_approx(carousel.offset(0), -1.0) and is_equal_approx(carousel.offset(2), 1.0),
+		"UI-75: Neon in the middle, House to its left, Salvage to its right")
+	await _board_capture("jui75_neon_card")
+
+var swipe_followed := false
+
+## A capture of the Clubhouse, where no run's lab is open.
+func _board_capture(label: String) -> void:
+	print("%s %s screen=%s league=%s" % [tag, label, scene.screen, scene.content.id])
+	if artifact_dir.is_empty() or DisplayServer.get_name() == "headless": return
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	if image == null or image.is_empty() or image.save_png(artifact_dir.path_join(label + ".png")) != OK:
+		_check(false, "Cannot capture " + label)
+
+## The board scrolls; a player brings the cards into view first.
+func _show_carousel() -> void:
+	var scroll: Node = scene.carousel.get_parent()
+	while scroll != null and not (scroll is ScrollContainer): scroll = scroll.get_parent()
+	if scroll != null and not (scroll as Control).get_global_rect().encloses(scene.carousel.get_global_rect()):
+		(scroll as ScrollContainer).ensure_control_visible(scene.carousel)
+		await process_frame
+		await process_frame
+
+## A finger drawn across the carousel's middle, from right to left for `direction` 1.
+func _swipe_carousel(direction: int) -> void:
+	var carousel: Control = scene.carousel
+	await _show_carousel()
+	var start := carousel.get_global_rect().get_center()
+	var step := Vector2(-direction * 20.0, 0)
+	var before: float = carousel._pos
+	swipe_followed = false
+	await _touch(start, true)
+	for i in 8:
+		await _drag(start + step * (i + 1), step)
+		if i == 4: swipe_followed = absf(carousel._pos - before) > 0.1 and absf(carousel._pos - before) < 0.9
+	await _touch(start + step * 8, false)
 
 func _in_pool(id: String) -> bool:
 	for item in lab.content.catalogue.items:
@@ -141,12 +183,18 @@ func _save_and_resume() -> void:
 	var money: int = lab.run.money
 	await _focus_accept(scene.back)
 	await _wait_for(func(): return scene.screen == "menu" and scene.continue_button.visible, "Continue Attempt offered")
-	scene.league.grab_focus()
-	await _action("ui_accept")
-	for i in scene.league.selected: # Neon is second on the board, Salvage (J22L03) third
-		await _action("ui_up")
-	await _action("ui_accept")
-	await _wait_for(func(): return scene.content.id == "house" and scene.continue_button.visible, "the board on the House League, Continue still offered")
+	# UI-75: Continue and New Run share the row, half each.
+	_check(scene.enter.text == "New Run" and scene.continue_button.get_parent() == scene.enter.get_parent()
+		and is_equal_approx(scene.continue_button.global_position.y, scene.enter.global_position.y)
+		and absf(scene.continue_button.size.x - scene.enter.size.x) <= 1.0 and scene.continue_button.text.contains("\nmatch "),
+		"UI-75: Continue (%s) and New Run share one row, half each" % scene.continue_button.text.replace("\n", " / "))
+	await _board_capture("jui75_continue_row")
+	# Right on the keys turns the cards; past the last League they wrap round to the House.
+	scene.carousel.grab_focus()
+	for i in scene.league_sets.size() - scene.league.selected: # Neon is second on the board, Salvage (J22L03) third
+		await _action("ui_right")
+		_check(scene.carousel.has_focus(), "UI-75: the cards keep the keyboard focus as they turn")
+	await _wait_for(func(): return scene.content.id == "house" and scene.continue_button.visible and not scene.carousel.sliding(), "the board on the House League, Continue still offered")
 	_check(UiTheme.kit_id() == "house" and scene.clubhouse.visible, "back at the Clubhouse the House frames return")
 	await _focus_accept(scene.continue_button)
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "shop", "the attempt resumes in Division 5's shop")
@@ -233,7 +281,7 @@ func _next_attempt() -> void:
 	await _focus_accept(lab.hud.menu_button)
 	await _through_awards()
 	await _wait_for(func(): return scene.screen == "menu", "back to the menu", 400)
-	_check(scene.content.id == "neon" and scene.enter.text == "New Run", "the board stays on the Neon League")
+	_check(scene.content.id == "neon" and scene.enter.text == "Start Run" and scene.carousel.selected == 1, "the board stays on the Neon League")
 	var trophy: Array = ClubModel.trophies(scene.career, scene.career_graph).filter(func(t): return t.id == "league.neon")
 	_check(trophy.size() == 1 and trophy[0].earned, "the Neon League trophy is on the shelf")
 	await _focus_accept(scene.enter)

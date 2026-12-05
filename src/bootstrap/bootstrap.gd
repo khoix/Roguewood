@@ -11,6 +11,8 @@ const FrameBuilder = preload("res://src/rules/frame_builder.gd")
 const ContentSet = preload("res://src/rules/content_set.gd")
 const UnlockGraph = preload("res://src/career/unlock_graph.gd")
 const Clubhouse = preload("res://src/clubhouse/clubhouse.gd")
+const LeagueCarousel = preload("res://src/clubhouse/league_carousel.gd")
+const ClubhouseModel = preload("res://src/clubhouse/clubhouse_model.gd")
 const MatchPanels = preload("res://src/presentation/match_panels.gd")
 const TitleScreen = preload("res://src/bootstrap/title_screen.gd")
 const Soundtrack = preload("res://src/presentation/soundtrack.gd")
@@ -38,6 +40,8 @@ var enter: Button
 var reset: Button
 var back: Button
 var league: OptionButton
+var carousel: Control # UI-75: the League cards; `league` keeps the choice
+var run_actions: HBoxContainer
 var kit: OptionButton
 var panel: VBoxContainer
 ## UI-5 (owner, 2026-11-10): one menu button on every match screen, beside the top
@@ -226,10 +230,18 @@ func _ready() -> void:
 		league.item_selected.connect(func(index):
 			content = ContentSet.load_set(league_sets[index])
 			_show_menu())
-	play_box.add_child(Clubhouse.caption("League", "LeagueCaption"))
 	play_box.add_child(league)
 	Clubhouse.selector_style(league)
 	league.clip_text = true # a long name is cut, never widens the column
+	# UI-75 (owner, 2026-12-05): the League is chosen on a looping carousel of its
+	# title cards; the list above stays, hidden, as the record of the choice.
+	league.hide()
+	carousel = LeagueCarousel.new()
+	play_box.add_child(carousel)
+	carousel.chosen.connect(func(index):
+		if index == league.selected: return
+		league.select(index)
+		league.item_selected.emit(index))
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 4
 	play_box.add_child(gap)
@@ -243,11 +255,18 @@ func _ready() -> void:
 	var room := Control.new()
 	room.custom_minimum_size.y = 8
 	play_box.add_child(room)
-	continue_button = _button(play_box, "Continue Run", "ContinueAttempt", 0)
+	# UI-75: Continue and New Run share a row, half each; with no saved run, Start
+	# Run takes the whole row.
+	run_actions = HBoxContainer.new()
+	run_actions.name = "RunActions"
+	run_actions.add_theme_constant_override("separation", 12)
+	play_box.add_child(run_actions)
+	continue_button = _button(run_actions, "Continue Run", "ContinueAttempt", 0)
 	continue_button.pressed.connect(_continue_attempt)
-	enter = _button(play_box, "Enter League", "EnterLeague", 0)
+	enter = _button(run_actions, "Start Run", "EnterLeague", 0)
 	for action in [continue_button, enter]:
 		action.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		action.size_flags_stretch_ratio = 1.0
 	notice = Label.new()
 	notice.name = "SaveNotice"
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1162,8 +1181,6 @@ func _show_menu() -> void:
 	_refresh_career_line()
 	# League access from the unlock graph: a locked League is shown but cannot be entered.
 	enter.disabled = false
-	var played := int(career.records.get(career_graph.get("league_of_set", {}).get(league_sets[league.selected], ""), {}).get("attempts", 0)) > 0
-	enter.text = "New Run" if played else "Enter League" # design §16 button words
 	for i in league.item_count:
 		var reason := UnlockGraph.league_access(career_graph, career, career_graph.get("league_of_set", {}).get(league_sets[i], ""))
 		league.set_item_disabled(i, not reason.is_empty())
@@ -1173,8 +1190,10 @@ func _show_menu() -> void:
 	_refresh_kits()
 	var saved := _saved_attempt()
 	continue_button.visible = saved.ok
+	enter.text = "New Run" if saved.ok else "Start Run" # UI-75 (owner) in place of design §16's Enter League
 	if saved.ok:
-		continue_button.text = "Continue Run %d · match %d" % [int(saved.payload.attempt), int(saved.payload.lab.match_number)]
+		continue_button.text = "Continue Run %d\nmatch %d" % [int(saved.payload.attempt), int(saved.payload.lab.match_number)]
+	_refresh_carousel()
 	var notes: Array = [save_notice, saved.get("notice", "")].filter(func(n): return not n.is_empty())
 	notice.text = "\n".join(notes)
 	notice.visible = not notice.text.is_empty() # UI-9: no empty gap under the action
@@ -1190,9 +1209,35 @@ func _show_menu() -> void:
 	Clubhouse.primary_style(continue_button if saved.ok else enter)
 	Clubhouse.secondary_style(enter if saved.ok else continue_button)
 	for action in [continue_button, enter]:
-		action.custom_minimum_size.y = 68 if action == (continue_button if saved.ok else enter) else 56
+		action.custom_minimum_size.y = 68
+	if saved.ok:
+		continue_button.add_theme_font_size_override("font_size", 20)
+		enter.add_theme_font_size_override("font_size", 22)
 	details.add_theme_color_override("font_color", Color("9aa8a6") if details.text == "The lanes are waiting." else Color(1.0, 0.75, 0.5))
-	(continue_button if saved.ok else enter).grab_focus()
+	if not carousel.has_focus(): # turning the cards with the keys keeps them in hand
+		(continue_button if saved.ok else enter).grab_focus()
+
+## UI-75: one title card per League on the board, in its look, with its trophy and
+## first room, and a line from its record.
+func _refresh_carousel() -> void:
+	var rows := {}
+	for row in ClubhouseModel.board(career, career_graph, league_sets):
+		rows[row.content_set] = row
+	var list: Array = []
+	for i in league_sets.size():
+		var set_id: String = league_sets[i]
+		var row: Dictionary = rows.get(set_id, {})
+		var look: String = set_id if set_id in LeagueCarousel.LOOKS else "house"
+		var trophy_path := "res://assets/clubhouse/%s.png" % row.get("trophy", "trophy.house")
+		var room_path := "res://assets/leagues/%s/backdrop.league.%s.division_01.tres" % [look, look]
+		var line := "New League"
+		if league.is_item_disabled(i): line = "Locked"
+		elif int(row.get("titles", 0)) > 0: line = "Champion · %d %s" % [row.titles, "title" if row.titles == 1 else "titles"]
+		elif int(row.get("attempts", 0)) > 0: line = "Best: Division %d" % maxi(1, int(row.best_division))
+		list.append({"name": league.get_item_text(i), "look": look, "subtitle": line, "locked": league.is_item_disabled(i),
+			"trophy": load(trophy_path) if ResourceLoader.exists(trophy_path) else null,
+			"room": load(room_path) if ResourceLoader.exists(room_path) else null})
+	carousel.set_leagues(list, league.selected)
 
 ## E22-L01: the League's kits; one that waits for a gate (the Tournament Kit, the
 ## House title) is listed but disabled until the Career has earned it.
