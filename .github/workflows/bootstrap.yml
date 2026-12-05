@@ -3,6 +3,9 @@ name: Bootstrap
 # commit's push checks, so the pull_request trigger only ran everything twice; a
 # newer push to the same branch cancels the older run (never on main).
 # QA-2: a push that changes only docs or Markdown runs nothing (no test reads them).
+# QA-10 (owner, 2026-12-05): code that already passed is not tested again (a PR's merge
+# into main, the same commit on a second branch); the test list is tools/ci_suites.yml,
+# run three commands at a time, with the art shard split across two jobs.
 on:
   push:
     paths-ignore:
@@ -15,37 +18,72 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  already-tested:
+    # QA-10: run=false when this code already passed (tools/ci_already_passed.py says
+    # why in a notice); the shards are then skipped. A manual run always tests.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 50
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/ci_already_passed.py
   linux-bootstrap:
-    # Two shards in parallel, each under the 90-minute limit: `game` verifies the
-    # project and runs the gameplay journeys; `art` runs the art, effects and rival
-    # journeys (Codex's E19/E20/E21/AV batches and the League theme inspectors).
-    name: linux-bootstrap (${{ matrix.shard }})
+    # Three jobs in parallel, each under the 90-minute limit: `game` verifies the
+    # project and runs the gameplay journeys; `art` (two parts) runs the art, effects
+    # and rival journeys (Codex's E19/E20/E21/AV batches and the League theme
+    # inspectors). Each runs its share of tools/ci_suites.yml three at a time.
+    needs: already-tested
+    if: needs.already-tested.outputs.run == 'true'
+    name: linux-bootstrap (${{ matrix.shard }}${{ matrix.part != '1/1' && format(' {0}', matrix.part) || '' }})
     strategy:
       fail-fast: false
       matrix:
-        shard: [game, art]
+        include:
+          - shard: game
+            part: "1/1"
+          - shard: art
+            part: "1/2"
+          - shard: art
+            part: "2/2"
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      QA_VERBOSE: "1" # QA-5: CI logs keep every run's full output; locally qa.py is quiet
+      QA_VERBOSE: "1" # QA-5: CI prints every failure's whole log; locally qa.py is quiet
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Install pinned Godot and export templates
+        # QA-10: only the game job exports, so only it fetches the 1.3 GB export
+        # templates; a download cut off midway (curl 56, #717) is retried.
         shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
           set -euo pipefail
           VERSION=$(cat .godot-version)
           BASE="https://github.com/godotengine/godot-builds/releases/download/${VERSION}-stable"
           mkdir -p "$RUNNER_TEMP/godot"
           cd "$RUNNER_TEMP/godot"
-          curl --fail --location --retry 3 -O "$BASE/Godot_v${VERSION}-stable_linux.x86_64.zip"
-          curl --fail --location --retry 3 -O "$BASE/Godot_v${VERSION}-stable_export_templates.tpz"
-          sha512sum --check "$GITHUB_WORKSPACE/tools/godot-downloads.sha512"
+          curl --fail --location --retry 3 --retry-all-errors -O "$BASE/Godot_v${VERSION}-stable_linux.x86_64.zip"
+          if [ "$SHARD" = game ]; then
+            curl --fail --location --retry 3 --retry-all-errors -O "$BASE/Godot_v${VERSION}-stable_export_templates.tpz"
+          fi
+          sha512sum --check --ignore-missing "$GITHUB_WORKSPACE/tools/godot-downloads.sha512"
           unzip -q "Godot_v${VERSION}-stable_linux.x86_64.zip"
-          unzip -q "Godot_v${VERSION}-stable_export_templates.tpz"
-          mkdir -p "$HOME/.local/share/godot/export_templates/${VERSION}.stable"
-          cp templates/linux_debug.x86_64 "$HOME/.local/share/godot/export_templates/${VERSION}.stable/"
-          cp templates/web_nothreads_release.zip "$HOME/.local/share/godot/export_templates/${VERSION}.stable/"
+          if [ "$SHARD" = game ]; then
+            unzip -q "Godot_v${VERSION}-stable_export_templates.tpz"
+            mkdir -p "$HOME/.local/share/godot/export_templates/${VERSION}.stable"
+            cp templates/linux_debug.x86_64 "$HOME/.local/share/godot/export_templates/${VERSION}.stable/"
+            cp templates/web_nothreads_release.zip "$HOME/.local/share/godot/export_templates/${VERSION}.stable/"
+          fi
           echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v${VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
       - name: Install display packages (time-limited, retried)
         # QA-3: Ubuntu's mirror has hung or refused (#524, #528). Each attempt is
@@ -53,25 +91,18 @@ jobs:
         # 90-minute job limit; a partial index update (one mirror down) is tolerated.
         timeout-minutes: 20
         shell: bash
-        run: tools/ci_retry.sh apt xvfb xauth libgl1-mesa-dri
-      - name: Verify editor import, startup, and exported build
+        run: tools/ci_retry.sh apt xvfb xauth libgl1-mesa-dri python3-yaml # QA-10: qa.py matrix reads tools/ci_suites.yml
+      - name: Install Playwright for the browser journey (E26-W01)
         if: matrix.shard == 'game'
-        run: |
-          python3 tools/qa.py doctor
-          python3 tools/qa.py unit
-          python3 tools/qa.py content
-          python3 tools/qa.py integration
-          python3 tools/qa.py physics
-          python3 tools/qa.py smoke
-          python3 tools/qa.py export
-      - name: Web export and browser journey (E26-W01)
-        if: matrix.shard == 'game'
-        timeout-minutes: 30
+        timeout-minutes: 15
         shell: bash
         run: |
           (cd tests/web && npm install --no-save --no-package-lock playwright@1.63.0)
           tools/ci_retry.sh playwright
-          python3 tools/qa.py web
+      - name: Tests, three at a time (tools/ci_suites.yml)
+        # Every command's full output is in artifacts/qa/matrix/ (kept below); a
+        # failure's is printed at the end of this step.
+        run: python3 tools/qa.py matrix --shard ${{ matrix.shard }} --part ${{ matrix.part }} --workers 3
       - name: Keep the Web build for self-hosting (E26-W01)
         if: matrix.shard == 'game'
         uses: actions/upload-artifact@v4
@@ -80,535 +111,13 @@ jobs:
           path: build/web/
           if-no-files-found: error
           retention-days: 30
-      - name: Native gameplay journeys headless and rendered
-        if: matrix.shard == 'game'
-        run: |
-          python3 tools/qa.py e2e --journey J01
-          xvfb-run -a python3 tools/qa.py e2e --journey J01 --rendered
-          xvfb-run -a python3 tools/verify_diagnostics.py
-          python3 tools/qa.py e2e --journey J02
-          xvfb-run -a python3 tools/qa.py e2e --journey J02 --rendered
-          python3 tools/qa.py e2e --journey J03
-          xvfb-run -a python3 tools/qa.py e2e --journey J03 --rendered
-          python3 tools/qa.py e2e --journey J04
-          xvfb-run -a python3 tools/qa.py e2e --journey J04 --rendered
-          python3 tools/qa.py e2e --journey J05
-          xvfb-run -a python3 tools/qa.py e2e --journey J05 --rendered
-          python3 tools/qa.py e2e --journey J06
-          xvfb-run -a python3 tools/qa.py e2e --journey J06 --rendered
-          python3 tools/qa.py e2e --journey J07
-          xvfb-run -a python3 tools/qa.py e2e --journey J07 --rendered
-          python3 tools/qa.py e2e --journey J09
-          xvfb-run -a python3 tools/qa.py e2e --journey J09 --rendered
-          python3 tools/qa.py e2e --journey J10
-          xvfb-run -a python3 tools/qa.py e2e --journey J10 --rendered
-          python3 tools/qa.py e2e --journey J03C02
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C02 --rendered
-          python3 tools/qa.py e2e --journey J03C01
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C01 --rendered
-          python3 tools/qa.py e2e --journey J03C03
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C03 --rendered
-          python3 tools/qa.py e2e --journey J03C04
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C04 --rendered
-          python3 tools/qa.py e2e --journey J03C05
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C05 --rendered
-          python3 tools/qa.py e2e --journey J03C13
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C13 --rendered
-          python3 tools/qa.py e2e --journey J03C15
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C15 --rendered
-          python3 tools/qa.py e2e --journey J03C16
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C16 --rendered
-          python3 tools/qa.py e2e --journey J03C17
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C17 --rendered
-          python3 tools/qa.py e2e --journey J03C18
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C18 --rendered
-          python3 tools/qa.py e2e --journey J03C19
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C19 --rendered
-          python3 tools/qa.py e2e --journey J03C20
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C20 --rendered
-          python3 tools/qa.py e2e --journey J03C23
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C23 --rendered
-          python3 tools/qa.py e2e --journey J03C24
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C24 --rendered
-          python3 tools/qa.py e2e --journey J03C25
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C25 --rendered
-          python3 tools/qa.py e2e --journey J03C26
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C26 --rendered
-          python3 tools/qa.py e2e --journey J03C27
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C27 --rendered
-          python3 tools/qa.py e2e --journey J03C28
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C28 --rendered
-          python3 tools/qa.py e2e --journey J03C06
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C06 --rendered
-          python3 tools/qa.py e2e --journey J03C07
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C07 --rendered
-          python3 tools/qa.py e2e --journey J03C08
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C08 --rendered
-          python3 tools/qa.py e2e --journey J03C09
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C09 --rendered
-          python3 tools/qa.py e2e --journey J03C10
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C10 --rendered
-          python3 tools/qa.py e2e --journey J03C11
-          xvfb-run -a python3 tools/qa.py e2e --journey J03C11 --rendered
-          python3 tools/qa.py e2e --journey J22L01
-          xvfb-run -a python3 tools/qa.py e2e --journey J22L01 --rendered
-          python3 tools/qa.py e2e --journey J22L02
-          xvfb-run -a python3 tools/qa.py e2e --journey J22L02 --rendered
-          python3 tools/qa.py e2e --journey J22L03
-          xvfb-run -a python3 tools/qa.py e2e --journey J22L03 --rendered
-          python3 tools/qa.py e2e --journey J11
-          xvfb-run -a python3 tools/qa.py e2e --journey J11 --rendered
-          python3 tools/qa.py e2e --journey JTUT
-          xvfb-run -a python3 tools/qa.py e2e --journey JTUT --rendered
-          python3 tools/qa.py e2e --journey JSEED
-          python3 tools/qa.py e2e --journey JDATA
-          xvfb-run -a python3 tools/qa.py e2e --journey JDATA --rendered
-          python3 tools/qa.py e2e --journey J12
-          xvfb-run -a python3 tools/qa.py e2e --journey J12 --rendered
-          python3 tools/qa.py experiment
-          python3 tools/qa.py slice
-          python3 tools/qa.py balance
-      - name: Import the project for the art shard
-        if: matrix.shard == 'art'
-        run: python3 tools/qa.py import
-      - name: Art, effects and rival journeys (J08, E19-E21) headless and rendered
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVT01
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVT01 --rendered
-          python3 tools/qa.py e2e --journey J08
-          python3 tools/qa.py e2e --journey JUI53
-          xvfb-run -a python3 tools/qa.py e2e --journey JUI53 --rendered
-          python3 tools/qa.py e2e --journey JUI61
-          xvfb-run -a python3 tools/qa.py e2e --journey JUI61 --rendered
-          python3 tools/qa.py e2e --journey J08A01
-          xvfb-run -a python3 tools/qa.py e2e --journey J08A01 --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_ball_art.gd
-          python3 tools/qa.py e2e --journey J08A02
-          xvfb-run -a python3 tools/qa.py e2e --journey J08A02 --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_pin_art.gd
-          python3 tools/qa.py e2e --journey J08A03
-          xvfb-run -a python3 tools/qa.py e2e --journey J08A03 --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_item_art.gd -- --batch=E19-A03
-          python3 tools/qa.py e2e --journey J08A04
-          xvfb-run -a python3 tools/qa.py e2e --journey J08A04 --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_item_art.gd -- --batch=E19-A04
-          python3 tools/qa.py e2e --journey J08A05
-          xvfb-run -a python3 tools/qa.py e2e --journey J08A05 --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_item_art.gd -- --batch=E19-A05
-          python3 tools/qa.py e2e --journey J08A06
-          xvfb-run -a python3 tools/qa.py e2e --journey J08A06 --rendered
-          python3 tools/qa.py e2e --journey J08A06R
-          xvfb-run -a python3 tools/qa.py e2e --journey J08A06R --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_item_art.gd -- --batch=E19-A06
-          python3 tools/qa.py e2e --journey J08A07
-          xvfb-run -a python3 tools/qa.py e2e --journey J08A07 --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_item_art.gd -- --batch=E19-A07
-          python3 tools/qa.py e2e --journey J12R01
-          xvfb-run -a python3 tools/qa.py e2e --journey J12R01 --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_rival_art.gd -- --rival=rival.surveyor
-          python3 tools/qa.py e2e --journey J12R02
-          xvfb-run -a python3 tools/qa.py e2e --journey J12R02 --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_rival_art.gd -- --rival=rival.custodian
-          python3 tools/qa.py e2e --journey J12V01
-          xvfb-run -a python3 tools/qa.py e2e --journey J12V01 --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_effect_art.gd -- --batch=E20-V01
-          python3 tools/qa.py e2e --journey J12V02
-          xvfb-run -a python3 tools/qa.py e2e --journey J12V02 --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_effect_art.gd -- --batch=E20-V02
-          python3 tools/qa.py e2e --journey J12V03
-          xvfb-run -a python3 tools/qa.py e2e --journey J12V03 --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_effect_art.gd -- --batch=E20-V03
-          python3 tools/qa.py e2e --journey J12V04
-          xvfb-run -a python3 tools/qa.py e2e --journey J12V04 --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_effect_art.gd -- --batch=E20-V04
-          python3 tools/qa.py e2e --journey J12V05
-          xvfb-run -a python3 tools/qa.py e2e --journey J12V05 --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_effect_art.gd -- --batch=E20-V05
-          python3 tools/qa.py e2e --journey J12V06
-          xvfb-run -a python3 tools/qa.py e2e --journey J12V06 --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_effect_art.gd -- --batch=E20-V06
-          python3 tools/qa.py e2e --journey J12V07
-          xvfb-run -a python3 tools/qa.py e2e --journey J12V07 --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_effect_art.gd -- --batch=E20-V07
-          python3 tools/qa.py e2e --journey J21RC
-          xvfb-run -a python3 tools/qa.py e2e --journey J21RC --rendered
-          python3 tools/qa.py e2e --journey J21R03
-          xvfb-run -a python3 tools/qa.py e2e --journey J21R03 --rendered
-          python3 tools/qa.py e2e --journey J21R04
-          xvfb-run -a python3 tools/qa.py e2e --journey J21R04 --rendered
-          python3 tools/qa.py e2e --journey JAVC07AC
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVC07AC --rendered
-          python3 tools/qa.py e2e --journey JAVC07BC
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVC07BC --rendered
-          python3 tools/qa.py e2e --journey JAVH1AC
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVH1AC --rendered
-          python3 tools/qa.py e2e --journey JAVH1BC
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVH1BC --rendered
-          python3 tools/qa.py e2e --journey JAVH2AC
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVH2AC --rendered
-          python3 tools/qa.py e2e --journey JAVH2BC
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVH2BC --rendered
-      - name: Wave 2 Clubhouse and authored D01 art previews
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey J11ART
-          xvfb-run -a python3 tools/qa.py e2e --journey J11ART --rendered
-          xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_club_art.gd
-          for batch in J19A08 J19A09 J19A10 J19A11 J19A12; do
-            python3 tools/qa.py e2e --journey "$batch"
-            xvfb-run -a python3 tools/qa.py e2e --journey "$batch" --rendered
-          done
-      - name: Wave 3 D02 Charm artwork
-        if: matrix.shard == 'art'
-        run: |
-          for batch in J19A13 J19A14 J19A15 J19A13N J19A14N; do
-            python3 tools/qa.py e2e --journey "$batch"
-            xvfb-run -a python3 tools/qa.py e2e --journey "$batch" --rendered
-          done
-      - name: Wave 4 Glass Pin identity
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey J19A16
-          xvfb-run -a python3 tools/qa.py e2e --journey J19A16 --rendered
-      - name: Wave 4 landed ability effects
-        if: matrix.shard == 'art'
-        run: |
-          for journey in J12V08 J12V08C; do
-            python3 tools/qa.py e2e --journey "$journey"
-            xvfb-run -a python3 tools/qa.py e2e --journey "$journey" --rendered
-          done
-      - name: Wave 5 AV-C03 first three items
-        if: matrix.shard == 'art'
-        run: |
-          for journey in JAVC03A JAVC03AC; do
-            python3 tools/qa.py e2e --journey "$journey"
-            xvfb-run -a python3 tools/qa.py e2e --journey "$journey" --rendered
-          done
-      - name: Wave 5 AV-C03 second three items
-        if: matrix.shard == 'art'
-        run: |
-          for journey in JAVC03B JAVC03BC; do
-            python3 tools/qa.py e2e --journey "$journey"
-            xvfb-run -a python3 tools/qa.py e2e --journey "$journey" --rendered
-          done
-      - name: Wave 6 modification art first three items
-        if: matrix.shard == 'art'
-        run: |
-          for journey in JAVC04A JAVC04AC; do
-            python3 tools/qa.py e2e --journey "$journey"
-            xvfb-run -a python3 tools/qa.py e2e --journey "$journey" --rendered
-          done
-      - name: Wave 6 modification art second three items
-        if: matrix.shard == 'art'
-        run: |
-          for journey in JAVC04B JAVC04BC; do
-            python3 tools/qa.py e2e --journey "$journey"
-            xvfb-run -a python3 tools/qa.py e2e --journey "$journey" --rendered
-          done
-      - name: C04 Echo Charge and Lantern art and effects
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVC04C
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVC04C --rendered
-          python3 tools/qa.py e2e --journey JAVC04CC
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVC04CC --rendered
-      - name: House League theme asset inspector
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey J22L01ART
-          xvfb-run -a python3 tools/qa.py e2e --journey J22L01ART --rendered
-      - name: AV-H3-A equipment identities
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVH3AC
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVH3AC --rendered
-      - name: AV-H3-B keepsake identities and counted jar
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVH3BC
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVH3BC --rendered
-      - name: AV-H4-B counted Charms
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVH4BC
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVH4BC --rendered
-      - name: AV-H4-A tactical identities
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVH4AC
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVH4AC --rendered
-      - name: UI-A2 card materials
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JUIA2
-          xvfb-run -a python3 tools/qa.py e2e --journey JUIA2 --rendered
-      - name: UI-A1 card visual target
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JUIA1
-          xvfb-run -a python3 tools/qa.py e2e --journey JUIA1 --rendered
-      - name: Slick and missing House plaque art (E21-R05)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey J21R05C
-          xvfb-run -a python3 tools/qa.py e2e --journey J21R05C --rendered
-          python3 tools/qa.py e2e --journey J21R05
-          xvfb-run -a python3 tools/qa.py e2e --journey J21R05 --rendered
-      - name: Laser Lena rival art (E21-R06)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey J21R06C
-          xvfb-run -a python3 tools/qa.py e2e --journey J21R06C --rendered
-          python3 tools/qa.py e2e --journey J21R06
-          xvfb-run -a python3 tools/qa.py e2e --journey J21R06 --rendered
-      - name: DJ Flicker and Neon Champion art (E21-R07)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey J21R07C
-          xvfb-run -a python3 tools/qa.py e2e --journey J21R07C --rendered
-      - name: Miser Moll art (E21-R08)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey J21R08
-          xvfb-run -a python3 tools/qa.py e2e --journey J21R08 --rendered
-          python3 tools/qa.py e2e --journey J21R08C
-          xvfb-run -a python3 tools/qa.py e2e --journey J21R08C --rendered
-      - name: Grimewell art (E21-R09)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey J21R09C
-          xvfb-run -a python3 tools/qa.py e2e --journey J21R09C --rendered
-          python3 tools/qa.py e2e --journey J21R09
-          xvfb-run -a python3 tools/qa.py e2e --journey J21R09 --rendered
-      - name: Scrapjack and Salvage champion art (E21-R10)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey J21R10C
-          xvfb-run -a python3 tools/qa.py e2e --journey J21R10C --rendered
-          python3 tools/qa.py e2e --journey J21R10
-          xvfb-run -a python3 tools/qa.py e2e --journey J21R10 --rendered
-          python3 tools/qa.py e2e --journey J21R10SJ
-          xvfb-run -a python3 tools/qa.py e2e --journey J21R10SJ --rendered
-      - name: Salvage inventory cues (AV-S1 checkpoint)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVS1
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS1 --rendered
-      - name: Salvage unlock-spine identities (AV-S1 checkpoint)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVS1C
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS1C --rendered
-      - name: Salvage Binder previews (AV-S1 checkpoint)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVS1B
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS1B --rendered
-      - name: Salvage Shop previews (AV-S1 checkpoint)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVS1S
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS1S --rendered
-      - name: Salvage native Mute and Skip (AV-S1 checkpoint)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVS1N
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS1N --rendered
-      - name: Salvage Carbon Copy cases (AV-S1)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVS1COPY
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS1COPY --rendered
-      - name: Salvage repair identities (AV-S4 checkpoint)
-        if: matrix.shard == 'art'
-        run: |
-          for mode in N M K R F E; do
-            python3 tools/qa.py e2e --journey JAVS4G$mode
-            xvfb-run -a python3 tools/qa.py e2e --journey JAVS4G$mode --rendered
-            python3 tools/qa.py e2e --journey JAVS4T$mode
-            xvfb-run -a python3 tools/qa.py e2e --journey JAVS4T$mode --rendered
-            python3 tools/qa.py e2e --journey JAVS4$mode
-            xvfb-run -a python3 tools/qa.py e2e --journey JAVS4$mode --rendered
-          done
-          python3 tools/qa.py e2e --journey JAVS4
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS4 --rendered
-          python3 tools/qa.py e2e --journey JAVS4S
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS4S --rendered
-          python3 tools/qa.py e2e --journey JAVS4C
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS4C --rendered
-          python3 tools/qa.py e2e --journey JAVS4B
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS4B --rendered
-      - name: Salvage Charm identities (AV-S3 checkpoint)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVS3W
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS3W --rendered
-          python3 tools/qa.py e2e --journey JAVS3D
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS3D --rendered
-          python3 tools/qa.py e2e --journey JAVS3N
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS3N --rendered
-          python3 tools/qa.py e2e --journey JAVS3S
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS3S --rendered
-          python3 tools/qa.py e2e --journey JAVS3
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS3 --rendered
-          python3 tools/qa.py e2e --journey JAVS3B
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS3B --rendered
-          python3 tools/qa.py e2e --journey JAVS3C
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS3C --rendered
-      - name: Salvage second-batch identities (AV-S2 checkpoint)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVS2C
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS2C --rendered
-          python3 tools/qa.py e2e --journey JAVS2
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS2 --rendered
-      - name: Salvage second-batch Binder and Shop previews (AV-S2)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVS2B
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS2B --rendered
-          python3 tools/qa.py e2e --journey JAVS2S
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS2S --rendered
-      - name: Salvage second-batch native settings (AV-S2)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVS2N
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVS2N --rendered
-      - name: Salvage painted rooms and trophy (E22-L03-ART)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey J22L03PAINT
-          xvfb-run -a python3 tools/qa.py e2e --journey J22L03PAINT --rendered
-          python3 tools/qa.py e2e --journey J22L03TROPHY
-          xvfb-run -a python3 tools/qa.py e2e --journey J22L03TROPHY --rendered
-      - name: Neon environment and signage art (E22-L02-ART session 1)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey J22L02ENV
-          xvfb-run -a python3 tools/qa.py e2e --journey J22L02ENV --rendered
-      - name: Neon lane finishes and theme kit (E22-L02-ART session 2)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey J22L02ART
-          xvfb-run -a python3 tools/qa.py e2e --journey J22L02ART --rendered
-      - name: Final Neon rival and live theme art (Wave 12)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey J21R07
-          xvfb-run -a python3 tools/qa.py e2e --journey J21R07 --rendered
-          python3 tools/qa.py e2e --journey J21R07DJ
-          xvfb-run -a python3 tools/qa.py e2e --journey J21R07DJ --rendered
-          python3 tools/qa.py e2e --journey J22L02RULEART
-          xvfb-run -a python3 tools/qa.py e2e --journey J22L02RULEART --rendered
-          python3 tools/qa.py e2e --journey J22L02LIVEART
-          xvfb-run -a python3 tools/qa.py e2e --journey J22L02LIVEART --rendered
-      - name: Neon first six item art (AV-N1)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVN1
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVN1 --rendered
-          python3 tools/qa.py e2e --journey JAVN1C
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVN1C --rendered
-          python3 tools/qa.py e2e --journey JAVN1BC
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVN1BC --rendered
-      - name: Neon second six item art (AV-N2)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVN2
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVN2 --rendered
-          python3 tools/qa.py e2e --journey JAVN2C
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVN2C --rendered
-          python3 tools/qa.py e2e --journey JAVN2BC
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVN2BC --rendered
-      - name: Neon third six item art (AV-N3)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JAVN3
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVN3 --rendered
-          python3 tools/qa.py e2e --journey JAVN3R
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVN3R --rendered
-          python3 tools/qa.py e2e --journey JAVN3C
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVN3C --rendered
-          python3 tools/qa.py e2e --journey JAVN3BC
-          xvfb-run -a python3 tools/qa.py e2e --journey JAVN3BC --rendered
-      - name: Neon Controlled Curve and upgrades art (AV-N4)
-        if: matrix.shard == 'art'
-        run: |
-          for journey in JAVN4 JAVN4R JAVN4C JAVN4BC; do
-            python3 tools/qa.py e2e --journey "$journey"
-            xvfb-run -a python3 tools/qa.py e2e --journey "$journey" --rendered
-          done
-      - name: Neon Both Halves and Rebound Rescue art (AV-N5)
-        if: matrix.shard == 'art'
-        run: |
-          for journey in JAVN5 JAVN5R JAVN5C JAVN5BC; do
-            python3 tools/qa.py e2e --journey "$journey"
-            xvfb-run -a python3 tools/qa.py e2e --journey "$journey" --rendered
-          done
-      - name: House pin-deck finish (UI-A6)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JUIA6
-          xvfb-run -a python3 tools/qa.py e2e --journey JUIA6 --rendered
-      - name: Spare Jar native transparency comparisons (AV-FIX1)
-        if: matrix.shard == 'art'
-        run: |
-          for journey in JAVFIX1B JAVFIX1BB JAVFIX1S JAVFIX1SB; do
-            python3 tools/qa.py e2e --journey "$journey"
-            xvfb-run -a python3 tools/qa.py e2e --journey "$journey" --rendered
-          done
-      - name: House celebration storyboards (UI-A9-H)
-        if: matrix.shard == 'art'
-        run: |
-          for journey in JUIA9H JUIA9HR JUIA9HB; do
-            python3 tools/qa.py e2e --journey "$journey"
-            xvfb-run -a python3 tools/qa.py e2e --journey "$journey" --rendered
-          done
-      - name: House celebration default-CRT motion review (UI-A9-H)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JUIA9HM
-          xvfb-run -a python3 tools/qa.py e2e --journey JUIA9HM --rendered
-      - name: House live manifest triggers (UI-A9-H)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JUIA9HV
-          xvfb-run -a python3 tools/qa.py e2e --journey JUIA9HV --rendered
-      - name: League backdrops in the real game (UI-A8)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JUIA8
-          xvfb-run -a python3 tools/qa.py e2e --journey JUIA8 --rendered
-      - name: Neon celebrations, scenes and the live Neon League (UI-A9-N)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JUIA9N
-          xvfb-run -a python3 tools/qa.py e2e --journey JUIA9N --rendered
-          python3 tools/qa.py e2e --journey JUIA9NB
-          xvfb-run -a python3 tools/qa.py e2e --journey JUIA9NB --rendered
-      - name: Salvage celebrations, scenes (UI-A9-S)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JUIA9S
-          xvfb-run -a python3 tools/qa.py e2e --journey JUIA9S --rendered
-      - name: House celebration sound routing (UI-A9-H)
-        if: matrix.shard == 'art'
-        run: |
-          python3 tools/qa.py e2e --journey JUIA9HA
-          xvfb-run -a python3 tools/qa.py e2e --journey JUIA9HA --rendered
-      - name: House celebration full-frame measurements (UI-A9-H)
-        if: matrix.shard == 'art'
-        run: |
-          for journey in JUIA9HP JUIA9HL; do
-            xvfb-run -a python3 tools/qa.py e2e --journey "$journey" --rendered --draw all
-          done
       - name: Preserve journey diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: journeys-${{ matrix.shard }}
+          name: journeys-${{ matrix.shard }}-${{ strategy.job-index }}
           path: |
+            artifacts/qa/matrix/
             artifacts/e03/
             artifacts/av-n1/
             artifacts/av-n2/

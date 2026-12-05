@@ -10,19 +10,22 @@ Updated: 2026-12-01. Current state only; everything older is in docs/AI-HANDOFF-
 4. ../Roguewood-Game-Plan.md (relevant sections)
 5. handoffs/<assigned-task-id>.md when it exists. Older checkpoint entries: AI-HANDOFF-HISTORY.md (read only when you need a past decision or result).
 
-## Testing and CI (QA-1…QA-8, owner 2026-11-20)
+## Testing and CI (QA-1…QA-10, owner 2026-11-20 and 2026-12-05)
 The owner asked for tests that take less time and fewer tokens. For both agents:
 - **qa.py is quiet.** A pass prints one `PASS … in N s` line; a failure prints its error lines and the last 40 lines, and names the full log. Every engine run's full output is in a log (the journey's own, or `artifacts/qa/`). `--verbose` or `QA_VERBOSE=1` prints everything (CI sets it).
 - **Run what a change touches, in parallel:** `python3 tools/qa.py batch unit content J05 J06:rendered` (three at a time; one line each; failures' tails at the end; results in `artifacts/qa/batch/`).
   - Logic, rules or content: `unit`, `integration`, `content`, and the headless journeys that play it (BAL-1 missed `integration` once; CI #538 caught it).
   - A screen or art: those journeys headless and rendered (`Jxx:rendered`), and look at their captures.
   - Docs only: nothing.
-- **CI is the full gate.** Every push runs the whole list (`linux-bootstrap (game)` and `(art)`); a pull request shows its head commit's push checks. The full local matrix is no longer run before every PR. Run it (`python3 tools/qa.py matrix`, CI's own list, or `--shard game|art`) for a wave close, when CI is down, or when a change could reach everything.
+- **CI is the full gate.** Every push runs the whole list (`linux-bootstrap (game)`, `(art 1/2)` and `(art 2/2)`); a pull request shows its head commit's push checks. The full local matrix is no longer run before every PR. Run it (`python3 tools/qa.py matrix`, CI's own list, or `--shard game|art`; `--list` prints it) for a wave close, when CI is down, or when a change could reach everything.
+- **CI's test list is `tools/ci_suites.yml` (QA-10), not the workflow.** To add a journey to CI, add its two lines (headless, and `xvfb-run -a … --rendered`) to its suite there, or a new suite with a name and `shard: game` or `art`. Every command must stand alone: each job runs its share three at a time in any order, and an art suite's commands are dealt across both art jobs.
 - **CI:**
   - one run per commit (no `pull_request` trigger);
   - a newer push to a branch cancels its older run (never on main);
   - a push of only docs or Markdown runs nothing;
   - package installs are capped and retried (`tools/ci_retry.sh`), so a mirror outage fails in minutes.
+  - code that already passed is not tested again (QA-10, `tools/ci_already_passed.py`): a PR's merge into main, or the same commit pushed to a second branch, shows skipped shards and a notice naming the run that passed;
+  - three jobs (game, art 1/2, art 2/2), each running three commands at a time; every command's log is in the job's `journeys-*` artifact (`artifacts/qa/matrix/`), and a failure's is printed at the end of the test step.
 - **Rendered journeys draw only the frames a capture waits for** (plus every 30th), through `src/platform/qa_render.gd` (the `QaRender` autoload, inert in the game). The logic still runs every frame, and `_draw()` errors still surface. `--draw=all` draws every frame. Verified identical captures before it became the default; see handoffs/QA.md.
 - **The slice strategy simulation** runs 50 seeded games per strategy by default (it only has to run); `python3 tools/qa.py slice --runs 400` regenerates ADR 008's balance report.
 - **Tokens:** read logs and captures only when a check fails or a visual needs judging; use one long background wait, not repeated check-ins.
@@ -334,7 +337,10 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
     - **QA-9:** "E12 motion review" had failed on every Codex push since Codex merged UI-59: the four motion modes shared a save, and UI-59's saved settings let the second mode's Assist tap turn Assist off. DONE: each mode starts from its own save (handoffs/QA.md).
     - **UI-81:** the owner asked whether the effect was cut off on most cards: 41 of 157 faces ended in "…". The owner chose shorthand over wrapping or smaller text, with the full rules left to the tap preview. DONE: 42 cards have a short face line ("Per Sweet+ roll", "Lifts Rust", "Rarer offers"); unit measures every card's face so none is cut again (handoffs/UI-81.md).
     - **PR #88** opened for Codex's Wave 17 art, UI-81 and QA-9 (CI PASS on 8be14b1, Bootstrap #713).
-    - **UI-82** (next PR; held on `claude/roguewood-coordinator-builder-inu2hb` while #88 is open): the owner asked that Value and Mult not shift up when the total appears. Preview sent; awaiting the owner's go before commit.
+    - **PR #88 merged** (owner; main `265fc0d`). Fast-forwarded into `claude/roguewood-build`, and UI-82 merged in from `claude/roguewood-coordinator-builder-inu2hb`.
+    - **UI-82:** the owner asked that Value and Mult not shift up when the total appears. DONE: the rule and the total's plate hold their place, unseen, from the chain's first step; J03C17 checks Value's height at step 1 against the end (handoffs/UI-82.md).
+    - **QA-10:** the owner asked for more CI savings ("One of the last ones was 1h26m long") and chose three of the five found (handoffs/QA.md). DONE: CI's list moved to `tools/ci_suites.yml`; each job runs its share three at a time; art is two jobs; code that already passed is not tested again. Not chosen: the Neon art journeys' headless frame sleep (Codex's files) and `balance`'s run-to-run variation (0.27–0.52 on the same code; it failed main's #711). CI #719 PASS in 27 min (was 85–90; #715 and #716 hit the 90-minute limit); #720, the same commit on the side branch, skipped its tests in 19 s.
+    - **PR #89** opened for UI-82 and QA-10 (CI #719 PASS on `aeee7ea`).
     - **Codex's prompt** updated for what changed since Wave 16's close (docs/prompts/codex-wave17-session.md); Codex had not started Wave 17.
   - **PR #77** (opened 2026-12-03 after CI passed on `fd4f590`): these four fixes, mid-wave. Owner, 2026-12-03: "How am I supposed to test the change if you don't open a PR?" The web preview deploys only from main, so fixes the owner must test open their own PR once CI passes, without waiting for the wave to close.
   - **PERF-7:** stalls of 5 to 9 s just after releasing the ball, late in a Salvage run, on the phone. The log now times physics and the lane's own render; the Salvage and Neon overlays no longer switch their material's emission. DONE as instrumentation and a likely fix; the cause is unconfirmed (handoffs/PERF-7.md).

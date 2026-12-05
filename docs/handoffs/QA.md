@@ -1,4 +1,4 @@
-# Agent task handoff — QA-1 to QA-8, faster tests and fewer tokens (owner, 2026-11-20)
+# Agent task handoff — QA-1 to QA-10, faster tests and fewer tokens (owner, 2026-11-20 and 2026-12-05)
 
 ## Assignment
 - **Owner:** Claude, at the owner's request: "look for ways to optimize tests so they don't take as long to run or use up unnecessary tokens", with https://code.claude.com/docs/en/costs; then "Do all of them. Make sure to verify the approach where appropriate (like with 8) and update Codex on any new process."
@@ -50,6 +50,32 @@
    - **Cause:** since UI-59 saves throw settings, `tools/capture_motion.py`'s four modes shared one save. The first mode's tap on Assist Controls saved it on, so the second mode's tap turned it off, and its throw never started. "E12 motion review" (which runs only on `codex/roguewood-build`) had failed on every push since Codex merged UI-59, Codex's art aside.
    - **Fix:** each mode gets a fresh `--save-dir` under its artifact folder, as `qa.py`'s journeys do.
    - **Verified:** `xvfb-run -a python3 tools/capture_motion.py` PASS locally in all four modes (`ROGUEWOOD_E12_MATRIX_OK`); before the fix, landscape full failed "real throw starts".
+
+10. **QA-10, CI three at a time, art in two jobs, passed code not tested again** (owner, 2026-12-05: "Are there any further opportunities to optimize the CI process? One of the last ones was 1h26m long."; chose 1, 2 and 4 of five found):
+   - **Measured first (Bootstrap #713, `8be14b1`):**
+     - The run took as long as its art shard: 85 min for 310 engine runs, one at a time on 4-core runners. The game shard took 44 min (91 runs; `balance` 5–8 min).
+     - The same code was tested again and again: every PR merge reran everything on main (#696–#715, six times on 2026-12-05), and one commit pushed to two branches ran twice (#713, #714).
+   - **1, three at a time:** each job runs `python3 tools/qa.py matrix --shard <shard> --part <k/n> --workers 3`.
+     - CI's list moved from the workflow's steps to `tools/ci_suites.yml` (the same suites, names and commands, generated from the workflow, so nothing was retyped). `qa.py matrix` reads it locally too; `--list` prints it.
+     - Before: the local matrix skipped `tools/verify_diagnostics.py` (not a `qa.py` or `--script` line); it now runs any `python3 tools/*.py` line.
+     - `xvfb-run -a` picks the first display without a lock, so two started together could pick the same one. Displays now start one at a time, a second apart.
+     - A command that times out is killed with its whole process group (Xvfb and Godot too), not just its shell.
+     - `balance` and `slice`, the long poles, start first.
+     - CI prints a failure's whole log at the end of the step; every command's log is kept in the job's `journeys-*` artifact (`artifacts/qa/matrix/`).
+   - **2, art in two jobs:** the matrix is game, art 1/2 and art 2/2. Part k takes every k-th art command; `import` runs in both, and doctor, export and web in part 1 only. The game job keeps its name, `linux-bootstrap (game)`.
+   - **4, passed code not tested again:** a first job, `already-tested` (`tools/ci_already_passed.py`), looks at the last 30 commits for one whose Bootstrap run succeeded and that differs from this one only in ignored paths (docs/**, **.md). For the very same commit, an older run still in progress counts too. If it finds one, the test jobs are skipped and a notice names the run. A manual run always tests.
+     - Checked on real history: #87's merge (`cc84a0d`, the run that failed on `balance`) would have been skipped for #710; #88's merge (`265fc0d`) for #714; the UI-82 merge (`012d153`) runs.
+     - The one edge: if the older run of the very same commit is later cancelled (a newer push to its branch), that commit is never finished; the newer commit is tested instead.
+   - **Found on CI's first runs and fixed:**
+     - #717: the game job lost its connection midway through the 1.3 GB export templates (curl 56, which `--retry` alone does not retry). Downloads now use `--retry-all-errors`, and only the game job, the one that exports, fetches the templates.
+     - #718: JUI53 rendered passed its checks but logged "ERROR: Can't create shader cache folder" and so failed. On a fresh machine, rendered runs that start together race to create `user://shader_cache`. The first rendered run of each job now runs alone, before the others.
+   - **Result:** CI #718 (`15f6adf`): 26 min from push to finish, against 85–90 before (#715 and #716, both old-style, hit the 90-minute limit on art and were cancelled). Game 25 min, art 1/2 17 min, art 2/2 25 min. 163 of 164 art commands passed; the one failure was the shader-cache race above. The local game shard, three at a time: 93 of 93 in 21 min.
+   - **Verified:**
+     - CI #719 (`aeee7ea`) PASS, every job: 27 min from push to finish (game 27, art 1/2 16, art 2/2 20).
+     - CI #720: the same commit pushed to `claude/roguewood-coordinator-builder-inu2hb` finished in 19 s; `already-tested` gave run=false with "Already tested: this code passed in Bootstrap #719", and the tests were skipped. Cosmetic: a skipped matrix job shows its unexpanded name template, because GitHub does not expand the matrix of a job it skips.
+   - **Not chosen:**
+     - The Neon art journeys (JAVN2, JAVN3, JAVN3R, JAVN5, JAVN5R) sleep 16 ms per headless frame for the whole run so Dummy audio keeps pace, about 95 s against about 28 s rendered. Codex's later Salvage journeys sleep only while waiting for a sound. That change is Codex's to make.
+     - `balance` is not repeatable: the Salvage accurate player's title rate was 0.30 and 0.27 on the same commit (#713, #714) and 0.52 on code identical to a PR head that passed at 0.28 (#711, main, failed). Some randomness or ordering reaches the fixed-seed simulation.
 
 ## Verifying QA-8 (both draw modes, captures compared pixel by pixel)
 | Journey | Every frame | On demand | Frames drawn | Captures |
