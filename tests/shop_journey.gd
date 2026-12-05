@@ -321,8 +321,15 @@ func _offers_and_purchase() -> void:
 	var bought: String = shop.offers[charm].item_id
 	# UI-5b: a tap opens the offer large; nothing is bought until Buy, and Back changes nothing.
 	var panel: Control = lab.shop_panel
-	_check(not panel.preview.visible and panel.preview_short.visible and not panel.preview_short.text.contains("\n") and panel.preview_short.text.begins_with("Next:"),
+	_check(not panel.preview.visible and not panel.preview_short.text.contains("\n") and panel.preview_short.text.begins_with("Next:"),
 		"the shop's preview is one short line (%s)" % panel.preview_short.text)
+	# UI-79: the line is styled: NEXT and the match's name in a bar, its target (if any) as a pill.
+	var next_box: Control = panel.next_box
+	var heading: Label = next_box.find_child("NextHeading", true, false)
+	var target_pill: Label = next_box.find_children("Text", "Label", true, false).filter(func(l): return l.text.begins_with("Target "))[0] if not next_box.find_children("Text", "Label", true, false).is_empty() else null
+	_check(next_box.visible and not panel.preview_short.visible and heading != null and panel.preview_short.text.contains(heading.text)
+		and (target_pill.text.to_lower() in panel.preview_short.text if target_pill != null else not panel.preview_short.text.contains("target")),
+		"UI-79: the Next line is a styled bar (%s, %s)" % [heading.text if heading else "?", target_pill.text if target_pill else "?"])
 	panel.button_for_offer(charm).grab_focus()
 	await _action("ui_accept")
 	for i in 3: await process_frame

@@ -83,6 +83,8 @@ var _shelf: VBoxContainer
 ## Sell control opens a sheet in place of a button per owned item; the preview is
 ## one short line (`preview` keeps the full sentences for tools and tests).
 var preview_short: Label
+## UI-79: the next match, styled (see _show_next); `preview_short` keeps the line as text.
+var next_box: PanelContainer
 var offer_sheet: PanelContainer
 var offer_card: CardView
 var offer_title: Label
@@ -146,6 +148,10 @@ func _ready() -> void:
 	preview_short = _label(_main, "NextMatchShort", 20)
 	preview_short.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	preview_short.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0))
+	next_box = PanelContainer.new()
+	next_box.name = "NextBox"
+	next_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_main.add_child(next_box)
 	money = _label(heading, "Money", 30)
 	money.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
 	# Room for a card's status tab (SOLD), which stands above the card, so it never
@@ -696,6 +702,7 @@ func show_view(view: Dictionary) -> void:
 	summary.text = view.summary
 	preview.text = view.get("preview", "")
 	preview_short.text = view.get("preview_short", preview.text.get_slice("\n", 0))
+	_show_next(view.get("next", {}))
 	money.text = "$%d" % view.money
 	_offers = view.offers
 	_money = int(view.money)
@@ -1257,3 +1264,71 @@ func _chip(parent: Control, text: String) -> void:
 	parent.add_child(chip)
 	_ink(chip, "Text", text, 16, UiTheme.IVORY)
 
+
+## UI-79 (owner, 2026-12-05: "That 'Next' text should be minimalistically stylized for
+## readability"): a dark bar with a brass edge on its left. NEXT, the match's name and
+## its rival on the first line; its target and lane as pills on a second, indented
+## under the name. With only a target, its pill ends the one line.
+func _show_next(next: Dictionary) -> void:
+	for child in next_box.get_children(): child.free()
+	next_box.visible = not next.is_empty()
+	preview_short.visible = next.is_empty()
+	if next.is_empty(): return
+	var target := "Target %d" % int(next.target) if int(next.target) > 0 else ""
+	var rival := String(next.rival)
+	var lane := String(next.lane)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(UiTheme.INK, 0.75)
+	style.border_color = UiTheme.BRASS
+	style.border_width_left = 4
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 14
+	style.content_margin_right = 12
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	next_box.add_theme_stylebox_override("panel", style)
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 8)
+	next_box.add_child(lines)
+	var head := HFlowContainer.new()
+	head.add_theme_constant_override("h_separation", 10)
+	head.add_theme_constant_override("v_separation", 2)
+	lines.add_child(head)
+	_ink(head, "NextTag", "NEXT", 16, UiTheme.BRASS).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_ink(head, "NextHeading", String(next.heading), 21, UiTheme.IVORY)
+	if not rival.is_empty():
+		_ink(head, "Dot", "·", 21, Color(UiTheme.IVORY, 0.4))
+		_ink(head, "NextRival", rival, 21, UiTheme.SEA_GLASS)
+	if rival.is_empty() and lane.is_empty():
+		if not target.is_empty(): _next_chip(head, target, TARGET_INK)
+		return
+	style.content_margin_bottom = 10
+	# The pills start under the match name, past the NEXT tag.
+	var indent := MarginContainer.new()
+	indent.add_theme_constant_override("margin_left", int(ceil(UiTheme.FONT.get_string_size("NEXT", HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)) + 10)
+	lines.add_child(indent)
+	var chips := HFlowContainer.new()
+	chips.name = "NextPills"
+	chips.add_theme_constant_override("h_separation", 6)
+	chips.add_theme_constant_override("v_separation", 6)
+	indent.add_child(chips)
+	if not target.is_empty(): _next_chip(chips, target, TARGET_INK)
+	if not lane.is_empty(): _next_chip(chips, lane, UiTheme.SEA_GLASS)
+
+const TARGET_INK := Color(1.0, 0.85, 0.35)
+
+func _next_chip(parent: Control, text: String, color: Color) -> void:
+	var chip := PanelContainer.new()
+	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(UiTheme.INK, 0.8)
+	style.border_color = Color(color, 0.6)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 2
+	style.content_margin_bottom = 3
+	chip.add_theme_stylebox_override("panel", style)
+	parent.add_child(chip)
+	_ink(chip, "Text", text, 17, color)
