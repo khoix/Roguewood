@@ -43,7 +43,10 @@ func _ready() -> void:
 	name = "LeagueCarousel"
 	focus_mode = Control.FOCUS_ALL
 	clip_contents = true
-	mouse_filter = Control.MOUSE_FILTER_STOP
+	# UI-77 (owner, 2026-12-05): a finger that starts on the cards and moves up or
+	# down scrolls the board. Presses pass on to the page's scroll; only a sideways
+	# drag is kept here.
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	custom_minimum_size = Vector2(240, 330)
 	prev_button = _arrow("CarouselPrev", -1)
 	next_button = _arrow("CarouselNext", 1)

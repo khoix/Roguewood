@@ -206,6 +206,7 @@ func _ready() -> void:
 	play_style.set_corner_radius_all(10)
 	play_style.set_content_margin_all(14)
 	play.add_theme_stylebox_override("panel", play_style)
+	play.mouse_filter = Control.MOUSE_FILTER_PASS # UI-77: a drag on the card scrolls the board
 	panel.add_child(play)
 	var play_box := VBoxContainer.new()
 	play_box.name = "PlayBox"
