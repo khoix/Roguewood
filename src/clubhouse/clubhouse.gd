@@ -255,7 +255,7 @@ static func segment_style(button: Button) -> void:
 	for key in ["font_pressed_color", "font_hover_pressed_color"]: button.add_theme_color_override(key, Color("f0d99b"))
 
 ## The board's action: a brass plate with dark words and a pressed lip.
-static func primary_style(button: Button) -> void:
+static func primary_style(button: Button, font_size := 26) -> void:
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = Color("d8b873")
 	normal.border_color = Color("8a6a32")
@@ -288,10 +288,10 @@ static func primary_style(button: Button) -> void:
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		button.add_theme_color_override(key, Color("1c140a"))
 	button.add_theme_color_override("font_disabled_color", Color("9a968a"))
-	button.add_theme_font_size_override("font_size", 26)
+	button.add_theme_font_size_override("font_size", font_size)
 
 ## A second action beside the brass one: brass words on a brass outline.
-static func secondary_style(button: Button) -> void:
+static func secondary_style(button: Button, font_size := 22) -> void:
 	# UI-77 (owner, 2026-12-05: "Make the continue and new run button the same
 	# height"): the same lip and shadow as the brass plate, so a pair reads level.
 	var normal := StyleBoxFlat.new()
@@ -319,7 +319,7 @@ static func secondary_style(button: Button) -> void:
 		button.add_theme_stylebox_override(pair[0], pair[1])
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		button.add_theme_color_override(key, Color("f0d99b"))
-	button.add_theme_font_size_override("font_size", 22)
+	button.add_theme_font_size_override("font_size", font_size)
 
 ## A choice (the League, the kit): an inset field with a brass edge on its left.
 static func selector_style(option: OptionButton) -> void:
