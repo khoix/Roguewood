@@ -46,6 +46,10 @@
    - **Inert in the game:** it frees itself unless qa.py passes `--qa-render-on-demand` to a rendered run.
    - **Fixed frame rate only:** qa.py passes it only to journeys with `--fixed-fps` (110 of 111 rendered journeys). Their timing never depends on how long a frame takes to draw. J01, which has no fixed rate, draws every frame.
    - **Override:** `--draw=all` draws every frame.
+9. **QA-9, each E12 motion mode starts from its own save** (2026-12-05, found while integrating Codex's Wave 17 art):
+   - **Cause:** since UI-59 saves throw settings, `tools/capture_motion.py`'s four modes shared one save. The first mode's tap on Assist Controls saved it on, so the second mode's tap turned it off, and its throw never started. "E12 motion review" (which runs only on `codex/roguewood-build`) had failed on every push since Codex merged UI-59, Codex's art aside.
+   - **Fix:** each mode gets a fresh `--save-dir` under its artifact folder, as `qa.py`'s journeys do.
+   - **Verified:** `xvfb-run -a python3 tools/capture_motion.py` PASS locally in all four modes (`ROGUEWOOD_E12_MATRIX_OK`); before the fix, landscape full failed "real throw starts".
 
 ## Verifying QA-8 (both draw modes, captures compared pixel by pixel)
 | Journey | Every frame | On demand | Frames drawn | Captures |
