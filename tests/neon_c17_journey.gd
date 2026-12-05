@@ -83,6 +83,13 @@ func _run() -> void:
 	# UI-71: the log's size follows the review's width only, never its lines.
 	_check(panel.log_font == panel.size_for_width(panel.log_scroll.size.x) and panel.log_list.get_children().all(func(l): return not l is Button or l.get_theme_font_size("font_size") == panel.log_font),
 		"the log is %d px, set by the review's width (%.0f), on every line" % [panel.log_font, panel.log_scroll.size.x])
+	# UI-80: the title is a FRAME plaque and the mark, centred on the panel; the counters
+	# are a tally whose plate shows the frame's total.
+	var title_box: Control = panel._title_box
+	var row: Control = title_box.get_parent()
+	_check(title_box.find_child("FramePlaque", true, false) != null and absf(title_box.get_global_rect().get_center().x - row.get_global_rect().get_center().x) <= 2.0
+		and panel._total_plate.visible and panel._total_number.text == "= " + panel.counters.text.get_slice("\n= ", 1),
+		"UI-80: the frame title is centred (%.0f against %.0f); the plate reads %s" % [title_box.get_global_rect().get_center().x, row.get_global_rect().get_center().x, panel._total_number.text])
 	var first: Button = lab.card_hand.buttons.values()[0]
 	var kept: String = lab.keep_card
 	await _tap(first)

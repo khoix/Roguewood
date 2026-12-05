@@ -55,6 +55,23 @@ func _ready() -> void:
 	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	header_row.add_child(header)
+	# UI-80 (owner, 2026-12-05: "stylize the Value/Mult-Total area so it isn't just
+	# plain text. Same for 'Frame' line"): the title as a FRAME plaque and the mark in
+	# its colour, centred on the panel; `header` keeps the plain title for any reader.
+	header.hide()
+	_title_box = HBoxContainer.new()
+	_title_box.name = "FrameTitle"
+	_title_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title_box.add_theme_constant_override("separation", 12)
+	_title_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header_row.add_child(_title_box)
+	header_row.move_child(_title_box, 0)
+	# Centred on the row itself: the ability glyph beside it in the row must not
+	# push it left (the row has sorted its children when this signal fires).
+	header_row.sort_children.connect(func():
+		_title_box.size.x = _title_box.get_combined_minimum_size().x
+		_title_box.position.x = (header_row.size.x - _title_box.size.x) / 2.0)
 	# UI-50 (owner, 2026-11-24: "horizontally center the charm effects. And make sure
 	# to handle x-overflow when there are more than fit the width"): the Charm notes
 	# (Trophy Case, Late Rally, Spare Jar) share one row under the header, centred;
@@ -101,10 +118,54 @@ func _ready() -> void:
 	# the numbers change. Wider numbers shrink to fit it.
 	counters.clip_text = true
 	row.add_child(counters)
+	# UI-80: the counters as a small tally: Value and Mult right-aligned with their
+	# units, a brass rule, then the total on a brass plate. `counters` keeps the text.
+	counters.hide()
+	_tally = VBoxContainer.new()
+	_tally.name = "ScoreTally"
+	_tally.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_tally.add_theme_constant_override("separation", 4)
+	_tally.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_tally)
+	_value_number = _tally_row("ValueRow", "", "VALUE", VALUE_INK)
+	_mult_number = _tally_row("MultRow", "×", "MULT", MULT_INK)
+	_tally_rule = ColorRect.new()
+	_tally_rule.custom_minimum_size.y = 2
+	_tally_rule.color = Color(BRASS, 0.55)
+	_tally_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tally.add_child(_tally_rule)
+	_total_plate = PanelContainer.new()
+	_total_plate.name = "TotalPlate"
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = Color("d8b873")
+	plate.border_color = Color("8a6a32")
+	plate.border_width_bottom = 4
+	plate.set_corner_radius_all(6)
+	plate.content_margin_left = 10
+	plate.content_margin_right = 10
+	plate.content_margin_top = 0
+	plate.content_margin_bottom = 2
+	_total_plate.add_theme_stylebox_override("panel", plate)
+	_total_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tally.add_child(_total_plate)
+	_total_number = Label.new()
+	_total_number.name = "Total"
+	_total_number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_total_number.add_theme_color_override("font_color", Color("1c140a"))
+	_total_plate.add_child(_total_number)
 	log_scroll = ScrollContainer.new()
 	log_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	log_scroll.custom_minimum_size = Vector2(0, 150)
 	log_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# UI-79 (owner, 2026-12-05: "darkened the background of the pin tally log and give
+	# it a very thin border"): a darker inset with a hairline edge.
+	var inset := StyleBoxFlat.new()
+	inset.bg_color = Color(0.03, 0.05, 0.07, 0.7)
+	inset.border_color = Color(0.957, 0.902, 0.804, 0.18) # ivory, faint
+	inset.set_border_width_all(1)
+	inset.set_corner_radius_all(6)
+	inset.set_content_margin_all(LOG_PAD)
+	log_scroll.add_theme_stylebox_override("panel", inset)
 	box.add_child(log_scroll)
 	log_list = VBoxContainer.new()
 	log_list.name = "CalculationLog"
@@ -161,6 +222,7 @@ func play(frame_steps: Array, reports: Array, title: String, _pace: int = 1) -> 
 	_timer = 0.0
 	playing = true
 	header.text = title
+	_show_title(title)
 	_roll_of = {}
 	for report in reports:
 		for position in report.roll_result.fallen_positions:
@@ -198,11 +260,12 @@ func _reveal() -> void:
 	shown += 1
 	_refresh_counters()
 	if _accent and _accent.is_running(): _accent.kill()
-	counters.modulate = Color.WHITE
-	if not reduced_motion:
-		counters.modulate = Color(0.65, 1.0, 0.9)
-		_accent = create_tween()
-		_accent.tween_property(counters, "modulate", Color.WHITE, 0.2)
+	for flash in [_value_number, _mult_number]: flash.modulate = Color.WHITE
+	if not reduced_motion: # the numbers flash; the brass plate keeps its colour
+		_accent = create_tween().set_parallel()
+		for flash in [_value_number, _mult_number]:
+			flash.modulate = Color(0.65, 1.0, 0.9)
+			_accent.tween_property(flash, "modulate", Color.WHITE, 0.2)
 	rack_view.queue_redraw()
 	if shown >= steps.size():
 		_finish()
@@ -247,8 +310,9 @@ const LOG_SLACK := 6.0 # glyph rounding at larger sizes; a fitted line must neve
 ## tally log sometimes changes to a smaller font size"): the size follows the review's
 ## width only, the same for every frame on a screen; a long line wraps.
 const LOG_PX_PER_SIZE := 15.0 # room in pixels per pixel of font size
+const LOG_PAD := 8.0 # UI-79: the inset's margin on each side
 static func size_for_width(width: float) -> int:
-	var room := width - 16.0 - LOG_SEPARATION - LOG_SLACK # the scroll bar's room and the icon's separation
+	var room := width - 2.0 * LOG_PAD - 16.0 - LOG_SEPARATION - LOG_SLACK # the inset's margins, the scroll bar's room and the icon's separation
 	return clampi(int(floor(room / LOG_PX_PER_SIZE)), LOG_MIN, LOG_MAX)
 
 func _fit_log() -> void:
@@ -300,10 +364,17 @@ func _refresh_counters() -> void:
 	var now := displayed()
 	if now.is_empty():
 		counters.text = ""
+		_tally.hide()
 		return
 	counters.text = "%s Value\n× %s Mult" % [ScoreLog._n(now.pin_value), ScoreLog._n(now.mult)]
 	if now.score >= 0:
 		counters.text += "\n= %s" % ScoreLog._n(now.score)
+	_tally.show()
+	_value_number.text = ScoreLog._n(now.pin_value)
+	_mult_number.text = ScoreLog._n(now.mult)
+	_total_number.text = "= " + ScoreLog._n(now.score) if now.score >= 0 else ""
+	_total_plate.visible = now.score >= 0
+	_tally_rule.visible = now.score >= 0
 	_fit_counters()
 
 var _counter_size := 34
@@ -323,6 +394,21 @@ func _fit_counters() -> void:
 	while px > 16 and _measure(counters.text, px) > room:
 		px -= 2
 	counters.add_theme_font_size_override("font_size", px)
+	# The tally keeps the same fixed width; its numbers shrink together to fit it.
+	_tally.custom_minimum_size.x = room
+	var unit := _measure("VALUE", TALLY_UNIT) + _measure("×", _counter_size) + 16.0
+	var widest: String = [_value_number.text, _mult_number.text].reduce(func(a, b): return a if a.length() >= b.length() else b)
+	var n := _counter_size
+	while n > 16 and _measure(widest, n) + unit > room:
+		n -= 2
+	for label in [_value_number, _mult_number]:
+		label.add_theme_font_size_override("font_size", n)
+	var t := _counter_size
+	while t > 16 and _measure(_total_number.text, t) + 20.0 > room:
+		t -= 2
+	_total_number.add_theme_font_size_override("font_size", t)
+	for sign in _tally.find_children("Sign", "Label", true, false):
+		sign.add_theme_font_size_override("font_size", n)
 
 func _measure(text: String, px: int) -> float:
 	_reference.add_theme_font_size_override("font_size", px)
@@ -406,3 +492,86 @@ func _draw_rack() -> void:
 		rack_view.draw_string(font, legend + Vector2(16.0 + roll * 70.0, 0.0), "roll %d" % (roll + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.8))
 	rack_view.draw_arc(legend + Vector2(146.0, -5.0), 6.0, 0.0, TAU, 12, Color.WHITE, 2.0, true)
 	rack_view.draw_string(font, legend + Vector2(156.0, 0.0), "stood", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.8))
+
+
+# UI-80: the tally and the styled title.
+const VALUE_INK := Color("95d9cb")
+const MULT_INK := Color("ff8f8f")
+const BRASS := Color("e7bc70")
+const IVORY := Color("f4e6cd")
+const TALLY_UNIT := 15
+var _tally: VBoxContainer
+var _value_number: Label
+var _mult_number: Label
+var _tally_rule: ColorRect
+var _total_plate: PanelContainer
+var _total_number: Label
+var _title_box: HBoxContainer
+
+## One tally row: a sign, the number right-aligned, its unit in small capitals.
+func _tally_row(node_name: String, sign_text: String, unit_text: String, ink: Color) -> Label:
+	var row := HBoxContainer.new()
+	row.name = node_name
+	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tally.add_child(row)
+	var push := Control.new() # the sign sits beside its number, both to the right
+	push.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	push.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(push)
+	var sign := Label.new()
+	sign.name = "Sign"
+	sign.text = sign_text
+	sign.add_theme_color_override("font_color", Color(IVORY, 0.55))
+	row.add_child(sign)
+	var number := Label.new()
+	number.name = "Number"
+	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	number.add_theme_color_override("font_color", ink)
+	row.add_child(number)
+	var unit := Label.new()
+	unit.name = "Unit"
+	unit.text = unit_text
+	unit.custom_minimum_size.x = 52
+	unit.size_flags_vertical = Control.SIZE_SHRINK_END
+	unit.add_theme_font_size_override("font_size", TALLY_UNIT)
+	unit.add_theme_color_override("font_color", Color(ink, 0.7))
+	row.add_child(unit)
+	return number
+
+## "Frame 7 — Strike" as a FRAME 7 plaque and the mark in its colour.
+func _show_title(title: String) -> void:
+	for child in _title_box.get_children(): child.free()
+	var parts := title.split(" — ", false, 1)
+	if parts.size() < 2 or not parts[0].begins_with("Frame "):
+		var plain := Label.new()
+		plain.text = title
+		plain.add_theme_font_size_override("font_size", header.get_theme_font_size("font_size"))
+		_title_box.add_child(plain)
+		return
+	var plaque := PanelContainer.new()
+	plaque.name = "FramePlaque"
+	plaque.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.03, 0.05, 0.07, 0.7)
+	style.border_color = Color(BRASS, 0.8)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 1
+	style.content_margin_bottom = 2
+	plaque.add_theme_stylebox_override("panel", style)
+	_title_box.add_child(plaque)
+	var frame := Label.new()
+	frame.text = parts[0].to_upper()
+	frame.add_theme_font_size_override("font_size", 17)
+	frame.add_theme_color_override("font_color", BRASS)
+	plaque.add_child(frame)
+	var mark := Label.new()
+	mark.name = "Mark"
+	mark.text = parts[1]
+	mark.add_theme_font_size_override("font_size", header.get_theme_font_size("font_size"))
+	var ink: Color = {"Strike": Color(1.0, 0.85, 0.35), "Spare": VALUE_INK}.get(parts[1], IVORY)
+	mark.add_theme_color_override("font_color", ink)
+	_title_box.add_child(mark)

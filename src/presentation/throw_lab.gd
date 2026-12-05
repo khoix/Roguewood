@@ -1974,6 +1974,16 @@ func _next_match_preview() -> String:
 	return text
 
 ## UI-5b: the shop's one-line preview. The boss's rule is behind the ⓘ on the bar.
+## The next match in parts, for the shop's styled Next line: {heading, target, rival, lane}.
+func _next_match_parts() -> Dictionary:
+	if division.practice:
+		return {"heading": "A practice match", "target": 0, "rival": "", "lane": ""}
+	var next: Dictionary = division.upcoming()
+	var lane_id := String(next.match.get("lane_condition", ""))
+	return {"heading": ("Division %d " % int(next.division) if division.division_count() > 1 else "") + String(next.match.name),
+		"target": int(next.match.target), "rival": String(next.rival.get("name", "")) if not next.rival.is_empty() else "",
+		"lane": _lane_text(lane_id) if lane_id.begins_with("lane_condition.") and lane_id != "lane_condition.house_oil" else ""}
+
 func _next_match_short() -> String:
 	if division.practice:
 		return "Next: A practice match"
@@ -2192,7 +2202,7 @@ func _refresh_shop() -> void:
 	var holdings := {"pins": range(1, 11).map(func(p): return pin_view.call(run.rack[p])), "reserves": run.reserves.map(pin_view),
 		"charms": [run.charms.size(), RunInventory.CHARM_SLOTS], "deck": [run.cards.size(), RunInventory.DECK_CAP],
 		"rack_line": rack_text.get_slice("\n", 0).trim_prefix("Rack: "), "upgrades": Upgrades.summary(run, _names) if not run.upgrades.is_empty() else ""}
-	shop_panel.show_view({"title": "Pro Shop", "summary": summary, "preview": _next_match_preview(), "preview_short": _next_match_short(), "money": run.money, "offers": offers,
+	shop_panel.show_view({"title": "Pro Shop", "summary": summary, "preview": _next_match_preview(), "preview_short": _next_match_short(), "next": _next_match_parts(), "money": run.money, "offers": offers,
 		"reroll_cost": shop.reroll_cost(run), "can_reroll": run.money >= shop.reroll_cost(run),
 		"removal_price": Economy.REMOVAL_PRICE, "can_remove": run.money >= Economy.REMOVAL_PRICE and not run.cards.is_empty(),
 		"rack": rack_text, "sellables": sellables, "payout": payout, "holdings": holdings,
