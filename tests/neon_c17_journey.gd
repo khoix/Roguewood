@@ -88,8 +88,23 @@ func _run() -> void:
 	var title_box: Control = panel._title_box
 	var row: Control = title_box.get_parent()
 	_check(title_box.find_child("FramePlaque", true, false) != null and absf(title_box.get_global_rect().get_center().x - row.get_global_rect().get_center().x) <= 2.0
-		and panel._total_plate.visible and panel._total_number.text == "= " + panel.counters.text.get_slice("\n= ", 1),
+		and panel._total_plate.modulate.a == 1.0 and panel._total_number.text == "= " + panel.counters.text.get_slice("\n= ", 1),
 		"UI-80: the frame title is centred (%.0f against %.0f); the plate reads %s" % [title_box.get_global_rect().get_center().x, row.get_global_rect().get_center().x, panel._total_number.text])
+	# UI-82: Value and Mult hold the place they end in from the chain's first step, so
+	# the total appearing moves nothing. The finished review is shown at step 1 and back.
+	var full: int = panel.shown
+	var at_end: float = panel._value_number.get_global_rect().position.y
+	panel.shown = 1
+	panel._refresh_counters()
+	await process_frame
+	await process_frame
+	var at_first: float = panel._value_number.get_global_rect().position.y
+	var hidden_total: bool = panel._total_plate.modulate.a == 0.0
+	panel.shown = full
+	panel._refresh_counters()
+	await process_frame
+	_check(absf(at_first - at_end) < 0.5 and hidden_total and panel._total_plate.modulate.a == 1.0,
+		"UI-82: Value sits at %.0f at step 1 and %.0f with the total; the plate waits unseen" % [at_first, at_end])
 	var first: Button = lab.card_hand.buttons.values()[0]
 	var kept: String = lab.keep_card
 	await _tap(first)
