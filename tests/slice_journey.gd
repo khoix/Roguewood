@@ -511,7 +511,7 @@ func _division_one() -> void:
 	var offers: Array = lab.shop.offers.duplicate(true)
 	await _focus_accept(scene.back)
 	await _wait_for(func(): return scene.screen == "menu" and scene.continue_button.visible and scene.continue_button.has_focus(), "Continue Attempt offered")
-	_check(scene.continue_button.text == "Continue Run 1 · match 3", "the menu offers the saved slice attempt")
+	_check(scene.continue_button.text == "Continue Run 1\nmatch 3", "the menu offers the saved slice attempt")
 	await _action("ui_accept")
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "shop", "the attempt resumes in the shop")
 	lab = scene.lab

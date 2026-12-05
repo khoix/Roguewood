@@ -37,12 +37,17 @@ func _run() -> void:
 	await _wait_for(func(): return scene.enter.has_focus(), "menu focus")
 	_check(scene.content.id == "house" and scene.league.item_count == 3 and scene.league.get_item_text(2) == "Salvage League" and not scene.league.is_item_disabled(2),
 		"the board lists the Salvage League third, open from the start")
-	scene.league.grab_focus()
-	await _action("ui_accept")
-	await _action("ui_down")
-	await _action("ui_down")
-	await _action("ui_accept")
-	await _wait_for(func(): return scene.league.selected == 2 and scene.content.id == "salvage", "the Salvage League chosen")
+	# UI-75: from the House, the Salvage card peeks out on the left (the row wraps
+	# round); a tap on it brings it to the middle.
+	var carousel: Control = scene.carousel
+	await _show_carousel()
+	_check(carousel.selected == 0 and carousel.offset(2) < -0.9, "UI-75: the last League, Salvage, waits on the House's left")
+	var side: Rect2 = carousel.card_rect(2)
+	var middle: Rect2 = carousel.card_rect(0)
+	var at := carousel.get_global_rect().position + Vector2((maxf(side.position.x, carousel.ARROW.x + 4.0) + middle.position.x) * 0.5, side.position.y + side.size.y * 0.25)
+	await _touch(at, true)
+	await _touch(at, false)
+	await _wait_for(func(): return scene.league.selected == 2 and scene.content.id == "salvage" and not carousel.sliding(), "the Salvage League chosen")
 	_check(scene.content.divisions.size() == 8 and scene.kit.item_count == 1 and scene.kit.get_item_text(0) == "Salvage Kit" and not scene.kit.is_item_disabled(0),
 		"choosing it offers the eight-Division League and the Salvage Kit")
 	await _focus_accept(scene.enter)
@@ -121,7 +126,7 @@ func _salvage_next_attempt() -> void:
 	await _focus_accept(lab.hud.menu_button)
 	await _through_awards()
 	await _wait_for(func(): return scene.screen == "menu", "back to the menu", 400)
-	_check(scene.content.id == "salvage" and scene.enter.text == "New Run", "the board stays on the Salvage League")
+	_check(scene.content.id == "salvage" and scene.enter.text == "Start Run" and scene.carousel.selected == 2, "the board stays on the Salvage League")
 	var trophy: Array = ClubModel.trophies(scene.career, scene.career_graph).filter(func(t): return t.id == "league.salvage")
 	_check(trophy.size() == 1 and trophy[0].earned, "the Salvage League trophy is on the shelf")
 	await _focus_accept(scene.enter)

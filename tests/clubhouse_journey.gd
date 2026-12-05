@@ -55,6 +55,9 @@ func _ui9_board() -> void:
 	var play: Control = scene.find_child("PlayCard", true, false)
 	_check(play != null and play.is_ancestor_of(scene.league) and play.is_ancestor_of(scene.kit) and play.is_ancestor_of(scene.enter)
 		and scene.league.get_node_or_null("BrassEdge") != null, "the League and kit choices and the action sit on the play card")
+	_check(play.is_ancestor_of(scene.carousel) and scene.carousel.is_visible_in_tree() and not scene.league.visible
+		and scene.carousel.entries.size() == scene.league_sets.size() and scene.carousel.selected == scene.league.selected,
+		"UI-75: the League is chosen on its cards, one per League on the board")
 	var action: Button = scene.continue_button if scene.continue_button.visible else scene.enter
 	var brass: StyleBox = action.get_theme_stylebox("normal")
 	_check(brass is StyleBoxFlat and (brass as StyleBoxFlat).bg_color.is_equal_approx(Color("d8b873")), "the action to take is the brass button")
@@ -599,8 +602,10 @@ func _stage_one_clubhouse() -> void:
 
 func _stage_two_clubhouse() -> void:
 	var club = scene.clubhouse
-	_check(scene.enter.text == "New Run" and club.records_label.text.contains("House League · 1 run") and club.records_label.text.contains("1 title"),
-		"after a restart the board offers New Run and keeps the record")
+	_check(scene.enter.text == "Start Run" and club.records_label.text.contains("House League · 1 run") and club.records_label.text.contains("1 title"),
+		"after a restart the board offers Start Run (no saved run, UI-75) and keeps the record")
+	var house: Dictionary = scene.carousel.entries[scene.league_sets.find("slice")]
+	_check(house.subtitle == "Champion · 1 title", "UI-75: the House card carries its title (%s)" % house.subtitle)
 	var captions: Array = club.league_cards.find_children("Figures", "", true, false).map(func(f): return f.get_child(0).get_child(1).text)
 	_check(captions.has("RUN") and not captions.any(func(c): return c.contains("ATTEMPT")), "UI-42: the League Record counts runs (%s)" % str(captions))
 	await _tab("binder")
