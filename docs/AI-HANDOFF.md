@@ -324,6 +324,7 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
     - **PR #85** opened for UI-76 and UI-77 (CI PASS on 0c6e2d6).
     - **PR #85 merged** (owner; main `67bf8e3`). Fast-forwarded into `claude/roguewood-build`.
     - **UI-78:** the owner found Continue changed height when the cards turned. Each turn rebuilt the menu, and the brass style's passing 26-pt font grew Continue to 88; it kept that size when its font went back to 20, while the row stayed 74. DONE: the styles take their final font size at once and the row lays out again; J22L02 checks the heights after the cards wrap (handoffs/UI-75.md).
+    - **PR #86** opened for UI-78 (CI PASS on 3785b34). UI-79 and UI-80 wait on `claude/roguewood-coordinator-builder-inu2hb` (905c9c9) for its merge.
     - **Codex's prompt** updated for what changed since Wave 16's close (docs/prompts/codex-wave17-session.md); Codex had not started Wave 17.
   - **PR #77** (opened 2026-12-03 after CI passed on `fd4f590`): these four fixes, mid-wave. Owner, 2026-12-03: "How am I supposed to test the change if you don't open a PR?" The web preview deploys only from main, so fixes the owner must test open their own PR once CI passes, without waiting for the wave to close.
   - **PERF-7:** stalls of 5 to 9 s just after releasing the ball, late in a Salvage run, on the phone. The log now times physics and the lane's own render; the Salvage and Neon overlays no longer switch their material's emission. DONE as instrumentation and a likely fix; the cause is unconfirmed (handoffs/PERF-7.md).
