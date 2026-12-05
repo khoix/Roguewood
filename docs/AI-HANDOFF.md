@@ -343,6 +343,7 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
     - **PR #89** opened for UI-82 and QA-10 (CI #719 PASS on `aeee7ea`).
     - **PR #89 merged** (owner; main `ad2846f`). Fast-forwarded into `claude/roguewood-build`.
     - **UI-83 and UI-84:** the owner asked for Value and Mult to pulse each time they rise, then for Value and Mult (not the total) at 1.2×. DONE: a changed number swells to 1.35× and settles within its step; Value and Mult at 1.2× the counters' size; J03C17 checks both (handoffs/UI-83.md).
+    - **PR #90** opened for UI-83 and UI-84 (CI #722 PASS on `ddd9bcf`, 21 min).
     - **Codex's prompt** updated for what changed since Wave 16's close (docs/prompts/codex-wave17-session.md); Codex had not started Wave 17.
   - **PR #77** (opened 2026-12-03 after CI passed on `fd4f590`): these four fixes, mid-wave. Owner, 2026-12-03: "How am I supposed to test the change if you don't open a PR?" The web preview deploys only from main, so fixes the owner must test open their own PR once CI passes, without waiting for the wave to close.
   - **PERF-7:** stalls of 5 to 9 s just after releasing the ball, late in a Salvage run, on the phone. The log now times physics and the lane's own render; the Salvage and Neon overlays no longer switch their material's emission. DONE as instrumentation and a likely fix; the cause is unconfirmed (handoffs/PERF-7.md).
