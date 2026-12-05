@@ -372,9 +372,12 @@ func _refresh_counters() -> void:
 	_tally.show()
 	_value_number.text = ScoreLog._n(now.pin_value)
 	_mult_number.text = ScoreLog._n(now.mult)
+	# UI-82 (owner, 2026-12-05: "The Value and Mult line need to already be fixed at the
+	# end position so they don't have to move when the total line renders"): the rule
+	# and the plate always hold their place; they are only transparent until the total.
 	_total_number.text = "= " + ScoreLog._n(now.score) if now.score >= 0 else ""
-	_total_plate.visible = now.score >= 0
-	_tally_rule.visible = now.score >= 0
+	_total_plate.modulate.a = 1.0 if now.score >= 0 else 0.0
+	_tally_rule.modulate.a = 1.0 if now.score >= 0 else 0.0
 	_fit_counters()
 
 var _counter_size := 34
@@ -407,6 +410,10 @@ func _fit_counters() -> void:
 	while t > 16 and _measure(_total_number.text, t) + 20.0 > room:
 		t -= 2
 	_total_number.add_theme_font_size_override("font_size", t)
+	# UI-82: the plate keeps its full-size height whatever the total's size (or none).
+	_reference.add_theme_font_size_override("font_size", _counter_size)
+	_reference.text = "0"
+	_total_number.custom_minimum_size.y = _reference.get_minimum_size().y
 	for sign in _tally.find_children("Sign", "Label", true, false):
 		sign.add_theme_font_size_override("font_size", n)
 
