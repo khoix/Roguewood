@@ -1924,3 +1924,127 @@ Rechecked source hashes:
 | `assets/items/d01/source.ball.gold.png` | `a023d9a258003e91be3ea7bdffc7c3be25b97dc21b78327ccf1d7e2e6a113771` |
 | `assets/audio/salvage_s2_sources.json` | `28901a058f089ac35cf7dc38ec62f02ede94e5d624bb4bc09b17277d80c2cebb` |
 | `src/presentation/salvage_s2_presentation.gd` | `d2491a40ed2e48fdffc6b82187036d221f3553c5a3eb920f41f27ecd5ef22df3` |
+
+## AV-S3a — first three Salvage Charm identities (2026-12-03)
+
+Original OpenAI-generated painted pixel atlas, followed by OpenAI transparency
+edit. Final source retained intact: `assets/items/salvage/source.AV-S3a.png`, SHA256 `ffb81ad2797cad3087cd897d71ae492503b80b63a00363dd24e033d74f597509`.
+Prompt/provenance: `assets/items/salvage/source.AV-S3a.txt`. No external donor
+images or recordings; OpenAI service terms apply, no exclusive copyright claim.
+Tin Tally, Rubber Band and Cast Iron each use one 512-square top-row region
+for icon/card; original copper/charcoal StyleBox rarity treatment authored in
+`tools/author_salvage_s3_identities.py`. No activation/audio sources yet.
+
+### AV-S3a material activations and sound (2026-12-03)
+
+Original code-drawn tally ticks, elastic rings and foundry stamps in
+`src/presentation/salvage_s3_glyph.gd`, driven by resolver count/amount. Static
+under reduced motion/flash. Reduced resources reuse intact AV-S3a atlas regions.
+No new raster sources or shader variants.
+
+Original deterministic synthesized foley, no external samples or recordings,
+authored with `tools/author_salvage_s3_audio.py` and existing author_foley.py.
+Mono 22050 Hz PCM, peaks -6.745 dBFS. Manifest records recipes, RMS and hashes:
+`assets/audio/salvage_s3_sources.json`.
+- charm.tin_tally: metal, 1780 Hz, 0.26 s; SHA256 `7e983854415cb508b48e4f61b5c65f5d6638edda0e49b16e72cdb65ba1f3125a`.
+- charm.rubber_band: rubber, 520 Hz, 0.3 s; SHA256 `d64b693870b864c35fd890a2aba77ac1b1f9382b7e858aef3590e43d8b2b0f5a`.
+- charm.cast_iron: metal, 185 Hz, 0.34 s; SHA256 `53a152ffd78d5b1e9c5f69c9d263f5f4f8da7104ad82aa3a86e37d0664d56dd7`.
+
+### AV-S3b — Workshop, Bare Metal, Scrap Dealer (2026-12-04)
+
+Original OpenAI-generated transparent painted pixel atlas, retained intact at
+`assets/items/salvage/source.AV-S3b.png`, SHA256 `5335251549534f7da191640af9dcb0dfa1c159bfc7da4c430151f575db3b1220`.
+Prompt/provenance beside it in source.AV-S3b.txt. OpenAI service terms apply;
+no external donor sources, no exclusive copyright claim. Three 512-square
+top-row regions supply icon/card; original copper/charcoal rarity StyleBoxes.
+Authoring: tools/author_salvage_s3b_identities.py. No effects/audio sources yet.
+
+### AV-S3b — Workshop/Bare Metal cues and foley (2026-12-04)
+
+Original code-drawn tool pegs per resolver count and paired steel outlines for
+confirmed Bare Metal ×2; static under reduced motion/flash. Existing transparent
+AV-S3b atlas reused intact for reduced resources. Original synthesized metal
+foley via tools/author_salvage_s3b_audio.py and author_foley.py, no donor samples.
+Mono 22050 Hz PCM; peaks -6.745 dBFS; recipes/RMS in salvage_s3b_sources.json.
+- charm.workshop: 740 Hz, 0.3 s; SHA256 `09f6cfdb61baa1728d8fbbd1bca9d23cbf60e5663ca084bba9c2ba3bad513128`.
+- charm.bare_metal: 960 Hz, 0.36 s; SHA256 `283189e5d1a106b4052e480cf12431be7893cc9ae53be54f7ce402548b3bc6a6`.
+
+### AV-S3 — Scrap Dealer confirmed shop payout (2026-12-04)
+
+Original code-drawn dropping coin/counter line in salvage_s3_glyph.gd;
+read-only ledger presentation in salvage_s3_shop.gd. AV-S3b atlas reused intact
+for reduced resource. Original deterministic 1640 Hz metal coin foley, two taps,
+0.32s mono 22050 Hz PCM, peak -6.745 dBFS. No donor samples. Authoring script
+`tools/author_salvage_s3d_audio.py`; recipe/levels in salvage_s3d_sources.json.
+Sound SHA256 `1be6ae77847a239cfb32c6ff6a424b5139b74a7e5b22d744c94a27bd2e785d1d`.
+
+## AV-S4a — repair identities (2026-12-04)
+
+- IDs: pin.patched, pin_mod.patch, consumable.quick_fix; card/icon/rarity only.
+- Original OpenAI generation plus transparent-background edit; full prompts in
+  assets/items/salvage/source.AV-S4a.txt. No donor image, no local pixel editing.
+- Immutable final PNG: assets/items/salvage/source.AV-S4a.png (1536×1024).
+- SHA256: `0acafc2cc09392fcffd0237074ada1798230209e6f6f2a841410be7b5137d916`.
+- Three top-row 512×512 AtlasTexture regions; original source retained intact.
+- OpenAI service terms apply; no exclusive copyright claim. No audio this session.
+
+## AV-S4 Kit — identity (2026-12-04)
+
+- kit.salvage card/icon/rarity: original OpenAI image, no donor or local pixel edit.
+- Source: assets/items/salvage/source.AV-S4-kit.png (1254×1254), retained intact.
+- Prompt: source.AV-S4-kit.txt beside the PNG.
+- SHA256: `cb79fbfd236646d18410d3a018689410bfe6078821ac2833a7e737ea106bc610`.
+- OpenAI service terms apply, no exclusive copyright claim. No audio this session.
+
+## AV-S4 repair presentation/audio (2026-12-04)
+
+Original code-authored wood/tin shader, stitched Patch overlay, repair glyphs and
+Rust protection map; existing painted identities reused intact. Original synthetic
+foley, no donor recordings. Reproduce with tools/author_salvage_s4_audio.py;
+mono 22050 Hz, peak -6.745 dBFS, manifest assets/audio/salvage_s4_sources.json.
+- pin.patched: wood 530 Hz, 0.3s, SHA256 `dc78f7955e45503c3a81b6c2a4032c44e89a8151aa22cdf8d8cf0894a3680d31`.
+- pin_mod.patch: metal 1150 Hz, 0.26s, SHA256 `59d1261bb44704c3d4d2111462680374ab78a61d01c2e3e06e40166b813ff031`.
+- consumable.quick_fix: metal 780 Hz, 0.38s, SHA256 `8f872ebc10f89f73b7a344735b27aa0bd381e6cce4228e5ab133ccd089a913a2`.
+
+AV-S4 Session3 completion audit (2026-12-04): no new sources. Original repair atlas
+and the three WAV hashes above verified unchanged. Native close production views
+and six settings modes complete evidence for pin.patched, pin_mod.patch and
+consumable.quick_fix; both art flags now true. See AV-S4 handoff Session3.
+
+## AV-S4b — remaining repair identities (2026-12-04)
+
+- IDs: consumable.strip_and_refit, consumable.elbow_grease,
+  shop_upgrade.repair_bench, shop_upgrade.scrap_stall; card/icon/rarity only.
+- Original OpenAI generation; no donor images or local pixel editing. Prompt:
+  assets/items/salvage/source.AV-S4b.txt. OpenAI service terms apply; no exclusive
+  copyright claim. Full immutable RGBA source retained, 1254×1254.
+- Source: assets/items/salvage/source.AV-S4b.png.
+- SHA256: `9953831172b71e300892ba8dbbb5cac368a3ddd263a5c77412386f1dd1769534`.
+- Four 627-square AtlasTexture quadrants, in the ID order above. No resizing,
+  cropping or postprocessing of the source. Existing copper/charcoal rarity style.
+- No effects/audio completion claim. Native contact, Binder and Shop evidence in
+  AV-S4 handoff Session4. WebP0.9 import policy; original PNG remains intact.
+
+## AV-S4 Strip and Refit transfer cue (2026-12-04)
+
+Existing painted identity/source.AV-S4b.png reused intact. Original code-authored
+transfer arrow with the actual source/destination positions; moving copper dot
+in normal mode, static in reduced-motion/reduced-flash. Ephemeral cue in the hand
+status row. Original deterministic metal foley, no donor recordings:
+- consumable.strip_and_refit: 960Hz, 0.42s, clicks at 0/0.17s, mono22050Hz,
+  peak -6.745dBFS, RMS -21.215dBFS.
+- SHA256 `f1bc3d5fc76dd830d7b7f00d96f7fcbef3c078e05055703902f8eabe520541f0`.
+- Recipe: tools/author_salvage_s4b_audio.py; measured metadata and hash in
+  assets/audio/salvage_s4b_sources.json. No new image sources.
+
+## AV-S4 Elbow Grease throw presentation (2026-12-05)
+
+Existing grease-tin/rag identity source.AV-S4b.png reused intact. Original
+code-authored dark two-tone trail (at most64 observed world-space ball samples),
+static mass cue and armed status-row icon. Geometry/materials/physics unchanged;
+no shader-feature toggles. Original deterministic low wooden thud, no donors:
+- consumable.elbow_grease: 180Hz, approximately0.45s, layers at0/0.07s,
+  mono22050Hz, peak-6.745dBFS, RMS-25.124dBFS.
+- SHA256 `6a0771d1c244a65d4df53e96d63429b9bfc4584336f6e6bce15c6a098c4d79aa`.
+- Recipe: tools/author_salvage_s4b_audio.py; measured metadata and hashes in
+  assets/audio/salvage_s4b_sources.json. Regenerated Strip and Refit bytes unchanged.

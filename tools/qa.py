@@ -236,6 +236,40 @@ JOURNEYS["JAVS1N"] = ("res://tests/salvage_s1_negative_journey.gd", "ROGUEWOOD_S
 CONTENT["JAVS1N"] = "salvage_c20"
 JOURNEYS["JAVS1COPY"] = ("res://tests/salvage_s1_copy_journey.gd", "ROGUEWOOD_SALVAGE_S1_COPY_OK", "artifacts/av-s1/copy", tuple("s1_copy_" + case for case in ["multiplier", "payout", "zero", "missing"]), 300, ["--fixed-fps", "60"])
 CONTENT["JAVS1COPY"] = "salvage_c20"
+for suffix, mode in [("N","normal"),("M","muted"),("K","skipped"),("R","reduced"),("F","flash"),("E","effects_off")]:
+    captures = ("grease_armed", "grease_quiet", "grease_roll") + (("grease_restored",) if mode == "normal" else ())
+    JOURNEYS["JAVS4G"+suffix] = ("res://tests/salvage_s4_grease_journey.gd", "ROGUEWOOD_J03C27_OK", "artifacts/av-s4/grease/"+mode, captures, 600, ["--fixed-fps", "60", "--grease-mode="+mode])
+    CONTENT["JAVS4G"+suffix] = "salvage_c20"
+for suffix, mode in [("N","normal"),("M","muted"),("K","skipped"),("R","reduced"),("F","flash"),("E","effects_off")]:
+    captures = ("refit_cancel", "refit_transfer") + (("refit_restored",) if mode == "normal" else ())
+    JOURNEYS["JAVS4T"+suffix] = ("res://tests/salvage_s4_refit_journey.gd", "ROGUEWOOD_J03C27_OK", "artifacts/av-s4/refit/"+mode, captures, 600, ["--fixed-fps", "60", "--refit-mode="+mode])
+    CONTENT["JAVS4T"+suffix] = "salvage_c20"
+for suffix, mode in [("N","normal"),("M","muted"),("K","skipped"),("R","reduced"),("F","flash"),("E","effects_off")]:
+    captures = ("s4_settings_quiet", "s4_settings_quick_fix", "s4_settings_finished")
+    if mode != "skipped": captures += ("s4_settings_paid_pin_patched", "s4_settings_paid_pin_mod_patch")
+    if mode == "normal": captures += ("s4_settings_detail_1", "s4_settings_detail_6", "s4_settings_restored")
+    JOURNEYS["JAVS4"+suffix] = ("res://tests/salvage_s4_settings_journey.gd", "ROGUEWOOD_J03C26_OK", "artifacts/av-s4/settings/"+mode, captures, 600, ["--fixed-fps", "60", "--repair-mode="+mode])
+    CONTENT["JAVS4"+suffix] = "salvage_c20"
+JOURNEYS["JAVS4"] = ("res://tests/salvage_s4_art_journey.gd", "ROGUEWOOD_J03C26_OK", "artifacts/av-s4/repair", ("s4_in_play", "s4_quick_fix", "s4_paid_pin_patched", "s4_paid_pin_mod_patch", "s4_rust_map_portrait", "s4_rust_map_landscape"), 600, ["--fixed-fps", "60"])
+CONTENT["JAVS4"] = "salvage_c20"
+JOURNEYS["JAVS4S"] = ("res://tests/salvage_s4_shop_journey.gd", "ROGUEWOOD_SALVAGE_S4_SHOP_OK", "artifacts/av-s4/shop", tuple("s4_shop_" + item + "_" + view for item in ["pin_patched", "pin_mod_patch", "consumable_quick_fix", "consumable_strip_and_refit", "consumable_elbow_grease", "shop_upgrade_repair_bench", "shop_upgrade_scrap_stall"] for view in ["portrait", "landscape"]), 300, ["--fixed-fps", "60"])
+CONTENT["JAVS4S"] = "salvage_c20"
+JOURNEYS["JAVS4B"] = ("res://tests/salvage_s4_binder_journey.gd", "ROGUEWOOD_SALVAGE_S4_BINDER_OK", "artifacts/av-s4/binder", tuple("s4_binder_" + item + "_" + view for item in ["pin_patched", "pin_mod_patch", "consumable_quick_fix", "kit_salvage", "consumable_strip_and_refit", "consumable_elbow_grease", "shop_upgrade_repair_bench", "shop_upgrade_scrap_stall"] for view in ["portrait", "landscape"]), 180, ["--fixed-fps", "60"])
+CONTENT["JAVS4B"] = "salvage_c20"
+JOURNEYS["JAVS4C"] = ("res://tests/salvage_s4_contact.gd", "ROGUEWOOD_SALVAGE_S4_CONTACT_OK", "artifacts/av-s4/contact", ("identities_0", "identities_1", "identities_2"), 180, ["--fixed-fps", "60"])
+JOURNEYS["JAVS3W"] = ("res://tests/salvage_s3_workshop_journey.gd", "ROGUEWOOD_SALVAGE_S3_WORKSHOP_OK", "artifacts/av-s3/workshop", tuple("s3_workshop_" + mode + "_" + kind for mode in ["muted", "skipped", "unmuted", "reduced", "flash", "effects_off"] for kind in ["modified", "bare"]) + tuple("s3_workshop_paid_" + mode + "_charm_" + item for mode in ["unmuted", "reduced", "flash"] for item in ["workshop", "bare_metal"]), 900, ["--fixed-fps", "60"])
+CONTENT["JAVS3W"] = "salvage_c20"
+JOURNEYS["JAVS3D"] = ("res://tests/salvage_s3_dealer_journey.gd", "ROGUEWOOD_SALVAGE_S3_DEALER_OK", "artifacts/av-s3/dealer", ("s3_dealer_sale", "s3_dealer_replacement", "s3_dealer_muted", "s3_dealer_flash", "s3_dealer_effects_off", "s3_dealer_self_sale"), 300, ["--fixed-fps", "60"])
+CONTENT["JAVS3D"] = "salvage_c20"
+JOURNEYS["JAVS3N"] = ("res://tests/salvage_s3_settings_journey.gd", "ROGUEWOOD_SALVAGE_S3_SETTINGS_OK", "artifacts/av-s3/settings", tuple("s3_settings_" + mode + "_" + kind for mode in ["muted", "skipped", "unmuted", "reduced", "flash", "effects_off"] for kind in ["standing", "strike"]) + tuple("s3_settings_paid_" + mode + "_charm_" + item for mode in ["unmuted", "reduced", "flash"] for item in ["tin_tally", "rubber_band", "cast_iron"]), 900, ["--fixed-fps", "60"])
+CONTENT["JAVS3N"] = "salvage_c20"
+JOURNEYS["JAVS3S"] = ("res://tests/salvage_s3_shop_journey.gd", "ROGUEWOOD_SALVAGE_S3_SHOP_OK", "artifacts/av-s3/shop", tuple("s3_shop_charm_" + item + "_" + view for item in ["tin_tally", "rubber_band", "cast_iron", "workshop", "bare_metal", "scrap_dealer"] for view in ["portrait", "landscape"]), 300, ["--fixed-fps", "60"])
+CONTENT["JAVS3S"] = "salvage_c20"
+JOURNEYS["JAVS3"] = ("res://tests/salvage_s3_art_journey.gd", "ROGUEWOOD_J03C25_OK", "artifacts/av-s3/native", tuple("s3_paid_charm_" + name for name in ["tin_tally", "rubber_band", "cast_iron", "workshop", "bare_metal"]), 900, ["--fixed-fps", "60"])
+CONTENT["JAVS3"] = "salvage_c20"
+JOURNEYS["JAVS3B"] = ("res://tests/salvage_s3_binder_journey.gd", "ROGUEWOOD_SALVAGE_S3_BINDER_OK", "artifacts/av-s3/binder", tuple("s3_binder_" + item + "_" + view for item in ["charm_tin_tally", "charm_rubber_band", "charm_cast_iron", "charm_workshop", "charm_bare_metal", "charm_scrap_dealer"] for view in ["portrait", "landscape"]), 180, ["--fixed-fps", "60"])
+CONTENT["JAVS3B"] = "salvage_c20"
+JOURNEYS["JAVS3C"] = ("res://tests/salvage_s3_contact.gd", "ROGUEWOOD_SALVAGE_S3_CONTACT_OK", "artifacts/av-s3/contact", ("identities_0", "identities_1"), 180, ["--fixed-fps", "60"])
 JOURNEYS["JAVS2C"] = ("res://tests/salvage_s2_contact.gd", "ROGUEWOOD_SALVAGE_S2_CONTACT_OK", "artifacts/av-s2/contact", ("identities_0", "identities_1"), 180, ["--fixed-fps", "60"])
 JOURNEYS["JAVS2"] = ("res://tests/salvage_s2_art_journey.gd", "ROGUEWOOD_J03C24_OK", "artifacts/av-s2/native", ("s2_spread_offer", "s2_moll_inventory", "s2_grimewell_inventory", "s2_rust_inventory"), 1200, ["--fixed-fps", "60"])
 CONTENT["JAVS2"] = "salvage_c20"

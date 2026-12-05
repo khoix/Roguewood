@@ -130,11 +130,11 @@ func _draw_map() -> void:
 
 func _update_attachments() -> void:
 	var rules: Array = lab.active_rules()
-	var has_box: bool = lab.run.rack.values().any(func(e): return e.get("mod", "") == "pin_mod.strongbox")
+	var has_box: bool = lab.run.rack.values().any(func(e): return e.get("mod", "") in ["pin_mod.strongbox", "pin_mod.patch"])
 	var effective: Dictionary = Rules.frame_loadout(rules, lab.run.loadout(), lab.run.item).get("pin_mods", {}) if has_box else {}
 	for position in lab.lane.pins:
 		var overlay = lab.lane.pins[position].get_node_or_null("ModificationOverlay")
-		if overlay != null and overlay.item_id == "pin_mod.strongbox":
+		if overlay != null and overlay.item_id in ["pin_mod.strongbox", "pin_mod.patch"]:
 			overlay.set_active(effective.get(position, "") == overlay.item_id, effects_enabled)
 	for uid in lab.card_hand.buttons:
 		var badge = lab.card_hand.buttons[uid].get_node_or_null("ModificationBadge")

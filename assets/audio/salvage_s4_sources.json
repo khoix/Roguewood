@@ -1,0 +1,70 @@
+[
+  {
+    "id": "pin.patched",
+    "material": "wood",
+    "pitch_hz": 530,
+    "duration": 0.3,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.065,
+        0.35,
+        1.7
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -26.938,
+    "sha256": "dc78f7955e45503c3a81b6c2a4032c44e89a8151aa22cdf8d8cf0894a3680d31"
+  },
+  {
+    "id": "pin_mod.patch",
+    "material": "metal",
+    "pitch_hz": 1150,
+    "duration": 0.26,
+    "layers": [
+      [
+        0,
+        0.8,
+        1
+      ],
+      [
+        0.055,
+        0.6,
+        0.8
+      ],
+      [
+        0.11,
+        0.3,
+        1.2
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -20.934,
+    "sha256": "59d1261bb44704c3d4d2111462680374ab78a61d01c2e3e06e40166b813ff031"
+  },
+  {
+    "id": "consumable.quick_fix",
+    "material": "metal",
+    "pitch_hz": 780,
+    "duration": 0.38,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.1,
+        0.55,
+        1.4
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -23.2,
+    "sha256": "8f872ebc10f89f73b7a344735b27aa0bd381e6cce4228e5ab133ccd089a913a2"
+  }
+]
