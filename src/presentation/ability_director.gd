@@ -29,6 +29,9 @@ var neon_n4: Node2D
 var neon_n5: Node2D
 var salvage_s1: Node2D
 var salvage_s2: Node2D
+var salvage_s4: Node2D
+var salvage_grease: Node2D
+var salvage_s3_shop: Node
 func _ready() -> void:
 	name = "AbilityDirector"
 	marquee = TextureRect.new()
@@ -104,6 +107,16 @@ func _ready() -> void:
 	salvage_s2 = preload("res://src/presentation/salvage_s2_presentation.gd").new()
 	salvage_s2.lab = lab
 	lab.motion.add_child(salvage_s2)
+	salvage_s4 = preload("res://src/presentation/salvage_s4_presentation.gd").new()
+	salvage_s4.lab = lab
+	lab.motion.add_child(salvage_s4)
+	salvage_grease = preload("res://src/presentation/salvage_grease_presentation.gd").new()
+	salvage_grease.lab = lab
+	lab.motion.add_child(salvage_grease)
+	salvage_s3_shop = preload("res://src/presentation/salvage_s3_shop.gd").new()
+	salvage_s3_shop.lab = lab
+	salvage_s3_shop.director = self
+	lab.motion.add_child(salvage_s3_shop)
 func _process(_delta: float) -> void:
 	if lab.run != null:
 		marquee.visible = lab.run.charms.any(func(e): return e.item_id == "charm.opening_act")
@@ -188,6 +201,9 @@ func _step(step: Dictionary, index: int, skipped: bool) -> void:
 	var opening = preload("res://src/presentation/salvage_s2_events.gd")
 	activations = activations.filter(func(a): return a.id not in opening.IDS)
 	activations.append_array(opening.project(scored.frame,event,opening.owners(scored.frame,Assets._items,snapshot),scored.result))
+	var repair = preload("res://src/presentation/salvage_s4_events.gd")
+	activations = activations.filter(func(a): return a.id not in repair.IDS)
+	activations.append_array(repair.project(event,opening.owners(scored.frame,Assets._items,snapshot)))
 	for activation in activations:
 		if _projected.has(activation.key): continue
 		_projected[activation.key] = true

@@ -1,0 +1,11 @@
+AV-S3a, 2026-12-03. Original OpenAI image generation, then OpenAI background-removal edit.
+No donor art. OpenAI service terms apply; no exclusive copyright claim.
+
+Generation prompt:
+Create a production game item atlas for Roguewood Salvage, original painted pixel art. Image 1536x1024, strict 3 columns and 2 rows of equal 512-square cells. Only TOP row contains art, bottom row empty charcoal background. Each top cell has identical flat very dark blue charcoal background #101820, no frames, NO text or letters. Keep each whole object within central 75% of its cell. LEFT: Tin Tally charm, a small ring with three hanging battered silver tin tags, each punched with distinct tally notches, copper clasp; MIDDLE: Rubber Band charm, a broad amber ochre rubber loop stretched diagonally around a tiny steel value tag, distinctive elastic oval silhouette; RIGHT: Cast Iron charm, a squat heavy charcoal iron foundry stamp with chunky handle and a bronze bowling-pin relief on its front face. Premium hand-painted pixel-art inventory illustration, crisp stepped edges, restrained copper and sodium amber highlights, dark teal shadows, readable strong silhouettes at 44 pixels, tangible scuffed reclaimed workshop objects. No other objects or decorations.
+
+Corrective edit (transparent_background=true):
+Remove ALL charcoal background, making it truly transparent, including enclosed spaces inside ring and rubber band and handle. Preserve exactly the original image dimensions 1536x1024, positions, colors, silhouettes, pixel-art details of the three objects in top row. Bottom half fully transparent. Do not move, resize, redraw or crop any object. This is a production three-cell 512-square game atlas. Only change background to transparency.
+
+Final edited source retained intact as source.AV-S3a.png. AtlasTexture regions
+are assigned by tools/author_salvage_s3_identities.py; no pixel editing scripts.

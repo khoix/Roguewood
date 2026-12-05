@@ -1,0 +1,44 @@
+[
+  {
+    "id": "charm.workshop",
+    "material": "metal",
+    "pitch_hz": 740,
+    "duration": 0.3,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.065,
+        0.58,
+        1.3
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -22.378,
+    "sha256": "09f6cfdb61baa1728d8fbbd1bca9d23cbf60e5663ca084bba9c2ba3bad513128"
+  },
+  {
+    "id": "charm.bare_metal",
+    "material": "metal",
+    "pitch_hz": 960,
+    "duration": 0.36,
+    "layers": [
+      [
+        0,
+        0.75,
+        1
+      ],
+      [
+        0.09,
+        1,
+        1.5
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -23.883,
+    "sha256": "283189e5d1a106b4052e480cf12431be7893cc9ae53be54f7ce402548b3bc6a6"
+  }
+]

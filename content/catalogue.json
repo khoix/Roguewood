@@ -5656,10 +5656,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.kit.salvage.tres",
+        "card": "res://assets/items/salvage/card.kit.salvage.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.kit.salvage.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""
@@ -7301,20 +7301,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.charm.tin_tally.tres",
+        "card": "res://assets/items/salvage/card.charm.tin_tally.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.tin_tally.tres",
+        "activation": "res://assets/items/salvage/activation.charm.tin_tally.tres",
+        "sound": "res://assets/audio/sound.charm.tin_tally.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.tin_tally.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -7354,20 +7354,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.charm.rubber_band.tres",
+        "card": "res://assets/items/salvage/card.charm.rubber_band.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.rubber_band.tres",
+        "activation": "res://assets/items/salvage/activation.charm.rubber_band.tres",
+        "sound": "res://assets/audio/sound.charm.rubber_band.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.rubber_band.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -7407,20 +7407,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.charm.cast_iron.tres",
+        "card": "res://assets/items/salvage/card.charm.cast_iron.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.cast_iron.tres",
+        "activation": "res://assets/items/salvage/activation.charm.cast_iron.tres",
+        "sound": "res://assets/audio/sound.charm.cast_iron.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.cast_iron.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -7460,20 +7460,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.charm.workshop.tres",
+        "card": "res://assets/items/salvage/card.charm.workshop.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.workshop.tres",
+        "activation": "res://assets/items/salvage/activation.charm.workshop.tres",
+        "sound": "res://assets/audio/sound.charm.workshop.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.workshop.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -7515,20 +7515,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.charm.bare_metal.tres",
+        "card": "res://assets/items/salvage/card.charm.bare_metal.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.bare_metal.tres",
+        "activation": "res://assets/items/salvage/activation.charm.bare_metal.tres",
+        "sound": "res://assets/audio/sound.charm.bare_metal.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.bare_metal.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -7567,20 +7567,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.charm.scrap_dealer.tres",
+        "card": "res://assets/items/salvage/card.charm.scrap_dealer.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.scrap_dealer.tres",
+        "activation": "res://assets/items/salvage/activation.charm.scrap_dealer.tres",
+        "sound": "res://assets/audio/sound.charm.scrap_dealer.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.scrap_dealer.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -7619,20 +7619,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "icon": "res://assets/items/salvage/icon.pin.patched.tres",
+        "card": "res://assets/items/salvage/card.pin.patched.tres",
+        "in_play": "res://assets/items/salvage/in_play.pin.patched.tres",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin.patched.tres",
+        "activation": "res://assets/items/salvage/activation.pin.patched.tres",
+        "sound": "res://assets/audio/sound.pin.patched.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.pin.patched.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -7672,20 +7672,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "icon": "res://assets/items/salvage/icon.pin_mod.patch.tres",
+        "card": "res://assets/items/salvage/card.pin_mod.patch.tres",
+        "in_play": "res://assets/items/salvage/in_play.pin_mod.patch.tscn",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin_mod.patch.tres",
+        "activation": "res://assets/items/salvage/activation.pin_mod.patch.tres",
+        "sound": "res://assets/audio/sound.pin_mod.patch.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.pin_mod.patch.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -7721,20 +7721,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.consumable.quick_fix.tres",
+        "card": "res://assets/items/salvage/card.consumable.quick_fix.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.consumable.quick_fix.tres",
+        "activation": "res://assets/items/salvage/activation.consumable.quick_fix.tres",
+        "sound": "res://assets/audio/sound.consumable.quick_fix.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.consumable.quick_fix.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -7766,20 +7766,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.consumable.strip_and_refit.tres",
+        "card": "res://assets/items/salvage/card.consumable.strip_and_refit.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.consumable.strip_and_refit.tres",
+        "activation": "res://assets/items/salvage/activation.consumable.strip_and_refit.tres",
+        "sound": "res://assets/audio/sound.consumable.strip_and_refit.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.consumable.strip_and_refit.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -7811,20 +7811,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.consumable.elbow_grease.tres",
+        "card": "res://assets/items/salvage/card.consumable.elbow_grease.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.consumable.elbow_grease.tres",
+        "activation": "res://assets/items/salvage/activation.consumable.elbow_grease.tres",
+        "sound": "res://assets/audio/sound.consumable.elbow_grease.wav",
+        "reduced_motion": "res://assets/items/salvage/reduced_motion.consumable.elbow_grease.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -7859,10 +7859,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.shop_upgrade.repair_bench.tres",
+        "card": "res://assets/items/salvage/card.shop_upgrade.repair_bench.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.shop_upgrade.repair_bench.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""
@@ -7904,10 +7904,10 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/salvage/icon.shop_upgrade.scrap_stall.tres",
+        "card": "res://assets/items/salvage/card.shop_upgrade.scrap_stall.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/salvage/rarity_treatment.shop_upgrade.scrap_stall.tres",
         "activation": "",
         "sound": "",
         "reduced_motion": ""

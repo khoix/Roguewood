@@ -237,16 +237,74 @@ func consume_long_press() -> bool:
 	_long_fired = false
 	return fired
 
+## UI-81 (owner, 2026-12-05: "find a shorthand summary that fits and leave the rest
+## to the preview when the card is tapped"): a face line never wraps, shrinks or ends
+## in "…". Where the rule's own words are longer than the line, the face says this
+## shorthand; the card inspector keeps the full rules text. card_view_test measures
+## every catalogue item's face against FACE_LINE, so a new item needs a line here if
+## its words do not fit.
+const FACE_LINE := 142.0 # px at the native size: the hint at 16 px, the detail at 14 px
+const SHORT := {
+	"charm.standing_order": {"detail": "Per Anchor standing"},
+	"charm.hot_streak": {"detail": "Strike streak 2+"},
+	"charm.split_specialist": {"detail": "Spare after 4+ left"},
+	"charm.cleanup_crew": {"detail": "Spare after 2+ left"},
+	"charm.sweet_spot": {"detail": "Per Sweet+ roll"},
+	"ball.laser": {"detail": "Per Sweet+ roll"},
+	"pin.tempo": {"detail": "Per Sweet+ roll"},
+	"charm.neon_sign": {"detail": "Per Sweet+ roll"},
+	"ball.comet": {"detail": "Curved, Sweet+"},
+	"consumable.steady_hand": {"detail": "Curved, Sweet+"},
+	"charm.metronome": {"detail": "Strike, Sweet+"},
+	"charm.back_row": {"detail": "Per pin down at 7–10"},
+	"charm.front_line": {"detail": "Per pin down at 1–3"},
+	"charm.underdog": {"detail": "Under half target"},
+	"charm.late_rally": {"detail": "Frame 2, under half"},
+	"pin.prism": {"detail": "Downed by a curve"},
+	"pin_mod.spotlight": {"detail": "First pin hit, curved"},
+	"charm.dry_side": {"detail": "Left side at 34 ft"},
+	"charm.lane_reader": {"detail": "Strike, oil pattern"},
+	"pin.compass": {"detail": "On an oil pattern"},
+	"charm.long_game": {"detail": "Long Oil curve strike"},
+	"charm.bounce_back": {"detail": "Off the gutter"},
+	"charm.second_chance": {"detail": "Mark off the gutter"},
+	"consumable.elbow_grease": {"detail": "Through Grit"},
+	"pin_mod.shared": {"detail": "Per mod beside it"},
+	"charm.mended": {"detail": "Per mod past Rust"},
+	"charm.scrap_pile": {"detail": "Per sale or swap"},
+	"consumable.nudge": {"hint": "Move a pin"},
+	"consumable.reserve_call": {"hint": "Call a reserve"},
+	"consumable.rule_waiver": {"hint": "Rival rules off"},
+	"consumable.quick_fix": {"hint": "Lifts Rust"},
+	"consumable.strip_and_refit": {"hint": "Move a mod"},
+	"shop_upgrade.punch_card": {"hint": "Free first reroll"},
+	"shop_upgrade.pin_caddy": {"hint": "+1 reserve slot"},
+	"shop_upgrade.clearance_tag": {"hint": "Offers $1 less"},
+	"shop_upgrade.savings_book": {"hint": "Interest cap $5"},
+	"shop_upgrade.extra_shelf": {"hint": "+1 shop offer"},
+	"shop_upgrade.spotlight_sign": {"hint": "Rarer offers"},
+	"shop_upgrade.trade_in": {"hint": "Sales +$1"},
+	"shop_upgrade.specialist_shelf": {"hint": "+1 specialist"},
+	"shop_upgrade.repair_bench": {"hint": "Rust-proof spot"},
+	"shop_upgrade.scrap_stall": {"hint": "Sell mods alone"},
+}
+
 ## The short rule for a card face: an icon (value, mult, money or the category),
-## a hint (the headline effect) and a qualifier, bound to the catalogue's rules.
+## a hint (the headline effect) and a qualifier, bound to the catalogue's rules,
+## in UI-81's shorthand where those words would not fit the line.
 static func summary(item: Dictionary, names: Dictionary = {}) -> Dictionary:
+	var face := rule_summary(item, names)
+	face.merge(SHORT.get(String(item.get("id", "")), {}), true)
+	return face
+
+static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary:
 	var id: String = item.get("id", "")
 	var category: String = item.get("category", "")
 	var tactic: String = Tactics.describe(id)
 	if not tactic.is_empty():
 		var when := tactic.get_slice(":", 0) if tactic.contains(":") else "Once"
 		var what := tactic.get_slice(":", 1).strip_edges() if tactic.contains(":") else tactic
-		return {"icon": "consumable", "hint": what.capitalize() if what.length() < 3 else what[0].to_upper() + what.substr(1), "detail": when + " · once"}
+		return {"icon": "consumable", "hint": what.capitalize() if what.length() < 3 else what[0].to_upper() + what.substr(1), "detail": when + ("" if when == "Once" else " · once")}
 	var upgrade: String = Upgrades.describe(id)
 	if not upgrade.is_empty():
 		return {"icon": "shop_upgrade", "hint": upgrade, "detail": "Kept for the run"}

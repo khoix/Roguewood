@@ -420,6 +420,42 @@ jobs:
         run: |
           python3 tools/qa.py e2e --journey JAVS1COPY
           xvfb-run -a python3 tools/qa.py e2e --journey JAVS1COPY --rendered
+      - name: Salvage repair identities (AV-S4 checkpoint)
+        if: matrix.shard == 'art'
+        run: |
+          for mode in N M K R F E; do
+            python3 tools/qa.py e2e --journey JAVS4G$mode
+            xvfb-run -a python3 tools/qa.py e2e --journey JAVS4G$mode --rendered
+            python3 tools/qa.py e2e --journey JAVS4T$mode
+            xvfb-run -a python3 tools/qa.py e2e --journey JAVS4T$mode --rendered
+            python3 tools/qa.py e2e --journey JAVS4$mode
+            xvfb-run -a python3 tools/qa.py e2e --journey JAVS4$mode --rendered
+          done
+          python3 tools/qa.py e2e --journey JAVS4
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS4 --rendered
+          python3 tools/qa.py e2e --journey JAVS4S
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS4S --rendered
+          python3 tools/qa.py e2e --journey JAVS4C
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS4C --rendered
+          python3 tools/qa.py e2e --journey JAVS4B
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS4B --rendered
+      - name: Salvage Charm identities (AV-S3 checkpoint)
+        if: matrix.shard == 'art'
+        run: |
+          python3 tools/qa.py e2e --journey JAVS3W
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS3W --rendered
+          python3 tools/qa.py e2e --journey JAVS3D
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS3D --rendered
+          python3 tools/qa.py e2e --journey JAVS3N
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS3N --rendered
+          python3 tools/qa.py e2e --journey JAVS3S
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS3S --rendered
+          python3 tools/qa.py e2e --journey JAVS3
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS3 --rendered
+          python3 tools/qa.py e2e --journey JAVS3B
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS3B --rendered
+          python3 tools/qa.py e2e --journey JAVS3C
+          xvfb-run -a python3 tools/qa.py e2e --journey JAVS3C --rendered
       - name: Salvage second-batch identities (AV-S2 checkpoint)
         if: matrix.shard == 'art'
         run: |

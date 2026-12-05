@@ -25,7 +25,13 @@ def main():
         avi = output / "sequence.avi"
         if video:
             args += ["--write-movie", str(avi)]
-        args += ["--script", "res://tests/motion_journey.gd", "--", f"--artifact-dir={output}", "--content=lab"]
+        # QA-9: each mode starts from its own fresh save, as qa.py's journeys do. UI-59
+        # saves throw settings, so a shared save let one mode's Assist tap undo the last.
+        saves = output / "saves"
+        shutil.rmtree(saves, ignore_errors=True)
+        saves.mkdir(parents=True)
+        args += ["--script", "res://tests/motion_journey.gd", "--", f"--artifact-dir={output}",
+                 f"--save-dir={saves}", "--content=lab"]
         if landscape:
             args.append("--landscape")
         if reduced:
