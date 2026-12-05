@@ -645,6 +645,10 @@ def _run_many(commands, workers, out_dir, timeout=1500):
         print("%s %4.0f s  %s" % ("PASS" if code == 0 else "FAIL", seconds, command.replace(str(ROOT) + "/", "")), flush=True)
 
     serial = [i for i, c in enumerate(commands) if any(k in c for k in SERIAL)]
+    # QA-10: the first rendered run goes alone too. It creates user://shader_cache, which
+    # rendered runs starting together on a fresh machine race to create; the loser logs
+    # "ERROR: Can't create shader cache folder" and fails (CI #718, JUI53).
+    serial += [i for i, c in enumerate(commands) if "xvfb-run" in c and i not in serial][:1]
     for i in serial:
         one(i)
     with concurrent.futures.ThreadPoolExecutor(workers) as pool:
