@@ -138,12 +138,25 @@ func _process(_delta: float) -> void:
 	if lab.state == "shop" and int(lab.settlement.get("match",-1)) != _settlement:
 		_settlement = int(lab.settlement.get("match",-1))
 		growth_label.text = ""
+		# Owner's play notes (2026-12-06): the growth is a brief toast over the shop,
+		# with its activation glyph, not a line that stays.
 		for growth in lab.settlement.get("grown",[]):
 			if growth.item_id != "charm.patient_investor": continue
 			cue(growth.item_id,"match_growth",false)
-			shop_glyph.show_cue(Assets.slot(growth.item_id,"activation"),lab.settings.reduced_motion or lab.settings.reduced_flash,Assets.slot(growth.item_id,"icon"))
-			growth_label.text += "Patient Investor · growth +%d after match %d" % [int(growth.amount),_settlement]
-		growth_row.visible = not growth_label.text.is_empty()
+			var line := "Patient Investor · growth +%d after match %d" % [int(growth.amount),_settlement]
+			growth_label.text += line
+			# The Charm's own icon beside the words, for as long as the toast shows (the
+			# activation glyph finished early and left an empty square in the pill).
+			var icon := TextureRect.new()
+			icon.name = "ToastIcon"
+			icon.texture = Assets.slot(growth.item_id,"icon")
+			icon.custom_minimum_size = Vector2(36,36)
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			lab.shop_panel.toast(line,false,icon if icon.texture != null else null)
+		growth_row.visible = false
 	if lab.division == null: return
 	var rule: String = lab.division.rival_for(lab.division.current()).get("rule", "") if lab.division.is_boss() else ""
 	if rule != _boss:

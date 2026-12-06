@@ -206,6 +206,8 @@ JOURNEYS["JUI53"] = ("res://tests/pins_view_journey.gd", "ROGUEWOOD_UI53_OK", "a
 CONTENT["JUI53"] = "house"
 JOURNEYS["JUI61"] = ("res://tests/lane_view_journey.gd", "ROGUEWOOD_UI61_OK", "artifacts/ui-61", ("ui61_hand", "ui61_house", "ui61_warped", "ui61_two_tone_narrow", "ui61_grit", "ui61_inlay", "ui61_crowned", "ui61_landscape"), 600, ["--fixed-fps", "60"])
 CONTENT["JUI61"] = "house"
+JOURNEYS["JUI86"] = ("res://tests/shop_notes_journey.gd", "ROGUEWOOD_UI86_OK", "artifacts/ui-86", ("ui86_header", "ui86_toast", "ui86_slip", "ui86_manage", "ui86_landscape"), 900, ["--fixed-fps", "60"])
+CONTENT["JUI86"] = "house"
 JOURNEYS["J03C28"] = ("res://tests/salvage_c28_journey.gd", "ROGUEWOOD_J03C28_OK", "artifacts/e18-c28", (), 1200, ["--fixed-fps", "60"])
 CONTENT["J03C28"] = "salvage_c20"
 # E18-C29: Royal's rules and lanes on the C29 fixture League.

@@ -305,3 +305,11 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
   - `--only=` (a list of strategies);
   - `--targets=` (a curve file, for searches).
   - Its strategies include `smart` (values offers by real frames) and `saver` (keeps $15 for interest).
+
+**UI-86 (rack editing in the shop):**
+- **`RunInventory.swap_pins(a, b)`** takes rack spots 1–10 and reserve slots 1…N only; any other place is refused, and swapping a place with itself changes nothing.
+- A rack spot is never left empty: a swap with an empty reserve is refused.
+- A modification moves with its pin. A Spread's link (`mod_links`) follows its pin to a rack spot that still borders the linked neighbour. Otherwise it drops, as with `refit`, and the next shop asks again. A pin sent to the reserves takes no link.
+- The Repair Bench's spot stays where it is.
+- **`PinsView.open(rack, reserves, hint, managing)`:** with `managing`, Move and Sell show. The view emits `swap_requested(from_tile, to_tile)` (deferred) and `sell_requested(tile)`; the lab applies them and saves.
+- **The shop's view** carries `message_serial`. Each new notice is toasted once, even when its words repeat. `ShopPanel.toast(text, alert, icon)` shows one directly.

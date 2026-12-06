@@ -31,7 +31,7 @@ func _purchase() -> void:
  _check(bought.size()==wanted.size(),"all three purchased")
  for i in 8:await process_frame
  for id in wanted:
-  var badge=lab.motion.modifications.rack_badges.get_node_or_null("Slot%s/Host/ModificationBadge"%String(HOSTS[id]).get_slice(":",1))
+  var badge=lab.shop_panel.ledger.find_child("Pin_%s"%String(HOSTS[id]).get_slice(":",1),true,false).get_node_or_null("ModificationBadge")
   _check(badge!=null and badge.texture==Assets.slot(id,"icon"),"owned host exact badge "+id)
   if badge!=null:_check(Rect2(Vector2.ZERO,badge.get_parent().size).encloses(badge.get_rect()),"badge stays inside host icon after layout")
  await _capture("owned_shop")

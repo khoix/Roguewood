@@ -11,6 +11,7 @@ const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const RulesText = preload("res://src/presentation/rules_text.gd")
 const ModArt = preload("res://src/presentation/modification_art.gd")
 const PinsView = preload("res://src/presentation/pins_view.gd")
+const ThrowToasts = preload("res://src/presentation/throw_toasts.gd")
 ## UI-12 (owner's play notes, 2026-11-16): placing an item shows a map of the rack
 ## (each pin with its art and modification badge) and the other places as tiles; a
 ## tap selects one and shows what is there now and what will change, and Confirm
@@ -26,12 +27,21 @@ signal continue_pressed
 signal choice_made(index: int)
 signal choice_cancelled
 signal charm_reordered(from_slot: int, to_slot: int) # UI-32: 1-based Charm slots
+signal pins_opened(tile_name: String) # the slip's pins were tapped: "Pin_3", "Reserve_1" or ""
 
 var title: Label
 var summary: Label
 var money: Label
 var preview: Label
-var message: Label
+var message: Label # hidden: the latest notice's words (tests read them); toasts show it
+## Owner's play notes (2026-12-06): "Notifications like 'Patient Investor' and the
+## 'Laser Lena defeated' need to be temporary toasts, instead of persistent
+## notifications on the shop screen. Same for when a sell is cancelled." The shop's
+## notices are brief toasts just above its actions (the match's ThrowToasts stack).
+var toasts: VBoxContainer
+var _toasted_serial := -1
+var _toast_line := Rect2()
+var toast_over: Control # while it shows (the Pins view's rack), toasts stand just above it
 var offers_grid: GridContainer
 var reroll_button: Button
 var remove_button: Button
@@ -181,6 +191,7 @@ func _ready() -> void:
 	message = _label(_main, "ShopMessage", 22)
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
+	message.hide()
 	# UI-3: the payout breakdown and the rack list fold behind Details in portrait.
 	var tools := HBoxContainer.new()
 	tools.name = "ShopTools"
@@ -400,6 +411,12 @@ func _ready() -> void:
 		if _choice_selected >= 0: call_deferred("emit_signal", "choice_made", _choice_selected))
 	choice_confirm.text = "Confirm"
 	choice_confirm.custom_minimum_size = Vector2(190, 60)
+	toasts = ThrowToasts.new(Label.new()) # its hint pill stays hidden: the shop has no aim hint
+	toasts.name = "ShopToasts"
+	toasts.top_level = true
+	toasts.seconds = 3.2
+	toasts.z_index = 100 # over the Pins view too, which manages pins from the shop
+	add_child(toasts)
 
 ## A sheet over the shop, hidden until opened (the choice sheet's pattern).
 func _sheet(node_name: String) -> PanelContainer:
@@ -418,6 +435,7 @@ func _sheet(node_name: String) -> PanelContainer:
 ## Inventory) darkens it too. The newest sheet is drawn on top.
 func _raise(sheet: Control) -> void:
 	move_child(sheet, -1)
+	move_child(toasts, -1) # a notice shows over any sheet
 	_restack_dim()
 
 func _sheets_open() -> Array:
@@ -652,8 +670,10 @@ func _show_details() -> void:
 			_main.move_child(_actions, message.get_index())
 	_pin.visible = pinned
 	for button in [reroll_button, remove_button, continue_button]:
-		button.custom_minimum_size = Vector2(200, 64) if _landscape else Vector2(0, 60)
-		button.size_flags_horizontal = Control.SIZE_FILL if _landscape else Control.SIZE_EXPAND_FILL
+		# Owner's play notes (2026-12-06): the three actions span their section's width.
+		button.custom_minimum_size = Vector2(0, 64) if _landscape else Vector2(0, 60)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.clip_text = false
 		# A phone's three pinned actions fit the panel's width (at the default size
 		# their words pushed the panel, and the money, past the screen's edge).
 		if _landscape: button.remove_theme_font_size_override("font_size")
@@ -769,8 +789,11 @@ func show_view(view: Dictionary) -> void:
 	remove_button.disabled = not view.can_remove or choice_sheet.visible
 	continue_button.disabled = choice_sheet.visible
 	message.text = view.get("message", "")
-	var refused: bool = message.text.begins_with("Can't")
-	message.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45) if refused else Color(0.6, 0.95, 0.7))
+	message.visible = false
+	var serial := int(view.get("message_serial", -1))
+	if serial != _toasted_serial:
+		_toasted_serial = serial
+		if not message.text.is_empty(): toast(message.text, message.text.begins_with("Can't"))
 	rack_label.text = view.rack
 	_build_ledger(view)
 	if lifted != null: _end_charm_drag() # a rebuild ends any lift
@@ -1053,7 +1076,27 @@ func _charm_pointer(event: InputEvent, slot: int, tile: Button) -> void:
 		elif _press_slot > 0 and event.global_position.distance_to(_press_at) > LIFT_SLOP:
 			_press_slot = 0
 
+## A brief notice over the shop, just above its actions; `alert` for a refusal.
+func toast(text: String, alert: bool = false, icon: Control = null) -> void:
+	toasts.show_toast(text, alert, icon)
+	_place_toasts()
+
+## The toasts sit on the line just above the actions (pinned in portrait), across
+## the panel's width.
+func _place_toasts() -> void:
+	if not is_inside_tree(): return
+	var panel := get_global_rect()
+	var bottom := _actions.get_global_rect().position.y - 10.0 if _actions.is_visible_in_tree() else panel.end.y - 24.0
+	bottom = clampf(bottom, panel.position.y + 120.0, panel.end.y - 24.0) # landscape scrolls the actions away
+	if toast_over != null and toast_over.is_visible_in_tree(): # over the sheet's title, clear of its buttons
+		bottom = maxf(toast_over.get_global_rect().position.y - 4.0, 60.0)
+	var line := Rect2(panel.position.x + 24.0, bottom, panel.size.x - 48.0, 0.0)
+	if line != _toast_line:
+		_toast_line = line
+		toasts.place(line)
+
 func _process(delta: float) -> void:
+	if visible: _place_toasts()
 	if _press_slot > 0 and lifted == null:
 		_press_time += delta
 		if _press_time >= LIFT_AFTER: _lift(_press_slot)
@@ -1179,11 +1222,23 @@ func _build_ledger(view: Dictionary) -> void:
 	body.name = "RackBody"
 	body.add_theme_constant_override("separation", 14)
 	column.add_child(body)
-	# The rack as the player sees it down the lane: back row first.
+	# The rack as the player sees it down the lane: back row first. Owner's play notes
+	# (2026-12-06): a tap on the pins opens the Pins view to manage them, with the
+	# pin tapped selected; the rack is one button, so focus and accept open it too.
+	var rack_button := Button.new()
+	rack_button.name = "RackButton"
+	rack_button.flat = true
+	rack_button.tooltip_text = "Manage your pins"
+	rack_button.pressed.connect(func():
+		var tapped := _pin_tapped
+		_pin_tapped = ""
+		pins_opened.emit(tapped))
+	body.add_child(rack_button)
 	var triangle := VBoxContainer.new()
 	triangle.name = "RackTriangle"
+	triangle.mouse_filter = Control.MOUSE_FILTER_PASS
 	triangle.add_theme_constant_override("separation", 2)
-	body.add_child(triangle)
+	rack_button.add_child(triangle)
 	var pins: Array = held.get("pins", [])
 	for row in RACK_ROWS:
 		var line := HBoxContainer.new()
@@ -1192,7 +1247,10 @@ func _build_ledger(view: Dictionary) -> void:
 		triangle.add_child(line)
 		for position in row:
 			var pin: Dictionary = pins[position - 1] if position - 1 < pins.size() else {}
-			line.add_child(_pin_icon("Pin_%d" % position, pin, Vector2(30, 36)))
+			var icon := _pin_icon("Pin_%d" % position, pin, Vector2(30, 36))
+			icon.gui_input.connect(func(event): if _pressed(event): _pin_tapped = icon.name)
+			line.add_child(icon)
+	rack_button.custom_minimum_size = triangle.get_combined_minimum_size()
 	var side := VBoxContainer.new()
 	side.name = "RackSide"
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1215,6 +1273,8 @@ func _build_ledger(view: Dictionary) -> void:
 		frame.set_corner_radius_all(4)
 		slot.add_theme_stylebox_override("panel", frame)
 		slot.add_child(_pin_icon("Pin", reserves[i], Vector2(26, 30)))
+		var reserve_name := "Reserve_%d" % (i + 1)
+		slot.gui_input.connect(func(event): if _released(event): pins_opened.emit(reserve_name))
 		reserve_row.add_child(slot)
 	var chips := HFlowContainer.new()
 	chips.name = "Counts"
@@ -1225,6 +1285,14 @@ func _build_ledger(view: Dictionary) -> void:
 		_chip(chips, "%s %d/%d" % [chip[0], int(chip[1][0]), int(chip[1][1])])
 	if not String(held.get("upgrades", "")).is_empty():
 		_ink(column, "Upgrades", "Upgrades, kept for the run: " + String(held.upgrades), 16, INK).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+var _pin_tapped := "" # the slip's pin under the press that the rack button's tap opens
+
+static func _pressed(event: InputEvent) -> bool:
+	return (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and event.pressed)
+
+static func _released(event: InputEvent) -> bool:
+	return (event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and not event.pressed)
 
 func _ink(parent: Control, node_name: String, text: String, font_size: int, color: Color) -> Label:
 	var label := _label(parent, node_name, font_size)

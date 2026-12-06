@@ -38,6 +38,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J04 --rendered
       python3 tools/qa.py e2e --journey J05
       xvfb-run -a python3 tools/qa.py e2e --journey J05 --rendered
+      python3 tools/qa.py e2e --journey JUI86
+      xvfb-run -a python3 tools/qa.py e2e --journey JUI86 --rendered
       python3 tools/qa.py e2e --journey J06
       xvfb-run -a python3 tools/qa.py e2e --journey J06 --rendered
       python3 tools/qa.py e2e --journey J07
