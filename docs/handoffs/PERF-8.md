@@ -34,6 +34,7 @@
 - **Shaders stay compiled across lanes:**
   - `_new_roll` builds and dresses the new lane before freeing the old one, so the new lane's materials share the shaders still in use.
   - Materials found only on the old lane (a boss's lane art, a Division's sign) keep their shader through a stand-in: a copy of the material with a 1 × 1 blank texture in each texture slot and no next pass, one per set of shader features, kept for the session. A custom shader is kept itself.
+  - A stand-in asks for its render ID (`get_rid()`) when made. Godot sets a material up lazily, so a stand-in never drawn held no shader: the first Web probe with stand-ins still compiled the boss lane's shaders at each boss (12, 6 and 6 programs). Checked natively with Mesa's shader dump (`MESA_GLSL=dump`, `MESA_SHADER_CACHE_DISABLE=true`, and Godot's shader cache off through a temporary `override.cfg`): a material drawn again after its last user was freed compiled again with a plain stand-in, and compiled nothing with `get_rid()` called or with the stand-in on a hidden mesh.
 - **Art is set once, not every frame:** each of the views above sets its art when what it shows changes (the rival's id, the badge's rule, the kit, the owned item), so the sweep's copy stays in place.
 - **Item art is dealt from Low's copies:**
   - `ItemAssets.slot` returns the copy Graphics already made for that art (`Graphics.copy_for`) before loading the original.
@@ -47,12 +48,17 @@
 ## Measured (desktop and headless Chromium, not a device)
 - **Shader programs linked per new roll (Web build):** 18 before; 0 after.
 - **Pins view Move:** about 30 ms before; about 10 ms after.
-- **Texture memory in a House run at Low** (the renderer's own count, `RENDER_TEXTURE_MEM_USED`), at Division 1: 146 MB before; 46.5 MB after. Divisions 4 and 7 are being measured again with the held-copy change (105.2 and 92.4 MB before it).
+- **Texture memory in a House run at Low** (the renderer's own count, `RENDER_TEXTURE_MEM_USED`, 4 s after the first aim of the Division):
+  - Division 1: 146 MB before; 46.5 MB after.
+  - Division 4: 118.7 MB before; 72.2 MB after.
+  - Division 7: 92.4 MB with the earlier fixes but before the held-copy change; 67.1 MB after.
+  - The only full-size sheet still loaded is the House environment (6 MB; see Later).
 
 ## Checks
 - `unit` (with perf8_test): PASS.
 - Before the held-copy change: JUI86, J04, J05, JUI53, JUI61, JAVN3, JAVN4, JAVN5, J08A06R, J03C05, J21R03, JAVS1N, JAVH4BC: PASS.
-- After it: J01, J02 rendered, J04, J05, J10, J11, J22L01, JUI86, JUI87 and `web` (JW01) are running; CI's run on this commit is the gate.
+- After it: J01, J02 rendered, J04, J05, J10, J11, J22L01, JUI86, JUI87: PASS.
+- After the stand-in fix: `unit` and J02 rendered: PASS.
 
 ## Later
 - **The stalls while the ball rolls** (5.5–8.2 s) did not reproduce. No shader compiles while rolling in the Web build. One stall came just before a lost context, so memory pressure on the phone is the likeliest cause; this work lowers the memory held at Low. A phone log from the next build will show whether they remain.

@@ -800,9 +800,9 @@ func _build_ring() -> void:
 ## itself; a StandardMaterial3D's generated shader (shared by every material with the
 ## same features, and freed with the last of them) is kept by a stand-in with the
 ## same features and a blank texture for each of its textures, so no art is held.
-## A few dozen small resources at most. A stand-in takes its shader when materials
-## next update (end of frame), so the old lane's own materials are also kept until
-## the next roll: the shader is never without a user in between.
+## A few dozen small resources at most. The old lane's own materials are also kept
+## until the next roll, so a shader is never without a user while a stand-in or a
+## new material takes it up.
 var _kept_materials: Array = []
 static var _kept_shaders := {}
 static var _kept_looks := {}
@@ -845,6 +845,11 @@ static func _keep_look(material: BaseMaterial3D) -> void:
 	var stand_in := material.duplicate() as BaseMaterial3D
 	stand_in.next_pass = null
 	for prop in textures: stand_in.set(prop, _blank_texture)
+	# A material takes its shader only once its render ID is asked for (Godot sets
+	# materials up lazily); a stand-in never drawn would otherwise hold nothing.
+	# Checked with Mesa's shader dump and the shader caches off: without this the
+	# next lane compiled the shader again; with it, nothing.
+	stand_in.get_rid()
 	_kept_looks[key] = stand_in
 
 ## Kept stand-ins and shaders (the scratch probe and tests read the count).
