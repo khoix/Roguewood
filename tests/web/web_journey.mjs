@@ -3,7 +3,8 @@
 // checks the Roguewood loading screen, favicon and apple-touch-icon (UI-7), taps
 // through the title screen, enters the League, throws with a real mouse drag on the ball (touch emulation),
 // waits for the roll to settle and the attempt save, reloads the page, and
-// exports and imports player data (DATA-1), and continues the saved attempt. Records load time, frame rate and download size.
+// exports and imports player data (DATA-1), and continues the saved attempt; checks the
+// PWA manifest and service worker, and an offline launch from its cache. Records load time, frame rate and download size.
 // Usage: node tests/web/web_journey.mjs <url> <artifact-dir> [--inject-failure]
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -247,6 +248,24 @@ try {
   check(second.head.cap === 2 && cap === 0 && second.s.graphics.resolution === "normal",
     `PERF-1: a saved Low resolution caps the density at 2x while the engine loads; the game's setting then rules (${second.head.cap} → ${cap})`);
   check(second.s.saved && second.s.continue.visible, "after a reload the menu offers Continue Attempt from IndexedDB");
+  // PWA (owner, 2026-12-06): the page is installable (a manifest with Roguewood's name,
+  // standalone display and icons) and its service worker, installed on the first load,
+  // now serves the page and has cached the engine and the game for playing offline.
+  const pwa = await page.evaluate(async () => {
+    const link = document.querySelector('link[rel="manifest"]')?.getAttribute("href");
+    const manifest = link ? await (await fetch(link)).json() : null;
+    const reg = await navigator.serviceWorker.getRegistration();
+    const cache = {};
+    for (const name of ["index.html", "index.js", "index.wasm", "index.pck"]) cache[name] = !!(await caches.match(name));
+    return { link, manifest, controlled: !!navigator.serviceWorker.controller, active: !!(reg && reg.active), cache };
+  });
+  const icons = {};
+  for (const icon of pwa.manifest?.icons || []) icons[icon.sizes] = await pngSize(icon.src);
+  check(pwa.manifest && pwa.manifest.name === "Roguewood" && pwa.manifest.display === "standalone" && pwa.manifest.background_color === "#0b1116"
+    && ["144x144", "180x180", "512x512"].every((k) => icons[k] && `${icons[k][0]}x${icons[k][1]}` === k),
+    `PWA: the manifest names Roguewood, opens standalone, with 144, 180 and 512 px icons (${JSON.stringify({ link: pwa.link, manifest: pwa.manifest, icons })})`);
+  check(pwa.controlled && pwa.active && Object.values(pwa.cache).every(Boolean),
+    `PWA: the service worker serves the page and has cached the engine and the game (${JSON.stringify(pwa)})`);
   // DATA-1 (owner, 2026-12-04): Menu > Player Data. Export is a browser download;
   // Import opens the browser's file picker, says what the file holds, and Replace
   // My Data makes it this game's (here a copy with its run count changed to 7).
@@ -301,6 +320,15 @@ try {
   await Promise.all([page.waitForNavigation({ waitUntil: "load" }), page.click("#rw-lost button")]);
   s = await waitFor((s) => s.screen === "title" && s.graphics, "PERF-1: the reload starts the game again", 120000);
   check(s.graphics.lost, `PERF-1: after the reload the Performance log records the lost context (${JSON.stringify(s.graphics)})`);
+  // PWA: with no network, the launch address starts the game from the cache.
+  await page.context().setOffline(true);
+  await page.goto(page.url().split("?")[0], { waitUntil: "load" });
+  const started = await page.waitForFunction(() => !document.getElementById("status") && document.querySelector("canvas")?.width > 0, null, { timeout: 120000 })
+    .then(() => true, () => false);
+  const offlineTitle = await page.title();
+  await page.screenshot({ path: path.join(outDir, "web_offline.png") });
+  await page.context().setOffline(false);
+  check(started && offlineTitle === "Roguewood", `PWA: offline, the game starts from the service worker's cache (started ${started}, page "${offlineTitle}")`);
   if (injectFailure) check(false, "Injected diagnostic failure");
 } catch (e) {
   if (!failures.length) check(false, String(e));
