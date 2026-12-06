@@ -20,6 +20,13 @@ static func run() -> Array[String]:
 	var warp := LaneView.spec(Lane.WARPED_BOARDS, {}, "", "")
 	_expect(warp.zones.size() == 1 and warp.zones[0].kind == "warp" and warp.zones[0].from == Lane.WARP_START_F and warp.zones[0].to == Lane.WARP_END_F
 		and String(warp.zones[0].label).contains("20–40 ft") and String(warp.zones[0].label).contains("right"), "Warped Boards: 20 to 40 ft, pushing right", failures)
+	var inlay := LaneView.spec(Lane.INLAY, {}, "", "")
+	_expect(inlay.zones.size() == 1 and inlay.zones[0].kind == "inlay" and inlay.zones[0].from == 0.0 and inlay.zones[0].to == Lane.INLAY_END_F
+		and inlay.zones[0].half_width == Lane.INLAY_HALF_WIDTH and String(inlay.zones[0].label).contains("0–40 ft") and inlay.oil_right == Lane.OIL_END_F,
+		"Brass Inlay (E18-C29): a strip five boards wide to 40 ft, House Oil beside it", failures)
+	var crown := LaneView.spec(Lane.CROWNED, {}, "", "")
+	_expect(crown.zones.size() == 1 and crown.zones[0].kind == "crown" and crown.zones[0].from == Lane.CROWN_START_F and crown.zones[0].to == Lane.CROWN_END_F
+		and String(crown.zones[0].label).contains("15–45 ft") and String(crown.zones[0].label).contains("outward"), "the Crowned Lane (E18-C29): 15 to 45 ft, pushing outward", failures)
 	var narrow := LaneView.spec("lane.house", RivalRules.lane_rules(["boss_rule.narrow_lane"]), "", "")
 	_expect(narrow.edge < Lane.LANE_HALF_WIDTH and is_equal_approx(narrow.edge, Lane.LANE_HALF_WIDTH - 2 * Lane.BOARD_WIDTH), "Narrow Lane: each edge two boards in", failures)
 	return failures

@@ -82,6 +82,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J03C27 --rendered
       python3 tools/qa.py e2e --journey J03C28
       xvfb-run -a python3 tools/qa.py e2e --journey J03C28 --rendered
+      python3 tools/qa.py e2e --journey J03C29
+      xvfb-run -a python3 tools/qa.py e2e --journey J03C29 --rendered
       python3 tools/qa.py e2e --journey J03C06
       xvfb-run -a python3 tools/qa.py e2e --journey J03C06 --rendered
       python3 tools/qa.py e2e --journey J03C07

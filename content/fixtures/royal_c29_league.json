@@ -3,7 +3,7 @@
   "id": "league.royal_c29",
   "name": "Royal League (E18-C29 fixture)",
   "batch": "E18-C29",
-  "note": "Test fixture for J03C29 only (--content=royal_c29): Lord Tally (Mult Cap) on Brass Inlay, the Herald (Court Order) on the Crowned Lane, then the Royal champion (One and Done plus Court Order) on the Crowned Lane, with Wood pins and low targets so assist strikes reach every boss. The rivals are royal.json's, without Career rewards. Not a League players see; the real Royal League goes live after its item batches.",
+  "note": "Test fixture for J03C29 only (--content=royal_c29): Lord Tally (Mult Cap) on Brass Inlay, the Herald (Court Order) on the Crowned Lane, then the Royal champion (One and Done plus Court Order) on the Crowned Lane, with Wood pins and low targets so assist strikes reach every boss; the Herald asks for 3000 and Division 3 for 3100 to 3300, so the journey plays two frames against each (it seats two Pin Counters before Lord Tally). The rivals are royal.json's, without Career rewards. Not a League players see; the real Royal League goes live after its item batches.",
   "kit": {
     "id": "kit.house",
     "name": "House Kit",
@@ -101,7 +101,7 @@
           "id": "match.c29_d2_boss",
           "kind": "boss",
           "name": "Boss",
-          "target": 350,
+          "target": 3000,
           "rival": "rival.herald",
           "lane_condition": "lane_condition.crowned"
         }
@@ -138,19 +138,19 @@
           "id": "match.c29_d3_opener",
           "kind": "opener",
           "name": "Opener",
-          "target": 400
+          "target": 3100
         },
         {
           "id": "match.c29_d3_feature",
           "kind": "feature",
           "name": "Feature",
-          "target": 450
+          "target": 3200
         },
         {
           "id": "match.c29_d3_boss",
           "kind": "boss",
           "name": "Championship",
-          "target": 500,
+          "target": 3300,
           "rival": "rival.duchess_champion",
           "lane_condition": "lane_condition.crowned"
         }

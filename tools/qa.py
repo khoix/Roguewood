@@ -204,10 +204,13 @@ JOURNEYS["J03C27"] = ("res://tests/salvage_c27_journey.gd", "ROGUEWOOD_J03C27_OK
 CONTENT["J03C27"] = "salvage_c20"
 JOURNEYS["JUI53"] = ("res://tests/pins_view_journey.gd", "ROGUEWOOD_UI53_OK", "artifacts/ui-53", ("ui53_pins", "ui53_pull", "ui53_pins_landscape"), 600, ["--fixed-fps", "60"])
 CONTENT["JUI53"] = "house"
-JOURNEYS["JUI61"] = ("res://tests/lane_view_journey.gd", "ROGUEWOOD_UI61_OK", "artifacts/ui-61", ("ui61_hand", "ui61_house", "ui61_warped", "ui61_two_tone_narrow", "ui61_grit", "ui61_landscape"), 600, ["--fixed-fps", "60"])
+JOURNEYS["JUI61"] = ("res://tests/lane_view_journey.gd", "ROGUEWOOD_UI61_OK", "artifacts/ui-61", ("ui61_hand", "ui61_house", "ui61_warped", "ui61_two_tone_narrow", "ui61_grit", "ui61_inlay", "ui61_crowned", "ui61_landscape"), 600, ["--fixed-fps", "60"])
 CONTENT["JUI61"] = "house"
 JOURNEYS["J03C28"] = ("res://tests/salvage_c28_journey.gd", "ROGUEWOOD_J03C28_OK", "artifacts/e18-c28", (), 1200, ["--fixed-fps", "60"])
 CONTENT["J03C28"] = "salvage_c20"
+# E18-C29: Royal's rules and lanes on the C29 fixture League.
+JOURNEYS["J03C29"] = ("res://tests/royal_c29_journey.gd", "ROGUEWOOD_J03C29_OK", "artifacts/e18-c29", ("c29_mult_cap", "c29_court_order", "c29_champion"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C29"] = "royal_c29"
 CONTENT.update({"J21R05": "neon_c13"})
 CONTENT.update({"J21R06": "neon_c13"})
 JOURNEYS["J21R08C"] = ("res://tests/moll_art_contact.gd", "ROGUEWOOD_MOLL_CONTACT_OK", "artifacts/e21-r08/contact", ("normal", "reduced"), 180, ["--fixed-fps", "60"])

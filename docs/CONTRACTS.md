@@ -272,6 +272,21 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **Career metrics:** `modded_strikes` (a strike with five or more modified pins on the run's rack) and `rust_strikes` (a strike while Rust is in force), counted per frame like `strikes`, in Career and attempt scope. `frame_stats` takes a sixth argument, `{modified, rust}`.
 - **The three goals** (Mixed Metal, Full Kit, Rust Proof) are written in batch E17-D23 under `mastery_goals`. E22-L03 binds them into content/career/unlocks.json with the items' unlock fields, so House and Neon never show them before Salvage is live.
 
+**E18-C29 (the Royal rules and lanes, and the facts Royal's items need):**
+- **Frame v2, all optional:**
+  - Roll `first_fallen` (0..10, a pin that fell that roll; FrameBuilder: the lowest knockdown sequence, any cause). The frame's first pin down is roll 1's, or roll 2's when roll 1 felled nothing.
+  - Condition `first_fallen`: `"self"` on a pin (it fell first) or a pin item id (the pin that fell first is that item).
+  - Condition `at` (a pin's own effects): a list of rack spots 1..10; the pin stands at one of them.
+  - Condition `slot` (a Charm's own effects): `"leftmost"` (slot 1) or `"rightmost"` (the last owned Charm). A copy Charm is judged at its own slot.
+  - Op `copy_neighbour` (a pin's fallen effect, amount 1, no `per`): the pin adds the most Value any one of its fallen neighbours added this frame (that pin's fallen effects, its modification's and their retriggers, before Dull Pins), after every pin's fallen effects. Dull Pins then scales it as the owner's own Value. It is not retriggered and copies no copy. The event carries `copy_spot`.
+  - Context `single_roll` (boolean, One and Done): a non-strike frame is roll 1 alone. `FrameBuilder.is_complete(reports, single_roll)`.
+  - Context `first_pin_required` (boolean, Court Order): when the head pin is not the frame's first pin down, the Pin Value is halved after the Charms. Context `mult_cap` (whole, 1..1e6, Mult Cap): the Mult is held at the cap after that. Each that bites adds an event of phase `rule` (`rule`, `from`, `pin_value`, `mult`; Court Order adds `first_fallen`), shown as its own log step.
+- **Boss rules:** `RivalRules` maps `boss_rule.one_and_done` (`single_roll`), `boss_rule.court_order` (`first_pin_required`) and `boss_rule.mult_cap` (`mult_cap`, 20). `frame_context` adds each; `single_roll(rules)` tells the lab and the simulation to end the frame after roll 1.
+- **Lane conditions:**
+  - Brass Inlay (`lane_condition.inlay`): `LaneSpec.on_inlay(condition, f, x)`, the strip of five boards (|x| ≤ 2.5 boards) before 12.192 m. On it the ball's friction is 0 and LaneWorld drains its side spin (the angular velocity about the travel axis) at 6 per second. Off it, House Oil.
+  - The Crowned Lane (`lane_condition.crowned`): `lane_force` pushes +0.6 m/s² × x × mass along x from 4.572 to 13.716 m (outward, growing with the distance from the centre).
+  - Neither applies to a ball with `oil_hold`, and the oil is unchanged; the physics digest is unchanged.
+
 **E22-L03 (the Salvage League live):**
 - **Content set `salvage`:** content/leagues/salvage.json on the production catalogue and registry (`league.salvage`, open from the start, third on the board).
 - **`ContentSet.PENDING` is empty.** A later League lists its items there until it is live. Once unlocked, a League's items join every League's shop (owner, 2026-11-30).

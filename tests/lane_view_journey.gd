@@ -9,7 +9,8 @@ extends "res://tests/slice_journey.gd"
 ##   landscape: Lane is on screen and the sheet fits, the map beside its notes.
 ## UI-63: in each lane shown, portrait and landscape, the drawing is centred in the map.
 ## UI-62: with a Metronome (a logged fixture step), its tick sits at the hand's top left.
-## Its captures also show Two-Tone with Narrow Lane and Grit, opened on the same view.
+## Its captures also show Two-Tone with Narrow Lane, Grit, Brass Inlay and the Crowned
+## Lane (E18-C29), opened on the same view.
 const LaneSpec = preload("res://src/simulation/lane_spec.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
 
@@ -96,6 +97,15 @@ func _others() -> void:
 	for i in 3: await process_frame
 	_centred(view, "Grit")
 	await _capture("ui61_grit")
+	# E18-C29: Royal's two lanes.
+	view.open(view.spec(LaneSpec.INLAY, {}, "Brass Inlay", "A ball on the inlay cannot hook until 40 ft: A curve must start off it, and a ball that drifts onto it runs straight from there."))
+	for i in 3: await process_frame
+	_centred(view, "Brass Inlay")
+	await _capture("ui61_inlay")
+	view.open(view.spec(LaneSpec.CROWNED, {}, "Crowned Lane", "An off-centre ball drifts outward between 15 and 45 ft: A wide line or a late hook ends in the gutter."))
+	for i in 3: await process_frame
+	_centred(view, "Crowned Lane")
+	await _capture("ui61_crowned")
 	view.close()
 
 ## UI-63: the drawing (distance marks, lane, labels) sits in the middle of the
