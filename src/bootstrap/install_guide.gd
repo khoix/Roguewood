@@ -235,7 +235,7 @@ func _ready() -> void:
 	heading.name = "Heading"
 	heading.text = "Install Roguewood"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 28)
+	heading.add_theme_font_size_override("font_size", 35)
 	heading.add_theme_color_override("font_color", BRASS)
 	box.add_child(heading)
 	subline = Label.new()
@@ -243,7 +243,7 @@ func _ready() -> void:
 	subline.text = "Full screen from your Home Screen, even offline."
 	subline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	subline.add_theme_font_size_override("font_size", 16)
+	subline.add_theme_font_size_override("font_size", 20)
 	subline.add_theme_color_override("font_color", IVORY)
 	box.add_child(subline)
 	var tabs := HBoxContainer.new()
@@ -268,7 +268,7 @@ func _ready() -> void:
 	body.add_child(column)
 	browser = Label.new()
 	browser.name = "Browser"
-	browser.add_theme_font_size_override("font_size", 17)
+	browser.add_theme_font_size_override("font_size", 21)
 	browser.add_theme_color_override("font_color", SEA_GLASS)
 	column.add_child(browser)
 	steps = VBoxContainer.new()
@@ -281,7 +281,8 @@ func _ready() -> void:
 	close_button = Button.new()
 	close_button.name = "InstallClose"
 	close_button.text = "Got It"
-	close_button.custom_minimum_size = Vector2(0, 60)
+	close_button.custom_minimum_size = Vector2(0, 66)
+	close_button.add_theme_font_size_override("font_size", 28)
 	close_button.pressed.connect(close)
 	box.add_child(close_button)
 	resized.connect(_layout)
@@ -302,18 +303,18 @@ func _tab(row: Node, node_name: String, words: String, group: ButtonGroup, which
 	var logo := InstallGlyph.new("android" if which == "android" else "apple")
 	logo.name = "Logo"
 	logo.color = IVORY
-	logo.custom_minimum_size = Vector2(26, 26)
+	logo.custom_minimum_size = Vector2(30, 30)
 	logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	face.add_child(logo)
 	var label := Label.new()
 	label.name = "Words"
 	label.text = words
-	label.add_theme_font_size_override("font_size", 18)
+	label.add_theme_font_size_override("font_size", 23)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	face.add_child(label)
 	tab.toggle_mode = true
 	tab.button_group = group
-	tab.custom_minimum_size = Vector2(0, 52)
+	tab.custom_minimum_size = Vector2(0, 58)
 	tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tab.pressed.connect(show_platform.bind(which))
 	row.add_child(tab)
@@ -347,9 +348,9 @@ func _step(number: int, glyph: String, words: String) -> Control:
 	row.add_theme_constant_override("separation", 10)
 	var count := Label.new()
 	count.text = str(number)
-	count.custom_minimum_size = Vector2(16, 0)
+	count.custom_minimum_size = Vector2(20, 0)
 	count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	count.add_theme_font_size_override("font_size", 20)
+	count.add_theme_font_size_override("font_size", 25)
 	count.add_theme_color_override("font_color", BRASS)
 	row.add_child(count)
 	var tile := PanelContainer.new()
@@ -377,7 +378,7 @@ func _step(number: int, glyph: String, words: String) -> Control:
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_theme_font_override("normal_font", FONT)
-	text.add_theme_font_size_override("normal_font_size", 17)
+	text.add_theme_font_size_override("normal_font_size", 21)
 	text.add_theme_color_override("default_color", IVORY)
 	text.text = words
 	row.add_child(text)
@@ -422,14 +423,15 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 ## Portrait stacks the phone over the steps; landscape sets them side by side and
-## drops the subline, so the card fits a 450-pixel-tall screen.
+## drops the subline, so the card fits a 450-pixel-tall screen. The owner
+## (2026-12-06): the guide's text at 1.25 times its first size.
 func _layout() -> void:
 	if card == null: return
 	var portrait := size.y >= size.x
 	body.vertical = portrait
 	subline.visible = portrait
 	phone.custom_minimum_size = Vector2(110, 150) if portrait else Vector2(120, 170)
-	card.custom_minimum_size.x = minf(420.0, size.x - 32.0) if portrait else minf(640.0, size.x - 48.0)
+	card.custom_minimum_size.x = minf(480.0, size.x - 32.0) if portrait else minf(760.0, size.x - 48.0)
 
 ## Whether the title offers the guide: only where the game is not installed already.
 static func offered() -> bool:
