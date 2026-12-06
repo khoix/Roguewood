@@ -361,6 +361,7 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
     - **PR #94** opened for UI-87 (CI #738 PASS on `4bc74e8`; the tray icon and the tab logos are the owner's follow-up, 2026-12-06, kept as drawn: "just leave it as it is").
     - **PR #94 merged** (owner; main `2bcf1ad`). `claude/roguewood-build` fast-forwarded to it.
     - **UI-87b** (owner, 2026-12-06: "Scale text on install guide by 1.25"): DONE. Every text in the guide is 1.25 times larger; the card widens to hold it and still fits portrait and landscape. JUI87 PASS (handoffs/UI-87.md).
+    - **PR #95** opened for UI-87b (CI #740 PASS on `52d5530`).
   - **PR #77** (opened 2026-12-03 after CI passed on `fd4f590`): these four fixes, mid-wave. Owner, 2026-12-03: "How am I supposed to test the change if you don't open a PR?" The web preview deploys only from main, so fixes the owner must test open their own PR once CI passes, without waiting for the wave to close.
   - **PERF-7:** stalls of 5 to 9 s just after releasing the ball, late in a Salvage run, on the phone. The log now times physics and the lane's own render; the Salvage and Neon overlays no longer switch their material's emission. DONE as instrumentation and a likely fix; the cause is unconfirmed (handoffs/PERF-7.md).
   - **UI-55:** the boss intro cuts off a long lane name ("Warped Boards"). DONE: the chip widens with its value and shrinks the font if it must (handoffs/UI-55.md).
