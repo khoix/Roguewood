@@ -14,6 +14,7 @@ const INK := Color("f4e9cf")
 const ALERT := Color("ffb08a")
 
 var reduced_motion := false
+var seconds := SECONDS # how long each toast shows (the shop's notices stay a little longer)
 var hint_pill: PanelContainer
 var hint: Label
 var _toasts: Array = [] # the toast showing: [{node, left}] or []
@@ -54,12 +55,14 @@ func _pill(node_name: String, edge: Color) -> PanelContainer:
 	return pill
 
 ## A brief notice; `alert` marks one the player caused (a refused card, no throw).
-func show_toast(text: String, alert: bool = false) -> void:
+## `icon`, when given, stands at the toast's left (an item's activation glyph); it is
+## freed with the toast.
+func show_toast(text: String, alert: bool = false, icon: Control = null) -> void:
 	if alert:
-		_queue.push_front({"text": text, "alert": true})
+		_queue.push_front({"text": text, "alert": true, "icon": icon})
 		clear_showing()
 	else:
-		_queue.append({"text": text, "alert": false})
+		_queue.append({"text": text, "alert": false, "icon": icon})
 	if _toasts.is_empty(): _next()
 
 func _next() -> void:
@@ -76,15 +79,38 @@ func _next() -> void:
 	label.set_meta("words", text)
 	label.add_theme_font_size_override("font_size", hint.get_theme_font_size("font_size"))
 	label.add_theme_color_override("font_color", ALERT if alert else INK)
-	pill.add_child(label)
+	var icon: Control = waiting.get("icon")
+	if icon != null:
+		var row := HBoxContainer.new()
+		row.name = "ToastRow"
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_theme_constant_override("separation", 8)
+		pill.add_child(row)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(icon)
+		row.add_child(label)
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT # beside its icon, not centred in the rest
+	else:
+		pill.add_child(label)
 	add_child(pill)
 	move_child(hint_pill, get_child_count() - 1)
-	_toasts.append({"node": pill, "left": SECONDS})
+	_toasts.append({"node": pill, "left": seconds})
 	_fit()
 
 ## The toast showing now, then those waiting, as written (tests read them).
 func texts() -> Array:
-	return _toasts.map(func(t): return String(t.node.get_node("ToastText").get_meta("words"))) + _queue.map(func(q): return q.text)
+	return _toasts.map(func(t): return String(_text_of(t.node).get_meta("words"))) + _queue.map(func(q): return q.text)
+
+## A pill's words: its own label, or the one beside its icon.
+static func _text_of(pill: Control) -> Label:
+	var first := pill.get_child(0)
+	return first if first is Label else first.get_node("ToastText")
+
+## The room a pill's icon takes from its line.
+static func _icon_room(pill: Control) -> float:
+	var first := pill.get_child(0)
+	return 0.0 if first is Label else first.get_child(0).get_combined_minimum_size().x + 8.0
 
 ## The aim hint as the lab wrote it (before it was broken into lines).
 func hint_text() -> String:
@@ -138,10 +164,10 @@ func _fit() -> void:
 	# has been laid out).
 	var room := maxf(_width - 28.0, 60.0)
 	for pill in get_children():
-		var label: Label = pill.get_child(0)
+		var label: Label = _text_of(pill)
 		var words: String = label.get_meta("words", "") if label.has_meta("words") else label.text
 		if label == hint: words = String(hint.get_meta("words", hint.text)) if hint.text == String(hint.get_meta("wrapped", "")) else hint.text
-		var wrapped := _wrap(words, label.get_theme_font("font"), label.get_theme_font_size("font_size"), room)
+		var wrapped := _wrap(words, label.get_theme_font("font"), label.get_theme_font_size("font_size"), maxf(room - _icon_room(pill), 60.0))
 		if label == hint:
 			hint.set_meta("words", words)
 			hint.set_meta("wrapped", wrapped)

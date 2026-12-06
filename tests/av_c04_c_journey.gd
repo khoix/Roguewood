@@ -40,7 +40,7 @@ func _purchase() -> void:
  _check(host_refs.size()==2,"both modifications purchased")
  for i in 8:await process_frame
  _check(lab.shop_panel.sell_button(host_refs[CHARGE]).get_node("ModificationBadge").texture==Assets.slot(CHARGE,"icon"),"owned Charge badge")
- _check(lab.motion.modifications.rack_badges.get_node("Slot6/Host/ModificationBadge").texture==Assets.slot(LANTERN,"icon"),"owned Lantern rack badge")
+ _check(lab.shop_panel.ledger.find_child("Pin_6",true,false).get_node("ModificationBadge").texture==Assets.slot(LANTERN,"icon"),"owned Lantern rack badge")
  await _capture("owned_shop");await _leave_shop();await _aim()
  _hand_for([CHARGE])
  for i in 12:await process_frame

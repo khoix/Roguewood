@@ -1,0 +1,161 @@
+extends "res://tests/slice_journey.gd"
+## JUI86 (UI-86, owner's play notes 2026-12-06), in the real game (House League):
+##   the frame review's header is one joined pill: the dark FRAME N half and the mark's
+##   half filled in the mark's colour with dark lettering, sharing a border;
+##   the shop's notices are brief toasts over the shop (a cancelled choice), gone after
+##   a few seconds; the hidden message keeps the words;
+##   Reroll, Remove and Next Match span their row, in portrait and landscape;
+##   the rack's pins show only on the Payout & Rack slip (no row under Inventory), its
+##   line naming positions in parentheses, "(1) Grower Pin";
+##   a tap on the slip's pins opens the Pins view to manage them, the pin tapped
+##   selected: Move swaps it with the next place tapped (rack or reserve, a
+##   modification goes with its pin), a refused move says why in an alert toast, and
+##   Sell opens the pin's sale.
+## A logged fixture step puts a Grower Pin on the 1-pin (its Wood goes to Reserve 1)
+## and a Brass Cap on the 3-pin.
+
+func _run() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--artifact-dir="): artifact_dir = arg.trim_prefix("--artifact-dir=")
+	root.size = PORTRAIT
+	scene = load("res://src/bootstrap/bootstrap.tscn").instantiate()
+	root.add_child(scene)
+	await process_frame
+	await _wait_for(func(): return scene.enter.has_focus(), "menu focus")
+	await _action("ui_accept")
+	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "throw lab ready")
+	lab = scene.lab
+	lab.trial_log_path = ""
+	await _focus_accept(scene.options)
+	await _focus_accept(lab.settings_panel.reduced_motion)
+	await _focus_accept(lab.settings_panel.assist)
+	await _focus_accept(lab.settings_panel.close);await _focus_accept(scene.resume)
+	_check(lab.run.place("pin.grower", 0, "rack:1").is_empty() and lab.run.place("pin_mod.brass_cap", 0, "rack:3").is_empty(), "fixture placements")
+	print("JUI86 fixture: a Grower Pin on the 1-pin (its Wood to Reserve 1), a Brass Cap on the 3-pin")
+	await _header()
+	await _shop()
+	await _manage()
+	await _landscape()
+	if "--inject-failure" in OS.get_cmdline_user_args(): _check(false, "Injected diagnostic failure")
+	if failures.is_empty(): print("ROGUEWOOD_UI86_OK")
+	quit(0 if failures.is_empty() else 1)
+
+## The first frame's review: FRAME 1 and the mark as one pill.
+func _header() -> void:
+	await _throw(STRIKE)
+	await _wait_for(func(): return lab.state == "scoring", "scoring", ROLL_FRAMES)
+	for i in 3: await process_frame
+	var box: Control = lab.score_panel._title_box
+	var plaque: PanelContainer = box.find_child("FramePlaque", false, false)
+	var pill: PanelContainer = box.find_child("MarkPill", false, false)
+	_check(plaque != null and pill != null and box.get_theme_constant("separation") == 0, "the header is the FRAME plaque and the mark's pill, side by side")
+	if plaque != null and pill != null:
+		var left := plaque.get_theme_stylebox("panel") as StyleBoxFlat
+		var right := pill.get_theme_stylebox("panel") as StyleBoxFlat
+		var mark: Label = pill.get_node("Mark")
+		var ink: Color = {"STRIKE": Color(1.0, 0.85, 0.35), "SPARE": lab.score_panel.VALUE_INK}.get(mark.text, lab.score_panel.IVORY)
+		_check(left.corner_radius_top_left > 0 and left.corner_radius_top_right == 0 and right.corner_radius_top_left == 0 and right.corner_radius_top_right > 0
+			and right.border_width_left == 0 and left.border_width_right > 0, "joined: outer corners rounded, one shared border")
+		_check(right.bg_color.is_equal_approx(ink) and mark.get_theme_color("font_color").get_luminance() < 0.2 and left.bg_color.get_luminance() < 0.2,
+			"inverted: the mark's pill is filled in its colour (%s) with dark lettering" % mark.text)
+		_check(absf(plaque.get_global_rect().end.x - pill.get_global_rect().position.x) <= 1.0 and absf(plaque.get_global_rect().size.y - pill.get_global_rect().size.y) <= 1.0,
+			"the two halves meet and stand the same height")
+	await _capture("ui86_header")
+	await _focus_accept(lab.score_panel)
+	await _wait_for(func(): return lab.state == "frame_done", "frame done", ROLL_FRAMES)
+	var scored: Dictionary = lab.scored_frames[-1]
+	if not scored.match_over:
+		await _focus_accept(lab.next_rack)
+		scored = await _strike_out()
+	await _to_shop("first")
+
+func _spans(label: String) -> void:
+	var row: Control = lab.shop_panel._actions
+	var parent: Control = row.get_parent()
+	var used := 0.0
+	for button in [lab.shop_panel.reroll_button, lab.shop_panel.remove_button, lab.shop_panel.continue_button]:
+		used += (button as Control).size.x
+	used += 2.0 * row.get_theme_constant("separation")
+	_check(absf(used - row.size.x) <= 2.0 and row.size.x >= parent.size.x - 2.0, "%s: Reroll, Remove and Next Match span their row (%.0f of %.0f, parent %.0f)" % [label, used, row.size.x, parent.size.x])
+
+func _shop() -> void:
+	var shop = lab.shop_panel
+	for i in 4: await process_frame
+	await _spans("portrait")
+	_check(shop._main.find_child("ModifiedRackArt", true, false) == null, "no rack row under Inventory")
+	_check(not shop.message.visible, "the shop's message line is not shown")
+	# A cancelled choice is a toast that goes.
+	lab.run.credit(20, "fixture: Remove a Card")
+	lab._refresh_shop()
+	print("JUI86 fixture: $20 for Remove a Card")
+	await _tap(shop.remove_button)
+	await _wait_for(func(): return shop.choice_sheet.visible, "the card removal sheet")
+	for i in 4: await process_frame # the sheet settles in place before a player taps it
+	await _tap(shop.cancel_choice)
+	await _wait_for(func(): return shop.toasts.texts().has("Cancelled — nothing changed."), "the Cancel toast")
+	_check(shop.message.text == "Cancelled — nothing changed." and shop.toasts.get_global_rect().end.y <= shop._actions.get_global_rect().position.y + 1.0,
+		"the toast stands just above the actions")
+	await _capture("ui86_toast")
+	await _wait_for(func(): return shop.toasts.texts().is_empty(), "the toast leaves", 600)
+	# The slip.
+	if not shop.ledger.visible: await _tap(shop.details_button)
+	for i in 3: await process_frame
+	var line: Label = shop.ledger.find_child("RackLine", true, false)
+	_check(line != null and line.text.begins_with("(1) Grower Pin, (3) Wood Pin + Brass Cap, the other 8 Wood Pin"), "the slip names positions in parentheses: " + (line.text if line else "none"))
+	_check(shop.rack_label.text.begins_with("Rack: 1 Grower Pin, 3 Wood Pin+Brass Cap"), "the hidden rack text keeps its form")
+	await _capture("ui86_slip")
+
+func _manage() -> void:
+	var shop = lab.shop_panel
+	var view = lab.pins_view
+	var run = lab.run
+	await _tap(shop.ledger.find_child("Pin_1", true, false))
+	for i in 2: await process_frame
+	_check(view.visible and view.manage and view.move_button.visible and view.sell_button.visible and view.title.text == "Manage your pins", "a tap on the slip's pins opens the Pins view to manage them")
+	_check(view.get_viewport_rect().encloses(view.sheet.get_global_rect()), "the managing sheet fits the screen (%s)" % str(view.sheet.get_global_rect()))
+	_check(view.tile("Pin_1").get_node("Selected").visible and view.detail.text.contains("The 1-pin: Grower Pin"), "the pin tapped is selected")
+	# Move the Grower Pin to the 5-pin: the two swap.
+	await _tap_view(view.move_button)
+	_check(view.move_button.text == "Cancel Move" and view.detail.text.begins_with("Move Grower Pin"), "Move asks where it goes")
+	await _tap_view(view.tile("Pin_5"))
+	for i in 2: await process_frame
+	_check(run.rack[5].item_id == "pin.grower" and run.rack[1].item_id == "pin.wood" and lab.shop_message.begins_with("Swapped Grower Pin and Wood Pin"), "Move swaps the two pins: " + lab.shop_message)
+	_check(view.visible and view.tile("Pin_5").get_node("Selected").visible and shop.toasts.texts().has(lab.shop_message), "the view stays open on the moved pin, and a toast says what happened")
+	await _capture("ui86_manage")
+	# The Wood in Reserve 1 onto the 3-pin: the capped Wood goes to the reserve with its cap.
+	await _tap_view(view.tile("Reserve_1"))
+	await _tap_view(view.move_button)
+	await _tap_view(view.tile("Pin_3"))
+	for i in 2: await process_frame
+	_check(run.rack[3].item_id == "pin.wood" and String(run.rack[3].mod).is_empty() and run.reserves[0].mod == "pin_mod.brass_cap", "a reserve swaps onto the rack; the modification goes with its pin")
+	# A rack pin cannot leave its spot empty.
+	await _tap_view(view.tile("Pin_7"))
+	await _tap_view(view.move_button)
+	await _tap_view(view.tile("Reserve_2"))
+	for i in 2: await process_frame
+	_check(run.rack[7] != null and run.reserves[1] == null and lab.shop_message.begins_with("Can't move that") and shop.toasts.texts().front() == lab.shop_message, "a refused move changes nothing and says why first (%s; %s; %s)" % [lab.shop_message, str(shop.toasts.texts()), str(run.reserves)])
+	# Sell the reserve's pin from the view.
+	await _tap_view(view.tile("Reserve_1"))
+	_check(not view.sell_button.disabled and view.sell_button.text.begins_with("Sell +$"), "Sell names the pin's price")
+	var money: int = run.money
+	var value: int = run.sale_value("reserve:1")
+	await _tap_view(view.sell_button)
+	for i in 2: await process_frame
+	_check(not view.visible and shop.sell_confirm_sheet.visible and shop._sell_pending == "reserve:1", "Sell opens the pin's sale")
+	await _tap(shop.sell_confirm)
+	for i in 3: await process_frame
+	_check(run.reserves[0] == null and run.money == money + value, "sold for $%d" % value)
+
+## The Pins sheet re-centres when a selection changes its text: a player taps
+## what has settled on the screen.
+func _tap_view(control: Control) -> void:
+	await _tap(control)
+	for i in 3: await process_frame
+
+func _landscape() -> void:
+	root.size = Vector2i(844, 390)
+	for i in 6: await process_frame
+	lab._refresh_shop()
+	for i in 4: await process_frame
+	await _spans("landscape")
+	await _capture("ui86_landscape")

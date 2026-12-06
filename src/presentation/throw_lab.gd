@@ -188,7 +188,13 @@ var run: RunInventory
 var shop: Shop
 var shop_panel: ShopPanel
 var settlement: Dictionary = {}
-var shop_message := ""
+## The shop's latest notice. Each assignment is a new notice (shop_message_serial),
+## so the shop toasts it even when the words repeat (two Cancels in a row).
+var shop_message := "":
+	set(value):
+		shop_message = value
+		shop_message_serial += 1
+var shop_message_serial := 0
 var _choice: Dictionary = {} # pending shop choice: {kind, index, targets}
 ## The attempt's League run (one or more Divisions); it answers DivisionRun's questions.
 var division: League
@@ -382,6 +388,7 @@ func _ready() -> void:
 	shop_panel.choice_made.connect(_on_choice)
 	shop_panel.choice_cancelled.connect(_on_choice_cancelled)
 	shop_panel.charm_reordered.connect(_on_charm_reordered)
+	shop_panel.pins_opened.connect(open_shop_pins)
 	shop_panel.hide()
 	add_child(shop_panel)
 	panels = MatchPanels.new()
@@ -405,6 +412,11 @@ func _ready() -> void:
 	add_child(inspector)
 	pins_view = PinsView.new() # UI-53
 	add_child(pins_view)
+	pins_view.swap_requested.connect(_on_pins_swap)
+	shop_panel.toast_over = pins_view.rack_map
+	pins_view.sell_requested.connect(_on_pins_sell)
+	pins_view.closed.connect(func(): # PROX-1: a Spread moved away from its neighbour asks again
+		if state == "shop" and _choice.is_empty() and _unlinked_spread() > 0: _ask_link(_unlinked_spread()))
 	lane_view = LaneView.new() # UI-61
 	add_child(lane_view)
 	tactic_sheet = TacticSheet.new()
@@ -2159,6 +2171,16 @@ func _refresh_shop() -> void:
 	if not common.is_empty() and counts[common] >= 3:
 		var others: Array = pins.filter(func(entry): return entry.substr(entry.find(" ") + 1) != common)
 		rack_text = "Rack: " + (("All %d %s" % [counts[common], common]) if others.is_empty() else ", ".join(others) + ", the other %d %s" % [counts[common], common])
+	# Owner's play notes (2026-12-06): the slip puts each position in parentheses,
+	# "(1) Grower Pin", with a modification after " + ".
+	var slip_pins: Array = pins.map(func(entry): return "(%s) %s" % [entry.get_slice(" ", 0), entry.substr(entry.find(" ") + 1).replace("+", " + ")])
+	var slip_line := ", ".join(slip_pins)
+	if not common.is_empty() and counts[common] >= 3:
+		var slip_others: Array = []
+		for i in pins.size():
+			if pins[i].substr(pins[i].find(" ") + 1) != common: slip_others.append(slip_pins[i])
+		var common_name: String = common.replace("+", " + ")
+		slip_line = ("All %d %s" % [counts[common], common_name]) if slip_others.is_empty() else ", ".join(slip_others) + ", the other %d %s" % [counts[common], common_name]
 	var reserves: Array = run.reserves.map(func(e): return "empty" if e == null else _names.get(e.item_id, ""))
 	rack_text += "\nReserves: " + Sentence.cap(", ".join(reserves)) + " · Charms %d/%d · Deck %d/%d" % [run.charms.size(), RunInventory.CHARM_SLOTS, run.cards.size(), RunInventory.DECK_CAP]
 	if not run.upgrades.is_empty():
@@ -2201,12 +2223,12 @@ func _refresh_shop() -> void:
 		"item_income": settlement.item_income, "notes": notes}
 	var holdings := {"pins": range(1, 11).map(func(p): return pin_view.call(run.rack[p])), "reserves": run.reserves.map(pin_view),
 		"charms": [run.charms.size(), RunInventory.CHARM_SLOTS], "deck": [run.cards.size(), RunInventory.DECK_CAP],
-		"rack_line": rack_text.get_slice("\n", 0).trim_prefix("Rack: "), "upgrades": Upgrades.summary(run, _names) if not run.upgrades.is_empty() else ""}
+		"rack_line": slip_line, "upgrades": Upgrades.summary(run, _names) if not run.upgrades.is_empty() else ""}
 	shop_panel.show_view({"title": "Pro Shop", "summary": summary, "preview": _next_match_preview(), "preview_short": _next_match_short(), "next": _next_match_parts(), "money": run.money, "offers": offers,
 		"reroll_cost": shop.reroll_cost(run), "can_reroll": run.money >= shop.reroll_cost(run),
 		"removal_price": Economy.REMOVAL_PRICE, "can_remove": run.money >= Economy.REMOVAL_PRICE and not run.cards.is_empty(),
 		"rack": rack_text, "sellables": sellables, "payout": payout, "holdings": holdings,
-		"message": shop_message, "columns": 3, "landscape": size.x > size.y})
+		"message": shop_message, "message_serial": shop_message_serial, "columns": 3, "landscape": size.x > size.y})
 	money_changed.emit(run.money)
 
 func _normalized(position: Vector2) -> Vector2:
@@ -2569,6 +2591,57 @@ func open_pins() -> void:
 	for i in run.reserves.size():
 		reserves.append(_pin_entry(run.reserves[i] if run.reserves[i] is Dictionary else {}, "Reserve %d" % (i + 1), 0))
 	pins_view.open(rack, reserves, "Tap a pin to read it.")
+
+## Shop play notes (2026-12-06): the shop's slip opens the Pins view to manage the
+## pins: Move swaps two places (RunInventory.swap_pins), Sell opens the item's sale.
+## `select` is the tile to show first ("Pin_3", "Reserve_1"), or none.
+func open_shop_pins(select: String = "") -> void:
+	if state != "shop" or run == null or not _choice.is_empty(): return
+	pins_view.make_tile = shop_panel._tile
+	var rack: Array = []
+	for position in range(1, RunInventory.RACK_SIZE + 1):
+		rack.append(_managed_pin("rack:%d" % position, "The %d-pin" % position, position))
+	var reserves: Array = []
+	for i in run.reserves.size():
+		reserves.append(_managed_pin("reserve:%d" % (i + 1), "Reserve %d" % (i + 1), 0))
+	pins_view.open(rack, reserves, "Tap a pin to read it, then Move or Sell it.", true)
+	if not select.is_empty() and pins_view.tile(select) != null:
+		pins_view.select(select)
+
+func _managed_pin(ref: String, where: String, position: int) -> Dictionary:
+	var held = run.entry_at(ref)
+	var entry := _pin_entry(held if held is Dictionary else {}, where, position)
+	if held is Dictionary:
+		entry["name"] = _names.get(held.item_id, held.item_id)
+		entry["sellable"] = run.can_sell(ref)
+		entry["value"] = run.sale_value(ref)
+	return entry
+
+## "Pin_3" -> "rack:3", "Reserve_1" -> "reserve:1".
+static func _tile_ref(tile_name: String) -> String:
+	return ("rack:" if tile_name.begins_with("Pin_") else "reserve:") + tile_name.get_slice("_", 1)
+
+func _on_pins_swap(from_tile: String, to_tile: String) -> void:
+	if state != "shop" or not _choice.is_empty(): return
+	var from := _tile_ref(from_tile)
+	var to := _tile_ref(to_tile)
+	var moved = run.entry_at(from)
+	var other = run.entry_at(to)
+	var errors: Array[String] = run.swap_pins(from, to)
+	if errors.is_empty():
+		var moved_name: String = _names.get(moved.item_id, moved.item_id)
+		shop_message = ("Swapped %s and %s: the %s goes to the %s." % [moved_name, _names.get(other.item_id, other.item_id), moved_name, _spot_name(to)]) if other != null \
+			else "Moved %s to %s." % [moved_name, _spot_name(to)]
+		_checkpoint("shop")
+	else:
+		shop_message = "Can't move that: %s." % Sentence.cap(", ".join(errors))
+	_refresh_shop()
+	open_shop_pins(to_tile if errors.is_empty() else from_tile)
+
+func _on_pins_sell(tile_name: String) -> void:
+	if state != "shop" or not _choice.is_empty(): return
+	pins_view.close()
+	shop_panel.open_sell_confirm(_tile_ref(tile_name))
 
 ## A pin's place in the Pins view: art, badge and its full description.
 func _pin_entry(entry: Dictionary, where: String, position: int) -> Dictionary:

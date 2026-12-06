@@ -579,29 +579,44 @@ func _show_title(title: String) -> void:
 		plain.add_theme_font_size_override("font_size", header.get_theme_font_size("font_size"))
 		_title_box.add_child(plain)
 		return
-	var plaque := PanelContainer.new()
-	plaque.name = "FramePlaque"
-	plaque.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.03, 0.05, 0.07, 0.7)
-	style.border_color = Color(BRASS, 0.8)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(4)
-	style.content_margin_left = 8
-	style.content_margin_right = 8
-	style.content_margin_top = 1
-	style.content_margin_bottom = 2
-	plaque.add_theme_stylebox_override("panel", style)
+	# Two pills joined into one: the dark FRAME N half and the mark's half in
+	# the mark's colour with dark lettering. They share the middle border.
+	_title_box.add_theme_constant_override("separation", 0)
+	var plaque := _title_pill("FramePlaque", Color(0.03, 0.05, 0.07, 0.7), true)
 	_title_box.add_child(plaque)
 	var frame := Label.new()
 	frame.text = parts[0].to_upper()
 	frame.add_theme_font_size_override("font_size", 17)
 	frame.add_theme_color_override("font_color", BRASS)
 	plaque.add_child(frame)
+	var ink: Color = {"Strike": Color(1.0, 0.85, 0.35), "Spare": VALUE_INK}.get(parts[1], IVORY)
+	var pill := _title_pill("MarkPill", ink, false)
+	_title_box.add_child(pill)
 	var mark := Label.new()
 	mark.name = "Mark"
-	mark.text = parts[1]
-	mark.add_theme_font_size_override("font_size", header.get_theme_font_size("font_size"))
-	var ink: Color = {"Strike": Color(1.0, 0.85, 0.35), "Spare": VALUE_INK}.get(parts[1], IVORY)
-	mark.add_theme_color_override("font_color", ink)
-	_title_box.add_child(mark)
+	mark.text = parts[1].to_upper()
+	mark.add_theme_font_size_override("font_size", 17)
+	mark.add_theme_color_override("font_color", Color(0.05, 0.06, 0.08))
+	pill.add_child(mark)
+
+## One half of the joined title pill: the left half has the outer left
+## corners and the shared border; the right half has the outer right corners.
+func _title_pill(pill_name: String, fill: Color, left: bool) -> PanelContainer:
+	var pill := PanelContainer.new()
+	pill.name = pill_name
+	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = Color(BRASS, 0.8)
+	style.set_border_width_all(1)
+	if not left: style.border_width_left = 0
+	style.corner_radius_top_left = 4 if left else 0
+	style.corner_radius_bottom_left = 4 if left else 0
+	style.corner_radius_top_right = 0 if left else 4
+	style.corner_radius_bottom_right = 0 if left else 4
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 1
+	style.content_margin_bottom = 2
+	pill.add_theme_stylebox_override("panel", style)
+	return pill

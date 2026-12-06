@@ -5,7 +5,14 @@ extends Control
 ## description."). A read-only sheet over the match: the rack map in the shop's
 ## triangle (the shop's own tiles, art and modification badges), the reserve slots,
 ## and the description of the pin tapped. Nothing here changes the run.
+## Shop play notes (owner, 2026-12-06: "when player taps the visual pins, open the pin
+## view window and let them modify and manage pins"): opened from the shop's Payout &
+## Rack slip, the same sheet manages the pins (`manage`): Move swaps the selected pin
+## with the next place tapped (rack or reserve, design §"Rack editing"), Sell opens
+## its sale. The lab applies both; this view only asks.
 signal closed
+signal swap_requested(from_tile: String, to_tile: String)
+signal sell_requested(tile_name: String)
 
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const RulesText = preload("res://src/presentation/rules_text.gd")
@@ -20,7 +27,14 @@ var side: VBoxContainer
 var reserves_row: HFlowContainer
 var detail: RulesText # UI-57: the pin's rules, read as parts
 var close_button: Button
+var actions: HBoxContainer
+var move_button: Button
+var sell_button: Button
+var manage := false
 var _texts: Dictionary = {} # tile name -> its description
+var _entries: Dictionary = {} # tile name -> its entry (manage: item_id, sellable, value)
+var _selected := ""
+var _moving := "" # manage: the tile whose pin is being moved
 var _tiles: Array[Button] = []
 
 func _ready() -> void:
@@ -70,14 +84,24 @@ func _ready() -> void:
 	detail.centered = true # UI-69 (owner, 2026-12-04): the caption centred, as the Lane view's
 	detail.custom_minimum_size.y = 96
 	side.add_child(detail)
-	close_button = Button.new()
-	close_button.name = "ClosePins"
-	close_button.text = "Close"
-	close_button.custom_minimum_size = Vector2(160, 56)
-	close_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	close_button.pressed.connect(close)
-	box.add_child(close_button)
+	actions = HBoxContainer.new()
+	actions.name = "PinsActions"
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("separation", 10)
+	box.add_child(actions)
+	move_button = _action("MovePin", "Move", _toggle_move)
+	sell_button = _action("SellPin", "Sell", func(): if not _selected.is_empty(): sell_requested.emit(_selected))
+	close_button = _action("ClosePins", "Close", close)
 	hide()
+
+func _action(node_name: String, text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.name = node_name
+	button.text = text
+	button.custom_minimum_size = Vector2(160, 56)
+	button.pressed.connect(action)
+	actions.add_child(button)
+	return button
 
 func _label(parent: Control, node_name: String, font_size: int, text: String) -> Label:
 	var label := Label.new()
@@ -92,14 +116,20 @@ func _released(event: InputEvent) -> bool:
 	return (event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and not event.pressed)
 
 ## rack: 10 entries {item_id, mod, text} by position (1..10); reserves: [{item_id,
-## mod, text} or {}]; hint: the line shown before a pin is tapped.
-func open(rack: Array, reserves: Array, hint: String) -> void:
+## mod, text} or {}]; hint: the line shown before a pin is tapped. `managing` opens it
+## from the shop with Move and Sell (each entry then also says `sellable` and `value`).
+func open(rack: Array, reserves: Array, hint: String, managing: bool = false) -> void:
 	for box in [rack_map, reserves_row]:
 		for child in box.get_children():
 			box.remove_child(child)
 			child.queue_free()
 	_texts.clear()
+	_entries.clear()
 	_tiles.clear()
+	manage = managing
+	_selected = ""
+	_moving = ""
+	title.text = "Manage your pins" if manage else "Your pins"
 	var viewport_size := get_viewport_rect().size
 	var landscape := viewport_size.y < viewport_size.x
 	var width := minf(600.0, viewport_size.x - 32.0)
@@ -125,6 +155,7 @@ func open(rack: Array, reserves: Array, hint: String) -> void:
 	if reserves.is_empty():
 		_label(reserves_row, "NoReserves", 16, "No reserve slots")
 	detail.text = hint
+	_show_actions()
 	sheet.custom_minimum_size.x = width
 	show()
 	move_to_front()
@@ -143,6 +174,7 @@ func _fit() -> void:
 func _add(parent: Control, node_name: String, entry: Dictionary, caption: String, tile_size: Vector2) -> void:
 	var tile: Button = make_tile.call(parent, node_name, String(entry.get("item_id", "")), String(entry.get("mod", "")), caption, tile_size, true)
 	_texts[node_name] = String(entry.get("text", "Empty"))
+	_entries[node_name] = entry
 	if String(entry.get("item_id", "")).is_empty():
 		tile.modulate.a = 0.55
 	tile.pressed.connect(func(): select(node_name))
@@ -171,12 +203,50 @@ static func bench(tile: Button) -> void:
 	if number != null: number.add_theme_color_override("font_color", UiTheme.SEA_GLASS)
 	tile.set_meta("bench", true)
 
-## Shows the description of the tile with this name, and rings it.
+## Shows the description of the tile with this name, and rings it. While a pin is
+## being moved, the tile tapped is where it goes (the same tile again cancels).
 func select(node_name: String) -> void:
+	if manage and not _moving.is_empty():
+		var from := _moving
+		_moving = ""
+		if node_name != from:
+			# Deferred: the lab rebuilds the tiles, this one among them, mid-press otherwise.
+			swap_requested.emit.call_deferred(from, node_name)
+			return
+	_selected = node_name
 	for tile in _tiles:
 		var ring := tile.get_node_or_null("Selected")
 		if ring != null: ring.visible = tile.name == node_name
 	detail.text = _texts.get(node_name, "")
+	_show_actions()
+
+func _has_pin(node_name: String) -> bool:
+	return not String(_entries.get(node_name, {}).get("item_id", "")).is_empty()
+
+func _toggle_move() -> void:
+	if not _moving.is_empty():
+		_moving = ""
+		select(_selected)
+		return
+	if not _has_pin(_selected): return
+	_moving = _selected
+	var name_text := String(_entries[_selected].get("name", "this pin"))
+	detail.text = "Move %s: tap the place it goes. A pin there swaps with it." % name_text
+	_show_actions()
+
+## Move and Sell show only when managing, and act on the selected pin.
+func _show_actions() -> void:
+	move_button.visible = manage
+	sell_button.visible = manage
+	# Three buttons share a phone's width (each at 160 px they widened the sheet off it).
+	for button in [move_button, sell_button, close_button]:
+		button.custom_minimum_size.x = 0.0 if manage else 160.0
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if manage else Control.SIZE_SHRINK_CENTER
+	move_button.text = "Cancel Move" if not _moving.is_empty() else "Move"
+	move_button.disabled = _moving.is_empty() and not _has_pin(_selected)
+	var entry: Dictionary = _entries.get(_selected, {})
+	sell_button.disabled = not _moving.is_empty() or not bool(entry.get("sellable", false))
+	sell_button.text = "Sell +$%d" % int(entry.value) if entry.has("value") and bool(entry.get("sellable", false)) else "Sell"
 
 func tile(node_name: String) -> Button:
 	for t in _tiles:

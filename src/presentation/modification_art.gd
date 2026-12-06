@@ -5,8 +5,6 @@ const Assets=preload("res://src/presentation/item_assets.gd")
 const Overlay=preload("res://assets/items/d04/overlay.gd")
 var lab:Control
 var snapshots:Dictionary={}
-var rack_badges:HFlowContainer
-var rack_signature:=""
 func _ready() -> void:name="ModificationArt"
 func _process(_delta:float) -> void:
  if lab.run==null or lab.lane==null:return
@@ -18,7 +16,8 @@ func _process(_delta:float) -> void:
  if lab.inspector.visible:
   _badge(lab.inspector.art,lab.run.card_mod(lab.inspector.selected_uid),48)
  if lab.state=="shop":
-  _rack_badges()
+  # Owner's play notes (2026-12-06): the rack's pins and their badges show on the
+  # Payout & Rack slip only (the row under Inventory repeated them).
   for owned in lab.run.entries():
    var button:Button=lab.shop_panel.sell_button(owned.ref)
    if button!=null and Assets.slot(owned.entry.mod,"icon")!=null:
@@ -36,25 +35,6 @@ func _process(_delta:float) -> void:
  var host:String=lab.lane.launch.get("ball_id","ball.house") if lab.state in ["rolling","result","scoring","frame_done"] else lab.armed_ball_id()
  dress(lab.lane.ball,mod,host)
  dress(lab.lane.aim_ball,mod,host)
-func _rack_badges() -> void:
- if rack_badges==null:
-  rack_badges=HFlowContainer.new();rack_badges.name="ModifiedRackArt";rack_badges.mouse_filter=Control.MOUSE_FILTER_IGNORE
-  lab.shop_panel._main.add_child(rack_badges)
-  lab.shop_panel._main.move_child(rack_badges,lab.shop_panel.rack_label.get_index()+1)
- var signature:=str(lab.run.rack)
- if signature==rack_signature:return
- rack_signature=signature
- for child in rack_badges.get_children():rack_badges.remove_child(child);child.queue_free()
- for position in lab.run.rack:
-  var entry:Dictionary=lab.run.rack[position]
-  if Assets.slot(entry.mod,"icon")==null:continue
-  var box:=HBoxContainer.new();box.name="Slot%d"%position;box.mouse_filter=Control.MOUSE_FILTER_IGNORE;rack_badges.add_child(box)
-  var host:=TextureRect.new();host.name="Host";host.texture=Assets.slot(entry.item_id,"icon")
-  host.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;host.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-  host.custom_minimum_size=Vector2(56,48);host.mouse_filter=Control.MOUSE_FILTER_IGNORE;box.add_child(host)
-  _badge(host,entry.mod,24)
-  var label:=Label.new();label.text="%d %s\n+ %s"%[position,lab.run.item(entry.item_id).name,lab.run.item(entry.mod).name]
-  label.add_theme_font_size_override("font_size",16);label.mouse_filter=Control.MOUSE_FILTER_IGNORE;box.add_child(label)
 static func dress(body,mod:String,host:String) -> void:
  if not is_instance_valid(body):return
  var current=body.get_node_or_null("ModificationOverlay")

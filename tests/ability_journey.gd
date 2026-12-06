@@ -105,7 +105,7 @@ func _run() -> void:
 	_check(lab.total_score == bank and lab.motion.sound.max_active <= 4,"bounded voices and immutable bank")
 	if batch == "E20-V02":
 		await _to_shop("growth")
-		await _wait_for(func(): return lab.motion.abilities.growth_row.visible,"actual settlement growth")
+		await _wait_for(func(): return not lab.shop_panel.toasts.texts().is_empty() and String(lab.shop_panel.toasts.texts()[0]).begins_with("Patient Investor · growth"),"actual settlement growth",900)
 		_check(lab.run.charms[0].growth == 1 and lab.total_score == bank,"Investor grows after match without rescoring")
 		await _capture("charm_patient_investor_activation")
 	for id in wanted:
