@@ -8,6 +8,9 @@ extends Control
 ## the keyboard turn it. The board's OptionButton stays the record of the choice
 ## (bootstrap.gd keeps `league` in step); this control only shows and turns it.
 signal chosen(index: int)
+## The Clubhouse's room colour under the carousel's place, blended between two cards
+## while they turn (owner, 2026-12-06: the Clubhouse follows the highlighted League).
+signal room_changed(color: Color)
 
 const FONT = preload("res://assets/ui/fonts/PixelifySans.ttf")
 const CARD_RATIO := 1.4 # height over width: a playing card
@@ -17,18 +20,29 @@ const SLIDE_TIME := 0.28
 const SWIPE := 32.0
 const ARROW := Vector2(40, 72)
 
-## Each League's dress. A League without one wears the House's.
+## Each League's dress. A League without one wears the House's. `room` is the
+## Clubhouse's darkest panel colour while the League is highlighted; the House's is
+## the Clubhouse's own, and a League still to come keeps it (owner, 2026-12-06).
+const HOUSE_ROOM := Color("101d25")
 const LOOKS := {
 	"house": {"felt": Color("173a2f"), "felt_dark": Color("0d241c"), "edge": Color("d8b873"), "inner": Color("8a6a32"),
-		"ink": Color("f4e6cd"), "accent": Color("b0363e"), "plate": Color("3b2414")},
+		"ink": Color("f4e6cd"), "accent": Color("b0363e"), "plate": Color("3b2414"), "room": HOUSE_ROOM},
 	"neon": {"felt": Color("221139"), "felt_dark": Color("0f0820"), "edge": Color("49e8f2"), "inner": Color("d052f0"),
-		"ink": Color("c8fbff"), "accent": Color("ff5ad9"), "plate": Color("14092a")},
+		"ink": Color("c8fbff"), "accent": Color("ff5ad9"), "plate": Color("14092a"), "room": Color("161329")},
 	"salvage": {"felt": Color("2b363d"), "felt_dark": Color("151c21"), "edge": Color("c8703c"), "inner": Color("7d8b90"),
-		"ink": Color("f1e2c6"), "accent": Color("e0a040"), "plate": Color("3a2a1f")},
+		"ink": Color("f1e2c6"), "accent": Color("e0a040"), "plate": Color("3a2a1f"), "room": Color("1b1a1a")},
+	# Leagues still to come (owner, 2026-12-06): placeholder cards in a hint of their
+	# planned dress, under "Coming Soon". Their painted themes replace these.
+	"royal": {"felt": Color("2a1622"), "felt_dark": Color("160b12"), "edge": Color("c9a24a"), "inner": Color("6d4a5e"),
+		"ink": Color("f2e6d8"), "accent": Color("8f2a44"), "plate": Color("241018"), "room": HOUSE_ROOM},
+	"spectral": {"felt": Color("132a2e"), "felt_dark": Color("08171a"), "edge": Color("8fd8c8"), "inner": Color("4f7f86"),
+		"ink": Color("e0f4ef"), "accent": Color("a6b8ff"), "plate": Color("0c1d20"), "room": HOUSE_ROOM},
+	"foundry": {"felt": Color("2a1a14"), "felt_dark": Color("150c08"), "edge": Color("e0612a"), "inner": Color("6e4a36"),
+		"ink": Color("f4e2cf"), "accent": Color("ffb347"), "plate": Color("2a140b"), "room": HOUSE_ROOM},
 }
 const NUMERALS := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
 
-var entries: Array = [] # {name, look, subtitle, locked, trophy, room}
+var entries: Array = [] # {name, look, subtitle, locked, pending, trophy, room}
 var selected := 0
 var _pos := 0.0 # the carousel's place, in cards; eases to `selected`
 var _slide: Tween
@@ -60,6 +74,7 @@ func set_leagues(list: Array, index: int) -> void:
 	entries = list
 	selected = clampi(index, 0, maxi(entries.size() - 1, 0))
 	if not same or not sliding(): _pos = selected # a turn under way carries on
+	room_changed.emit(room_color())
 	var turns := entries.size() > 1
 	prev_button.visible = turns
 	next_button.visible = turns
@@ -91,6 +106,20 @@ func sliding() -> bool:
 func _set_pos(value: float) -> void:
 	_pos = value
 	queue_redraw()
+	room_changed.emit(room_color())
+
+## The room colour at the carousel's place: one card's, or two blended mid-turn.
+func room_color() -> Color:
+	if entries.is_empty(): return HOUSE_ROOM
+	var n := entries.size()
+	var at := posmod(floori(_pos), n)
+	var t := _pos - floorf(_pos)
+	return _room(at).lerp(_room((at + 1) % n), t)
+
+func _room(index: int) -> Color:
+	var entry: Dictionary = entries[index]
+	if entry.get("pending", false): return HOUSE_ROOM
+	return LOOKS.get(entry.get("look", "house"), LOOKS.house).room
 
 func card_size() -> Vector2:
 	var w := minf(size.x * 0.5, (size.y - 8.0) / CARD_RATIO)
@@ -107,6 +136,15 @@ func card_rect(index: int) -> Rect2:
 	var s := lerpf(1.0, SIDE_SCALE, minf(absf(d), 1.0))
 	var centre := Vector2(size.x * 0.5 + d * base.x * SPACING, size.y * 0.5)
 	return Rect2(centre - base * s * 0.5, base * s)
+
+## The cards on show, nearest the middle first: {rect (global), radius}.
+func visible_cards() -> Array:
+	var order: Array = range(entries.size()).filter(func(i): return absf(offset(i)) <= 1.5)
+	order.sort_custom(func(a, b): return absf(offset(a)) < absf(offset(b)))
+	var origin := get_global_rect().position
+	return order.map(func(i):
+		var r := card_rect(i)
+		return {"rect": Rect2(origin + r.position, r.size), "radius": float(int(12.0 * r.size.x / 160.0))})
 
 func _arrow(node_name: String, direction: int) -> Button:
 	var button := Button.new()
@@ -248,10 +286,14 @@ func _draw_card(entry: Dictionary, rect: Rect2, index: int, fade: float, dim: fl
 	draw_rect(Rect2(art.position + Vector2(0, art.size.y * 0.62), Vector2(art.size.x, art.size.y * 0.38)), vignette)
 	draw_rect(art, Color(look.inner, 0.9 * a), false, maxf(1.0, 1.5 * k))
 	var trophy: Texture2D = entry.get("trophy")
+	var pending: bool = entry.get("pending", false)
+	if pending:
+		# A League still to come: its trophy only a shadow, under a soft light.
+		draw_circle(art.get_center() + Vector2(0, -art.size.y * 0.08), art.size.x * 0.36, Color(look.inner, 0.22 * a))
 	if trophy != null:
 		var side := art.size.y * 1.02
 		var at := Rect2(Vector2(art.get_center().x - side * 0.5, art.end.y - side * 0.98), Vector2(side, side))
-		draw_texture_rect(trophy, at, false, Color(1, 1, 1, a))
+		draw_texture_rect(trophy, at, false, Color(look.felt_dark.darkened(0.4), 0.92 * a) if pending else Color(1, 1, 1, a))
 	# The corner marks, as on a playing card: the League's numeral over a pin.
 	var numeral: String = NUMERALS[index % NUMERALS.size()]
 	var corner_size := int(maxf(10.0, 13.0 * k))
@@ -285,6 +327,14 @@ func _draw_card(entry: Dictionary, rect: Rect2, index: int, fade: float, dim: fl
 	if not subtitle.is_empty():
 		var sub_size := int(maxf(10.0, 13.0 * k))
 		draw_string(FONT, Vector2(art.position.x, plate.end.y + 8 * k + sub_size * 0.8), subtitle, HORIZONTAL_ALIGNMENT_CENTER, art.size.x, sub_size, Color(look.edge, 0.9 * a))
+	if pending:
+		# "Coming Soon" stamped across the picture.
+		var stamp_size := int(maxf(11.0, 16.0 * k))
+		var band := Rect2(Vector2(art.position.x, art.get_center().y - stamp_size * 0.9), Vector2(art.size.x, stamp_size * 1.8))
+		draw_rect(band, Color(look.plate, 0.88 * a))
+		draw_line(band.position, Vector2(band.end.x, band.position.y), Color(look.edge, 0.8 * a), maxf(1.0, k))
+		draw_line(Vector2(band.position.x, band.end.y), band.end, Color(look.edge, 0.8 * a), maxf(1.0, k))
+		draw_string(FONT, Vector2(band.position.x, band.get_center().y + stamp_size * 0.36), "COMING SOON", HORIZONTAL_ALIGNMENT_CENTER, band.size.x, stamp_size, Color(look.edge, a))
 	# A locked League: barred, with the reason under its name.
 	if entry.get("locked", false):
 		draw_rect(art, Color(0, 0, 0, 0.55 * a))

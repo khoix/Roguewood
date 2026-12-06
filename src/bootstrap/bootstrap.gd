@@ -117,6 +117,12 @@ var career_goals: VBoxContainer
 var following: Label # UI-9: the caption over the followed goals
 var _menu_sheet: PanelContainer
 var league_sets: Array = [] # content set behind each League choice
+## Owner, 2026-12-06: Leagues still to come show on the board's carousel as
+## "Coming Soon" cards after the live ones; none can be entered. A League that goes
+## live moves from here to `league_sets`.
+const PENDING_LEAGUES := [["royal", "Royal League"], ["spectral", "Spectral League"], ["foundry", "Foundry League"]]
+var pending_cards: Array = [] # [look, name] shown after the live Leagues
+var _pending_card := -1 # the carousel's index while a pending card is in the middle
 ## The Clubhouse (E16): the home screen; its League Board holds the panel below.
 var clubhouse: Clubhouse
 ## UI-7: the title screen over the Clubhouse when the game starts (null when the
@@ -222,6 +228,7 @@ func _ready() -> void:
 		league_sets.append("neon")
 		league.add_item(ContentSet.load_set("salvage").get("name", "Salvage League")) # E22-L03
 		league_sets.append("salvage")
+		pending_cards = PENDING_LEAGUES
 	if content.id == "slice":
 		# The provisional seeded campaign (E14) is a test fixture, not a League: it is
 		# offered only beside the test slice, for J09 (owner, 2026-11-18).
@@ -239,8 +246,19 @@ func _ready() -> void:
 	league.hide()
 	carousel = LeagueCarousel.new()
 	play_box.add_child(carousel)
+	clubhouse.keep_cards = carousel # the grade leaves the cards in their own colours
+	carousel.room_changed.connect(func(color): clubhouse.set_room(color))
 	carousel.chosen.connect(func(index):
-		if index == league.selected: return
+		if index >= league_sets.size():
+			# A League still to come: shown, not entered; the board keeps the last live one.
+			_pending_card = index
+			_show_menu()
+			return
+		var was_pending := _pending_card >= 0
+		_pending_card = -1
+		if index == league.selected:
+			if was_pending: _show_menu()
+			return
 		league.select(index)
 		league.item_selected.emit(index))
 	var gap := Control.new()
@@ -1017,6 +1035,7 @@ func _saved_attempt() -> Dictionary:
 func _continue_attempt() -> void:
 	var saved := _saved_attempt()
 	if saved.ok:
+		_pending_card = -1
 		if saved.content_set != content.id:
 			content = ContentSet.load_set(saved.content_set, int(saved.payload.get("seed", 1)))
 			league.select(league_sets.find(saved.content_set))
@@ -1189,6 +1208,10 @@ func _show_menu() -> void:
 			details.text = reason
 			enter.disabled = true
 	_refresh_kits()
+	kit.disabled = _pending_card >= 0
+	if _pending_card >= 0:
+		details.text = "The %s is coming soon." % pending_cards[_pending_card - league_sets.size()][1]
+		enter.disabled = true
 	var saved := _saved_attempt()
 	continue_button.visible = saved.ok
 	enter.text = "New Run" if saved.ok else "Start Run" # UI-75 (owner) in place of design §16's Enter League
@@ -1240,7 +1263,10 @@ func _refresh_carousel() -> void:
 		list.append({"name": league.get_item_text(i), "look": look, "subtitle": line, "locked": league.is_item_disabled(i),
 			"trophy": load(trophy_path) if ResourceLoader.exists(trophy_path) else null,
 			"room": load(room_path) if ResourceLoader.exists(room_path) else null})
-	carousel.set_leagues(list, league.selected)
+	for card in pending_cards:
+		list.append({"name": card[1], "look": card[0], "subtitle": "", "locked": false, "pending": true,
+			"trophy": load("res://assets/clubhouse/trophy.house.png"), "room": null})
+	carousel.set_leagues(list, _pending_card if _pending_card >= 0 else league.selected)
 
 ## E22-L01: the League's kits; one that waits for a gate (the Tournament Kit, the
 ## House title) is listed but disabled until the Career has earned it.
