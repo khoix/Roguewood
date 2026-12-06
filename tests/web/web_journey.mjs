@@ -189,6 +189,9 @@ try {
   check(density.before.cap === 0 && density.capped && density.capped.dpr === 0.5 && Math.abs(density.capped.width - density.inner * 0.5) <= 1
     && density.after.width === density.before.width, `PERF-1: the canvas follows the density cap live (${JSON.stringify(density)})`);
   check(titled.s.graphics && titled.s.graphics.resolution === "normal" && titled.s.graphics.textures === "normal", `PERF-1: Graphics starts at Normal (${JSON.stringify(titled.s.graphics)})`);
+  // UI-87: a browser tab offers the install guide; headless Chromium is not an Apple device.
+  check(titled.s.title.install === true && titled.s.title.install_platform === "android",
+    `UI-87: the title's install icon shows in a browser tab, guide on Android (${titled.s.title.install}, ${titled.s.title.install_platform})`);
   await page.screenshot({ path: path.join(outDir, "web_title.png") });
   // The browser's first tap, on the title, is the user gesture that lets audio start.
   await click(titled.s.title.at);

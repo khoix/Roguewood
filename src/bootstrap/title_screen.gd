@@ -25,6 +25,7 @@ const BRASS := Color("e7bc70")
 const WALNUT := Color("573a2e")
 const IVORY := Color("f4e6cd")
 const FADE := 0.3
+const InstallGuide = preload("res://src/bootstrap/install_guide.gd")
 
 var reduced_motion := false
 var backdrop: TextureRect
@@ -35,6 +36,10 @@ var prompt: Label
 ## The whole screen is one button, so a tap anywhere, the accept key and focus all start.
 var start: Button
 var shade: TextureRect
+## UI-87: the install icon at the top right and the guide it opens; the button is
+## above the full-screen start, so its tap never starts the game.
+var install_button: Button
+var install_guide: Control
 var _clock := 0.0
 var _leaving := false
 var _leave_clock := 0.0
@@ -214,6 +219,12 @@ func _ready() -> void:
 	start.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	start.pressed.connect(begin)
 	add_child(start)
+	install_button = InstallGuide.make_button()
+	install_button.visible = InstallGuide.offered()
+	install_button.pressed.connect(open_install_guide)
+	add_child(install_button)
+	install_guide = InstallGuide.new()
+	add_child(install_guide)
 	resized.connect(_layout)
 	_layout()
 
@@ -231,15 +242,20 @@ func open(reduced: bool) -> void:
 	_layout()
 	start.grab_focus()
 
+## UI-87: the install guide, over the title; the title waits under it.
+func open_install_guide() -> void:
+	if _leaving: return
+	install_guide.open(reduced_motion)
+
 ## Any key or gamepad button starts too; the accept key reaches the button.
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or _leaving: return
+	if not visible or _leaving or install_guide.visible: return
 	if (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventJoypadButton and event.pressed):
 		get_viewport().set_input_as_handled()
 		begin()
 
 func begin() -> void:
-	if _leaving: return
+	if _leaving or install_guide.visible: return
 	_leaving = true
 	tapped.emit()
 	if reduced_motion or not is_inside_tree():
@@ -289,6 +305,8 @@ func _layout() -> void:
 		ball.position.y = logo.position.y + band.y + h * 0.03
 	prompt.position = Vector2(0, maxf(h * (0.68 if portrait else 0.80), ball.position.y + ball_side + h * 0.035))
 	prompt.size = Vector2(w, 48)
+	var corner := 16.0 * clampf(minf(w, h) / 450.0, 1.0, 1.6)
+	install_button.position = Vector2(w - install_button.size.x - corner, corner)
 	# The hall fills the top of the screen (all of it in landscape); the shade blends
 	# its lower edge into the night.
 	var hall_h := h * (0.70 if portrait else 1.0)
