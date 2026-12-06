@@ -58,6 +58,13 @@ const FOOTER_TEXT := "Roguewood 2026 | khoix"
 var logo: TextureRect
 var league_cards: VBoxContainer
 var unlock_list: VBoxContainer
+## Owner, 2026-12-06: the room takes the highlighted League's colour, easing to it.
+const ROOM := Color("101d25")
+const ROOM_EASE := 5.0 # per second; about half a second to settle
+var grade: ColorRect
+var keep_cards: Control # the League carousel: its cards keep their own colours
+var room_color := ROOM
+var _room_target := ROOM
 
 func _init() -> void:
 	name = "Clubhouse"
@@ -79,6 +86,15 @@ func _init() -> void:
 	margin.add_theme_constant_override("margin_top", 16)
 	margin.add_theme_constant_override("margin_bottom", 16)
 	add_child(margin)
+	grade = ColorRect.new()
+	grade.name = "LeagueGrade"
+	grade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	grade.material = ShaderMaterial.new()
+	grade.material.shader = preload("res://src/clubhouse/league_grade.gdshader")
+	grade.hide()
+	add_child(grade) # over the pages, under the Binder's preview
+	set_process(false)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	margin.add_child(column)
@@ -147,6 +163,53 @@ func _init() -> void:
 	resized.connect(_fit)
 	_fit()
 	show_tab("board")
+
+## The room colour the Clubhouse eases to; the House's own hides the grade.
+func set_room(color: Color, instant: bool = false) -> void:
+	_room_target = color
+	if instant: _apply_room(color)
+	set_process(grade.visible or not room_color.is_equal_approx(color))
+
+func _process(delta: float) -> void:
+	if not room_color.is_equal_approx(_room_target):
+		var next := room_color.lerp(_room_target, 1.0 - exp(-ROOM_EASE * delta))
+		_apply_room(_room_target if _distance(next, _room_target) < 0.002 else next)
+	if grade.visible: _keep_cards() # the cards move with a turn and a scroll
+	else: set_process(not room_color.is_equal_approx(_room_target))
+
+func _apply_room(color: Color) -> void:
+	room_color = color
+	var gain := Vector3(color.r / ROOM.r, color.g / ROOM.g, color.b / ROOM.b)
+	grade.visible = _distance(color, ROOM) > 0.002
+	(grade.material as ShaderMaterial).set_shader_parameter("gain", gain)
+
+## Where the League cards are, in the grade's pixels, so the grade leaves them be.
+func _keep_cards() -> void:
+	var material := grade.material as ShaderMaterial
+	var origin := grade.get_global_rect().position
+	var rects: Array = []
+	var radii: Array = []
+	var clip := Rect2()
+	if keep_cards != null and keep_cards.is_visible_in_tree():
+		clip = keep_cards.get_global_rect()
+		var parent := keep_cards.get_parent()
+		while parent != null and parent != self:
+			if parent is Control and (parent as Control).clip_contents: clip = clip.intersection((parent as Control).get_global_rect())
+			parent = parent.get_parent()
+		for card in keep_cards.visible_cards():
+			var r: Rect2 = card.rect
+			rects.append(Vector4(r.position.x - origin.x, r.position.y - origin.y, r.end.x - origin.x, r.end.y - origin.y))
+			radii.append(card.radius)
+	while rects.size() < 4:
+		rects.append(Vector4.ZERO)
+		radii.append(0.0)
+	material.set_shader_parameter("size", grade.size)
+	material.set_shader_parameter("clip", Vector4(clip.position.x - origin.x, clip.position.y - origin.y, clip.end.x - origin.x, clip.end.y - origin.y))
+	material.set_shader_parameter("cards", PackedVector4Array(rects.slice(0, 4)))
+	material.set_shader_parameter("radii", PackedFloat32Array(radii.slice(0, 4)))
+
+static func _distance(a: Color, b: Color) -> float:
+	return absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b)
 
 ## Narrow (phone) or wide: the tab words, then the visible page is laid out again.
 func _fit() -> void:

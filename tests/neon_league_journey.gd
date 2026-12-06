@@ -85,14 +85,23 @@ func _run() -> void:
 ## finger swipe to the left brings the next League, Neon, to the middle.
 func _choose_neon() -> void:
 	var carousel: Control = scene.carousel
-	_check(not scene.league.visible and carousel.entries.size() == scene.league.item_count and carousel.selected == 0
-		and carousel.prev_button.visible and carousel.next_button.visible, "UI-75: the board shows one card per League, House in the middle, with arrows")
+	_check(not scene.league.visible and carousel.entries.size() == scene.league.item_count + scene.pending_cards.size() and carousel.selected == 0
+		and carousel.prev_button.visible and carousel.next_button.visible and not scene.clubhouse.grade.visible,
+		"UI-75: the board shows one card per League (and one per League to come), House in the middle, with arrows; the House's colours")
 	await _scroll_on_carousel()
 	await _swipe_carousel(1)
 	_check(swipe_followed, "UI-75: the cards follow the finger during the swipe")
 	await _wait_for(func(): return scene.league.selected == 1 and scene.content.id == "neon" and not carousel.sliding(), "the Neon League chosen")
 	_check(carousel.selected == 1 and is_equal_approx(carousel.offset(1), 0.0) and is_equal_approx(carousel.offset(0), -1.0) and is_equal_approx(carousel.offset(2), 1.0),
 		"UI-75: Neon in the middle, House to its left, Salvage to its right")
+	# Owner, 2026-12-06: the Clubhouse eases into the highlighted League's colours.
+	await _wait_for(func(): return scene.clubhouse.room_color.is_equal_approx(carousel.LOOKS.neon.room), "the Clubhouse in Neon's colours")
+	await process_frame
+	var kept: Array = scene.clubhouse.grade.material.get_shader_parameter("cards")
+	var middle: Rect2 = carousel.visible_cards()[0].rect
+	var origin: Vector2 = scene.clubhouse.grade.get_global_rect().position
+	_check(scene.clubhouse.grade.visible and kept.size() == 4 and kept[0].is_equal_approx(Vector4(middle.position.x - origin.x, middle.position.y - origin.y, middle.end.x - origin.x, middle.end.y - origin.y)),
+		"the Clubhouse takes Neon's colours; the cards keep their own (%s)" % str(kept[0]))
 	await _board_capture("jui75_neon_card")
 
 var swipe_followed := false
@@ -219,7 +228,7 @@ func _save_and_resume() -> void:
 	await _board_capture("jui75_continue_row")
 	# Right on the keys turns the cards; past the last League they wrap round to the House.
 	scene.carousel.grab_focus()
-	for i in scene.league_sets.size() - scene.league.selected: # Neon is second on the board, Salvage (J22L03) third
+	for i in scene.carousel.entries.size() - scene.league.selected: # Neon is second, Salvage (J22L03) third; the Coming Soon cards follow
 		await _action("ui_right")
 		_check(scene.carousel.has_focus(), "UI-75: the cards keep the keyboard focus as they turn")
 	await _wait_for(func(): return scene.content.id == "house" and scene.continue_button.visible and not scene.carousel.sliding(), "the board on the House League, Continue still offered")
