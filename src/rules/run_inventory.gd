@@ -561,7 +561,8 @@ func drop_consumed(uids: Array) -> void:
 func swap_pins(a: String, b: String) -> Array[String]:
 	var errors: Array[String] = []
 	for ref in [a, b]:
-		if not (ref.begins_with("rack:") or ref.begins_with("reserve:")):
+		var at := int(ref.get_slice(":", 1))
+		if not ((ref.begins_with("rack:") and at >= 1 and at <= RACK_SIZE) or (ref.begins_with("reserve:") and at >= 1 and at <= reserves.size())):
 			errors.append("not a pin place: " + ref)
 	if not errors.is_empty():
 		return errors
@@ -570,6 +571,21 @@ func swap_pins(a: String, b: String) -> Array[String]:
 	if (a.begins_with("rack:") and second == null) or (b.begins_with("rack:") and first == null):
 		errors.append("a rack position cannot be left empty")
 		return errors
+	if a == b:
+		return errors
+	# A reaching modification (Spread) keeps its neighbour when the pin moves to a
+	# rack spot that still borders it; otherwise the link drops and the next shop
+	# asks again (as refit does). A pin moved to the reserves takes no link.
+	var links := {}
+	for pair in [[a, b], [b, a]]:
+		if String(pair[0]).begins_with("rack:") and mod_links.has(int(String(pair[0]).get_slice(":", 1))):
+			links[pair[1]] = int(mod_links[int(String(pair[0]).get_slice(":", 1))])
+	for ref in [a, b]:
+		if ref.begins_with("rack:"): mod_links.erase(int(ref.get_slice(":", 1)))
+	for ref in links:
+		var to := int(String(ref).get_slice(":", 1))
+		if String(ref).begins_with("rack:") and int(links[ref]) != to and int(links[ref]) in Rules.NEIGHBOURS.get(to, []):
+			mod_links[to] = int(links[ref])
 	_set_pin(a, second)
 	_set_pin(b, first)
 	return errors

@@ -68,7 +68,7 @@ func _run() -> void:
 	_check(JSON.stringify({"total":lab.total_score,"inventory":lab.run.to_dict(),"result":scored.result}) == unchanged,"speed, reduced and skip never mutate bank or inventory")
 	lab.score_panel.finished.connect(lab._on_scored)
 	await _to_shop("dense settlement")
-	await _wait_for(func(): return lab.motion.abilities.growth_row.visible,"Investor settlement")
+	await _wait_for(func(): return not lab.shop_panel.toasts.texts().is_empty() and String(lab.shop_panel.toasts.texts()[0]).begins_with("Patient Investor · growth"),"Investor settlement",900)
 	await _capture("settlement")
 	var file := FileAccess.open(artifact_dir.path_join("metrics.json"),FileAccess.WRITE)
 	file.store_string(JSON.stringify({"motion":report,"max_voices":sound.max_active,"played":sound.played,"suppressed":sound.suppressed,"fixed_world_glyphs":lab.motion.abilities.world_glyphs.size(),"events":lab.motion.abilities.history},"\t"))

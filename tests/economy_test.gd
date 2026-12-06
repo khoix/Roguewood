@@ -67,6 +67,15 @@ static func _inventory(cat: Dictionary, failures: Array[String]) -> void:
 	_expect(inv.swap_pins("rack:1", "reserve:1").is_empty() and inv.rack[1].item_id == "pin.wood" and inv.reserves[0].item_id == "pin.lab_gold", "rack editing swaps rack and reserve", failures)
 	inv.reserves[1] = null
 	_expect(not inv.swap_pins("rack:3", "reserve:2").is_empty(), "a rack position cannot be emptied", failures)
+	# Shop play notes (2026-12-06): the Pins view moves pins on the rack; a Spread's
+	# link follows its pin to a spot that still borders the neighbour, else drops.
+	_expect(inv.swap_pins("rack:2", "rack:7").is_empty() and inv.rack[7].item_id == "pin.lab_gold" and inv.rack[2].item_id == "pin.wood", "rack editing swaps two rack spots", failures)
+	_expect(not inv.swap_pins("rack:11", "rack:1").is_empty() and not inv.swap_pins("reserve:3", "reserve:1").is_empty(), "no swap with a place that does not exist", failures)
+	inv.mod_links = {5: 6}
+	_expect(inv.swap_pins("rack:5", "rack:3").is_empty() and inv.mod_links == {3: 6}, "a link follows its pin to a spot that still borders it", failures)
+	_expect(inv.swap_pins("rack:3", "rack:7").is_empty() and inv.mod_links.is_empty(), "a link drops where the neighbour is too far", failures)
+	inv.mod_links = {4: 5}
+	_expect(inv.swap_pins("rack:4", "reserve:1").is_empty() and inv.mod_links.is_empty(), "a pin sent to the reserves takes no link", failures)
 	# Charms: five ordered slots, then explicit replacement.
 	for id in ["charm.lab_tally", "charm.lab_purse", "charm.lab_crown", "charm.lab_double", "charm.lab_tally"]:
 		inv.place(id, 4, "charm:new")
