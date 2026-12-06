@@ -11,6 +11,10 @@ const Soundtrack = preload("res://src/presentation/soundtrack.gd")
 const MANIFESTS := {"league.house": "res://assets/leagues/house/manifest.json", "league.neon": "res://assets/leagues/neon/manifest.json",
 	"league.salvage": "res://assets/leagues/salvage/manifest.json"} # E22-L03
 const MUSIC_DB := -18.0
+## E18-C29: lane finishes drawn in code for conditions a League's theme may not dress
+## yet (Royal's, before its theme). A theme's own finish for the condition wins.
+const CODE_FINISHES := {"lane_condition.inlay": "res://assets/leagues/royal/lane_visual.lane_condition.inlay.tres",
+	"lane_condition.crowned": "res://assets/leagues/royal/lane_visual.lane_condition.crowned.tres"}
 
 var manifest: Dictionary = {}
 var stage_id := "" # the environment id on show
@@ -102,8 +106,16 @@ func dress_lane(lane_world: Node3D, condition: String) -> String:
 		if l.condition_id == condition:
 			visual = l.visual_id
 	if visual.is_empty():
+		return dress_code_finish(lane_world, condition)
+	return _apply(lane_world, load(_asset(visual)), visual)
+
+## The code-drawn finish for a condition no theme dresses (E18-C29), or "" for none.
+static func dress_code_finish(lane_world: Node3D, condition: String) -> String:
+	if not CODE_FINISHES.has(condition):
 		return ""
-	var material: Material = load(_asset(visual))
+	return _apply(lane_world, load(CODE_FINISHES[condition]), "lane_visual." + condition)
+
+static func _apply(lane_world: Node3D, material: Material, visual: String) -> String:
 	var body := lane_world.get_node_or_null("Lane")
 	if material == null or body == null:
 		return ""

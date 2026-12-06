@@ -113,6 +113,7 @@ func run(tree: SceneTree, report_path: String) -> Array[String]:
 	await _second_roll_round_trip(tree, fixtures)
 	await _neon(tree, fixtures)
 	await _salvage(tree, fixtures)
+	await _royal(tree, fixtures)
 	await _cards(tree, fixtures)
 	var report := {"engine": Engine.get_version_info().string, "physics_engine": ProjectSettings.get_setting("physics/3d/physics_engine"),
 		"ticks_per_second": Engine.physics_ticks_per_second, "simulations": results.size(), "elapsed_ms": Time.get_ticks_msec() - started,
@@ -282,6 +283,63 @@ func _salvage(tree: SceneTree, fixtures: Array) -> void:
 	print("PHYSICS salvage grit_ticks=+%d heavy=+%d slow_contact=%d warped_drift=%.3f fallen house=%s grit=%s line=%s warped=%s" % [lost, heavy_lost, contact.call("salvage.slow_grit"), drift,
 		str(results.get("salvage.house", {}).get("roll_result", {}).get("fallen_positions")), str(results.get("salvage.grit", {}).get("roll_result", {}).get("fallen_positions")),
 		str(results.get("salvage.line", {}).get("roll_result", {}).get("fallen_positions")), str(results.get("salvage.warped", {}).get("roll_result", {}).get("fallen_positions"))])
+
+## E18-C29: Royal's lanes. Brass Inlay: a straight ball down the middle runs as on House
+## Oil, a curve thrown down the middle loses its hook, a curve off the strip is House Oil,
+## and an oil-holding ball meets it as House Oil. The Crowned Lane: the centre runs true,
+## an off-centre ball drifts outward, further the further out it starts, and an
+## oil-holding ball meets it as House Oil. Both repeat exactly.
+func _royal(tree: SceneTree, fixtures: Array) -> void:
+	var by := {}
+	for fixture in fixtures:
+		by[fixture.id] = fixture
+	var full: Dictionary = rack_of(by.pocket.rack)
+	var line := launch_of({"start_x": 0.0, "angle_deg": 0.0, "power": 0.5}, "line")
+	var curve := launch_of({"start_x": 0.0, "angle_deg": -1.2, "power": 0.5, "spin": 0.7}, "curve")
+	var wide := launch_of({"start_x": 0.45, "angle_deg": -0.8, "power": 0.5, "spin": 0.5}, "wide")
+	var near := launch_of({"start_x": 0.15, "angle_deg": 0.0, "power": 0.5}, "near")
+	var far := launch_of({"start_x": 0.3, "angle_deg": 0.0, "power": 0.5}, "far")
+	await _run_jobs(tree, [
+		["royal.line", full, line, 0],
+		["royal.inlay_line", full, line, 0, {}, Lane.INLAY],
+		["royal.curve", full, curve, 0],
+		["royal.inlay_curve", full, curve, 0, {}, Lane.INLAY],
+		["royal.inlay_curve#1", full, curve, 0, {}, Lane.INLAY],
+		["royal.held_inlay", full, curve, 0, {"oil_hold": true}, Lane.INLAY],
+		["royal.wide", full, wide, 0],
+		["royal.inlay_wide", full, wide, 0, {}, Lane.INLAY],
+		["royal.crowned_line", full, line, 0, {}, Lane.CROWNED],
+		["royal.near", full, near, 0],
+		["royal.crowned_near", full, near, 0, {}, Lane.CROWNED],
+		["royal.far", full, far, 0],
+		["royal.crowned_far", full, far, 0, {}, Lane.CROWNED],
+		["royal.crowned_far#1", full, far, 0, {}, Lane.CROWNED],
+		["royal.held_crowned", full, far, 0, {"oil_hold": true}, Lane.CROWNED],
+		["royal.pocket", full, launch_of(by.pocket, "pocket"), 0],
+		["royal.crowned_pocket", full, launch_of(by.pocket, "crowned_pocket"), 0, {}, Lane.CROWNED]])
+	var offset := func(key: String) -> float: return float(results.get(key, {}).get("knockdown_log", {}).get("target_offset", NAN)) * Lane.LANE_HALF_WIDTH
+	var hook := func(key: String) -> float: return curve_of(results.get(key, {}))
+	var same := func(a: String, b: String) -> bool: return not results.get(a, {}).is_empty() and results.get(a, {}).get("final_state") == results.get(b, {}).get("final_state")
+	var line_gap: float = absf(offset.call("royal.inlay_line") - offset.call("royal.line"))
+	_check(line_gap < 0.01, "Brass Inlay: a straight ball down the middle runs as on House Oil (%.4f m apart)" % line_gap)
+	_check(hook.call("royal.curve") > 0.05 and hook.call("royal.inlay_curve") < hook.call("royal.curve") * 0.4,
+		"Brass Inlay: a curve thrown down the middle loses its hook (%.3f m against %.3f)" % [hook.call("royal.inlay_curve"), hook.call("royal.curve")])
+	_check(same.call("royal.inlay_curve", "royal.inlay_curve#1"), "Brass Inlay rolls repeat exactly")
+	_check(same.call("royal.held_inlay", "royal.curve"), "an oil-holding ball meets Brass Inlay as House Oil")
+	_check(same.call("royal.inlay_wide", "royal.wide"), "Brass Inlay: a curve that stays off the strip rolls as on House Oil")
+	var centre_gap: float = absf(offset.call("royal.crowned_line") - offset.call("royal.line"))
+	var near_drift: float = offset.call("royal.crowned_near") - offset.call("royal.near")
+	var far_drift: float = offset.call("royal.crowned_far") - offset.call("royal.far")
+	var pocket_drift: float = offset.call("royal.crowned_pocket") - offset.call("royal.pocket")
+	_check(centre_gap < 0.005, "Crowned Lane: the centre runs true (%.4f m)" % centre_gap)
+	_check(near_drift > 0.01 and far_drift > near_drift * 1.5, "Crowned Lane: an off-centre ball drifts outward, more the further out (%.3f m from 0.15, %.3f m from 0.3)" % [near_drift, far_drift])
+	_check(pocket_drift > 0.01, "Crowned Lane: the pocket line drifts toward the gutter (%.3f m)" % pocket_drift)
+	_check(same.call("royal.crowned_far", "royal.crowned_far#1"), "Crowned Lane rolls repeat exactly")
+	_check(same.call("royal.held_crowned", "royal.far"), "an oil-holding ball meets the Crowned Lane as House Oil")
+	var fell := func(key: String) -> String: return str(results.get(key, {}).get("roll_result", {}).get("fallen_positions"))
+	print("PHYSICS royal inlay line_gap=%.4f hook house=%.3f inlay=%.3f · crowned centre=%.4f near=%.3f far=%.3f pocket=%.3f · fallen pocket=%s crowned_pocket=%s curve=%s inlay_curve=%s" % [
+		line_gap, hook.call("royal.curve"), hook.call("royal.inlay_curve"), centre_gap, near_drift, far_drift, pocket_drift,
+		fell.call("royal.pocket"), fell.call("royal.crowned_pocket"), fell.call("royal.curve"), fell.call("royal.inlay_curve")])
 
 ## Survivor racks persist as JSON (E10); a round trip must not change roll two.
 func _second_roll_round_trip(tree: SceneTree, fixtures: Array) -> void:

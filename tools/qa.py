@@ -204,10 +204,13 @@ JOURNEYS["J03C27"] = ("res://tests/salvage_c27_journey.gd", "ROGUEWOOD_J03C27_OK
 CONTENT["J03C27"] = "salvage_c20"
 JOURNEYS["JUI53"] = ("res://tests/pins_view_journey.gd", "ROGUEWOOD_UI53_OK", "artifacts/ui-53", ("ui53_pins", "ui53_pull", "ui53_pins_landscape"), 600, ["--fixed-fps", "60"])
 CONTENT["JUI53"] = "house"
-JOURNEYS["JUI61"] = ("res://tests/lane_view_journey.gd", "ROGUEWOOD_UI61_OK", "artifacts/ui-61", ("ui61_hand", "ui61_house", "ui61_warped", "ui61_two_tone_narrow", "ui61_grit", "ui61_landscape"), 600, ["--fixed-fps", "60"])
+JOURNEYS["JUI61"] = ("res://tests/lane_view_journey.gd", "ROGUEWOOD_UI61_OK", "artifacts/ui-61", ("ui61_hand", "ui61_house", "ui61_warped", "ui61_two_tone_narrow", "ui61_grit", "ui61_inlay", "ui61_crowned", "ui61_landscape"), 600, ["--fixed-fps", "60"])
 CONTENT["JUI61"] = "house"
 JOURNEYS["J03C28"] = ("res://tests/salvage_c28_journey.gd", "ROGUEWOOD_J03C28_OK", "artifacts/e18-c28", (), 1200, ["--fixed-fps", "60"])
 CONTENT["J03C28"] = "salvage_c20"
+# E18-C29: Royal's rules and lanes on the C29 fixture League.
+JOURNEYS["J03C29"] = ("res://tests/royal_c29_journey.gd", "ROGUEWOOD_J03C29_OK", "artifacts/e18-c29", ("c29_mult_cap", "c29_court_order", "c29_champion"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C29"] = "royal_c29"
 CONTENT.update({"J21R05": "neon_c13"})
 CONTENT.update({"J21R06": "neon_c13"})
 JOURNEYS["J21R08C"] = ("res://tests/moll_art_contact.gd", "ROGUEWOOD_MOLL_CONTACT_OK", "artifacts/e21-r08/contact", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
@@ -254,6 +257,12 @@ JOURNEYS["JAVS4"] = ("res://tests/salvage_s4_art_journey.gd", "ROGUEWOOD_J03C26_
 CONTENT["JAVS4"] = "salvage_c20"
 JOURNEYS["JAVS4S"] = ("res://tests/salvage_s4_shop_journey.gd", "ROGUEWOOD_SALVAGE_S4_SHOP_OK", "artifacts/av-s4/shop", tuple("s4_shop_" + item + "_" + view for item in ["pin_patched", "pin_mod_patch", "consumable_quick_fix", "consumable_strip_and_refit", "consumable_elbow_grease", "shop_upgrade_repair_bench", "shop_upgrade_scrap_stall"] for view in ["portrait", "landscape"]), 300, ["--fixed-fps", "60"])
 CONTENT["JAVS4S"] = "salvage_c20"
+_s5_ids = ["pin_alloy", "charm_mixed_bag", "pin_mod_shared", "consumable_rebuild", "charm_full_kit", "charm_mended", "charm_rust_proof", "charm_scrap_pile"]
+JOURNEYS["JAVS5C"] = ("res://tests/salvage_s5_contact.gd", "ROGUEWOOD_SALVAGE_S5_CONTACT_OK", "artifacts/av-s5/contact", ("identities_0", "identities_1", "identities_2"), 180, ["--fixed-fps", "60"])
+JOURNEYS["JAVS5B"] = ("res://tests/salvage_s5_binder_journey.gd", "ROGUEWOOD_SALVAGE_S5_BINDER_OK", "artifacts/av-s5/binder", tuple("s5_binder_" + item + "_" + view for item in _s5_ids for view in ["portrait", "landscape"]) + tuple("s5_" + tab + "_" + view for tab in ["trophies", "goals"] for view in ["portrait", "landscape"]), 180, ["--fixed-fps", "60"])
+JOURNEYS["JAVS5P"] = ("res://tests/salvage_s5_pin_contact.gd", "ROGUEWOOD_SALVAGE_S5_PINS_OK", "artifacts/av-s5/pins", ("s5_pins_close", "s5_pins_far"), 120, ["--fixed-fps", "60"])
+JOURNEYS["JAVS5S"] = ("res://tests/salvage_s5_shop_journey.gd", "ROGUEWOOD_SALVAGE_S5_SHOP_OK", "artifacts/av-s5/shop", tuple("s5_shop_" + item + "_" + view for item in _s5_ids for view in ["portrait", "landscape"]), 300, ["--fixed-fps", "60"])
+CONTENT["JAVS5S"] = "salvage_c20"
 JOURNEYS["JAVS4B"] = ("res://tests/salvage_s4_binder_journey.gd", "ROGUEWOOD_SALVAGE_S4_BINDER_OK", "artifacts/av-s4/binder", tuple("s4_binder_" + item + "_" + view for item in ["pin_patched", "pin_mod_patch", "consumable_quick_fix", "kit_salvage", "consumable_strip_and_refit", "consumable_elbow_grease", "shop_upgrade_repair_bench", "shop_upgrade_scrap_stall"] for view in ["portrait", "landscape"]), 180, ["--fixed-fps", "60"])
 CONTENT["JAVS4B"] = "salvage_c20"
 JOURNEYS["JAVS4C"] = ("res://tests/salvage_s4_contact.gd", "ROGUEWOOD_SALVAGE_S4_CONTACT_OK", "artifacts/av-s4/contact", ("identities_0", "identities_1", "identities_2"), 180, ["--fixed-fps", "60"])

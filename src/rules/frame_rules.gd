@@ -90,13 +90,35 @@ extends RefCounted
 ## - context `sold_count` (items sold or replaced this run) and per `sold`;
 ## - condition `modified_min` (at least that many pins carry a modification).
 ##
+## E18-C29 (Royal's rules and the facts its items need) adds, all optional:
+## - roll `first_fallen`: the pin that roll knocked down first (lowest knockdown
+##   sequence, any cause; 0 if none). The frame's first pin down is roll 1's, or roll 2's
+##   when roll 1 felled nothing;
+## - condition `first_fallen` ("self": the owner pin fell first; a pin item id: the pin
+##   that fell first is that item), the mirror of `last_fallen` (Spearhead, Court Order);
+## - condition `at` (a pin's own effects: its rack spot is one of the listed positions);
+## - condition `slot` ("leftmost" or "rightmost": a Charm's own effects, its place in the
+##   row of Charms; a copy Charm is judged at its own slot) (PROX-1's C3);
+## - op `copy_neighbour` (a pin's fallen effect, amount 1; PROX-1's P4): the pin adds the
+##   most Value any one of its fallen neighbours added this frame (that pin's own fallen
+##   effects, its modification's and their retriggers, before Dull Pins), applied after
+##   every pin's fallen effects; Dull Pins then scales the copy as the owner's own Value.
+##   It is not retriggered and copies no copy;
+## - context `single_roll` (One and Done): every frame ends after roll 1, so a frame that
+##   is not a strike is open with its pins standing (there are no spares);
+## - context `first_pin_required` (Court Order): when the head pin (position 1) is not the
+##   frame's first pin down, the frame's Pin Value is halved after the Charms, before
+##   banking (an event of phase "rule");
+## - context `mult_cap` (Mult Cap): the frame's Mult is held at the cap after the Charms
+##   and Court Order, just before banking (an event of phase "rule" when it bites).
+##
 ## E18-C20 adds context `pin_value_scale` (Dull Pins, 0 < scale <= 1): every Value a
 ## pin adds (its own effects, its modification's, and copies or retriggers of them)
 ## is scaled and rounded down per effect; the event keeps the full amount as
 ## `dulled_from`. Charm and ball Value and every Mult are unchanged.
 const SCOPES = ["roll", "frame", "match", "run"]
 const OPS = ["add_value", "add_mult", "multiply_mult", "payout", "grow_value"]
-const V2_OPS = ["retrigger", "transform", "lose_mult", "copy_right"]
+const V2_OPS = ["retrigger", "transform", "lose_mult", "copy_right", "copy_neighbour"]
 const GRADES = {"miss": 0, "clean": 0, "sweet": 1, "perfect": 2} # Mult a frame's best release adds
 ## BAL-1 (owner, 2026-11-20): "It seems odd to credit the player with a clean throw,
 ## but give them nothing for it." A release inside the ring (clean or better) adds a
@@ -108,7 +130,10 @@ const MAX_RETRIGGERS := 8
 const HOUSE := "ball.house"
 const RUST := "boss_rule.rust" # per `mended` (E18-C28)
 const CONDITIONS := ["category", "match_frame", "standing_count", "curved", "all_house", "streak_min", "leave_min", "behind", "last_fallen",
-	"rebounded", "felled_curved", "first_hit", "left_side", "lane", "accurate", "all_neighbours_fallen", "rule", "unmodified", "modified_min"]
+	"rebounded", "felled_curved", "first_hit", "left_side", "lane", "accurate", "all_neighbours_fallen", "rule", "unmodified", "modified_min",
+	"first_fallen", "at", "slot"]
+const COURT_ORDER := "boss_rule.court_order"
+const MULT_CAP := "boss_rule.mult_cap"
 const LANE_ALIASES := {"lane.house": "lane_condition.house_oil", "lane.dry": "lane_condition.dry_backend"}
 const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified", "materials", "mended", "sold"]
 const PIN_ONLY_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
@@ -139,9 +164,12 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		category = "spare"
 	var context: Dictionary = frame.get("context", {})
 	var last_fallen := 0
+	var first_fallen := 0
 	for roll in rolls:
 		if int(roll.get("last_fallen", 0)) > 0:
 			last_fallen = int(roll.last_fallen)
+		if first_fallen == 0 and int(roll.get("first_fallen", 0)) > 0:
+			first_fallen = int(roll.first_fallen)
 	var match_target := int(context.get("match_target", 0))
 	var facts := {"category": category, "match_frame": int(context.get("match_frame", 1)), "standing_count": 10 - fallen.size(),
 		"curved": rolls.any(func(r): return bool(r.get("curved", false))), "all_house": rolls.all(func(r): return r.ball_id == HOUSE),
@@ -149,7 +177,8 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		"leave": 10 - rolls[0].fallen_positions.size(), "behind": match_target > 0 and int(context.get("match_score", 0)) * 2 < match_target,
 		"last_fallen": last_fallen, "last_item": "", "accurate": rolls.filter(func(r): return GRADES[r.accuracy] > 0).size(), "fallen_at": fallen,
 		"rolls": {}, "lane": lane_id(String(context.get("lane_condition", "lane.house"))), "pin_value_scale": float(context.get("pin_value_scale", 1.0)),
-		"modified": {}, "unscaled": {}, "rival_rules": context.get("rival_rules", []).duplicate(), "sold": int(context.get("sold_count", 0))}
+		"modified": {}, "unscaled": {}, "rival_rules": context.get("rival_rules", []).duplicate(), "sold": int(context.get("sold_count", 0)),
+		"first_fallen": first_fallen, "first_item": "", "charm_count": frame.charms.size(), "added": {}}
 	for roll in rolls:
 		facts.rolls[int(roll.roll_index)] = {"curved": bool(roll.get("curved", false)), "rebounded": bool(roll.get("rebounded", false)), "first_direct": int(roll.get("first_direct", 0)),
 			"left_side": bool(roll.get("left_side", false)), "accurate": GRADES[roll.accuracy] > 0, "fallen": roll.fallen_positions.size(),
@@ -159,6 +188,8 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		bucket[pin.item_id] = int(bucket.get(pin.item_id, 0)) + 1
 		if int(pin.position) == last_fallen:
 			facts.last_item = pin.item_id
+		if int(pin.position) == first_fallen:
+			facts.first_item = pin.item_id
 		if bool(pin.get("modified", false)):
 			facts.modified[int(pin.position)] = true
 		if bool(pin.get("unscaled", false)):
@@ -185,6 +216,10 @@ static func resolve(frame: Dictionary) -> Dictionary:
 			for repeat in range(mini(causes.size(), MAX_RETRIGGERS)):
 				facts.retriggers += 1
 				_apply_effects(state, pin, "fallen", source, repeat + 1, causes[repeat])
+	# E18-C29 (P4): a pin that copies a neighbour's Value, once every pin has fallen.
+	for pin in pins:
+		if fallen.has(int(pin.position)):
+			_copy_neighbour(state, pin)
 	for pin in pins:
 		if not fallen.has(int(pin.position)):
 			_apply_effects(state, pin, "standing", "pin:%d" % pin.position)
@@ -196,6 +231,14 @@ static func resolve(frame: Dictionary) -> Dictionary:
 	state.events.append({"phase": "accuracy", "amount": accuracy, "value_amount": inside, "pin_value": state.value, "mult": state.mult})
 	for i in range(frame.charms.size()):
 		_apply_charm(state, frame.charms, i, "charm")
+	# E18-C29: Royal's rules, after the Charms and before banking.
+	if bool(context.get("first_pin_required", false)) and first_fallen != 1:
+		var halved: float = float(state.value) * 0.5
+		state.events.append({"phase": "rule", "rule": COURT_ORDER, "from": state.value, "first_fallen": first_fallen, "pin_value": halved, "mult": state.mult})
+		state.value = halved
+	if context.has("mult_cap") and state.mult > float(context.mult_cap):
+		state.events.append({"phase": "rule", "rule": MULT_CAP, "from": state.mult, "pin_value": state.value, "mult": float(context.mult_cap)})
+		state.mult = float(context.mult_cap)
 	var total: float = state.value * state.mult
 	if not is_finite(total) or total > MAX_SAFE_SCORE or total < 0:
 		return {"ok": false, "errors": ["score exceeds exact supported numeric range"]}
@@ -213,18 +256,49 @@ static func resolve(frame: Dictionary) -> Dictionary:
 	return {"ok": true, "schema_version": int(frame.schema_version), "category": category, "pin_value": state.value,
 		"mult": state.mult, "score": score, "events": state.events, "future_effects": state.future,
 		"strike_streak": facts.streak, "retriggers": facts.retriggers,
-		"facts": {"leave": facts.leave, "last_fallen": facts.last_fallen, "accurate": facts.accurate, "behind": facts.behind,
+		"facts": {"leave": facts.leave, "last_fallen": facts.last_fallen, "first_fallen": facts.first_fallen, "accurate": facts.accurate, "behind": facts.behind,
 			"match_score": int(context.get("match_score", 0)), "match_target": match_target, "lane": facts.lane}}
 
 ## A Charm's effects for a trigger, then, for a copy Charm, the copied Charm's (E18-C21).
+## E18-C29: each Charm is judged at its own slot (`slot`), a copy at the copy's.
 static func _apply_charm(state: Dictionary, charms: Array, i: int, trigger: String) -> void:
 	var source := "charm:%d" % (i + 1)
-	_apply_effects(state, charms[i], trigger, source)
+	_apply_effects(state, _at_slot(charms[i], i), trigger, source)
 	if not is_copy(charms[i]):
 		return
 	var target := copy_target(charms, i)
 	if target >= 0:
-		_apply_effects(state, charms[target], trigger, source, 0, "", target + 1)
+		_apply_effects(state, _at_slot(charms[target], i), trigger, source, 0, "", target + 1)
+
+static func _at_slot(charm: Dictionary, i: int) -> Dictionary:
+	var out := charm.duplicate()
+	out["slot"] = i + 1
+	return out
+
+## P4 (E18-C29): the owner adds the most Value one fallen neighbour added this frame.
+static func _copy_neighbour(state: Dictionary, pin: Dictionary) -> void:
+	var source := "pin:%d" % int(pin.position)
+	for index in pin.effects.size():
+		var effect: Dictionary = pin.effects[index]
+		if effect.op != "copy_neighbour" or effect.trigger != "fallen" or not _holds(effect, state.facts, pin):
+			continue
+		var best := 0.0
+		var from := 0
+		for q in NEIGHBOURS.get(int(pin.position), []):
+			if state.facts.fallen_at.has(int(q)) and float(state.facts.added.get(int(q), 0.0)) > best:
+				best = float(state.facts.added[int(q)])
+				from = int(q)
+		if from == 0:
+			continue
+		var event := {"phase": "fallen", "source": source, "op": "add_value", "amount": best, "scope": effect.scope, "repeat": 0,
+			"effect_index": index, "copy_spot": from}
+		if float(state.facts.pin_value_scale) < 1.0 and not state.facts.unscaled.has(source):
+			event["dulled_from"] = best
+			event.amount = floorf(best * float(state.facts.pin_value_scale))
+		state.value += event.amount
+		event["pin_value"] = state.value
+		event["mult"] = state.mult
+		state.events.append(event)
 
 ## True for a Charm whose effect copies the Charm to its right.
 static func is_copy(charm: Dictionary) -> bool:
@@ -261,6 +335,14 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 			"last_fallen":
 				var last: int = facts.last_fallen
 				if last == 0 or (int(owner.get("position", 0)) != last if wanted == "self" else facts.last_item != wanted): return false
+			"first_fallen":
+				var first: int = facts.first_fallen
+				if first == 0 or (int(owner.get("position", 0)) != first if wanted == "self" else facts.first_item != wanted): return false
+			"at":
+				if int(owner.get("position", 0)) not in wanted.map(func(p): return int(p)): return false
+			"slot":
+				var slot := int(owner.get("slot", 0))
+				if slot == 0 or slot != (1 if wanted == "leftmost" else int(facts.charm_count)): return false
 			"rebounded", "left_side", "accurate":
 				var did: bool = bool(facts.rolls.get(int(owner.roll_index), {}).get(key, false)) if owner.has("roll_index") \
 					else facts.rolls.values().any(func(r): return r[key])
@@ -333,7 +415,7 @@ static func _apply_effects(state: Dictionary, owner: Dictionary, trigger: String
 	var effects: Array = owner.effects
 	for index in effects.size():
 		var effect: Dictionary = effects[index]
-		if effect.trigger != trigger or effect.op in ["retrigger", "copy_right"]:
+		if effect.trigger != trigger or effect.op in ["retrigger", "copy_right", "copy_neighbour"]:
 			continue
 		var op: String = effect.op
 		if repeat > 0 and op in DEFERRED:
@@ -376,6 +458,10 @@ static func _apply_effects(state: Dictionary, owner: Dictionary, trigger: String
 			event["trigger"] = trigger
 			state.future.append(event)
 			continue
+		if op == "add_value" and trigger == "fallen" and source.begins_with("pin:"):
+			# P4: what each pin added, before Dull Pins (a copy copies the full Value).
+			var spot := int(source.trim_prefix("pin:"))
+			state.facts.added[spot] = float(state.facts.added.get(spot, 0.0)) + float(event.get("dulled_from", event.amount))
 		match op:
 			"add_value": state.value += event.amount
 			"add_mult": state.mult += event.amount
@@ -400,7 +486,13 @@ static func validate(frame: Dictionary) -> Array[String]:
 		if not context is Dictionary:
 			errors.append("frame.context must be an object")
 		else:
-			_unknown_keys(context, ["match_frame", "strike_streak", "match_score", "match_target", "lane_condition", "pin_value_scale", "rival_rules", "sold_count"], errors)
+			_unknown_keys(context, ["match_frame", "strike_streak", "match_score", "match_target", "lane_condition", "pin_value_scale", "rival_rules", "sold_count",
+				"single_roll", "first_pin_required", "mult_cap"], errors)
+			for key in ["single_roll", "first_pin_required"]:
+				if context.has(key) and typeof(context[key]) != TYPE_BOOL:
+					errors.append("context.%s must be a boolean" % key)
+			if context.has("mult_cap") and not _integer_between(context.mult_cap, 1, 1000000):
+				errors.append("context.mult_cap must be a whole Mult of at least 1")
 			if context.has("sold_count") and not _integer_between(context.sold_count, 0, 100000):
 				errors.append("context.sold_count is a whole count")
 			if context.has("rival_rules") and (not context.rival_rules is Array or not context.rival_rules.all(func(r): return _valid_id(r, "boss_rule."))):
@@ -453,7 +545,7 @@ static func validate(frame: Dictionary) -> Array[String]:
 		if not roll is Dictionary:
 			errors.append("roll must be an object")
 			continue
-		_unknown_keys(roll, ["roll_index", "ball_id", "fallen_positions", "accuracy", "effects"] + (["first_direct", "curved", "last_fallen", "rebounded", "left_side", "growth", "modified"] if v2 else []), errors)
+		_unknown_keys(roll, ["roll_index", "ball_id", "fallen_positions", "accuracy", "effects"] + (["first_direct", "curved", "last_fallen", "first_fallen", "rebounded", "left_side", "growth", "modified"] if v2 else []), errors)
 		if roll.has("modified") and typeof(roll.modified) != TYPE_BOOL:
 			errors.append("roll modified must be a boolean")
 		if not _integer_between(roll.get("growth", 0), 0, 1000000):
@@ -461,7 +553,7 @@ static func validate(frame: Dictionary) -> Array[String]:
 		for flag in ["rebounded", "left_side"]:
 			if roll.has(flag) and typeof(roll[flag]) != TYPE_BOOL:
 				errors.append("%s must be a boolean" % flag)
-		for key in ["first_direct", "last_fallen"]:
+		for key in ["first_direct", "last_fallen", "first_fallen"]:
 			if not _integer_between(roll.get(key, 0), 0, 10):
 				errors.append("%s must be 0..10" % key)
 			elif int(roll.get(key, 0)) > 0 and roll.get("fallen_positions") is Array and int(roll[key]) not in roll.fallen_positions.map(func(p): return int(p)):
@@ -491,7 +583,10 @@ static func validate(frame: Dictionary) -> Array[String]:
 		_validate_owner(roll, "ball_id", "ball.", ["ball", "after_bank"], errors, v2)
 	if first_count == 10 and frame.rolls.size() != 1:
 		errors.append("a strike ends the frame immediately")
-	if first_count != 10 and (frame.rolls.size() != 2 or not roll_indices.has(1) or not roll_indices.has(2)):
+	var single: bool = frame.get("context", {}) is Dictionary and bool(frame.get("context", {}).get("single_roll", false))
+	if single and first_count != 10 and (frame.rolls.size() != 1 or not roll_indices.has(1)):
+		errors.append("under One and Done a frame is roll 1 alone")
+	elif not single and first_count != 10 and (frame.rolls.size() != 2 or not roll_indices.has(1) or not roll_indices.has(2)):
 		errors.append("a non-strike completed frame requires rolls 1 and 2")
 	for charm in frame.charms:
 		if not charm is Dictionary:
@@ -531,6 +626,8 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 			errors.append("sold only permits an unconditional, unscaled payout")
 		if effect.get("op") == "copy_right" and (prefix != "charm." or effect.get("trigger") != "charm" or effect.get("amount") != 1 or effect.has("per") or effect.has("condition")):
 			errors.append("copy_right is a Charm's unconditional, unscaled charm effect of amount 1")
+		if effect.get("op") == "copy_neighbour" and (prefix != "pin." or effect.get("trigger") != "fallen" or effect.get("amount") != 1 or effect.has("per")):
+			errors.append("copy_neighbour is a pin's unscaled fallen effect of amount 1")
 		if effect.get("op") == "retrigger" and (effect.get("trigger") != "ball" or not _integer_between(effect.get("amount"), 1, MAX_RETRIGGERS) or effect.has("per")):
 			errors.append("retrigger is 1..8 unscaled repeats from a ball")
 		if effect.has("condition"):
@@ -546,6 +643,12 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 						errors.append("condition.%s out of range" % key)
 				if c.has("last_fallen") and not (c.last_fallen is String and c.last_fallen == "self" and prefix == "pin.") and not _valid_id(c.last_fallen, "pin."):
 					errors.append("condition.last_fallen is \"self\" on a pin (it fell last) or a pin item id")
+				if c.has("first_fallen") and not (c.first_fallen is String and c.first_fallen == "self" and prefix == "pin.") and not _valid_id(c.first_fallen, "pin."):
+					errors.append("condition.first_fallen is \"self\" on a pin (it fell first) or a pin item id")
+				if c.has("at") and (prefix != "pin." or not c.at is Array or c.at.is_empty() or not c.at.all(func(p): return _integer_between(p, 1, 10))):
+					errors.append("condition.at lists rack spots, on a pin's effects")
+				if c.has("slot") and (prefix != "charm." or not c.slot in ["leftmost", "rightmost"]):
+					errors.append("condition.slot is \"leftmost\" or \"rightmost\", on a Charm's effects")
 				if c.has("lane") and (not c.lane is Array or c.lane.is_empty() or not c.lane.all(func(l): return _lane_name(l))):
 					errors.append("condition.lane lists lane condition ids")
 				for key in ["curved", "all_house", "behind", "rebounded", "felled_curved", "first_hit", "left_side", "accurate", "unmodified"]:

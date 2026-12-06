@@ -803,6 +803,8 @@ func _new_roll(save: bool = true) -> void:
 	dress_stage(division.division_number(), division.division_number() == division.division_count() and division.is_boss())
 	if league_theme != null:
 		league_theme.dress_lane(lane, lane.lane_condition)
+	else: # E18-C29: a lane drawn in code needs no theme (Royal's, on its fixture League)
+		LeagueTheme.dress_code_finish(lane, lane.lane_condition)
 	lane.roll_finished.connect(func(report):
 		var at := Time.get_ticks_usec()
 		_on_roll_finished(report)
@@ -1134,7 +1136,8 @@ func _log_trial(report: Dictionary) -> void:
 
 func _advance() -> void:
 	var report: Dictionary = frame_reports[-1]
-	if roll_index == 1 and not report.knockdown_log.standing.is_empty():
+	# One and Done (E18-C29): the frame ends after its first roll, whatever it left.
+	if roll_index == 1 and not report.knockdown_log.standing.is_empty() and not RivalRules.single_roll(active_rules()):
 		roll_index = 2
 		rack = report.rack_after
 		_new_roll()
@@ -2432,7 +2435,7 @@ func _compose_status() -> void:
 			if not RivalRules.ball_allowed(active_rules(), "ball.hook"):
 				status.text += "\nHouse Rules: Only the House Ball may be thrown; tactical cards are allowed."
 			for rule in active_rules():
-				if RivalRules.kind(rule) in ["hook_scale", "lane_width", "ring_scale", "no_item_income", "pin_value_scale", "no_mods"]:
+				if RivalRules.kind(rule) in ["hook_scale", "lane_width", "ring_scale", "no_item_income", "pin_value_scale", "no_mods", "single_roll", "first_pin_required", "mult_cap"]:
 					var said := RivalRules.summary(rule).split(" — ", true, 1)
 					status.text += "\n" + (said[0] + ": " + Sentence.cap(said[1]) if said.size() == 2 else said[0])
 			if lane != null and lane.lane_condition.begins_with("lane_condition.") and lane.lane_condition != "lane_condition.house_oil":

@@ -2,72 +2,8 @@
   "schema_version": 1,
   "batch": "E17-D05",
   "status": "authored",
-  "note": "E17-L01's definitions: the nine new boss rules that complete the 20 (one per rival in content/leagues/rivals.json), House's second kit and House's two lane conditions (formalising the campaign fixtures). Each rule needs a rule primitive in rival_rules.gd (E18); the House ones land in E18-C05. Nothing here is in content/catalogue.json until E18. E18-C05 landed boss_rule.house_pins, lane_condition.house_oil, lane_condition.dry_backend. E18-C13 (the rules of E17-L02) landed boss_rule.strobe. E18-C20 (the rules of E17-L03) landed Rust.",
+  "note": "E17-L01's definitions: the nine new boss rules that complete the 20 (one per rival in content/leagues/rivals.json), House's second kit and House's two lane conditions (formalising the campaign fixtures). Each rule needs a rule primitive in rival_rules.gd (E18); the House ones land in E18-C05. Nothing here is in content/catalogue.json until E18. E18-C05 landed boss_rule.house_pins, lane_condition.house_oil, lane_condition.dry_backend. E18-C13 (the rules of E17-L02) landed boss_rule.strobe. E18-C20 (the rules of E17-L03) landed Rust. E18-C29 (the rules and lanes of E17-L04) landed Court Order.",
   "definitions": [
-    {
-      "item": {
-        "id": "boss_rule.court_order",
-        "name": "Court Order",
-        "category": "boss_rule",
-        "rarity": "common",
-        "pool_weight": 0,
-        "unlock": {
-          "kind": "initial",
-          "prerequisites": []
-        },
-        "earliest_division": 1,
-        "purchase_price": 0,
-        "resale_price": 0,
-        "effects": [],
-        "limits": {
-          "max_owned": 1,
-          "charges": 0,
-          "exhaustion": "none"
-        },
-        "downside": "The head pin must be the first pin to fall, or the frame's Value is halved.",
-        "synergy_tags": [
-          "positional",
-          "precision",
-          "royal"
-        ],
-        "incompatibilities": [],
-        "assets": {
-          "icon": "",
-          "card": "",
-          "in_play": "",
-          "rarity_treatment": "",
-          "activation": "",
-          "sound": "",
-          "reduced_motion": ""
-        },
-        "completeness": {
-          "authored": true,
-          "mechanics": false,
-          "automated_validation": false,
-          "artwork": false,
-          "effects_audio": false,
-          "unlock_assigned": true,
-          "integrated": false
-        }
-      },
-      "design": {
-        "trigger": "In each frame of the boss match, if the head pin (position 1) is not the first pin knocked down (lowest knockdown sequence of roll 1), the frame's Pin Value is halved before Mult. A strike that takes the head pin first is unaffected.",
-        "primitives": [
-          "rule.first_pin_required"
-        ],
-        "pool": "Boss rule: never in a shop; used by its rival in the Royal League spec (docs/ROADMAP.md).",
-        "counterplay": "Pocket accuracy and straight lines into the head pin: Plumb Line, Sweet Spot, Spearhead, House Favorite.",
-        "presentation_needs": "The head pin wears a crown marker; the rule badge shows a herald's scroll, and the explanation names whether the head pin fell first.",
-        "asset_ids": {
-          "icon": "icon.boss_rule.court_order",
-          "card": "card.boss_rule.court_order",
-          "rarity_treatment": "rarity_treatment.boss_rule.court_order",
-          "activation": "activation.boss_rule.court_order",
-          "sound": "sound.boss_rule.court_order",
-          "reduced_motion": "reduced_motion.boss_rule.court_order"
-        }
-      }
-    },
     {
       "item": {
         "id": "boss_rule.silence",
@@ -506,6 +442,27 @@
           "activation": "activation.boss_rule.rust",
           "sound": "sound.boss_rule.rust",
           "reduced_motion": "reduced_motion.boss_rule.rust"
+        }
+      }
+    },
+    {
+      "id": "boss_rule.court_order",
+      "landed_in": "E18-C29",
+      "design": {
+        "trigger": "In each frame of the boss match, if the head pin (position 1) is not the first pin knocked down (lowest knockdown sequence of roll 1), the frame's Pin Value is halved before Mult. A strike that takes the head pin first is unaffected.",
+        "primitives": [
+          "rule.first_pin_required"
+        ],
+        "pool": "Boss rule: never in a shop; used by its rival in the Royal League spec (docs/ROADMAP.md).",
+        "counterplay": "Pocket accuracy and straight lines into the head pin: Plumb Line, Sweet Spot, Spearhead, House Favorite.",
+        "presentation_needs": "The head pin wears a crown marker; the rule badge shows a herald's scroll, and the explanation names whether the head pin fell first.",
+        "asset_ids": {
+          "icon": "icon.boss_rule.court_order",
+          "card": "card.boss_rule.court_order",
+          "rarity_treatment": "rarity_treatment.boss_rule.court_order",
+          "activation": "activation.boss_rule.court_order",
+          "sound": "sound.boss_rule.court_order",
+          "reduced_motion": "reduced_motion.boss_rule.court_order"
         }
       }
     }

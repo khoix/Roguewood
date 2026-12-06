@@ -271,6 +271,7 @@ func _physics_process(_delta: float) -> void:
 		_rail()
 		_oil_pattern()
 		_lane_push()
+		_inlay(_delta)
 
 ## Bumper Guard: the tracker ruled a rebound at the gutter edge. The ball keeps its
 ## speed down the lane and its sideways speed is mirrored (at least REBOUND_SPEED),
@@ -312,6 +313,19 @@ func _lane_push() -> void:
 	var force := Lane.lane_force(lane_condition, -ball.global_position.z, ball.global_position.x, ball.linear_velocity, ball.mass)
 	if force != Vector3.ZERO:
 		ball.apply_central_force(force)
+
+## Brass Inlay (E18-C29): on the strip the brass wipes the ball's side spin away (the
+## spin about its line of travel), so it runs straight from there; its forward roll is
+## kept. A ball that meets every lane as House Oil is untouched.
+func _inlay(delta: float) -> void:
+	if bool(rules.get("oil_hold", false)) or not Lane.on_inlay(lane_condition, -ball.global_position.z, ball.global_position.x):
+		return
+	var travel := Vector3(ball.linear_velocity.x, 0.0, ball.linear_velocity.z)
+	if travel.length() < 0.01:
+		return
+	var axis := travel.normalized()
+	var side := ball.angular_velocity.dot(axis)
+	ball.angular_velocity -= axis * side * (1.0 - exp(-Lane.INLAY_SPIN_DRAIN * delta))
 
 func observe() -> Dictionary:
 	var contacts := {}

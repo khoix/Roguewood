@@ -82,6 +82,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J03C27 --rendered
       python3 tools/qa.py e2e --journey J03C28
       xvfb-run -a python3 tools/qa.py e2e --journey J03C28 --rendered
+      python3 tools/qa.py e2e --journey J03C29
+      xvfb-run -a python3 tools/qa.py e2e --journey J03C29 --rendered
       python3 tools/qa.py e2e --journey J03C06
       xvfb-run -a python3 tools/qa.py e2e --journey J03C06 --rendered
       python3 tools/qa.py e2e --journey J03C07
@@ -384,6 +386,13 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey JAVS4C --rendered
       python3 tools/qa.py e2e --journey JAVS4B
       xvfb-run -a python3 tools/qa.py e2e --journey JAVS4B --rendered
+  - name: Salvage mastery items and goal ribbons (AV-S5)
+    shard: art
+    run: |
+      for journey in JAVS5C JAVS5P JAVS5B JAVS5S; do
+        python3 tools/qa.py e2e --journey $journey
+        xvfb-run -a python3 tools/qa.py e2e --journey $journey --rendered
+      done
   - name: Salvage Charm identities (AV-S3 checkpoint)
     shard: art
     run: |

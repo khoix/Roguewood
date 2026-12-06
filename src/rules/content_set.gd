@@ -48,6 +48,8 @@ const SETS := {
 	"practice": {"catalogue": "res://content/catalogue.json", "league": "res://content/practice/league.json", "unlocks": LAB_UNLOCKS},
 	# J03C20 only (E18-C20): the Salvage rules and lanes on three short Divisions.
 	"salvage_c20": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/salvage_c20_league.json", "unlocks": "res://content/fixtures/salvage_c20_unlocks.json"},
+	# J03C29 only (E18-C29): the Royal rules and lanes on three short Divisions.
+	"royal_c29": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/royal_c29_league.json", "unlocks": "res://content/fixtures/royal_c29_unlocks.json"},
 }
 ## E18-C23: items written for a League that is not live yet. Every other content set
 ## leaves them out (no shop offers them, the collection does not list them), so House

@@ -25,6 +25,12 @@ extends RefCounted
 ## normal, and nothing is removed from the run. E18-C26: a mended pin modification
 ## keeps working (mended()), and a Quick Fix lifts Rust for the rest of its match
 ## (Tactics.active_rules).
+## E18-C29 adds the Royal rules, which the frame calculation applies (frame_context()):
+## One and Done ends every frame after its first roll (single_roll(): the lab and the
+## simulation throw no second ball; a frame that is not a strike is open, its pins left
+## standing), Court Order halves the frame's Pin Value unless the head pin falls first,
+## and Mult Cap holds the frame's Mult at 20, both after the Charms and before banking,
+## each with its own line in the calculation.
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
 const CLEAN_SWEEP := "boss_rule.lab_clean_sweep"
@@ -32,9 +38,12 @@ const CLEAN_SWEEP := "boss_rule.lab_clean_sweep"
 const KINDS := {"boss_rule.lab_clean_sweep": "clean_sweep", "boss_rule.clean_sweep": "clean_sweep", "boss_rule.dead_straight": "dead_straight",
 	"boss_rule.house_rules": "house_only", "boss_rule.house_pins": "plain_rack",
 	"boss_rule.oil_slick": "hook_scale", "boss_rule.narrow_lane": "lane_width", "boss_rule.strobe": "ring_scale",
-	"boss_rule.frugal_house": "no_item_income", "boss_rule.dull_pins": "pin_value_scale", "boss_rule.rust": "no_mods"}
+	"boss_rule.frugal_house": "no_item_income", "boss_rule.dull_pins": "pin_value_scale", "boss_rule.rust": "no_mods",
+	"boss_rule.one_and_done": "single_roll", "boss_rule.court_order": "first_pin_required", "boss_rule.mult_cap": "mult_cap"}
 const KNOWN := ["boss_rule.lab_clean_sweep", "boss_rule.clean_sweep", "boss_rule.dead_straight", "boss_rule.house_rules", "boss_rule.house_pins",
-	"boss_rule.oil_slick", "boss_rule.narrow_lane", "boss_rule.strobe", "boss_rule.frugal_house", "boss_rule.dull_pins", "boss_rule.rust"]
+	"boss_rule.oil_slick", "boss_rule.narrow_lane", "boss_rule.strobe", "boss_rule.frugal_house", "boss_rule.dull_pins", "boss_rule.rust",
+	"boss_rule.one_and_done", "boss_rule.court_order", "boss_rule.mult_cap"]
+const MULT_CAP := 20
 const PIN_VALUE_SCALE := 0.75
 const HOOK_SCALE := 0.5
 const NARROW_BOARDS := 2
@@ -88,6 +97,10 @@ static func constrain_launch(rule_ids: Array, launch: Dictionary) -> Dictionary:
 
 static func _has(rule_ids: Array, mechanic: String) -> bool:
 	return rule_ids.any(func(r): return kind(r) == mechanic)
+
+## True when One and Done is in force: every frame is a single roll (E18-C29).
+static func single_roll(rule_ids: Array) -> bool:
+	return _has(rule_ids, "single_roll")
 
 ## True when Rust is in force: no ball or pin modification plays.
 static func mods_off(rule_ids: Array) -> bool:
@@ -147,11 +160,18 @@ static func mended(loadout: Dictionary, position: int, item_of: Callable, rule_i
 
 ## The frame context with what the rules change in the calculation: Dull Pins'
 ## pin_value_scale. Unchanged when no rule does.
+## E18-C29: and Royal's: One and Done's single_roll, Court Order's first_pin_required and
+## Mult Cap's mult_cap.
 static func frame_context(rule_ids: Array, context: Dictionary) -> Dictionary:
-	if not _has(rule_ids, "pin_value_scale"):
-		return context
 	var out := context.duplicate(true)
-	out["pin_value_scale"] = PIN_VALUE_SCALE
+	if _has(rule_ids, "pin_value_scale"):
+		out["pin_value_scale"] = PIN_VALUE_SCALE
+	if _has(rule_ids, "single_roll"):
+		out["single_roll"] = true
+	if _has(rule_ids, "first_pin_required"):
+		out["first_pin_required"] = true
+	if _has(rule_ids, "mult_cap"):
+		out["mult_cap"] = MULT_CAP
 	return out
 
 ## What the run is paid for a resolved frame: Frugal House takes every payout out of
@@ -185,6 +205,9 @@ static func bank(rule_ids: Array, result: Dictionary) -> Dictionary:
 				notes.append("Dull Pins: Every pin's Value was cut by a quarter")
 			"no_mods":
 				notes.append("Rust: Every modification was switched off")
+			"single_roll":
+				if result.category != "strike":
+					notes.append("One and Done: The frame ended after its first roll")
 			"no_item_income":
 				var kept := int(paid(rule_ids, result).kept)
 				if kept > 0:
@@ -213,6 +236,12 @@ static func summary(rule_id: String) -> String:
 			return "Dull Pins — every pin's Value is cut by a quarter (rounded down); Charms and Mult are untouched."
 		"no_mods":
 			return "Rust — every ball and pin modification is switched off this match."
+		"single_roll":
+			return "One and Done — every frame is a single roll: a strike, or an open frame with the pins left standing."
+		"first_pin_required":
+			return "Court Order — unless the head pin falls first, the frame's Value is halved."
+		"mult_cap":
+			return "Mult Cap — a frame's Mult is held at %d; Value is never capped." % MULT_CAP
 	return rule_id
 
 ## All rules of a rival (a League champion can carry more than one), as one line.

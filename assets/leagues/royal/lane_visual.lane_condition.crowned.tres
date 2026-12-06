@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[ext_resource type="Shader" path="res://assets/leagues/royal/lane.gdshader" id="1"]
+[resource]
+shader = ExtResource("1")
+shader_parameter/finish = 2
+shader_parameter/oil_end_f = 12.192
+shader_parameter/deck_start_f = 17.288
+shader_parameter/inlay_half_width = 0.06757
+shader_parameter/inlay_end_f = 12.192
+shader_parameter/crown_start_f = 4.572
+shader_parameter/crown_end_f = 13.716

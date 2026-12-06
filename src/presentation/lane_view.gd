@@ -8,6 +8,8 @@ extends Control
 ## - the oil, to where it ends on each side (Long Oil, Two-Tone's short left);
 ## - a dry backend;
 ## - Grit's front 30 ft and Warped Boards' band from 20 to 40 ft, with its push;
+## - Brass Inlay's centre strip to 40 ft and the Crowned Lane's band from 15 to 45 ft,
+##   with its outward push (E18-C29);
 ## - Narrow Lane's lost boards;
 ## - distance marks every 10 ft;
 ## - the lane's description and the rules in force that change the roll.
@@ -22,6 +24,9 @@ const OIL := Color(0.3, 0.62, 1.0)
 const DRY := Color(1.0, 0.62, 0.3)
 const GRIT := Color(0.62, 0.46, 0.3)
 const WARP := Color(0.78, 0.55, 1.0)
+const BRASS := Color(0.96, 0.8, 0.36)
+const CROWN := Color(0.95, 0.5, 0.75)
+const ZONE_COLOURS := {"grit": GRIT, "warp": WARP, "inlay": BRASS, "crown": CROWN}
 const NARROW := Color(0.95, 0.35, 0.3)
 const WOOD := Color("c59a62")
 const WOOD_DARK := Color("8f6a3e")
@@ -49,6 +54,12 @@ static func spec(condition: String, rules: Dictionary, name: String, text: Strin
 	if condition == Lane.WARPED_BOARDS:
 		out.zones.append({"kind": "warp", "from": Lane.WARP_START_F, "to": Lane.WARP_END_F,
 			"label": "Warped · %d–%d ft\npushes it right →" % [_ft(Lane.WARP_START_F), _ft(Lane.WARP_END_F)]})
+	if condition == Lane.INLAY:
+		out.zones.append({"kind": "inlay", "from": 0.0, "to": Lane.INLAY_END_F, "half_width": Lane.INLAY_HALF_WIDTH,
+			"label": "Brass Inlay · 0–%d ft\nno hook on the strip" % _ft(Lane.INLAY_END_F)})
+	if condition == Lane.CROWNED:
+		out.zones.append({"kind": "crown", "from": Lane.CROWN_START_F, "to": Lane.CROWN_END_F,
+			"label": "Crowned · %d–%d ft\npushes it outward" % [_ft(Lane.CROWN_START_F), _ft(Lane.CROWN_END_F)]})
 	return out
 
 static func _ft(metres: float) -> int:
@@ -240,6 +251,28 @@ class LaneMap extends Control:
 							var cx := r.position.x + r.size.x * (0.25 + 0.25 * i)
 							draw_polyline(PackedVector2Array([Vector2(cx - 5, y - 6), Vector2(cx + 3, y), Vector2(cx - 5, y + 6)]), Color(1, 1, 1, 0.9), 2.5)
 						y += step
+				"inlay":
+					# The polished strip down the middle, ending at a clear line.
+					var half := float(zone.get("half_width", Lane.INLAY_HALF_WIDTH))
+					var strip := Rect2(at(-half, 0.0).x, y0, at(half, 0.0).x - at(-half, 0.0).x, y1 - y0)
+					draw_rect(strip, Color(BRASS, 0.85))
+					draw_line(Vector2(strip.position.x, y0), Vector2(strip.position.x, y1), BRASS.darkened(0.35), 1.5)
+					draw_line(Vector2(strip.end.x, y0), Vector2(strip.end.x, y1), BRASS.darkened(0.35), 1.5)
+					draw_line(Vector2(r.position.x, y0), Vector2(r.end.x, y0), Color(BRASS, 0.95), 2.5)
+				"crown":
+					draw_rect(band, Color(CROWN, 0.26))
+					draw_rect(band, Color(CROWN, 0.95), false, 2.0)
+					var mid_x := at(0.0, 0.0).x
+					_dashes(Vector2(mid_x, y0), Vector2(mid_x, y1), Color(CROWN, 0.95))
+					# Chevrons pointing away from the centre on each side: the push outward.
+					var step := maxf(band.size.y / 4.0, 14.0)
+					var y := band.position.y + step * 0.5
+					while y < band.end.y:
+						for sign in [-1.0, 1.0]:
+							for i in 2:
+								var cx: float = mid_x + sign * r.size.x * (0.14 + 0.18 * i)
+								draw_polyline(PackedVector2Array([Vector2(cx - sign * 4, y - 6), Vector2(cx + sign * 4, y), Vector2(cx - sign * 4, y + 6)]), Color(1, 1, 1, 0.9), 2.5)
+						y += step
 		# Narrow Lane: the boards lost at each edge.
 		var edge := float(spec.get("edge", Lane.LANE_HALF_WIDTH))
 		if edge < Lane.LANE_HALF_WIDTH - 0.001:
@@ -300,7 +333,7 @@ class LaneMap extends Control:
 		if bool(spec.get("dry", false)):
 			items.append({"from": maxf(oil_l, oil_r), "to": Lane.DECK_ZONE_F, "color": DRY, "text": "Dry backend\nhooks harder"})
 		for zone in spec.get("zones", []):
-			items.append({"from": float(zone.from), "to": float(zone.to), "color": GRIT if zone.kind == "grit" else WARP, "text": String(zone.label)})
+			items.append({"from": float(zone.from), "to": float(zone.to), "color": ZONE_COLOURS.get(String(zone.kind), WARP), "text": String(zone.label)})
 		if float(spec.get("edge", Lane.LANE_HALF_WIDTH)) < Lane.LANE_HALF_WIDTH - 0.001:
 			items.append({"from": 0.0, "to": F_MAX, "color": NARROW, "text": "Narrow Lane\n2 boards in"})
 		items.sort_custom(func(a, b): return float(a.from + a.to) > float(b.from + b.to))

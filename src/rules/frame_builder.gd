@@ -14,11 +14,12 @@ static func lab_loadout() -> Dictionary:
 		pins[position] = "pin.wood"
 	return {"pins": pins, "charms": []}
 
-## A frame ends on a first-roll strike or after the second roll.
-static func is_complete(reports: Array) -> bool:
+## A frame ends on a first-roll strike or after the second roll; under One and Done
+## (`single_roll`, E18-C29) after the first roll, whatever it left.
+static func is_complete(reports: Array, single_roll: bool = false) -> bool:
 	if reports.size() == 1:
-		return reports[0].roll_result.fallen_positions.size() == 10
-	return reports.size() == 2
+		return single_roll or reports[0].roll_result.fallen_positions.size() == 10
+	return reports.size() == 2 and not single_roll
 
 static func item(catalogue: Dictionary, item_id: String) -> Dictionary:
 	for entry in catalogue.get("items", []):
@@ -32,6 +33,17 @@ static func first_direct(knockdown_log: Dictionary) -> int:
 	var sequence := 1 << 30
 	for entry in knockdown_log.get("knockdowns", []):
 		if entry.cause == "ball" and int(entry.sequence) < sequence:
+			sequence = int(entry.sequence)
+			best = int(entry.position)
+	return best
+
+## The pin a roll knocked down first (lowest knockdown sequence, any cause; 0 if none):
+## Spearhead's and Court Order's test (E18-C29).
+static func first_fallen(knockdown_log: Dictionary) -> int:
+	var best := 0
+	var sequence := 1 << 30
+	for entry in knockdown_log.get("knockdowns", []):
+		if int(entry.sequence) < sequence:
 			sequence = int(entry.sequence)
 			best = int(entry.position)
 	return best
@@ -80,7 +92,7 @@ static func _spread(loadout: Dictionary, catalogue: Dictionary, pins: Array, own
 
 static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, extras: Dictionary = {}, context: Dictionary = {}) -> Dictionary:
 	var errors: Array[String] = []
-	if not is_complete(reports):
+	if not is_complete(reports, bool(context.get("single_roll", false))):
 		errors.append("frame is not complete")
 	var pins: Array = []
 	var owners := {}
@@ -133,7 +145,7 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 				effect_owners.append(extra.id)
 		owners["roll:%d" % int(result.roll_index)] = effect_owners
 		rolls.append({"roll_index": int(result.roll_index), "ball_id": ball.id, "fallen_positions": result.fallen_positions.duplicate(),
-			"accuracy": result.accuracy, "effects": effects, "first_direct": first_direct(report.knockdown_log), "last_fallen": last_fallen(report.knockdown_log),
+			"accuracy": result.accuracy, "effects": effects, "first_direct": first_direct(report.knockdown_log), "last_fallen": last_fallen(report.knockdown_log), "first_fallen": first_fallen(report.knockdown_log),
 			"curved": Lane.is_curved(float(report.launch.spin))})
 		# E18-C22: the thrown card's growth (the modifications it has carried).
 		var roll_growth: Dictionary = loadout.get("roll_growth", {})
@@ -167,6 +179,11 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		frame_context["pin_value_scale"] = float(context.pin_value_scale)
 	if not context.get("rival_rules", []).is_empty():
 		frame_context["rival_rules"] = context.rival_rules.duplicate()
+	for key in ["single_roll", "first_pin_required"]: # E18-C29: One and Done, Court Order
+		if bool(context.get(key, false)):
+			frame_context[key] = true
+	if context.has("mult_cap"): # E18-C29: Mult Cap
+		frame_context["mult_cap"] = int(context.mult_cap)
 	var frame := {"schema_version": 2, "pins": pins, "rolls": rolls, "charms": charms, "context": frame_context}
 	if errors.is_empty():
 		errors.append_array(Rules.validate(frame))
