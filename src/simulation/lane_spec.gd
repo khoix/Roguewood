@@ -154,6 +154,29 @@ const WARP_START_F := 6.096 # 20 ft
 const WARP_END_F := 12.192 # 40 ft
 const WARP_DRIFT := 0.12 # m/s² toward +x (the bowler's right)
 
+## Royal lane conditions (E18-C29). Brass Inlay is a polished strip down the centre five
+## boards (boards 18 to 22, |x| up to 2.5 boards) from the foul line to 40 ft. On it the
+## ball has no friction, so it keeps its speed and cannot hook, and the brass wipes its
+## side spin away (INLAY_SPIN_DRAIN per second): a ball that rolls onto the strip runs
+## straight from there, even past its end. Off the strip it is House Oil.
+## The Crowned Lane is higher along its centre from 15 to 45 ft: a ball off the centre
+## line is pushed away from it, toward the nearer gutter, at CROWN_GAIN m/s² for every
+## metre it is out (so the push grows with the distance, and the centre runs true),
+## whatever its mass. The oil and the hook are unchanged on both.
+const INLAY := "lane_condition.inlay"
+const CROWNED := "lane_condition.crowned"
+const INLAY_HALF_WIDTH := LANE_HALF_WIDTH * 2.0 / 39.0 * 2.5 # five boards across
+const INLAY_END_F := 12.192 # 40 ft
+const INLAY_FRICTION := 0.0
+const INLAY_SPIN_DRAIN := 6.0 # per second: about 5% of the side spin is left after half a second
+const CROWN_START_F := 4.572 # 15 ft
+const CROWN_END_F := 13.716 # 45 ft
+const CROWN_GAIN := 0.6 # m/s² per metre off the centre line
+
+## True when a ball at forward distance f and lane offset x is on Brass Inlay's strip.
+static func on_inlay(condition: String, f: float, x: float) -> bool:
+	return condition == INLAY and f < INLAY_END_F and absf(x) <= INLAY_HALF_WIDTH
+
 ## The lane condition's push on a ball at forward distance f and lane offset x, moving
 ## at `velocity` (m/s, world axes), of the given mass (kg). Zero off the lane's
 ## surface (a ball in a gutter) and outside the condition's zone.
@@ -164,11 +187,15 @@ static func lane_force(condition: String, f: float, x: float, velocity: Vector3,
 		return -Vector3(velocity.x, 0.0, velocity.z) * GRIT_DRAG
 	if condition == WARPED_BOARDS and f >= WARP_START_F and f < WARP_END_F:
 		return Vector3(WARP_DRIFT * mass, 0.0, 0.0)
+	if condition == CROWNED and f >= CROWN_START_F and f < CROWN_END_F:
+		return Vector3(CROWN_GAIN * x * mass, 0.0, 0.0)
 	return Vector3.ZERO
 
 static func ball_friction(f: float, condition: String = "lane.house", x: float = 0.0) -> float:
 	if f >= DECK_ZONE_F:
 		return BALL_PIN_FRICTION
+	if on_inlay(condition, f, x):
+		return INLAY_FRICTION
 	return OIL_FRICTION if f < oil_end(condition, x) else (DRY_BACKEND_FRICTION if condition in DRY_BACKEND else BACKEND_FRICTION)
 
 ## A board is one of the lane's 39 (Narrow Lane moves each gutter edge two in).

@@ -69,6 +69,17 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 				step.symbol = "="
 				step.score = event.score
 				banked = event.score
+			"rule":
+				# E18-C29: Royal's rules in the calculation, after the Charms.
+				value = float(event.pin_value)
+				mult = float(event.mult)
+				step.symbol = "✕"
+				if String(event.rule) == "boss_rule.court_order":
+					var first := int(event.get("first_fallen", 0))
+					step.text = "Court Order: %s, so the Value is halved (%s → %s)" % [
+						"no pin fell" if first == 0 else "pin %d fell first, not the head pin" % first, _n(event.from), _n(value)]
+				else:
+					step.text = "Mult Cap: Mult is held at %s (was %s)" % [_n(mult), _n(event.from)]
 			"after_bank":
 				var owner := _effect_owner(event, frame, owners, names, seen, _owner(event.source, pins, balls, charms, names), true) + _copy_text(event, names)
 				var change := ("+$%s" % _n(event.amount) + (" (%d × $%s for every %d pins this roll)" % [int(event.count), _n(event.base), int(event.per_every)] if event.has("per_every") else "")) if event.op == "payout" else ("grows +%s" % _n(event.amount) if event.op == "grow_value" else "%s %s" % [event.op.replace("_", " "), _n(event.amount)])
@@ -99,6 +110,8 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 					step.text += " (%d × %s%s%s)" % [int(event.count), ADD if event.op != "multiply_mult" else TIMES, _n(event.base), _per_text(String(event.per), names)]
 				if event.has("condition"):
 					step.text += " (%s)" % condition_text(event.condition, facts, names)
+				if event.has("copy_spot"):
+					step.text += " (copies pin %d's Value)" % int(event.copy_spot)
 				if event.has("dulled_from"):
 					step.text += " (Dull Pins: Three quarters of %s, rounded down)" % _n(event.dulled_from)
 				if event.phase == "standing":
@@ -272,6 +285,10 @@ static func condition_text(condition: Dictionary, facts: Dictionary = {}, names:
 					parts.append("match score under half the target" if v else "not behind")
 			"last_fallen":
 				parts.append("fell last" if v == "self" else "%s fell last" % names.get(v, v))
+			"first_fallen":
+				parts.append("fell first" if v == "self" else "%s fell first" % names.get(v, v))
+			"at": parts.append("at spot " + " or ".join(v.map(func(p): return str(int(p)))))
+			"slot": parts.append("in the %s slot" % v)
 			"rebounded": parts.append("rebounded off the gutter" if v else "no rebound")
 			"felled_curved": parts.append("knocked down by a curved roll" if v else "knocked down by a straight roll")
 			"first_hit": parts.append("the first pin the ball hit" if v else "not the first pin hit")

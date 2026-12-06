@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "id": "league.royal_c29",
+  "name": "Royal League (E18-C29 fixture)",
+  "batch": "E18-C29",
+  "note": "Test fixture for J03C29 only (--content=royal_c29): Lord Tally (Mult Cap) on Brass Inlay, the Herald (Court Order) on the Crowned Lane, then the Royal champion (One and Done plus Court Order) on the Crowned Lane, with Wood pins and low targets so assist strikes reach every boss. The rivals are royal.json's, without Career rewards. Not a League players see; the real Royal League goes live after its item batches.",
+  "kit": {
+    "id": "kit.house",
+    "name": "House Kit",
+    "pins": [
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood"
+    ],
+    "deck": [
+      "ball.hook",
+      "ball.hook",
+      "ball.hammer",
+      "ball.hammer",
+      "ball.echo",
+      "ball.echo"
+    ],
+    "money": 6
+  },
+  "divisions": [
+    {
+      "schema_version": 1,
+      "division": 1,
+      "name": "Royal fixture · Division 1",
+      "frames_per_match": 3,
+      "matches": [
+        {
+          "id": "match.c29_d1_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 100
+        },
+        {
+          "id": "match.c29_d1_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 150
+        },
+        {
+          "id": "match.c29_d1_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 200,
+          "rival": "rival.lord_tally",
+          "lane_condition": "lane_condition.inlay"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.lord_tally",
+          "name": "Lord Tally",
+          "initials": "LT",
+          "rule": "boss_rule.mult_cap",
+          "intro": "Lord Tally keeps the royal accounts and trusts no number he cannot write in one line. Under Mult Cap a frame's Mult stops at 20, however many Charms stack it. Value is never capped, so rich pins, heavy Value Charms and a full rack of falling pins carry the score past him.",
+          "reactions": {
+            "entrance": "Twenty, and not a figure more. The ledger insists.",
+            "confident": "Capped. Columns balance so neatly when you lose.",
+            "impressed": "All that from Value alone? Most irregular.",
+            "threatened": "The sum is climbing past my margins.",
+            "defeated": "Entered and initialled. The account is yours.",
+            "victorious": "Audited and found wanting. Do try again."
+          },
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 2,
+      "name": "Royal fixture · Division 2",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.c29_d2_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 250
+        },
+        {
+          "id": "match.c29_d2_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 300
+        },
+        {
+          "id": "match.c29_d2_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 350,
+          "rival": "rival.herald",
+          "lane_condition": "lane_condition.crowned"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.herald",
+          "name": "The Herald",
+          "initials": "TH",
+          "rule": "boss_rule.court_order",
+          "intro": "The Herald announces every ball, and the head pin always goes first. Under Court Order, if the 1-pin is not the first pin knocked down, the frame's Pin Value is halved. Hit the pocket square and early: a straight line, a precise ball, and pins that pay for being first all keep the court in order.",
+          "reactions": {
+            "entrance": "Make way! The head pin first, by order of the court.",
+            "confident": "Out of turn. Half for you, by decree.",
+            "impressed": "The head pin, first, every time. Proper form.",
+            "threatened": "Such order. The court grows uneasy.",
+            "defeated": "Hear ye: the challenger has won the day.",
+            "victorious": "Dismissed, for want of etiquette."
+          },
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 3,
+      "name": "Royal fixture · Division 3",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.c29_d3_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 400
+        },
+        {
+          "id": "match.c29_d3_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 450
+        },
+        {
+          "id": "match.c29_d3_boss",
+          "kind": "boss",
+          "name": "Championship",
+          "target": 500,
+          "rival": "rival.duchess_champion",
+          "lane_condition": "lane_condition.crowned"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.duchess_champion",
+          "name": "The Duchess, Royal Champion",
+          "initials": "TD",
+          "rule": "boss_rule.one_and_done",
+          "extra_rules": [
+            "boss_rule.court_order"
+          ],
+          "of": "rival.duchess",
+          "intro": "The Duchess holds the Royal title night with the Herald at her side, on the crowned lane. Under One and Done every frame is a single roll, and under Court Order the head pin must fall first or the frame's Value is halved. The crown drifts an off-centre ball to the gutter. Only a strike through the pocket, down the middle, will do.",
+          "reactions": {
+            "entrance": "Title night. One roll, head pin first. Do not disappoint me.",
+            "confident": "Off-centre and out of order. Tragic.",
+            "impressed": "Through the pocket, down the middle. Divine.",
+            "threatened": "You strike like you were born to the court.",
+            "defeated": "The crown is yours. Wear it straight.",
+            "victorious": "Crowned? You? Perhaps next season."
+          },
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -228,7 +228,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 				var fallen := _pinfall(rng, roll_index, rack, ball.item_id, spin, plan, run, league.rules(), lane, card_mod)
 				reports.append(_report(roll_index, fallen, rack, ball.item_id, spin, rng, league.rules()))
 				rack = rack.filter(func(p): return p not in fallen)
-				if rack.is_empty() or roll_index == 2:
+				if rack.is_empty() or roll_index == 2 or RivalRules.single_roll(league.rules()): # E18-C29: One and Done
 					break
 			var built := Builder.build(RivalRules.frame_loadout(league.rules(), run.loadout(), run.item), catalogue, reports, {}, RivalRules.frame_context(league.rules(), {"match_frame": match_frame, "strike_streak": run.strike_streak,
 				"match_score": league.match_score, "match_target": league.target(), "rival_rules": league.rules().duplicate(),

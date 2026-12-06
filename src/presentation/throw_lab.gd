@@ -1134,7 +1134,8 @@ func _log_trial(report: Dictionary) -> void:
 
 func _advance() -> void:
 	var report: Dictionary = frame_reports[-1]
-	if roll_index == 1 and not report.knockdown_log.standing.is_empty():
+	# One and Done (E18-C29): the frame ends after its first roll, whatever it left.
+	if roll_index == 1 and not report.knockdown_log.standing.is_empty() and not RivalRules.single_roll(active_rules()):
 		roll_index = 2
 		rack = report.rack_after
 		_new_roll()
