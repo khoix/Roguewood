@@ -1064,9 +1064,13 @@ func _reward(parent: Node) -> TextureRect:
 
 ## Adjacent, stable rule seals; inspectable text remains on the existing button.
 func show_extra_rule_badges(rules: Array) -> void:
-	extra_rule_badges.visible = badge.visible and rules.any(func(r): return RivalArt.rule_badge(r) != null)
-	if extra_rule_badges.get_meta("rules", []) == rules: return
+	# PERF-8: called every frame; the seals' art is looked up only when the rules change.
+	if extra_rule_badges.get_meta("rules", []) == rules:
+		extra_rule_badges.visible = badge.visible and bool(extra_rule_badges.get_meta("any_art", false))
+		return
 	extra_rule_badges.set_meta("rules", rules.duplicate())
+	extra_rule_badges.set_meta("any_art", rules.any(func(r): return RivalArt.rule_badge(r) != null))
+	extra_rule_badges.visible = badge.visible and bool(extra_rule_badges.get_meta("any_art"))
 	for child in extra_rule_badges.get_children():
 		extra_rule_badges.remove_child(child)
 		child.queue_free()

@@ -22,12 +22,20 @@ static func _plain_frame() -> StyleBoxFlat:
 	style.set_content_margin_all(6)
 	return style
 
+var _kit_checked := "-"
+var _kit_has_art := false
 func _process(_delta: float) -> void:
 	if lab.run == null: return
 	visible = lab.state in ["aim", "holding", "rolling", "result", "frame_done"] and not lab.settings_panel.visible and not lab.score_panel.visible and not lab.hud.reaction.visible
 	var ids: Array = lab.run.charms.map(func(entry): return String(entry.item_id))
 	var kit_id: String = lab.content.get("kit", {}).get("id", "")
-	if Assets.slot(kit_id, "in_play") is Texture2D: ids.push_front(kit_id)
+	# PERF-8: whether the kit has art is asked once per kit, not loaded every frame
+	# (at Low texture detail, once its art had been swapped for a copy, every frame
+	# loaded the kit's full-size sheet again).
+	if kit_id != _kit_checked:
+		_kit_checked = kit_id
+		_kit_has_art = Assets.slot(kit_id, "in_play") is Texture2D
+	if _kit_has_art: ids.push_front(kit_id)
 	var signature := str(ids)
 	if signature != _signature:
 		_signature = signature

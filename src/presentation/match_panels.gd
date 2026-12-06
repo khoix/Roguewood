@@ -281,13 +281,22 @@ func show_slip(result: Dictionary, total: int) -> void:
 
 ## The match's rival and rule; practice and early matches name the boss to come.
 ## The rival's latest line (show_quote) follows in landscape.
+var _portrait_for := "" # PERF-8: the rival whose portrait is shown
 func show_rival(rival_entry: Dictionary, rule_line: String, boss_now: bool) -> void:
 	if rival_entry.is_empty():
 		rival_text.text = "Practice · no rival"
 		rival_portrait.texture = null
 		rival_portrait.visible = false
+		_portrait_for = ""
 		return
-	rival_portrait.texture = RivalArt.portrait(rival_entry.get("id", ""), "entrance")
+	# PERF-8 (the owner's phone log, 2026-12-06: "hud 80 ms" at most frame ends and
+	# shops): the portrait is set when the rival changes. Set at every refresh, it put
+	# the full-size art back over Low texture detail's copy, and once that art had been
+	# freed, loaded the rival's sheet again from the pack.
+	var portrait_for := String(rival_entry.get("id", ""))
+	if portrait_for != _portrait_for:
+		_portrait_for = portrait_for
+		rival_portrait.texture = RivalArt.portrait(portrait_for, "entrance")
 	rival_portrait.visible = rival_portrait.texture != null
 	var name_line: String = rival_entry.get("name", "")
 	if regions.get("portrait", true):

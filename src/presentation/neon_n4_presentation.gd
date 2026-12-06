@@ -35,8 +35,6 @@ var hand_status: TextureRect
 var metronome_status: Control
 func _ready() -> void:
  trail.resize(CAPACITY)
- hand = Assets.slot("consumable.steady_hand","icon")
- metronome = Assets.slot("charm.metronome","icon")
  border = StyleBoxFlat.new(); border.bg_color = Color.TRANSPARENT
  border.border_color = Color("64dacb"); border.set_border_width_all(3); border.set_corner_radius_all(8)
  row = HBoxContainer.new(); row.name = "NeonMasteryShopArt"
@@ -47,7 +45,7 @@ func _ready() -> void:
  notice = Label.new(); notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  notice.size_flags_horizontal = Control.SIZE_EXPAND_FILL; notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
  notice.add_theme_font_size_override("font_size",16); row.add_child(notice)
- hand_status = TextureRect.new(); hand_status.name = "SteadyHandStatus"; hand_status.texture = hand
+ hand_status = TextureRect.new(); hand_status.name = "SteadyHandStatus"
  hand_status.custom_minimum_size = Vector2(40,40); hand_status.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
  hand_status.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; hand_status.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
  hand_status.mouse_filter = Control.MOUSE_FILTER_IGNORE; hand_status.hide()
@@ -56,7 +54,7 @@ func _ready() -> void:
  metronome_status.custom_minimum_size = Vector2(40,40); metronome_status.mouse_filter = Control.MOUSE_FILTER_IGNORE; metronome_status.hide()
  lab.card_hand.status_row.add_child(metronome_status)
 func _icon(id: String) -> TextureRect:
- var picture := TextureRect.new(); picture.texture = Assets.slot(id,"icon")
+ var picture := TextureRect.new(); picture.set_meta("item_id", id) # PERF-8: its icon arrives once owned
  picture.custom_minimum_size = Vector2(40,40); picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
  picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
  picture.mouse_filter = Control.MOUSE_FILTER_IGNORE; row.add_child(picture); return picture
@@ -68,6 +66,9 @@ func _process(delta: float) -> void:
  reduced = lab.settings.reduced_motion or lab.settings.reduced_flash
  beat_clock += delta
  has_metronome = lab.run.charms.any(func(e): return e.item_id == "charm.metronome")
+ # PERF-8: small icons, made once each item is in the run (not every run holding
+ # their full sheets).
+ if has_metronome and metronome == null: metronome = Assets.small_icon("charm.metronome")
  var now: Array = lab.run.upgrades.map(func(e): return e.item_id)
  if run_id != lab.run.get_instance_id():
   run_id = lab.run.get_instance_id(); owned = now; ledger_cursor = lab.run.ledger.size()
@@ -81,6 +82,8 @@ func _process(delta: float) -> void:
     _shop_cue(UPGRADES[0],"confirmed_sale",{"amount":int(entry.amount)})
  shop_glyph.enabled = lab.motion.sound.enabled
  trade_icon.visible = UPGRADES[0] in owned; shelf_icon.visible = UPGRADES[1] in owned
+ for picture in [trade_icon, shelf_icon]:
+  if picture.visible and picture.texture == null: picture.texture = Assets.small_icon(String(picture.get_meta("item_id")))
  row.visible = lab.state == "shop" and lab.motion.sound.enabled and (trade_icon.visible or shelf_icon.visible)
  notice.text = "Trade-In · sale values include the bonus" if trade_icon.visible else ""
  if shelf_icon.visible: notice.text += ("\n" if trade_icon.visible else "") + "Specialist · cyan-edged offer"
@@ -101,6 +104,8 @@ func _process(delta: float) -> void:
   lane_id = lab.lane.get_instance_id(); qualified = false; grade = ""; trail_count = 0; trail_cursor = 0
  armed = lab._item_of(lab.armed_tactical) == "consumable.steady_hand" if not lab.armed_tactical.is_empty() else false
  var aiming: bool = lab.state in ["aim","holding"] and not lab.settings_panel.visible and lab.motion.sound.enabled
+ if armed and hand == null:
+  hand = Assets.small_icon("consumable.steady_hand"); hand_status.texture = hand
  hand_status.visible = aiming and armed and hand != null
  metronome_status.visible = aiming and has_metronome and metronome != null
  if metronome_status.visible: metronome_status.queue_redraw()

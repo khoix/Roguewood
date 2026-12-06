@@ -23,7 +23,12 @@ func show_cue(recipe: Resource, reduced: bool, texture: Texture2D, context: Dict
 		material = grey
 	queue_redraw()
 func _process(delta: float) -> void:
+	var was_showing: bool = style != null and age <= style.duration
 	age += delta
+	if style != null and age > style.duration:
+		# PERF-8: a finished cue lets go of its item's art (a full-size sheet).
+		identity = null
+		if not was_showing: return
 	queue_redraw()
 func _draw() -> void:
 	if not enabled or style == null or age > style.duration: return

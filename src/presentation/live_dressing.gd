@@ -35,7 +35,6 @@ func _mural() -> void:
 	var shader := Shader.new()
 	shader.code = "shader_type spatial; render_mode unshaded; uniform sampler2D art:source_color,filter_nearest; void fragment(){ ALBEDO=texture(art,vec2(UV.x,UV.y*0.25)).rgb; }"
 	_mural_material.shader = shader
-	_mural_material.set_shader_parameter("art",load("res://assets/art_direction/lane.png"))
 	_rail_mesh = BoxMesh.new()
 	_rail_mesh.size = Vector3(0.025,0.025,20)
 	_rail_material = StandardMaterial3D.new()
@@ -57,6 +56,10 @@ func dress_static(body: StaticBody3D, dimensions: Vector3, role: String) -> void
 		# shader and materials are kept for the session (PERF-3).
 		_mural()
 		if not league_room:
+			# PERF-8: its art (6 MB) is loaded only where the mural shows, not behind
+			# every League's room.
+			if _mural_material.get_shader_parameter("art") == null:
+				_mural_material.set_shader_parameter("art",load("res://assets/art_direction/lane.png"))
 			_mesh_child(body,_mural_mesh,_mural_material,Lane.world(0,20.5,2.0)-body.position)
 		for side in [-1,1]:
 			_mesh_child(body,_rail_mesh,_rail_material,Lane.world(side*0.77,10,0.06)-body.position)

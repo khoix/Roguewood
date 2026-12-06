@@ -151,7 +151,7 @@ func open(rack: Array, reserves: Array, hint: String, managing: bool = false) ->
 	for i in reserves.size():
 		var entry: Dictionary = reserves[i] if reserves[i] is Dictionary else {}
 		_add(reserves_row, "Reserve_%d" % (i + 1), entry, "R%d" % (i + 1), Vector2(floorf(pin * 1.0), floorf(pin * 0.8)))
-		bench(_tiles[-1])
+		bench(_tiles[-1]) # restock benches a rebuilt reserve the same way
 	if reserves.is_empty():
 		_label(reserves_row, "NoReserves", 16, "No reserve slots")
 	detail.text = hint
@@ -172,13 +172,51 @@ func _fit() -> void:
 	sheet.position = ((viewport_size - sheet.size) * 0.5).floor().max(Vector2.ZERO)
 
 func _add(parent: Control, node_name: String, entry: Dictionary, caption: String, tile_size: Vector2) -> void:
+	_tiles.append(_make(parent, node_name, entry, caption, tile_size))
+
+func _make(parent: Control, node_name: String, entry: Dictionary, caption: String, tile_size: Vector2) -> Button:
 	var tile: Button = make_tile.call(parent, node_name, String(entry.get("item_id", "")), String(entry.get("mod", "")), caption, tile_size, true)
 	_texts[node_name] = String(entry.get("text", "Empty"))
 	_entries[node_name] = entry
 	if String(entry.get("item_id", "")).is_empty():
 		tile.modulate.a = 0.55
 	tile.pressed.connect(func(): select(node_name))
-	_tiles.append(tile)
+	return tile
+
+## PERF-8 (the owner's phone log: about 350 ms for each Move in the shop): after a
+## swap, only the tiles whose pin changed are built again; the others keep their
+## nodes and take their new descriptions. Different places (a reserve slot added)
+## open the view afresh.
+func restock(rack: Array, reserves: Array) -> void:
+	var fresh := {}
+	for position in range(1, rack.size() + 1):
+		fresh["Pin_%d" % position] = rack[position - 1]
+	for i in reserves.size():
+		fresh["Reserve_%d" % (i + 1)] = reserves[i] if reserves[i] is Dictionary else {}
+	if fresh.size() != _tiles.size() or _tiles.any(func(t): return not fresh.has(String(t.name))):
+		open(rack, reserves, detail.text, manage)
+		return
+	_moving = ""
+	for i in _tiles.size():
+		var old: Button = _tiles[i]
+		var node_name := String(old.name)
+		var entry: Dictionary = fresh[node_name]
+		var before: Dictionary = _entries.get(node_name, {})
+		_texts[node_name] = String(entry.get("text", "Empty"))
+		_entries[node_name] = entry
+		if String(entry.get("item_id", "")) == String(before.get("item_id", "")) and String(entry.get("mod", "")) == String(before.get("mod", "")):
+			continue
+		var parent := old.get_parent()
+		var index := old.get_index()
+		parent.remove_child(old)
+		old.queue_free()
+		var reserve := node_name.begins_with("Reserve_")
+		var caption := ("R" if reserve else "") + node_name.get_slice("_", 1)
+		var made := _make(parent, node_name, entry, caption, old.custom_minimum_size)
+		parent.move_child(made, index)
+		if reserve: bench(made)
+		_tiles[i] = made
+	if get_viewport().gui_get_focus_owner() == null: close_button.grab_focus()
 
 ## UI-70 (owner, 2026-12-04: the reserve slots "look too much like the regular pin
 ## slots ... varied ... in a minimalistic way"): a reserve is on the bench, not the

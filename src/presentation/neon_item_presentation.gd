@@ -26,7 +26,7 @@ func _process(delta:float) -> void:
  if lab.state=="rolling":
   var launch:Dictionary=lab.lane.launch
   var id:String=launch.get("ball_id","")
-  if id=="ball.oilskin" and not oil_seen and Assets.slot(id,"activation")!=null:
+  if id=="ball.oilskin" and not oil_seen and Assets.has_art(id,"activation"):
    oil_seen=true
    director._world_cue(id,"oil_hold",lab.screen_point(lab.lane.ball_position()))
   var tracker=lab.lane.tracker
@@ -36,7 +36,7 @@ func _process(delta:float) -> void:
     beam_grade=Lane.grade_accuracy(true,tracker.target_offset()-float(launch.target_x),float(launch.ring_radius),float(lab.lane.rules.get("zone_scale",1.0)))
     if beam_grade in ["sweet","perfect"]:
      beam_age=0;beam_end=lab.lane.ball_position();beam_start=beam_end+Vector3(0,0,1.4)
-   if tracker.rebounded and not rebound_seen and lab.frame_mods.get(lab.roll_index,"")=="ball_mod.bumper_guard" and Assets.slot("ball_mod.bumper_guard","activation")!=null:
+   if tracker.rebounded and not rebound_seen and lab.frame_mods.get(lab.roll_index,"")=="ball_mod.bumper_guard" and Assets.has_art("ball_mod.bumper_guard","activation"):
     rebound_seen=true;rebound_age=0
     rebound_at=lab.lane.ball_position()
     rebound_at.x=signf(rebound_at.x)*lab.lane.gutter_edge()

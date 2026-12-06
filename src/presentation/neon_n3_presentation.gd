@@ -26,6 +26,8 @@ func _process(delta: float) -> void:
  var lane_key: String = preload("res://src/rules/frame_rules.gd").lane_id(lab.frame_context().get("lane_condition", "lane.house"))
  Assets._ensure()
  lane_name = Assets._items.get(lane_key, {}).get("name", lane_key.trim_prefix("lane_condition."))
+ # PERF-8: the Lane Reader's icon, small, once it is owned (not its full sheet for every run).
+ if _chart == null and owns("charm.lane_reader"): _chart = Assets.small_icon("charm.lane_reader")
  if lab.state == "rolling" and lab.lane.tracker != null:
   var tracker = lab.lane.tracker
   if owns("charm.dry_side") and tracker.get("_side_read") and not side_seen:
@@ -67,4 +69,3 @@ var _plate: StyleBoxFlat
 var _chart: Texture2D
 func _ready() -> void:
  _plate = StyleBoxFlat.new();_plate.bg_color = Color("101b2d")
- _chart = Assets.slot("charm.lane_reader","icon")

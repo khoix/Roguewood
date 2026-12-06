@@ -117,10 +117,17 @@ func _manage() -> void:
 	# Move the Grower Pin to the 5-pin: the two swap.
 	await _tap_view(view.move_button)
 	_check(view.move_button.text == "Cancel Move" and view.detail.text.begins_with("Move Grower Pin"), "Move asks where it goes")
+	var untouched: Button = view.tile("Pin_2")
+	var target: Button = view.tile("Pin_5")
 	await _tap_view(view.tile("Pin_5"))
 	for i in 2: await process_frame
 	_check(run.rack[5].item_id == "pin.grower" and run.rack[1].item_id == "pin.wood" and lab.shop_message.begins_with("Swapped Grower Pin and Wood Pin"), "Move swaps the two pins: " + lab.shop_message)
 	_check(view.visible and view.tile("Pin_5").get_node("Selected").visible and shop.toasts.texts().has(lab.shop_message), "the view stays open on the moved pin, and a toast says what happened")
+	# PERF-8: only the two places that changed are built again; the slip under the
+	# view waits for it to close.
+	_check(view.tile("Pin_2") == untouched and view.tile("Pin_5") != target and view.tile("Pin_5").get_index() == 1 and view.tile("Pin_5").get_meta("own_item", "") == "pin.grower",
+		"a Move rebuilds only the two tiles that changed, in their places")
+	_check(lab._shop_stale and not shop.rack_label.text.contains("5 Grower Pin"), "the shop waits for the view to close before it rebuilds")
 	await _capture("ui86_manage")
 	# The Wood in Reserve 1 onto the 3-pin: the capped Wood goes to the reserve with its cap.
 	await _tap_view(view.tile("Reserve_1"))
@@ -142,6 +149,7 @@ func _manage() -> void:
 	await _tap_view(view.sell_button)
 	for i in 2: await process_frame
 	_check(not view.visible and shop.sell_confirm_sheet.visible and shop._sell_pending == "reserve:1", "Sell opens the pin's sale")
+	_check(not lab._shop_stale and shop.rack_label.text.contains("5 Grower Pin"), "closing the view brings the shop up to date: " + shop.rack_label.text)
 	await _tap(shop.sell_confirm)
 	for i in 3: await process_frame
 	_check(run.reserves[0] == null and run.money == money + value, "sold for $%d" % value)

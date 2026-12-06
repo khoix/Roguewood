@@ -1261,12 +1261,26 @@ func _refresh_carousel() -> void:
 		elif int(row.get("titles", 0)) > 0: line = "Champion · %d %s" % [row.titles, "title" if row.titles == 1 else "titles"]
 		elif int(row.get("attempts", 0)) > 0: line = "Best: Division %d" % maxi(1, int(row.best_division))
 		list.append({"name": league.get_item_text(i), "look": look, "subtitle": line, "locked": league.is_item_disabled(i),
-			"trophy": load(trophy_path) if ResourceLoader.exists(trophy_path) else null,
-			"room": load(room_path) if ResourceLoader.exists(room_path) else null})
+			"trophy": _card_art(trophy_path, TROPHY_SIDE), "room": _card_art(room_path, ROOM_SIDE)})
 	for card in pending_cards:
 		list.append({"name": card[1], "look": card[0], "subtitle": "", "locked": false, "pending": true,
-			"trophy": load("res://assets/clubhouse/trophy.house.png"), "room": null})
+			"trophy": _card_art("res://assets/clubhouse/trophy.house.png", TROPHY_SIDE), "room": null})
 	carousel.set_leagues(list, _pending_card if _pending_card >= 0 else league.selected)
+
+## PERF-8 (the owner's phone log, 2026-12-06: the browser lost the game's graphics
+## three times in one run): the cards draw each League's trophy and room a few
+## hundred pixels wide, so they hold copies that size, made once. The full-size art
+## (about 6 MB each, every League's) was kept by the board for as long as the
+## Clubhouse, which stays alive through every run.
+const TROPHY_SIDE := 512
+const ROOM_SIDE := 768
+static var _card_copies := {}
+static func _card_art(path: String, side: int) -> Texture2D:
+	if _card_copies.has(path): return _card_copies[path]
+	if not ResourceLoader.exists(path): return null
+	var made: Texture2D = preload("res://src/presentation/item_assets.gd").shrink(load(path) as Texture2D, side)
+	_card_copies[path] = made
+	return made
 
 ## E22-L01: the League's kits; one that waits for a gate (the Tournament Kit, the
 ## House title) is listed but disabled until the Career has earned it.

@@ -20,8 +20,11 @@ func _process(_delta:float) -> void:
   # Payout & Rack slip only (the row under Inventory repeated them).
   for owned in lab.run.entries():
    var button:Button=lab.shop_panel.sell_button(owned.ref)
-   if button!=null and Assets.slot(owned.entry.mod,"icon")!=null:
-    if not button.has_meta("art_tile"): # UI-12: a Sell tile already shows the host's art at its own size
+   if button!=null and Assets.has_art(owned.entry.mod,"icon"):
+    # UI-12: a Sell tile already shows the host's art at its own size. PERF-8: the
+    # host's icon is set once per host, not every frame.
+    if not button.has_meta("art_tile") and button.get_meta("host_icon","")!=owned.entry.item_id:
+     button.set_meta("host_icon",owned.entry.item_id)
      button.icon=Assets.slot(owned.entry.item_id,"icon")
      button.add_theme_constant_override("icon_max_width",28)
     _badge(button,owned.entry.mod,24 if not button.has_meta("art_tile") else int(button.custom_minimum_size.x*0.24))
@@ -40,20 +43,24 @@ static func dress(body,mod:String,host:String) -> void:
  var current=body.get_node_or_null("ModificationOverlay")
  if current!=null and current.item_id==mod and current.host_id==host:return
  if current!=null:body.remove_child(current);current.queue_free()
- if Assets.slot(mod,"icon")==null:return
+ if not Assets.has_art(mod,"icon"):return
  var resource=Assets.slot(mod,"in_play")
  var overlay=resource.instantiate() if resource is PackedScene else Overlay.new()
  overlay.item_id=mod;overlay.host_id=host;body.add_child(overlay)
 static func _badge(parent:Control,id:String,extent:int) -> void:
  var node:=parent.get_node_or_null("ModificationBadge") as TextureRect
- var texture:=Assets.slot(id,"icon") as Texture2D
- if texture==null:
+ if not Assets.has_art(id,"icon"):
   if node!=null:node.hide()
   return
  if node==null:
   node=TextureRect.new();node.name="ModificationBadge";node.mouse_filter=Control.MOUSE_FILTER_IGNORE
   node.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;node.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
   node.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;parent.add_child(node)
- node.show();node.texture=texture;node.set_meta("item_id",id)
+ # PERF-8 (called every frame for each card in hand): the art is set when the badge's
+ # modification changes. Set every frame, it put the full-size art back over Low
+ # texture detail's copy and, once that art had been let go, loaded its sheet again.
+ if node.get_meta("item_id","")!=id or node.texture==null:
+  node.texture=Assets.slot(id,"icon") as Texture2D;node.set_meta("item_id",id)
+ node.show()
  node.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
  node.offset_left=-extent-4;node.offset_right=-4;node.offset_top=4;node.offset_bottom=extent+4
