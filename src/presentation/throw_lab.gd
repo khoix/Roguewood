@@ -802,14 +802,18 @@ func _build_ring() -> void:
 ## same features and a blank texture for each of its textures, so no art is held.
 ## A few dozen small resources at most. The old lane's own materials are also kept
 ## until the next roll, so a shader is never without a user while a stand-in or a
-## new material takes it up.
+## new material takes it up. The same holds for the League environment and the
+## alley when a new stage replaces them.
 var _kept_materials: Array = []
-static var _kept_shaders := {}
+var _stage_kept: Array = []
+static var _shaders_by_code := {}
 static var _kept_looks := {}
 static var _blank_texture: Texture2D
 
-func _keep_lane_shaders(root: Node) -> Array:
+## Every material drawn under `root`, once each (overrides, surfaces, next passes).
+static func _materials_in(root: Node) -> Array:
 	var seen: Array = []
+	if root == null: return seen
 	for node in root.find_children("*", "GeometryInstance3D", true, false):
 		var shape := node as GeometryInstance3D
 		var list: Array = [shape.material_override, shape.material_overlay]
@@ -821,12 +825,30 @@ func _keep_lane_shaders(root: Node) -> Array:
 		for material in list:
 			while material != null and material not in seen:
 				seen.append(material)
-				if material is ShaderMaterial and material.shader != null:
-					_kept_shaders[material.shader.get_instance_id()] = material.shader
-				elif material is BaseMaterial3D:
-					_keep_look(material)
 				material = material.next_pass
 	return seen
+
+func _keep_lane_shaders(root: Node) -> Array:
+	var seen := _materials_in(root)
+	for material in seen:
+		if material is ShaderMaterial and material.shader != null:
+			if not _shaders_by_code.has(material.shader.code): _shaders_by_code[material.shader.code] = material.shader
+		elif material is BaseMaterial3D:
+			_keep_look(material)
+	return seen
+
+## PERF-8: one Shader for each shader code. Lane finishes carry their own Shader with
+## the same code (a .tres per lane condition), and each League environment makes a
+## new one; the Web build compiles every Shader object anew, so the first boss's lane
+## and each Division's backdrop compiled 5–6 programs again. Newly built art takes
+## the Shader already compiled for its code; a material keeps its parameters when
+## its shader is swapped.
+static func share_shaders(root: Node) -> void:
+	for material in _materials_in(root):
+		if not (material is ShaderMaterial) or material.shader == null: continue
+		var shared: Shader = _shaders_by_code.get(material.shader.code)
+		if shared == null: _shaders_by_code[material.shader.code] = material.shader
+		elif shared != material.shader: material.shader = shared
 
 static func _keep_look(material: BaseMaterial3D) -> void:
 	var parts: PackedStringArray = [material.get_class()]
@@ -854,7 +876,7 @@ static func _keep_look(material: BaseMaterial3D) -> void:
 
 ## Kept stand-ins and shaders (the scratch probe and tests read the count).
 static func kept_shader_count() -> int:
-	return _kept_shaders.size() + _kept_looks.size()
+	return _shaders_by_code.size() + _kept_looks.size()
 
 ## A fresh lane for the next roll; saves the aim checkpoint unless a restore is
 ## rebuilding a lane for a state that is already saved.
@@ -886,11 +908,13 @@ func _new_roll(save: bool = true) -> void:
 		league_theme.dress_lane(lane, lane.lane_condition)
 	else: # E18-C29: a lane drawn in code needs no theme (Royal's, on its fixture League)
 		LeagueTheme.dress_code_finish(lane, lane.lane_condition)
+	share_shaders(lane)
 	if old_lane:
 		# Materials dressed onto the lane after this point (ball art, pin identities
 		# loaded from their .tres) find their shaders still compiled.
-		_kept_materials = _keep_lane_shaders(old_lane)
+		_kept_materials = _keep_lane_shaders(old_lane) + _stage_kept
 		old_lane.free()
+	_stage_kept = []
 	lane.roll_finished.connect(func(report):
 		var at := Time.get_ticks_usec()
 		_on_roll_finished(report)
@@ -2899,7 +2923,15 @@ func _place_prompt() -> void:
 ## the Championship stage).
 func dress_stage(number: int, at_championship: bool) -> void:
 	if league_theme != null:
+		# PERF-8: a new stage's art takes the shaders the old one compiled.
+		var old_environment: Node3D = league_theme.environment
+		var next_stage: Dictionary = league_theme.stage(number, at_championship)
+		var changing: bool = old_environment != null and not next_stage.is_empty() and String(next_stage.environment_id) != league_theme.stage_id
+		var old_materials: Array = _keep_lane_shaders(old_environment) if changing else []
 		league_theme.show_stage(_viewport, number, at_championship)
+		if league_theme.environment != old_environment:
+			_stage_kept += old_materials
+			share_shaders(league_theme.environment)
 		var key := String(league_theme.manifest.get("league_id", "")).trim_prefix("league.")
 		if key in ["house", "neon", "salvage"]:
 			if alley == null:
@@ -2907,7 +2939,9 @@ func dress_stage(number: int, at_championship: bool) -> void:
 				alley.name = "AlleyInterior"
 				_viewport.add_child(alley)
 			if alley.league != key or alley.division != number or alley.championship != at_championship or alley.get_child_count() == 0:
+				_stage_kept += _keep_lane_shaders(alley)
 				alley.build(key, number, at_championship)
+				share_shaders(alley)
 	if backdrop != null and backdrop.has_method("set_stage"):
 		backdrop.set_stage(number, at_championship)
 

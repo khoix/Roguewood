@@ -90,4 +90,34 @@ static func run() -> Array[String]:
 		if kept.diffuse_mode == BaseMaterial3D.DIFFUSE_TOON and kept.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED: stand_in = kept
 	if stand_in == null or stand_in.albedo_texture == sheet or stand_in.albedo_texture == null or stand_in.next_pass != null:
 		failures.append("PERF-8: a stand-in keeps the shader's features with blank art and no next pass")
+	# Art built later takes the Shader already made for the same code, and keeps its
+	# own parameters; other code keeps its own Shader.
+	var code := "shader_type spatial; render_mode unshaded; uniform vec4 perf8_tint; void fragment(){ ALBEDO = perf8_tint.rgb; }"
+	var holder := Node3D.new()
+	var shaded: Array = []
+	for tint in [Color.RED, Color.BLUE]:
+		var shader := Shader.new()
+		shader.code = code
+		var material := ShaderMaterial.new()
+		material.shader = shader
+		material.set_shader_parameter("perf8_tint", tint)
+		var mesh := MeshInstance3D.new()
+		mesh.mesh = QuadMesh.new()
+		mesh.material_override = material
+		holder.add_child(mesh)
+		shaded.append(material)
+	var odd := Shader.new()
+	odd.code = code.replace("unshaded", "unshaded, cull_disabled")
+	var apart := ShaderMaterial.new()
+	apart.shader = odd
+	var other_mesh := MeshInstance3D.new()
+	other_mesh.mesh = QuadMesh.new()
+	other_mesh.material_override = apart
+	holder.add_child(other_mesh)
+	ThrowLab.share_shaders(holder)
+	if shaded[0].shader != shaded[1].shader or apart.shader != odd:
+		failures.append("PERF-8: materials with the same shader code share one Shader; other code keeps its own")
+	if shaded[0].get_shader_parameter("perf8_tint") != Color.RED or shaded[1].get_shader_parameter("perf8_tint") != Color.BLUE:
+		failures.append("PERF-8: a material keeps its parameters when its shader is shared")
+	holder.free()
 	return failures
