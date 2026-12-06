@@ -38,6 +38,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J04 --rendered
       python3 tools/qa.py e2e --journey J05
       xvfb-run -a python3 tools/qa.py e2e --journey J05 --rendered
+      python3 tools/qa.py e2e --journey JUI86
+      xvfb-run -a python3 tools/qa.py e2e --journey JUI86 --rendered
       python3 tools/qa.py e2e --journey J06
       xvfb-run -a python3 tools/qa.py e2e --journey J06 --rendered
       python3 tools/qa.py e2e --journey J07
@@ -128,8 +130,6 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey JUI53 --rendered
       python3 tools/qa.py e2e --journey JUI61
       xvfb-run -a python3 tools/qa.py e2e --journey JUI61 --rendered
-      python3 tools/qa.py e2e --journey JUI86
-      xvfb-run -a python3 tools/qa.py e2e --journey JUI86 --rendered
       python3 tools/qa.py e2e --journey J08A01
       xvfb-run -a python3 tools/qa.py e2e --journey J08A01 --rendered
       xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --path . --script tools/capture_ball_art.gd
