@@ -50,6 +50,11 @@ func snapshot() -> Dictionary:
 	# UI-7: the title screen, while it is up (its start is the whole screen).
 	var title: Control = shell.title
 	out.title = {"visible": title != null and title.is_visible_in_tree(), "at": _point(to_window * title.get_global_rect().get_center()) if title != null else [0, 0]}
+	# UI-87: the install icon (a browser tab, not the Home Screen app) and the platform
+	# the guide would open on, read through the browser.
+	if title != null and title.get("install_button") != null:
+		out.title.install = title.install_button.is_visible_in_tree()
+		out.title.install_platform = preload("res://src/bootstrap/install_guide.gd").default_platform()
 	for pair in [["enter", shell.enter], ["continue", shell.continue_button]]:
 		var button: Button = pair[1]
 		out[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center())}

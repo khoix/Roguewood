@@ -208,6 +208,8 @@ JOURNEYS["JUI61"] = ("res://tests/lane_view_journey.gd", "ROGUEWOOD_UI61_OK", "a
 CONTENT["JUI61"] = "house"
 JOURNEYS["JUI86"] = ("res://tests/shop_notes_journey.gd", "ROGUEWOOD_UI86_OK", "artifacts/ui-86", ("ui86_header", "ui86_toast", "ui86_slip", "ui86_manage", "ui86_landscape"), 900, ["--fixed-fps", "60"])
 CONTENT["JUI86"] = "house"
+JOURNEYS["JUI87"] = ("res://tests/install_guide_journey.gd", "ROGUEWOOD_UI87_OK", "artifacts/ui-87", ("ui87_title", "ui87_android", "ui87_ios", "ui87_landscape"), 300, [])
+CONTENT["JUI87"] = "house"
 JOURNEYS["J03C28"] = ("res://tests/salvage_c28_journey.gd", "ROGUEWOOD_J03C28_OK", "artifacts/e18-c28", (), 1200, ["--fixed-fps", "60"])
 CONTENT["J03C28"] = "salvage_c20"
 # E18-C29: Royal's rules and lanes on the C29 fixture League.
