@@ -9,6 +9,10 @@ signal finished
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const ScoreLog = preload("res://src/rules/score_log.gd")
 const STEP_SEC := 0.3
+## UI-83: a changed Value or Mult swells to this size, then settles, within one step.
+const PULSE := 1.35
+const PULSE_UP := 0.08
+const PULSE_DOWN := 0.16
 const ROLL_COLORS := [Color(0.95, 0.55, 0.25), Color(0.35, 0.8, 1.0)]
 const HIGHLIGHT := Color(1.0, 0.9, 0.3)
 const ICONS := "res://assets/ui/cards/"
@@ -257,15 +261,28 @@ func _reveal() -> void:
 		line.modulate.a = 0.45
 		create_tween().tween_property(line, "modulate:a", 1.0, 0.16)
 	_scroll_to_end()
+	var before := displayed()
 	shown += 1
 	_refresh_counters()
+	var now := displayed()
 	if _accent and _accent.is_running(): _accent.kill()
-	for flash in [_value_number, _mult_number]: flash.modulate = Color.WHITE
-	if not reduced_motion: # the numbers flash; the brass plate keeps its colour
+	for flash in [_value_number, _mult_number]:
+		flash.modulate = Color.WHITE
+		flash.scale = Vector2.ONE
+	# UI-83 (owner, 2026-12-05: "Make the Value and Mult lines pulse each time they are
+	# incremented"): a number that changed swells and settles as it flashes; one that
+	# did not stays still. Reduced motion keeps them still.
+	var changed: Array = []
+	if before.is_empty() or before.pin_value != now.pin_value: changed.append(_value_number)
+	if before.is_empty() or before.mult != now.mult: changed.append(_mult_number)
+	if not reduced_motion and not changed.is_empty(): # the brass plate keeps its colour
 		_accent = create_tween().set_parallel()
-		for flash in [_value_number, _mult_number]:
-			flash.modulate = Color(0.65, 1.0, 0.9)
-			_accent.tween_property(flash, "modulate", Color.WHITE, 0.2)
+		for pulse in changed:
+			pulse.pivot_offset = Vector2(pulse.size.x, pulse.size.y * 0.5) # right-aligned: swells from its right edge
+			pulse.modulate = Color(0.65, 1.0, 0.9)
+			_accent.tween_property(pulse, "modulate", Color.WHITE, PULSE_UP + PULSE_DOWN)
+			_accent.tween_property(pulse, "scale", Vector2.ONE * PULSE, PULSE_UP).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_accent.tween_property(pulse, "scale", Vector2.ONE, PULSE_DOWN).set_delay(PULSE_UP).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	rack_view.queue_redraw()
 	if shown >= steps.size():
 		_finish()
@@ -397,17 +414,22 @@ func _fit_counters() -> void:
 	while px > 16 and _measure(counters.text, px) > room:
 		px -= 2
 	counters.add_theme_font_size_override("font_size", px)
-	# The tally keeps the same fixed width; its numbers shrink together to fit it.
-	_tally.custom_minimum_size.x = room
-	var unit := _measure("VALUE", TALLY_UNIT) + _measure("×", _counter_size) + 16.0
+	# The tally keeps one fixed width; its numbers shrink together to fit it.
+	# UI-84 (owner, 2026-12-05: "just the Value and Mult at 1.2x"): Value and Mult, with
+	# their units, are 1.2 times the old counters' size, and so the tally's width; the
+	# total on its plate keeps the old size.
+	var big := int(round(_counter_size * TALLY_SCALE))
+	var tally_room := _measure("999 Value\n× 999 Mult", big)
+	_tally.custom_minimum_size.x = tally_room
+	var unit := _measure("VALUE", TALLY_UNIT) + _measure("×", big) + 16.0
 	var widest: String = [_value_number.text, _mult_number.text].reduce(func(a, b): return a if a.length() >= b.length() else b)
-	var n := _counter_size
-	while n > 16 and _measure(widest, n) + unit > room:
+	var n := big
+	while n > 16 and _measure(widest, n) + unit > tally_room:
 		n -= 2
 	for label in [_value_number, _mult_number]:
 		label.add_theme_font_size_override("font_size", n)
 	var t := _counter_size
-	while t > 16 and _measure(_total_number.text, t) + 20.0 > room:
+	while t > 16 and _measure(_total_number.text, t) + 20.0 > tally_room:
 		t -= 2
 	_total_number.add_theme_font_size_override("font_size", t)
 	# UI-82: the plate keeps its full-size height whatever the total's size (or none).
@@ -506,7 +528,8 @@ const VALUE_INK := Color("95d9cb")
 const MULT_INK := Color("ff8f8f")
 const BRASS := Color("e7bc70")
 const IVORY := Color("f4e6cd")
-const TALLY_UNIT := 15
+const TALLY_SCALE := 1.2 # UI-84
+const TALLY_UNIT := 18 # UI-84: 15 × 1.2
 var _tally: VBoxContainer
 var _value_number: Label
 var _mult_number: Label

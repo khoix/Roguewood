@@ -105,6 +105,32 @@ func _run() -> void:
 	await process_frame
 	_check(absf(at_first - at_end) < 0.5 and hidden_total and panel._total_plate.modulate.a == 1.0,
 		"UI-82: Value sits at %.0f at step 1 and %.0f with the total; the plate waits unseen" % [at_first, at_end])
+	# UI-84: Value and Mult are 1.2 times the counters' size; the total keeps it.
+	var big := int(round(panel._counter_size * panel.TALLY_SCALE))
+	_check(panel._value_number.get_theme_font_size("font_size") <= big and panel._value_number.get_theme_font_size("font_size") > panel._counter_size
+		and panel._total_number.get_theme_font_size("font_size") <= panel._counter_size,
+		"UI-84: Value at %d px (counters %d), the total at %d px" % [panel._value_number.get_theme_font_size("font_size"), panel._counter_size, panel._total_number.get_theme_font_size("font_size")])
+	# UI-83: replaying a step that changes only one number pulses that number alone.
+	var pulse_at := -1
+	for i in range(1, panel.steps.size()):
+		var a: Dictionary = panel.steps[i - 1]
+		var b: Dictionary = panel.steps[i]
+		if (a.pin_value != b.pin_value) != (a.mult != b.mult):
+			pulse_at = i
+			break
+	if pulse_at > 0 and not panel.reduced_motion:
+		var mult_only: bool = panel.steps[pulse_at].mult != panel.steps[pulse_at - 1].mult
+		panel.shown = pulse_at
+		panel.playing = true
+		panel._reveal()
+		await process_frame
+		await process_frame
+		var grew: Label = panel._mult_number if mult_only else panel._value_number
+		var still: Label = panel._value_number if mult_only else panel._mult_number
+		_check(grew.scale.x > 1.05 and is_equal_approx(still.scale.x, 1.0),
+			"UI-83: step %d pulses %s alone (%.2f, the other %.2f)" % [pulse_at, "Mult" if mult_only else "Value", grew.scale.x, still.scale.x])
+		panel.skip()
+		for i in 30: await process_frame
 	var first: Button = lab.card_hand.buttons.values()[0]
 	var kept: String = lab.keep_card
 	await _tap(first)
