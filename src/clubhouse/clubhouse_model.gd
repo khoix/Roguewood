@@ -132,7 +132,7 @@ static func inspect(entry: Dictionary, catalogue: Dictionary) -> String:
 	var lines: Array = ["%s · %s %s · %s" % [entry.name, String(entry.rarity).capitalize(), CATEGORY_NAMES.get(entry.category, entry.category).trim_suffix("s"), STATE_NAMES[entry.state]]]
 	match entry.state:
 		"locked":
-			lines.append("Unlock: " + entry.requirement + ". It then joins the pool from your next run.")
+			lines.append("Unlock: " + String(entry.requirement).trim_suffix(".") + ". It then joins the pool from your next run.")  # a goal's text ends in its own full stop
 		"available":
 			lines.append("In the pool; not owned in a run yet.")
 		_:
