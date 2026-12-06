@@ -64,21 +64,58 @@ class InstallGlyph extends Control:
 	func _init(glyph: String = "install") -> void:
 		kind = glyph
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-	func _line(points: Array, u: float, origin: Vector2) -> void:
+	## A stroke with round caps and joins (UI-87, the owner's reference icon).
+	func _line(points: Array, u: float, origin: Vector2, weight: float = 2.0) -> void:
 		var out := PackedVector2Array()
 		for p in points: out.append(origin + Vector2(p[0], p[1]) * u)
-		draw_polyline(out, color, maxf(2.0, u * 2.0))
+		var width := maxf(2.0, u * weight)
+		draw_polyline(out, color, width)
+		for at in out: draw_circle(at, width * 0.5, color)
+	func _shape(parts: Array, cuts: Array, u: float, origin: Vector2, fill: Color) -> void:
+		var shapes: Array = [parts[0]]
+		for part in parts.slice(1):
+			var merged: Array = []
+			for shape in shapes: merged.append_array(Geometry2D.merge_polygons(shape, part))
+			shapes = merged.filter(func(poly): return not Geometry2D.is_polygon_clockwise(poly))
+		for cut in cuts:
+			var kept: Array = []
+			for shape in shapes: kept.append_array(Geometry2D.clip_polygons(shape, cut))
+			shapes = kept.filter(func(poly): return not Geometry2D.is_polygon_clockwise(poly))
+		for shape in shapes:
+			var placed := PackedVector2Array()
+			for point in shape: placed.append(origin + point * u)
+			draw_colored_polygon(placed, fill)
+	static func _ellipse(centre: Vector2, radii: Vector2, turn: float = 0.0, steps: int = 28) -> PackedVector2Array:
+		var out := PackedVector2Array()
+		for i in steps:
+			var a := TAU * i / steps
+			out.append(centre + Vector2(cos(a) * radii.x, sin(a) * radii.y).rotated(turn))
+		return out
 	func _box(a: Vector2, b: Vector2, u: float, origin: Vector2) -> void:
 		_line([[a.x, a.y], [b.x, a.y], [b.x, b.y], [a.x, b.y], [a.x, a.y]], u, origin)
 	func _draw() -> void:
 		var u := minf(size.x, size.y) / 24.0
 		var o := (size - Vector2.ONE * 24.0 * u) * 0.5
 		match kind:
-			"install": # a phone with an arrow coming down into it
-				_box(Vector2(6, 2), Vector2(18, 22), u, o)
-				_line([[12, 6], [12, 14]], u, o)
-				_line([[8.5, 10.5], [12, 14], [15.5, 10.5]], u, o)
-				_line([[10, 18.5], [14, 18.5]], u, o)
+			"install": # the owner's reference: an arrow down into an open tray
+				_line([[12, 3.5], [12, 14.5]], u, o, 2.6)
+				_line([[7.5, 10], [12, 14.5], [16.5, 10]], u, o, 2.6)
+				_line([[4.5, 14.5], [4.5, 18], [5.2, 19.6], [6.8, 20.3], [17.2, 20.3], [18.8, 19.6], [19.5, 18], [19.5, 14.5]], u, o, 2.6)
+			"android": # the Android robot's head: dome, antennae, eyes
+				var green := Color("3ddc84")
+				var dome := PackedVector2Array()
+				for i in 25: dome.append(o + (Vector2(12, 18) + Vector2.from_angle(PI + PI * i / 24.0) * 10.0) * u)
+				draw_colored_polygon(dome, green)
+				for side in [-1.0, 1.0]:
+					var foot := o + Vector2(12 + side * 5.2, 9.6) * u
+					var tip := o + Vector2(12 + side * 7.6, 4.6) * u
+					draw_line(foot, tip, green, maxf(2.0, u * 1.4))
+					draw_circle(tip, maxf(1.0, u * 0.7), green)
+					draw_circle(o + Vector2(12 + side * 4.4, 13.6) * u, 1.3 * u, Color("101820"))
+			"apple": # an apple with a bite and a leaf
+				_shape([_ellipse(Vector2(9.1, 14.6), Vector2(6.3, 7.4)), _ellipse(Vector2(14.9, 14.6), Vector2(6.3, 7.4)), _ellipse(Vector2(12, 12.5), Vector2(6, 5))],
+					[_ellipse(Vector2(22.4, 12.2), Vector2(3.6, 3.6))], u, o, color)
+				_shape([_ellipse(Vector2(14.2, 4.4), Vector2(1.7, 3.5), 0.72)], [], u, o, color)
 			"kebab":
 				for y in [5.0, 12.0, 19.0]: draw_circle(o + Vector2(12, y) * u, 2.4 * u, color)
 			"add_home":
@@ -253,7 +290,27 @@ func _ready() -> void:
 func _tab(row: Node, node_name: String, words: String, group: ButtonGroup, which: String) -> Button:
 	var tab := Button.new()
 	tab.name = node_name
-	tab.text = words
+	tab.tooltip_text = words
+	# The platform's logo beside its name (owner, 2026-12-06).
+	var face := HBoxContainer.new()
+	face.name = "Face"
+	face.alignment = BoxContainer.ALIGNMENT_CENTER
+	face.add_theme_constant_override("separation", 8)
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tab.add_child(face)
+	var logo := InstallGlyph.new("android" if which == "android" else "apple")
+	logo.name = "Logo"
+	logo.color = IVORY
+	logo.custom_minimum_size = Vector2(26, 26)
+	logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	face.add_child(logo)
+	var label := Label.new()
+	label.name = "Words"
+	label.text = words
+	label.add_theme_font_size_override("font_size", 18)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.add_child(label)
 	tab.toggle_mode = true
 	tab.button_group = group
 	tab.custom_minimum_size = Vector2(0, 52)
@@ -270,9 +327,9 @@ func show_platform(which: String) -> void:
 	for tab in [android_tab, ios_tab]:
 		var chosen: bool = tab.button_pressed
 		tab.modulate = Color.WHITE if chosen else Color(1, 1, 1, 0.62)
-		for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-			if chosen: tab.add_theme_color_override(state, BRASS)
-			else: tab.remove_theme_color_override(state)
+		var words: Label = tab.get_node("Face/Words")
+		if chosen: words.add_theme_color_override("font_color", BRASS)
+		else: words.add_theme_color_override("font_color", IVORY)
 	browser.text = STEPS[platform].browser
 	phone.platform = platform
 	phone.queue_redraw()
@@ -388,7 +445,8 @@ static func default_platform() -> String:
 		return "ios" if bool(apple) else "android"
 	return "ios" if OS.has_feature("ios") else "android"
 
-## The title's round-cornered brass icon button for the guide, top right.
+## The title's round-cornered brass icon button for the guide, top right: an arrow
+## down into a tray (the owner's reference icon, 2026-12-06).
 static func make_button() -> Button:
 	var button := Button.new()
 	button.name = "InstallButton"

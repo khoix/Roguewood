@@ -47,6 +47,7 @@ func _run() -> void:
 	var corner := Rect2(Vector2(canvas.x - 110, 0), Vector2(110, 110))
 	_check(corner.encloses(icon.get_global_rect()), "the install icon sits at the top right (%s)" % icon.get_global_rect())
 	_check(icon.get_index() > title.start.get_index(), "the icon is above the full-screen start")
+	_check(icon.get_node("Glyph").kind == "install", "the icon is the arrow into a tray")
 	await _capture("ui87_title")
 	# A tap on the icon opens the guide; the game does not start.
 	await _tap(icon)
@@ -58,6 +59,8 @@ func _run() -> void:
 	_check(words.size() == 4, "four Android steps (%d)" % words.size())
 	_check(words.size() == 4 and words[0].contains("three dots") and words[1].contains("Add to Home screen") and words[2].contains("Install") and words[3].contains("Home screen"), "Android: Chrome's menu, Add to Home screen, Install, play (%s)" % str(words))
 	_check(guide.browser.text == "In Chrome" and guide.phone.platform == "android", "Android: In Chrome, the phone rings Chrome's menu")
+	_check(guide.android_tab.get_node("Face/Logo").kind == "android" and guide.ios_tab.get_node("Face/Logo").kind == "apple", "the tabs carry the Android and Apple logos")
+	_check(guide.android_tab.get_node("Face/Words").text == "Android" and guide.ios_tab.get_node("Face/Words").text == "iPhone & iPad", "the tabs' names beside their logos")
 	for row in guide.steps.get_children():
 		_check(row.get_node("Icon/Glyph").kind != "", "%s has its icon" % row.name)
 	_check(guide.android_tab.has_focus(), "focus is on the guide's Android tab")
