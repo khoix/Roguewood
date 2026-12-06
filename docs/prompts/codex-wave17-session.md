@@ -45,6 +45,8 @@ Claude fixed these mid-wave. Three touched files in your lane; read their handof
 ## Order
 **Salvage's art comes first and is this wave's goal** (owner, 2026-12-03). Salvage is live with 11 of its 32 items painted; the other 21 show placeholder art in every League's shop. Do not start Royal (steps 4 and 5) until AV-S3, AV-S4 and AV-S5 are all pushed, with every Salvage item's `artwork` and `effects_audio` flags on. Royal is not live until after Claude's Royal batches, so its art is not yet needed. In each report, give the count of Salvage items with finished art (now 11 of 32).
 
+**Reassigned (owner, 2026-12-06):** Claude finishes Salvage's art while you are away: the rest of AV-S4 (Repair Bench and Scrap Stall's effects and sound, the Salvage Kit's) and all of AV-S5, with the mastery art generated outside Codex. AV-S3 and your AV-S4 work stand. When you return, check docs/AI-HANDOFF.md: if Salvage's 32 are finished, skip steps 1 to 3 and start Royal (step 4).
+
 1. **AV-S3, Salvage's six initial Charms** (E17-D20): Tin Tally, Rubber Band, Cast Iron, Workshop, Bare Metal, Scrap Dealer. What each does: handoffs/E18-C25.md (and E18-C23.md).
 2. **AV-S4, the repair pieces and upgrades** (E17-D21, E17-D22), with the Salvage Kit's card (`kit.salvage`, E17-D17):
    - Patched Pin, Patch, Quick Fix, Strip and Refit, Elbow Grease, Repair Bench, Scrap Stall. What they do: handoffs/E18-C26.md and E18-C27.md.
