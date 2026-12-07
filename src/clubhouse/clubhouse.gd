@@ -18,6 +18,7 @@ const Career = preload("res://src/persistence/career_profile.gd")
 const ItemAssets = preload("res://src/presentation/item_assets.gd")
 const ScoreLog = preload("res://src/rules/score_log.gd")
 const RulesText = preload("res://src/presentation/rules_text.gd")
+const RivalLines = preload("res://src/presentation/rival_lines.gd")
 const TABS := ["board", "binder", "trophies", "goals"]
 const TAB_NAMES := {"board": "League Board", "binder": "Binder", "trophies": "Trophies", "goals": "Goals"}
 const FONT_SIZE := 22 # readable at phone size on the 720-wide portrait canvas
@@ -1461,38 +1462,15 @@ func _trophy_piece(slot: Dictionary, width: float) -> Control:
 	words.add_theme_color_override("font_color", Color("24180e") if slot.earned else Color("7d8a89"))
 	plate.add_child(words)
 	piece.add_child(plate)
-	var space := Control.new()
-	space.custom_minimum_size.y = 4
-	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	piece.add_child(space)
-	# UI-91 (owner, 2026-12-07: "Keep it to a name/label, one brief line under that,
-	# then let the player tap them to open a preview card"): one short status line;
-	# the whole story is in the preview.
-	var brief := Label.new()
-	brief.name = "Brief"
-	brief.text = _brief(slot)
-	brief.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	brief.clip_text = true
-	brief.custom_minimum_size.x = width
-	brief.add_theme_font_size_override("font_size", 14)
-	brief.add_theme_color_override("font_color", Color("e3cf9f") if slot.earned else Color("7f8c8b"))
-	piece.add_child(brief)
+	# UI-92 (owner, 2026-12-07: "If the captions aren't providing unique details,
+	# remove them"): the nameplate only; a silhouette already says not won, and the
+	# preview tells the story.
 	var bottom := Control.new()
 	bottom.custom_minimum_size.y = 6
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	piece.add_child(bottom)
 	_tappable(piece, func(): _open_trophy(slot, piece))
 	return piece
-
-const KIND_NAMES := {"trophy": "League title", "plaque": "Rival plaque", "ribbon": "Mastery ribbon", "decoration": "Clubhouse"}
-
-## A piece's status, a few words.
-static func _brief(slot: Dictionary) -> String:
-	match String(slot.kind):
-		"trophy": return String(slot.detail) if slot.earned else "Not won yet"
-		"plaque": return "Cleared" if slot.earned else "Not cleared yet"
-		"ribbon": return "Earned" if slot.earned else "Not earned yet"
-	return "Installed" if slot.earned else "Not earned yet"
 
 ## A shelf piece opens on a tap (not a drag that scrolled the page) or on Enter, and
 ## shows a brass ring while it has keyboard focus.
@@ -1514,8 +1492,10 @@ func _tappable(piece: Control, open: Callable) -> void:
 			piece.accept_event()
 			open.call())
 
-## UI-91: a shelf piece in the preview card: its picture, name, kind, a state pill and
-## how it was or is won.
+## UI-91: a shelf piece in the preview card. UI-92: under its picture and name, only
+## what the shelf cannot show: a short line (its League and Division, the number of
+## Divisions, the kind of goal), its record or what earns it, what it opened, and a
+## line from the rival it is about.
 func _open_trophy(slot: Dictionary, from: Control) -> void:
 	_clear(binder_art)
 	_clear(binder_sheet)
@@ -1523,20 +1503,56 @@ func _open_trophy(slot: Dictionary, from: Control) -> void:
 	if not slot.earned and picture is TextureRect:
 		picture.modulate = Color(0.0, 0.02, 0.03, 0.8)
 	binder_art.add_child(picture)
-	binder_detail.text = "%s · %s\n%s" % [slot.name, KIND_NAMES.get(slot.kind, ""), slot.detail]
+	var story := Model.story(slot, career, graph)
 	var title := _sheet_label("SheetName", slot.name, roundi((28 if _narrow else 30) * TEXT_SCALE), Color("f4e9cf"))
 	title.add_theme_constant_override("outline_size", 4)
 	title.add_theme_color_override("font_outline_color", Color("0b1418"))
-	_sheet_label("SheetMeta", String(KIND_NAMES.get(slot.kind, "")).to_upper(), roundi(15 * TEXT_SCALE), Color("d8b873"))
-	binder_sheet.add_child(_state_chip(("◆  " + _brief(slot)).to_upper() if slot.earned else "×  " + _brief(slot).to_upper(),
-		Color("f0d99b") if slot.earned else Color("8c939e"), slot.earned))
+	if not String(story.meta).is_empty():
+		_sheet_label("SheetMeta", String(story.meta).to_upper(), roundi(15 * TEXT_SCALE), Color("d8b873"))
+	var lines: Array = [slot.name, story.meta]
+	if not story.tiles.is_empty():
+		var tiles := HBoxContainer.new()
+		tiles.name = "SheetRecord"
+		tiles.add_theme_constant_override("separation", 8)
+		tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for tile in story.tiles:
+			tiles.add_child(stat_tile(tile[0], tile[1], TEXT_SCALE))
+			lines.append("%s %s" % tile)
+		binder_sheet.add_child(tiles)
 	binder_sheet.add_child(_sheet_rule())
-	var caption_text := "Reward" if slot.kind == "ribbon" and slot.earned else ("Record" if slot.earned else "To earn")
-	binder_sheet.add_child(_sheet_box("SheetStory", caption_text, Color("d8b873") if slot.earned else Color("95d9cb"), slot.detail))
+	for box in story.boxes:
+		binder_sheet.add_child(_sheet_box(box.name, box.caption, Color("d8b873") if box.earned else Color("95d9cb"), box.body))
+		lines.append("%s: %s" % [box.caption, box.body])
+		if box.name == "SheetStory" and not story.progress.is_empty():
+			var bar := progress_row(story.progress.now, story.progress.of, story.progress.note)
+			bar.name = "SheetProgress"
+			bar.get_node("Count").add_theme_font_size_override("font_size", roundi(18 * TEXT_SCALE))
+			binder_sheet.add_child(bar)
+			lines.append("%d/%d" % [story.progress.now, story.progress.of])
+	if not story.quote.is_empty():
+		var said := _rival_says(story.quote.rival, story.quote.mood, slot.id)
+		if not said.is_empty():
+			binder_sheet.add_child(_quote_box(said, String(graph.rivals.get(story.quote.rival, {}).get("name", ""))))
+			lines.append("“%s”" % said)
+	binder_detail.text = "\n".join(lines.filter(func(l): return not String(l).is_empty()))
 	_preview_from = from
 	binder_preview.show()
 	_place_preview()
 	preview_close.grab_focus()
+
+## UI-92: one of the rival's lines for a mood, the same one each time this piece opens.
+func _rival_says(rival_id: String, mood: String, salt: String) -> String:
+	var rival: Dictionary = graph.get("rivals", {}).get(rival_id, {})
+	var options := RivalLines.candidates({"id": rival_id, "reactions": rival.get("reactions", {})}, mood)
+	return String(options[absi(hash(salt + mood)) % options.size()]) if not options.is_empty() else ""
+
+## The line in quotes, signed by the rival underneath.
+func _quote_box(line: String, who: String) -> PanelContainer:
+	var box := _sheet_box("SheetQuote", "— " + who, Color("e8a2b8"), "“%s”" % line)
+	var column := box.get_child(0)
+	column.move_child(column.get_node("Label"), -1)
+	(column.get_node("Body") as Label).add_theme_color_override("font_color", Color("f4e9cf"))
+	return box
 
 ## Each goal: its name beside a compact Follow button, what it asks, and a
 ## progress bar with its count.

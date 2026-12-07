@@ -37,7 +37,7 @@ static func read(path: String) -> Dictionary:
 ## objectives, league_of_set, items_by_gate, availability}.
 static func build(registry: Dictionary, catalogue: Dictionary, sources: Dictionary) -> Dictionary:
 	var graph := {"errors": [], "gates": {}, "leagues": {}, "objectives": [], "league_of_set": {}, "items_by_gate": {}, "availability": {}, "counters": {},
-		"rivals": {}, "cosmetics": []}
+		"rivals": {}, "champions": {}, "cosmetics": []}
 	var errors: Array = graph.errors
 	if int(registry.get("schema_version", 0)) != 1:
 		errors.append("unlock registry needs schema_version 1")
@@ -120,9 +120,21 @@ static func build(registry: Dictionary, catalogue: Dictionary, sources: Dictiona
 			need.call(gate, league_id)
 		for gate in league.championship.gates:
 			award.call(gate, "championship", league_id)
-		for rival in sources.get(league_id, {}).get("rivals", []):
-			# Names for the Clubhouse (E16); provisional encounter fixtures get no plaque.
-			graph.rivals[rival.id] = {"name": rival.get("name", rival.id), "league": league_id, "plaque": not league.get("provisional_rivals", false)}
+		var source_rivals: Array = sources.get(league_id, {}).get("rivals", [])
+		var source_bosses: Array = sources.get(league_id, {}).get("bosses", [])
+		for i in source_rivals.size():
+			var rival: Dictionary = source_rivals[i]
+			# UI-92: the Division a rival first bosses, and the League's last boss (its
+			# champion), for the trophy case's stories and quotes.
+			var division := int(source_bosses[i].get("division", 1)) if i < source_bosses.size() else 1
+			if graph.rivals.has(rival.id):
+				graph.rivals[rival.id].division = mini(int(graph.rivals[rival.id].division), division)
+			else:
+				# Names for the Clubhouse (E16); provisional encounter fixtures get no plaque.
+				graph.rivals[rival.id] = {"name": rival.get("name", rival.id), "league": league_id, "plaque": not league.get("provisional_rivals", false),
+					"division": division, "reactions": rival.get("reactions", {})}
+			if division >= int(graph.champions.get(league_id, {}).get("division", 0)):
+				graph.champions[league_id] = {"rival": rival.id, "division": division}
 			for gate in rival.get("first_clear", {}).get("unlocks", []):
 				award.call(gate, "boss", "%s:%s" % [league_id, rival.id])
 	for objective in graph.objectives:
