@@ -269,15 +269,31 @@ Base: `claude/roguewood-build` at the "Wave 17 closed" commit. Codex merges it i
   - **The pieces:** Royal's four rivals (E21-R11 to R13 and the champion; carried from Wave 17), its painted theme (E22-L04-ART; carried), and AV-R1, the art for DC-R1's six items (E17-D25), then each later batch's.
   - **Codex's pieces:** as its brief (docs/prompts/codex-wave18-session.md), limited to what the owner assigns it.
   - **Nano's pieces** (Claude's lane, as AV-S5 was): Claude writes the Nano prompts from the briefs and presentation needs, the owner generates the images, and Claude integrates them (asset slots, imports and `tools/web_textures.py`, effects, sound, reduced motion, flags, an art journey, docs/art/ASSET-LEDGER.md with the source recorded as Nano).
+  - **Assignment (owner, 2026-12-07): Nano until Thursday 2026-12-10.** Every art task that previously went to Codex is Nano's (Claude prompts and integrates) until then: Royal's four rivals, its painted theme, AV-R1 and AV-R2.
 - **The owner's part:** phone checks carried from Wave 17 (the Binder, the trophy case, page loads after WEB-SW1, PERF-7's throw stalls); merging the "Wave 17 closed" PR.
+- **Kits across Leagues (owner, 2026-12-07; decided; recorded only, not started until the owner says).**
+  - **Background:** kits are starting loadouts (a run's starting rack, deck of ball cards and cash). The design (Roguewood-Game-Plan.md, lines 195, 296 and 431) makes them the between-run reward that replaces permanent upgrades: about ten kits, each with its own trade-off, chosen before a run. As built they give little choice: the League Board's kit picker lists only the chosen League's kits (content/leagues/<league>.json "kits"; src/bootstrap/bootstrap.gd, `_refresh_kits`); Neon and Salvage have one kit each; House adds the Tournament Kit after its title, and Royal will add the Court Kit after its title (E22-L04).
+  - **KIT-FIX, the locked-kit label (a bug; part of E22-L04):** a locked kit always reads "· win the House League title" (bootstrap.gd, `_refresh_kits`). Name the kit's own gate instead, so the Court Kit reads "win the Royal League title".
+  - **KIT-2, a title kit for Neon and Salvage:** each gets a second kit, gated on its championship (`gate.neon_champion`, `gate.salvage_champion`), as the Tournament Kit and the Court Kit are.
+    - Propose each kit's loadout and trade-off to the owner before writing it.
+    - It needs kit art: ask the owner whether Codex or Nano makes it under the Wave 18 art split.
+  - **KIT-1, kits carry across Leagues:** a kit, once unlocked, can be chosen in any live League.
+    - The picker shows the League's own kits first, then every other unlocked kit, each marked with its home League.
+    - Locked kits from other Leagues stay hidden or show as locked: propose which.
+    - A League-specific rule in a kit, if any, needs a check.
+    - Measure the pairings of kit and League with E24a's balance simulations (novice, average and accurate profiles) and flag any outside the targets, KIT-2's new kits included.
+    - Tests: a unit test of the picker list and the Career unlocks; a journey across a real restart (win or seed a title, then pick that kit in another League and play a frame).
+  - **Order:** KIT-FIX within E22-L04; then KIT-2, then KIT-1 (so KIT-1's balance check covers the new kits); both after E22-L04, unless the owner reorders.
 - **PR #105 merged** (owner, 2026-12-07; main `72dd0e5`): Wave 17 closed. `claude/roguewood-build` fast-forwarded to it; Wave 18 opens.
 - **Wave 18 checklist** (owner's standing rule: after each task, Claude reports what remains here until the wave is closed):
   - [x] **W18-1, DC-R2, Royal's opening pool** (DONE 2026-12-07; handoffs/E18-C31.md; mechanics_c31, J03C31): seven initial items in E17-D26 and Spearhead from E17-D04: Marble Pin, Coffer Pin (the new per count `money`), Scepter Ball, Spearhead, and three of the six initial Charms (Precedence, Heirloom, Coronation). Shop weight 0; `ContentSet.PENDING` holds them until E22-L04.
   - **PR #106** opened for W18-1 (CI #764 PASS on `3594b20`).
   - [ ] **W18-2, DC-R3, the rest of the initial items** (Medium–High).
   - [ ] **W18-3, Royal's mastery goals** settled with the owner, then **DC-R4**, the seven mastery items.
-  - [ ] **W18-4, E22-L04, Royal goes live** (High), with J22L04.
-  - [ ] **Royal's art:** the owner assigns each piece (rivals, theme, AV-R1 and later batches) to Codex or Nano; Nano prompts are written once the owner says which pieces are Nano's.
+  - [ ] **W18-4, E22-L04, Royal goes live** (High), with J22L04 and KIT-FIX (the locked-kit label names the kit's own gate).
+  - [ ] **W18-6, KIT-2, title kits for Neon and Salvage** (recorded; not started until the owner says): loadouts and trade-offs proposed to the owner first; kit art by Codex or Nano, as the owner says.
+  - [ ] **W18-7, KIT-1, kits carry across Leagues** (recorded; not started until the owner says): the picker, the Career unlocks, a balance check of every kit and League pairing, a journey across a real restart.
+  - [ ] **Royal's art:** Nano until Thursday 2026-12-10 (owner): Royal's four rivals, its painted theme, AV-R1 and AV-R2. Claude writes the Nano prompts and integrates the images.
   - [ ] **W18-5, close Wave 18.**
 
 ## Wave 17 close
