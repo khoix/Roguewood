@@ -289,11 +289,14 @@ Base: `claude/roguewood-build` at the "Wave 17 closed" commit. Codex merges it i
   - [x] **W18-1, DC-R2, Royal's opening pool** (DONE 2026-12-07; handoffs/E18-C31.md; mechanics_c31, J03C31): seven initial items in E17-D26 and Spearhead from E17-D04: Marble Pin, Coffer Pin (the new per count `money`), Scepter Ball, Spearhead, and three of the six initial Charms (Precedence, Heirloom, Coronation). Shop weight 0; `ContentSet.PENDING` holds them until E22-L04.
   - **PR #106** opened for W18-1 (CI #764 PASS on `3594b20`).
   - [ ] **W18-2, DC-R3, the rest of the initial items** (Medium–High).
-  - [ ] **W18-3, Royal's mastery goals** settled with the owner, then **DC-R4**, the seven mastery items.
+  - [ ] **W18-3, Royal's mastery goals, then DC-R4**, the seven mastery items. **Goals approved** (owner, 2026-12-07), each within one run: **Head of the Table**, the head pin falls first in 10 frames; **One Shot**, 5 strikes under One and Done; **Crown Jewels**, a strike with a Ruby, a Gold and a Throne Pin all on the rack (the Throne Pin is Lord Tally's reward, so this goal comes later in the League).
   - [ ] **W18-4, E22-L04, Royal goes live** (High), with J22L04 and KIT-FIX (the locked-kit label names the kit's own gate).
-  - [ ] **W18-6, KIT-2, title kits for Neon and Salvage** (recorded; not started until the owner says): loadouts and trade-offs proposed to the owner first; kit art by Codex or Nano, as the owner says.
+  - [ ] **W18-6, KIT-2, title kits for Neon and Salvage** (recorded; not started until the owner says): loadouts and trade-offs proposed to the owner first; kit art tentatively Nano (owner, 2026-12-07).
   - [ ] **W18-7, KIT-1, kits carry across Leagues** (recorded; not started until the owner says): the picker, the Career unlocks, a balance check of every kit and League pairing, a journey across a real restart.
   - [ ] **Royal's art:** Nano until Thursday 2026-12-10 (owner): Royal's four rivals, its painted theme, AV-R1 and AV-R2. Claude writes the Nano prompts and integrates the images.
+    - [x] **Prompts written** (owner, 2026-12-07: "Now"): docs/art/briefs/ROYAL-NANO-prompts.md, ten images: the four rival sheets (the champion an edit of the Duchess), the four plaques, the nine rooms, the trophy, two item sheets (DC-R1's six and DC-R2's seven) and the Royal and Court Kits. References sent to the owner with it.
+    - [ ] **Integration** once the images arrive: cut-outs, slots, `tools/web_textures.py`, effects, sound, reduced motion, flags, art journeys, the ledger.
+    - Later packs: DC-R3's and DC-R4's items and the three mastery ribbons.
   - [ ] **W18-5, close Wave 18.**
 
 ## Wave 17 close
