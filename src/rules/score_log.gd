@@ -106,7 +106,11 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 					"lose_mult":
 						step.text = "%s −%s Mult (never below 1)" % [owner, amount]
 						step.symbol = "−"
-				if event.has("count"):
+				if event.has("count") and event.has("per_every"):
+					# E18-C31: a stepped count (the Coffer Pin: "6 × +5 for every $5 held").
+					var unit: String = ("$%d held" % int(event.per_every)) if String(event.per) == "money" else "%d %s" % [int(event.per_every), _per_text(String(event.per), names).trim_prefix(" per ").replace("pin ", "pins ")]
+					step.text += " (%d × %s%s for every %s)" % [int(event.count), ADD, _n(event.base), unit]
+				elif event.has("count"):
 					step.text += " (%d × %s%s%s)" % [int(event.count), ADD if event.op != "multiply_mult" else TIMES, _n(event.base), _per_text(String(event.per), names)]
 				if event.has("condition"):
 					step.text += " (%s)" % condition_text(event.condition, facts, names)
@@ -230,7 +234,8 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 		if text.is_empty(): continue
 		if effect.has("per") and effect.has("per_every"):
 			# E18-C24: stepped and capped (Gold Ball: "+$1 for every 3 pins a roll knocks down, at most $3").
-			text += " for every %d %s" % [int(effect.per_every), _per_text(String(effect.per), names).trim_prefix(" per ").replace("pin ", "pins ")]
+			# E18-C31: money held (the Coffer Pin: "+5 Value for every $5 held, at most 50").
+			text += (" for every $%d held" % int(effect.per_every)) if String(effect.per) == "money" else " for every %d %s" % [int(effect.per_every), _per_text(String(effect.per), names).trim_prefix(" per ").replace("pin ", "pins ")]
 			if effect.has("per_max"): text += ", at most %s" % (("$%s" % _n(float(effect.amount) * int(effect.per_max))) if effect.op == "payout" else _n(float(effect.amount) * int(effect.per_max)))
 		elif effect.has("per"):
 			text += _per_text(String(effect.per), names)
@@ -299,7 +304,7 @@ static func condition_text(condition: Dictionary, facts: Dictionary = {}, names:
 			"unmodified": parts.append("nothing modified" if v else "something modified")
 			"modified_min": parts.append("%d+ modified pins" % int(v)) # E18-C28
 			"all_neighbours_fallen": parts.append("every neighbouring pin down" if v else "a neighbouring pin standing")
-			"rule": parts.append("under " + " or ".join(v.map(func(r): return names.get(r, String(r).get_slice(".", 1).replace("_", " ").capitalize()))))
+			"rule": parts.append("under " + " or ".join(v.map(func(r): return names.get(r, String(r).get_slice(".", 1).replace("_", " ").capitalize().replace(" And ", " and ")))))
 			"lane":
 				# The match's lane when the result knows it; otherwise the lanes it needs.
 				var lanes: Array = [facts.lane] if facts.has("lane") else v
@@ -324,6 +329,7 @@ static func _per_text(per: String, names: Dictionary) -> String:
 		"materials": return " per material down" # E18-C28
 		"mended": return " per modification working through Rust"
 		"sold": return " per item sold or replaced this run"
+		"money": return " per $1 held" # E18-C31
 		"fallen_at":
 			var at := per.trim_prefix("fallen_at:")
 			return " per back-row pin down" if at == "7,8,9,10" else " per pin down at " + at.replace(",", ", ")

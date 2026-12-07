@@ -1266,7 +1266,8 @@ func frame_context() -> Dictionary:
 	return {"match_frame": match_frame, "strike_streak": run.strike_streak, "match_score": division.match_score,
 		"match_target": 0 if division.practice else division.target(), "lane_condition": lane.lane_condition if lane != null else "lane.house",
 		"rival_rules": active_rules().duplicate(), # E18-C22: for conditions on the rules in force
-		"sold_count": run.ledger.filter(func(row): return row.kind == "sale").size()} # E18-C28: items sold or replaced this run
+		"sold_count": run.ledger.filter(func(row): return row.kind == "sale").size(), # E18-C28: items sold or replaced this run
+		"money": run.money} # E18-C31: money held before this frame (the Coffer Pin)
 
 ## Scores the completed frame from its roll reports and plays the explanation.
 func _score_frame() -> void:

@@ -113,6 +113,9 @@ extends RefCounted
 ## - context `mult_cap` (Mult Cap): the frame's Mult is held at the cap after the Charms
 ##   and Court Order, just before banking (an event of phase "rule" when it bites).
 ##
+## E18-C31 (DC-R2, Royal's opening pool) adds, optional: context `money` (the run's money
+## before this frame) and per `money` (the Coffer Pin: Value for every $5 held, capped).
+##
 ## E18-C20 adds context `pin_value_scale` (Dull Pins, 0 < scale <= 1): every Value a
 ## pin adds (its own effects, its modification's, and copies or retriggers of them)
 ## is scaled and rounded down per effect; the event keeps the full amount as
@@ -136,7 +139,7 @@ const CONDITIONS := ["category", "match_frame", "standing_count", "curved", "all
 const COURT_ORDER := "boss_rule.court_order"
 const MULT_CAP := "boss_rule.mult_cap"
 const LANE_ALIASES := {"lane.house": "lane_condition.house_oil", "lane.dry": "lane_condition.dry_backend"}
-const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified", "materials", "mended", "sold"]
+const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified", "materials", "mended", "sold", "money"]
 const PIN_ONLY_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
 ## Each rack spot's neighbours: the spots one pin-spacing apart (E18-C21; the same
 ## adjacency as Nudge, checked against the lane's geometry in rules_test).
@@ -178,7 +181,7 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		"leave": 10 - rolls[0].fallen_positions.size(), "behind": match_target > 0 and int(context.get("match_score", 0)) * 2 < match_target,
 		"last_fallen": last_fallen, "last_item": "", "accurate": rolls.filter(func(r): return GRADES[r.accuracy] > 0).size(), "fallen_at": fallen,
 		"rolls": {}, "lane": lane_id(String(context.get("lane_condition", "lane.house"))), "pin_value_scale": float(context.get("pin_value_scale", 1.0)),
-		"modified": {}, "unscaled": {}, "rival_rules": context.get("rival_rules", []).duplicate(), "sold": int(context.get("sold_count", 0)),
+		"modified": {}, "unscaled": {}, "rival_rules": context.get("rival_rules", []).duplicate(), "sold": int(context.get("sold_count", 0)), "money": int(context.get("money", 0)),
 		"first_fallen": first_fallen, "first_item": "", "charm_count": frame.charms.size(), "added": {}}
 	for roll in rolls:
 		facts.rolls[int(roll.roll_index)] = {"curved": bool(roll.get("curved", false)), "rebounded": bool(roll.get("rebounded", false)), "first_direct": int(roll.get("first_direct", 0)),
@@ -392,6 +395,8 @@ static func _count(per: String, owner: Dictionary, facts: Dictionary) -> int:
 			return facts.modified.size() if RUST in facts.rival_rules else 0
 		"sold":
 			return int(facts.sold)
+		"money": # E18-C31: the run's money before this frame
+			return int(facts.money)
 		"fallen_roll":
 			return int(facts.rolls.get(int(owner.get("roll_index", 0)), {}).get("fallen", 0)) if owner.has("roll_index") else 0
 		"fallen_neighbours", "standing_neighbours", "modified_neighbours":
@@ -489,7 +494,7 @@ static func validate(frame: Dictionary) -> Array[String]:
 		if not context is Dictionary:
 			errors.append("frame.context must be an object")
 		else:
-			_unknown_keys(context, ["match_frame", "strike_streak", "match_score", "match_target", "lane_condition", "pin_value_scale", "rival_rules", "sold_count",
+			_unknown_keys(context, ["match_frame", "strike_streak", "match_score", "match_target", "lane_condition", "pin_value_scale", "rival_rules", "sold_count", "money",
 				"single_roll", "first_pin_required", "mult_cap"], errors)
 			for key in ["single_roll", "first_pin_required"]:
 				if context.has(key) and typeof(context[key]) != TYPE_BOOL:
@@ -498,6 +503,8 @@ static func validate(frame: Dictionary) -> Array[String]:
 				errors.append("context.mult_cap must be a whole Mult of at least 1")
 			if context.has("sold_count") and not _integer_between(context.sold_count, 0, 100000):
 				errors.append("context.sold_count is a whole count")
+			if context.has("money") and not _integer_between(context.money, 0, 1000000000):
+				errors.append("context.money is whole dollars held")
 			if context.has("rival_rules") and (not context.rival_rules is Array or not context.rival_rules.all(func(r): return _valid_id(r, "boss_rule."))):
 				errors.append("context.rival_rules lists boss rule ids")
 			if context.has("pin_value_scale") and not (_number(context.pin_value_scale) and float(context.pin_value_scale) > 0.0 and float(context.pin_value_scale) <= 1.0):

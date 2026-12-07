@@ -1,0 +1,133 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D26",
+ "status": "landed",
+ "note": "Royal League items, batch 2 (DC-R2): the opening pool. Initial Marble Pin (heavy, rich), Coffer Pin (Value for money held, the new per count `money`), Scepter Ball (the head pin first), and the first three of Royal's six initial Charms: Precedence (the head pin first), Heirloom (heavy Value for Mult, the Mult Cap counter) and Coronation (a crowned strike under One and Done). Spearhead (E17-D04) lands with them; its design stays in E17-D04. Written and landed together by E18-C31. They land with shop weight 0 and ContentSet.PENDING keeps them out of House, Neon and Salvage until E22-L04 sets their weights. Amounts and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "pin.marble",
+   "landed_in": "E18-C31",
+   "design": {
+    "trigger": "When it falls: +35 Value. It is very heavy (1.8× mass), so it stands against a light or glancing hit and knocks little behind it; Value is never capped, so it carries a frame past Mult Cap.",
+    "primitives": [
+     "physics.mass_scale"
+    ],
+    "pool": "Initial Royal pin (E17-L04's item plan). Until E22-L04 its shop weight is 0 and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "presentation_needs": "A polished white marble pin with grey veining, visibly heavier than Wood; a deep stone knock as it falls.",
+    "asset_ids": {
+     "icon": "icon.pin.marble",
+     "card": "card.pin.marble",
+     "in_play": "in_play.pin.marble",
+     "rarity_treatment": "rarity_treatment.pin.marble",
+     "activation": "activation.pin.marble",
+     "sound": "sound.pin.marble",
+     "reduced_motion": "reduced_motion.pin.marble"
+    }
+   }
+  },
+  {
+   "id": "pin.coffer",
+   "landed_in": "E18-C31",
+   "design": {
+    "trigger": "When it falls: +5 Value, and +5 more for every $5 the run holds before the frame, at most +50 more (so +55 with $50 or more). Value is never capped, so savings carry a frame past Mult Cap.",
+    "primitives": [
+     "rules.money_held"
+    ],
+    "pool": "Initial Royal pin (E17-L04's item plan). Until E22-L04 its shop weight is 0 and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "presentation_needs": "A small iron-banded coffer pin; coins spill from its lid as it falls, more the fuller the purse.",
+    "asset_ids": {
+     "icon": "icon.pin.coffer",
+     "card": "card.pin.coffer",
+     "in_play": "in_play.pin.coffer",
+     "rarity_treatment": "rarity_treatment.pin.coffer",
+     "activation": "activation.pin.coffer",
+     "sound": "sound.pin.coffer",
+     "reduced_motion": "reduced_motion.pin.coffer"
+    }
+   }
+  },
+  {
+   "id": "ball.scepter",
+   "landed_in": "E18-C31",
+   "design": {
+    "trigger": "Thrown with it: +30 Value when the head pin is the frame's first pin down (the Court Order counter). It hooks 0.6× as much as the House Ball, so it holds a precise line into the pocket.",
+    "primitives": [
+     "rules.first_pin_spot",
+     "physics.spin_response"
+    ],
+    "pool": "Initial Royal ball (E17-L04's item plan). Until E22-L04 its shop weight is 0 and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "presentation_needs": "A deep-blue ball with a gold sceptre inlay; the inlay flares when the head pin falls first.",
+    "asset_ids": {
+     "icon": "icon.ball.scepter",
+     "card": "card.ball.scepter",
+     "in_play": "in_play.ball.scepter",
+     "rarity_treatment": "rarity_treatment.ball.scepter",
+     "activation": "activation.ball.scepter",
+     "sound": "sound.ball.scepter",
+     "reduced_motion": "reduced_motion.ball.scepter"
+    }
+   }
+  },
+  {
+   "id": "charm.precedence",
+   "landed_in": "E18-C31",
+   "design": {
+    "trigger": "+5 Mult when the head pin (spot 1) is the frame's first pin down, whatever pin stands there (the Court Order counter).",
+    "primitives": [
+     "rules.first_pin_spot"
+    ],
+    "pool": "Initial Royal Charm (E17-L04's item plan). Until E22-L04 its shop weight is 0 and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "presentation_needs": "A herald's order of precedence on a scroll; the head pin's place lights when it leads.",
+    "asset_ids": {
+     "icon": "icon.charm.precedence",
+     "card": "card.charm.precedence",
+     "rarity_treatment": "rarity_treatment.charm.precedence",
+     "activation": "activation.charm.precedence",
+     "sound": "sound.charm.precedence",
+     "reduced_motion": "reduced_motion.charm.precedence"
+    }
+   }
+  },
+  {
+   "id": "charm.heirloom",
+   "landed_in": "E18-C31",
+   "design": {
+    "trigger": "Every frame: +60 Value, then −2 Mult (never below 1). Value is never capped, so under Mult Cap a Mult already past 20 loses nothing that counts.",
+    "primitives": [
+     "rules.lose_mult"
+    ],
+    "pool": "Initial Royal Charm (E17-L04's item plan). Until E22-L04 its shop weight is 0 and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "presentation_needs": "A jewelled family heirloom in a velvet case; the Mult it costs drawn as a coin set aside.",
+    "asset_ids": {
+     "icon": "icon.charm.heirloom",
+     "card": "card.charm.heirloom",
+     "rarity_treatment": "rarity_treatment.charm.heirloom",
+     "activation": "activation.charm.heirloom",
+     "sound": "sound.charm.heirloom",
+     "reduced_motion": "reduced_motion.charm.heirloom"
+    }
+   }
+  },
+  {
+   "id": "charm.coronation",
+   "landed_in": "E18-C31",
+   "design": {
+    "trigger": "On a strike: ×1.5 Mult, and ×2 more while One and Done is in force (×3 in all): one roll, one chance, crowned.",
+    "primitives": [
+     "rules.rule_in_force"
+    ],
+    "pool": "Initial Royal Charm (E17-L04's item plan). Until E22-L04 its shop weight is 0 and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "presentation_needs": "A crown descending; on a strike under One and Done the crown lands with a fanfare.",
+    "asset_ids": {
+     "icon": "icon.charm.coronation",
+     "card": "card.charm.coronation",
+     "rarity_treatment": "rarity_treatment.charm.coronation",
+     "activation": "activation.charm.coronation",
+     "sound": "sound.charm.coronation",
+     "reduced_motion": "reduced_motion.charm.coronation"
+    }
+   }
+  }
+ ]
+}
