@@ -553,6 +553,13 @@ func _stage_one_clubhouse() -> void:
 	for i in 6: await process_frame
 	await _focus_accept(club.filter_button("charm"))
 	_check(club.category == "charm" and club.binder_grid.get_child_count() == 64, "the Charms filter shows the sixty-four Charms (Salvage's twelve included, E22-L03)")
+	# UI-90: the cards near the screen get their pictures a few a frame; those far
+	# down the page wait until they are scrolled near.
+	for i in 12: await process_frame
+	var first_card = club.binder_grid.get_child(0)
+	var last_card = club.binder_grid.get_child(-1)
+	_check(not first_card.art_deferred and first_card.art.texture != null and last_card.art_deferred and last_card.art.texture == null,
+		"Binder pictures load near the screen first (first card %s, last card %s)" % ["loaded" if not first_card.art_deferred else "waiting", "waiting" if last_card.art_deferred else "loaded"])
 	var encore := await _card("charm.encore")
 	_check(encore.state == "locked" and club.selected_item == "charm.encore" and club.binder_detail.text.contains("Unlock: Beat The Surveyor (House League)")
 		and club.binder_art.get_child(0) is TextureRect and club.binder_art.get_child(0).texture == load(encore.asset), "inspecting Encore: Locked, the rival that unlocks it, actual catalogue artwork")
@@ -579,9 +586,11 @@ func _stage_one_clubhouse() -> void:
 	await _capture("clubhouse_preview")
 	await _focus_accept(club.preview_close)
 	_check(not club.binder_preview.visible and chosen.has_focus(), "Close returns to the chosen card")
+	var kept: Control = club.binder_grid.get_child(0)
 	var other: Dictionary = await _card("charm.flat_bonus")
 	_check(other.state != "locked" and club.selected_item == "charm.flat_bonus" and club.binder_detail.text != "" and club.binder_preview.visible,
 		"choosing another card opens its preview")
+	_check(is_instance_valid(kept) and club.binder_grid.get_child(0) == kept, "a tap does not build the Binder's grid again (UI-90)")
 	_check(is_equal_approx(club.binder_grid.global_position.y - scroll.scroll_vertical, grid_y), "the grid does not move")
 	await _focus_accept(club.preview_close)
 	# A finger that lands on a card and drags scrolls the page: the cards pass the drag
@@ -627,11 +636,28 @@ func _stage_one_clubhouse() -> void:
 		"the mastered sheet shows its record as tiles, one League win")
 	await _capture("clubhouse_mastered")
 	await _tab("trophies")
-	_check(_earned("league.house") and _earned("rival.surveyor") and _earned("rival.custodian") and _earned("deco.club_sign") and _earned("deco.trophy_case")
-		and not _earned("league.house_campaign") and not _earned("deco.lane_trim"), "the title, both plaques and two decorations are on the shelf")
+	_check(_earned("league.house") and _earned("rival.surveyor") and _earned("rival.custodian") and _earned("deco.club_sign")
+		and not _earned("league.house_campaign") and not _earned("deco.lane_trim"), "the title, both plaques and the club sign are on the shelf")
+	_check(_shelf("deco.trophy_case") == null, "the trophy case is the cabinet, not a piece on its own shelf (UI-91)")
 	_check(club.trophy_crown.find_child("CrownText", true, false).text.contains("TROPHY CASE") and club.trophy_grid.get_parent().get_node("CaseGlass").visible,
 		"the won trophy case glazes the shelves under a brass crown plate")
 	await _capture("clubhouse_trophies")
+	# UI-91: a piece shows its name and one short line; a tap opens its preview card.
+	var house_title: Control = _shelf("league.house")
+	_check(house_title.find_child("Brief", true, false).text == "Won 1 time" and house_title.find_child("Detail", true, false) == null,
+		"a shelf piece shows its name and one short line")
+	await _tap(house_title)
+	for i in 4: await process_frame
+	_check(club.binder_preview.visible and club.binder_sheet.find_child("SheetName", true, false).text == "House League title"
+		and club.binder_sheet.find_child("SheetStory", true, false) != null, "tapping a trophy opens its preview card")
+	await _capture("clubhouse_trophy_preview")
+	await _focus_accept(club.preview_close)
+	_check(not club.binder_preview.visible and house_title.has_focus(), "Close returns to the trophy")
+	var trim: Control = _shelf("deco.lane_trim")
+	await _focus_accept(trim)
+	_check(club.binder_preview.visible and club.binder_sheet.find_child("SheetStory", true, false).find_child("Label", true, false).text == "TO EARN",
+		"Enter on a piece not yet earned opens how to earn it")
+	await _focus_accept(club.preview_close)
 	await _trophy_scroll_end()
 	await _ui9_scroll()
 
@@ -681,7 +707,8 @@ func _stage_two_clubhouse() -> void:
 	_check(club.binder_detail.text.contains("Discovered") and club.binder_detail.text.contains("Win a League with it"), "inspecting it explains how to master it")
 	await _capture("clubhouse_discovered")
 	await _tab("trophies")
-	_check(_earned("league.house") and _earned("rival.surveyor") and _earned("deco.trophy_case"), "a loss takes nothing off the shelf")
+	_check(_earned("league.house") and _earned("rival.surveyor") and club.trophy_crown.find_child("CrownText", true, false).text.contains("TROPHY CASE"),
+		"a loss takes nothing off the shelf, and the case stays glazed")
 	# Return to play: Binder -> League Board -> Try Again.
 	await _tab("board", true)
 	scene.enter.grab_focus()
