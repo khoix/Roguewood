@@ -18,6 +18,9 @@ Repository: https://github.com/khoix/Roguewood.
 - **UI-94:** the Inventory's Charm tiles show names only, fitted.
 - **Wave 17 is closed.**
 
+## The art is split this wave
+The owner is generating much of Royal's art in Nano (2026-12-07), and Claude integrates those pieces. Do only the pieces docs/AI-HANDOFF.md ("Wave 18 claims") or the owner assigns to you; anything marked Nano is not yours, even if it is in the order below. If nothing is assigned yet, ask the owner before starting.
+
 ## Begin
 1. **Get up to date:** fetch origin. On `codex/roguewood-build`, merge `origin/claude/roguewood-build` (the "Wave 17 closed" commit or later) with a merge commit. Do not rebase or force-push.
 2. **The rules:** read AGENTS.md, then docs/ROADMAP.md (the Wave 18 row).
