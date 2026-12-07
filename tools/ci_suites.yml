@@ -383,6 +383,10 @@ suites:
         xvfb-run -a python3 tools/qa.py e2e --journey JAVS4$mode --rendered
       done
       python3 tools/qa.py e2e --journey JAVS4
+      for mode in N M R F E; do
+        python3 tools/qa.py e2e --journey JAVS4U$mode
+        xvfb-run -a python3 tools/qa.py e2e --journey JAVS4U$mode --rendered
+      done
       xvfb-run -a python3 tools/qa.py e2e --journey JAVS4 --rendered
       python3 tools/qa.py e2e --journey JAVS4S
       xvfb-run -a python3 tools/qa.py e2e --journey JAVS4S --rendered

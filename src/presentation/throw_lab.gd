@@ -25,6 +25,10 @@ signal retry_requested
 signal menu_requested
 signal checkpoint_written(phase: String)
 signal tactic_played(action: Dictionary)
+## W17-1 (AV-S4): a Repair Bench mends a spot, and the Scrap Stall sells a modification
+## on its own, in the shop. Emitted only by the action itself, never by a restore.
+signal spot_mended(spot: int)
+signal mod_sold(ref: String, mod_id: String, amount: int)
 ## E05-R1b: held-ball cues for effects and sound (AV-T01): "throw.charge" when the
 ## swing starts charging, "throw.curve_ready" when the spin will curve (the sparkle),
 ## "throw.full_charge" at full spin. Fired once each per hold, with the signed charge.
@@ -1998,6 +2002,7 @@ func _on_choice(index: int) -> void:
 			shop_message = "The Repair Bench mends the %s: its modification works through Rust." % _spot_name(choice.targets[index])
 			_checkpoint("shop")
 			_refresh_shop()
+			spot_mended.emit(spot)
 		"remove":
 			var uid: String = choice.targets[index]
 			var removed: String = _names.get(run.cards[uid].item_id, "")
@@ -2051,11 +2056,15 @@ func _on_sell(ref: String) -> void:
 		return
 	var label := _ref_label(ref)
 	var value: int = run.sale_value(ref)
+	var host: Variant = run.entry_at(ref.trim_prefix(RunInventory.MOD_REF)) if ref.begins_with(RunInventory.MOD_REF) else null
+	var sold_mod: String = String(host.get("mod", "")) if host is Dictionary else ""
 	var errors: Array[String] = run.sell(ref)
 	shop_message = ("Sold %s for $%d." % [label, value]) if errors.is_empty() else "Can't sell: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty():
 		_checkpoint("shop")
 	_refresh_shop()
+	if errors.is_empty() and not sold_mod.is_empty():
+		mod_sold.emit(ref, sold_mod, value)
 
 ## Reorders Charms between matches (saved like any other shop change). UI-32: the
 ## Inventory's Charm row drags a Charm from one slot to another.
@@ -2197,7 +2206,8 @@ func _rack_art() -> Array:
 	var out: Array = []
 	for position in range(1, 11):
 		var pin: Dictionary = run.rack.get(position, {})
-		out.append({"item_id": String(pin.get("item_id", "")), "mod": String(pin.get("mod", ""))})
+		out.append({"item_id": String(pin.get("item_id", "")), "mod": String(pin.get("mod", "")),
+			"mended": run.mended_spot == position}) # W17-1: the Repair Bench's spot, marked on the map
 	return out
 
 ## One short line per place (the tile's tooltip): where, and the swap.

@@ -921,8 +921,10 @@ func show_choices(prompt: String, labels: Array, visuals: Array = [], rack: Arra
 				choice_map.add_child(row)
 				for position in row_positions:
 					var target := "rack:%d" % position
+					var marked: Dictionary = rack[position - 1] if rack.size() >= position else {}
 					if by_target.has(target):
-						_choice_tile(row, by_target[target], pin_size)
+						var pick := _choice_tile(row, by_target[target], pin_size)
+						if bool(marked.get("mended", false)): _mend_mark(pick)
 					else:
 						# A pin that is not a choice: shown for the map, not pressable.
 						var here: Dictionary = rack[position - 1] if rack.size() >= position else {}
@@ -933,6 +935,9 @@ func show_choices(prompt: String, labels: Array, visuals: Array = [], rack: Arra
 						if bool(here.get("host", false)): # PROX-1: the pin a pick starts from stays bright
 							still.modulate.a = 1.0
 							still.add_theme_color_override("icon_disabled_color", Color.WHITE)
+						if bool(here.get("mended", false)):
+							still.modulate.a = maxf(still.modulate.a, 0.85) # W17-1: the mark stays legible
+							_mend_mark(still)
 		for i in visuals.size():
 			var target := String(visuals[i].get("target", ""))
 			if not target.begins_with("rack:"):
@@ -960,6 +965,24 @@ func _fit_choices() -> void:
 	var content: Control = choice_sheet.get_child(0).get_child(0)
 	choice_sheet.size.y = minf(content.get_combined_minimum_size().y + 40.0, viewport_size.y - 48.0)
 	choice_sheet.position = ((viewport_size - choice_sheet.size) * 0.5).floor()
+
+## W17-1 (AV-S4): the Repair Bench's spot on a rack map: the bench's icon in the
+## tile's lower left corner, so a placement shows which pin works through Rust.
+func _mend_mark(tile: Control) -> void:
+	var mark := TextureRect.new()
+	mark.name = "MendMark"
+	var icon := ItemAssets.slot("shop_upgrade.repair_bench", "icon") as Texture2D
+	var small: Texture2D = ItemAssets.copy_of(icon)
+	mark.texture = small if small != null else icon
+	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	mark.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.tooltip_text = "Repair Bench: works through Rust"
+	var side := floorf(tile.custom_minimum_size.x * 0.34)
+	mark.size = Vector2(side, side)
+	mark.position = Vector2(3, tile.custom_minimum_size.y - side - 3)
+	tile.add_child(mark)
 
 func _choice_tile(parent: Control, index: int, tile_size: Vector2) -> Button:
 	var v: Dictionary = _choice_visuals[index]
