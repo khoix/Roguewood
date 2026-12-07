@@ -319,6 +319,10 @@ const SHORT := {
 	"consumable.heralds_call": {"detail": "Head pin first"},
 	"pin.page": {"detail": "Richest neighbour"},
 	"charm.bookends": {"detail": "At either end"},
+	"pin.coffer": {"detail": "Per $5 held"}, # DC-R2: its headline is the money count, not its base 5
+	"ball.scepter": {"detail": "Head pin first"},
+	"charm.precedence": {"detail": "Head pin first"},
+	"charm.heirloom": {"detail": "Costs 2 Mult"},
 }
 
 ## The short rule for a card face: an icon (value, mult, money or the category),
@@ -379,7 +383,7 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 	var qualifier := ""
 	if pick.has("per") and int(pick.get("per_every", 1)) > 1:
 		# Gold Ball: "+$1 / Per 3 pins · max $3", not "Per pin this roll" (Codex's AV-S2 note).
-		qualifier = "per %d pins" % int(pick.per_every)
+		qualifier = ("per $%d held" if String(pick.per) == "money" else "per %d pins") % int(pick.per_every)
 		if pick.has("per_max"):
 			var most := String.num(float(pick.amount) * int(pick.per_max), 2).trim_suffix(".00").trim_suffix(".0")
 			qualifier += " · max " + ("$" + most if pick.op == "payout" else "%d×" % int(pick.per_max))

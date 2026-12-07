@@ -232,7 +232,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 					break
 			var built := Builder.build(RivalRules.frame_loadout(league.rules(), run.loadout(), run.item), catalogue, reports, {}, RivalRules.frame_context(league.rules(), {"match_frame": match_frame, "strike_streak": run.strike_streak,
 				"match_score": league.match_score, "match_target": league.target(), "rival_rules": league.rules().duplicate(),
-				"sold_count": run.ledger.filter(func(row): return row.kind == "sale").size()}))
+				"sold_count": run.ledger.filter(func(row): return row.kind == "sale").size(), "money": run.money}))
 			var result := Rules.resolve(built.frame)
 			if not result.ok:
 				push_error("slice sim frame refused: %s" % str(result.errors))

@@ -76,7 +76,7 @@ static func _pending(failures: Array[String]) -> void:
 	for set_id in ["house", "neon", "salvage", "slice"]:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
 		_expect(not IDS.any(func(id): return id in ids), "%s: none of the six is in its catalogue (no shop, no collection)" % set_id, failures)
-	_expect(ContentSet.PENDING.get("league.royal", []) == IDS, "ContentSet.PENDING lists Royal's six", failures)
+	_expect(IDS.all(func(id): return id in ContentSet.PENDING.get("league.royal", [])), "ContentSet.PENDING lists Royal's six", failures)
 	var graph: Dictionary = ContentSet.career_graph()
 	_expect(graph.errors.is_empty() and not graph.catalogue.items.any(func(i): return i.id in IDS), "the production Career graph leaves them out", failures)
 

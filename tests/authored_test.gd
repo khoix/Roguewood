@@ -112,16 +112,17 @@ static func _boss_rules(catalogue: Dictionary, batches: Array, failures: Array[S
 	_refuses(func(b): b[index].data.definitions[0].item.purchase_price = 4, catalogue, "is never sold", "a priced boss rule", failures)
 	_refuses(func(b): b[index].data.definitions[0].design.counterplay = "", catalogue, "names its counterplay", "a boss rule without counterplay", failures)
 
-## D04: six ball and six pin modifications. The nine built from existing pieces are
+## D04: six ball and six pin modifications (Spearhead landed by E18-C31). The nine built from existing pieces are
 ## scored through the real FrameBuilder: ball modifications join the roll they are
 ## thrown with, pin modifications the rack position they are attached to.
 static func _modifications(catalogue: Dictionary, batches: Array, failures: Array[String]) -> void:
 	var d04: Array = batches.filter(func(b): return b.data.batch == "E17-D04")
 	var d04_ids: Array = d04[0].data.definitions.map(func(d): return d.item.id) + d04[0].data.landed.map(func(l): return l.id) if d04.size() == 1 else []
 	_expect(d04_ids.filter(func(id): return id.begins_with("ball_mod.")).size() == 6 and d04_ids.filter(func(id): return id.begins_with("pin_mod.")).size() == 6
-		and d04[0].data.landed.size() == 9 and d04[0].data.landed.filter(func(l): return l.landed_in == "E18-C04").size() == 8
-		and d04[0].data.landed[-1].id == "ball_mod.bumper_guard" and d04[0].data.landed[-1].landed_in == "E18-C15",
-		"D04: six ball and six pin modifications; eight landed by E18-C04 and Bumper Guard by E18-C15", failures)
+		and d04[0].data.landed.size() == 10 and d04[0].data.landed.filter(func(l): return l.landed_in == "E18-C04").size() == 8
+		and d04[0].data.landed[-2].id == "ball_mod.bumper_guard" and d04[0].data.landed[-2].landed_in == "E18-C15"
+		and d04[0].data.landed[-1].id == "pin_mod.spearhead" and d04[0].data.landed[-1].landed_in == "E18-C31",
+		"D04: six ball and six pin modifications; eight landed by E18-C04, Bumper Guard by E18-C15 and Spearhead by E18-C31", failures)
 	var cat := catalogue.duplicate(true)
 	cat.items.append_array(Authored.items(batches))
 	var score := func(reports: Array, ball_mod: String = "", pin_mods: Dictionary = {}) -> Dictionary:
@@ -157,7 +158,7 @@ static func _modifications(catalogue: Dictionary, batches: Array, failures: Arra
 	_expect(score.call(strike, "", {5: "pin_mod.keystone"}).score == int((b_strike.pin_value + 40) * b_strike.mult)
 		and score.call(open, "", {9: "pin_mod.keystone"}).score == score.call(open).score, "Keystone: +4 Value per pin down when it falls; nothing standing", failures)
 	_expect(score.call(open, "", {2: "pin_mod.lead_weight"}).score == int((score.call(open).pin_value + 15) * score.call(open).mult), "Lead Weight: +15 Value when its pin falls", failures)
-	_refuses(func(b): b[3].data.definitions[2].item.incompatibilities = ["ball.nope"], catalogue, "invalid incompatibility ball.nope", "a modification excluding an unknown host", failures)
+	_refuses(func(b): b[3].data.definitions[1].item.incompatibilities = ["ball.nope"], catalogue, "invalid incompatibility ball.nope", "a modification excluding an unknown host", failures)
 
 static func _errors(batches: Array, catalogue: Dictionary) -> Array[String]:
 	var graph := ContentSet.career_graph(ContentSet.UNLOCKS, Authored.items(batches))

@@ -140,69 +140,6 @@
           "reduced_motion": "reduced_motion.pin_mod.lead_weight"
         }
       }
-    },
-    {
-      "item": {
-        "id": "pin_mod.spearhead",
-        "name": "Spearhead",
-        "category": "pin_mod",
-        "rarity": "rare",
-        "pool_weight": 1,
-        "unlock": {
-          "kind": "initial",
-          "prerequisites": []
-        },
-        "earliest_division": 2,
-        "purchase_price": 7,
-        "resale_price": 3,
-        "effects": [],
-        "limits": {
-          "max_owned": 2,
-          "charges": 0,
-          "exhaustion": "none"
-        },
-        "downside": "Only the pin the ball meets first pays, which on most racks means the head pin.",
-        "synergy_tags": [
-          "precision",
-          "positional",
-          "rack"
-        ],
-        "incompatibilities": [],
-        "assets": {
-          "icon": "",
-          "card": "",
-          "in_play": "",
-          "rarity_treatment": "",
-          "activation": "",
-          "sound": "",
-          "reduced_motion": ""
-        },
-        "completeness": {
-          "authored": true,
-          "mechanics": false,
-          "automated_validation": false,
-          "artwork": false,
-          "effects_audio": false,
-          "unlock_assigned": true,
-          "integrated": false
-        }
-      },
-      "design": {
-        "trigger": "+30 Value if the tipped pin is the first pin knocked down in the frame (the lowest knockdown sequence of roll 1, the mirror of Crown Pin's last-fallen test); otherwise nothing.",
-        "primitives": [
-          "condition.first_fallen"
-        ],
-        "pool": "Shop modification slot; initial pool from Division 2. Attaches to one rack position (one modification per pin).",
-        "presentation_needs": "A badge on the host card and a small overlay on the host in play; the host's own silhouette and marking stay readable. During resolution, shows whether it fell first (the +30) or not (a clear 0).",
-        "asset_ids": {
-          "icon": "icon.pin_mod.spearhead",
-          "card": "card.pin_mod.spearhead",
-          "rarity_treatment": "rarity_treatment.pin_mod.spearhead",
-          "activation": "activation.pin_mod.spearhead",
-          "sound": "sound.pin_mod.spearhead",
-          "reduced_motion": "reduced_motion.pin_mod.spearhead"
-        }
-      }
     }
   ],
   "landed": [
@@ -367,6 +304,26 @@
           "activation": "activation.ball_mod.bumper_guard",
           "sound": "sound.ball_mod.bumper_guard",
           "reduced_motion": "reduced_motion.ball_mod.bumper_guard"
+        }
+      }
+    },
+    {
+      "id": "pin_mod.spearhead",
+      "landed_in": "E18-C31",
+      "design": {
+        "trigger": "+30 Value if the tipped pin is the first pin knocked down in the frame (the lowest knockdown sequence of roll 1, the mirror of Crown Pin's last-fallen test); otherwise nothing.",
+        "primitives": [
+          "condition.first_fallen"
+        ],
+        "pool": "Shop modification slot from Division 2: one of Royal's two pin modifications (E17-L04). Attaches to one rack position (one modification per pin). Until E22-L04 its shop weight is 0 and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+        "presentation_needs": "A badge on the host card and a small overlay on the host in play; the host's own silhouette and marking stay readable. During resolution, shows whether it fell first (the +30) or not (a clear 0).",
+        "asset_ids": {
+          "icon": "icon.pin_mod.spearhead",
+          "card": "card.pin_mod.spearhead",
+          "rarity_treatment": "rarity_treatment.pin_mod.spearhead",
+          "activation": "activation.pin_mod.spearhead",
+          "sound": "sound.pin_mod.spearhead",
+          "reduced_motion": "reduced_motion.pin_mod.spearhead"
         }
       }
     }

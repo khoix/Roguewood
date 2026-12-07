@@ -56,9 +56,11 @@ const SETS := {
 ## and Neon stay as they are (owner, 2026-11-23); that League's own sets, and its test
 ## fixtures (League ids that begin with its id), keep them. E22-L03 removed Salvage's
 ## entry when it bound the League; a later League lists its items here until it is live.
-## E18-C30 (DC-R1): Royal's items, until E22-L04 binds the League.
+## E18-C30 (DC-R1) and E18-C31 (DC-R2): Royal's items, until E22-L04 binds the League.
 const PENDING := {
-	"league.royal": ["pin.page", "pin.throne", "consumable.heralds_call", "ball.regent", "pin_mod.sash", "charm.bookends"],
+	"league.royal": ["pin.page", "pin.throne", "consumable.heralds_call", "ball.regent", "pin_mod.sash", "charm.bookends",
+		# E18-C31 (DC-R2): the opening pool, with Spearhead (E17-D04).
+		"pin.marble", "pin.coffer", "ball.scepter", "pin_mod.spearhead", "charm.precedence", "charm.heirloom", "charm.coronation"],
 }
 
 ## The catalogue without the items of Leagues not yet live, unless `league_id` is one.
