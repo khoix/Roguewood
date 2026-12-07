@@ -107,7 +107,11 @@ func _process(_delta: float) -> void:
 	if lab.state != "shop" or lab.shop == null: return
 	var reroll: Button = lab.shop_panel.reroll_button
 	if "shop_upgrade.punch_card" in owned:
-		reroll.icon = Assets.slot("shop_upgrade.punch_card","icon")
+		# PERF-8: set once (Low texture detail swaps in a small copy; setting the
+		# full-size art every frame put it back and reloaded its sheet).
+		if not reroll.has_meta("punch_card_art"):
+			reroll.set_meta("punch_card_art", true)
+			reroll.icon = Assets.slot("shop_upgrade.punch_card","icon")
 		reroll.expand_icon = true
 		reroll.add_theme_constant_override("icon_max_width",28)
 		reroll.text = "Reroll free" if lab.shop.reroll_cost(lab.run) == 0 else "Reroll $%d" % lab.shop.reroll_cost(lab.run)

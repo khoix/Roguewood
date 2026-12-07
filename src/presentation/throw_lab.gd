@@ -195,6 +195,7 @@ var shop_message := "":
 		shop_message = value
 		shop_message_serial += 1
 var shop_message_serial := 0
+var _shop_stale := false # PERF-8: pins moved in the Pins view; the shop rebuilds when it closes
 var _choice: Dictionary = {} # pending shop choice: {kind, index, targets}
 ## The attempt's League run (one or more Divisions); it answers DivisionRun's questions.
 var division: League
@@ -416,6 +417,7 @@ func _ready() -> void:
 	shop_panel.toast_over = pins_view.rack_map
 	pins_view.sell_requested.connect(_on_pins_sell)
 	pins_view.closed.connect(func(): # PROX-1: a Spread moved away from its neighbour asks again
+		if _shop_stale: _refresh_shop() # PERF-8: the moves made in the view
 		if state == "shop" and _choice.is_empty() and _unlinked_spread() > 0: _ask_link(_unlinked_spread()))
 	lane_view = LaneView.new() # UI-61
 	add_child(lane_view)
@@ -793,13 +795,102 @@ func _build_ring() -> void:
 	_marker.rotation_degrees = Vector3(0.0, 0.0, 180.0)
 	_viewport.add_child(_marker)
 
+## PERF-8: every shader a lane has drawn stays compiled for the session, so a later
+## lane re-uses the program instead of compiling it again: a custom shader is kept
+## itself; a StandardMaterial3D's generated shader (shared by every material with the
+## same features, and freed with the last of them) is kept by a stand-in with the
+## same features and a blank texture for each of its textures, so no art is held.
+## A few dozen small resources at most. The old lane's own materials are also kept
+## until the next roll, so a shader is never without a user while a stand-in or a
+## new material takes it up. The same holds for the League environment and the
+## alley when a new stage replaces them.
+var _kept_materials: Array = []
+var _stage_kept: Array = []
+static var _shaders_by_code := {}
+static var _kept_looks := {}
+static var _blank_texture: Texture2D
+
+## Every material drawn under `root`, once each (overrides, surfaces, next passes).
+static func _materials_in(root: Node) -> Array:
+	var seen: Array = []
+	if root == null: return seen
+	for node in root.find_children("*", "GeometryInstance3D", true, false):
+		var shape := node as GeometryInstance3D
+		var list: Array = [shape.material_override, shape.material_overlay]
+		if shape is MeshInstance3D:
+			var instance := shape as MeshInstance3D
+			for i in instance.get_surface_override_material_count(): list.append(instance.get_surface_override_material(i))
+			if instance.mesh != null:
+				for i in instance.mesh.get_surface_count(): list.append(instance.mesh.surface_get_material(i))
+		for material in list:
+			while material != null and material not in seen:
+				seen.append(material)
+				material = material.next_pass
+	return seen
+
+func _keep_lane_shaders(root: Node) -> Array:
+	var seen := _materials_in(root)
+	for material in seen:
+		if material is ShaderMaterial and material.shader != null:
+			if not _shaders_by_code.has(material.shader.code): _shaders_by_code[material.shader.code] = material.shader
+		elif material is BaseMaterial3D:
+			_keep_look(material)
+	return seen
+
+## PERF-8: one Shader for each shader code. Lane finishes carry their own Shader with
+## the same code (a .tres per lane condition), and each League environment makes a
+## new one; the Web build compiles every Shader object anew, so the first boss's lane
+## and each Division's backdrop compiled 5–6 programs again. Newly built art takes
+## the Shader already compiled for its code; a material keeps its parameters when
+## its shader is swapped.
+static func share_shaders(root: Node) -> void:
+	for material in _materials_in(root):
+		if not (material is ShaderMaterial) or material.shader == null: continue
+		var shared: Shader = _shaders_by_code.get(material.shader.code)
+		if shared == null: _shaders_by_code[material.shader.code] = material.shader
+		elif shared != material.shader: material.shader = shared
+
+static func _keep_look(material: BaseMaterial3D) -> void:
+	var parts: PackedStringArray = [material.get_class()]
+	var textures: Array = []
+	for prop in material.get_property_list():
+		if not (prop.usage & PROPERTY_USAGE_STORAGE) or prop.name == "next_pass": continue
+		var value = material.get(prop.name)
+		if prop.type == TYPE_BOOL or prop.type == TYPE_INT: parts.append("%s=%s" % [prop.name, value])
+		elif value is Texture2D:
+			parts.append(prop.name)
+			textures.append(prop.name)
+	var key := "|".join(parts)
+	if _kept_looks.has(key): return
+	if _blank_texture == null:
+		_blank_texture = ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
+	var stand_in := material.duplicate() as BaseMaterial3D
+	stand_in.next_pass = null
+	for prop in textures: stand_in.set(prop, _blank_texture)
+	# A material takes its shader only once its render ID is asked for (Godot sets
+	# materials up lazily); a stand-in never drawn would otherwise hold nothing.
+	# Checked with Mesa's shader dump and the shader caches off: without this the
+	# next lane compiled the shader again; with it, nothing.
+	stand_in.get_rid()
+	_kept_looks[key] = stand_in
+
+## Kept stand-ins and shaders (the scratch probe and tests read the count).
+static func kept_shader_count() -> int:
+	return _shaders_by_code.size() + _kept_looks.size()
+
 ## A fresh lane for the next roll; saves the aim checkpoint unless a restore is
 ## rebuilding a lane for a state that is already saved.
 func _new_roll(save: bool = true) -> void:
 	var started := Time.get_ticks_usec()
-	if lane:
-		_viewport.remove_child(lane)
-		lane.free()
+	# PERF-8 (the owner's phone log, 2026-12-06: a 0.7–0.9 s hitch at every new aim):
+	# the old lane is freed only once the new one is built and dressed. Godot frees a
+	# StandardMaterial3D's generated shader with the last material that uses it, so
+	# freeing the old lane first threw away and re-compiled 18 shader programs every
+	# roll (seen by counting WebGL links in the web build); a phone's browser compiles
+	# each one slowly.
+	var old_lane := lane
+	if old_lane:
+		_viewport.remove_child(old_lane)
 	# Keep the old world alive until the viewport has detached from its scenario.
 	var retired := _viewport.world_3d
 	_viewport.world_3d = World3D.new()
@@ -817,6 +908,13 @@ func _new_roll(save: bool = true) -> void:
 		league_theme.dress_lane(lane, lane.lane_condition)
 	else: # E18-C29: a lane drawn in code needs no theme (Royal's, on its fixture League)
 		LeagueTheme.dress_code_finish(lane, lane.lane_condition)
+	share_shaders(lane)
+	if old_lane:
+		# Materials dressed onto the lane after this point (ball art, pin identities
+		# loaded from their .tres) find their shaders still compiled.
+		_kept_materials = _keep_lane_shaders(old_lane) + _stage_kept
+		old_lane.free()
+	_stage_kept = []
 	lane.roll_finished.connect(func(report):
 		var at := Time.get_ticks_usec()
 		_on_roll_finished(report)
@@ -2123,6 +2221,12 @@ func _placement_label(option: Dictionary) -> String:
 func _refresh_shop() -> void:
 	if shop_panel == null or state != "shop":
 		return
+	var at := Time.get_ticks_usec() # PERF-8: the shop's rebuild, named in the phone log
+	_shop_stale = false
+	_refresh_shop_view()
+	_span("shop", at)
+
+func _refresh_shop_view() -> void:
 	var offers: Array = []
 	for index in shop.offers.size():
 		var offer: Dictionary = shop.offers[index]
@@ -2601,15 +2705,22 @@ func open_pins() -> void:
 func open_shop_pins(select: String = "") -> void:
 	if state != "shop" or run == null or not _choice.is_empty(): return
 	pins_view.make_tile = shop_panel._tile
+	var lists := _managed_pins()
+	var at := Time.get_ticks_usec()
+	pins_view.open(lists[0], lists[1], "Tap a pin to read it, then Move or Sell it.", true)
+	_span("pins view", at)
+	if not select.is_empty() and pins_view.tile(select) != null:
+		pins_view.select(select)
+
+## [rack, reserves] for the managing Pins view.
+func _managed_pins() -> Array:
 	var rack: Array = []
 	for position in range(1, RunInventory.RACK_SIZE + 1):
 		rack.append(_managed_pin("rack:%d" % position, "The %d-pin" % position, position))
 	var reserves: Array = []
 	for i in run.reserves.size():
 		reserves.append(_managed_pin("reserve:%d" % (i + 1), "Reserve %d" % (i + 1), 0))
-	pins_view.open(rack, reserves, "Tap a pin to read it, then Move or Sell it.", true)
-	if not select.is_empty() and pins_view.tile(select) != null:
-		pins_view.select(select)
+	return [rack, reserves]
 
 func _managed_pin(ref: String, where: String, position: int) -> Dictionary:
 	var held = run.entry_at(ref)
@@ -2638,8 +2749,17 @@ func _on_pins_swap(from_tile: String, to_tile: String) -> void:
 		_checkpoint("shop")
 	else:
 		shop_message = "Can't move that: %s." % Sentence.cap(", ".join(errors))
-	_refresh_shop()
-	open_shop_pins(to_tile if errors.is_empty() else from_tile)
+	# PERF-8 (the owner's phone log: about 350 ms for each Move, the shop and the
+	# view both built again): the view rebuilds only the two tiles that changed, the
+	# notice toasts at once, and the slip under the view catches up when it closes.
+	var at := Time.get_ticks_usec()
+	_shop_stale = true
+	shop_panel.toast_message(shop_message, shop_message_serial)
+	var lists := _managed_pins()
+	pins_view.restock(lists[0], lists[1])
+	var shown := to_tile if errors.is_empty() else from_tile
+	if pins_view.tile(shown) != null: pins_view.select(shown)
+	_span("pins view", at)
 
 func _on_pins_sell(tile_name: String) -> void:
 	if state != "shop" or not _choice.is_empty(): return
@@ -2803,7 +2923,15 @@ func _place_prompt() -> void:
 ## the Championship stage).
 func dress_stage(number: int, at_championship: bool) -> void:
 	if league_theme != null:
+		# PERF-8: a new stage's art takes the shaders the old one compiled.
+		var old_environment: Node3D = league_theme.environment
+		var next_stage: Dictionary = league_theme.stage(number, at_championship)
+		var changing: bool = old_environment != null and not next_stage.is_empty() and String(next_stage.environment_id) != league_theme.stage_id
+		var old_materials: Array = _keep_lane_shaders(old_environment) if changing else []
 		league_theme.show_stage(_viewport, number, at_championship)
+		if league_theme.environment != old_environment:
+			_stage_kept += old_materials
+			share_shaders(league_theme.environment)
 		var key := String(league_theme.manifest.get("league_id", "")).trim_prefix("league.")
 		if key in ["house", "neon", "salvage"]:
 			if alley == null:
@@ -2811,7 +2939,9 @@ func dress_stage(number: int, at_championship: bool) -> void:
 				alley.name = "AlleyInterior"
 				_viewport.add_child(alley)
 			if alley.league != key or alley.division != number or alley.championship != at_championship or alley.get_child_count() == 0:
+				_stage_kept += _keep_lane_shaders(alley)
 				alley.build(key, number, at_championship)
+				share_shaders(alley)
 	if backdrop != null and backdrop.has_method("set_stage"):
 		backdrop.set_stage(number, at_championship)
 

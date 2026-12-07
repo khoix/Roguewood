@@ -1076,6 +1076,13 @@ func _charm_pointer(event: InputEvent, slot: int, tile: Button) -> void:
 		elif _press_slot > 0 and event.global_position.distance_to(_press_at) > LIFT_SLOP:
 			_press_slot = 0
 
+## PERF-8: the lab's notice toasted before the next rebuild, which then does not
+## repeat it (a Move in the Pins view rebuilds the shop only when the view closes).
+func toast_message(text: String, serial: int) -> void:
+	_toasted_serial = serial
+	message.text = text
+	if not text.is_empty(): toast(text, text.begins_with("Can't"))
+
 ## A brief notice over the shop, just above its actions; `alert` for a refusal.
 func toast(text: String, alert: bool = false, icon: Control = null) -> void:
 	toasts.show_toast(text, alert, icon)

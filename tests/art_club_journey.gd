@@ -28,7 +28,7 @@ func _capture(label: String) -> void:
 		for button in club.tab_buttons.values():
 			_check(button.size.y >= 52 and button.get_global_rect().end.x <= club.size.x + 1, "tab target and horizontal bounds")
 		if club.current_tab == "binder":
-			_check(club.binder_detail.get_global_rect().end.x <= club.size.x + 1, "binder text fits viewport")
+			_check(club.binder_sheet.get_global_rect().end.x <= club.size.x + 1 and club.preview_panel.get_global_rect().end.y <= club.size.y + 1, "binder sheet fits viewport")
 			for card in club.binder_grid.get_children():
 				_check(card.get_global_rect().end.x <= club.size.x + 1, "binder card fits horizontally")
 		await super._capture(label + "_" + str(dimensions.x))

@@ -15,6 +15,8 @@ const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const Art = preload("res://src/clubhouse/clubhouse_art.gd")
 const CardView = preload("res://src/presentation/card_view.gd")
 const Career = preload("res://src/persistence/career_profile.gd")
+const ScoreLog = preload("res://src/rules/score_log.gd")
+const RulesText = preload("res://src/presentation/rules_text.gd")
 const TABS := ["board", "binder", "trophies", "goals"]
 const TAB_NAMES := {"board": "League Board", "binder": "Binder", "trophies": "Trophies", "goals": "Goals"}
 const FONT_SIZE := 22 # readable at phone size on the 720-wide portrait canvas
@@ -50,7 +52,10 @@ var binder_grid: HFlowContainer
 var binder_detail: Label
 const GRID_PAD := 4
 var binder_art: CenterContainer
-var trophy_grid: HFlowContainer
+var binder_sheet: VBoxContainer # UI-88: the styled preview
+var preview_body: BoxContainer
+var trophy_grid: VBoxContainer # UI-89: the case's shelves
+var trophy_crown: Control
 var goals_list: VBoxContainer
 var goals_message: Label
 const LOGO_PATH := "res://assets/brand/logo.png"
@@ -226,6 +231,7 @@ func _fit() -> void:
 		_narrow = narrow
 		_fit_width = size.x
 		refresh()
+	if binder_preview != null and binder_preview.visible: _place_preview() # UI-88: a turned phone re-lays the preview
 
 ## A number over its caption: the Career and binder summaries read at a glance.
 static func stat_tile(value: String, caption: String) -> Control:
@@ -621,21 +627,39 @@ func _build_preview() -> void:
 		if event is InputEventMouseButton and event.pressed: close_preview())
 	binder_preview.add_child(shade)
 	var center := CenterContainer.new()
+	center.name = "PreviewCenter"
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	binder_preview.add_child(center)
+	# UI-88: a sheet measured before its width is known is briefly very tall, and a
+	# Control grown past its anchors never shrinks back; once the panel settles the
+	# centring box is put back to the screen, or the panel sits off it.
+	var settle := func(): center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	preview_panel = PanelContainer.new()
 	preview_panel.name = "PreviewPanel"
 	preview_panel.add_theme_stylebox_override("panel", Art.panel_style(Color("16242b"), Color("d8b873"), 2))
 	center.add_child(preview_panel)
+	preview_panel.resized.connect(settle, CONNECT_DEFERRED)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	preview_panel.add_child(box)
+	# UI-88: a short landscape screen puts the picture beside the sheet.
+	preview_body = BoxContainer.new()
+	preview_body.name = "PreviewBody"
+	preview_body.vertical = true
+	preview_body.add_theme_constant_override("separation", 14)
+	box.add_child(preview_body)
 	binder_art = CenterContainer.new()
 	binder_art.name = "BinderArt"
-	box.add_child(binder_art)
+	preview_body.add_child(binder_art)
 	binder_detail = _label(box, "BinderText")
 	binder_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	binder_detail.hide() # UI-88: the plain text, for tools and tests; the sheet shows it
+	binder_sheet = VBoxContainer.new()
+	binder_sheet.name = "BinderSheet"
+	binder_sheet.add_theme_constant_override("separation", 10)
+	binder_sheet.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	preview_body.add_child(binder_sheet)
 	preview_close = Button.new()
 	preview_close.name = "BinderPreviewClose"
 	preview_close.text = "Close"
@@ -656,21 +680,105 @@ func close_preview() -> void:
 	if card != null: card.grab_focus()
 
 func _place_preview() -> void:
-	binder_detail.custom_minimum_size = Vector2(minf(size.x - 48.0, 560.0) - 24.0, 0)
+	var side := _side_by_side()
+	preview_body.vertical = not side
+	var width := (minf(size.x - 48.0, 1000.0) - 24.0 - 14.0 - _art_side()) if side else (minf(size.x - 48.0, 560.0) - 24.0)
+	width = minf(width, 520.0)
+	binder_detail.custom_minimum_size = Vector2(width, 0)
+	binder_sheet.custom_minimum_size = Vector2(width, 0)
+	for picture in binder_art.get_children():
+		picture.custom_minimum_size = Vector2.ONE * _art_side()
+	for label in binder_sheet.find_children("*", "Label", true, false):
+		if label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			label.custom_minimum_size.x = width - float(label.get_meta("inset", 0))
+	for rules in binder_sheet.find_children("*", "RichTextLabel", true, false):
+		rules.custom_minimum_size.x = width - (22.0 if rules.get_parent() is VBoxContainer and rules.get_parent().get_parent() is PanelContainer else 0.0)
+
+## A screen wider than tall and short (a phone on its side) shows the picture beside the sheet.
+func _side_by_side() -> bool:
+	return size.x > size.y and size.y < 900.0
+
+func _art_side() -> float:
+	if _side_by_side(): return 220.0 if size.y < 800.0 else 240.0
+	return 220.0 if _narrow else 260.0
 
 func _unhandled_input(event: InputEvent) -> void:
 	if binder_preview != null and binder_preview.visible and event.is_action_pressed("ui_cancel"):
 		close_preview()
 		get_viewport().set_input_as_handled()
 
+## UI-89 (owner's play notes, 2026-12-07: "there's a Trophy Case you win to hold your
+## league titles, but it appears to do nothing. Perhaps the entire Trophies page
+## should be designed as a trophy case."): the page is a walnut cabinet on a teal
+## velvet back, its shelves the sections (League titles, rival plaques, ribbons,
+## Clubhouse), each row of pieces on a plank under a brass nameplate. Winning the
+## trophy case (a League title) glazes it: a brass crown plate, glass and lamps.
+const WALNUT := Color("4a2f1c")
+const WALNUT_LIGHT := Color("8a5a34")
+const WALNUT_DARK := Color("2a1a10")
+const VELVET := Color("0f2328")
+const CASE_MAX := 1000.0
+const SHELVES := [["trophy", "League titles"], ["plaque", "Rival plaques"], ["ribbon", "Mastery ribbons"], ["decoration", "Clubhouse"]]
+const CASE_ID := "deco.trophy_case"
+
 func _build_trophies() -> void:
-	pages.trophies.add_child(caption("Trophy shelf", "TrophyCaption")) # UI-9: the tab names the page
-	trophy_grid = HFlowContainer.new()
+	trophy_crown = CenterContainer.new()
+	trophy_crown.name = "TrophyCrown"
+	trophy_crown.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pages.trophies.add_child(trophy_crown)
+	var holder := CenterContainer.new()
+	holder.name = "CaseHolder"
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pages.trophies.add_child(holder)
+	var frame := PanelContainer.new()
+	frame.name = "TrophyCase"
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var wood := Art.panel_style(WALNUT, Color("8a6a32"), 2)
+	wood.set_corner_radius_all(10)
+	wood.set_content_margin_all(10)
+	wood.shadow_color = Color(0, 0, 0, 0.45)
+	wood.shadow_size = 10
+	wood.shadow_offset = Vector2(0, 4)
+	frame.add_theme_stylebox_override("panel", wood)
+	holder.add_child(frame)
+	var back := PanelContainer.new()
+	back.name = "CaseBack"
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var velvet := Art.panel_style(VELVET, WALNUT_DARK, 3)
+	velvet.set_corner_radius_all(4)
+	velvet.content_margin_left = 12
+	velvet.content_margin_right = 12
+	velvet.content_margin_top = 14
+	velvet.content_margin_bottom = 6
+	back.add_theme_stylebox_override("panel", velvet)
+	frame.add_child(back)
+	trophy_grid = VBoxContainer.new()
 	trophy_grid.name = "TrophyGrid"
-	trophy_grid.alignment = FlowContainer.ALIGNMENT_CENTER
-	trophy_grid.add_theme_constant_override("h_separation", 16)
-	trophy_grid.add_theme_constant_override("v_separation", 16)
-	pages.trophies.add_child(trophy_grid)
+	trophy_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	trophy_grid.add_theme_constant_override("separation", 14)
+	back.add_child(trophy_grid)
+	var glass := Control.new()
+	glass.name = "CaseGlass"
+	glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glass.draw.connect(func(): _draw_glass(glass))
+	glass.resized.connect(glass.queue_redraw)
+	back.add_child(glass)
+
+## The glass, once the case is won: a warm lamp along the top, two faint diagonal
+## sheens and a thin bright edge.
+static func _draw_glass(glass: Control) -> void:
+	var s := glass.size
+	if s.x <= 0.0: return
+	var warm := Color(1.0, 0.86, 0.58, 0.20)
+	var clear := Color(1.0, 0.86, 0.58, 0.0)
+	glass.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(s.x, 0), Vector2(s.x, 90), Vector2(0, 90)]),
+		PackedColorArray([warm, warm, clear, clear]))
+	for band in [[0.12, 70.0], [0.22, 26.0], [0.64, 46.0]]:
+		var x: float = s.x * float(band[0])
+		var w: float = band[1]
+		glass.draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x + w, 0), Vector2(x + w - s.y * 0.35, s.y), Vector2(x - s.y * 0.35, s.y)]),
+			Color(1, 1, 1, 0.035))
+	glass.draw_rect(Rect2(Vector2(1, 1), s - Vector2(2, 2)), Color(0.85, 0.95, 1.0, 0.16), false, 1.0)
 
 func _build_goals() -> void:
 	pages.goals.add_child(caption("Mastery goals", "GoalsCaption"))
@@ -886,14 +994,148 @@ func _refresh_binder() -> void:
 			_select(entry.id))
 		binder_grid.add_child(card)
 	_clear(binder_art)
+	_clear(binder_sheet)
 	binder_detail.text = ""
-	binder_detail.add_theme_font_size_override("font_size", 20 if _narrow else FONT_SIZE)
 	for entry in shown:
 		if entry.id == selected_item:
-			var picture := Art.slot(entry.asset, 220 if _narrow else 260, entry.state != "locked")
+			var picture := Art.slot(entry.asset, _art_side(), entry.state != "locked")
 			if entry.state == "mastered": Art.mastered_finish(picture)
 			binder_art.add_child(picture)
 			binder_detail.text = Model.inspect(entry, catalogue)
+			_fill_sheet(entry, _catalogue_item(catalogue, entry.id))
+	_place_preview() # the sheet's widths are set before it is first laid out
+
+const STATE_COLORS := {"locked": Color("8c939e"), "available": Color("c9d3cf"), "discovered": Color("a1c5c5"), "mastered": Color("f0d99b")}
+
+static func _catalogue_item(catalogue: Dictionary, item_id: String) -> Dictionary:
+	for item in catalogue.get("items", []):
+		if item.id == item_id: return item
+	return {}
+
+## UI-88 (owner's play notes, 2026-12-07: "All the details in the previews on the
+## Binder page need to follow the same design/style as the rest of the game--instead
+## of a wall of text, stylize it."): the preview reads like the game's cards. The
+## name, a brass meta line, a state chip, the rules with their amounts in colour and
+## the tradeoff in its box (RulesText, as the card inspector), then the Career: how to
+## unlock it, that it waits in the pool, or its runs and League wins as tiles.
+func _fill_sheet(entry: Dictionary, item: Dictionary) -> void:
+	var title := _sheet_label("SheetName", entry.name, 28 if _narrow else 30, Color("f4e9cf"))
+	title.add_theme_constant_override("outline_size", 4)
+	title.add_theme_color_override("font_outline_color", Color("0b1418"))
+	var kind: String = Model.CATEGORY_NAMES.get(entry.category, String(entry.category)).trim_suffix("s")
+	_sheet_label("SheetMeta", ("%s %s" % [String(entry.rarity).capitalize(), kind]).to_upper(), 15, Color("d8b873"))
+	binder_sheet.add_child(_state_chip(entry.state))
+	var rules := ScoreLog.item_text(item) if not item.is_empty() else ""
+	if not String(item.get("downside", "")).is_empty():
+		rules += ("\n" if not rules.is_empty() else "") + "Tradeoff: " + item.downside
+	if not rules.is_empty():
+		binder_sheet.add_child(_sheet_rule())
+		var said := RulesText.new()
+		said.name = "SheetRules"
+		said.font_size = 19 if _narrow else 20
+		said.text = rules
+		binder_sheet.add_child(said)
+	binder_sheet.add_child(_sheet_rule())
+	match String(entry.state):
+		"locked":
+			binder_sheet.add_child(_sheet_box("SheetUnlock", "To unlock", Color("d8b873"),
+				String(entry.requirement).trim_suffix(".") + ". It joins the pool from your next run."))
+		"available":
+			binder_sheet.add_child(_sheet_box("SheetPool", "In the pool", Color("95d9cb"),
+				"Shops can offer it from your next run. Not owned in a run yet."))
+		_:
+			var tiles := HBoxContainer.new()
+			tiles.name = "SheetRecord"
+			tiles.add_theme_constant_override("separation", 8)
+			tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			tiles.add_child(stat_tile(str(entry.attempts), "Run owned" if int(entry.attempts) == 1 else "Runs owned"))
+			tiles.add_child(stat_tile(str(entry.league_wins), "League win" if int(entry.league_wins) == 1 else "League wins"))
+			binder_sheet.add_child(tiles)
+			if entry.state == "discovered":
+				binder_sheet.add_child(_sheet_box("SheetMaster", "To master", Color("d8b873"), "Win a League with it in your build."))
+
+func _sheet_label(node_name: String, text: String, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.name = node_name
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	binder_sheet.add_child(label)
+	return label
+
+## The Career state as a pill: its mark and word in the state's colour.
+static func _state_chip(state: String) -> Control:
+	var holder := CenterContainer.new()
+	holder.name = "SheetState"
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var accent: Color = STATE_COLORS[state]
+	var chip := PanelContainer.new()
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(accent, 0.14)
+	style.border_color = Color(accent, 0.8)
+	style.set_border_width_all(2 if state == "mastered" else 1)
+	style.set_corner_radius_all(16)
+	style.content_margin_left = 16
+	style.content_margin_right = 16
+	style.content_margin_top = 3
+	style.content_margin_bottom = 4
+	chip.add_theme_stylebox_override("panel", style)
+	var word := Label.new()
+	word.text = "%s  %s" % [Art.STATE_MARKS[state], String(Model.STATE_NAMES[state]).to_upper()]
+	word.add_theme_font_size_override("font_size", 16)
+	word.add_theme_color_override("font_color", accent)
+	chip.add_child(word)
+	holder.add_child(chip)
+	return holder
+
+## A tinted box under a small caption, like the cards' tradeoff box.
+func _sheet_box(node_name: String, caption_text: String, accent: Color, body: String) -> PanelContainer:
+	var box := PanelContainer.new()
+	box.name = node_name
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(accent, 0.09)
+	style.border_color = Color(accent, 0.55)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 5
+	style.content_margin_bottom = 7
+	box.add_theme_stylebox_override("panel", style)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 1)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(column)
+	var label := Label.new()
+	label.name = "Label"
+	label.text = caption_text.to_upper()
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_color_override("font_color", accent)
+	column.add_child(label)
+	var said := Label.new()
+	said.name = "Body"
+	said.text = body
+	said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	said.set_meta("inset", 22) # the box's margins and border
+	said.add_theme_font_size_override("font_size", 18)
+	said.add_theme_color_override("font_color", RulesText.SOFT)
+	column.add_child(said)
+	return box
+
+static func _sheet_rule() -> ColorRect:
+	var line := ColorRect.new()
+	line.name = "Rule"
+	line.color = Color("3a5158")
+	line.custom_minimum_size.y = 1
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return line
 
 ## A tab: flat, with a brass underline when chosen.
 func _tab_style(tab: Button) -> void:
@@ -945,63 +1187,218 @@ func filter_button(key: String) -> Button:
 
 func _refresh_trophies() -> void:
 	_clear(trophy_grid)
-	for slot in Model.trophies(career, graph, league_sets):
-		if _narrow:
-			trophy_grid.add_child(_trophy_row(slot))
-			continue
-		var box := VBoxContainer.new()
-		box.name = "Trophy_" + slot.id.replace(".", "_")
-		box.custom_minimum_size = Vector2(316, 0)
-		box.add_theme_constant_override("separation", 6)
-		var shelf_style := Art.panel_style(Color("1c2d32"), Color("77684c"), 2)
-		box.draw.connect(func(): box.draw_style_box(shelf_style, Rect2(Vector2.ZERO, box.size)))
-		box.resized.connect(func(): box.queue_redraw())
-		var top_space := Control.new()
-		top_space.custom_minimum_size.y = 12
-		box.add_child(top_space)
-		var art_holder := CenterContainer.new()
-		art_holder.add_child(Art.slot(slot.asset, 120, slot.earned))
-		box.add_child(art_holder)
-		var title := _label(box, "Name")
-		title.text = slot.name + ("" if slot.earned else " (not yet)")
-		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		title.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		title.custom_minimum_size.x = 292
-		var detail := _label(box, "Detail", 20)
-		detail.text = slot.detail
-		detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		detail.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		detail.custom_minimum_size.x = 292
-		var bottom_space := Control.new()
-		bottom_space.custom_minimum_size.y = 12
-		box.add_child(bottom_space)
-		trophy_grid.add_child(box)
+	var slots: Array = Model.trophies(career, graph, league_sets)
+	var glazed := false
+	for slot in slots:
+		if slot.id == CASE_ID: glazed = slot.earned
+	_crown(glazed)
+	var frame: Control = pages.trophies.get_node("CaseHolder/TrophyCase")
+	var case_width := minf(maxf(size.x - 32.0, 280.0), CASE_MAX)
+	frame.custom_minimum_size.x = case_width
+	frame.get_node("CaseBack/CaseGlass").visible = glazed
+	# The shelf's inside: the case's width less its wood and velvet margins (10 and 12
+	# each side), with room to spare.
+	var inside := case_width - 64.0
+	var gap := 10.0
+	var columns := 3 if _narrow else clampi(int((inside + gap) / (180.0 + gap)), 3, 5)
+	var piece := floorf((inside - gap * (columns - 1)) / columns)
+	for shelf in SHELVES:
+		var pieces: Array = slots.filter(func(s): return s.kind == shelf[0])
+		if pieces.is_empty(): continue
+		var won := pieces.filter(func(s): return s.earned).size()
+		trophy_grid.add_child(_shelf_heading(shelf[1], won, pieces.size()))
+		for start in range(0, pieces.size(), columns):
+			var row := HBoxContainer.new()
+			row.name = "Row"
+			row.alignment = BoxContainer.ALIGNMENT_CENTER
+			row.add_theme_constant_override("separation", int(gap))
+			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			for slot in pieces.slice(start, start + columns):
+				row.add_child(_trophy_piece(slot, piece))
+			var tier := VBoxContainer.new()
+			tier.name = "Tier"
+			tier.add_theme_constant_override("separation", 0)
+			tier.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			tier.add_child(row)
+			var art_side := _piece_side(piece)
+			tier.draw.connect(func(): _draw_plank(tier, art_side))
+			tier.resized.connect(tier.queue_redraw)
+			trophy_grid.add_child(tier)
 	drag_through(trophy_grid)
 
-## A phone's shelf: one full-width row per trophy, the art beside its name and detail.
-func _trophy_row(slot: Dictionary) -> Control:
-	var row := PanelContainer.new()
-	row.name = "Trophy_" + slot.id.replace(".", "_")
-	row.custom_minimum_size = Vector2(maxf(size.x - 32.0, 240.0), 0)
-	row.add_theme_stylebox_override("panel", Art.panel_style(Color("1c2d32"), Color("77684c"), 2))
+## Over the case: its brass crown plate once won; before, the plain open shelves
+## and how to win the glass.
+func _crown(glazed: bool) -> void:
+	_clear(trophy_crown)
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 6)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	trophy_crown.add_child(column)
+	var plate := PanelContainer.new()
+	plate.name = "CrownPlate"
+	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("c9a45c") if glazed else WALNUT
+	style.border_color = Color("f0d99b") if glazed else Color("6b4a2c")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 26
+	style.content_margin_right = 26
+	style.content_margin_top = 4
+	style.content_margin_bottom = 6
+	if glazed:
+		style.shadow_color = Color(1.0, 0.82, 0.45, 0.25)
+		style.shadow_size = 8
+	plate.add_theme_stylebox_override("panel", style)
+	var words := Label.new()
+	words.name = "CrownText"
+	words.text = "◆  TROPHY CASE  ◆" if glazed else "OPEN SHELVES"
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	words.add_theme_font_size_override("font_size", 22 if glazed else 18)
+	words.add_theme_color_override("font_color", Color("2a1a0e") if glazed else Color("c9a77a"))
+	plate.add_child(words)
+	column.add_child(plate)
+	if not glazed:
+		var hint := Label.new()
+		hint.name = "CaseHint"
+		hint.text = "Win a League title to install the glass trophy case."
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hint.custom_minimum_size.x = minf(maxf(size.x - 48.0, 240.0), 560.0)
+		hint.add_theme_font_size_override("font_size", 17)
+		hint.add_theme_color_override("font_color", Color("9aa8a6"))
+		column.add_child(hint)
+
+## A shelf's label: a small brass plate with its name, and the count won.
+func _shelf_heading(title: String, won: int, total: int) -> Control:
 	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 12)
-	row.add_child(line)
-	line.add_child(Art.slot(slot.asset, 84, slot.earned))
-	var text := VBoxContainer.new()
-	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.alignment = BoxContainer.ALIGNMENT_CENTER
-	text.add_theme_constant_override("separation", 2)
-	line.add_child(text)
-	var title := _label(text, "Name")
-	title.custom_minimum_size.x = 120
-	title.text = slot.name + ("" if slot.earned else " (not yet)")
-	if not slot.earned: title.add_theme_color_override("font_color", Color("c9d3cf"))
-	var detail := _label(text, "Detail", 18)
-	detail.custom_minimum_size.x = 120
+	line.name = "Shelf_" + title.replace(" ", "")
+	line.add_theme_constant_override("separation", 10)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tag := PanelContainer.new()
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("1a2f34")
+	style.border_color = Color("8a6a32")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(3)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 1
+	style.content_margin_bottom = 2
+	tag.add_theme_stylebox_override("panel", style)
+	var name_label := Label.new()
+	name_label.text = title.to_upper()
+	name_label.add_theme_font_size_override("font_size", 15)
+	name_label.add_theme_color_override("font_color", Color("d8b873"))
+	tag.add_child(name_label)
+	line.add_child(tag)
+	var rule := ColorRect.new()
+	rule.color = Color("3a5158")
+	rule.custom_minimum_size.y = 1
+	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(rule)
+	var count := Label.new()
+	count.name = "Count"
+	count.text = "%d/%d" % [won, total]
+	count.add_theme_font_size_override("font_size", 15)
+	count.add_theme_color_override("font_color", Color("f0d99b") if won > 0 else Color("6f7c7b"))
+	line.add_child(count)
+	return line
+
+## A plank under a row's pieces, at the foot of their art: a lit front edge, the
+## board, and its shadow on the velvet. The nameplates sit on its front.
+static func _draw_plank(tier: Control, top: float) -> void:
+	var w := tier.size.x
+	tier.draw_rect(Rect2(-12, top, w + 24, 3), WALNUT_LIGHT)
+	tier.draw_rect(Rect2(-12, top + 3, w + 24, 9), WALNUT)
+	tier.draw_rect(Rect2(-12, top + 12, w + 24, 1), WALNUT_DARK)
+	tier.draw_polygon(PackedVector2Array([Vector2(-12, top + 13), Vector2(w + 12, top + 13), Vector2(w + 12, top + 19), Vector2(-12, top + 19)]),
+		PackedColorArray([Color(0, 0, 0, 0.35), Color(0, 0, 0, 0.35), Color(0, 0, 0, 0), Color(0, 0, 0, 0)]))
+
+func _piece_side(width: float) -> float:
+	return minf(width - 16.0, 132.0 if _narrow else 140.0)
+
+## One piece on a shelf: its art standing on the plank (lit when won, a dark
+## silhouette when not), its brass nameplate and a line on how it was or is won.
+## The node keeps the names tools and tests read: "Trophy_<id>", "Art", and "Name"
+## (hidden; " (not yet)" marks a piece not yet won).
+func _trophy_piece(slot: Dictionary, width: float) -> Control:
+	var piece := VBoxContainer.new()
+	piece.name = "Trophy_" + slot.id.replace(".", "_")
+	piece.custom_minimum_size.x = width
+	piece.add_theme_constant_override("separation", 0)
+	piece.mouse_filter = Control.MOUSE_FILTER_PASS
+	var side := _piece_side(width)
+	var stage := CenterContainer.new()
+	stage.name = "Stage"
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if slot.earned:
+		var glow := Control.new()
+		glow.custom_minimum_size = Vector2(side, side)
+		glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		glow.draw.connect(func():
+			var c := glow.size * Vector2(0.5, 0.55)
+			for i in 6:
+				glow.draw_circle(c, side * (0.52 - i * 0.07), Color(1.0, 0.85, 0.55, 0.035)))
+		stage.add_child(glow)
+	var art := Art.slot(slot.asset, side, slot.earned)
+	if not slot.earned and art is TextureRect:
+		art.modulate = Color(0.0, 0.02, 0.03, 0.8) # a silhouette waiting for its piece
+	stage.add_child(art)
+	piece.add_child(stage)
+	var ledge := Control.new()
+	ledge.name = "Ledge" # the plank is drawn here, under the art
+	ledge.custom_minimum_size.y = 20
+	ledge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	piece.add_child(ledge)
+	var hidden := Label.new()
+	hidden.name = "Name"
+	hidden.text = slot.name + ("" if slot.earned else " (not yet)")
+	hidden.visible = false
+	piece.add_child(hidden)
+	var plate := PanelContainer.new()
+	plate.name = "Plate"
+	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("b8955a") if slot.earned else Color("1d2e33")
+	style.border_color = Color("f0d99b") if slot.earned else Color("34474c")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(3)
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 2
+	style.content_margin_bottom = 3
+	plate.add_theme_stylebox_override("panel", style)
+	var words := Label.new()
+	words.name = "PlateText"
+	words.text = String(slot.name).trim_suffix(" title").trim_suffix(" plaque").trim_suffix(" ribbon")
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.custom_minimum_size.x = width - 18.0
+	words.add_theme_font_size_override("font_size", 15)
+	words.add_theme_color_override("font_color", Color("24180e") if slot.earned else Color("7d8a89"))
+	plate.add_child(words)
+	piece.add_child(plate)
+	var space := Control.new()
+	space.custom_minimum_size.y = 4
+	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	piece.add_child(space)
+	var detail := Label.new()
+	detail.name = "Detail"
 	detail.text = slot.detail
-	detail.add_theme_color_override("font_color", Color("f0d99b") if slot.earned else Color("9aa8a6"))
-	return row
+	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail.custom_minimum_size.x = width
+	detail.add_theme_font_size_override("font_size", 15)
+	detail.add_theme_color_override("font_color", Color("e3cf9f") if slot.earned else Color("7f8c8b"))
+	piece.add_child(detail)
+	return piece
 
 ## Each goal: its name beside a compact Follow button, what it asks, and a
 ## progress bar with its count.

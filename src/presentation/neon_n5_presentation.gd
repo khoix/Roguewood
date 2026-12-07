@@ -24,7 +24,7 @@ var icons: Array[Texture2D] = []
 var plate: StyleBoxFlat
 func _ready() -> void:
  Assets._ensure()
- for id in PANEL_IDS: icons.append(Assets.slot(id,"icon"))
+ icons.resize(PANEL_IDS.size()) # PERF-8: each filled small, once its item is owned
  plate = StyleBoxFlat.new(); plate.bg_color = Color("101b2d")
  plate.border_color = Color("486369"); plate.set_border_width_all(1); plate.set_corner_radius_all(4)
 func owns(id: String) -> bool:
@@ -40,6 +40,8 @@ func _process(delta: float) -> void:
  lane_key = Rules.lane_id(lab.frame_context().get("lane_condition","lane.house"))
  lane_name = Assets._items.get(lane_key,{}).get("name",lane_key.trim_prefix("lane_condition."))
  compass_owned = lab.run.rack.values().any(func(e): return e.item_id == "pin.compass")
+ for i in PANEL_IDS.size():
+  if icons[i] == null and owns(PANEL_IDS[i]): icons[i] = Assets.small_icon(PANEL_IDS[i])
  compass_active = lane_key in Assets._items.get("pin.compass",{}).get("effects",[{}])[0].get("condition",{}).get("lane",[])
  var angle: float = {"lane_condition.house_oil":0.0,"lane_condition.two_tone":PI*.5,"lane_condition.long_oil":PI*.25,"lane_condition.dry_backend":-PI*.25}.get(lane_key,0.0)
  needle_angle = angle if reduced else move_toward(needle_angle,angle,delta*3)

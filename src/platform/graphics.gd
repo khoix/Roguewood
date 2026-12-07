@@ -427,6 +427,25 @@ func set_recent_cap(bytes: int) -> void:
 static func _bytes(texture: Texture2D) -> int:
 	return 0 if texture is AtlasTexture else texture.get_width() * texture.get_height() * 4
 
+## PERF-8: the copy drawn at the current level for the art at `path`, while one is
+## alive (null at Normal). Item art asks for it first, so a run's cards are dealt
+## from their copies and their full-size sheets can be let go.
+func copy_for(path: String) -> Texture2D:
+	if level("textures") == "normal" or not _copies.has(path): return null
+	var kept: Texture2D = _copies[path].get_ref()
+	if kept == null or _made.get(_id(kept)) != level("textures"): return null
+	_keep(kept)
+	return kept
+
+## PERF-8: a copy of `source` for the current level, made now when the art needs one;
+## null at Normal, for art the level leaves as it is, or when this frame's copy is
+## already made (the caller asks again later). Held item art takes its copy before
+## a card is drawn, so the run never holds a full-size sheet at Low.
+func copy_of(source: Texture2D) -> Texture2D:
+	if source == null or level("textures") == "normal": return null
+	var made := _for_level(source)
+	return made if made != source else null
+
 ## Copies still alive (drawn, or kept as recent), and their size in bytes.
 func live_copies() -> Dictionary:
 	_prune()

@@ -73,6 +73,8 @@ func _ready() -> void:
 	spare_jar.lab = lab
 	add_child(spare_jar)
 
+var _badge_key := "" # PERF-8: the rule the HUD's badge shows
+
 ## Legacy lab fixture only. Production rivals use the E21 manifest and HUD portraits.
 const PORTRAITS := ["rival.lab_custodian"]
 
@@ -95,7 +97,9 @@ var _reaction_frames: Array = [null, null, null]
 func set_reaction(index: int, text: String) -> void:
 	reaction_state=index
 	var frame: AtlasTexture = _reaction_frames[index].get_ref() if _reaction_frames[index] != null else null
-	if frame == null:
+	# PERF-8: the portrait shows only for the lab's fixture rival; for the others its
+	# sheet (6 MB) is not loaded at each frame's reaction.
+	if frame == null and _rival().get("id", "") in PORTRAITS:
 		var sheet: Texture2D = load("res://assets/motion/custodian.png")
 		var width:=sheet.get_width()/3.0
 		frame=AtlasTexture.new()
@@ -119,12 +123,16 @@ func _process(delta: float) -> void:
 	var boss := _rival()
 	if lab.division.is_boss():
 		preload("res://src/presentation/rival_lane_art.gd").dress(lab.lane, boss.get("id", ""))
-	var badge_art := preload("res://src/presentation/rival_art.gd").rule_badge(String(boss.get("rule", "")))
 	var extra_rules: Array = boss.get("extra_rules", [])
 	lab.hud.show_extra_rule_badges([boss.get("rule", "")] + extra_rules if not extra_rules.is_empty() else [])
-	if not extra_rules.is_empty(): badge_art = null
-	if lab.hud.badge.icon != badge_art:
-		lab.hud.badge.icon = badge_art
+	# PERF-8 (the owner's phone log, 2026-12-06): the badge is set when its rule
+	# changes, not whenever its icon differs. Low texture detail draws a small copy in
+	# the icon's place; comparing against the full-size art put that art back the next
+	# frame, and every few seconds loaded its sheet again from the pack.
+	var badge_key := "" if not extra_rules.is_empty() else String(boss.get("rule", ""))
+	if badge_key != _badge_key:
+		_badge_key = badge_key
+		lab.hud.badge.icon = null if badge_key.is_empty() else preload("res://src/presentation/rival_art.gd").rule_badge(badge_key)
 		lab.hud.badge.expand_icon = true
 		lab.hud.badge.add_theme_constant_override("icon_max_width", 32)
 		lab.hud.badge.texture_filter = TEXTURE_FILTER_NEAREST

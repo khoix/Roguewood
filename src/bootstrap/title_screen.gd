@@ -174,7 +174,9 @@ func _ready() -> void:
 	shell.mesh = sphere
 	var enamel := ShaderMaterial.new()
 	enamel.shader = preload("res://assets/brand/title_ball.gdshader")
-	enamel.set_shader_parameter("illustration", preload("res://assets/items/balls/a01-source.png"))
+	# PERF-8: loaded, not preloaded: a preload kept this 1254 px sheet (6 MB) for the
+	# whole session, though only the title draws it (and draws a small copy at Low).
+	enamel.set_shader_parameter("illustration", load("res://assets/items/balls/a01-source.png"))
 	ball_material = enamel
 	shell.material_override = enamel
 	ball_actor.add_child(shell)
