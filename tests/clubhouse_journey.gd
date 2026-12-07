@@ -669,8 +669,9 @@ func _stage_one_clubhouse() -> void:
 	var trim: Control = _shelf("deco.lane_trim")
 	await _focus_accept(trim)
 	_check(club.binder_preview.visible and club.binder_sheet.find_child("SheetStory", true, false).find_child("Label", true, false).text == "TO EARN"
-		and club.binder_sheet.find_child("SheetProgress", true, false) != null,
-		"Enter on a piece not yet earned opens how to earn it, with progress")
+		and club.binder_sheet.find_child("SheetProgress", true, false) != null
+		and club.binder_sheet.find_child("SheetQuote", true, false) == null,
+		"Enter on a piece not yet earned opens how to earn it, with progress and no rival's line")
 	await _capture("clubhouse_unearned_preview")
 	await _focus_accept(club.preview_close)
 	await _trophy_scroll_end()

@@ -94,7 +94,10 @@ static func _after_play(graph: Dictionary, failures: Array[String]) -> void:
 	_expect(String(plaque.meta).ends_with("Division 1") and plaque.boxes.any(func(b): return b.caption == "Opened" and String(b.body) == "Encore for the shop.")
 		and plaque.quote == {"rival": "rival.surveyor", "mood": "defeated"}, "a won plaque: its Division, what it opened, the rival's line: %s" % str(plaque), failures)
 	var neon := Model.story(Model.trophies(career, graph).filter(func(t): return t.id == "league.neon")[0], career, graph)
-	_expect(neon.boxes[0].caption == "To earn" and neon.quote.mood == "entrance" and neon.tiles.is_empty(), "a title not yet won: how to win it and the champion's opening line: %s" % str(neon), failures)
+	_expect(neon.boxes[0].caption == "To earn" and neon.quote.is_empty() and neon.tiles.is_empty(), "a title not yet won: how to win it, and no rival's line until it is won (UI-93): %s" % str(neon), failures)
+	var unbeaten: Array = Model.trophies(career, graph).filter(func(t): return t.kind == "plaque" and not t.earned)
+	_expect(not unbeaten.is_empty() and Model.story(unbeaten[0], career, graph).quote.is_empty() and Model.story(unbeaten[0], career, graph).boxes[0].caption == "To earn",
+		"a plaque not yet won: how to win it, and no rival's line (UI-93)", failures)
 	var ribbon := Model.story(shelf.filter(func(t): return t.id == "mastery.both_halves")[0], career, graph)
 	_expect(ribbon.meta == "One-run goal" and ribbon.progress.of == 2 and ribbon.quote.is_empty(), "a ribbon not yet earned: its goal and progress: %s" % str(ribbon), failures)
 	_expect(Model.gate_rewards(graph, []) == "" and Model._listed(["A", "B", "C"]) == "A, B and C", "rewards in the player's words", failures)
