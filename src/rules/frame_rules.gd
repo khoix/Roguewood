@@ -95,7 +95,8 @@ extends RefCounted
 ##   sequence, any cause; 0 if none). The frame's first pin down is roll 1's, or roll 2's
 ##   when roll 1 felled nothing;
 ## - condition `first_fallen` ("self": the owner pin fell first; a pin item id: the pin
-##   that fell first is that item), the mirror of `last_fallen` (Spearhead, Court Order);
+##   that fell first is that item; DC-R1: a rack spot, 1 for the head pin), the mirror of
+##   `last_fallen` (Spearhead, Court Order, the Herald's Call);
 ## - condition `at` (a pin's own effects: its rack spot is one of the listed positions);
 ## - condition `slot` ("leftmost" or "rightmost": a Charm's own effects, its place in the
 ##   row of Charms; a copy Charm is judged at its own slot) (PROX-1's C3);
@@ -336,8 +337,10 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 				var last: int = facts.last_fallen
 				if last == 0 or (int(owner.get("position", 0)) != last if wanted == "self" else facts.last_item != wanted): return false
 			"first_fallen":
+				# DC-R1: a rack spot (1 = the head pin) as well as "self" or a pin item id.
 				var first: int = facts.first_fallen
-				if first == 0 or (int(owner.get("position", 0)) != first if wanted == "self" else facts.first_item != wanted): return false
+				var led: bool = (first == int(wanted)) if not wanted is String else (int(owner.get("position", 0)) == first if wanted == "self" else facts.first_item == wanted)
+				if first == 0 or not led: return false
 			"at":
 				if int(owner.get("position", 0)) not in wanted.map(func(p): return int(p)): return false
 			"slot":
@@ -643,8 +646,8 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 						errors.append("condition.%s out of range" % key)
 				if c.has("last_fallen") and not (c.last_fallen is String and c.last_fallen == "self" and prefix == "pin.") and not _valid_id(c.last_fallen, "pin."):
 					errors.append("condition.last_fallen is \"self\" on a pin (it fell last) or a pin item id")
-				if c.has("first_fallen") and not (c.first_fallen is String and c.first_fallen == "self" and prefix == "pin.") and not _valid_id(c.first_fallen, "pin."):
-					errors.append("condition.first_fallen is \"self\" on a pin (it fell first) or a pin item id")
+				if c.has("first_fallen") and not (c.first_fallen is String and c.first_fallen == "self" and prefix == "pin.") and not _valid_id(c.first_fallen, "pin.") and not _integer_between(c.first_fallen, 1, 10):
+					errors.append("condition.first_fallen is \"self\" on a pin (it fell first), a pin item id or a rack spot")
 				if c.has("at") and (prefix != "pin." or not c.at is Array or c.at.is_empty() or not c.at.all(func(p): return _integer_between(p, 1, 10))):
 					errors.append("condition.at lists rack spots, on a pin's effects")
 				if c.has("slot") and (prefix != "charm." or not c.slot in ["leftmost", "rightmost"]):

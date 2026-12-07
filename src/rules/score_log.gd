@@ -222,6 +222,7 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 			"payout": text = "+$%s" % amount
 			"retrigger": text = "Retriggers the first pin it hits directly"
 			"copy_right": text = "Copies the Charm to its right"
+			"copy_neighbour": text = "Copies the Value of its best fallen neighbour" # DC-R1, P4
 			"grow_value": text = "grows +%s" % amount
 		# UI-60 (owner, 2026-12-03: "Says 'When down' twice"): an effect with no words
 		# of its own (Glass Pin's transform) is told by the item's tradeoff; its trigger
@@ -286,7 +287,8 @@ static func condition_text(condition: Dictionary, facts: Dictionary = {}, names:
 			"last_fallen":
 				parts.append("fell last" if v == "self" else "%s fell last" % names.get(v, v))
 			"first_fallen":
-				parts.append("fell first" if v == "self" else "%s fell first" % names.get(v, v))
+				# DC-R1: a rack spot (the Herald's Call: the head pin).
+				parts.append(("the head pin fell first" if int(v) == 1 else "pin %d fell first" % int(v)) if not v is String else ("fell first" if v == "self" else "%s fell first" % names.get(v, v)))
 			"at": parts.append("at spot " + " or ".join(v.map(func(p): return str(int(p)))))
 			"slot": parts.append("in the %s slot" % v)
 			"rebounded": parts.append("rebounded off the gutter" if v else "no rebound")

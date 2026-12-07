@@ -110,7 +110,8 @@
                     "retrigger",
                     "transform",
                     "lose_mult",
-                    "copy_right"
+                    "copy_right",
+                    "copy_neighbour"
                   ]
                 },
                 "amount": {
@@ -187,6 +188,36 @@
                     "last_fallen": {
                       "type": "string",
                       "pattern": "^(self|pin\\.[a-z][a-z0-9_]*)$"
+                    },
+                    "first_fallen": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(self|pin\\.[a-z][a-z0-9_]*)$"
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10
+                        }
+                      ]
+                    },
+                    "at": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 10,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10
+                      }
+                    },
+                    "slot": {
+                      "type": "string",
+                      "enum": [
+                        "leftmost",
+                        "rightmost"
+                      ]
                     },
                     "rebounded": {
                       "type": "boolean"

@@ -90,6 +90,14 @@ static func _knockdown_log(record: Dictionary, errors: Array[String]) -> void:
 	if not record.target_crossed and record.target_offset != 0: errors.append("Uncrossed target has no offset")
 
 static func _check(schema: Dictionary, value: Variant, path: String, errors: Array[String]) -> void:
+	# DC-R1: a field of more than one form (first_fallen: an id or a rack spot).
+	if schema.has("anyOf"):
+		for option in schema.anyOf:
+			var trial: Array[String] = []
+			_check(option, value, path, trial)
+			if trial.is_empty(): return
+		errors.append(path + ": matches none of its allowed forms")
+		return
 	var kind: String = schema.type
 	var numeric := typeof(value) in [TYPE_INT, TYPE_FLOAT]
 	var valid := false
@@ -143,7 +151,7 @@ static func _in_enum(value: Variant, options: Array) -> bool:
 ## first-direct-pin retrigger, match-end growth and item physics profiles; a v1
 ## catalogue may use none of them.
 const V2_TRIGGERS := ["match_end", "sold"]
-const V2_OPS := ["retrigger", "transform", "copy_right"]
+const V2_OPS := ["retrigger", "transform", "copy_right", "copy_neighbour"]
 ## E18-C21: neighbour counts and conditions belong to pins and pin modifications.
 const NEIGHBOUR_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
 
@@ -223,9 +231,19 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			if effect.has("condition") and effect.trigger in ["after_bank", "match_end"]: errors.append(item.id + ": deferred effects are unconditional")
 			for rule in effect.get("condition", {}).get("rule", []):
 				if not items.any(func(i): return i.id == rule and i.category == "boss_rule"): errors.append(item.id + ": condition names unknown rule " + str(rule))
-			var last: Variant = effect.get("condition", {}).get("last_fallen")
-			if last != null and ((last == "self" and item.category != "pin") or (last != "self" and not items.any(func(i): return i.id == last and i.category == "pin"))):
-				errors.append(item.id + ": last_fallen is \"self\" on a pin or names a catalogue pin")
+			# DC-R1: "self" on a pin modification is the pin it is fitted to (the Sash);
+			# first_fallen may also name a rack spot (the Herald's Call: 1, the head pin).
+			for key in ["last_fallen", "first_fallen"]:
+				var named: Variant = effect.get("condition", {}).get(key)
+				if named == null: continue
+				var spot: bool = key == "first_fallen" and (named is float or named is int) and int(named) == named and int(named) >= 1 and int(named) <= 10
+				if not spot and ((named == "self" and item.category not in ["pin", "pin_mod"]) or (named != "self" and not items.any(func(i): return i.id == named and i.category == "pin"))):
+					errors.append(item.id + ": %s is \"self\" on a pin or its modification, names a catalogue pin%s" % [key, " or a rack spot" if key == "first_fallen" else ""])
+			var where: Variant = effect.get("condition", {}).get("at")
+			if where != null and item.category not in ["pin", "pin_mod"]: errors.append(item.id + ": at is a pin's rack spot")
+			if effect.get("condition", {}).has("slot") and item.category != "charm": errors.append(item.id + ": slot is a Charm's place in the row")
+			if effect.op == "copy_neighbour" and (item.category != "pin" or effect.trigger != "fallen" or effect.amount != 1 or effect.has("per")):
+				errors.append(item.id + ": copy_neighbour is a pin's unscaled fallen effect of amount 1")
 			if effect.has("per") and String(effect.per).begins_with("fallen_at:"):
 				var at := Array(String(effect.per).trim_prefix("fallen_at:").split(","))
 				var unique := {}
