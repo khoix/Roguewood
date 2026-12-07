@@ -274,7 +274,7 @@ Base: `claude/roguewood-build` at the "Wave 17 closed" commit. Codex merges it i
 ## Wave 17 close
 - **Wave 17 closed** (Claude, 2026-12-07), on `claude/roguewood-build` after PR #104:
   - **Codex's branch:** nothing new to merge (`codex/roguewood-build` at `251ef3f`, 2026-12-05, already in; AV-S3 and part of AV-S4).
-  - **Full local matrix:** running (2026-12-07); the result is recorded here when it finishes.
+  - **Full local matrix: 450 of 450 PASS** (2026-12-07; 215 test-minutes).
   - **Done in Wave 17:**
     - the owner's play notes (PERF-7, UI-55 to UI-95, DATA-1, QA-9, QA-10, PERF-8, WEB-SW1, PWA-1 and the rest in docs/ROADMAP.md's Wave 17 row);
     - E18-C29 (Royal's rules and lanes) and DC-R1 (Royal's unlock spine, E18-C30);
