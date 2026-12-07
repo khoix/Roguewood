@@ -1,0 +1,200 @@
+[
+  {
+    "id": "pin.alloy",
+    "material": "metal",
+    "pitch_hz": 880,
+    "duration": 0.34997732426303857,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.06,
+        0.6,
+        1.26
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -22.04,
+    "sha256": "89d569ffc52c4c135b5085b1c50243051ccea836938ead7209db12874b1c3f09"
+  },
+  {
+    "id": "pin_mod.shared",
+    "material": "metal",
+    "pitch_hz": 1180,
+    "duration": 0.32,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.05,
+        0.55,
+        0.89
+      ],
+      [
+        0.1,
+        0.35,
+        1.12
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.985,
+    "sha256": "befeba823726b089e4c907dabce1013d546adced11948e08f4436dccd9b728a0"
+  },
+  {
+    "id": "consumable.rebuild",
+    "material": "wood",
+    "pitch_hz": 300,
+    "duration": 0.44997732426303855,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.09,
+        0.8,
+        1.1
+      ],
+      [
+        0.18,
+        0.7,
+        1.2
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -24.35,
+    "sha256": "a084730fb65dd69dab91ba26237c3df666c9ec17856372e8d443193c0243f5c4"
+  },
+  {
+    "id": "charm.mixed_bag",
+    "material": "metal",
+    "pitch_hz": 640,
+    "duration": 0.4,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.04,
+        0.7,
+        1.33
+      ],
+      [
+        0.08,
+        0.5,
+        0.75
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -22.911,
+    "sha256": "c1e5e18df3a5b8b84ae3f8ed590142a8953be3b5cd2bebe9c1e3a7173d47b3ac"
+  },
+  {
+    "id": "charm.full_kit",
+    "material": "metal",
+    "pitch_hz": 520,
+    "duration": 0.5499773242630386,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.1,
+        0.8,
+        1.25
+      ],
+      [
+        0.2,
+        0.7,
+        1.5
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.466,
+    "sha256": "7fac5a617f1da41a1cab05ed2f9270607f620a15970737496258825b7a3f85ae"
+  },
+  {
+    "id": "charm.mended",
+    "material": "metal",
+    "pitch_hz": 420,
+    "duration": 0.5,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.12,
+        0.8,
+        0.84
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.645,
+    "sha256": "45a4e14dbcb114eb342669795d6f2b0c92a6516b4cf1421ad068fa5cbcc20cff"
+  },
+  {
+    "id": "charm.rust_proof",
+    "material": "glass",
+    "pitch_hz": 1600,
+    "duration": 0.5,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.07,
+        0.45,
+        1.5
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -24.868,
+    "sha256": "863961a33282999bb0a7f8c0895454d21233675268b196dcdbbe531bff1d1cba"
+  },
+  {
+    "id": "charm.scrap_pile",
+    "material": "metal",
+    "pitch_hz": 1900,
+    "duration": 0.4,
+    "layers": [
+      [
+        0,
+        0.7,
+        1
+      ],
+      [
+        0.05,
+        0.8,
+        0.9
+      ],
+      [
+        0.1,
+        1,
+        0.8
+      ],
+      [
+        0.16,
+        0.6,
+        1.1
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.694,
+    "sha256": "428caa2cee1f77ec6e80d5fd3b1fc944a2f8d33088b6911e5d8e5197f5b78f60"
+  }
+]
