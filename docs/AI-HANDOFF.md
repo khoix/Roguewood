@@ -396,6 +396,8 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
       - **PR #101** opened for W17-1 (CI #757 PASS on `cdee0c4`; later commits docs only).
       - **PR #101 merged** (owner); origin/main merged into `claude/roguewood-build`.
       - **PR #102** opened for W17-2 and UI-94 (CI #759 PASS on `b0ee234`; later commits docs only and the merge of main).
+      - **PR #102 merged** (owner); origin/main merged into `claude/roguewood-build`.
+      - **PR #103** opened for W17-3 and UI-95 (CI #761 PASS on `67a8d50`; later commits docs only).
       - **Offered, not on the list:** a stat tile and a citation line for earned ribbons; building the Binder's cards faster (about 0.45 s).
   - **PR #77** (opened 2026-12-03 after CI passed on `fd4f590`): these four fixes, mid-wave. Owner, 2026-12-03: "How am I supposed to test the change if you don't open a PR?" The web preview deploys only from main, so fixes the owner must test open their own PR once CI passes, without waiting for the wave to close.
   - **PERF-7:** stalls of 5 to 9 s just after releasing the ball, late in a Salvage run, on the phone. The log now times physics and the lane's own render; the Salvage and Neon overlays no longer switch their material's emission. DONE as instrumentation and a likely fix; the cause is unconfirmed (handoffs/PERF-7.md).
