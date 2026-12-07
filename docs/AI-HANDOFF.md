@@ -383,6 +383,17 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
     - **UI-93** (owner: "Rival quote shouldn't appear on the trophy until the trophy has been earned/won"): DONE. Only won titles and plaques show a rival's line (handoffs/UI-93.md).
     - **WEB-SW1** (owner: intermittent "FetchEvent.respondWith received an error: TypeError: Load failed"): DONE. Godot's service worker served a page load from its store only at exactly `index.html` and did not catch a network error otherwise; tools/web_sw.py rewrites its fetch handler after export (qa.py web, the Pages deploy) so a stored game always opens and a failure falls back to a page, never an error. JW01 checks the folder and query addresses offline (fail without the patch, pass with it) (handoffs/WEB-SW1.md).
     - **PR #100** opened for UI-93 and WEB-SW1 (CI #755 PASS on `e71467a`).
+    - **Wave 17 checklist to close** (owner, 2026-12-07: "Turn that into a check list and briefly report on pending after each task until Wave 17 is closed"). After each task, Claude reports what remains on this list.
+      - [x] **W17-1, AV-S4 (rest)** (DONE 2026-12-07; handoffs/AV-S4.md, Session 7; JAVS4U): Repair Bench and Scrap Stall effects, sound and reduced-motion art; audit the Salvage Kit's slots; flags on. Their painted cards are in the game already.
+      - [ ] **W17-2, AV-S5 effects and sound:** the eight mastery items (Alloy Pin, Shared, Rebuild, Mixed Bag, Full Kit, Mended, Rust Proof, Scrap Pile); flags on. Their painted art is in the game already, so no Nano prompts are needed.
+        - [ ] **With it, UI-94, the Inventory's Charm tiles** (owner, 2026-12-07, with a screenshot: "Remove the price from the charm boxes and fix overflow"; folded into W17-2 as a small fix): no sale price on the tiles; names fit without breaking mid-word ("Patient Investo / r") or spilling out of the tile.
+      - [ ] **W17-3, the Tin Pin under Frugal** (Low): check Codex's note (AV-S2.md, Session 20) and fix the text if it is wrong.
+      - [ ] **W17-4, DC-R1, Royal's unlock spine** (Medium–High).
+      - [ ] **W17-5, close Wave 17:** the full matrix, the records, the "Wave 17 closed" commit and the PR.
+      - **The owner's part:** merge PR #100; phone checks of the Binder, the trophy case, the page loads (WEB-SW1) and PERF-7's throw stalls.
+      - **PR #100 merged** (owner); origin/main merged into `claude/roguewood-build`.
+      - **PR #101** opened for W17-1 (CI #757 PASS on `cdee0c4`; later commits docs only).
+      - **Offered, not on the list:** a stat tile and a citation line for earned ribbons; building the Binder's cards faster (about 0.45 s).
   - **PR #77** (opened 2026-12-03 after CI passed on `fd4f590`): these four fixes, mid-wave. Owner, 2026-12-03: "How am I supposed to test the change if you don't open a PR?" The web preview deploys only from main, so fixes the owner must test open their own PR once CI passes, without waiting for the wave to close.
   - **PERF-7:** stalls of 5 to 9 s just after releasing the ball, late in a Salvage run, on the phone. The log now times physics and the lane's own render; the Salvage and Neon overlays no longer switch their material's emission. DONE as instrumentation and a likely fix; the cause is unconfirmed (handoffs/PERF-7.md).
   - **UI-55:** the boss intro cuts off a long lane name ("Warped Boards"). DONE: the chip widens with its value and shrinks the font if it must (handoffs/UI-55.md).

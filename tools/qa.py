@@ -247,6 +247,10 @@ for suffix, mode in [("N","normal"),("M","muted"),("K","skipped"),("R","reduced"
     captures = ("grease_armed", "grease_quiet", "grease_roll") + (("grease_restored",) if mode == "normal" else ())
     JOURNEYS["JAVS4G"+suffix] = ("res://tests/salvage_s4_grease_journey.gd", "ROGUEWOOD_J03C27_OK", "artifacts/av-s4/grease/"+mode, captures, 600, ["--fixed-fps", "60", "--grease-mode="+mode])
     CONTENT["JAVS4G"+suffix] = "salvage_c20"
+for suffix, mode in [("N","normal"),("M","muted"),("R","reduced"),("F","flash"),("E","effects_off")]:
+    captures = ("bench_mend", "stall_sale", "bench_map") + (("upgrades_restored",) if mode == "normal" else ())
+    JOURNEYS["JAVS4U"+suffix] = ("res://tests/salvage_s4_upgrades_journey.gd", "ROGUEWOOD_J03C27_OK", "artifacts/av-s4/upgrades/"+mode, captures, 600, ["--fixed-fps", "60", "--upgrades-mode="+mode])
+    CONTENT["JAVS4U"+suffix] = "salvage_c20"
 for suffix, mode in [("N","normal"),("M","muted"),("K","skipped"),("R","reduced"),("F","flash"),("E","effects_off")]:
     captures = ("refit_cancel", "refit_transfer") + (("refit_restored",) if mode == "normal" else ())
     JOURNEYS["JAVS4T"+suffix] = ("res://tests/salvage_s4_refit_journey.gd", "ROGUEWOOD_J03C27_OK", "artifacts/av-s4/refit/"+mode, captures, 600, ["--fixed-fps", "60", "--refit-mode="+mode])

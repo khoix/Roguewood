@@ -408,3 +408,21 @@ slot/selection audit; AV-S5 after AV-S4. Existing identities and native C27 orac
 are ready. Royal blocked. Recommended Medium–High.
 Requested four-hour follow-up was scheduled once for2026-12-05 04:47:18 UTC;
 that scheduled session has now started. No further schedule requested.
+
+
+## Session 7 — Repair Bench, Scrap Stall and the Kit (Claude, W17-1; AV-S4 DONE)
+
+2026-12-07. Reassigned to Claude (owner, 2026-12-06). Started on the owner's go: "Go ahead, start W17-1".
+- **Causal events:** the throw lab emits `spot_mended(spot)` when a Repair Bench's spot is picked, and `mod_sold(ref, mod_id, amount)` when the Scrap Stall sells a modification on its own. A restore emits neither, so nothing replays. Buying either upgrade is quiet.
+- **Shop cue** (src/presentation/salvage_s4_shop.gd, wired in ability_director): a row under the shop's title with the glyph and a line. Repair Bench: "the N-pin's modification works through Rust". Scrap Stall: "sold the Keystone on its own for $4". The sound plays through the director's `cue`; the glyph is still under reduced motion or flash; effects off hides the row; mute silences it.
+- **Rack map:** `_rack_art()` marks `mended`. The shop's placement and choice maps put the bench's icon in the corner of the mended pin's tile (`MendMark`). The Pins view already describes the mend (throw_lab `_pin_entry`).
+- **Resources:** activation styles (`salvage_shop`), reduced-motion AtlasTextures, and sounds from tools/author_salvage_s4c_audio.py (assets/audio/salvage_s4c_sources.json; SHA256s in the ledger).
+- **Salvage Kit audit:** a Kit is chosen on the League Board and has no ability, so like the House, Neon and Tournament Kits it has no activation or sound. Its reduced-motion slot is now set (the whole card); artwork is on, and effects_audio stays off, as for every Kit.
+- **Flags:** Repair Bench and Scrap Stall artwork and effects_audio are on; the Kit's artwork is on.
+- **JAVS4U** (tests/salvage_s4_upgrades_journey.gd), in N, M, R, F and E, headless and rendered (in CI's art shard), extends C27's native first shop:
+  - no cue on entering, and buying each upgrade is quiet;
+  - one cue each, for the mend and the sale, with the right spot and amount; sound follows mute, still follows reduced motion and flash, effects off hides it;
+  - the Brass Cap's placement map marks only the 3-pin; cancelling it is quiet;
+  - normal mode: back to the Clubhouse and Continue restores the shop with the mend and no cue.
+- **Verification:** unit, content, J05, JUI86, J03C27, JAVS4N/S/B/C, JAVS3S, JAVS1S, J22L03 and JAVS4U (all five modes headless, N/M/R/F/E rendered) PASS. Not checked: a phone, or listening on hardware (Dummy audio driver).
+- **AV-S4 DONE.** What remains of Salvage's art is W17-2: the effects and sound of the eight mastery items.
