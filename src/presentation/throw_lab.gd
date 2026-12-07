@@ -978,7 +978,9 @@ func _process(delta: float) -> void:
 		_camera.look_at(Lane.world(0.0, minf(_camera.position.z * -1.0 + 6.0, Lane.HEAD_PIN_F + 0.35), 0.12))
 		_camera.rotate_object_local(Vector3.RIGHT, _pitch)
 	_track_horizon()
-	if hud != null and hud.reaction.visible and reactions.visible_at(_clock_usec).is_empty():
+	# UI-95 (owner, 2026-12-07): a rival's quote stays up until the pin tally is done,
+	# so a strike's line can be read while the frame is counted.
+	if hud != null and hud.reaction.visible and state != "scoring" and reactions.visible_at(_clock_usec).is_empty():
 		hud.hide_reaction()
 	var ringing: bool = state == "holding" or (state == "aim" and settings.assist)
 	ring_radius = Ring.radius(_clock_usec - _ring_start_usec, settings.reduced_motion) if ringing else Ring.RING_MAX
@@ -2659,7 +2661,7 @@ func _refresh_hud() -> void:
 		_layout_resolution() # a two-rule badge makes portrait's bar a line taller
 		_refresh_hand() # the hand was placed against the old rows
 	_refresh_panels()
-	if state in ["shop", "division_over"] or not division.is_boss() or reactions.visible_at(_clock_usec).is_empty():
+	if state in ["shop", "division_over"] or not division.is_boss() or (state != "scoring" and reactions.visible_at(_clock_usec).is_empty()):
 		hud.hide_reaction()
 
 func _describe(report: Dictionary) -> String:

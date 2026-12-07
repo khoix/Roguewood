@@ -7,6 +7,7 @@ var roll_captures := {}
 var paid_captures := {}
 var paid_start := 0
 var launch_captures := {}
+var quote_outlasted := 0 # UI-95: tallies in which a boss quote outlived its 2.5 s
 func _confirm(control) -> void:
 	if is_instance_valid(lab) and lab.shop_panel.offer_sheet.visible and lab.shop_panel.offer_card.item_id == "pin_mod.spread" and not spread_captured:
 		for i in 8: await process_frame
@@ -54,8 +55,12 @@ func _win(label: String) -> void:
 		_check(lab.run.money == before and lab.scored_frames[-1].income == 0, "Frugal standing Strongbox pays no money")
 		_check(lab.scored_frames[-1].steps.any(func(step): return String(step.text).contains("Strongbox") and String(step.text).contains("kept by the house")), "native log explains unpaid Strongbox")
 		_check(not lab.motion.abilities.history.slice(history_start).any(func(e): return e.id == "pin_mod.strongbox"), "Frugal standing Strongbox has no success cue or audio")
+		# W17-3: the Tin Pins at 7 and 10 stand too; the house keeps their dollar, so no coin cue or sound.
+		_check(lab.scored_frames[-1].steps.any(func(step): return String(step.text).contains("Tin Pin") and String(step.text).contains("kept by the house")), "native log explains the unpaid Tin Pins")
+		_check(not lab.motion.abilities.history.slice(history_start).any(func(e): return e.id == "pin.tin" and e.event == "after_bank"), "Frugal standing Tin Pins play no payout cue or sound")
 		await _capture("s2_moll_strongbox_denied")
 	await super._win(label)
+	if key == "rust": _check(quote_outlasted > 0, "UI-95: a boss quote outlived its 2.5 s while a tally ran (%d)" % quote_outlasted)
 
 func _champion_batch() -> void:
 	await super._champion_batch()
@@ -258,8 +263,16 @@ func _s2_effects(enabled: bool) -> void:
 	_check(lab.motion.sound.enabled == enabled, "native ability-effects setting applies")
 
 func _scored() -> Dictionary:
+	var quote_held := false # UI-95: a quote up when the tally starts stays up until it ends
+	var tally_ticks := 0
+	var quote_dropped := false
 	for tick in ROLL_FRAMES * 4:
 		OS.delay_msec(16) # Dummy audio mixes on wall time, not fixed simulation fps.
+		if lab.state == "scoring":
+			if tally_ticks == 0: quote_held = lab.hud.reaction.visible
+			tally_ticks += 1
+			if quote_held and not lab.hud.reaction.visible: quote_dropped = true
+			if quote_held and lab.reactions.visible_at(lab._clock_usec).is_empty() and tally_ticks % 30 == 0: quote_outlasted += 1
 		var glyph = lab.motion.abilities.glyph
 		if lab.state in ["scoring", "frame_done"] and glyph.style != null and glyph.age < glyph.style.duration and glyph.style.item_id in preload("res://src/presentation/salvage_s2_events.gd").IDS:
 			var id: String = glyph.style.item_id
@@ -276,6 +289,9 @@ func _scored() -> Dictionary:
 		if lab.state == "frame_done":
 			var scored: Dictionary = lab.scored_frames[-1]
 			var events: Array = lab.motion.abilities.history.slice(paid_start)
+			_check(not quote_dropped, "UI-95: the rival's quote stays up for the whole tally")
+			for i in 2: await process_frame
+			if lab.reactions.visible_at(lab._clock_usec).is_empty(): _check(not lab.hud.reaction.visible, "UI-95: a spent quote leaves once the tally is done")
 			var rules: Array = scored.frame.context.get("rival_rules",[])
 			if "boss_rule.frugal_house" in rules: _check(not events.any(func(e): return e.id in ["ball.gold","pin_mod.strongbox"]), "Frugal House never displays unpaid dollars")
 			if scored.result.get("category", "") == "strike": _check(not events.any(func(e): return e.id == "pin_mod.strongbox"), "fallen Strongbox has no payout cue/sound")
