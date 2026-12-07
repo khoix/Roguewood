@@ -545,6 +545,7 @@ def web_journey(exe, inject_failure):
     shutil.rmtree(target.parent, ignore_errors=True)
     target.parent.mkdir(parents=True)
     run([exe, "--headless", "--path", str(ROOT), "--export-release", "Web", str(target)], timeout=600)
+    run([sys.executable, str(ROOT / "tools/web_sw.py"), str(target.parent / "index.service.worker.js")]) # WEB-SW1
     sizes = {f.name: f.stat().st_size for f in sorted(target.parent.iterdir())}
     mode = "headless-failure" if inject_failure else "headless"
     artifact_dir = ROOT / "artifacts/e26-w01" / mode

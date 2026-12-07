@@ -176,7 +176,7 @@ static func trophies(career: Dictionary, graph: Dictionary, sets: Array = []) ->
 ## with nothing that repeats the name or the earned look. Returns {meta (a short
 ## line under the name), tiles ([value, caption]), boxes ([{name, caption, body,
 ## earned}]), progress ({now, of, note}, or empty), quote ({rival, mood}, or empty:
-## the screen picks the rival's line)}.
+## the screen picks the rival's line; UI-93: only on a piece won)}.
 static func story(slot: Dictionary, career: Dictionary, graph: Dictionary) -> Dictionary:
 	var out := {"meta": "", "tiles": [], "boxes": [], "progress": {}, "quote": {}}
 	var earned: bool = slot.get("earned", false)
@@ -212,8 +212,8 @@ static func story(slot: Dictionary, career: Dictionary, graph: Dictionary) -> Di
 					out.progress = {"now": mini(int(record.get("best_division", 0)), divisions), "of": divisions,
 						"note": "best Division in %d run%s" % [int(record.attempts), "" if int(record.attempts) == 1 else "s"]}
 			add_box.call("SheetReward", "Opened" if earned else "Opens", gate_rewards(graph, league.get("championship", {}).get("gates", [])))
-			if not champion.is_empty():
-				out.quote = {"rival": champion.rival, "mood": "defeated" if earned else "entrance"}
+			if earned and not champion.is_empty(): # UI-93: a line only once the title is won
+				out.quote = {"rival": champion.rival, "mood": "defeated"}
 		"plaque":
 			var rival: Dictionary = graph.get("rivals", {}).get(slot.id, {})
 			var league_name: String = graph.leagues.get(rival.get("league", ""), {}).get("name", "")
@@ -229,7 +229,8 @@ static func story(slot: Dictionary, career: Dictionary, graph: Dictionary) -> Di
 				if "%s:%s" % [rival.get("league", ""), slot.id] in graph.gates[gate].get("sources", []):
 					gates.append(gate)
 			add_box.call("SheetReward", "Opened" if earned else "Opens", gate_rewards(graph, gates))
-			out.quote = {"rival": slot.id, "mood": "defeated" if earned else "entrance"}
+			if earned:
+				out.quote = {"rival": slot.id, "mood": "defeated"}
 		"ribbon":
 			for objective in graph.get("objectives", []):
 				if objective.id != slot.id:
