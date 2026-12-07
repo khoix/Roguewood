@@ -270,6 +270,14 @@ Base: `claude/roguewood-build` at the "Wave 17 closed" commit. Codex merges it i
   - **Codex's pieces:** as its brief (docs/prompts/codex-wave18-session.md), limited to what the owner assigns it.
   - **Nano's pieces** (Claude's lane, as AV-S5 was): Claude writes the Nano prompts from the briefs and presentation needs, the owner generates the images, and Claude integrates them (asset slots, imports and `tools/web_textures.py`, effects, sound, reduced motion, flags, an art journey, docs/art/ASSET-LEDGER.md with the source recorded as Nano).
 - **The owner's part:** phone checks carried from Wave 17 (the Binder, the trophy case, page loads after WEB-SW1, PERF-7's throw stalls); merging the "Wave 17 closed" PR.
+- **PR #105 merged** (owner, 2026-12-07; main `72dd0e5`): Wave 17 closed. `claude/roguewood-build` fast-forwarded to it; Wave 18 opens.
+- **Wave 18 checklist** (owner's standing rule: after each task, Claude reports what remains here until the wave is closed):
+  - [ ] **W18-1, DC-R2, Royal's opening pool** (Medium–High).
+  - [ ] **W18-2, DC-R3, the rest of the initial items** (Medium–High).
+  - [ ] **W18-3, Royal's mastery goals** settled with the owner, then **DC-R4**, the seven mastery items.
+  - [ ] **W18-4, E22-L04, Royal goes live** (High), with J22L04.
+  - [ ] **Royal's art:** the owner assigns each piece (rivals, theme, AV-R1 and later batches) to Codex or Nano; Nano prompts are written once the owner says which pieces are Nano's.
+  - [ ] **W18-5, close Wave 18.**
 
 ## Wave 17 close
 - **Wave 17 closed** (Claude, 2026-12-07), on `claude/roguewood-build` after PR #104:
