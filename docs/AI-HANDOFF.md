@@ -378,6 +378,7 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
     - **PR #98** opened for UI-90 and UI-91 (CI #750 PASS on `a4b60ec`; #749 had failed J19A13N/J19A14N on the removed binder icon override, now checking the drawn art).
     - **PR #98 merged** by the owner (main `146072b`); origin/main merged into `claude/roguewood-build`.
     - **UI-92** (same day's notes: "The trophy case is very redundant"): DONE. The shelf shows nameplates only; the preview drops the pill and kind line and tells the record (the run, the champion beaten), what the piece opened, progress when not won, and a signed rival line. The pixel font's broken "fi" ligature is off (handoffs/UI-92.md).
+    - **PR #99** opened for UI-92 (CI #752 PASS on `687f12a`).
   - **PR #77** (opened 2026-12-03 after CI passed on `fd4f590`): these four fixes, mid-wave. Owner, 2026-12-03: "How am I supposed to test the change if you don't open a PR?" The web preview deploys only from main, so fixes the owner must test open their own PR once CI passes, without waiting for the wave to close.
   - **PERF-7:** stalls of 5 to 9 s just after releasing the ball, late in a Salvage run, on the phone. The log now times physics and the lane's own render; the Salvage and Neon overlays no longer switch their material's emission. DONE as instrumentation and a likely fix; the cause is unconfirmed (handoffs/PERF-7.md).
   - **UI-55:** the boss intro cuts off a long lane name ("Warped Boards"). DONE: the chip widens with its value and shrinks the font if it must (handoffs/UI-55.md).
