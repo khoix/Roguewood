@@ -642,24 +642,43 @@ func _stage_one_clubhouse() -> void:
 	_check(club.trophy_crown.find_child("CrownText", true, false).text.contains("TROPHY CASE") and club.trophy_grid.get_parent().get_node("CaseGlass").visible,
 		"the won trophy case glazes the shelves under a brass crown plate")
 	await _capture("clubhouse_trophies")
-	# UI-91: a piece shows its name and one short line; a tap opens its preview card.
+	# UI-91: a tap opens a piece's preview card. UI-92: the shelf shows only the
+	# nameplate, and the preview says what the shelf cannot, without repeating itself.
 	var house_title: Control = _shelf("league.house")
-	_check(house_title.find_child("Brief", true, false).text == "Won 1 time" and house_title.find_child("Detail", true, false) == null,
-		"a shelf piece shows its name and one short line")
+	_check(house_title.find_child("Brief", true, false) == null and house_title.find_child("Detail", true, false) == null,
+		"a shelf piece shows only its nameplate (UI-92)")
 	await _tap(house_title)
 	for i in 4: await process_frame
+	var story: Label = club.binder_sheet.find_child("SheetStory", true, false).find_child("Body", true, false)
 	_check(club.binder_preview.visible and club.binder_sheet.find_child("SheetName", true, false).text == "House League title"
-		and club.binder_sheet.find_child("SheetStory", true, false) != null, "tapping a trophy opens its preview card")
+		and story.text.begins_with("First won on run ") and story.text.contains("beating ") and story.text.contains("final Division"),
+		"tapping a trophy opens its preview: when it was won and the champion beaten")
+	_check(club.binder_sheet.find_child("SheetRecord", true, false).get_child_count() == 3
+		and club.binder_sheet.find_child("SheetQuote", true, false).find_child("Body", true, false).text.begins_with("“")
+		and _sheet_texts().filter(func(t): return t.to_lower().contains("won 1 time")).is_empty(),
+		"the preview shows the record as tiles and a line from the champion, with no repeated status")
 	await _capture("clubhouse_trophy_preview")
 	await _focus_accept(club.preview_close)
 	_check(not club.binder_preview.visible and house_title.has_focus(), "Close returns to the trophy")
+	var plaque: Control = _shelf("rival.surveyor")
+	await _focus_accept(plaque)
+	_check(club.binder_sheet.find_child("SheetMeta", true, false).text.contains("DIVISION 1")
+		and club.binder_sheet.find_child("SheetQuote", true, false) != null, "a plaque names its Division and quotes the rival")
+	await _capture("clubhouse_plaque_preview")
+	await _focus_accept(club.preview_close)
 	var trim: Control = _shelf("deco.lane_trim")
 	await _focus_accept(trim)
-	_check(club.binder_preview.visible and club.binder_sheet.find_child("SheetStory", true, false).find_child("Label", true, false).text == "TO EARN",
-		"Enter on a piece not yet earned opens how to earn it")
+	_check(club.binder_preview.visible and club.binder_sheet.find_child("SheetStory", true, false).find_child("Label", true, false).text == "TO EARN"
+		and club.binder_sheet.find_child("SheetProgress", true, false) != null,
+		"Enter on a piece not yet earned opens how to earn it, with progress")
+	await _capture("clubhouse_unearned_preview")
 	await _focus_accept(club.preview_close)
 	await _trophy_scroll_end()
 	await _ui9_scroll()
+
+## Every label's text in the preview sheet.
+func _sheet_texts() -> Array:
+	return scene.clubhouse.binder_sheet.find_children("*", "Label", true, false).map(func(l): return String(l.text))
 
 func _stage_two_clubhouse() -> void:
 	var club = scene.clubhouse

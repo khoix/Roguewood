@@ -295,7 +295,7 @@ const SHORT := {
 	"pin.compass": {"detail": "On an oil pattern"},
 	"charm.long_game": {"detail": "Long Oil curve strike"},
 	"charm.bounce_back": {"detail": "Off the gutter"},
-	"charm.second_chance": {"detail": "Mark off the gutter"},
+	"charm.second_chance": {"detail": "Mark off gutter"}, # UI-92: no "ff" ligature now
 	"consumable.elbow_grease": {"detail": "Through Grit"},
 	"pin_mod.shared": {"detail": "Per mod beside it"},
 	"charm.mended": {"detail": "Per mod past Rust"},

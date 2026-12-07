@@ -84,6 +84,20 @@ static func _after_play(graph: Dictionary, failures: Array[String]) -> void:
 	var earned: Array = shelf.filter(func(t): return t.earned).map(func(t): return t.id)
 	_expect(earned == ["league.house", "rival.custodian", "rival.surveyor", "deco.club_sign", "deco.trophy_case"],
 		"titles, plaques and the milestone decorations are earned: %s" % str(earned), failures)
+	# UI-92: each piece's preview story, with nothing that repeats its name or status.
+	var title := Model.story(shelf.filter(func(t): return t.id == "league.house")[0], career, graph)
+	_expect(title.tiles.size() == 3 and title.tiles[0] == ["1", "Title"] and title.boxes[0].caption == "Record"
+		and String(title.boxes[0].body).begins_with("First won on run ") and title.boxes[1].caption == "Opened"
+		and String(title.boxes[1].body).contains("Tournament Kit") and title.quote.mood == "defeated"
+		and title.quote.rival == graph.champions["league.house"].rival, "a won title: its record, what it opened, the champion's line: %s" % str(title), failures)
+	var plaque := Model.story(shelf.filter(func(t): return t.id == "rival.surveyor")[0], career, graph)
+	_expect(String(plaque.meta).ends_with("Division 1") and plaque.boxes.any(func(b): return b.caption == "Opened" and String(b.body) == "Encore for the shop.")
+		and plaque.quote == {"rival": "rival.surveyor", "mood": "defeated"}, "a won plaque: its Division, what it opened, the rival's line: %s" % str(plaque), failures)
+	var neon := Model.story(Model.trophies(career, graph).filter(func(t): return t.id == "league.neon")[0], career, graph)
+	_expect(neon.boxes[0].caption == "To earn" and neon.quote.mood == "entrance" and neon.tiles.is_empty(), "a title not yet won: how to win it and the champion's opening line: %s" % str(neon), failures)
+	var ribbon := Model.story(shelf.filter(func(t): return t.id == "mastery.both_halves")[0], career, graph)
+	_expect(ribbon.meta == "One-run goal" and ribbon.progress.of == 2 and ribbon.quote.is_empty(), "a ribbon not yet earned: its goal and progress: %s" % str(ribbon), failures)
+	_expect(Model.gate_rewards(graph, []) == "" and Model._listed(["A", "B", "C"]) == "A, B and C", "rewards in the player's words", failures)
 	var latest := Model.latest(career, graph)
 	_expect(latest.size() == 3 and latest[0].gate == "gate.house_champion" and latest[0].text == "Win the House League: Crown Pin, Split Specialist, Crown Jewel, Echo Charge, Tournament Kit join the shop pool from your next run."
 		and latest[2].text == "Beat The Surveyor (House League): Encore joins the shop pool from your next run.", "latest unlocks, newest first: %s" % str(latest.map(func(l): return l.text)), failures)

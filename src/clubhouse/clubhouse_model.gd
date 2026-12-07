@@ -170,6 +170,124 @@ static func trophies(career: Dictionary, graph: Dictionary, sets: Array = []) ->
 			"detail": cosmetic.get("text", "") if earned else _milestone_text(cosmetic.requires), "asset": cosmetic.id})
 	return out
 
+## UI-92 (owner, 2026-12-07: "use the record/reward sections to actually clarify when
+## and how the award was won. Maybe even include a nice quote from the relevant
+## rival"): what a trophy-case piece's preview says, beyond its name and picture,
+## with nothing that repeats the name or the earned look. Returns {meta (a short
+## line under the name), tiles ([value, caption]), boxes ([{name, caption, body,
+## earned}]), progress ({now, of, note}, or empty), quote ({rival, mood}, or empty:
+## the screen picks the rival's line)}.
+static func story(slot: Dictionary, career: Dictionary, graph: Dictionary) -> Dictionary:
+	var out := {"meta": "", "tiles": [], "boxes": [], "progress": {}, "quote": {}}
+	var earned: bool = slot.get("earned", false)
+	var add_box := func(node: String, caption: String, body: String) -> void:
+		if not body.is_empty():
+			out.boxes.append({"name": node, "caption": caption, "body": body, "earned": earned})
+	match String(slot.kind):
+		"trophy":
+			var league_id: String = slot.id
+			var league: Dictionary = graph.leagues.get(league_id, {})
+			var champion: Dictionary = graph.get("champions", {}).get(league_id, {})
+			var divisions := int(champion.get("division", 0))
+			var record: Dictionary = career.get("records", {}).get(league_id, {})
+			var won: Dictionary = career.get("championships", {}).get(league_id, {})
+			out.meta = ("%d Divisions" % divisions) if divisions > 0 else ""
+			if earned:
+				var wins := int(won.get("wins", 0))
+				out.tiles = [[str(wins), "Title" if wins == 1 else "Titles"], [str(int(record.get("attempts", 0))), "Runs"],
+					[str(int(record.get("best_total", 0))), "Best total"]]
+				var when := "First won on run %d of your Career" % int(won.get("first_attempt", 0))
+				if wins > 1:
+					when += ", most recently on run %d" % int(won.get("last_attempt", 0))
+				var how := ""
+				if not champion.is_empty():
+					how = ", beating %s in the final Division" % graph.rivals.get(champion.rival, {}).get("name", champion.rival)
+				add_box.call("SheetStory", "Record", when + how + ".")
+			else:
+				var parts: Array = ["Clear all %d Divisions" % divisions if divisions > 0 else "Clear every Division"]
+				if not champion.is_empty():
+					parts.append("then beat %s" % graph.rivals.get(champion.rival, {}).get("name", champion.rival))
+				add_box.call("SheetStory", "To earn", ", ".join(parts) + ".")
+				if int(record.get("attempts", 0)) > 0 and divisions > 0:
+					out.progress = {"now": mini(int(record.get("best_division", 0)), divisions), "of": divisions,
+						"note": "best Division in %d run%s" % [int(record.attempts), "" if int(record.attempts) == 1 else "s"]}
+			add_box.call("SheetReward", "Opened" if earned else "Opens", gate_rewards(graph, league.get("championship", {}).get("gates", [])))
+			if not champion.is_empty():
+				out.quote = {"rival": champion.rival, "mood": "defeated" if earned else "entrance"}
+		"plaque":
+			var rival: Dictionary = graph.get("rivals", {}).get(slot.id, {})
+			var league_name: String = graph.leagues.get(rival.get("league", ""), {}).get("name", "")
+			out.meta = "%s · Division %d" % [league_name, int(rival.get("division", 1))] if not league_name.is_empty() else ""
+			if earned:
+				var clear: Dictionary = career.get("first_clears", {}).get(slot.id, {})
+				var run := int(clear.get("career_attempt", 0))
+				add_box.call("SheetStory", "Record", "First beaten on run %d of your Career." % run if run > 0 else "Beaten in an early Career.")
+			else:
+				add_box.call("SheetStory", "To earn", "Beat %s in Division %d of the %s." % [rival.get("name", slot.id), int(rival.get("division", 1)), league_name])
+			var gates: Array = []
+			for gate in graph.get("gates", {}):
+				if "%s:%s" % [rival.get("league", ""), slot.id] in graph.gates[gate].get("sources", []):
+					gates.append(gate)
+			add_box.call("SheetReward", "Opened" if earned else "Opens", gate_rewards(graph, gates))
+			out.quote = {"rival": slot.id, "mood": "defeated" if earned else "entrance"}
+		"ribbon":
+			for objective in graph.get("objectives", []):
+				if objective.id != slot.id:
+					continue
+				out.meta = "Career goal" if objective.scope == "career" else "One-run goal"
+				if earned:
+					var run := int(career.get("mastery", {}).get(objective.id, {}).get("career_attempt", 0))
+					add_box.call("SheetStory", "Record", "%s Done on run %d of your Career." % [objective.text, run] if run > 0 else String(objective.text))
+				else:
+					add_box.call("SheetStory", "To earn", objective.text)
+					out.progress = {"now": mini(Career.progress(career, objective, 0), int(objective.threshold)), "of": int(objective.threshold),
+						"note": "in one run" if objective.scope == "attempt" else "across your Career"}
+				add_box.call("SheetReward", "Opened" if earned else "Opens", gate_rewards(graph, objective.gates))
+		"decoration":
+			out.meta = "Clubhouse decoration"
+			for cosmetic in graph.get("cosmetics", []):
+				if cosmetic.id != slot.id:
+					continue
+				var kind: String = cosmetic.requires.keys()[0]
+				var n := int(cosmetic.requires.values()[0])
+				if earned:
+					add_box.call("SheetStory", "Installed", "%s Earned %s." % [cosmetic.get("text", ""), _milestone_past(kind, n)])
+				else:
+					add_box.call("SheetStory", "To earn", _milestone_text(cosmetic.requires) + ".")
+					out.progress = {"now": mini(milestone_count(career, kind), n), "of": n, "note": ""}
+	return out
+
+## What a set of gates opens, in the player's words: the items that join the shop
+## pool, and any League they give access to.
+static func gate_rewards(graph: Dictionary, gates: Array) -> String:
+	var names: Array = []
+	var leagues_opened: Array = []
+	for gate in gates:
+		for id in graph.get("items_by_gate", {}).get(gate, []):
+			var name := _item_name(graph, id)
+			if name not in names:
+				names.append(name)
+		for league_id in graph.get("leagues", {}):
+			if gate in graph.leagues[league_id].get("access", []) and graph.leagues[league_id].name not in leagues_opened:
+				leagues_opened.append(graph.leagues[league_id].name)
+	var parts: Array = []
+	if not names.is_empty():
+		parts.append("%s for the shop" % _listed(names))
+	if not leagues_opened.is_empty():
+		parts.append("the %s" % _listed(leagues_opened))
+	return (_listed(parts) + ".") if not parts.is_empty() else ""
+
+static func _listed(words: Array) -> String:
+	if words.size() <= 1:
+		return "".join(words)
+	return "%s and %s" % [", ".join(words.slice(0, words.size() - 1)), words[-1]]
+
+static func _milestone_past(kind: String, n: int) -> String:
+	match kind:
+		"first_clears": return "with your first rival clear" if n == 1 else "for clearing %d rivals" % n
+		"mastery": return "with your first mastery goal" if n == 1 else "for %d mastery goals" % n
+	return "with your first League title" if n == 1 else "for %d League titles" % n
+
 static func milestone_count(career: Dictionary, kind: String) -> int:
 	match kind:
 		"first_clears": return career.first_clears.size()
