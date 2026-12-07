@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""WEB-SW1: make the Web export's service worker never fail a page load.
+
+Owner, 2026-12-07: "Getting intermittent page load errors now" (Safari: "FetchEvent.respondWith
+received an error: TypeError: Load failed").
+
+Godot's generated worker (build/web/index.service.worker.js) answers a page load from its store
+only when the address is exactly `index.html`. Any other address (the site's folder, `/Roguewood/`,
+or a query) goes to the network, and a network error there is not caught, so Safari shows its
+error page instead of the stored game. This rewrites the worker's fetch handler, after export:
+
+- With the whole game stored, a page load at the folder, at `index.html` or with any query is the
+  stored `index.html` (the page reads its own address, so a query still works).
+- Otherwise the network, as before. If that fails: the stored page when the game is stored, else
+  Godot's offline page, else a small page with a Try Again link. Never an error.
+- A failed navigation preload falls back to a plain fetch; a failed cache write is ignored.
+- Other requests (the engine, the game) keep Godot's behaviour.
+
+Usage: python3 tools/web_sw.py [build/web/index.service.worker.js]
+Run by `qa.py web` and by .github/workflows/web-preview.yml after `--export-release Web`.
+"""
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+MARK = "// WEB-SW1 (tools/web_sw.py)"
+
+HANDLER = MARK + r""": a page load never fails while the game is stored.
+async function fetchAndCache(event, cache, isCacheable) {
+	let response = null;
+	try {
+		response = await event.preloadResponse;
+	} catch (e) {
+		response = null; // a failed preload: fetch it again
+	}
+	if (response == null) {
+		response = await self.fetch(event.request);
+	}
+	if (ENSURE_CROSSORIGIN_ISOLATION_HEADERS) {
+		response = ensureCrossOriginIsolationHeaders(response);
+	}
+	if (isCacheable && response.ok) {
+		cache.put(event.request, response.clone()).catch(() => {});
+	}
+	return response;
+}
+
+function isolated(response) {
+	return ENSURE_CROSSORIGIN_ISOLATION_HEADERS ? ensureCrossOriginIsolationHeaders(response) : response;
+}
+
+async function fallbackPage(cache, stored) {
+	const page = (stored ? await cache.match(CACHED_FILES[0]) : null) || await caches.match(OFFLINE_URL);
+	if (page) {
+		return isolated(page);
+	}
+	return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+		+ '<body style="background:#0b1116;color:#f4e6cd;font:18px system-ui,sans-serif;text-align:center;padding:30vh 16px 0">'
+		+ 'Roguewood couldn’t reach the network.<p><a style="color:#e7bc70" href="">Try again</a></p></body>',
+		{ headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
+self.addEventListener('fetch', (event) => {
+	const isNavigate = event.request.mode === 'navigate';
+	const url = event.request.url || '';
+	const referrer = event.request.referrer || '';
+	const base = referrer.slice(0, referrer.lastIndexOf('/') + 1);
+	const local = url.startsWith(base) ? url.replace(base, '') : '';
+	const isCacheable = FULL_CACHE.some((v) => v === local) || (base === referrer && base.endsWith(CACHED_FILES[0]));
+	if (isNavigate) {
+		event.respondWith((async () => {
+			const cache = await caches.open(CACHE_NAME);
+			const fullCache = await Promise.all(FULL_CACHE.map((name) => cache.match(name)));
+			const stored = !fullCache.some((v) => v === undefined);
+			const path = new URL(url).pathname;
+			const leaf = path.slice(path.lastIndexOf('/') + 1);
+			if (stored && (leaf === '' || leaf === CACHED_FILES[0])) {
+				return isolated(fullCache[0]); // the stored index.html, at the folder or with a query
+			}
+			try {
+				return await fetchAndCache(event, cache, isCacheable);
+			} catch (e) {
+				console.error('Network error: ', e); // eslint-disable-line no-console
+				return fallbackPage(cache, stored);
+			}
+		})());
+	} else if (isCacheable) {
+		event.respondWith((async () => {
+			const cache = await caches.open(CACHE_NAME);
+			const cached = await cache.match(event.request);
+			if (cached != null) {
+				return isolated(cached);
+			}
+			return fetchAndCache(event, cache, isCacheable);
+		})());
+	} else if (ENSURE_CROSSORIGIN_ISOLATION_HEADERS) {
+		event.respondWith((async () => isolated(await fetch(event.request)))());
+	}
+});
+
+"""
+
+
+def patch(text: str) -> str:
+    if MARK in text:
+        return text
+    start = text.index("/**\n * Calls fetch and cache the result if it is cacheable")
+    end = text.index("self.addEventListener('message'")
+    for needed in ("const CACHE_NAME", "const OFFLINE_URL", "const CACHED_FILES", "const FULL_CACHE",
+                   "const ENSURE_CROSSORIGIN_ISOLATION_HEADERS", "function ensureCrossOriginIsolationHeaders"):
+        if needed not in text[:start]:
+            raise RuntimeError("Godot's service worker changed: %s is missing; review tools/web_sw.py" % needed)
+    return text[:start] + HANDLER + text[end:]
+
+
+def main() -> int:
+    target = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build/web/index.service.worker.js"
+    text = target.read_text()
+    patched = patch(text)
+    if patched != text:
+        target.write_text(patched)
+        print("WEB-SW1: patched", target)
+    else:
+        print("WEB-SW1: already patched", target)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

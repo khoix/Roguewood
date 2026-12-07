@@ -332,6 +332,18 @@ try {
   await page.screenshot({ path: path.join(outDir, "web_offline.png") });
   await page.context().setOffline(false);
   check(started && offlineTitle === "Roguewood", `PWA: offline, the game starts from the service worker's cache (started ${started}, page "${offlineTitle}")`);
+  // WEB-SW1 (owner, 2026-12-07: intermittent "FetchEvent.respondWith received an error: TypeError:
+  // Load failed"): the site's folder and an address with a query also start the stored game with no
+  // network, where Godot's own worker went to the network and failed.
+  await page.context().setOffline(true);
+  for (const address of [page.url().split("?")[0].replace(/index\.html$/, ""), page.url().split("?")[0] + "?from=home"]) {
+    let opened = true;
+    await page.goto(address, { waitUntil: "load" }).catch(() => { opened = false; });
+    const ok = opened && await page.waitForFunction(() => !document.getElementById("status") && document.querySelector("canvas")?.width > 0, null, { timeout: 120000 })
+      .then(() => true, () => false);
+    check(ok && (await page.title()) === "Roguewood", `WEB-SW1: offline, ${address.replace(/^https?:\/\/[^/]+/, "")} starts the stored game (opened ${opened}, started ${ok})`);
+  }
+  await page.context().setOffline(false);
   if (injectFailure) check(false, "Injected diagnostic failure");
 } catch (e) {
   if (!failures.length) check(false, String(e));
