@@ -231,6 +231,11 @@ func _step(step: Dictionary, index: int, skipped: bool) -> void:
 		var host: String = preload("res://src/presentation/ability_events.gd").owner(scored.frame,event.get("source",""))
 		activations = activations.filter(func(a): return a.id != host or a.get("phase","") == "retrigger")
 	activations.append_array(claimed)
+	# W17-3: under Frugal House the house keeps every item payout (the log strikes it);
+	# a kept payout plays no coin and no sound, whichever item owns it (Tin, Gold, Charms).
+	if event.get("op","") == "payout":
+		var rules: Array = scored.frame.get("context",{}).get("rival_rules",[])
+		if not preload("res://src/rules/rival_rules.gd").paid(rules,scored.result).result.get("future_effects",[]).has(event): activations.clear()
 	for activation in activations:
 		if _projected.has(activation.key): continue
 		_projected[activation.key] = true
