@@ -85,7 +85,7 @@ func _run() -> void:
 		for i in 8: await process_frame
 		var holder: Control = scene.clubhouse.binder_art
 		_check(holder.get_child_count()==1 and holder.get_child(0) is TextureRect and holder.get_child(0).texture==Assets.slot(id,"card"),"native binder illustration "+id)
-		_check(scene.clubhouse.entry_button(id).icon==Assets.slot(id,"card"),"native binder card icon "+id)
+		_check(scene.clubhouse.entry_button(id).art.texture==Assets.slot(id,"card"),"native binder card icon "+id) # UI-90: the card draws its art; it loads lazily
 		await _capture_menu(id.replace(".","_")+"_binder")
 	if failures.is_empty(): print("ROGUEWOOD_D02_NATIVE_ART_OK "+batch)
 	for i in 6: await process_frame

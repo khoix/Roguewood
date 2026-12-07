@@ -159,7 +159,9 @@ func _ready() -> void:
 
 ## Shows the item's face. Reads the catalogue entry for name, rarity, category and
 ## rules; `names` turns item ids in rule text into names.
-func set_item(id: String, names: Dictionary = {}, title: String = "", fallback_art: Texture2D = null) -> void:
+## UI-90: `defer_art` builds the face without its picture; `load_art()` adds it later
+## (the Binder loads only the cards near the screen, a few a frame).
+func set_item(id: String, names: Dictionary = {}, title: String = "", fallback_art: Texture2D = null, defer_art: bool = false) -> void:
 	item_id = id
 	ItemAssets._ensure()
 	var item: Dictionary = ItemAssets._items.get(id, {})
@@ -167,14 +169,15 @@ func set_item(id: String, names: Dictionary = {}, title: String = "", fallback_a
 	if rarity not in RARITIES: rarity = "common"
 	_apply_material()
 	_parts.frame.texture = load(DIR + "face-%s.svg" % rarity)
-	_parts.art.texture = ItemAssets.slot(id, "card") as Texture2D
-	if _parts.art.texture == null:
-		_parts.art.texture = fallback_art # lab fixtures have no catalogue art
-	art_pending = _parts.art.texture == null
-	if art_pending:
-		_parts.art.texture = load(DIR + category_icon(id) + ".svg")
-	_parts.art.modulate = Color(1, 1, 1, 0.3) if art_pending else Color.WHITE
-	icon = ItemAssets.slot(id, "icon") as Texture2D
+	_fallback_art = fallback_art
+	art_deferred = defer_art
+	if defer_art:
+		_parts.art.texture = null
+		art_pending = false
+		_parts.art.modulate = Color.WHITE
+		icon = null
+	else:
+		_set_art(false)
 	_parts.badge.texture = load(DIR + category_icon(id) + ".svg")
 	if names.is_empty():
 		for other in ItemAssets._items.values():
@@ -187,6 +190,31 @@ func set_item(id: String, names: Dictionary = {}, title: String = "", fallback_a
 	_parts.name.text = item.get("name", title if not title.is_empty() else id)
 	_parts.rarity.text = "%s %s" % [SEALS.get(rarity, "■"), rarity.to_upper()]
 	_layout()
+
+var art_deferred := false
+var _fallback_art: Texture2D
+
+## A deferred card's picture, now; at Low texture detail its small copy when one can
+## be made this frame.
+func load_art() -> void:
+	if not art_deferred: return
+	art_deferred = false
+	_set_art(true)
+	_layout()
+
+func _set_art(small: bool) -> void:
+	var art := ItemAssets.slot(item_id, "card") as Texture2D
+	var copy: Texture2D = ItemAssets.copy_of(art) if small else null
+	_parts.art.texture = copy if copy != null else art
+	if _parts.art.texture == null:
+		_parts.art.texture = _fallback_art # lab fixtures have no catalogue art
+	art_pending = _parts.art.texture == null
+	if art_pending:
+		_parts.art.texture = load(DIR + category_icon(item_id) + ".svg")
+	_parts.art.modulate = Color(1, 1, 1, 0.3) if art_pending else Color.WHITE
+	var mark := ItemAssets.slot(item_id, "icon") as Texture2D
+	var small_mark: Texture2D = ItemAssets.copy_of(mark) if small else null
+	icon = small_mark if small_mark != null else mark
 
 ## Card state, tab and shop price overlay; `label` is the accessible text.
 func set_state(new_state: String, tag: String = "", price: String = "", label: String = "") -> void:

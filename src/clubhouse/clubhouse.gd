@@ -15,11 +15,16 @@ const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const Art = preload("res://src/clubhouse/clubhouse_art.gd")
 const CardView = preload("res://src/presentation/card_view.gd")
 const Career = preload("res://src/persistence/career_profile.gd")
+const ItemAssets = preload("res://src/presentation/item_assets.gd")
 const ScoreLog = preload("res://src/rules/score_log.gd")
 const RulesText = preload("res://src/presentation/rules_text.gd")
 const TABS := ["board", "binder", "trophies", "goals"]
 const TAB_NAMES := {"board": "League Board", "binder": "Binder", "trophies": "Trophies", "goals": "Goals"}
 const FONT_SIZE := 22 # readable at phone size on the 720-wide portrait canvas
+## UI-91 (owner, 2026-12-07: "scale up text size in the binder and trophy case by
+## 1.25x", then "I meant scale size of the preview text, not the cards"): the text of
+## the preview card the Binder and the trophy case open.
+const TEXT_SCALE := 1.25
 ## Below this width (a phone held upright lays out 540 wide) the pages use their
 ## narrow layouts: four tabs on one row, stat tiles, trophy rows.
 const NARROW := 700.0
@@ -54,6 +59,7 @@ const GRID_PAD := 4
 var binder_art: CenterContainer
 var binder_sheet: VBoxContainer # UI-88: the styled preview
 var preview_body: BoxContainer
+var preview_scroll: ScrollContainer
 var trophy_grid: VBoxContainer # UI-89: the case's shelves
 var trophy_crown: Control
 var goals_list: VBoxContainer
@@ -179,8 +185,9 @@ func _process(delta: float) -> void:
 	if not room_color.is_equal_approx(_room_target):
 		var next := room_color.lerp(_room_target, 1.0 - exp(-ROOM_EASE * delta))
 		_apply_room(_room_target if _distance(next, _room_target) < 0.002 else next)
+	if not _art_queue.is_empty(): _feed_art()
 	if grade.visible: _keep_cards() # the cards move with a turn and a scroll
-	else: set_process(not room_color.is_equal_approx(_room_target))
+	else: set_process(not room_color.is_equal_approx(_room_target) or not _art_queue.is_empty())
 
 func _apply_room(color: Color) -> void:
 	room_color = color
@@ -234,7 +241,7 @@ func _fit() -> void:
 	if binder_preview != null and binder_preview.visible: _place_preview() # UI-88: a turned phone re-lays the preview
 
 ## A number over its caption: the Career and binder summaries read at a glance.
-static func stat_tile(value: String, caption: String) -> Control:
+static func stat_tile(value: String, caption: String, scale: float = 1.0) -> Control:
 	var tile := PanelContainer.new()
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -248,7 +255,7 @@ static func stat_tile(value: String, caption: String) -> Control:
 		var label := Label.new()
 		label.text = row[0]
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size", row[1])
+		label.add_theme_font_size_override("font_size", roundi(row[1] * scale))
 		label.add_theme_color_override("font_color", row[2])
 		box.add_child(label)
 	return tile
@@ -648,7 +655,14 @@ func _build_preview() -> void:
 	preview_body.name = "PreviewBody"
 	preview_body.vertical = true
 	preview_body.add_theme_constant_override("separation", 14)
-	box.add_child(preview_body)
+	# UI-91: larger text can make the sheet taller than a phone's screen; it scrolls.
+	preview_scroll = ScrollContainer.new()
+	preview_scroll.name = "PreviewScroll"
+	preview_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	preview_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	box.add_child(preview_scroll)
+	preview_scroll.add_child(preview_body)
+	preview_body.minimum_size_changed.connect(_fit_preview_height, CONNECT_DEFERRED)
 	binder_art = CenterContainer.new()
 	binder_art.name = "BinderArt"
 	preview_body.add_child(binder_art)
@@ -668,7 +682,10 @@ func _build_preview() -> void:
 	preview_close.pressed.connect(close_preview)
 	box.add_child(preview_close)
 
+var _preview_from: Control # what Close gives focus back to; a Binder card when null
+
 func open_preview() -> void:
+	_preview_from = null
 	binder_preview.show()
 	_place_preview()
 	preview_close.grab_focus()
@@ -676,6 +693,9 @@ func open_preview() -> void:
 func close_preview() -> void:
 	if not binder_preview.visible: return
 	binder_preview.hide()
+	if is_instance_valid(_preview_from) and _preview_from.is_visible_in_tree():
+		_preview_from.grab_focus()
+		return
 	var card := entry_button(selected_item)
 	if card != null: card.grab_focus()
 
@@ -686,6 +706,8 @@ func _place_preview() -> void:
 	width = minf(width, 520.0)
 	binder_detail.custom_minimum_size = Vector2(width, 0)
 	binder_sheet.custom_minimum_size = Vector2(width, 0)
+	preview_scroll.scroll_vertical = 0
+	_fit_preview_height.call_deferred()
 	for picture in binder_art.get_children():
 		picture.custom_minimum_size = Vector2.ONE * _art_side()
 	for label in binder_sheet.find_children("*", "Label", true, false):
@@ -693,6 +715,13 @@ func _place_preview() -> void:
 			label.custom_minimum_size.x = width - float(label.get_meta("inset", 0))
 	for rules in binder_sheet.find_children("*", "RichTextLabel", true, false):
 		rules.custom_minimum_size.x = width - (22.0 if rules.get_parent() is VBoxContainer and rules.get_parent().get_parent() is PanelContainer else 0.0)
+
+## The preview's scrolling part is as tall as its content, at most what the screen
+## leaves beside the panel's margins and Close.
+func _fit_preview_height() -> void:
+	if preview_scroll == null: return
+	var room := maxf(size.y - 48.0 - 24.0 - 14.0 - 56.0, 160.0)
+	preview_scroll.custom_minimum_size.y = minf(preview_body.get_combined_minimum_size().y, room)
 
 ## A screen wider than tall and short (a phone on its side) shows the picture beside the sheet.
 func _side_by_side() -> bool:
@@ -800,7 +829,7 @@ func show_tab(tab: String) -> void:
 		pages[name_key].get_parent().visible = name_key == tab
 		tab_buttons[name_key].set_pressed_no_signal(name_key == tab)
 	binder_tabs.visible = tab == "binder"
-	if tab != "binder": close_preview()
+	binder_preview.hide() # a tab change closes any preview, Binder or trophy
 	refresh()
 
 ## Rebuilds the visible page from the Career and graph.
@@ -969,16 +998,23 @@ func _refresh_binder() -> void:
 		var width := floorf((room - 16.0) / 3.0)
 		card_size = Vector2(width, floorf(width * 214.0 / 150.0))
 	var page: ScrollContainer = pages.binder.get_parent()
+	# UI-90 (the owner's phone log, 2026-12-07: "Significant lag when opening Binder and
+	# when tapping individual cards"; 557 MB of textures, 3.7 s frames): the cards are
+	# built without their pictures, which load a few a frame as they near the screen
+	# (at Low texture detail, from their small copies). The item names are read once.
+	var names := {}
+	for item in catalogue.get("items", []): names[item.id] = item.get("name", item.id)
+	_art_queue.clear()
+	_binder_shown = shown
 	for entry in shown:
 		# UI-1: binder entries are the playing cards themselves, with their Career state.
 		var card := CardView.new()
 		card.name = "Binder_" + entry.id.replace(".", "_")
-		card.set_item(entry.id)
+		card.set_item(entry.id, names, "", null, true)
+		_art_queue.append(card)
 		var state_word: String = Model.STATE_NAMES[entry.state]
 		card.set_state("locked" if entry.state == "locked" else "", "" if entry.state in ["locked", "available"] else ("%s %s" % [Art.STATE_MARKS[entry.state], state_word]).to_upper(), "",
 			"%s\n%s  %s" % [entry.name, Art.STATE_MARKS[entry.state], state_word])
-		if Art.has_art(entry.asset):
-			card.icon = load(Art.path_for(entry.asset)) # the binder's identity art (art journeys check it)
 		card.toggle_mode = true
 		card.button_pressed = entry.id == selected_item
 		card.custom_minimum_size = card_size
@@ -993,12 +1029,45 @@ func _refresh_binder() -> void:
 				return
 			_select(entry.id))
 		binder_grid.add_child(card)
+	set_process(true)
+	_show_entry()
+
+var _art_queue: Array = [] # Binder cards still to get their pictures
+var _binder_shown: Array = []
+const ART_PER_FRAME := 2
+
+## UI-90: up to ART_PER_FRAME waiting cards that are on the Binder's page, or within
+## half a screen above it or a screen below, get their pictures.
+func _feed_art() -> void:
+	if current_tab != "binder" or not pages.binder.is_visible_in_tree(): return
+	var page: ScrollContainer = pages.binder.get_parent()
+	var near := page.get_global_rect().grow_individual(0, page.size.y * 0.5, 0, page.size.y)
+	var done := 0
+	var i := 0
+	while i < _art_queue.size() and done < ART_PER_FRAME:
+		var card = _art_queue[i]
+		if not is_instance_valid(card) or not card.art_deferred:
+			_art_queue.remove_at(i)
+			continue
+		if card.size.x > 0.0 and near.intersects(card.get_global_rect()):
+			card.load_art()
+			_art_queue.remove_at(i)
+			done += 1
+		else:
+			i += 1
+
+## The chosen card in the preview (its picture, sheet and plain text).
+func _show_entry() -> void:
+	var catalogue: Dictionary = graph.get("catalogue", {})
 	_clear(binder_art)
 	_clear(binder_sheet)
 	binder_detail.text = ""
-	for entry in shown:
+	for entry in _binder_shown:
 		if entry.id == selected_item:
 			var picture := Art.slot(entry.asset, _art_side(), entry.state != "locked")
+			if picture is TextureRect:
+				var copy := ItemAssets.copy_of(picture.texture) # UI-90: Low's small copy
+				if copy != null: picture.texture = copy
 			if entry.state == "mastered": Art.mastered_finish(picture)
 			binder_art.add_child(picture)
 			binder_detail.text = Model.inspect(entry, catalogue)
@@ -1019,12 +1088,12 @@ static func _catalogue_item(catalogue: Dictionary, item_id: String) -> Dictionar
 ## the tradeoff in its box (RulesText, as the card inspector), then the Career: how to
 ## unlock it, that it waits in the pool, or its runs and League wins as tiles.
 func _fill_sheet(entry: Dictionary, item: Dictionary) -> void:
-	var title := _sheet_label("SheetName", entry.name, 28 if _narrow else 30, Color("f4e9cf"))
+	var title := _sheet_label("SheetName", entry.name, roundi((28 if _narrow else 30) * TEXT_SCALE), Color("f4e9cf"))
 	title.add_theme_constant_override("outline_size", 4)
 	title.add_theme_color_override("font_outline_color", Color("0b1418"))
 	var kind: String = Model.CATEGORY_NAMES.get(entry.category, String(entry.category)).trim_suffix("s")
-	_sheet_label("SheetMeta", ("%s %s" % [String(entry.rarity).capitalize(), kind]).to_upper(), 15, Color("d8b873"))
-	binder_sheet.add_child(_state_chip(entry.state))
+	_sheet_label("SheetMeta", ("%s %s" % [String(entry.rarity).capitalize(), kind]).to_upper(), roundi(15 * TEXT_SCALE), Color("d8b873"))
+	binder_sheet.add_child(_state_chip("%s  %s" % [Art.STATE_MARKS[entry.state], String(Model.STATE_NAMES[entry.state]).to_upper()], STATE_COLORS[entry.state], entry.state == "mastered"))
 	var rules := ScoreLog.item_text(item) if not item.is_empty() else ""
 	if not String(item.get("downside", "")).is_empty():
 		rules += ("\n" if not rules.is_empty() else "") + "Tradeoff: " + item.downside
@@ -1032,7 +1101,7 @@ func _fill_sheet(entry: Dictionary, item: Dictionary) -> void:
 		binder_sheet.add_child(_sheet_rule())
 		var said := RulesText.new()
 		said.name = "SheetRules"
-		said.font_size = 19 if _narrow else 20
+		said.font_size = roundi((19 if _narrow else 20) * TEXT_SCALE)
 		said.text = rules
 		binder_sheet.add_child(said)
 	binder_sheet.add_child(_sheet_rule())
@@ -1048,8 +1117,8 @@ func _fill_sheet(entry: Dictionary, item: Dictionary) -> void:
 			tiles.name = "SheetRecord"
 			tiles.add_theme_constant_override("separation", 8)
 			tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			tiles.add_child(stat_tile(str(entry.attempts), "Run owned" if int(entry.attempts) == 1 else "Runs owned"))
-			tiles.add_child(stat_tile(str(entry.league_wins), "League win" if int(entry.league_wins) == 1 else "League wins"))
+			tiles.add_child(stat_tile(str(entry.attempts), "Run owned" if int(entry.attempts) == 1 else "Runs owned", TEXT_SCALE))
+			tiles.add_child(stat_tile(str(entry.league_wins), "League win" if int(entry.league_wins) == 1 else "League wins", TEXT_SCALE))
 			binder_sheet.add_child(tiles)
 			if entry.state == "discovered":
 				binder_sheet.add_child(_sheet_box("SheetMaster", "To master", Color("d8b873"), "Win a League with it in your build."))
@@ -1066,27 +1135,26 @@ func _sheet_label(node_name: String, text: String, font_size: int, color: Color)
 	binder_sheet.add_child(label)
 	return label
 
-## The Career state as a pill: its mark and word in the state's colour.
-static func _state_chip(state: String) -> Control:
+## A state as a pill: its mark and word in the state's colour.
+static func _state_chip(text: String, accent: Color, strong: bool) -> Control:
 	var holder := CenterContainer.new()
 	holder.name = "SheetState"
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var accent: Color = STATE_COLORS[state]
 	var chip := PanelContainer.new()
 	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(accent, 0.14)
 	style.border_color = Color(accent, 0.8)
-	style.set_border_width_all(2 if state == "mastered" else 1)
-	style.set_corner_radius_all(16)
+	style.set_border_width_all(2 if strong else 1)
+	style.set_corner_radius_all(18)
 	style.content_margin_left = 16
 	style.content_margin_right = 16
 	style.content_margin_top = 3
 	style.content_margin_bottom = 4
 	chip.add_theme_stylebox_override("panel", style)
 	var word := Label.new()
-	word.text = "%s  %s" % [Art.STATE_MARKS[state], String(Model.STATE_NAMES[state]).to_upper()]
-	word.add_theme_font_size_override("font_size", 16)
+	word.text = text
+	word.add_theme_font_size_override("font_size", roundi(16 * TEXT_SCALE))
 	word.add_theme_color_override("font_color", accent)
 	chip.add_child(word)
 	holder.add_child(chip)
@@ -1115,7 +1183,7 @@ func _sheet_box(node_name: String, caption_text: String, accent: Color, body: St
 	label.name = "Label"
 	label.text = caption_text.to_upper()
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_font_size_override("font_size", roundi(14 * TEXT_SCALE))
 	label.add_theme_color_override("font_color", accent)
 	column.add_child(label)
 	var said := Label.new()
@@ -1124,7 +1192,7 @@ func _sheet_box(node_name: String, caption_text: String, accent: Color, body: St
 	said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	said.set_meta("inset", 22) # the box's margins and border
-	said.add_theme_font_size_override("font_size", 18)
+	said.add_theme_font_size_override("font_size", roundi(18 * TEXT_SCALE))
 	said.add_theme_color_override("font_color", RulesText.SOFT)
 	column.add_child(said)
 	return box
@@ -1166,9 +1234,12 @@ func _tab_style(tab: Button) -> void:
 	tab.custom_minimum_size = Vector2(0, 48)
 
 ## A tapped card is chosen and opens in the preview; keyboard focus follows it.
+## UI-90: only the choice and the preview change; the grid is not built again.
 func _select(item_id: String) -> void:
 	selected_item = item_id
-	_refresh_binder()
+	for card in binder_grid.get_children():
+		card.set_pressed_no_signal(card.item_id == item_id)
+	_show_entry()
 	open_preview()
 
 func _filter(key: String) -> void:
@@ -1179,8 +1250,11 @@ func _filter(key: String) -> void:
 	tab.grab_focus()
 	binder_tabs.ensure_control_visible(tab)
 
+## A Binder card by item; one asked for by name shows its picture now.
 func entry_button(item_id: String) -> Button:
-	return binder_grid.get_node_or_null("Binder_" + item_id.replace(".", "_"))
+	var card: Button = binder_grid.get_node_or_null("Binder_" + item_id.replace(".", "_"))
+	if card != null: card.load_art()
+	return card
 
 func filter_button(key: String) -> Button:
 	return binder_filters.get_node_or_null("Filter" + (key.capitalize().replace(" ", "") if not key.is_empty() else "All"))
@@ -1203,7 +1277,9 @@ func _refresh_trophies() -> void:
 	var columns := 3 if _narrow else clampi(int((inside + gap) / (180.0 + gap)), 3, 5)
 	var piece := floorf((inside - gap * (columns - 1)) / columns)
 	for shelf in SHELVES:
-		var pieces: Array = slots.filter(func(s): return s.kind == shelf[0])
+		# UI-91 (owner, 2026-12-07: "it's curious that there's a trophy case trophy in
+		# the trophy case"): the case is the cabinet itself, never a piece on its shelf.
+		var pieces: Array = slots.filter(func(s): return s.kind == shelf[0] and s.id != CASE_ID)
 		if pieces.is_empty(): continue
 		var won := pieces.filter(func(s): return s.earned).size()
 		trophy_grid.add_child(_shelf_heading(shelf[1], won, pieces.size()))
@@ -1389,16 +1465,78 @@ func _trophy_piece(slot: Dictionary, width: float) -> Control:
 	space.custom_minimum_size.y = 4
 	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	piece.add_child(space)
-	var detail := Label.new()
-	detail.name = "Detail"
-	detail.text = slot.detail
-	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail.custom_minimum_size.x = width
-	detail.add_theme_font_size_override("font_size", 15)
-	detail.add_theme_color_override("font_color", Color("e3cf9f") if slot.earned else Color("7f8c8b"))
-	piece.add_child(detail)
+	# UI-91 (owner, 2026-12-07: "Keep it to a name/label, one brief line under that,
+	# then let the player tap them to open a preview card"): one short status line;
+	# the whole story is in the preview.
+	var brief := Label.new()
+	brief.name = "Brief"
+	brief.text = _brief(slot)
+	brief.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	brief.clip_text = true
+	brief.custom_minimum_size.x = width
+	brief.add_theme_font_size_override("font_size", 14)
+	brief.add_theme_color_override("font_color", Color("e3cf9f") if slot.earned else Color("7f8c8b"))
+	piece.add_child(brief)
+	var bottom := Control.new()
+	bottom.custom_minimum_size.y = 6
+	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	piece.add_child(bottom)
+	_tappable(piece, func(): _open_trophy(slot, piece))
 	return piece
+
+const KIND_NAMES := {"trophy": "League title", "plaque": "Rival plaque", "ribbon": "Mastery ribbon", "decoration": "Clubhouse"}
+
+## A piece's status, a few words.
+static func _brief(slot: Dictionary) -> String:
+	match String(slot.kind):
+		"trophy": return String(slot.detail) if slot.earned else "Not won yet"
+		"plaque": return "Cleared" if slot.earned else "Not cleared yet"
+		"ribbon": return "Earned" if slot.earned else "Not earned yet"
+	return "Installed" if slot.earned else "Not earned yet"
+
+## A shelf piece opens on a tap (not a drag that scrolled the page) or on Enter, and
+## shows a brass ring while it has keyboard focus.
+func _tappable(piece: Control, open: Callable) -> void:
+	var page: ScrollContainer = pages.trophies.get_parent()
+	piece.focus_mode = Control.FOCUS_ALL
+	var ring := Art.panel_style(Color(0, 0, 0, 0), Color("fff1c9"), 3)
+	piece.draw.connect(func():
+		if piece.has_focus(): piece.draw_style_box(ring, Rect2(Vector2(-4, -4), piece.size + Vector2(8, 8))))
+	piece.focus_entered.connect(piece.queue_redraw)
+	piece.focus_exited.connect(piece.queue_redraw)
+	piece.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				_press_scroll = page.scroll_vertical
+			elif absi(page.scroll_vertical - _press_scroll) <= SCROLL_SLOP and Rect2(Vector2.ZERO, piece.size).has_point(event.position):
+				open.call()
+		elif event.is_action_pressed("ui_accept"):
+			piece.accept_event()
+			open.call())
+
+## UI-91: a shelf piece in the preview card: its picture, name, kind, a state pill and
+## how it was or is won.
+func _open_trophy(slot: Dictionary, from: Control) -> void:
+	_clear(binder_art)
+	_clear(binder_sheet)
+	var picture := Art.slot(slot.asset, _art_side(), slot.earned)
+	if not slot.earned and picture is TextureRect:
+		picture.modulate = Color(0.0, 0.02, 0.03, 0.8)
+	binder_art.add_child(picture)
+	binder_detail.text = "%s · %s\n%s" % [slot.name, KIND_NAMES.get(slot.kind, ""), slot.detail]
+	var title := _sheet_label("SheetName", slot.name, roundi((28 if _narrow else 30) * TEXT_SCALE), Color("f4e9cf"))
+	title.add_theme_constant_override("outline_size", 4)
+	title.add_theme_color_override("font_outline_color", Color("0b1418"))
+	_sheet_label("SheetMeta", String(KIND_NAMES.get(slot.kind, "")).to_upper(), roundi(15 * TEXT_SCALE), Color("d8b873"))
+	binder_sheet.add_child(_state_chip(("◆  " + _brief(slot)).to_upper() if slot.earned else "×  " + _brief(slot).to_upper(),
+		Color("f0d99b") if slot.earned else Color("8c939e"), slot.earned))
+	binder_sheet.add_child(_sheet_rule())
+	var caption_text := "Reward" if slot.kind == "ribbon" and slot.earned else ("Record" if slot.earned else "To earn")
+	binder_sheet.add_child(_sheet_box("SheetStory", caption_text, Color("d8b873") if slot.earned else Color("95d9cb"), slot.detail))
+	_preview_from = from
+	binder_preview.show()
+	_place_preview()
+	preview_close.grab_focus()
 
 ## Each goal: its name beside a compact Follow button, what it asks, and a
 ## progress bar with its count.
