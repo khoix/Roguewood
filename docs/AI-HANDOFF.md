@@ -386,9 +386,9 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
     - **Wave 17 checklist to close** (owner, 2026-12-07: "Turn that into a check list and briefly report on pending after each task until Wave 17 is closed"). After each task, Claude reports what remains on this list.
       - [x] **W17-1, AV-S4 (rest)** (DONE 2026-12-07; handoffs/AV-S4.md, Session 7; JAVS4U): Repair Bench and Scrap Stall effects, sound and reduced-motion art; audit the Salvage Kit's slots; flags on. Their painted cards are in the game already.
       - [ ] **W17-2, AV-S5 effects and sound:** the eight mastery items (Alloy Pin, Shared, Rebuild, Mixed Bag, Full Kit, Mended, Rust Proof, Scrap Pile); flags on. Their painted art is in the game already, so no Nano prompts are needed.
+        - [ ] **With it, UI-94, the Inventory's Charm tiles** (owner, 2026-12-07, with a screenshot: "Remove the price from the charm boxes and fix overflow"; folded into W17-2 as a small fix): no sale price on the tiles; names fit without breaking mid-word ("Patient Investo / r") or spilling out of the tile.
       - [ ] **W17-3, the Tin Pin under Frugal** (Low): check Codex's note (AV-S2.md, Session 20) and fix the text if it is wrong.
       - [ ] **W17-4, DC-R1, Royal's unlock spine** (Medium–High).
-      - [ ] **UI-94, the Inventory's Charm tiles** (owner, 2026-12-07, with a screenshot: "Remove the price from the charm boxes and fix overflow"): no sale price on the tiles; names fit without breaking mid-word ("Patient Investo / r") or spilling out of the tile.
       - [ ] **W17-5, close Wave 17:** the full matrix, the records, the "Wave 17 closed" commit and the PR.
       - **The owner's part:** merge PR #100; phone checks of the Binder, the trophy case, the page loads (WEB-SW1) and PERF-7's throw stalls.
       - **PR #100 merged** (owner); origin/main merged into `claude/roguewood-build`.
