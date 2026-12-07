@@ -56,7 +56,10 @@ const SETS := {
 ## and Neon stay as they are (owner, 2026-11-23); that League's own sets, and its test
 ## fixtures (League ids that begin with its id), keep them. E22-L03 removed Salvage's
 ## entry when it bound the League; a later League lists its items here until it is live.
-const PENDING := {} # E22-L03: Salvage is live; its items are shared once unlocked (owner, 2026-11-30)
+## E18-C30 (DC-R1): Royal's items, until E22-L04 binds the League.
+const PENDING := {
+	"league.royal": ["pin.page", "pin.throne", "consumable.heralds_call", "ball.regent", "pin_mod.sash", "charm.bookends"],
+}
 
 ## The catalogue without the items of Leagues not yet live, unless `league_id` is one.
 static func without_pending(catalogue: Dictionary, league_id: String) -> Dictionary:

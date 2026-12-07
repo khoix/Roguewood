@@ -28,7 +28,7 @@ static func run() -> Array[String]:
 	_expect(salvage.errors.is_empty() and salvage.league_id == "league.salvage" and salvage.name == "Salvage League" and salvage.divisions.size() == 8
 		and salvage.unlocks == ContentSet.UNLOCKS and salvage.catalogue.items.size() == house.catalogue.items.size(),
 		"the Salvage League (eight Divisions) loads on the production catalogue and registry: %s" % str(salvage.errors), failures)
-	_expect(ContentSet.PENDING.is_empty(), "no League's items are pending any more", failures)
+	_expect(not ContentSet.PENDING.has("league.salvage"), "Salvage's items are no longer pending (E18-C30 lists Royal's)", failures)
 	var targets := func(set_data): return set_data.divisions.map(func(d): return d.matches.map(func(m): return int(m.target)))
 	_expect(targets.call(salvage) == targets.call(house), "its provisional targets follow the House League's", failures)
 	_expect(salvage.divisions.all(func(d): return not d.matches[0].has("lane_condition")), "openers keep House Oil", failures)

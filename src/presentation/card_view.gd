@@ -315,6 +315,10 @@ const SHORT := {
 	"shop_upgrade.specialist_shelf": {"hint": "+1 specialist"},
 	"shop_upgrade.repair_bench": {"hint": "Rust-proof spot"},
 	"shop_upgrade.scrap_stall": {"hint": "Sell mods alone"},
+	"pin.throne": {"hint": "+40 Value", "detail": "At the head spot"}, # DC-R1: its headline, not its Wood 10
+	"consumable.heralds_call": {"detail": "Head pin first"},
+	"pin.page": {"detail": "Richest neighbour"},
+	"charm.bookends": {"detail": "At either end"},
 }
 
 ## The short rule for a card face: an icon (value, mult, money or the category),
@@ -339,7 +343,7 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 	var effects: Array = item.get("effects", [])
 	var physics: Dictionary = item.get("physics", {})
 	var pick: Dictionary = {}
-	for op in ["copy_right", "multiply_mult", "add_mult", "payout", "retrigger", "add_value", "lose_mult"]:
+	for op in ["copy_right", "copy_neighbour", "multiply_mult", "add_mult", "payout", "retrigger", "add_value", "lose_mult"]:
 		for effect in effects:
 			if effect.op == op and pick.is_empty():
 				pick = effect
@@ -371,6 +375,7 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 		"payout": hint = "+$%s" % amount; icon = "money"
 		"retrigger": hint = "Repeat first hit"; icon = category_icon(id)
 		"copy_right": return {"icon": category_icon(id), "hint": "Copies a Charm", "detail": "The one to its right"}
+		"copy_neighbour": return {"icon": "value", "hint": "Copies Value", "detail": "Best fallen neighbour"}
 	var qualifier := ""
 	if pick.has("per") and int(pick.get("per_every", 1)) > 1:
 		# Gold Ball: "+$1 / Per 3 pins · max $3", not "Per pin this roll" (Codex's AV-S2 note).

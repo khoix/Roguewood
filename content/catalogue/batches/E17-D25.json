@@ -1,0 +1,133 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D25",
+ "status": "landed",
+ "note": "Royal League items, batch 1 (DC-R1): the unlock spine. The four rivals' rewards (Lord Tally: Throne Pin; the Herald: Herald's Call; the Duchess: Regent Ball; the champion: Bookends, PROX-1 C3), the title's pin modification (Sash) and the initial Page Pin (PROX-1 P4), written and landed together by E18-C30 on E18-C29's frame facts (first pin down, rack spot, Charm slot, copy_neighbour). They land with shop weight 0 and ContentSet.PENDING keeps them out of House, Neon and Salvage until E22-L04 registers Royal's gates, assigns them and sets their weights. Amounts and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "pin.page",
+   "landed_in": "E18-C30",
+   "design": {
+    "trigger": "When it falls: adds the most Value any one of its fallen neighbours added this frame (that pin's own effects and its modification's). Alone, or with no neighbour down, it adds nothing.",
+    "primitives": [
+     "rules.copy_neighbour"
+    ],
+    "pool": "Initial Royal pin (PROX-1 P4, E17-L04). Until then its shop weight is 0, so House, Neon and Salvage never offer it.",
+    "presentation_needs": "A page's ribbon reaching to the neighbour it copies, and that pin's Value echoed on it.",
+    "asset_ids": {
+     "icon": "icon.pin.page",
+     "card": "card.pin.page",
+     "in_play": "in_play.pin.page",
+     "rarity_treatment": "rarity_treatment.pin.page",
+     "activation": "activation.pin.page",
+     "sound": "sound.pin.page",
+     "reduced_motion": "reduced_motion.pin.page"
+    }
+   }
+  },
+  {
+   "id": "pin.throne",
+   "landed_in": "E18-C30",
+   "design": {
+    "trigger": "When it falls: +10 Value, and +40 more when it stands at the head spot (1). Value is never capped, so it carries a frame past Mult Cap.",
+    "primitives": [
+     "rules.rack_spot"
+    ],
+    "pool": "Lord Tally's first-clear reward (gate.lord_tally_cleared; assigned by E22-L04). Until then its shop weight is 0, so House, Neon and Salvage never offer it.",
+    "presentation_needs": "A small throne; a crown of light when it falls from the head spot.",
+    "asset_ids": {
+     "icon": "icon.pin.throne",
+     "card": "card.pin.throne",
+     "in_play": "in_play.pin.throne",
+     "rarity_treatment": "rarity_treatment.pin.throne",
+     "activation": "activation.pin.throne",
+     "sound": "sound.pin.throne",
+     "reduced_motion": "reduced_motion.pin.throne"
+    }
+   }
+  },
+  {
+   "id": "consumable.heralds_call",
+   "landed_in": "E18-C30",
+   "design": {
+    "trigger": "Played with a throw: ×2 Mult when the head pin is the frame's first pin down (the Court Order counter).",
+    "primitives": [
+     "rules.first_pin_spot"
+    ],
+    "pool": "The Herald's first-clear reward (gate.herald_cleared; assigned by E22-L04). Until then its shop weight is 0, so House, Neon and Salvage never offer it.",
+    "presentation_needs": "A herald's trumpet; while armed, the pocket marked on the lane for that throw (E17-L04's Herald's Call); a fanfare when the head pin leads.",
+    "asset_ids": {
+     "icon": "icon.consumable.heralds_call",
+     "card": "card.consumable.heralds_call",
+     "rarity_treatment": "rarity_treatment.consumable.heralds_call",
+     "activation": "activation.consumable.heralds_call",
+     "sound": "sound.consumable.heralds_call",
+     "reduced_motion": "reduced_motion.consumable.heralds_call"
+    }
+   }
+  },
+  {
+   "id": "ball.regent",
+   "landed_in": "E18-C30",
+   "design": {
+    "trigger": "Thrown with it: ×2 Mult on a strike (the One and Done counter: one roll, one chance). Heavy (1.2× mass) and hooks half as much as the House Ball, so it holds a straight line down the Crowned Lane.",
+    "primitives": [
+     "physics.mass_scale",
+     "physics.spin_response"
+    ],
+    "pool": "The Duchess's first-clear reward (gate.duchess_cleared; assigned by E22-L04). Until then its shop weight is 0, so House, Neon and Salvage never offer it.",
+    "presentation_needs": "A regal, deep-coloured ball with a gold band; a royal flourish on a strike.",
+    "asset_ids": {
+     "icon": "icon.ball.regent",
+     "card": "card.ball.regent",
+     "in_play": "in_play.ball.regent",
+     "rarity_treatment": "rarity_treatment.ball.regent",
+     "activation": "activation.ball.regent",
+     "sound": "sound.ball.regent",
+     "reduced_motion": "reduced_motion.ball.regent"
+    }
+   }
+  },
+  {
+   "id": "pin_mod.sash",
+   "landed_in": "E18-C30",
+   "design": {
+    "trigger": "When its pin is the last to fall in the frame: +40 Value. It may be fitted to any pin, so a rich pin picked off last pays twice.",
+    "primitives": [
+     "rules.last_fallen_self_mod"
+    ],
+    "pool": "The Royal title's reward (gate.royal_champion; assigned by E22-L04), from Division 2. Until then its shop weight is 0, so House, Neon and Salvage never offer it.",
+    "presentation_needs": "A sash across the host pin; it unfurls when that pin falls last.",
+    "asset_ids": {
+     "icon": "icon.pin_mod.sash",
+     "card": "card.pin_mod.sash",
+     "rarity_treatment": "rarity_treatment.pin_mod.sash",
+     "activation": "activation.pin_mod.sash",
+     "sound": "sound.pin_mod.sash",
+     "reduced_motion": "reduced_motion.pin_mod.sash"
+    }
+   }
+  },
+  {
+   "id": "charm.bookends",
+   "landed_in": "E18-C30",
+   "design": {
+    "trigger": "In the rightmost Charm slot: ×2 Mult; in the leftmost: +40 Value; alone in the row it is both. In a middle slot it does nothing.",
+    "primitives": [
+     "rules.charm_slot"
+    ],
+    "pool": "The Royal champion's first-clear reward (gate.royal_champion_cleared; assigned by E22-L04). Rare, at most one owned (PROX-1 C3). Until then its shop weight is 0, so House, Neon and Salvage never offer it.",
+    "presentation_needs": "A pair of carved bookends; the end it is working at lights.",
+    "asset_ids": {
+     "icon": "icon.charm.bookends",
+     "card": "card.charm.bookends",
+     "rarity_treatment": "rarity_treatment.charm.bookends",
+     "activation": "activation.charm.bookends",
+     "sound": "sound.charm.bookends",
+     "reduced_motion": "reduced_motion.charm.bookends"
+    }
+   }
+  }
+ ]
+}
