@@ -273,6 +273,7 @@ Base: `claude/roguewood-build` at the "Wave 17 closed" commit. Codex merges it i
 - **PR #105 merged** (owner, 2026-12-07; main `72dd0e5`): Wave 17 closed. `claude/roguewood-build` fast-forwarded to it; Wave 18 opens.
 - **Wave 18 checklist** (owner's standing rule: after each task, Claude reports what remains here until the wave is closed):
   - [x] **W18-1, DC-R2, Royal's opening pool** (DONE 2026-12-07; handoffs/E18-C31.md; mechanics_c31, J03C31): seven initial items in E17-D26 and Spearhead from E17-D04: Marble Pin, Coffer Pin (the new per count `money`), Scepter Ball, Spearhead, and three of the six initial Charms (Precedence, Heirloom, Coronation). Shop weight 0; `ContentSet.PENDING` holds them until E22-L04.
+  - **PR #106** opened for W18-1 (CI #764 PASS on `3594b20`).
   - [ ] **W18-2, DC-R3, the rest of the initial items** (Medium–High).
   - [ ] **W18-3, Royal's mastery goals** settled with the owner, then **DC-R4**, the seven mastery items.
   - [ ] **W18-4, E22-L04, Royal goes live** (High), with J22L04.
