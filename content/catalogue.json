@@ -8196,8 +8196,8 @@
         "card": "res://assets/items/salvage/card.pin.alloy.tres",
         "in_play": "res://assets/items/salvage/in_play.pin.alloy.tres",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin.alloy.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/salvage/activation.pin.alloy.tres",
+        "sound": "res://assets/audio/sound.pin.alloy.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.pin.alloy.tres"
       },
       "completeness": {
@@ -8205,7 +8205,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -8251,8 +8251,8 @@
         "card": "res://assets/items/salvage/card.pin_mod.shared.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.pin_mod.shared.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/salvage/activation.pin_mod.shared.tres",
+        "sound": "res://assets/audio/sound.pin_mod.shared.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.pin_mod.shared.tres"
       },
       "completeness": {
@@ -8260,7 +8260,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -8306,8 +8306,8 @@
         "card": "res://assets/items/salvage/card.consumable.rebuild.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.consumable.rebuild.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/salvage/activation.consumable.rebuild.tres",
+        "sound": "res://assets/audio/sound.consumable.rebuild.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.consumable.rebuild.tres"
       },
       "completeness": {
@@ -8315,7 +8315,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -8361,8 +8361,8 @@
         "card": "res://assets/items/salvage/card.charm.mixed_bag.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.mixed_bag.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/salvage/activation.charm.mixed_bag.tres",
+        "sound": "res://assets/audio/sound.charm.mixed_bag.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.mixed_bag.tres"
       },
       "completeness": {
@@ -8370,7 +8370,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -8418,8 +8418,8 @@
         "card": "res://assets/items/salvage/card.charm.full_kit.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.full_kit.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/salvage/activation.charm.full_kit.tres",
+        "sound": "res://assets/audio/sound.charm.full_kit.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.full_kit.tres"
       },
       "completeness": {
@@ -8427,7 +8427,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -8473,8 +8473,8 @@
         "card": "res://assets/items/salvage/card.charm.mended.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.mended.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/salvage/activation.charm.mended.tres",
+        "sound": "res://assets/audio/sound.charm.mended.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.mended.tres"
       },
       "completeness": {
@@ -8482,7 +8482,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -8532,8 +8532,8 @@
         "card": "res://assets/items/salvage/card.charm.rust_proof.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.rust_proof.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/salvage/activation.charm.rust_proof.tres",
+        "sound": "res://assets/audio/sound.charm.rust_proof.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.rust_proof.tres"
       },
       "completeness": {
@@ -8541,7 +8541,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -8587,8 +8587,8 @@
         "card": "res://assets/items/salvage/card.charm.scrap_pile.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/salvage/rarity_treatment.charm.scrap_pile.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/salvage/activation.charm.scrap_pile.tres",
+        "sound": "res://assets/audio/sound.charm.scrap_pile.wav",
         "reduced_motion": "res://assets/items/salvage/reduced_motion.charm.scrap_pile.tres"
       },
       "completeness": {
@@ -8596,7 +8596,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }

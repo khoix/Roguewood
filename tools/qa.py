@@ -206,6 +206,9 @@ JOURNEYS["JUI53"] = ("res://tests/pins_view_journey.gd", "ROGUEWOOD_UI53_OK", "a
 CONTENT["JUI53"] = "house"
 JOURNEYS["JUI61"] = ("res://tests/lane_view_journey.gd", "ROGUEWOOD_UI61_OK", "artifacts/ui-61", ("ui61_hand", "ui61_house", "ui61_warped", "ui61_two_tone_narrow", "ui61_grit", "ui61_inlay", "ui61_crowned", "ui61_landscape"), 600, ["--fixed-fps", "60"])
 CONTENT["JUI61"] = "house"
+# UI-94: the Inventory's Charm tiles, names only and fitted, in three window sizes.
+JOURNEYS["JUI94"] = ("res://tests/charm_tiles_journey.gd", "ROGUEWOOD_UI94_OK", "artifacts/ui-94", ("ui94_450x800", "ui94_390x844", "ui94_844x390"), 900, ["--fixed-fps", "60"])
+CONTENT["JUI94"] = "house"
 JOURNEYS["JUI86"] = ("res://tests/shop_notes_journey.gd", "ROGUEWOOD_UI86_OK", "artifacts/ui-86", ("ui86_header", "ui86_toast", "ui86_slip", "ui86_manage", "ui86_landscape"), 900, ["--fixed-fps", "60"])
 CONTENT["JUI86"] = "house"
 JOURNEYS["JUI87"] = ("res://tests/install_guide_journey.gd", "ROGUEWOOD_UI87_OK", "artifacts/ui-87", ("ui87_title", "ui87_android", "ui87_ios", "ui87_landscape"), 300, [])
@@ -266,6 +269,9 @@ CONTENT["JAVS4"] = "salvage_c20"
 JOURNEYS["JAVS4S"] = ("res://tests/salvage_s4_shop_journey.gd", "ROGUEWOOD_SALVAGE_S4_SHOP_OK", "artifacts/av-s4/shop", tuple("s4_shop_" + item + "_" + view for item in ["pin_patched", "pin_mod_patch", "consumable_quick_fix", "consumable_strip_and_refit", "consumable_elbow_grease", "shop_upgrade_repair_bench", "shop_upgrade_scrap_stall"] for view in ["portrait", "landscape"]), 300, ["--fixed-fps", "60"])
 CONTENT["JAVS4S"] = "salvage_c20"
 _s5_ids = ["pin_alloy", "charm_mixed_bag", "pin_mod_shared", "consumable_rebuild", "charm_full_kit", "charm_mended", "charm_rust_proof", "charm_scrap_pile"]
+# W17-2: the mastery items' effects and sounds on J03C28's run (still in Moll's match, with motion for the champion's).
+JOURNEYS["JAVS5E"] = ("res://tests/salvage_s5_effects_journey.gd", "ROGUEWOOD_J03C28_OK", "artifacts/av-s5/effects", tuple("s5_%s_reduced" % i for i in ["pin_alloy", "pin_mod_shared", "charm_mixed_bag", "charm_full_kit", "charm_scrap_pile"]) + tuple("s5_" + i for i in ["pin_alloy", "pin_mod_shared", "consumable_rebuild", "charm_mixed_bag", "charm_full_kit", "charm_mended", "charm_rust_proof", "charm_scrap_pile"]), 1200, ["--fixed-fps", "60"])
+CONTENT["JAVS5E"] = "salvage_c20"
 JOURNEYS["JAVS5C"] = ("res://tests/salvage_s5_contact.gd", "ROGUEWOOD_SALVAGE_S5_CONTACT_OK", "artifacts/av-s5/contact", ("identities_0", "identities_1", "identities_2"), 180, ["--fixed-fps", "60"])
 JOURNEYS["JAVS5B"] = ("res://tests/salvage_s5_binder_journey.gd", "ROGUEWOOD_SALVAGE_S5_BINDER_OK", "artifacts/av-s5/binder", tuple("s5_binder_" + item + "_" + view for item in _s5_ids for view in ["portrait", "landscape"]) + tuple("s5_" + tab + "_" + view for tab in ["trophies", "goals"] for view in ["portrait", "landscape"]), 180, ["--fixed-fps", "60"])
 JOURNEYS["JAVS5P"] = ("res://tests/salvage_s5_pin_contact.gd", "ROGUEWOOD_SALVAGE_S5_PINS_OK", "artifacts/av-s5/pins", ("s5_pins_close", "s5_pins_far"), 120, ["--fixed-fps", "60"])

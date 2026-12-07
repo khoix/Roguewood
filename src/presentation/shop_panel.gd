@@ -531,6 +531,15 @@ func _charm_tile_size() -> Vector2:
 	var width := floorf(clampf((minf(560.0, screen.x - 32.0) - 60.0 - 6.0 * 4.0) / 5.0, 64.0, 100.0))
 	return Vector2(width, floorf(width * 1.22))
 
+## The largest font size (max..min) at which every word of `text` fits the tile's width.
+func _word_fit(tile: Button, text: String, largest: int, smallest: int) -> int:
+	var font := tile.get_theme_font("font")
+	var normal := tile.get_theme_stylebox("normal")
+	var room := tile.custom_minimum_size.x - (normal.get_minimum_size().x if normal != null else 0.0) - 4.0
+	for size in range(largest, smallest - 1, -1):
+		if Array(text.split(" ", false)).all(func(word): return font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= room): return size
+	return smallest
+
 func _sell_tile_size() -> Vector2:
 	var screen := get_viewport_rect().size
 	return Vector2(112, 128) if screen.y >= 820.0 else Vector2(96, 108)
@@ -812,7 +821,8 @@ func show_view(view: Dictionary) -> void:
 		var ref: String = owned.ref
 		_sellables[ref] = owned
 		var is_charm := ref.begins_with("charm:")
-		var caption := "%s\n+$%d" % [String(owned.get("name", owned.label)), int(owned.get("value", 0))] if owned.has("value") else String(owned.label)
+		# UI-94: a Charm tile shows its name only (the price is on the tap-to-sell sheet).
+		var caption := String(owned.get("name", owned.label)) if is_charm else ("%s\n+$%d" % [String(owned.get("name", owned.label)), int(owned.get("value", 0))] if owned.has("value") else String(owned.label))
 		var tile := _tile(charm_row if is_charm else owned_list, "Sell_" + ref.replace(":", "_").replace("-", "_"), String(owned.get("item_id", "")),
 			String(owned.get("mod", "")), caption, _charm_tile_size() if is_charm else _sell_tile_size())
 		tile.set_meta("ref", ref)
@@ -829,7 +839,10 @@ func show_view(view: Dictionary) -> void:
 		tile.focus_entered.connect(func(): sell_detail.text = String(owned.get("detail", owned.label)))
 		if is_charm:
 			var slot := int(ref.get_slice(":", 1))
-			tile.add_theme_font_size_override("font_size", 13)
+			# UI-94: whole words only; a long word shrinks the text rather than breaking.
+			tile.autowrap_mode = TextServer.AUTOWRAP_WORD
+			tile.add_theme_constant_override("icon_max_width", int(tile.custom_minimum_size.x * 0.52)) # room for two lines
+			tile.add_theme_font_size_override("font_size", _word_fit(tile, caption, 13, 9))
 			var number := Label.new() # the scoring position
 			number.name = "Slot"
 			number.text = str(slot)
@@ -862,7 +875,8 @@ func show_view(view: Dictionary) -> void:
 		else:
 			_fit_sell.call_deferred()
 			var back: Button = charm_tile(_refocus_charm) if _refocus_charm > 0 else (sell_button(focused_ref) if not focused_ref.is_empty() else null)
-			if back != null: back.grab_focus.call_deferred()
+			# UI-94: a second rebuild in the same frame can remove this tile first.
+			if back != null: (func(): if is_instance_valid(back) and back.is_inside_tree(): back.grab_focus()).call_deferred()
 	_refocus_charm = 0
 
 ## After a reflow the focused action scrolls into view against the old layout

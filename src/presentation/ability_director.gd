@@ -222,6 +222,15 @@ func _step(step: Dictionary, index: int, skipped: bool) -> void:
 	var repair = preload("res://src/presentation/salvage_s4_events.gd")
 	activations = activations.filter(func(a): return a.id not in repair.IDS)
 	activations.append_array(repair.project(event,opening.owners(scored.frame,Assets._items,snapshot)))
+	# W17-2: the mastery items own their events by effect index; a ball's generic cue
+	# must not claim a Rebuild's Mult on its roll (echo retriggers keep their cause).
+	var mastery = preload("res://src/presentation/salvage_s5_events.gd")
+	var claimed: Array = mastery.project(scored.frame,event,opening.owners(scored.frame,Assets._items,snapshot))
+	activations = activations.filter(func(a): return a.id not in mastery.IDS)
+	if not claimed.is_empty():
+		var host: String = preload("res://src/presentation/ability_events.gd").owner(scored.frame,event.get("source",""))
+		activations = activations.filter(func(a): return a.id != host or a.get("phase","") == "retrigger")
+	activations.append_array(claimed)
 	for activation in activations:
 		if _projected.has(activation.key): continue
 		_projected[activation.key] = true
@@ -284,7 +293,7 @@ func _world_cue(id: String, event: String, point: Vector2) -> void:
 ## Highlight actual counted slots without replacing the rack's roll colours,
 ## position labels or standing outlines. The resolver-owned count stays on the cue.
 func counted_rack_positions() -> Array:
-	if not glyph.enabled or glyph.style == null or glyph.style.item_id not in ["charm.front_line","charm.corner_pockets","charm.head_pin","charm.back_row","pin_mod.keystone","pin_mod.lantern","ball_mod.echo_charge","consumable.double_take","consumable.pin_count","charm.cleanup_crew"] or glyph.age >= glyph.style.duration: return []
+	if not glyph.enabled or glyph.style == null or glyph.style.item_id not in ["charm.front_line","charm.corner_pockets","charm.head_pin","charm.back_row","pin_mod.keystone","pin_mod.lantern","ball_mod.echo_charge","consumable.double_take","consumable.pin_count","charm.cleanup_crew"] + preload("res://src/presentation/salvage_s5_events.gd").COUNTED or glyph.age >= glyph.style.duration: return []
 	return glyph.details.get("positions",[]).duplicate()
 func _draw_counted_rack() -> void:
 	var view: Control = lab.score_panel.rack_view
@@ -328,7 +337,7 @@ func _draw_tactical_rack(view:Control) -> void:
 		view.draw_line(pocket+Vector2(20,20),pocket,color,2,true)
 
 func _draw_salvage_links(view: Control) -> void:
-	if not glyph.enabled or glyph.style == null or glyph.style.item_id != "pin.chain" or glyph.age >= glyph.style.duration: return
+	if not glyph.enabled or glyph.style == null or glyph.style.item_id not in ["pin.chain","pin_mod.shared"] or glyph.age >= glyph.style.duration: return
 	var lane = preload("res://src/simulation/lane_spec.gd")
 	var origin: Vector2 = lane.spot(int(glyph.details.get("position", 0)))
 	origin = Vector2(view.size.x*.5 + origin.x/lane.PIN_SPACING*44.0, view.size.y-44.0-(origin.y-lane.HEAD_PIN_F)/lane.ROW_SPACING*36.0)

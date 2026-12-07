@@ -40,6 +40,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J05 --rendered
       python3 tools/qa.py e2e --journey JUI86
       xvfb-run -a python3 tools/qa.py e2e --journey JUI86 --rendered
+      python3 tools/qa.py e2e --journey JUI94
+      xvfb-run -a python3 tools/qa.py e2e --journey JUI94 --rendered
       python3 tools/qa.py e2e --journey JUI87
       xvfb-run -a python3 tools/qa.py e2e --journey JUI87 --rendered
       python3 tools/qa.py e2e --journey J06
@@ -397,7 +399,7 @@ suites:
   - name: Salvage mastery items and goal ribbons (AV-S5)
     shard: art
     run: |
-      for journey in JAVS5C JAVS5P JAVS5B JAVS5S; do
+      for journey in JAVS5C JAVS5P JAVS5B JAVS5S JAVS5E; do
         python3 tools/qa.py e2e --journey $journey
         xvfb-run -a python3 tools/qa.py e2e --journey $journey --rendered
       done
