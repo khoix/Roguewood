@@ -501,7 +501,22 @@ func _state(item_id: String) -> String:
 	return ""
 
 func _shelf(id: String) -> Control:
-	return scene.clubhouse.trophy_grid.get_node_or_null("Trophy_" + id.replace(".", "_"))
+	return scene.clubhouse.trophy_grid.find_child("Trophy_" + id.replace(".", "_"), true, false)
+
+## UI-89 (owner's play notes, 2026-12-07: "Trophies page continues to scroll well past
+## the last item"): scrolled to the end, the page stops at the case's foot.
+func _trophy_scroll_end() -> void:
+	var club = scene.clubhouse
+	var page: ScrollContainer = club.pages.trophies.get_parent()
+	for i in 4: await process_frame
+	page.scroll_vertical = 100000
+	for i in 4: await process_frame
+	var case_end: float = club.pages.trophies.get_node("CaseHolder/TrophyCase").get_global_rect().end.y
+	var last_end: float = club.trophy_grid.get_child(-1).get_global_rect().end.y
+	var view_end: float = page.get_global_rect().end.y
+	var overflows: bool = club.pages.trophies.size.y > page.size.y + 1.0
+	_check((not overflows or view_end - case_end <= 24.0) and case_end - last_end <= 40.0,
+		"the Trophies page ends at the case (page %.0f, case %.0f, last shelf %.0f)" % [view_end, case_end, last_end])
 
 func _earned(id: String) -> bool:
 	var box := _shelf(id)
@@ -553,6 +568,14 @@ func _stage_one_clubhouse() -> void:
 	_check(chosen.global_position.x - 3.0 >= scroll.global_position.x and chosen.get_global_rect().end.x + 3.0 <= scroll.get_global_rect().end.x,
 		"the page's edges leave room for the chosen card's ring: %s in %s" % [str(chosen.get_global_rect()), str(scroll.get_global_rect())])
 	_check(club.binder_preview.get_child(0).color == preload("res://src/presentation/house_ui_theme.gd").SCRIM, "the Binder preview darkens with the game's one scrim (UI-35)")
+	# UI-88: the preview is styled, not a wall of text: the name, a state chip, the
+	# rules with their amounts in colour, and the Career in a box.
+	var sheet: Control = club.binder_sheet
+	_check(sheet.is_visible_in_tree() and not club.binder_detail.visible and sheet.find_child("SheetName", true, false).text == "Encore"
+		and sheet.find_child("SheetState", true, false).find_children("*", "Label", true, false)[0].text.contains("LOCKED")
+		and sheet.find_child("SheetRules", true, false) != null and sheet.find_child("SheetUnlock", true, false) != null
+		and sheet.find_child("SheetUnlock", true, false).find_child("Body", true, false).text.contains("Beat The Surveyor"),
+		"the Binder preview is a styled sheet: name, Locked chip, rules and the unlock box")
 	await _capture("clubhouse_preview")
 	await _focus_accept(club.preview_close)
 	_check(not club.binder_preview.visible and chosen.has_focus(), "Close returns to the chosen card")
@@ -572,6 +595,12 @@ func _stage_one_clubhouse() -> void:
 	scroll.scroll_vertical = 0
 	encore = await _card("charm.encore")
 	await _capture("clubhouse_locked")
+	# UI-89: before a League title the Trophies page is open shelves, no glass.
+	await _tab("trophies")
+	_check(club.trophy_crown.find_child("CrownText", true, false).text == "OPEN SHELVES" and not club.trophy_grid.get_parent().get_node("CaseGlass").visible
+		and club.trophy_crown.find_child("CaseHint", true, false) != null, "before a title the case is open shelves, with how to win the glass")
+	await _capture("clubhouse_trophies_open")
+	await _trophy_scroll_end()
 	await _tab("goals")
 	await _focus_accept(club.track_button("mastery.mixed_rack"))
 	_check(scene.career.tracked == ["mastery.mixed_rack"] and _disk().get("tracked", []) == ["mastery.mixed_rack"]
@@ -593,11 +622,17 @@ func _stage_one_clubhouse() -> void:
 	await _focus_accept(club.filter_button(""))
 	var wood := await _card("pin.wood")
 	_check(club.binder_detail.text.contains("Mastered") and club.binder_detail.text.contains("in 1 League win"), "inspecting Wood shows its win")
+	var record: Control = club.binder_sheet.find_child("SheetRecord", true, false)
+	_check(record != null and record.get_child_count() == 2 and record.get_child(1).find_children("*", "Label", true, false)[0].text == "1",
+		"the mastered sheet shows its record as tiles, one League win")
 	await _capture("clubhouse_mastered")
 	await _tab("trophies")
 	_check(_earned("league.house") and _earned("rival.surveyor") and _earned("rival.custodian") and _earned("deco.club_sign") and _earned("deco.trophy_case")
 		and not _earned("league.house_campaign") and not _earned("deco.lane_trim"), "the title, both plaques and two decorations are on the shelf")
+	_check(club.trophy_crown.find_child("CrownText", true, false).text.contains("TROPHY CASE") and club.trophy_grid.get_parent().get_node("CaseGlass").visible,
+		"the won trophy case glazes the shelves under a brass crown plate")
 	await _capture("clubhouse_trophies")
+	await _trophy_scroll_end()
 	await _ui9_scroll()
 
 func _stage_two_clubhouse() -> void:
