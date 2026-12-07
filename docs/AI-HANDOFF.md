@@ -388,6 +388,7 @@ Base: `claude/roguewood-build` at the "Wave 16 closed" commit. Codex merges it i
       - [x] **W17-2, AV-S5 effects and sound** (DONE 2026-12-07; handoffs/AV-S5.md, Session 2; JAVS5E): the eight mastery items (Alloy Pin, Shared, Rebuild, Mixed Bag, Full Kit, Mended, Rust Proof, Scrap Pile); flags on. Their painted art is in the game already, so no Nano prompts are needed.
         - [x] **With it, UI-94, the Inventory's Charm tiles** (DONE 2026-12-07; JUI94; owner, 2026-12-07, with a screenshot: "Remove the price from the charm boxes and fix overflow"; folded into W17-2 as a small fix): no sale price on the tiles; names fit without breaking mid-word ("Patient Investo / r") or spilling out of the tile.
       - [ ] **W17-3, the Tin Pin under Frugal** (Low): check Codex's note (AV-S2.md, Session 20) and fix the text if it is wrong.
+        - [ ] **With it, UI-95, the rival quote toast** (owner, 2026-12-07: "Extend the time for the rival quote toast until the pin tally is completed, giving enough time to read it"; folded into W17-3 as a small fix): the rival's quote stays up until the pin tally finishes.
       - [ ] **W17-4, DC-R1, Royal's unlock spine** (Medium–High).
       - [ ] **W17-5, close Wave 17:** the full matrix, the records, the "Wave 17 closed" commit and the PR.
       - **The owner's part:** merge PR #100; phone checks of the Binder, the trophy case, the page loads (WEB-SW1) and PERF-7's throw stalls.
