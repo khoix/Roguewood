@@ -62,6 +62,7 @@ func _choose_kit(index: int) -> void:
 	for i in 8:
 		if popup.get_focused_item() == index: break
 		await _action("ui_down")
+	await _capture("jkit1_kit_list")
 	await _action("ui_accept")
 
 func _play_frame(label: String) -> void:
