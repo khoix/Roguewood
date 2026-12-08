@@ -69,6 +69,8 @@
 | J22L01, J10, J11, J11ART, J03C29, J03C31, J03C32, J03C33 | PASS. |
 | Kit art: `unit`, `content`, J22L04ART (plain and rendered), JAVS4B, J11ART | PASS, 6 of 6. The `kit2_kits_game_sizes` capture was viewed: all six kits are clean at card and icon size in their Leagues' frames. |
 
+**CI #780 (9bd8bd3) failed JAVN4R rendered: "native paid sound consumable.steady_hand" (and charm.metronome).** It also failed 5 of 5 standalone runs locally. The Neon Kit's two Prism Pins pay on J03C18's curved strike. With the Wood Pin and the Comet Ball, they filled the four sound voices. Every item cue has priority 3, so the paid sounds of Steady Hand and Metronome were dropped. Fix (src/presentation/ability_director.gd): a rack pin's scoring ("fallen") cue plays at a priority of at most 2, so the ball, consumable and charm the player chose can take its voice. After the fix, JAVN4R rendered passed 4 of 4 standalone runs. JAVN4, JAVN5 and JAVN5R (rendered), J12 rendered, J12V08, JAVC03A, J03C18 and `unit` pass, so the four-voice limit still holds.
+
 ## Hand-off
 - **Kit art (done, 2026-12-08):** the owner's Nano images K1 to K3 (docs/art/briefs/KIT-2-NANO-prompts.md) are cut by `tools/author_kit_art.py` into the Royal, Court, Afterglow, Scrapyard and Salvage Kits' art. The slots are wired and the art flags are on. The source is recorded in docs/art/ASSET-LEDGER.md ("W18-6, KIT-2"). J22L04ART captures the six kits at game sizes.
 - **To KIT-1:** the six kits above, plus House and Tournament, for the pairing check.

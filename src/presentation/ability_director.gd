@@ -181,7 +181,11 @@ func cue(id: String, event: String, skipped: bool, details: Dictionary = {}) -> 
 	# Keep the four-voice/priority limit, without debouncing adjacent rack slots.
 	var audio_key := id + ":%d" % int(details.position) if details.has("position") else id
 	var before: int = lab.motion.sound.played
-	lab.motion.sound.cue(audio_key,Assets.slot(id,"sound"),recipe.priority)
+	# KIT-2 (2026-12-08): a rack pin's scoring cue yields to the ball, consumable and charm the
+	# player chose. With two Prism Pins in the Neon Kit, the rack alone filled the four voices
+	# and Steady Hand's and Metronome's paid sounds were dropped.
+	var priority: int = mini(recipe.priority, 2) if event == "fallen" and id.begins_with("pin.") else recipe.priority
+	lab.motion.sound.cue(audio_key,Assets.slot(id,"sound"),priority)
 	history[-1].audio_played = lab.motion.sound.played > before
 func _step(step: Dictionary, index: int, skipped: bool) -> void:
 	if index == 0: _projected.clear()
