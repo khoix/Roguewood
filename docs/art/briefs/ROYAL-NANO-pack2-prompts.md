@@ -82,6 +82,17 @@ Each ribbon fills most of its third of the image's height, centred, with clear e
 
 ---
 
+## Fix 1 (W18-5a): the Signet Pin, ivory (one item, square)
+Owner, 2026-12-08: redraw the Signet Pin, which came back with a marble body (the Marble Pin's look). Aspect ratio 1:1. Attach: fix-ref-signet.png (left to right: the Page Pin and Throne Pin, whose ivory body this pin shares; the current Signet Pin, whose gold signet head it keeps).
+
+```
+The attached image shows three bowling pins from Roguewood, a pixel-art bowling roguelike, from its palace-themed League. The first two have the League's ivory pin body; the third is the Signet Pin, drawn wrongly with a white marble body. Redraw the SIGNET PIN as ONE new item, matching the attached art style exactly: hard-edged pixel art with visible square pixel steps on every outline and no smooth anti-aliasing, a dark outline, rich dimensional shading built from crisp square pixel clusters, lighting from the upper left, the same three-quarter view, scale and level of detail.
+
+SIGNET PIN: a warm ivory bowling pin, the same cream ivory with soft tan shading as the first two pins, smooth and polished, with NO marble veining and NO grey. Two thin gold rings at its neck. Its head is flattened into a signet ring's polished gold seal, as on the third pin: a short gold collar with a flat round top, whose face shows a small crown pressed into the gold. The gold seal and the ivory body must contrast clearly.
+
+The pin is upright and centred, filling about 70% of the image's height, with clear empty space on every side. Background: flat, solid pure magenta (#FF00FF) everywhere outside the pin, with no gradient, glow, vignette, shadow, borders or dividers. No text, letters, numbers, labels or frames.
+```
+
 ## What Claude does with them
 - Removes the magenta and cuts each piece out.
 - Checks them at the game's sizes: cards 180 px, icons 44 and 72 px, ribbons 64 and 180 px.
