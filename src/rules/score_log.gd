@@ -247,6 +247,8 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 			if effect.has("per_max"): text += ", at most %s" % (("$%s" % _n(float(effect.amount) * int(effect.per_max))) if effect.op == "payout" else _n(float(effect.amount) * int(effect.per_max)))
 		elif effect.has("per"):
 			text += _per_text(String(effect.per), names)
+			if effect.has("per_max"): # E18-C33: capped without steps (Royal Mint: "+$1 per material down, at most $3")
+				text += ", at most %s" % (("$%s" % _n(float(effect.amount) * int(effect.per_max))) if effect.op == "payout" else _n(float(effect.amount) * int(effect.per_max)))
 		if effect.trigger == "match_end":
 			text += " after each match"
 		elif effect.trigger == "sold":

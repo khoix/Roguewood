@@ -31,7 +31,9 @@ extends RefCounted
 ## unlocks, mastery progress or championships.
 const SCHEMA_VERSION := 2
 const MODDED_PINS := 5 # E18-C28: Full Kit's rack (owner, 2026-11-30)
-const COUNTED := ["strikes", "spares", "curved_strikes", "controlled_curves", "rescues", "modded_strikes", "rust_strikes"]
+const COUNTED := ["strikes", "spares", "curved_strikes", "controlled_curves", "rescues", "modded_strikes", "rust_strikes",
+	"head_first", "one_and_done_strikes", "crown_strikes"]
+const CROWN_JEWELS := ["pin.ruby", "pin.gold", "pin.throne"] # E18-C33: Crown Jewels' rack (owner, 2026-12-07)
 
 static func fresh() -> Dictionary:
 	return {"first_clears": {}, "unlocked": [], "awards": {}, "intros_seen": {}, "attempts": 0, "championships": {},
@@ -210,9 +212,13 @@ static func progress(career: Dictionary, objective: Dictionary, uid: int) -> int
 ## rescues (a spare or strike with a roll that rebounded off the gutter edge) and
 ## halves (a strike on Two-Tone: "left" or "right", the first roll's side at 34 ft)}, and
 ## E18-C28's modded_strikes (a strike with five or more modified pins on the rack) and
-## rust_strikes (a strike while Rust is in force).
+## rust_strikes (a strike while Rust is in force); E18-C33's head_first (a frame whose
+## first pin down was the head pin), one_and_done_strikes (a strike while One and Done
+## is in force) and crown_strikes (a strike with a Ruby, a Gold and a Throne Pin all on
+## the rack).
 ## `lane`: the match's lane condition. `rack`: {modified (pins carrying a modification
-## on the run's rack), rust (Rust in force)}.
+## on the run's rack), rust (Rust in force), first_fallen (the frame's first pin down,
+## 0 for none), single_roll (One and Done in force)}.
 static func frame_stats(category: String, reports: Array, pins: Dictionary, curved: Callable, lane: String = "", rack: Dictionary = {}) -> Dictionary:
 	var materials: Array = []
 	for report in reports:
@@ -230,7 +236,9 @@ static func frame_stats(category: String, reports: Array, pins: Dictionary, curv
 	return {"strikes": 1 if strike else 0, "spares": 1 if category == "spare" else 0,
 		"curved_strikes": 1 if curved_strike else 0, "controlled_curves": 1 if controlled else 0, "materials": materials,
 		"rescues": 1 if rescued else 0, "halves": halves,
-		"modded_strikes": 1 if strike and int(rack.get("modified", 0)) >= MODDED_PINS else 0, "rust_strikes": 1 if strike and bool(rack.get("rust", false)) else 0}
+		"modded_strikes": 1 if strike and int(rack.get("modified", 0)) >= MODDED_PINS else 0, "rust_strikes": 1 if strike and bool(rack.get("rust", false)) else 0,
+		"head_first": 1 if int(rack.get("first_fallen", 0)) == 1 else 0, "one_and_done_strikes": 1 if strike and bool(rack.get("single_roll", false)) else 0,
+		"crown_strikes": 1 if strike and CROWN_JEWELS.all(func(id): return pins.values().has(id)) else 0}
 
 ## Locked, Available, Discovered or Mastered (owned in a League win), per §16.
 static func collection_state(career: Dictionary, item: Dictionary) -> String:

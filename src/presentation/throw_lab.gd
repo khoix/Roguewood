@@ -1332,7 +1332,8 @@ func _score_frame() -> void:
 	# E15: the frame counts toward Career records and mastery once, saved before the
 	# attempt's frame_done checkpoint (a crash between them cannot count it twice).
 	var stats := CareerProfile.frame_stats(result.category, frame_reports, run.loadout().pins, func(spin): return Lane.is_curved(spin), lane.lane_condition,
-		{"modified": run.loadout().pin_mods.size(), "rust": RivalRules.mods_off(active_rules())}) # E18-C28
+		{"modified": run.loadout().pin_mods.size(), "rust": RivalRules.mods_off(active_rules()), # E18-C28
+		"first_fallen": int(result.get("facts", {}).get("first_fallen", 0)), "single_roll": RivalRules.single_roll(active_rules())}) # E18-C33
 	var counted: Dictionary = CareerProfile.bank_frame(career, career_attempt, frame_number, stats, {"league": _league_key(),
 		"practice": division.practice, "division": division.division_number(), "total": total_score, "frame_score": int(banked.score)},
 		career_graph.get("objectives", []))

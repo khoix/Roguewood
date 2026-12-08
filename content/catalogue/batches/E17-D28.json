@@ -1,0 +1,193 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D28",
+ "status": "landed",
+ "note": "Royal League items, batch 4 (DC-R4): its seven mastery items and three mastery goals (the owner approved the goals on 2026-12-07). Landed by E18-C33 with the goals' metrics (`head_first`, `one_and_done_strikes`, `crown_strikes`). The goals below are bound into content/career/unlocks.json by E22-L04, with the items' unlock fields, so they never show on another League's Goals board before Royal is live. Amounts, prices and thresholds are provisional (E24).",
+ "definitions": [],
+ "mastery_goals": [
+  {
+   "id": "mastery.head_of_the_table",
+   "name": "Head of the Table",
+   "text": "Have the head pin fall first in 10 frames of one run.",
+   "metric": "head_first",
+   "threshold": 10,
+   "scope": "attempt",
+   "prerequisites": [],
+   "gates": [
+    "gate.mastery_head_of_the_table"
+   ],
+   "reward": "Head of the Table ribbon for the trophy shelf; the Orb Ball and Chamberlain join the shop pool from your next run."
+  },
+  {
+   "id": "mastery.one_shot",
+   "name": "One Shot",
+   "text": "Strike five times under One and Done in one run.",
+   "metric": "one_and_done_strikes",
+   "threshold": 5,
+   "scope": "attempt",
+   "prerequisites": [],
+   "gates": [
+    "gate.mastery_one_shot"
+   ],
+   "reward": "One Shot ribbon for the trophy shelf; Single Combat and Grace join the shop pool from your next run."
+  },
+  {
+   "id": "mastery.crown_jewels",
+   "name": "Crown Jewels",
+   "text": "Strike with a Ruby, a Gold and a Throne Pin all on the rack.",
+   "metric": "crown_strikes",
+   "threshold": 1,
+   "scope": "attempt",
+   "prerequisites": [],
+   "gates": [
+    "gate.mastery_crown_jewels"
+   ],
+   "reward": "Crown Jewels ribbon for the trophy shelf; the Signet Pin, Regalia and Royal Mint join the shop pool from your next run."
+  }
+ ],
+ "landed": [
+  {
+   "id": "ball.orb",
+   "landed_in": "E18-C33",
+   "design": {
+    "trigger": "Thrown with it: +3 Mult when the head pin is the frame's first pin down. It hooks 0.7× as much as the House Ball: the Scepter Ball's Mult twin.",
+    "primitives": [
+     "rules.first_pin_spot",
+     "physics.spin_response"
+    ],
+    "presentation_needs": "A gold orb ball banded with a jewelled cross-strap; the band flares when the head pin leads.",
+    "pool": "Royal mastery item, unlocked by Head of the Table (gate.mastery_head_of_the_table) (goal approved by the owner, 2026-12-07). Until E22-L04 binds the goal, it is marked initial with shop weight 0, and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "asset_ids": {
+     "icon": "icon.ball.orb",
+     "card": "card.ball.orb",
+     "in_play": "in_play.ball.orb",
+     "rarity_treatment": "rarity_treatment.ball.orb",
+     "activation": "activation.ball.orb",
+     "sound": "sound.ball.orb",
+     "reduced_motion": "reduced_motion.ball.orb"
+    }
+   }
+  },
+  {
+   "id": "charm.chamberlain",
+   "landed_in": "E18-C33",
+   "design": {
+    "trigger": "×1.5 Mult on a strike led by the head pin (spot 1 falls first).",
+    "primitives": [
+     "rules.first_pin_spot"
+    ],
+    "presentation_needs": "A chamberlain's staff of office; it strikes the floor when the head pin leads a strike.",
+    "pool": "Royal mastery item, unlocked by Head of the Table (gate.mastery_head_of_the_table) (goal approved by the owner, 2026-12-07). Until E22-L04 binds the goal, it is marked initial with shop weight 0, and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "asset_ids": {
+     "icon": "icon.charm.chamberlain",
+     "card": "card.charm.chamberlain",
+     "rarity_treatment": "rarity_treatment.charm.chamberlain",
+     "activation": "activation.charm.chamberlain",
+     "sound": "sound.charm.chamberlain",
+     "reduced_motion": "reduced_motion.charm.chamberlain"
+    }
+   }
+  },
+  {
+   "id": "charm.single_combat",
+   "landed_in": "E18-C33",
+   "design": {
+    "trigger": "+100 Value on a strike while One and Done is in force. Value is never capped.",
+    "primitives": [
+     "rules.rule_in_force"
+    ],
+    "presentation_needs": "Two crossed lances over a tilting barrier; they clash on a One and Done strike.",
+    "pool": "Royal mastery item, unlocked by One Shot (gate.mastery_one_shot) (goal approved by the owner, 2026-12-07). Until E22-L04 binds the goal, it is marked initial with shop weight 0, and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "asset_ids": {
+     "icon": "icon.charm.single_combat",
+     "card": "card.charm.single_combat",
+     "rarity_treatment": "rarity_treatment.charm.single_combat",
+     "activation": "activation.charm.single_combat",
+     "sound": "sound.charm.single_combat",
+     "reduced_motion": "reduced_motion.charm.single_combat"
+    }
+   }
+  },
+  {
+   "id": "charm.grace",
+   "landed_in": "E18-C33",
+   "design": {
+    "trigger": "+8 Value per pin down when One and Done ends a frame open: the roll that missed still counts for something.",
+    "primitives": [
+     "rules.rule_in_force"
+    ],
+    "presentation_needs": "A queen's gloved hand extended in pardon; it opens over the pins left standing.",
+    "pool": "Royal mastery item, unlocked by One Shot (gate.mastery_one_shot) (goal approved by the owner, 2026-12-07). Until E22-L04 binds the goal, it is marked initial with shop weight 0, and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "asset_ids": {
+     "icon": "icon.charm.grace",
+     "card": "card.charm.grace",
+     "rarity_treatment": "rarity_treatment.charm.grace",
+     "activation": "activation.charm.grace",
+     "sound": "sound.charm.grace",
+     "reduced_motion": "reduced_motion.charm.grace"
+    }
+   }
+  },
+  {
+   "id": "pin.signet",
+   "landed_in": "E18-C33",
+   "design": {
+    "trigger": "When it falls: +10 Value, and +60 more when every pin next to it falls too. Easy at the head (2 and 3), hard in the middle (six neighbours).",
+    "primitives": [
+     "rules.all_neighbours_fallen"
+    ],
+    "presentation_needs": "A pin with a signet ring's flat seal at its crown; the seal presses gold when its neighbours fall.",
+    "pool": "Royal mastery item, unlocked by Crown Jewels (gate.mastery_crown_jewels) (goal approved by the owner, 2026-12-07). Until E22-L04 binds the goal, it is marked initial with shop weight 0, and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "asset_ids": {
+     "icon": "icon.pin.signet",
+     "card": "card.pin.signet",
+     "in_play": "in_play.pin.signet",
+     "rarity_treatment": "rarity_treatment.pin.signet",
+     "activation": "activation.pin.signet",
+     "sound": "sound.pin.signet",
+     "reduced_motion": "reduced_motion.pin.signet"
+    }
+   }
+  },
+  {
+   "id": "charm.regalia",
+   "landed_in": "E18-C33",
+   "design": {
+    "trigger": "+25 Value per kind of pin down this frame (Wood counts as one). Value is never capped.",
+    "primitives": [
+     "rules.per_materials"
+    ],
+    "presentation_needs": "The crown, orb and sceptre on a cushion; a jewel lights for each kind of pin down.",
+    "pool": "Royal mastery item, unlocked by Crown Jewels (gate.mastery_crown_jewels) (goal approved by the owner, 2026-12-07). Until E22-L04 binds the goal, it is marked initial with shop weight 0, and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "asset_ids": {
+     "icon": "icon.charm.regalia",
+     "card": "card.charm.regalia",
+     "rarity_treatment": "rarity_treatment.charm.regalia",
+     "activation": "activation.charm.regalia",
+     "sound": "sound.charm.regalia",
+     "reduced_motion": "reduced_motion.charm.regalia"
+    }
+   }
+  },
+  {
+   "id": "charm.royal_mint",
+   "landed_in": "E18-C33",
+   "design": {
+    "trigger": "On a strike: $1 per kind of pin down, at most $3.",
+    "primitives": [
+     "rules.per_materials"
+    ],
+    "presentation_needs": "A coin press stamping a crowned coin for each kind of pin down.",
+    "pool": "Royal mastery item, unlocked by Crown Jewels (gate.mastery_crown_jewels) (goal approved by the owner, 2026-12-07). Until E22-L04 binds the goal, it is marked initial with shop weight 0, and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "asset_ids": {
+     "icon": "icon.charm.royal_mint",
+     "card": "card.charm.royal_mint",
+     "rarity_treatment": "rarity_treatment.charm.royal_mint",
+     "activation": "activation.charm.royal_mint",
+     "sound": "sound.charm.royal_mint",
+     "reduced_motion": "reduced_motion.charm.royal_mint"
+    }
+   }
+  }
+ ]
+}
