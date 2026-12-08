@@ -67,9 +67,10 @@
 | `qa.py balance` | PASS, 24 of 24. Accurate titles: House 20%, Neon 23%, Salvage 38%, Royal 15%. Royal: no-buy D2 7%, average title 7%, D3 67%, novice D1 63%. **Neon novice D1 = 45%, exactly the floor** (56% at E24a). Three reruns gave 48% and 52%, against 57% for the old kit. The Prism Pins pay only on a curve, which novices throw less. |
 | J22L02, J22L03, J22L04 | PASS. Each starts with its new kit. Neon and Salvage list their title kit, locked and naming its title ("Afterglow Kit · win the Neon League title"). Royal's value rack still beats the Division 7 boss at Mult Cap 25. |
 | J22L01, J10, J11, J11ART, J03C29, J03C31, J03C32, J03C33 | PASS. |
+| Kit art: `unit`, `content`, J22L04ART (plain and rendered), JAVS4B, J11ART | PASS, 6 of 6. The `kit2_kits_game_sizes` capture was viewed: all six kits are clean at card and icon size in their Leagues' frames. |
 
 ## Hand-off
-- **Kit art:** images K1 to K3 (docs/art/briefs/KIT-2-NANO-prompts.md); references were sent to the owner. Until they arrive, the Royal, Court, Afterglow and Scrapyard Kits show the "art to come" mark, and the Salvage Kit keeps its old art, which shows Tin and Rubber Pins.
+- **Kit art (done, 2026-12-08):** the owner's Nano images K1 to K3 (docs/art/briefs/KIT-2-NANO-prompts.md) are cut by `tools/author_kit_art.py` into the Royal, Court, Afterglow, Scrapyard and Salvage Kits' art. The slots are wired and the art flags are on. The source is recorded in docs/art/ASSET-LEDGER.md ("W18-6, KIT-2"). J22L04ART captures the six kits at game sizes.
 - **To KIT-1:** the six kits above, plus House and Tournament, for the pairing check.
 
 ## Limitations
