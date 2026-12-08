@@ -81,10 +81,10 @@ func _division_one_shop() -> void:
 	if index < 0: return
 	await _tap(lab.shop_panel.choice_button(index))
 	await process_frame
-	if lab._choice.get("kind", "") != "link" and lab.shop_panel.choice_confirm.visible:
+	if lab._choice.get("kind", "") != "buy_link" and lab.shop_panel.choice_confirm.visible:
 		await _tap(lab.shop_panel.choice_confirm)
 		await process_frame
-	_check(run.rack[5].mod == "pin_mod.spread" and lab._choice.get("kind", "") == "link", "Spread is fitted to 5, and the rack map asks for its neighbour")
+	_check(String(run.rack[5].mod).is_empty() and lab._choice.get("kind", "") == "buy_link", "Spread offered for 5: the rack map asks for its neighbour before it is bought")
 	var nine: int = lab._choice.get("targets", []).find("rack:9")
 	_check(nine >= 0, "the 9 pin is among the 5 pin's neighbours")
 	if nine < 0: return
@@ -93,7 +93,8 @@ func _division_one_shop() -> void:
 	if lab.shop_panel.choice_sheet.visible:
 		await _tap(lab.shop_panel.choice_confirm)
 		await process_frame
-	_check(int(run.mod_links.get(5, 0)) == 9 and run.loadout().get("pin_mod_links", {}) == {5: 9}, "Spread on 5 reaches 9")
+	_check(not lab.shop_panel.choice_sheet.visible and lab._choice.is_empty(), "the purchase closes the rack map: the neighbour is not asked twice")
+	_check(run.rack[5].mod == "pin_mod.spread" and int(run.mod_links.get(5, 0)) == 9 and run.loadout().get("pin_mod_links", {}) == {5: 9}, "Spread bought on 5, reaching 9")
 	await _leave_shop()
 	await _strike_out()
 	await _to_shop("Division 1 feature")

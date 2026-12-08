@@ -1936,15 +1936,22 @@ func _on_offer(index: int) -> void:
 	shop_panel.show_choices(prompt, options.map(_placement_label), options.map(func(o): return _choice_visual(o, plan.item_id)), _rack_art())
 	_refresh_shop()
 
-func _finish_buy(index: int, target: String) -> void:
+## link_to: the neighbour a reaching modification (Spread) was given before it was
+## bought; it is linked in the same transaction.
+func _finish_buy(index: int, target: String, link_to: int = 0) -> void:
 	var item_id: String = shop.offers[index].item_id
 	var errors: Array[String] = shop.buy(index, target, run)
 	shop_message = ("Bought %s." % _names.get(item_id, item_id)) if errors.is_empty() else "Can't buy that: %s." % Sentence.cap(", ".join(errors))
+	if errors.is_empty() and link_to > 0:
+		var position := int(target.get_slice(":", 1))
+		if run.link_mod(position, link_to).is_empty():
+			shop_message = "Bought %s: it reaches from the %d-pin to the %d-pin." % [_names.get(item_id, item_id), position, link_to]
 	if errors.is_empty():
-		_checkpoint("shop") # payment, the item and the sold offer: one transaction
+		_checkpoint("shop") # payment, the item, its link and the sold offer: one transaction
 	_refresh_shop()
 	# PROX-1 (owner, 2026-11-23): Spread fitted to a rack pin asks which neighbour it reaches.
-	if errors.is_empty() and target.begins_with("rack:") and run.reaches(item_id):
+	# (PLAY-SPREAD: one bought from the shop has its neighbour already, link_to.)
+	if errors.is_empty() and link_to == 0 and target.begins_with("rack:") and run.reaches(item_id):
 		_ask_link(int(target.get_slice(":", 1)))
 	# E18-C27: a Repair Bench asks which rack spot it mends.
 	if errors.is_empty() and Upgrades.kind(item_id) == "mend_spot":
@@ -1967,6 +1974,23 @@ func _mend_visual(target: String) -> Dictionary:
 	return {"target": target, "item_id": entry.item_id, "mod": mod_id, "caption": target.get_slice(":", 1),
 		"detail": "The Repair Bench mends the %s\n%s" % [_spot_name(target), then],
 		"verb": "Mend", "placing": "", "placing_mod": false, "hint": "Tap a pin to see what the bench mends."}
+
+## PLAY-SPREAD (owner's play notes, 2026-12-08: cancelling the neighbour pick settled
+## the purchase and never asked again; "Canceling should back up to allow the player to
+## choose the pin to attach"): a Spread offered for a rack pin asks for its neighbour
+## before it is bought. Its pick buys and links it in one step; Cancel goes back to the
+## pin picker, with nothing bought.
+func _ask_buy_link(index: int, target: String) -> void:
+	var item_id: String = shop.offers[index].item_id
+	var position := int(target.get_slice(":", 1))
+	var targets: Array = run.reach_choices(position, item_id).map(func(q): return "rack:%d" % q)
+	_choice = {"kind": "buy_link", "index": index, "target": target, "position": position, "targets": targets}
+	var rack := _rack_art()
+	rack[position - 1]["host"] = true
+	rack[position - 1]["mod"] = item_id # previewed on its pin
+	shop_panel.show_choices("%s on the %d-pin · $%d: pick the neighbour it reaches" % [_names.get(item_id, item_id), position, int(shop.offers[index].price)],
+		targets.map(func(t): return _spot_name(t)), targets.map(func(t): return _link_visual(position, t, item_id)), rack)
+	_refresh_shop()
 
 ## PROX-1: the first rack spot whose reaching modification (Spread) has no neighbour.
 func _unlinked_spread() -> int:
@@ -2003,7 +2027,13 @@ func _on_choice(index: int) -> void:
 	shop_panel.hide_choices()
 	match choice.get("kind", ""):
 		"buy":
-			_finish_buy(choice.index, choice.targets[index])
+			var target: String = choice.targets[index]
+			if target.begins_with("rack:") and not run.reach_choices(int(target.get_slice(":", 1)), shop.offers[choice.index].item_id).is_empty():
+				_ask_buy_link(choice.index, target)
+			else:
+				_finish_buy(choice.index, target)
+		"buy_link":
+			_finish_buy(choice.index, choice.target, int(String(choice.targets[index]).get_slice(":", 1)))
 		"link":
 			var to := int(String(choice.targets[index]).get_slice(":", 1))
 			var mod_id: String = run.rack[int(choice.position)].mod
@@ -2033,6 +2063,14 @@ func _on_choice_cancelled() -> void:
 	_choice = {}
 	shop_panel.hide_choices()
 	shop_message = "Cancelled — nothing changed."
+	if cancelled.get("kind", "") == "buy_link":
+		# PLAY-SPREAD: back to the pin picker; nothing was bought.
+		var item_id: String = shop.offers[int(cancelled.index)].item_id
+		_on_offer(int(cancelled.index))
+		if _choice.get("kind", "") == "buy":
+			shop_message = "Nothing bought yet: pick the pin for the %s, or Cancel." % _names.get(item_id, item_id)
+			_refresh_shop()
+		return
 	if cancelled.get("kind", "") == "link":
 		var mod_id: String = run.rack[int(cancelled.position)].mod
 		shop_message = "%s works on the %d-pin alone for now; the next shop asks again." % [_names.get(mod_id, mod_id), int(cancelled.position)]
