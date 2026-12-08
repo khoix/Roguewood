@@ -328,6 +328,10 @@ const SHORT := {
 	"charm.rank_and_file": {"detail": "Per row cleared"},
 	"consumable.second_audience": {"hint": "Second roll"}, "consumable.royal_decree": {"hint": "A pin ×2 Value"},
 	"shop_upgrade.royal_warrant": {"hint": "Positional first"}, "shop_upgrade.treasury": {"hint": "Pins as savings"},
+	# E18-C33 (DC-R4)
+	"ball.orb": {"detail": "Head pin first"}, "charm.chamberlain": {"detail": "Headed strike"},
+	"charm.single_combat": {"detail": "Strike, One and Done"}, "charm.grace": {"detail": "Per pin, open frame"},
+	"pin.signet": {"hint": "+60 Value", "detail": "Neighbours all down"}, "charm.royal_mint": {"detail": "Per material, strike"},
 }
 
 ## The short rule for a card face: an icon (value, mult, money or the category),

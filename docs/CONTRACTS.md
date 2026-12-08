@@ -287,6 +287,16 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
   - The Crowned Lane (`lane_condition.crowned`): `lane_force` pushes +0.6 m/s² × x × mass along x from 4.572 to 13.716 m (outward, growing with the distance from the centre).
   - Neither applies to a ball with `oil_hold`, and the oil is unchanged; the physics digest is unchanged.
 
+**E18-C30 to E18-C33 (Royal's items, DC-R1 to DC-R4; in the C29 fixture until E22-L04):**
+- **Frame and catalogue v2, all optional:**
+  - context `money` (a whole count, the run's money before the frame) and per `money`; a payout per count needs `per_max` (E18-C31);
+  - per `rows_cleared`: the rack's rows (1; 2–3; 4–6; 7–10) with every spot down this frame (E18-C32);
+  - context `decree` (a rack spot, 1..10; Royal Decree): every Value event from that pin is doubled (`decreed_from`), before Dull Pins (E18-C32).
+- **Tactics** (E18-C32): kind `second_roll` (Second Audience: `Tactics.active_rules` drops One and Done for the frame; before roll 1, only in a match with One and Done) and kind `decree` (`Tactics.decree(actions)` gives the spot).
+- **Shop upgrades** (E18-C32): `positional_offer` (Royal Warrant: slot 0 draws from the ordinary categories' items tagged `positional`; the selection log marks it `warrant`) and `rack_savings` (Treasury: `Upgrades.savings(run)`, $3 for each non-Wood rack pin, is added to the balance for interest; the cap still applies).
+- **Career metrics** (E18-C33): `head_first` (a frame whose first pin down was the head pin), `one_and_done_strikes` (a strike while One and Done is in force, after any tactic) and `crown_strikes` (a strike with a Ruby, a Gold and a Throne Pin on the run's rack), counted per frame in Career and attempt scope. `frame_stats`' sixth argument adds `first_fallen` and `single_roll`.
+- **The three goals** (Head of the Table, One Shot, Crown Jewels) are written in batch E17-D28 under `mastery_goals`; E22-L04 binds them.
+
 **E22-L03 (the Salvage League live):**
 - **Content set `salvage`:** content/leagues/salvage.json on the production catalogue and registry (`league.salvage`, open from the start, third on the board).
 - **`ContentSet.PENDING` is empty.** A later League lists its items there until it is live. Once unlocked, a League's items join every League's shop (owner, 2026-11-30).

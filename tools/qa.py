@@ -224,6 +224,8 @@ JOURNEYS["J03C31"] = ("res://tests/royal_c31_journey.gd", "ROGUEWOOD_J03C31_OK",
 CONTENT["J03C31"] = "royal_c29"
 JOURNEYS["J03C32"] = ("res://tests/royal_c32_journey.gd", "ROGUEWOOD_J03C32_OK", "artifacts/e18-c32", ("c32_lord_tally", "c32_shop", "c32_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C32"] = "royal_c29"
+JOURNEYS["J03C33"] = ("res://tests/royal_c33_journey.gd", "ROGUEWOOD_J03C33_OK", "artifacts/e18-c33", ("c33_lord_tally", "c33_champion_open", "c33_champion_strike"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C33"] = "royal_c29"
 CONTENT.update({"J21R05": "neon_c13"})
 CONTENT.update({"J21R06": "neon_c13"})
 JOURNEYS["J21R08C"] = ("res://tests/moll_art_contact.gd", "ROGUEWOOD_MOLL_CONTACT_OK", "artifacts/e21-r08/contact", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
