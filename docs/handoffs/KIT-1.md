@@ -41,7 +41,41 @@
   - It reports and flags; it does not fail, and it is not in CI.
 
 ## Balance: kit and League pairings
-(See "Pairing results" below.)
+`python3 tools/qa.py kits`: 96 simulations, 60 fixed-seed runs each, 2741 s on four cores; `artifacts/kit1/pairings.txt`. Each run starts with a fresh Career, as `balance` does. **176 of 192 checks pass; 16 are flagged.** The simulation varies by about ±6 points between runs (KIT-2).
+
+Accurate players' title rate in % (budget 6–45):
+
+| Kit | House | Neon | Salvage | Royal |
+|---|---|---|---|---|
+| House | 22 | 32 | 25 | **2** |
+| Tournament | 25 | 40 | 37 | 8 |
+| Neon | 15 | 18 | 18 | **3** |
+| Afterglow | 22 | 40 | 15 | 10 |
+| Salvage | 27 | 45 | 30 | 20 |
+| Scrapyard | 28 | **52** | 45 | 18 |
+| Royal | 20 | 32 | 40 | 22 |
+| Court | 38 | **48** | **47** | 28 |
+
+Accurate players clearing Division 2 without buying, in % (budget at most 15):
+
+| Kit | House | Neon | Salvage | Royal |
+|---|---|---|---|---|
+| House | 10 | 7 | 0 | 7 |
+| Tournament | 10 | 7 | 0 | 7 |
+| Neon | 0 | 0 | 0 | 0 |
+| Afterglow | 13 | 10 | 2 | 12 |
+| Salvage | **22** | 15 | 7 | **20** |
+| Scrapyard | **23** | **17** | 10 | **22** |
+| Royal | 10 | 7 | 0 | 7 |
+| Court | **38** | **38** | **18** | **43** |
+
+Novice players clearing Division 1 range from 45% (the Neon Kit, at the floor in three Leagues) to 86%.
+
+- **The Court Kit is the outlier everywhere, at home included.** It clears Division 2 without buying 18–43% of the time, and wins 47–48% of titles in Neon and Salvage. In Neon, average players take 38% of titles (budget 20). KIT-2 measured title kits only against the Tournament Kit, so its 43% at home is newly measured, not new.
+- **The Scrapyard Kit is next.** It wins 52% of titles in Neon, and clears Division 2 without buying 17–23% of the time outside Salvage. Average players take 23% of titles in Salvage.
+- **The Salvage Kit is the strongest starter outside its League.** It clears Division 2 without buying 20–22% of the time in House and Royal; at home it does so 7% of the time.
+- **Weak pairings are the player's choice.** The House and Neon Kits win 2–3% of Royal titles. Nothing forces them, and each League's own kit stays in budget (House 22, Neon 18, Salvage 30, Royal 22).
+- **Proposed to the owner, not changed:** whether title kits may exceed the starter budgets, being rewards, or whether to temper the Court Kit (and perhaps the Scrapyard Kit).
 
 ## Validation evidence
 | Command | Outcome |
