@@ -45,10 +45,9 @@ void fragment() {
 		if (hoop > 0.5) { color = vec3(0.20,0.21,0.22); metal = 0.7; rough = 0.4; }
 		if (front > 0.5 && abs(p.x) < 0.018 && abs(p.y-0.13) < 0.022) { color = gold; metal = 0.75; rough = 0.25; }
 		if (p.y > 0.31) color = vec3(0.30,0.17,0.08);
-	} else if (identity == 7) { // Signet: white marble, a gold signet seal for a head, a crown on its face
-		float vein = abs(sin(p.y*80.0 + sin(p.x*120.0)*1.4 + sin(p.z*110.0)*1.2));
-		color = mix(vec3(0.95,0.94,0.93), vec3(0.62,0.62,0.66), (1.0-smoothstep(0.0,0.07,vein))*0.6);
-		rough = 0.18;
+	} else if (identity == 7) { // Signet: ivory, a gold signet seal for a head, a crown on its face (W18-5a)
+		color = ivory * (0.97 + grain*0.04);
+		rough = 0.25;
 		if (band(p.y,0.250,0.262) > 0.5 || band(p.y,0.274,0.282) > 0.5) { color = gold; metal = 0.7; rough = 0.25; }
 		if (p.y > 0.300) {
 			color = vec3(0.95,0.72,0.24); metal = 0.35; rough = 0.3;

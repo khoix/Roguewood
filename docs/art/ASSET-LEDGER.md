@@ -2222,3 +2222,10 @@ Drawn in code by Claude: the Orb Ball's and Signet Pin's in-play looks (royal_id
 identities 6 and 7). Art flags are on for the 14 items; effects and audio are not (W18-8).
 WebP 0.9 import (PACK-A rule).
 
+W18-5a (owner, 2026-12-08): the Signet Pin was redrawn in ivory from "Fix 1" in the same prompts,
+with a reference image cut from the game's Page, Throne and Signet Pins.
+- Raw output: `ROYAL-NANO-signet.webp` `0c07fb9093a4a63241f91313b1caba50ffe4b77c9d1a244b4097e00f7def4e1b`.
+- `tools/author_royal_art.py --signet` replaces cell 1 of `assets/items/royal/source.royal_items_2.png`,
+  which is now `fd62325517ca1179e47b91fce90d8c8dbb0c16ff25c45a2ce77e70723914d887`.
+- The atlas SHA given above is pack 2's first cut. In-play identity 7 is now ivory.
+

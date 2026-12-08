@@ -17,6 +17,9 @@
 | Ribbons | `assets/clubhouse/ribbon.{head_of_the_table,one_shot,crown_jewels}.png`, 768 px squares with a 2% margin, as Salvage's. The Clubhouse loads them by `ribbon.<goal>`. |
 | Web | `tools/web_textures.py` applied: four new imports at WebP 0.9. `--check` passes. |
 
+## W18-5a: the Signet Pin in ivory
+Nano's first Signet Pin had a marble body, too close to the Marble Pin. At the owner's request (2026-12-08) it was redrawn from "Fix 1" in the prompts. `python3 tools/author_royal_art.py --signet DIR` keys `signet.png` and replaces atlas cell 1. The in-play look (identity 7) is ivory again, with the gold seal head. Unit, J22L04ART headless and J22L04ART rendered pass. The redraw's pixels are coarser than its neighbours' at full size; at the game's sizes (64 and 160 px) the difference is slight.
+
 ## Validation evidence
 | Command | Outcome |
 |---|---|
@@ -27,5 +30,4 @@
 
 ## Limitations
 - **Effects and sound** for all 27 items are W18-8 (`effects_audio` false).
-- **The Signet Pin's art has a marble body**, as Nano drew it, not the prompt's ivory. Its in-play look follows the art; the gold head tells it apart from the Marble Pin.
 - **Not tried on a phone.**

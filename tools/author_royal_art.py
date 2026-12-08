@@ -4,6 +4,7 @@ python3 tools/author_royal_art.py ORIGINALS_DIR
 python3 tools/author_royal_art.py --slots   (only the frame, in-play and reduced-motion slots)
 python3 tools/author_royal_art.py --theme   (only the theme: stages, lanes, flank, pin deck, celebrations)
 python3 tools/author_royal_art.py --pack2 ORIGINALS_DIR   (W18-5: DC-R3's and DC-R4's items, the mastery ribbons)
+python3 tools/author_royal_art.py --signet ORIGINALS_DIR  (W18-5a: signet.png, the Signet Pin redrawn in ivory, into its cell)
 
 ORIGINALS_DIR holds the owner's Nano downloads under these names (the originals are
 not kept in the repository; their SHA-256 are in each piece's provenance .txt):
@@ -342,6 +343,23 @@ content_margin_bottom = 12.0
 """
 
 
+def signet(src):
+    """W18-5a (owner, 2026-12-08): the Signet Pin redrawn in ivory replaces its cell in pack 2's atlas."""
+    rgba = key(load(src, "signet"), local=True)
+    lab, n = ndimage.label(rgba[..., 3] > 0)
+    sizes = ndimage.sum(np.ones(lab.shape), lab, range(1, n + 1))
+    piece, _ = isolate(rgba, lab == 1 + int(np.argmax(sizes)))
+    dest = ROOT / "assets/items/royal/source.royal_items_2.png"
+    atlas = np.array(Image.open(dest).convert("RGBA")).astype(np.float32)
+    cell = ITEMS_2.index("pin.signet")
+    x, y = (cell % 4) * 512, (cell // 4) * 512
+    atlas[y:y + 512, x:x + 512] = fitted(piece)
+    save(atlas, dest)
+    note = dest.with_suffix(".txt")
+    if "signet.png" not in note.read_text():
+        note.write_text(note.read_text() + f"Cell {cell} (pin.signet) replaced by the ivory redraw (W18-5a).\nOriginal signet.png SHA-256: {sha(src, 'signet')}\n")
+
+
 def set_slot(text, item_id, slot, value):
     start = text.index(f'      "id": "{item_id}"')
     start = text.index(f'        "{slot}": ', text.index('      "assets": {', start))
@@ -460,4 +478,5 @@ if __name__ == "__main__":
     if sys.argv[1] == "--slots": write_slots()
     elif sys.argv[1] == "--theme": write_theme(ROOT / "assets/leagues/royal")
     elif sys.argv[1] == "--pack2": pack2(Path(sys.argv[2]))
+    elif sys.argv[1] == "--signet": signet(Path(sys.argv[2]))
     else: main(Path(sys.argv[1]))
