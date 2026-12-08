@@ -38,7 +38,7 @@ static func run() -> Array[String]:
 	for rule in [ONE, COURT, CAP]:
 		_expect(RivalRules.summary(rule).length() > 30 and RivalRules.summary(rule) != rule, "%s has a summary" % rule, failures)
 		_expect(RivalRules.lane_rules([rule]).is_empty(), "%s does not change the roll's physics" % rule, failures)
-	_expect(RivalRules.frame_context([ONE, COURT, CAP], {"match_frame": 2}) == {"match_frame": 2, "single_roll": true, "first_pin_required": true, "mult_cap": 20}
+	_expect(RivalRules.frame_context([ONE, COURT, CAP], {"match_frame": 2}) == {"match_frame": 2, "single_roll": true, "first_pin_required": true, "mult_cap": 30}
 		and RivalRules.frame_context([DULL], {"match_frame": 2}) == {"match_frame": 2, "pin_value_scale": 0.75},
 		"each Royal rule sets its own frame context; the others leave it alone", failures)
 	_one_and_done(failures)
