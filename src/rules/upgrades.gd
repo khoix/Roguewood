@@ -17,11 +17,19 @@ extends RefCounted
 ##   mend_spot (Repair Bench): mends one rack spot, chosen when bought: the modification
 ##                    there works through Rust (RunInventory.mended_spot).
 ##   sell_mods (Scrap Stall): a modification can be sold on its own; its host stays.
+## E18-C32 (Royal):
+##   positional_offer (Royal Warrant): the first offer of every visit and reroll is a
+##                    positional item (synergy tag `positional`), of any ordinary category.
+##   rack_savings (Treasury): for interest, each rack pin that is not Wood counts as
+##                    $3 held (the cap still applies).
 const Economy = preload("res://src/rules/economy.gd")
 const KINDS := {"shop_upgrade.punch_card": "free_reroll", "shop_upgrade.pin_caddy": "reserve_slot", "shop_upgrade.clearance_tag": "discount",
 	"shop_upgrade.savings_book": "interest_cap", "shop_upgrade.extra_shelf": "extra_offer", "shop_upgrade.spotlight_sign": "rarity_shift",
 	"shop_upgrade.trade_in": "sell_bonus", "shop_upgrade.specialist_shelf": "specialist_offer",
-	"shop_upgrade.repair_bench": "mend_spot", "shop_upgrade.scrap_stall": "sell_mods"}
+	"shop_upgrade.repair_bench": "mend_spot", "shop_upgrade.scrap_stall": "sell_mods",
+	"shop_upgrade.royal_warrant": "positional_offer", "shop_upgrade.treasury": "rack_savings"} # E18-C32
+const POSITIONAL := "positional"
+const RACK_SAVINGS := 3
 const SELL_BONUS := 1
 const DISCOUNT := 1
 const MIN_PRICE := 1
@@ -45,6 +53,8 @@ static func describe(item_id: String) -> String:
 		"specialist_offer": return "+1 offer from the League's specialists · kept"
 		"mend_spot": return "One rack spot's modification works through Rust · kept"
 		"sell_mods": return "Sell a modification on its own · kept"
+		"positional_offer": return "The first offer is always a positional item · kept"
+		"rack_savings": return "Interest counts each non-Wood rack pin as $%d held · kept" % RACK_SAVINGS
 	return ""
 
 ## True when the run owns an upgrade of this kind. inventory: a RunInventory (or null).
@@ -70,7 +80,13 @@ static func sale(value: int, paid: int, inventory) -> int:
 
 static func interest(balance: int, inventory) -> int:
 	var cap: int = Economy.INTEREST_CAP + (INTEREST_BONUS if owned(inventory, "interest_cap") else 0)
-	return mini(floori(maxi(balance, 0) / float(Economy.INTEREST_STEP)), cap)
+	return mini(floori((maxi(balance, 0) + savings(inventory)) / float(Economy.INTEREST_STEP)), cap)
+
+## E18-C32: what a Treasury adds to the balance for interest ($3 a non-Wood rack pin).
+static func savings(inventory) -> int:
+	if not owned(inventory, "rack_savings"):
+		return 0
+	return RACK_SAVINGS * inventory.rack.values().filter(func(e): return e != null and String(e.item_id) != "pin.wood").size()
 
 static func rarity_weights(base: Dictionary, inventory) -> Dictionary:
 	return SPOTLIGHT_WEIGHTS if owned(inventory, "rarity_shift") else base

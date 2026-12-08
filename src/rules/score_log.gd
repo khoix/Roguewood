@@ -106,7 +106,10 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 					"lose_mult":
 						step.text = "%s −%s Mult (never below 1)" % [owner, amount]
 						step.symbol = "−"
-				if event.has("count") and event.has("per_every"):
+				if event.has("count") and _all_of(event) != "":
+					# E18-C32: one payment for a whole set of spots (Rear Guard, Sentries).
+					step.text += " (%s down)" % _all_of(event)
+				elif event.has("count") and event.has("per_every"):
 					# E18-C31: a stepped count (the Coffer Pin: "6 × +5 for every $5 held").
 					var unit: String = ("$%d held" % int(event.per_every)) if String(event.per) == "money" else "%d %s" % [int(event.per_every), _per_text(String(event.per), names).trim_prefix(" per ").replace("pin ", "pins ")]
 					step.text += " (%d × %s%s for every %s)" % [int(event.count), ADD, _n(event.base), unit]
@@ -116,6 +119,8 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 					step.text += " (%s)" % condition_text(event.condition, facts, names)
 				if event.has("copy_spot"):
 					step.text += " (copies pin %d's Value)" % int(event.copy_spot)
+				if event.has("decreed_from"):
+					step.text += " (Royal Decree: twice %s)" % _n(event.decreed_from)
 				if event.has("dulled_from"):
 					step.text += " (Dull Pins: Three quarters of %s, rounded down)" % _n(event.dulled_from)
 				if event.phase == "standing":
@@ -232,7 +237,10 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 		# of its own (Glass Pin's transform) is told by the item's tradeoff; its trigger
 		# alone would repeat the first effect's.
 		if text.is_empty(): continue
-		if effect.has("per") and effect.has("per_every"):
+		if effect.has("per") and _all_of(effect) != "":
+			# E18-C32: "+60 Value when 7, 8, 9 and 10 are all down" (one payment).
+			text += " when %s %s down" % [_all_of(effect), "are both" if _spots(effect).size() == 2 else "are all"]
+		elif effect.has("per") and effect.has("per_every"):
 			# E18-C24: stepped and capped (Gold Ball: "+$1 for every 3 pins a roll knocks down, at most $3").
 			# E18-C31: money held (the Coffer Pin: "+5 Value for every $5 held, at most 50").
 			text += (" for every $%d held" % int(effect.per_every)) if String(effect.per) == "money" else " for every %d %s" % [int(effect.per_every), _per_text(String(effect.per), names).trim_prefix(" per ").replace("pin ", "pins ")]
@@ -330,10 +338,23 @@ static func _per_text(per: String, names: Dictionary) -> String:
 		"mended": return " per modification working through Rust"
 		"sold": return " per item sold or replaced this run"
 		"money": return " per $1 held" # E18-C31
+		"rows_cleared": return " per row of the rack cleared" # E18-C32
 		"fallen_at":
 			var at := per.trim_prefix("fallen_at:")
 			return " per back-row pin down" if at == "7,8,9,10" else " per pin down at " + at.replace(",", ", ")
 	return ""
+
+## E18-C32: a stepped count of listed spots paid once, when every spot fell ("7, 8, 9
+## and 10"); "" for any other count.
+static func _all_of(effect: Dictionary) -> String:
+	var spots := _spots(effect)
+	if spots.size() < 2 or int(effect.get("per_every", 0)) != spots.size() or int(effect.get("per_max", 0)) != 1:
+		return ""
+	return ", ".join(spots.slice(0, -1)) + " and " + spots[-1]
+
+static func _spots(effect: Dictionary) -> Array:
+	var per := String(effect.get("per", ""))
+	return Array(per.trim_prefix("fallen_at:").split(",")) if per.begins_with("fallen_at:") else []
 
 ## Integral values print without decimals; others keep two places.
 static func _n(number: Variant) -> String:

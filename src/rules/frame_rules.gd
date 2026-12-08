@@ -115,6 +115,13 @@ extends RefCounted
 ##
 ## E18-C31 (DC-R2, Royal's opening pool) adds, optional: context `money` (the run's money
 ## before this frame) and per `money` (the Coffer Pin: Value for every $5 held, capped).
+## E18-C32 (DC-R3, the rest of Royal's initial items) adds, optional:
+## - per `rows_cleared`: the rack's rows (the head pin; 2-3; 4-6; 7-10) whose every
+##   spot fell this frame (Rank and File);
+## - context `decree` (a rack spot, 1..10; Royal Decree): every Value that spot's pin
+##   adds this frame (its own effects, its modification's, copies and retriggers) is
+##   doubled, before Dull Pins; the event keeps `decreed_from`, and what it copies to a
+##   neighbour (P4) is the doubled Value.
 ##
 ## E18-C20 adds context `pin_value_scale` (Dull Pins, 0 < scale <= 1): every Value a
 ## pin adds (its own effects, its modification's, and copies or retriggers of them)
@@ -139,12 +146,14 @@ const CONDITIONS := ["category", "match_frame", "standing_count", "curved", "all
 const COURT_ORDER := "boss_rule.court_order"
 const MULT_CAP := "boss_rule.mult_cap"
 const LANE_ALIASES := {"lane.house": "lane_condition.house_oil", "lane.dry": "lane_condition.dry_backend"}
-const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified", "materials", "mended", "sold", "money"]
+const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified", "materials", "mended", "sold", "money", "rows_cleared"]
 const PIN_ONLY_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
 ## Each rack spot's neighbours: the spots one pin-spacing apart (E18-C21; the same
 ## adjacency as Nudge, checked against the lane's geometry in rules_test).
 const NEIGHBOURS := {1: [2, 3], 2: [1, 3, 4, 5], 3: [1, 2, 5, 6], 4: [2, 5, 7, 8], 5: [2, 3, 4, 6, 8, 9],
 	6: [3, 5, 9, 10], 7: [4, 8], 8: [4, 5, 7, 9], 9: [5, 6, 8, 10], 10: [6, 9]}
+## E18-C32: the rack's rows, front to back (Rank and File's per `rows_cleared`).
+const ROWS := [[1], [2, 3], [4, 5, 6], [7, 8, 9, 10]]
 const DEFERRED := ["payout", "grow_value", "transform"]
 
 static func resolve(frame: Dictionary) -> Dictionary:
@@ -181,7 +190,7 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		"leave": 10 - rolls[0].fallen_positions.size(), "behind": match_target > 0 and int(context.get("match_score", 0)) * 2 < match_target,
 		"last_fallen": last_fallen, "last_item": "", "accurate": rolls.filter(func(r): return GRADES[r.accuracy] > 0).size(), "fallen_at": fallen,
 		"rolls": {}, "lane": lane_id(String(context.get("lane_condition", "lane.house"))), "pin_value_scale": float(context.get("pin_value_scale", 1.0)),
-		"modified": {}, "unscaled": {}, "rival_rules": context.get("rival_rules", []).duplicate(), "sold": int(context.get("sold_count", 0)), "money": int(context.get("money", 0)),
+		"modified": {}, "unscaled": {}, "rival_rules": context.get("rival_rules", []).duplicate(), "sold": int(context.get("sold_count", 0)), "money": int(context.get("money", 0)), "decree": int(context.get("decree", 0)),
 		"first_fallen": first_fallen, "first_item": "", "charm_count": frame.charms.size(), "added": {}}
 	for roll in rolls:
 		facts.rolls[int(roll.roll_index)] = {"curved": bool(roll.get("curved", false)), "rebounded": bool(roll.get("rebounded", false)), "first_direct": int(roll.get("first_direct", 0)),
@@ -296,6 +305,7 @@ static func _copy_neighbour(state: Dictionary, pin: Dictionary) -> void:
 			continue
 		var event := {"phase": "fallen", "source": source, "op": "add_value", "amount": best, "scope": effect.scope, "repeat": 0,
 			"effect_index": index, "copy_spot": from}
+		_decree(event, state.facts)
 		if float(state.facts.pin_value_scale) < 1.0 and not state.facts.unscaled.has(source):
 			event["dulled_from"] = best
 			event.amount = floorf(best * float(state.facts.pin_value_scale))
@@ -303,6 +313,12 @@ static func _copy_neighbour(state: Dictionary, pin: Dictionary) -> void:
 		event["pin_value"] = state.value
 		event["mult"] = state.mult
 		state.events.append(event)
+
+## E18-C32: Royal Decree doubles a Value its spot's pin adds (before Dull Pins).
+static func _decree(event: Dictionary, facts: Dictionary) -> void:
+	if int(facts.decree) > 0 and String(event.source) == "pin:%d" % int(facts.decree):
+		event["decreed_from"] = event.amount
+		event.amount = float(event.amount) * 2.0
 
 ## True for a Charm whose effect copies the Charm to its right.
 static func is_copy(charm: Dictionary) -> bool:
@@ -397,6 +413,8 @@ static func _count(per: String, owner: Dictionary, facts: Dictionary) -> int:
 			return int(facts.sold)
 		"money": # E18-C31: the run's money before this frame
 			return int(facts.money)
+		"rows_cleared": # E18-C32: rows whose every spot fell
+			return ROWS.filter(func(row): return row.all(func(p): return facts.fallen_at.has(p))).size()
 		"fallen_roll":
 			return int(facts.rolls.get(int(owner.get("roll_index", 0)), {}).get("fallen", 0)) if owner.has("roll_index") else 0
 		"fallen_neighbours", "standing_neighbours", "modified_neighbours":
@@ -449,6 +467,8 @@ static func _apply_effects(state: Dictionary, owner: Dictionary, trigger: String
 			event["base"] = amount
 			for key in ["per_every", "per_max"]:
 				if effect.has(key): event[key] = int(effect[key])
+		if op == "add_value":
+			_decree(event, state.facts)
 		if op == "add_value" and source.begins_with("pin:") and float(state.facts.pin_value_scale) < 1.0 and not state.facts.unscaled.has(source):
 			event["dulled_from"] = event.amount
 			event.amount = floorf(float(event.amount) * float(state.facts.pin_value_scale))
@@ -495,7 +515,7 @@ static func validate(frame: Dictionary) -> Array[String]:
 			errors.append("frame.context must be an object")
 		else:
 			_unknown_keys(context, ["match_frame", "strike_streak", "match_score", "match_target", "lane_condition", "pin_value_scale", "rival_rules", "sold_count", "money",
-				"single_roll", "first_pin_required", "mult_cap"], errors)
+				"decree", "single_roll", "first_pin_required", "mult_cap"], errors)
 			for key in ["single_roll", "first_pin_required"]:
 				if context.has(key) and typeof(context[key]) != TYPE_BOOL:
 					errors.append("context.%s must be a boolean" % key)
@@ -505,6 +525,8 @@ static func validate(frame: Dictionary) -> Array[String]:
 				errors.append("context.sold_count is a whole count")
 			if context.has("money") and not _integer_between(context.money, 0, 1000000000):
 				errors.append("context.money is whole dollars held")
+			if context.has("decree") and not _integer_between(context.decree, 1, 10):
+				errors.append("context.decree is a rack spot, 1..10")
 			if context.has("rival_rules") and (not context.rival_rules is Array or not context.rival_rules.all(func(r): return _valid_id(r, "boss_rule."))):
 				errors.append("context.rival_rules lists boss rule ids")
 			if context.has("pin_value_scale") and not (_number(context.pin_value_scale) and float(context.pin_value_scale) > 0.0 and float(context.pin_value_scale) <= 1.0):

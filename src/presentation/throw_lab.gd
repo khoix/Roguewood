@@ -606,6 +606,15 @@ func _tactic_step() -> void:
 			text = "Quick Fix: Rust is lifted for the rest of this match, so every modification works."
 			labels.append("Lift Rust")
 			values.append(true)
+		"second_roll": # E18-C32
+			text = "Second Audience: One and Done is lifted for this frame, so it gets its second roll."
+			labels.append("Take a second roll")
+			values.append(true)
+		"decree": # E18-C32
+			text = "Royal Decree: Which pin's Value counts double this frame?"
+			for k in range(1, RunInventory.RACK_SIZE + 1):
+				labels.append("Pin %d · %s" % [k, name_at.call(run.rack[k])])
+				values.append(k)
 		"move_mod":
 			if not _tactic.has("position"):
 				text = "Strip and Refit: Which pin's modification moves?"
@@ -644,8 +653,10 @@ func _on_tactic_choice(index: int) -> void:
 				"displaced": run.rack[value].item_id, "restored": false})
 		"waive_rule":
 			_play_tactic({"rules": division.rules().duplicate()})
-		"mend_match":
+		"mend_match", "second_roll":
 			_play_tactic({})
+		"decree":
+			_play_tactic({"position": value, "pin": run.rack[value].item_id})
 		"move_mod":
 			if not _tactic.has("position"):
 				_tactic.position = value
@@ -678,7 +689,7 @@ func _play_tactic(fields: Dictionary) -> void:
 	armed_tactical = "" # one tactical card per roll
 	_tactic = {}
 	tactic_sheet.hide()
-	if action.kind in ["waive_rule", "mend_match"]:
+	if action.kind in ["waive_rule", "mend_match", "second_roll", "decree"]: # the rack is unchanged
 		state = "aim"
 		_checkpoint("aim")
 		_update_status()
@@ -1267,7 +1278,8 @@ func frame_context() -> Dictionary:
 		"match_target": 0 if division.practice else division.target(), "lane_condition": lane.lane_condition if lane != null else "lane.house",
 		"rival_rules": active_rules().duplicate(), # E18-C22: for conditions on the rules in force
 		"sold_count": run.ledger.filter(func(row): return row.kind == "sale").size(), # E18-C28: items sold or replaced this run
-		"money": run.money} # E18-C31: money held before this frame (the Coffer Pin)
+		"money": run.money, # E18-C31: money held before this frame (the Coffer Pin)
+		"decree": Tactics.decree(frame_actions)} # E18-C32: Royal Decree's spot this frame (0: none)
 
 ## Scores the completed frame from its roll reports and plays the explanation.
 func _score_frame() -> void:
@@ -2337,6 +2349,9 @@ func _refresh_shop_view() -> void:
 	if Upgrades.owned(run, "interest_cap"):
 		summary += " · Savings Book: Interest cap $%d" % (Economy.INTEREST_CAP + Upgrades.INTEREST_BONUS)
 		notes.append("Savings Book: Interest cap $%d" % (Economy.INTEREST_CAP + Upgrades.INTEREST_BONUS))
+	if Upgrades.owned(run, "rack_savings"): # E18-C32
+		summary += " · Treasury: Rack pins count as $%d held" % Upgrades.savings(run)
+		notes.append("Treasury: Rack pins count as $%d held" % Upgrades.savings(run))
 	# UI-32: the same numbers for the shop's payout and rack slip.
 	var pin_view := func(e): return {} if e == null else {"item_id": e.item_id, "mod": String(e.mod), "name": _names.get(e.item_id, e.item_id) + (" + " + _names.get(e.mod, "") if not String(e.mod).is_empty() else "")}
 	var payout := {"match": settlement.match, "payout": settlement.payout, "interest": settlement.interest, "held": settlement.balance_before,
@@ -2654,6 +2669,8 @@ func _refresh_hud() -> void:
 				view.badge = view.badge.replace(" ⓘ", " — waived this frame ⓘ")
 			elif match_mended:
 				view.badge = view.badge.replace(" ⓘ", " — Rust lifted ⓘ")
+			if frame_actions.any(func(a): return a.kind == "second_roll"): # E18-C32
+				view.badge = view.badge.replace("One and Done", "One and Done lifted this frame")
 		else:
 			view.badge = "Boss: %s ⓘ" % rival.name
 		view.rule_text = "%s — target %d in two frames.\n%s\n%s" % [rival.name, int(boss.target), RivalRules.summaries(_rival_rules(rival)), _first_clear_line(rival)]
