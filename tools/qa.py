@@ -763,7 +763,9 @@ def _dispatch(args):
     if args.command == "content":
         run([sys.executable, str(ROOT / "tools/web_textures.py"), "--check"]) # PACK-A: art import rule
     if args.command in ("unit", "content", "integration"):
-        run([exe, "--headless", "--path", str(ROOT), "--script", "res://tests/run_tests.gd", "--", args.command], "ROGUEWOOD_" + args.command.upper() + "_OK")
+        # 300 s (was the 120 s default): CI #776's unit run took 128 s beside the parallel
+        # Web export (95 s in #773); about 60 s alone here.
+        run([exe, "--headless", "--path", str(ROOT), "--script", "res://tests/run_tests.gd", "--", args.command], "ROGUEWOOD_" + args.command.upper() + "_OK", timeout=300)
     elif args.command == "physics":
         artifact_dir = ROOT / "artifacts/e04"
         artifact_dir.mkdir(parents=True, exist_ok=True)
