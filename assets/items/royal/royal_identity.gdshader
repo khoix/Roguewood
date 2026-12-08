@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 // Wave 18: Royal's in-play looks, drawn from the Nano item art. Only the surface
 // changes; object coordinates turn with the body. Pins stand 0 to 0.38 m.
-uniform int identity = 0; // 0 Page, 1 Throne, 2 Marble, 3 Coffer, 4 Regent Ball, 5 Scepter Ball
+uniform int identity = 0; // 0 Page, 1 Throne, 2 Marble, 3 Coffer, 4 Regent Ball, 5 Scepter Ball, 6 Orb Ball, 7 Signet Pin
 varying vec3 local;
 void vertex() { local = VERTEX; }
 float band(float y, float a, float b) { return step(a,y) * (1.0-step(b,y)); }
@@ -45,6 +45,17 @@ void fragment() {
 		if (hoop > 0.5) { color = vec3(0.20,0.21,0.22); metal = 0.7; rough = 0.4; }
 		if (front > 0.5 && abs(p.x) < 0.018 && abs(p.y-0.13) < 0.022) { color = gold; metal = 0.75; rough = 0.25; }
 		if (p.y > 0.31) color = vec3(0.30,0.17,0.08);
+	} else if (identity == 7) { // Signet: ivory, a gold signet seal for a head, a crown on its face (W18-5a)
+		color = ivory * (0.97 + grain*0.04);
+		rough = 0.25;
+		if (band(p.y,0.250,0.262) > 0.5 || band(p.y,0.274,0.282) > 0.5) { color = gold; metal = 0.7; rough = 0.25; }
+		if (p.y > 0.300) {
+			color = vec3(0.95,0.72,0.24); metal = 0.35; rough = 0.3;
+			// the seal's face: a small crown pressed into the top
+			vec2 q = vec2(p.x, p.z) / 0.03;
+			float crown = step(abs(q.x), 0.6) * step(-0.35, q.y) * step(q.y, 0.05) + step(abs(q.x), 0.6) * step(0.05, q.y) * step(q.y, 0.45) * step(0.5, abs(sin(q.x * 7.85)));
+			if (p.y > 0.365 && crown > 0.5) color = vec3(0.55,0.36,0.08);
+		}
 	} else { // the balls
 		vec3 n = normalize(p);
 		if (identity == 4) { // Regent: plum with a gold crown band at the equator
@@ -52,6 +63,18 @@ void fragment() {
 			rough = 0.22;
 			if (abs(n.y) < 0.13) { color = gold; metal = 0.75; rough = 0.2; }
 			if (abs(n.y) < 0.13 && n.z > 0.9 && abs(n.x) < 0.2) color = vec3(0.98,0.84,0.40);
+		} else if (identity == 6) { // Orb: polished gold, a jewelled cross-strap (red and blue stones)
+			color = mix(vec3(0.95,0.72,0.24), vec3(1.0,0.86,0.40), grain*0.3);
+			metal = 0.35; rough = 0.3; // a lower metal than the trim: a whole gold ball goes dark without reflections
+			float strap_a = abs(n.y), strap_b = abs(n.x);
+			if (strap_a < 0.10 || strap_b < 0.10) {
+				color = vec3(0.78,0.54,0.14); metal = 0.4;
+				float along = (strap_a < 0.10) ? atan(n.z, n.x) : atan(n.z, n.y);
+				if (fract(along * 7.0 / 3.14159) < 0.28 && min(strap_a, strap_b) < 0.05) {
+					color = (mod(floor(along * 7.0 / 3.14159), 2.0) < 1.0) ? vec3(0.72,0.06,0.12) : vec3(0.10,0.22,0.70);
+					metal = 0.1; rough = 0.1;
+				}
+			}
 		} else { // Scepter: deep blue with a gilt scepter across the face
 			color = mix(royal_blue, vec3(0.06,0.13,0.36), grain*0.4);
 			rough = 0.2;

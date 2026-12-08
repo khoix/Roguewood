@@ -3,12 +3,17 @@
 python3 tools/author_royal_art.py ORIGINALS_DIR
 python3 tools/author_royal_art.py --slots   (only the frame, in-play and reduced-motion slots)
 python3 tools/author_royal_art.py --theme   (only the theme: stages, lanes, flank, pin deck, celebrations)
+python3 tools/author_royal_art.py --pack2 ORIGINALS_DIR   (W18-5: DC-R3's and DC-R4's items, the mastery ribbons)
+python3 tools/author_royal_art.py --signet ORIGINALS_DIR  (W18-5a: signet.png, the Signet Pin redrawn in ivory, into its cell)
 
 ORIGINALS_DIR holds the owner's Nano downloads under these names (the originals are
 not kept in the repository; their SHA-256 are in each piece's provenance .txt):
 lord_tally.png, herald.png, duchess.png, duchess_champion.png (3:2 six-pose sheets),
 plaques.png (2x2), trophy.png, items_a.png (4x2), items_b.png (3x2), rooms.png (3x3,
 black gutters). Prompts: docs/art/briefs/ROYAL-NANO-prompts.md.
+Pack 2 (W18-5, docs/art/briefs/ROYAL-NANO-pack2-prompts.md): items_c.png (4x2),
+items_d.png (3x2) and ribbons.png (a row of three). Their magenta varies from cell to
+cell, so pack 2 unmixes each edge against the nearest background pixel's colour.
 
 Each magenta sheet is keyed (with the blend unmixed at its edges and in lace holes);
 the generator's sparkle mark is cleared on magenta, and reversed on the opaque rooms
@@ -60,14 +65,14 @@ def mark_alpha(src):
     return a
 
 
-def key(rgb, dividers=False):
+def key(rgb, dividers=False, local=False):
     h, w, _ = rgb.shape
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     bg_g = float(np.median(g[(r > 200) & (b > 200) & (g < 80)]))
     d = np.minimum(r, b) - g
     bg = (d > 140) & (r > 160) & (b > 160)
     yy, xx = np.mgrid[0:h, 0:w]
-    bg |= (((yy - (h - 56)) ** 2 + (xx - (w - 56)) ** 2) <= 36 ** 2) & (r > 190) & (b > 190)
+    bg |= (((yy - (h - 56)) ** 2 + (xx - (w - 56)) ** 2) <= (48 if local else 36) ** 2) & (r > 190) & (b > 190)
     if dividers:  # the Herald's sheet came with black cell lines
         dark = rgb.sum(axis=2) < 90
         for axis, n in ((0, w), (1, h)):
@@ -79,7 +84,14 @@ def key(rgb, dividers=False):
     near = ndimage.binary_dilation(bg, iterations=2) & ~bg
     fringe = (near & (d > 30)) | (~bg & (np.minimum(r, b) > 150) & (d > 45))
     magenta = np.array([250.0, bg_g, 250.0])
-    a = np.where(fringe, np.clip(1 - (d - 30) / 190.0, 0, 1), alpha)
+    if local:  # each edge against its nearest background pixel (pack 2's cells differ in shade)
+        _, (iy, ix) = ndimage.distance_transform_edt(~bg, return_indices=True)
+        magenta = rgb[iy, ix]
+        d = np.minimum(r, b) - g
+        span = np.maximum(np.minimum(magenta[..., 0], magenta[..., 2]) - magenta[..., 1] - 30.0, 60.0)
+        a = np.where(fringe, np.clip(1 - (d - 30) / span, 0, 1), alpha)
+    else:
+        a = np.where(fringe, np.clip(1 - (d - 30) / 190.0, 0, 1), alpha)
     col = rgb.copy()
     unmixed = np.clip((rgb - (1 - a[..., None]) * magenta) / np.maximum(a, 0.05)[..., None], 0, 255)
     col[fringe] = unmixed[fringe]
@@ -258,7 +270,60 @@ def main(src):
 
 # E22-L04: the in-play looks (royal_identity.gdshader, drawn from the item art) and
 # Royal's card frame: plum, with a gold border.
-IN_PLAY = {"pin.page": 0, "pin.throne": 1, "pin.marble": 2, "pin.coffer": 3, "ball.regent": 4, "ball.scepter": 5}
+IN_PLAY = {"pin.page": 0, "pin.throne": 1, "pin.marble": 2, "pin.coffer": 3, "ball.regent": 4, "ball.scepter": 5,
+           "ball.orb": 6, "pin.signet": 7}
+# W18-5: pack 2's atlas (source.royal_items_2.png), 4x4 cells of 512: sheet C, then sheet D.
+ITEMS_2 = ["ball.orb", "pin.signet", "consumable.second_audience", "consumable.royal_decree",
+           "shop_upgrade.royal_warrant", "shop_upgrade.treasury", "charm.chamberlain", "charm.rear_guard",
+           "charm.sentries", "charm.rank_and_file", "charm.single_combat", "charm.grace", "charm.regalia", "charm.royal_mint"]
+RIBBONS = ["head_of_the_table", "one_shot", "crown_jewels"]
+RIBBON_SIZE = 768  # as Salvage's
+
+
+def atlas_of(item_id):
+    """(the atlas, its cell) for an item of either pack."""
+    if item_id in ITEMS:
+        return "source.royal_items.png", ITEMS.index(item_id)
+    return "source.royal_items_2.png", ITEMS_2.index(item_id)
+
+
+def pack2(src):
+    atlas = np.zeros((2048, 2048, 4), np.float32)
+    index = 0
+    for name, cols, rows in (("items_c", 4, 2), ("items_d", 3, 2)):
+        rgba = key(load(src, name), local=True)
+        cells = groups(rgba, cols, rows, min_size=800)
+        assert len(cells) == cols * rows, (name, sorted(cells))
+        for c in sorted(cells, key=lambda c: (c[1], c[0])):
+            x, y = (index % 4) * 512, (index // 4) * 512
+            atlas[y:y + 512, x:x + 512] = fitted(isolate(rgba, cells[c])[0])
+            index += 1
+    assert index == len(ITEMS_2), index
+    dest = ROOT / "assets/items/royal"
+    save(atlas, dest / "source.royal_items_2.png")
+    provenance(dest / "source.royal_items_2.png", "Royal items AV-R3 (DC-R3 and DC-R4, W18-5), 4x4 cells of 512 in this order: " + ", ".join(ITEMS_2) + ".",
+               [("items_c", sha(src, "items_c")), ("items_d", sha(src, "items_d"))])
+    text = (ROOT / "content/catalogue.json").read_text()
+    for index, item_id in enumerate(ITEMS_2):
+        rect = ((index % 4) * 512, (index // 4) * 512, 512, 512)
+        for slot in ("icon", "card"):
+            tres_atlas(dest / f"{slot}.{item_id}.tres", "res://assets/items/royal/source.royal_items_2.png", rect)
+            text = set_slot(text, item_id, slot, f"res://assets/items/royal/{slot}.{item_id}.tres")
+    (ROOT / "content/catalogue.json").write_text(text)
+    write_slots()
+    # The three mastery ribbons, as Salvage's: tight, centred on a square with a 2% margin.
+    rgba = key(load(src, "ribbons"), local=True)
+    cells = groups(rgba, 3, 1)
+    assert len(cells) == 3, sorted(cells)
+    for k, goal in enumerate(RIBBONS):
+        piece = isolate(rgba, cells[(k, 0)])[0]
+        h, w = piece.shape[:2]
+        side = int(max(w, h) * 1.04)
+        canvas = np.zeros((side, side, 4), np.float32)
+        canvas[(side - h) // 2:(side - h) // 2 + h, (side - w) // 2:(side - w) // 2 + w] = piece
+        out = ROOT / f"assets/clubhouse/ribbon.{goal}.png"
+        save(resize(canvas, (RIBBON_SIZE, RIBBON_SIZE)), out)
+        provenance(ROOT / f"assets/clubhouse/sources/ribbon.{goal}.png", f"Clubhouse ribbon for mastery.{goal}.", [("ribbons", sha(src, "ribbons"))])
 FRAME = """[gd_resource type="StyleBoxFlat" format=3]
 [resource]
 bg_color = Color(0.11, 0.035, 0.07, 1)
@@ -278,6 +343,23 @@ content_margin_bottom = 12.0
 """
 
 
+def signet(src):
+    """W18-5a (owner, 2026-12-08): the Signet Pin redrawn in ivory replaces its cell in pack 2's atlas."""
+    rgba = key(load(src, "signet"), local=True)
+    lab, n = ndimage.label(rgba[..., 3] > 0)
+    sizes = ndimage.sum(np.ones(lab.shape), lab, range(1, n + 1))
+    piece, _ = isolate(rgba, lab == 1 + int(np.argmax(sizes)))
+    dest = ROOT / "assets/items/royal/source.royal_items_2.png"
+    atlas = np.array(Image.open(dest).convert("RGBA")).astype(np.float32)
+    cell = ITEMS_2.index("pin.signet")
+    x, y = (cell % 4) * 512, (cell // 4) * 512
+    atlas[y:y + 512, x:x + 512] = fitted(piece)
+    save(atlas, dest)
+    note = dest.with_suffix(".txt")
+    if "signet.png" not in note.read_text():
+        note.write_text(note.read_text() + f"Cell {cell} (pin.signet) replaced by the ivory redraw (W18-5a).\nOriginal signet.png SHA-256: {sha(src, 'signet')}\n")
+
+
 def set_slot(text, item_id, slot, value):
     start = text.index(f'      "id": "{item_id}"')
     start = text.index(f'        "{slot}": ', text.index('      "assets": {', start))
@@ -290,13 +372,14 @@ def write_slots():
     dest = ROOT / "assets/items/royal"
     catalogue_path = ROOT / "content/catalogue.json"
     text = catalogue_path.read_text()
-    for item_id in [i for i in ITEMS if i]:
+    for item_id in [i for i in ITEMS if i] + ITEMS_2:
         frame = dest / f"rarity_treatment.{item_id}.tres"
         frame.write_text(FRAME)
         text = set_slot(text, item_id, "rarity_treatment", f"res://assets/items/royal/{frame.name}")
         # Reduced motion: the still card, as Salvage's.
-        rect = ((ITEMS.index(item_id) % 4) * 512, (ITEMS.index(item_id) // 4) * 512, 512, 512)
-        tres_atlas(dest / f"reduced_motion.{item_id}.tres", "res://assets/items/royal/source.royal_items.png", rect)
+        source, cell = atlas_of(item_id)
+        rect = ((cell % 4) * 512, (cell // 4) * 512, 512, 512)
+        tres_atlas(dest / f"reduced_motion.{item_id}.tres", f"res://assets/items/royal/{source}", rect)
         text = set_slot(text, item_id, "reduced_motion", f"res://assets/items/royal/reduced_motion.{item_id}.tres")
         if item_id in IN_PLAY:
             (dest / f"in_play.{item_id}.tres").write_text(f'[gd_resource type="ShaderMaterial" load_steps=2 format=3]\n[ext_resource type="Shader" path="res://assets/items/royal/royal_identity.gdshader" id="1"]\n[resource]\nshader = ExtResource("1")\nshader_parameter/identity = {IN_PLAY[item_id]}\n')
@@ -394,4 +477,6 @@ def write_celebrations():
 if __name__ == "__main__":
     if sys.argv[1] == "--slots": write_slots()
     elif sys.argv[1] == "--theme": write_theme(ROOT / "assets/leagues/royal")
+    elif sys.argv[1] == "--pack2": pack2(Path(sys.argv[2]))
+    elif sys.argv[1] == "--signet": signet(Path(sys.argv[2]))
     else: main(Path(sys.argv[1]))

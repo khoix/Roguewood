@@ -35,6 +35,12 @@ WEB_EXCLUDE = [
     "assets/items/d09/source.AV-H3-B.png",
     "assets/items/d10/source.AV-H4-A.png",
     "assets/items/d10/source.AV-H4-B.png",
+    # W18-5 (CI #776: index.pck 60.6 MB): the House and Neon themes' original WAV loops.
+    # The game plays the Soundtrack's OGG for every live League (league_theme.gd _track()
+    # falls back to a manifest's music only for a League without one); only the dev
+    # preview scenes (house_ and neon_theme_preview, opened by tests) load these.
+    "assets/leagues/house/music.league.house.after_hours.wav",
+    "assets/leagues/neon/music.league.neon.circuit.wav",
 ]
 BASE_EXCLUDE = ["docs/*", "tools/*", "artifacts/*", "tests/*", "build/*"]
 SKIP = ("build/", "artifacts/", ".godot/")

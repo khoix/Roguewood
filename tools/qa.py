@@ -245,7 +245,7 @@ JOURNEYS["J22L03PAINT"] = ("res://tests/salvage_painted_rooms_journey.gd", "ROGU
 CONTENT["J22L03PAINT"] = "house"
 # E22-L04: Royal's art in the real game (rooms, sign, alley, flank, lanes, pins and balls
 # in play, items at game sizes, celebrations, rivals, plaques, trophy).
-JOURNEYS["J22L04ART"] = ("res://tests/royal_art_journey.gd", "ROGUEWOOD_ROYAL_ART_OK", "artifacts/e22-l04-art", tuple("royal_d%d%s_%s" % (d, "c" if c else "", view) for d,c in [(i,False) for i in range(1,9)]+[(8,True)] for view in ["portrait","landscape"]) + ("royal_lane_house_oil", "royal_lane_inlay", "royal_lane_crowned", "royal_in_play_pins", "royal_in_play_regent", "royal_in_play_scepter", "royal_items_game_sizes", "royal_celebrations", "royal_rivals_plaques_trophy"), 300, ["--fixed-fps", "60"])
+JOURNEYS["J22L04ART"] = ("res://tests/royal_art_journey.gd", "ROGUEWOOD_ROYAL_ART_OK", "artifacts/e22-l04-art", tuple("royal_d%d%s_%s" % (d, "c" if c else "", view) for d,c in [(i,False) for i in range(1,9)]+[(8,True)] for view in ["portrait","landscape"]) + ("royal_lane_house_oil", "royal_lane_inlay", "royal_lane_crowned", "royal_in_play_pins", "royal_in_play_regent", "royal_in_play_scepter", "royal_in_play_orb", "royal_items_game_sizes", "royal_items_game_sizes_2", "royal_celebrations", "royal_rivals_plaques_trophy"), 300, ["--fixed-fps", "60"])
 CONTENT["J22L04ART"] = "royal"
 JOURNEYS["J22L03TROPHY"] = ("res://tests/salvage_trophy_contact.gd", "ROGUEWOOD_SALVAGE_TROPHY_OK", "artifacts/e22-l03-art/trophy", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
 JOURNEYS["JAVS1"] = ("res://tests/salvage_s1_art_journey.gd", "ROGUEWOOD_J03C23_OK", "artifacts/av-s1/native", tuple("s1_%s_%s_%s" % (boss, view, motion) for boss in ["moll", "grimewell", "rust"] for view in ["portrait", "landscape"] for motion in ["normal", "reduced"]) + tuple("s1_%s_rack_detail" % boss for boss in ["moll", "grimewell", "rust"]) + tuple("s1_paid_" + id + "_" + op for id, op in [("pin_chain","add_value"),("pin_polished","add_value"),("pin_mod_copper_coating","add_value"),("pin_mod_copper_coating","payout"),("ball_rebuilt","add_mult"),("ball_mod_title_weld","add_mult"),("charm_carbon_copy","add_mult")]) + ("s1_paid_polished_dull", "s1_paid_title_rust") + tuple("s1_" + boss + "_effects_off" for boss in ["moll", "grimewell", "rust"]), 1200, ["--fixed-fps", "60"])
@@ -763,7 +763,9 @@ def _dispatch(args):
     if args.command == "content":
         run([sys.executable, str(ROOT / "tools/web_textures.py"), "--check"]) # PACK-A: art import rule
     if args.command in ("unit", "content", "integration"):
-        run([exe, "--headless", "--path", str(ROOT), "--script", "res://tests/run_tests.gd", "--", args.command], "ROGUEWOOD_" + args.command.upper() + "_OK")
+        # 300 s (was the 120 s default): CI #776's unit run took 128 s beside the parallel
+        # Web export (95 s in #773); about 60 s alone here.
+        run([exe, "--headless", "--path", str(ROOT), "--script", "res://tests/run_tests.gd", "--", args.command], "ROGUEWOOD_" + args.command.upper() + "_OK", timeout=300)
     elif args.command == "physics":
         artifact_dir = ROOT / "artifacts/e04"
         artifact_dir.mkdir(parents=True, exist_ok=True)

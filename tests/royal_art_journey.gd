@@ -6,13 +6,13 @@ extends "res://tests/backdrop_journey.gd"
 ##   back wall, Royal's own sign, the plum-and-gilt alley around the lane, the palace
 ##   flank following the room; no collision in the dressing; portrait and landscape;
 ## - the lane finishes for House Oil, Brass Inlay and the Crowned Lane;
-## - the six pins and balls in play: the Page, Throne, Marble and Coffer Pins racked on
-##   the lane (a close capture) and the Regent and Scepter Balls armed from the hand
-##   (each takes its own material);
-## - the thirteen items' icons and cards at game sizes (the shop's 64 px tile, the
-##   inspector's 160 px card) in Royal's frame;
+## - the eight pins and balls in play: the Page, Throne, Marble, Coffer and Signet Pins
+##   racked on the lane (a close capture) and the Regent, Scepter and Orb Balls armed
+##   from the hand (each takes its own material);
+## - all 27 items' icons and cards at game sizes (the shop's 64 px tile, the inspector's
+##   160 px card) in Royal's frame, on two sheets (pack 1's 13; W18-5's 14);
 ## - the eighteen celebrations (their final tableaux), the four rivals in six poses, the
-##   plaques and the trophy.
+##   plaques, the trophy and the three mastery ribbons (W18-5).
 ## Captures are for the owner and are never committed.
 const LeagueTheme = preload("res://src/presentation/league_theme.gd")
 const PinIdentity = preload("res://src/presentation/pin_identity.gd")
@@ -21,6 +21,11 @@ const RivalArt = preload("res://src/presentation/rival_art.gd")
 const Deck = preload("res://src/rules/card_deck.gd")
 const ITEMS := ["pin.page", "pin.throne", "pin.marble", "pin.coffer", "ball.regent", "ball.scepter", "pin_mod.sash", "pin_mod.spearhead",
 	"consumable.heralds_call", "charm.bookends", "charm.precedence", "charm.heirloom", "charm.coronation"]
+# W18-5: Royal's art pack 2 (DC-R3 and DC-R4) and the mastery ribbons.
+const ITEMS_2 := ["ball.orb", "pin.signet", "consumable.second_audience", "consumable.royal_decree", "shop_upgrade.royal_warrant",
+	"shop_upgrade.treasury", "charm.chamberlain", "charm.rear_guard", "charm.sentries", "charm.rank_and_file", "charm.single_combat",
+	"charm.grace", "charm.regalia", "charm.royal_mint"]
+const RIBBONS := ["head_of_the_table", "one_shot", "crown_jewels"]
 const RIVALS := ["rival.lord_tally", "rival.herald", "rival.duchess", "rival.duchess_champion"]
 const MOODS := ["entrance", "confident", "impressed", "threatened", "defeated", "victorious"]
 var lab: Node
@@ -85,7 +90,7 @@ func _lanes() -> void:
 func _in_play() -> void:
 	lab.dress_stage(3, false)
 	for i in 6: await process_frame
-	var racked := {1: "pin.throne", 2: "pin.page", 3: "pin.marble", 5: "pin.coffer"}
+	var racked := {1: "pin.throne", 2: "pin.page", 3: "pin.marble", 5: "pin.coffer", 6: "pin.signet"}
 	for position in racked:
 		var pin: RigidBody3D = lab.lane.pins.get(position)
 		_check(pin != null and PinIdentity.dress(pin, racked[position]) and pin.get_meta("art_item_id", "") == racked[position], "royal: the %s takes its in-play look" % racked[position])
@@ -100,7 +105,7 @@ func _in_play() -> void:
 		lab._camera.transform = camera
 	# Each ball arms from the hand (its card's own button), as a player arms it, and the
 	# aim ball takes its in-play look. Fixture (logged): the deck is that one ball card.
-	for ball_id in ["ball.regent", "ball.scepter"]:
+	for ball_id in ["ball.regent", "ball.scepter", "ball.orb"]:
 		for key in lab.run.cards.keys(): lab.run.cards.erase(key)
 		_check(lab.run.place(ball_id, 0, "card:new").is_empty(), "royal: a %s card joins the deck" % ball_id)
 		var uid: String = lab.run.cards.keys()[0]
@@ -130,9 +135,15 @@ func _sheets() -> void:
 	sheet.color = Color("140a12")
 	sheet.size = Vector2(root.size)
 	layer.add_child(sheet)
-	# The items at game sizes: the shop tile (64) and the inspector card (160), framed.
-	for i in ITEMS.size():
-		var id: String = ITEMS[i]
+	# The items at game sizes: the shop tile (64) and the inspector card (160), framed;
+	# one sheet per art pack.
+	await _item_sheet(sheet, ITEMS, "royal_items_game_sizes")
+	await _item_sheet(sheet, ITEMS_2, "royal_items_game_sizes_2")
+	await _sheet_rest(sheet, layer)
+
+func _item_sheet(sheet: Control, items: Array, capture: String) -> void:
+	for i in items.size():
+		var id: String = items[i]
 		var frame := Panel.new()
 		frame.add_theme_stylebox_override("panel", Assets.slot(id, "rarity_treatment") as StyleBox)
 		frame.position = Vector2(8 + (i % 3) * 176, 8 + (i / 3) * 186)
@@ -153,8 +164,10 @@ func _sheets() -> void:
 		icon.size = Vector2(64, 64)
 		frame.add_child(icon)
 		_check(card.texture != null and icon.texture != null and frame.get_theme_stylebox("panel") is StyleBoxFlat, "royal: %s's card, icon and frame" % id)
-	await _capture("royal_items_game_sizes")
+	await _capture(capture)
 	_clear(sheet)
+
+func _sheet_rest(sheet: Control, layer: CanvasLayer) -> void:
 	# The eighteen celebrations, their final tableaux, at 2x.
 	var paths: Array = lab.league_theme.manifest.celebrations.strike + lab.league_theme.manifest.celebrations.spare
 	for rival in RIVALS: paths += lab.league_theme.manifest.celebrations.boss_defeated[rival]
@@ -196,6 +209,16 @@ func _sheets() -> void:
 	trophy.size = Vector2(200, 200)
 	sheet.add_child(trophy)
 	_check(trophy.texture != null, "royal: the trophy")
+	# The mastery ribbons, as the Clubhouse loads them (ribbon.<goal>).
+	for i in RIBBONS.size():
+		var ribbon := TextureRect.new()
+		ribbon.texture = load("res://assets/clubhouse/ribbon.%s.png" % RIBBONS[i])
+		ribbon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ribbon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ribbon.position = Vector2(20 + i * 176, 750)
+		ribbon.size = Vector2(160, 160)
+		sheet.add_child(ribbon)
+		_check(ribbon.texture != null, "royal: the %s ribbon" % RIBBONS[i])
 	await _capture("royal_rivals_plaques_trophy")
 	layer.queue_free()
 
