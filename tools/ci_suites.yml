@@ -116,6 +116,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J22L02 --rendered
       python3 tools/qa.py e2e --journey J22L03
       xvfb-run -a python3 tools/qa.py e2e --journey J22L03 --rendered
+      python3 tools/qa.py e2e --journey J22L04
+      xvfb-run -a python3 tools/qa.py e2e --journey J22L04 --rendered
       python3 tools/qa.py e2e --journey J11
       xvfb-run -a python3 tools/qa.py e2e --journey J11 --rendered
       python3 tools/qa.py e2e --journey JTUT
@@ -454,6 +456,11 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J22L03PAINT --rendered
       python3 tools/qa.py e2e --journey J22L03TROPHY
       xvfb-run -a python3 tools/qa.py e2e --journey J22L03TROPHY --rendered
+  - name: Royal art in the game (E22-L04, Nano)
+    shard: art
+    run: |
+      python3 tools/qa.py e2e --journey J22L04ART
+      xvfb-run -a python3 tools/qa.py e2e --journey J22L04ART --rendered
   - name: Neon environment and signage art (E22-L02-ART session 1)
     shard: art
     run: |

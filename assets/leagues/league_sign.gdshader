@@ -3,7 +3,7 @@ shader_type spatial;
 // thematically stylized to fit each league"). The Division sign's board, drawn in
 // code on a pixel grid so it reads as the game's pixel art. Static: the room's
 // contract is no animated lighting (J22L02ENV), so bulbs and tubes are simply lit.
-// style: 0 House marquee, 1 Neon tubes, 2 Salvage plate.
+// style: 0 House marquee, 1 Neon tubes, 2 Salvage plate, 3 Royal velvet (E22-L04).
 render_mode unshaded, cull_disabled;
 
 uniform int style = 0;
@@ -168,9 +168,44 @@ vec4 salvage(vec2 t, vec2 g) {
 	return vec4(col, 1.0);
 }
 
+// E22-L04: Royal: plum velvet in a gilt frame, a ruby at each corner, a crown cut
+// into the top edge; the Championship adds a second, inner gilt rule.
+vec4 royal(vec2 t, vec2 g) {
+	vec2 e = min(t, g - 1.0 - t);
+	float edge = min(e.x, e.y);
+	float cx = abs(t.x - g.x * 0.5);
+	// the crown above the board's top edge: three points over a band
+	if (e.y < 10.0 && t.y < g.y * 0.5) {
+		float h = 10.0 - e.y; // height above the board
+		bool point = (cx < 3.0 && h < 10.0) || (abs(cx - 9.0) < 2.5 && h < 7.0) || (cx < 12.0 && h < 3.0);
+		if (e.y < 10.0 && e.y >= 0.0 && h > 0.0 && cx < 13.0) {
+			if (!point) return vec4(0.0);
+			return vec4(h > 8.5 && cx < 1.5 ? hex(0xd0243c) : hex(0xe6b84a), 1.0);
+		}
+	}
+	if (e.y < 10.0 && t.y < g.y * 0.5 && cx >= 13.0) return vec4(0.0); // the crown's band sits proud of the board
+	vec2 f = vec2(e.x, t.y < g.y * 0.5 ? e.y - 10.0 : e.y);
+	if (f.y < 0.0) return vec4(0.0);
+	float fe = min(f.x, f.y);
+	if (f.x + f.y < 3.0) return vec4(0.0);
+	vec3 col;
+	if (fe < 6.0) {
+		col = fe < 1.0 ? hex(0x5a3c10) : fe < 3.0 ? hex(0xe6b84a) : fe < 4.0 ? hex(0xfff0b8) : hex(0x8a6420);
+		vec2 corner = vec2(min(t.x, g.x - 1.0 - t.x), f.y);
+		if (length(corner - vec2(3.0)) < 2.2) col = hex(0xd0243c);
+	} else {
+		float nap = noise(t * vec2(0.35, 0.9)) * 0.25 + hash(t) * 0.06;
+		col = mix(hex(0x4a1430), hex(0x6d2147), nap);
+		vec2 l = mod(t, vec2(14.0)) - 7.0; // damask lozenges
+		if (abs(l.x) + abs(l.y) < 2.0) col = mix(col, hex(0x8a3060), 0.5);
+		if (championship && fe >= 8.0 && fe < 9.0) col = hex(0xe6b84a);
+	}
+	return vec4(col, 1.0);
+}
+
 void fragment() {
 	vec2 t = floor(UV * grid);
-	vec4 c = style == 1 ? neon(t, grid) : style == 2 ? salvage(t, grid) : house(t, grid);
+	vec4 c = style == 1 ? neon(t, grid) : style == 2 ? salvage(t, grid) : style == 3 ? royal(t, grid) : house(t, grid);
 	ALBEDO = c.rgb;
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5; // cut, not blended: the lettering sorts cleanly in front

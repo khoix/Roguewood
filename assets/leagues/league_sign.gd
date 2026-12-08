@@ -5,7 +5,8 @@ extends RefCounted
 ##   House: a walnut marquee with a brass bezel, lit bulbs and a pin either side;
 ##   Neon: a gridded board ringed by magenta and cyan tubes, tube-lit lettering;
 ##   Salvage: a torch-cut, riveted, rusting plate in hazard stripes, hung on chains,
-##   the Division stamped on a bolted tag.
+##   the Division stamped on a bolted tag;
+##   Royal (E22-L04): plum velvet in a gilt frame under a crown, rubies at the corners.
 ## Static, as the room's contract asks (no animated lighting). The lettering nodes
 ## keep their names and stay direct children of the room (`<title_name>`,
 ## "DivisionTitle"), as the League journeys read them.
@@ -28,6 +29,12 @@ const STYLES := {
 		"code": 2, "size": Vector2(3.2, 1.2), "grid": Vector2(192, 72), "tilt": -1.6,
 		"title": {"size": 160, "pixel": 0.0021, "color": "ff9a2e", "outline": "1a1208", "outline_size": 12, "embolden": 0.6, "spacing": 3, "shadow": "3a1a08"},
 		"subtitle": {"size": 100, "pixel": 0.0020, "color": "15191b", "outline": "d0d7d9", "outline_size": 3, "embolden": 0.7, "spacing": 4},
+	},
+	# E22-L04: plum velvet in a gilt frame under a crown; ivory lettering on gold.
+	"royal": {
+		"code": 3, "size": Vector2(3.2, 1.3), "grid": Vector2(192, 78), "tilt": 0.0,
+		"title": {"size": 160, "pixel": 0.0021, "color": "f4ead8", "outline": "8a6420", "outline_size": 10, "embolden": 0.0, "spacing": 4, "shadow": "1a0810"},
+		"subtitle": {"size": 104, "pixel": 0.0020, "color": "e6b84a", "outline": "2a0c1a", "outline_size": 6, "embolden": 0.0, "spacing": 3},
 	},
 }
 

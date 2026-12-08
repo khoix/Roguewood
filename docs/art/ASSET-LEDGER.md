@@ -2142,3 +2142,55 @@ pink neon trim stays):
   Kit, the House frame for the Tournament Kit (a House League prize).
 
 Art flags on for both; effects/audio not yet. WebP 0.9 import (PACK-A rule).
+
+## W18-4 — Royal League Nano art: rivals, plaques, trophy, rooms and thirteen items (Claude, 2026-12-08)
+
+Owner, 2026-12-07: art that would have gone to Codex is Nano's until 2026-12-10. Generated
+by the owner in Google AI Studio with Nano Banana Pro (Gemini 3 Pro Image) from Claude's
+prompts (docs/art/briefs/ROYAL-NANO-prompts.md); the reference images were the game's own
+art (a House rival sheet, three plaques, the House, Neon and Salvage trophies, the House and
+Salvage rooms, four House items, the kits). No external donor image. Google's terms for
+generated output apply; no exclusive copyright or independent legal clearance is claimed.
+Google marks its output (a visible corner sparkle, cut away here; an invisible SynthID
+watermark, which stays in the pixels). Owner, 2026-12-08: "push it out and see what it looks
+like in-game, then make adjustments as needed."
+
+Raw outputs, kept intact as lossless WebP (pixel-identical to the PNGs returned) in
+`assets/leagues/royal/sources/` (ignored by Godot, so never in a build), PNG SHA256:
+- `ROYAL-NANO-lord_tally.webp` `344efb97fb5a168509113996ae64cde33f590e28d0c22f2717f0dc363e72eed1`
+- `ROYAL-NANO-herald.webp` `bb639fbcc5d3aa59f137d38a1051ebfea3cd63fb396026be9699838e067e8743`
+- `ROYAL-NANO-duchess.webp` `ada7b75e7c6084cd44c943498dfe9cf1c5428f12fd559b29fdfb9eab410b3eeb`
+- `ROYAL-NANO-duchess_champion.webp` `c366f7822c2c9d7fe91a846c0314e6805dbe1916140e7b2cf53c7eaa963183c0` (an edit of the Duchess sheet)
+- `ROYAL-NANO-plaques.webp` `4dfef29612a462c87ea32a714b22c59ccb4cc88b03edc2ac11bda2aed5585b23`
+- `ROYAL-NANO-trophy.webp` `979410c9c636e871e51f5102ab22ba772369aab5d894c17d5e2b12e98f12c093`
+- `ROYAL-NANO-rooms.webp` `1a8060360d3a0f593dfdc4ae43f6b5967e42e58ed9d3b5562b867136f540f8b0`
+- `ROYAL-NANO-items_a.webp` `dd6a042258545559f950b93085d1dc221830285f9fedc1fce60e638491e96fdf`
+- `ROYAL-NANO-items_b.webp` `6e53447e8a4d8a2980dff6f688db9821e22074d07faf5ae5bc3b9ff19713f84d`
+
+Runtime files, all made by `tools/author_royal_art.py` from those (magenta keyed to alpha,
+cut out, scaled; each has a provenance .txt beside it), SHA256:
+- `assets/rivals/lord_tally.png` `50f737b9eedc9f096920f522d95484a3340b0b44e794b2983a41cf79c37c9eb3`,
+  `herald.png` `c85cec3c45fe168fce11702cd624574801f0a4de310571caa6e000d2d12c0922`,
+  `duchess.png` `4665df0193f54369bc331567ed812c6cabeeb3299bf236ea4005df396122077a`,
+  `duchess_champion.png` `da9555dd20f6f202e22d3d7b7e770458e12b6a6e74b8275c44f8a41d97671016` (six poses each; assets/rivals/manifest.json).
+- `assets/clubhouse/plaque.lord_tally.png` `8af52a1b78b0102e38bb173c4780332e0a2612db3041dce6ed7002cb815b0f92`,
+  `plaque.herald.png` `74c70ae8a038107ff18c24b4005885c3584f6b99fcfd80457fc378d8c2ae2e25`,
+  `plaque.duchess.png` `82fef311c3460a1d92ef3eb6431dec6c4df66bb64f4a6475973aec5313c571c9`,
+  `plaque.duchess_champion.png` `0e6322739840e119462889c21901e97ad65e41725af1d1a60693aa0ebf86df40`.
+- `assets/clubhouse/trophy.royal.png` `690b69db9696a22fab15fe04e3edcd25f4f3019cb79127ead76f04032d2507a6`.
+- `assets/leagues/royal/source.environment.png` `02760852c0ddbc364616e257428b4682ec5f81a69c073eaa2ef12da64eba51d2`,
+  the nine rooms as a 3x3 atlas; `backdrop.*`, `environment.*` and `signage.*` bind each region.
+- `assets/items/royal/source.royal_items.png` `2fb687808fafaf2aa814506b18a9762bf817b918204cfa732a0bc4e7af78e5dc`,
+  a 4x4 atlas of the thirteen AV-R1 and AV-R2 items; icon, card and reduced_motion
+  AtlasTextures; `rarity_treatment` a plum-and-gilt StyleBoxFlat frame.
+
+Drawn in code by Claude (original, no generated pixels): the items' in-play looks
+(`assets/items/royal/royal_identity.gdshader`, six static identities), the lane finishes
+(House Oil, Brass Inlay, the Crowned Lane), the pin deck, the palace flank backdrop
+(`assets/ui/backdrops/royal_palace.gd`), the Division sign style, the eighteen celebrations
+(`assets/ui/alley_screen/royal/`), and the three stings (`tools/author_royal_celebration_stings.py`,
+synthesised bell, timpani, brass and drum roll). The music is the House track (owner, 2026-12-08).
+
+Art flags on for the thirteen items; effects/audio not yet. Not in this pack: the Royal
+and Court Kits' art (the pack's image 10, on hold for KIT-2), the DC-R3 and DC-R4 items and the three mastery ribbons (they show
+the "art to come" mark). WebP 0.9 import (PACK-A rule).

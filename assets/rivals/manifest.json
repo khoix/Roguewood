@@ -152,5 +152,29 @@
     "rule": "boss_rule.rust",
     "reward": "",
     "lane": ""
+  },
+  "rival.lord_tally": {
+    "source": "res://assets/rivals/lord_tally.png",
+    "rule": "boss_rule.mult_cap",
+    "reward": "",
+    "lane": ""
+  },
+  "rival.herald": {
+    "source": "res://assets/rivals/herald.png",
+    "rule": "boss_rule.court_order",
+    "reward": "",
+    "lane": ""
+  },
+  "rival.duchess": {
+    "source": "res://assets/rivals/duchess.png",
+    "rule": "boss_rule.one_and_done",
+    "reward": "",
+    "lane": ""
+  },
+  "rival.duchess_champion": {
+    "source": "res://assets/rivals/duchess_champion.png",
+    "rule": "boss_rule.one_and_done",
+    "reward": "",
+    "lane": ""
   }
 }

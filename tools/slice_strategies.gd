@@ -12,7 +12,11 @@ extends SceneTree
 ## says. The slice's numbers are unchanged by this.
 ## E22-L03: `--content=salvage` plays the Salvage League with the Salvage Kit, its
 ## specialist weights and two Salvage builds (materials; modifications with a Patch);
-## SALVAGE_MODEL shifts strikes on Grit and Warped Boards. Scoring now passes the
+## SALVAGE_MODEL shifts strikes on Grit and Warped Boards.
+## E22-L04: `--content=royal` plays the Royal League with the Royal Kit, its specialist
+## weights and two Royal builds (precision; value); ROYAL_MODEL shifts curves on Brass
+## Inlay and strikes on the Crowned Lane. Every League's shop now offers Royal's items
+## once unlocked, so House, Neon and Salvage numbers move. Scoring now passes the
 ## rules in force and an item lookup (what resists or is mended stays under Rust),
 ## and the builds can buy pin modifications. Every League's shop now also offers
 ## Salvage's items once unlocked (owner, 2026-11-30), so House and Neon numbers move.
@@ -21,7 +25,7 @@ extends SceneTree
 ## E13 model, unchanged); the `smart` strategy buys whatever a real frame says is worth
 ## most per dollar (the closest stand-in for a thinking player); every report records
 ## where runs end, the money each source paid and what was bought when.
-## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon] [--profile=average]
+## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon|salvage|royal] [--profile=average]
 const ContentSet = preload("res://src/rules/content_set.gd")
 const League = preload("res://src/rules/league_run.gd")
 const RunInventory = preload("res://src/rules/run_inventory.gd")
@@ -102,6 +106,25 @@ const SALVAGE_SHARED := ["strike_chain", "house_only", "random_buyer"]
 const SALVAGE_MODEL := {"grit_strike": -0.06, "warped_strike": -0.06, "heavy_balls": ["ball.hammer", "ball.gold", "ball.rebuilt"]}
 const SALVAGE_GATES := ["gate.miser_moll_cleared", "gate.grimewell_cleared", "gate.scrapjack_cleared", "gate.salvage_champion_cleared", "gate.salvage_champion"]
 
+## Royal builds (E22-L04): a precision rack that wants the head pin first (Scepter,
+## Spearhead on the 1, Precedence, Coronation, Rank and File), and a value rack of
+## Marble, Coffer and Page Pins with the back-row Charms.
+const ROYAL_STRATEGIES := {
+	"royal_precision": {"pins": {"pin.marble": [2, 3, 5]}, "mods": {"pin_mod.spearhead": [1]},
+		"charms": ["charm.precedence", "charm.coronation", "charm.rank_and_file", "charm.flat_bonus", "charm.finisher"],
+		"balls": ["ball.scepter", "ball.hammer", "ball.house"], "spin": false, "plan": "strike"},
+	"royal_value": {"pins": {"pin.marble": [1, 2, 3], "pin.coffer": [4, 5, 6], "pin.page": [8, 9]},
+		"charms": ["charm.heirloom", "charm.rear_guard", "charm.sentries", "charm.rank_and_file", "charm.flat_bonus"],
+		"balls": ["ball.scepter", "ball.hammer", "ball.house"], "spin": false, "plan": "strike"},
+}
+const ROYAL_SHARED := ["strike_chain", "house_only", "random_buyer"]
+## How Royal's lanes shift the ordinary-player model (synthetic, provisional): Brass
+## Inlay drains side spin on its centre strip (a curve adds half as much); the Crowned
+## Lane pushes an off-centre ball toward the gutter (fewer strikes; a straight Scepter
+## Ball, thrown down the middle, loses half as much).
+const ROYAL_MODEL := {"inlay_curve_scale": 0.5, "crowned_strike": -0.06, "straight_balls": ["ball.scepter"]}
+const ROYAL_GATES := ["gate.lord_tally_cleared", "gate.herald_cleared", "gate.duchess_cleared", "gate.royal_champion_cleared", "gate.royal_champion"]
+
 func _init() -> void:
 	var runs := 400
 	var out := ""
@@ -127,13 +150,14 @@ func _init() -> void:
 	quit(0)
 
 static func strategies(set_id: String) -> Dictionary:
-	if set_id not in ["neon", "salvage"]:
+	if set_id not in ["neon", "salvage", "royal"]:
 		var house: Dictionary = STRATEGIES.duplicate()
 		house["smart"] = SMART
 		house["saver"] = SAVER
 		return house
-	var out: Dictionary = (NEON_STRATEGIES if set_id == "neon" else SALVAGE_STRATEGIES).duplicate()
-	for name in (NEON_SHARED if set_id == "neon" else SALVAGE_SHARED):
+	var own: Dictionary = {"neon": NEON_STRATEGIES, "salvage": SALVAGE_STRATEGIES, "royal": ROYAL_STRATEGIES}[set_id]
+	var out: Dictionary = own.duplicate()
+	for name in {"neon": NEON_SHARED, "salvage": SALVAGE_SHARED, "royal": ROYAL_SHARED}[set_id]:
 		out[name] = STRATEGIES[name]
 	out["smart"] = SMART
 	out["saver"] = SAVER
@@ -163,6 +187,9 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 	if set_id == "salvage":
 		summary["content"] = set_id
 		summary["salvage_model"] = SALVAGE_MODEL
+	if set_id == "royal":
+		summary["content"] = set_id
+		summary["royal_model"] = ROYAL_MODEL
 	var all: Dictionary = strategies(set_id)
 	if not only.is_empty():
 		for name in all.keys():
@@ -199,7 +226,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 	var shop = Shop.create(catalogue, hash([seed_value, "shop"]))
 	shop.specialists = content.get("specialists", {})
 	if unlocked:
-		shop.unlocked = NEON_GATES.duplicate() if content.id == "neon" else (SALVAGE_GATES.duplicate() if content.id == "salvage" else ["gate.surveyor_cleared", "gate.custodian_cleared"])
+		shop.unlocked = {"neon": NEON_GATES, "salvage": SALVAGE_GATES, "royal": ROYAL_GATES}.get(content.id, ["gate.surveyor_cleared", "gate.custodian_cleared"]).duplicate()
 	var deck = Deck.create_with(run.deck_cards(), seed_value)
 	var league = League.create(content.divisions)
 	var won_matches := 0
@@ -319,6 +346,8 @@ static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, b
 			anchors += _anchor(run, p)
 		var curved := Lane.is_curved(spin)
 		var curve_scale: float = NEON_MODEL.oil_slick_curve_scale if "boss_rule.oil_slick" in rules else 1.0
+		if lane == Lane.INLAY:
+			curve_scale *= ROYAL_MODEL.inlay_curve_scale
 		var hook_bonus: float = BALL_STRIKE.get(ball, 0.0) * (curve_scale if ball == "ball.hook" else 1.0)
 		var chance: float = float(profile.strike) + (hook_bonus if ball != "ball.hook" or curved else 0.0) + (CURVE_STRIKE * curve_scale if curved else 0.0) + ANCHOR_STRIKE * anchors
 		if "boss_rule.narrow_lane" in rules:
@@ -329,6 +358,8 @@ static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, b
 			chance += SALVAGE_MODEL.grit_strike * (0.5 if heavy else 1.0)
 		if lane == Lane.WARPED_BOARDS and not (card_mod == "ball_mod.true_rail" and mods_on):
 			chance += SALVAGE_MODEL.warped_strike
+		if lane == Lane.CROWNED:
+			chance += ROYAL_MODEL.crowned_strike * (0.5 if ball in ROYAL_MODEL.straight_balls and not curved else 1.0)
 		if ball == "ball.hook" and curved and rng.randf() < HOOK_OVERCURVE:
 			return order.slice(0, rng.randi_range(3, 6))
 		if plan == "strike" and rng.randf() < chance:

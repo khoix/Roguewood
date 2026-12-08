@@ -9,7 +9,7 @@ extends RefCounted
 ## - Precedence: +5 Mult when the head pin falls first;
 ## - Heirloom: +60 Value, −2 Mult (never below 1);
 ## - Coronation: ×1.5 Mult on a strike, ×2 more under One and Done.
-## They stay out of House, Neon and Salvage (ContentSet.PENDING) until E22-L04.
+## E22-L04 made Royal live: they are in every production catalogue, shared once unlocked.
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Builder = preload("res://src/rules/frame_builder.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
@@ -29,8 +29,8 @@ static func run() -> Array[String]:
 	var items := {}
 	for item in catalogue.items:
 		items[item.id] = item
-	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 0.0 and items[id].unlock.kind == "initial"),
-		"the seven are in the Royal fixture's catalogue, implemented, initial and not yet offered", failures)
+	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 1.0 and items[id].unlock.kind == "initial"),
+		"the seven are in the Royal fixture's catalogue, implemented, initial and offered (E22-L04)", failures)
 	_pending(failures)
 	if not IDS.all(func(id): return items.has(id)):
 		return failures
@@ -72,13 +72,14 @@ static func _with_ball(reports: Array, ball_id: String) -> Array:
 		r.knockdown_log.ball_id = ball_id
 	return reports
 
+## E22-L04: Royal is live, and its items are shared once unlocked (as Salvage's).
 static func _pending(failures: Array[String]) -> void:
-	for set_id in ["house", "neon", "salvage", "slice"]:
+	for set_id in ["house", "neon", "salvage", "royal", "slice"]:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(not IDS.any(func(id): return id in ids), "%s: none of the seven is in its catalogue (no shop, no collection)" % set_id, failures)
-	_expect(IDS.all(func(id): return id in ContentSet.PENDING.get("league.royal", [])), "ContentSet.PENDING lists the seven under Royal", failures)
+		_expect(IDS.all(func(id): return id in ids), "%s: all of them are in its catalogue" % set_id, failures)
+	_expect(not ContentSet.PENDING.has("league.royal"), "ContentSet.PENDING no longer lists Royal", failures)
 	var graph: Dictionary = ContentSet.career_graph()
-	_expect(graph.errors.is_empty() and not graph.catalogue.items.any(func(i): return i.id in IDS), "the production Career graph leaves them out", failures)
+	_expect(graph.errors.is_empty() and IDS.all(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph has them", failures)
 
 static func _marble(catalogue: Dictionary, items: Dictionary, failures: Array[String]) -> void:
 	_expect(float(items["pin.marble"].get("physics", {}).get("mass_scale", 1.0)) == 1.8, "the Marble Pin is 1.8× heavy", failures)
@@ -99,8 +100,8 @@ static func _coffer(catalogue: Dictionary, failures: Array[String]) -> void:
 	var two := _resolve(catalogue, _loadout({3: "pin.coffer", 6: "pin.coffer"}), _strike(), {}, {"money": 30})
 	_expect(two.ok and two.pin_value == wood.pin_value - 20.0 + 70.0, "two Coffer Pins each count the same purse", failures)
 	var cap := RivalRules.frame_context(["boss_rule.mult_cap"], {"money": 50})
-	var capped := _resolve(catalogue, _loadout({3: "pin.coffer"}, ["charm.pin_counter", "charm.pin_counter"]), _strike(), {}, cap)
-	_expect(capped.ok and capped.mult == 20.0 and capped.pin_value == wood.pin_value + 45.0, "under Mult Cap its Value is uncapped (%s)" % str(capped.get("pin_value", capped.get("errors"))), failures)
+	var capped := _resolve(catalogue, _loadout({3: "pin.coffer"}, ["charm.pin_counter", "charm.pin_counter", "charm.pin_counter"]), _strike(), {}, cap)
+	_expect(capped.ok and capped.mult == 30.0 and capped.pin_value == wood.pin_value + 45.0, "under Mult Cap its Value is uncapped (%s)" % str(capped.get("pin_value", capped.get("errors"))), failures)
 	var events: Array = capped.get("events", []).filter(func(e): return e.get("per", "") == "money")
 	_expect(events.size() == 1 and int(events[0].count) == 10 and int(events[0].per_every) == 5, "the log's event counts ten steps of $5", failures)
 
@@ -152,7 +153,7 @@ static func _heirloom(catalogue: Dictionary, failures: Array[String]) -> void:
 	var counters := ["charm.pin_counter", "charm.pin_counter", "charm.pin_counter"]
 	var without := _resolve(catalogue, _loadout({}, counters), _strike(), {}, cap)
 	r = _resolve(catalogue, _loadout({}, counters + ["charm.heirloom"]), _strike(), {}, cap)
-	_expect(r.ok and without.ok and r.mult == 20.0 and without.mult == 20.0 and r.score == int((without.pin_value + 60.0) * 20.0), "under Mult Cap the lost Mult was over the cap: +60 Value, nothing lost", failures)
+	_expect(r.ok and without.ok and r.mult == 30.0 and without.mult == 30.0 and r.score == int((without.pin_value + 60.0) * 30.0), "under Mult Cap the lost Mult was over the cap: +60 Value, nothing lost", failures)
 
 static func _coronation(catalogue: Dictionary, failures: Array[String]) -> void:
 	var plain: Dictionary = _resolve(catalogue, _loadout(), _strike())

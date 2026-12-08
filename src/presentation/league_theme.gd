@@ -9,7 +9,11 @@ extends Node
 ## - The League's music loops on the Master bus, quietly, for the whole attempt.
 const Soundtrack = preload("res://src/presentation/soundtrack.gd")
 const MANIFESTS := {"league.house": "res://assets/leagues/house/manifest.json", "league.neon": "res://assets/leagues/neon/manifest.json",
-	"league.salvage": "res://assets/leagues/salvage/manifest.json"} # E22-L03
+	"league.salvage": "res://assets/leagues/salvage/manifest.json", # E22-L03
+	"league.royal": "res://assets/leagues/royal/manifest.json"} # Wave 18: Royal's rooms (Nano)
+## Test fixture Leagues that wear a real League's theme (Royal's C29 fixture, until
+## E22-L04 makes Royal live).
+const FIXTURE_THEMES := {"league.royal_c29": "league.royal"}
 const MUSIC_DB := -18.0
 ## E18-C29: lane finishes drawn in code for conditions a League's theme may not dress
 ## yet (Royal's, before its theme). A theme's own finish for the condition wins.
@@ -24,6 +28,7 @@ var _championship := false # the stage on show is the Championship (its own trac
 
 ## A theme for the League, or null when it has none.
 static func for_league(league_id: String) -> Node:
+	league_id = FIXTURE_THEMES.get(league_id, league_id)
 	if not MANIFESTS.has(league_id) or not FileAccess.file_exists(MANIFESTS[league_id]):
 		return null
 	var theme = load("res://src/presentation/league_theme.gd").new()

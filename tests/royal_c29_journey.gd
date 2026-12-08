@@ -7,7 +7,7 @@ extends "res://tests/neon_c13_journey.gd"
 ##   Division 1, Lord Tally (Mult Cap) on Brass Inlay: the introduction and status
 ##            name the rule and the lane, which wears its code-drawn brass strip;
 ##            with two Pin Counters a strike's Mult of 24
-##            or more is held at 20, and the log says so.
+##            or more is held at 30 (20 before E22-L04), and the log says so.
 ##   Division 2, the Herald (Court Order) on the Crowned Lane: a strike where pin 2
 ##            falls first banks with its Value halved, the log naming the pin; a strike
 ##            led by the head pin is not halved.
@@ -51,10 +51,10 @@ func _run() -> void:
 func _tally() -> void:
 	await _to_boss("Division 1")
 	_check(lab.hud.intro_body.text.contains("Mult Cap"), "Lord Tally's introduction names Mult Cap")
-	# Fixture (logged): two Pin Counters, as if bought, so a strike's Mult passes 20.
-	for i in 2:
+	# Fixture (logged): three Pin Counters, as if bought, so a strike's Mult passes 30.
+	for i in 3:
 		lab.run.charms.append(Inventory._entry("charm.pin_counter", 0))
-	print("J03C29 fixture: two Pin Counters seated before Lord Tally")
+	print("J03C29 fixture: three Pin Counters seated before Lord Tally")
 	await _focus_accept(lab.hud.intro_button)
 	await _wait_for(func(): return lab.state == "aim", "Lord Tally's match ready")
 	await _wait_for(func(): return lab.status.text.contains("\nLane: "), "Lord Tally's status")
@@ -64,8 +64,8 @@ func _tally() -> void:
 	await _capture("c29_mult_cap")
 	var frame := await _royal_frame([STRIKE], "Lord Tally strike")
 	var scored: Dictionary = lab.scored_frames[-1]
-	_check(frame.result.category == "strike" and float(frame.result.mult) == 20.0 and scored.steps.any(func(s): return String(s.text).begins_with("Mult Cap: Mult is held at 20 (was ")),
-		"a strike with two Pin Counters is held at Mult 20, and the log says so (Mult %s)" % str(frame.result.mult))
+	_check(frame.result.category == "strike" and float(frame.result.mult) == 30.0 and scored.steps.any(func(s): return String(s.text).begins_with("Mult Cap: Mult is held at 30 (was ")),
+		"a strike with three Pin Counters is held at Mult 30, and the log says so (Mult %s)" % str(frame.result.mult))
 	await _royal_win("Lord Tally", STRIKE, frame)
 
 func _herald() -> void:

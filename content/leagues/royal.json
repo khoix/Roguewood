@@ -4,7 +4,7 @@
   "name": "Royal League",
   "batch": "E17-L04",
   "status": "authored",
-  "note": "Royal League spec (E17-L04): eight Divisions, opened by the House League title (design §16: \"position-sensitive scoring, valuable targets, and demanding clear objectives\"). Each boss sets a standard to meet: Lord Tally's Mult Cap stops a frame's Mult at 20 (Value is uncapped), the Herald's Court Order halves a frame's Value unless the head pin falls first, and the Duchess's One and Done ends every frame after its first roll. The champion is the Duchess with One and Done plus Court Order on the Crowned Lane. Targets follow the House League's curve and are provisional until E24. Openers keep House Oil; features from Division 2 and bosses from Division 3 play a Royal lane. The rivals' first-clear items are chosen in the Royal item batches; their gates are named here and registered when the League goes live (E22-L04).",
+  "note": "Royal League spec (E17-L04): eight Divisions, opened by the House League title (design §16: \"position-sensitive scoring, valuable targets, and demanding clear objectives\"). Each boss sets a standard to meet: Lord Tally's Mult Cap stops a frame's Mult at 30 (Value is uncapped; 20 until the E22-L04 balance check), the Herald's Court Order halves a frame's Value unless the head pin falls first, and the Duchess's One and Done ends every frame after its first roll. The champion is the Duchess with One and Done plus Court Order on the Crowned Lane. Targets follow the House League's curve and are provisional until E24. Openers keep House Oil; features from Division 2 and bosses from Division 3 play a Royal lane. The rivals' first-clear items are chosen in the Royal item batches; their gates are named here and registered when the League goes live (E22-L04).",
   "access": [
     "gate.house_champion"
   ],
@@ -30,9 +30,9 @@
       "name": "Royal Kit",
       "unlock": "initial",
       "pins": [
-        "pin.ruby",
-        "pin.gold",
-        "pin.gold",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
         "pin.wood",
         "pin.wood",
         "pin.wood",
@@ -42,14 +42,15 @@
         "pin.wood"
       ],
       "deck": [
+        "ball.hook",
+        "ball.hook",
         "ball.hammer",
         "ball.hammer",
         "ball.echo",
-        "ball.echo",
-        "ball.spare_ball",
-        "ball.spare_ball"
+        "ball.echo"
       ],
-      "money": 4
+      "money": 6,
+      "note": "E22-L04 balance (owner, 2026-12-08): the House Kit's loadout until KIT-2 gives it Royal items. E17-L04's loadout (a Ruby head pin, Gold Pins at 2 and 3, two Hammer, Echo and Spare Balls, $4) cleared Division 2 in 57% of accurate runs without buying (budget 15%)."
     },
     {
       "id": "kit.court",
@@ -117,7 +118,7 @@
           "name": "Lord Tally",
           "initials": "LT",
           "rule": "boss_rule.mult_cap",
-          "intro": "Lord Tally keeps the royal accounts and trusts no number he cannot write in one line. Under Mult Cap a frame's Mult stops at 20, however many Charms stack it. Value is never capped, so rich pins, heavy Value Charms and a full rack of falling pins carry the score past him.",
+          "intro": "Lord Tally keeps the royal accounts and trusts no number he cannot write in one line. Under Mult Cap a frame's Mult stops at 30, however many Charms stack it. Value is never capped, so rich pins, heavy Value Charms and a full rack of falling pins carry the score past him.",
           "first_clear": {
             "unlocks": [
               "gate.lord_tally_cleared"
@@ -285,7 +286,7 @@
           "name": "Lord Tally",
           "initials": "LT",
           "rule": "boss_rule.mult_cap",
-          "intro": "Lord Tally keeps the royal accounts and trusts no number he cannot write in one line. Under Mult Cap a frame's Mult stops at 20, however many Charms stack it. Value is never capped, so rich pins, heavy Value Charms and a full rack of falling pins carry the score past him.",
+          "intro": "Lord Tally keeps the royal accounts and trusts no number he cannot write in one line. Under Mult Cap a frame's Mult stops at 30, however many Charms stack it. Value is never capped, so rich pins, heavy Value Charms and a full rack of falling pins carry the score past him.",
           "first_clear": {
             "unlocks": [
               "gate.lord_tally_cleared"
@@ -453,7 +454,7 @@
           "name": "Lord Tally",
           "initials": "LT",
           "rule": "boss_rule.mult_cap",
-          "intro": "Lord Tally keeps the royal accounts and trusts no number he cannot write in one line. Under Mult Cap a frame's Mult stops at 20, however many Charms stack it. Value is never capped, so rich pins, heavy Value Charms and a full rack of falling pins carry the score past him.",
+          "intro": "Lord Tally keeps the royal accounts and trusts no number he cannot write in one line. Under Mult Cap a frame's Mult stops at 30, however many Charms stack it. Value is never capped, so rich pins, heavy Value Charms and a full rack of falling pins carry the score past him.",
           "first_clear": {
             "unlocks": [
               "gate.lord_tally_cleared"

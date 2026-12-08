@@ -1,0 +1,196 @@
+{
+ "schema_version": 1,
+ "pin_deck": "res://assets/leagues/royal/pin_deck.tres",
+ "league_id": "league.royal",
+ "delivery_status": "integrated",
+ "source": "source.environment.png",
+ "stages": [
+  {
+   "division": 1,
+   "championship": false,
+   "name": "Royal League · Division 1",
+   "environment_id": "environment.league.royal.division_01",
+   "signage_id": "signage.league.royal.division_01",
+   "backdrop_id": "backdrop.league.royal.division_01",
+   "art_intent": "Gatehouse · a marble arch and plum curtains"
+  },
+  {
+   "division": 2,
+   "championship": false,
+   "name": "Royal League · Division 2",
+   "environment_id": "environment.league.royal.division_02",
+   "signage_id": "signage.league.royal.division_02",
+   "backdrop_id": "backdrop.league.royal.division_02",
+   "art_intent": "Treasury · ledgers, a balance and coin chests"
+  },
+  {
+   "division": 3,
+   "championship": false,
+   "name": "Royal League · Division 3",
+   "environment_id": "environment.league.royal.division_03",
+   "signage_id": "signage.league.royal.division_03",
+   "backdrop_id": "backdrop.league.royal.division_03",
+   "art_intent": "Audience chamber · plum drapes and a gilt mirror"
+  },
+  {
+   "division": 4,
+   "championship": false,
+   "name": "Royal League · Division 4",
+   "environment_id": "environment.league.royal.division_04",
+   "signage_id": "signage.league.royal.division_04",
+   "backdrop_id": "backdrop.league.royal.division_04",
+   "art_intent": "Portrait gallery · gilt frames on burgundy damask"
+  },
+  {
+   "division": 5,
+   "championship": false,
+   "name": "Royal League · Division 5",
+   "environment_id": "environment.league.royal.division_05",
+   "signage_id": "signage.league.royal.division_05",
+   "backdrop_id": "backdrop.league.royal.division_05",
+   "art_intent": "Herald's hall · blue banners and brass trumpets"
+  },
+  {
+   "division": 6,
+   "championship": false,
+   "name": "Royal League · Division 6",
+   "environment_id": "environment.league.royal.division_06",
+   "signage_id": "signage.league.royal.division_06",
+   "backdrop_id": "backdrop.league.royal.division_06",
+   "art_intent": "Ballroom · chandeliers and mirrors"
+  },
+  {
+   "division": 7,
+   "championship": false,
+   "name": "Royal League · Division 7",
+   "environment_id": "environment.league.royal.division_07",
+   "signage_id": "signage.league.royal.division_07",
+   "backdrop_id": "backdrop.league.royal.division_07",
+   "art_intent": "Royal archive · bookcases and a rolling ladder"
+  },
+  {
+   "division": 8,
+   "championship": false,
+   "name": "Royal League · Division 8",
+   "environment_id": "environment.league.royal.division_08",
+   "signage_id": "signage.league.royal.division_08",
+   "backdrop_id": "backdrop.league.royal.division_08",
+   "art_intent": "Throne antechamber · crowns on velvet cushions"
+  },
+  {
+   "division": 8,
+   "championship": true,
+   "name": "Royal Championship",
+   "environment_id": "environment.league.royal.championship",
+   "signage_id": "signage.league.royal.championship",
+   "backdrop_id": "backdrop.league.royal.championship",
+   "art_intent": "Throne room · a sunburst crown and laurels"
+  }
+ ],
+ "lanes": [
+  {
+   "condition_id": "lane_condition.house_oil",
+   "visual_id": "lane_visual.lane_condition.house_oil",
+   "name": "House Oil",
+   "oil_end_f": 12.192,
+   "deck_start_f": 17.288
+  },
+  {
+   "condition_id": "lane_condition.inlay",
+   "visual_id": "lane_visual.lane_condition.inlay",
+   "name": "Brass Inlay",
+   "oil_end_f": 12.192,
+   "deck_start_f": 17.288,
+   "inlay_end_f": 12.192
+  },
+  {
+   "condition_id": "lane_condition.crowned",
+   "visual_id": "lane_visual.lane_condition.crowned",
+   "name": "Crowned Lane",
+   "oil_end_f": 12.192,
+   "deck_start_f": 17.288,
+   "crown_start_f": 4.572,
+   "crown_end_f": 13.716
+  }
+ ],
+ "flank": {
+  "normal": "backdrop.ui.royal.normal",
+  "reduced": "backdrop.ui.royal.reduced"
+ },
+ "assets": {
+  "environment.league.royal.division_01": "res://assets/leagues/royal/environment.league.royal.division_01.tscn",
+  "signage.league.royal.division_01": "res://assets/leagues/royal/signage.league.royal.division_01.tres",
+  "backdrop.league.royal.division_01": "res://assets/leagues/royal/backdrop.league.royal.division_01.tres",
+  "environment.league.royal.division_02": "res://assets/leagues/royal/environment.league.royal.division_02.tscn",
+  "signage.league.royal.division_02": "res://assets/leagues/royal/signage.league.royal.division_02.tres",
+  "backdrop.league.royal.division_02": "res://assets/leagues/royal/backdrop.league.royal.division_02.tres",
+  "environment.league.royal.division_03": "res://assets/leagues/royal/environment.league.royal.division_03.tscn",
+  "signage.league.royal.division_03": "res://assets/leagues/royal/signage.league.royal.division_03.tres",
+  "backdrop.league.royal.division_03": "res://assets/leagues/royal/backdrop.league.royal.division_03.tres",
+  "environment.league.royal.division_04": "res://assets/leagues/royal/environment.league.royal.division_04.tscn",
+  "signage.league.royal.division_04": "res://assets/leagues/royal/signage.league.royal.division_04.tres",
+  "backdrop.league.royal.division_04": "res://assets/leagues/royal/backdrop.league.royal.division_04.tres",
+  "environment.league.royal.division_05": "res://assets/leagues/royal/environment.league.royal.division_05.tscn",
+  "signage.league.royal.division_05": "res://assets/leagues/royal/signage.league.royal.division_05.tres",
+  "backdrop.league.royal.division_05": "res://assets/leagues/royal/backdrop.league.royal.division_05.tres",
+  "environment.league.royal.division_06": "res://assets/leagues/royal/environment.league.royal.division_06.tscn",
+  "signage.league.royal.division_06": "res://assets/leagues/royal/signage.league.royal.division_06.tres",
+  "backdrop.league.royal.division_06": "res://assets/leagues/royal/backdrop.league.royal.division_06.tres",
+  "environment.league.royal.division_07": "res://assets/leagues/royal/environment.league.royal.division_07.tscn",
+  "signage.league.royal.division_07": "res://assets/leagues/royal/signage.league.royal.division_07.tres",
+  "backdrop.league.royal.division_07": "res://assets/leagues/royal/backdrop.league.royal.division_07.tres",
+  "environment.league.royal.division_08": "res://assets/leagues/royal/environment.league.royal.division_08.tscn",
+  "signage.league.royal.division_08": "res://assets/leagues/royal/signage.league.royal.division_08.tres",
+  "backdrop.league.royal.division_08": "res://assets/leagues/royal/backdrop.league.royal.division_08.tres",
+  "environment.league.royal.championship": "res://assets/leagues/royal/environment.league.royal.championship.tscn",
+  "signage.league.royal.championship": "res://assets/leagues/royal/signage.league.royal.championship.tres",
+  "backdrop.league.royal.championship": "res://assets/leagues/royal/backdrop.league.royal.championship.tres",
+  "lane_visual.lane_condition.house_oil": "res://assets/leagues/royal/lane_visual.lane_condition.house_oil.tres",
+  "lane_visual.lane_condition.inlay": "res://assets/leagues/royal/lane_visual.lane_condition.inlay.tres",
+  "lane_visual.lane_condition.crowned": "res://assets/leagues/royal/lane_visual.lane_condition.crowned.tres",
+  "backdrop.ui.royal.normal": "res://assets/ui/backdrops/royal_normal.tscn",
+  "backdrop.ui.royal.reduced": "res://assets/ui/backdrops/royal_reduced.tscn",
+  "trophy.royal": "res://assets/clubhouse/trophy.royal.png"
+ },
+ "note": "E22-L04: Royal's live theme. The nine painted rooms, the trophy, the rivals and their plaques are Nano art (docs/art/briefs/ROYAL-NANO-prompts.md). The lane finishes (House Oil, Brass Inlay, the Crowned Lane; assets/leagues/royal/lane.gdshader), the pin deck, the flank backdrop (assets/ui/backdrops/royal_palace.gd), the celebrations and the stings are Claude's, drawn in code. The music is the House track until the owner makes Royal's (owner, 2026-12-08).",
+ "celebrations": {
+  "strike": [
+   "res://assets/ui/alley_screen/royal/strike_fanfare.tscn",
+   "res://assets/ui/alley_screen/royal/strike_coronation.tscn",
+   "res://assets/ui/alley_screen/royal/strike_knighted.tscn",
+   "res://assets/ui/alley_screen/royal/strike_fireworks.tscn",
+   "res://assets/ui/alley_screen/royal/strike_procession.tscn"
+  ],
+  "spare": [
+   "res://assets/ui/alley_screen/royal/spare_decree.tscn",
+   "res://assets/ui/alley_screen/royal/spare_seal.tscn",
+   "res://assets/ui/alley_screen/royal/spare_guard.tscn",
+   "res://assets/ui/alley_screen/royal/spare_chime.tscn",
+   "res://assets/ui/alley_screen/royal/spare_gauntlet.tscn"
+  ],
+  "boss_defeated": {
+   "rival.lord_tally": [
+    "res://assets/ui/alley_screen/royal/boss_lord_tally_ledger.tscn",
+    "res://assets/ui/alley_screen/royal/boss_lord_tally_uncapped.tscn"
+   ],
+   "rival.herald": [
+    "res://assets/ui/alley_screen/royal/boss_herald_trumpet.tscn",
+    "res://assets/ui/alley_screen/royal/boss_herald_out_of_order.tscn"
+   ],
+   "rival.duchess": [
+    "res://assets/ui/alley_screen/royal/boss_duchess_curtain.tscn",
+    "res://assets/ui/alley_screen/royal/boss_duchess_fan.tscn"
+   ],
+   "rival.duchess_champion": [
+    "res://assets/ui/alley_screen/royal/boss_duchess_champion_crowned.tscn",
+    "res://assets/ui/alley_screen/royal/boss_duchess_champion_throne.tscn"
+   ]
+  }
+ },
+ "celebration_sounds": {
+  "strike": "res://assets/ui/alley_screen/royal/strike.wav",
+  "spare": "res://assets/ui/alley_screen/royal/spare.wav",
+  "boss_defeated": "res://assets/ui/alley_screen/royal/boss_defeated.wav"
+ },
+ "celebrations_complete": true
+}

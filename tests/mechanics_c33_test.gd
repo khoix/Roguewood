@@ -10,7 +10,7 @@ extends RefCounted
 ## - Royal Mint: on a strike, $1 per material down, at most $3;
 ## - the goals: head_first (Head of the Table, 10), one_and_done_strikes (One Shot, 5),
 ##   crown_strikes (Crown Jewels, 1).
-## They stay out of House, Neon and Salvage (ContentSet.PENDING) until E22-L04.
+## E22-L04 made Royal live: they are in every production catalogue, shared once unlocked.
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Builder = preload("res://src/rules/frame_builder.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
@@ -34,8 +34,8 @@ static func run() -> Array[String]:
 	var items := {}
 	for item in catalogue.items:
 		items[item.id] = item
-	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 0.0 and items[id].unlock.kind == "initial"),
-		"the seven are in the Royal fixture's catalogue, implemented, initial and not yet offered", failures)
+	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 1.0 and items[id].unlock.kind == "mastery"),
+		"the seven are in the Royal fixture's catalogue, implemented, unlocked by mastery and offered (E22-L04)", failures)
 	_pending(failures)
 	if not IDS.all(func(id): return items.has(id)):
 		return failures
@@ -98,14 +98,14 @@ static func _payouts(result: Dictionary) -> int:
 		if e.op == "payout": n += int(e.amount)
 	return n
 
+## E22-L04: Royal is live, and its items are shared once unlocked (as Salvage's).
 static func _pending(failures: Array[String]) -> void:
-	for set_id in ["house", "neon", "salvage", "slice"]:
+	for set_id in ["house", "neon", "salvage", "royal", "slice"]:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(not IDS.any(func(id): return id in ids), "%s: none of the seven is in its catalogue" % set_id, failures)
-	_expect(IDS.all(func(id): return id in ContentSet.PENDING.get("league.royal", [])), "ContentSet.PENDING lists the seven under Royal", failures)
+		_expect(IDS.all(func(id): return id in ids), "%s: all of them are in its catalogue" % set_id, failures)
+	_expect(not ContentSet.PENDING.has("league.royal"), "ContentSet.PENDING no longer lists Royal", failures)
 	var graph: Dictionary = ContentSet.career_graph()
-	_expect(graph.errors.is_empty() and not graph.catalogue.items.any(func(i): return i.id in IDS), "the production Career graph leaves them out", failures)
-	_expect(not graph.objectives.any(func(o): return String(o.id) in ["mastery.head_of_the_table", "mastery.one_shot", "mastery.crown_jewels"]), "and no Goals board shows Royal's goals yet", failures)
+	_expect(graph.errors.is_empty() and IDS.all(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph has them", failures)
 
 static func _orb(catalogue: Dictionary, items: Dictionary, failures: Array[String]) -> void:
 	_expect(float(items["ball.orb"].get("physics", {}).get("spin_response", 1.0)) == 0.7, "the Orb Ball hooks 0.7×", failures)
@@ -115,8 +115,8 @@ static func _orb(catalogue: Dictionary, items: Dictionary, failures: Array[Strin
 	r = _resolve(catalogue, _loadout(), _with_ball(_strike(LED_BY_2), "ball.orb"))
 	_expect(r.ok and r.mult == plain.mult, "led by pin 2: nothing", failures)
 	var cap := RivalRules.frame_context(["boss_rule.mult_cap"], {})
-	r = _resolve(catalogue, _loadout({}, ["charm.pin_counter", "charm.pin_counter"]), _with_ball(_strike(), "ball.orb"), cap)
-	_expect(r.ok and r.mult == 20.0, "Mult Cap holds it (%s)" % str(r.get("mult")), failures)
+	r = _resolve(catalogue, _loadout({}, ["charm.pin_counter", "charm.pin_counter", "charm.pin_counter"]), _with_ball(_strike(), "ball.orb"), cap)
+	_expect(r.ok and r.mult == 30.0, "Mult Cap holds it (%s)" % str(r.get("mult")), failures)
 
 static func _chamberlain(catalogue: Dictionary, failures: Array[String]) -> void:
 	var c := "charm.chamberlain"

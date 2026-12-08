@@ -73,8 +73,8 @@ static func _shipped_graphs(failures: Array[String]) -> void:
 		"The Proprietor unlocks House Special, Old Lou Wood Grain, and the House title the Tournament Kit", failures)
 	_expect(production.items_by_gate.get("gate.surveyor_cleared") == ["charm.encore"] and production.items_by_gate.get("gate.custodian_cleared") == ["charm.standing_order"],
 		"the slice's boss gates unlock Encore and Standing Order", failures)
-	_expect(production.objectives.size() == 9 and production.gates.size() == 26, "nine mastery objectives and 26 gates (eight of them the Neon League's, eight Salvage's, E22-L03)", failures)
-	_expect(production.availability.charm == {"initial": 45, "locked": 19} and production.availability.pin == {"initial": 13, "locked": 5} and production.availability.ball == {"initial": 8, "locked": 4}, "availability report: 45 Charms initially, 19 locked; 13 pins, with Crown, Tempo, Compass, Polished and Alloy locked; 8 balls, with Oilskin, Laser, Comet and Rebuilt locked (the Neon and Salvage rewards wait for their rivals and goals)", failures)
+	_expect(production.objectives.size() == 12 and production.gates.size() == 34, "twelve mastery objectives and 34 gates (eight of them the Neon League's, eight Salvage's, eight Royal's, E22-L04)", failures)
+	_expect(production.availability.charm == {"initial": 51, "locked": 25} and production.availability.pin == {"initial": 16, "locked": 7} and production.availability.ball == {"initial": 9, "locked": 6}, "availability report: 51 Charms initially, 25 locked; 16 pins, with Crown, Tempo, Compass, Polished, Alloy, Throne and Signet locked; 9 balls, with Oilskin, Laser, Comet, Rebuilt, Regent and Orb locked (the Neon, Salvage and Royal rewards wait for their rivals and goals)", failures)
 	var lab := ContentSet.career_graph(ContentSet.LAB_UNLOCKS)
 	_expect(lab.errors.is_empty() and lab.items_by_gate.get("gate.lab_rival") == ["pin.lab_lead"], "the lab fixture graph validates", failures)
 	_expect(Graph.build(_world().registry, _world().catalogue, _world().sources).errors.is_empty(), "the synthetic world validates", failures)

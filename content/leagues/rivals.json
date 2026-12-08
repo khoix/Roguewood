@@ -98,7 +98,7 @@
       "initials": "LT",
       "rule": "boss_rule.mult_cap",
       "league": "league.royal",
-      "signature": "Keeps the books: Mult stops at 20."
+      "signature": "Keeps the books: Mult stops at 30."
     },
     {
       "id": "rival.herald",

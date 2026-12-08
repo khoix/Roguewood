@@ -10,7 +10,7 @@ extends RefCounted
 ##   (context `decree`), before Dull Pins;
 ## - Royal Warrant: the first offer of every visit and reroll is a positional item;
 ## - Treasury: for interest, each non-Wood rack pin counts as $3 held.
-## They stay out of House, Neon and Salvage (ContentSet.PENDING) until E22-L04.
+## E22-L04 made Royal live: they are in every production catalogue, shared once unlocked.
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Builder = preload("res://src/rules/frame_builder.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
@@ -35,8 +35,8 @@ static func run() -> Array[String]:
 	var items := {}
 	for item in catalogue.items:
 		items[item.id] = item
-	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 0.0 and items[id].unlock.kind == "initial"),
-		"the seven are in the Royal fixture's catalogue, implemented, initial and not yet offered", failures)
+	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 1.0 and items[id].unlock.kind == "initial"),
+		"the seven are in the Royal fixture's catalogue, implemented, initial and offered (E22-L04)", failures)
 	_pending(failures)
 	if not IDS.all(func(id): return items.has(id)):
 		return failures
@@ -82,13 +82,14 @@ static func _gain(catalogue: Dictionary, charm: String, reports: Array, key: Str
 	var without := _resolve(catalogue, _loadout(), reports)
 	return float(with[key]) - float(without[key]) if with.ok and without.ok else -1.0
 
+## E22-L04: Royal is live, and its items are shared once unlocked (as Salvage's).
 static func _pending(failures: Array[String]) -> void:
-	for set_id in ["house", "neon", "salvage", "slice"]:
+	for set_id in ["house", "neon", "salvage", "royal", "slice"]:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(not IDS.any(func(id): return id in ids), "%s: none of the seven is in its catalogue (no shop, no collection)" % set_id, failures)
-	_expect(IDS.all(func(id): return id in ContentSet.PENDING.get("league.royal", [])), "ContentSet.PENDING lists the seven under Royal", failures)
+		_expect(IDS.all(func(id): return id in ids), "%s: all of them are in its catalogue" % set_id, failures)
+	_expect(not ContentSet.PENDING.has("league.royal"), "ContentSet.PENDING no longer lists Royal", failures)
 	var graph: Dictionary = ContentSet.career_graph()
-	_expect(graph.errors.is_empty() and not graph.catalogue.items.any(func(i): return i.id in IDS), "the production Career graph leaves them out", failures)
+	_expect(graph.errors.is_empty() and IDS.all(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph has them", failures)
 
 static func _rear_guard(catalogue: Dictionary, failures: Array[String]) -> void:
 	var c := "charm.rear_guard"
@@ -117,7 +118,7 @@ static func _rank_and_file(catalogue: Dictionary, failures: Array[String]) -> vo
 	_expect(_gain(catalogue, c, _frame([2, 4, 7], [2, 4, 7]), "mult") == 0.0, "no whole row: nothing", failures)
 	var cap := RivalRules.frame_context(["boss_rule.mult_cap"], {})
 	var r := _resolve(catalogue, _loadout({}, ["charm.pin_counter", "charm.pin_counter", c]), _strike(), cap)
-	_expect(r.ok and float(r.mult) == 20.0, "Mult Cap holds it at 20 (%s)" % str(r.get("mult")), failures)
+	_expect(r.ok and float(r.mult) == 30.0, "Mult Cap holds it at 30 (%s)" % str(r.get("mult")), failures)
 
 static func _at(roll_index: int, rules: Array, actions: Array = [], thrown: int = 0) -> Dictionary:
 	return {"roll_index": roll_index, "thrown": thrown, "boss": true, "rules": rules, "rack": {}, "run": null, "actions": actions, "mended": false}
@@ -170,11 +171,8 @@ static func _spot_value(result: Dictionary, spot: int) -> float:
 	return total
 
 static func _warrant(content: Dictionary, failures: Array[String]) -> void:
-	# Royal's positional items are offered once Royal is live; here the fixture's
-	# catalogue with their weight set, as E22-L04 will.
+	# Royal's positional items are offered now Royal is live (E22-L04).
 	var catalogue: Dictionary = content.catalogue.duplicate(true)
-	for item in catalogue.items:
-		if item.id in ContentSet.PENDING["league.royal"]: item.pool_weight = 1
 	var positional := func(id): return Upgrades.POSITIONAL in content.catalogue.items.filter(func(i): return i.id == id)[0].synergy_tags
 	var seen_positional := 0
 	var seen_other_category := false
