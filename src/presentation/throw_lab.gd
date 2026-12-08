@@ -1826,7 +1826,7 @@ func _checkpoint(phase: String) -> void:
 		"result": _result_view if phase == "division_over" else null}
 	var saving := Time.get_ticks_usec()
 	var payload := Snapshot.build({"attempt": attempt, "seed": equipment_seed, "phase": phase, "lab": lab, "run": run, "shop": shop,
-		"division": division, "equipment": equipment, "career_attempt": career_attempt}, _content, content.id)
+		"division": division, "equipment": equipment, "career_attempt": career_attempt, "kit_id": String(content.get("kit", {}).get("id", ""))}, _content, content.id)
 	var errors: Array[String] = save_store.write("attempt", payload)
 	_span("save", saving)
 	if not errors.is_empty():

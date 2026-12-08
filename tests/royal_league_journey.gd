@@ -61,9 +61,13 @@ func _run() -> void:
 	await _wait_for(func(): return scene.clubhouse.room_color.is_equal_approx(carousel.LOOKS.royal.room), "the Clubhouse in Royal's colours")
 	_check(not scene.enter.disabled and scene.content.id == "royal" and scene.details.text == "The lanes are waiting." and carousel.entries[ROYAL_INDEX].subtitle == "New League",
 		"with the House title the Royal League opens (%s)" % scene.details.text)
-	_check(scene.content.divisions.size() == 8 and scene.kit.item_count == 2 and scene.kit.get_item_text(0) == "Royal Kit" and not scene.kit.is_item_disabled(0)
+	_check(scene.content.divisions.size() == 8 and scene.kit.item_count == 4 and scene.kit.get_item_text(0) == "Royal Kit" and not scene.kit.is_item_disabled(0)
 		and scene.kit.get_item_text(1) == "Court Kit · win the Royal League title" and scene.kit.is_item_disabled(1),
 		"KIT-FIX: the Royal Kit is open; the Court Kit names its own gate (%s)" % scene.kit.get_item_text(1))
+	# KIT-1: the House title that opened Royal carries both House kits, after Royal's own.
+	_check(scene.kit.get_item_text(2) == "House Kit · House League" and scene.kit.get_item_text(3) == "Tournament Kit · House League"
+		and not scene.kit.is_item_disabled(2) and not scene.kit.is_item_disabled(3),
+		"KIT-1: the House title carries the House and Tournament Kits into Royal (%s, %s)" % [scene.kit.get_item_text(2), scene.kit.get_item_text(3)])
 	await _board_capture("j22r_board")
 	await _focus_accept(scene.enter)
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "throw lab ready")

@@ -16,7 +16,9 @@ extends RefCounted
 ##   totals         metric -> count over normal attempts (cumulative objectives)
 ##   tally          the attempt being counted: {uid, frame, practice, counts, materials}
 ##   records        league id -> {attempts, practice_attempts, best_division,
-##                  best_total, best_frame, practice_best_frame, wins}
+##                  best_total, best_frame, practice_best_frame, wins, deep_runs}
+##                  (KIT-1: deep_runs counts normal attempts that played a frame in
+##                  Division DEEP_DIVISION or later; absent in older records)
 ##   items          item id -> {first_attempt, attempts, league_wins, last_attempt,
 ##                  last_win}: discovered items and their history
 ##   tracked        up to three objective ids the player follows (E16; optional,
@@ -33,6 +35,7 @@ const SCHEMA_VERSION := 2
 const MODDED_PINS := 5 # E18-C28: Full Kit's rack (owner, 2026-11-30)
 const COUNTED := ["strikes", "spares", "curved_strikes", "controlled_curves", "rescues", "modded_strikes", "rust_strikes",
 	"head_first", "one_and_done_strikes", "crown_strikes"]
+const DEEP_DIVISION := 4 # KIT-1 (owner, 2026-12-08): a run "of D4 or more"
 const CROWN_JEWELS := ["pin.ruby", "pin.gold", "pin.throne"] # E18-C33: Crown Jewels' rack (owner, 2026-12-07)
 
 static func fresh() -> Dictionary:
@@ -141,7 +144,7 @@ static func record_items(career: Dictionary, ids: Array, uid: int) -> bool:
 static func _record(career: Dictionary, league_id: String) -> Dictionary:
 	if not career.records.has(league_id):
 		career.records[league_id] = {"attempts": 0, "practice_attempts": 0, "best_division": 0, "best_total": 0, "best_frame": 0,
-			"practice_best_frame": 0, "wins": 0}
+			"practice_best_frame": 0, "wins": 0, "deep_runs": 0}
 	return career.records[league_id]
 
 ## A frame banked in attempt uid. stats: frame_stats() of the frame. context:
@@ -170,6 +173,9 @@ static func bank_frame(career: Dictionary, uid: int, frame_number: int, stats: D
 	record.best_frame = maxi(int(record.best_frame), int(context.get("frame_score", 0)))
 	record.best_total = maxi(int(record.best_total), int(context.get("total", 0)))
 	record.best_division = maxi(int(record.best_division), int(context.get("division", 0)))
+	if int(context.get("division", 0)) >= DEEP_DIVISION and not bool(tally.get("deep", false)):
+		tally["deep"] = true # once per attempt
+		record["deep_runs"] = int(record.get("deep_runs", 0)) + 1
 	for metric in COUNTED:
 		var n := int(stats.get(metric, 0))
 		tally.counts[metric] = int(tally.counts.get(metric, 0)) + n

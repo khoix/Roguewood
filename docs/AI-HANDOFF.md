@@ -316,7 +316,7 @@ Base: `claude/roguewood-build` at the "Wave 17 closed" commit. Codex merges it i
         - Scrapyard Kit (`gate.salvage_champion`): Polished Pins at 1 to 3, Chain Pin at 5, two Rebuilt and two Hammer Balls, $6.
     - **Mult Cap 25** (owner): 20 failed the title floor with the new Royal Kit (5%), and 30 made Royal the easiest League.
     - `qa.py balance` 24 of 24. **Neon novice D1 sits at its 45% floor** (56% before); see the handoff.
-    - **Still to do:** the kit art (K1: Royal and Court; K2: Afterglow and Scrapyard; K3: the Salvage Kit revised), integrated when the owner's images arrive.
+    - **Kit art (done):** K1 (Royal and Court), K2 (Afterglow and Scrapyard) and K3 (the Salvage Kit revised), integrated 2026-12-08.
   - [ ] **W18-7, KIT-1, kits carry across Leagues** (after KIT-2, so its balance check covers the new kits): the picker (the League's own kits first, then every other unlocked kit marked with its home League; locked kits from other Leagues hidden or shown locked, proposed to the owner), the Career unlocks, a balance check of every kit and League pairing, a journey across a real restart.
   - [ ] **W18-8, AV-R4, effects and sound for Royal's items** (Claude, as W17-2 was for Salvage's mastery items): activations and sounds for the 27 items and the kits, with reduced motion; `effects_audio` set where they land; an art journey.
   - [ ] **W18-9, WEB-SIZE, the Web pack measured:** `qa.py web` prints `index.pck`'s size on its PASS line, so CI records it; Royal's pack size (and pack 2's) recorded against the 60 MB budget. W18-4 could only show it was under the budget.

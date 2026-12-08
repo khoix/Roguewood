@@ -12,8 +12,8 @@
   - Salvage Kit "with a Chain Pin".
   - Title kits accepted, with a Chain Pin added to the Scrapyard Kit at $6.
 - **Owner:** Claude. **Reviewer:** the repository owner, by PR.
-- **State:** loadouts, rules, tests and balance done; **the kit art is waiting for the owner's Nano images** (docs/art/briefs/KIT-2-NANO-prompts.md).
-- **Branch:** `claude/roguewood-build` (PR #110).
+- **State:** DONE (2026-12-08): loadouts, rules, tests, balance and the kits' Nano art.
+- **Branch:** `claude/roguewood-build` (PR #111).
 
 ## The kits
 | Kit | Unlock | Pins | Balls | $ |

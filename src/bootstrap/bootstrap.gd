@@ -23,6 +23,7 @@ const PlayerData = preload("res://src/persistence/player_data.gd")
 const DataFiles = preload("res://src/platform/data_files.gd")
 const ConfirmOverlay = preload("res://src/presentation/confirm_overlay.gd")
 const TutorialCoach = preload("res://src/presentation/tutorial_coach.gd")
+const KitCarry = preload("res://src/career/kit_carry.gd")
 ## UI-13: the tutorial's practice lane always deals the same cards.
 const TUTORIAL_SEED := 7
 ## Every new run in the real game gets its own random seed and the next run number
@@ -43,6 +44,8 @@ var league: OptionButton
 var carousel: Control # UI-75: the League cards; `league` keeps the choice
 var run_actions: HBoxContainer
 var kit: OptionButton
+var kit_entries: Array = [] # KIT-1: the picker's rows (KitCarry.picker), one per kit item
+var kit_entries_set := "" # the content set they were listed for
 var panel: VBoxContainer
 ## UI-5 (owner, 2026-11-10): one menu button on every match screen, beside the top
 ## bar, in place of a row of session buttons. Its sheet lists the entries; more can
@@ -1061,6 +1064,10 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 	if content.id == "campaign": content = ContentSet.load_set("campaign", int(saved.get("seed", attempt)))
 	if saved.is_empty():
 		content.kit = _chosen_kit()
+	elif not String(saved.get("kit_id", "")).is_empty():
+		# KIT-1: a resumed attempt keeps the kit it began with, from whichever League.
+		var resumed := ContentSet.find_kit(String(saved.kit_id), content.id)
+		if not resumed.is_empty(): content.kit = resumed
 	session = {"schema_version": 1, "seed": run_seed, "attempt": attempt, "league_id": String(content.get("league_id", "league.house")) if content.id != "campaign" else "league.house", "kit_id": content.kit.get("id", "kit.house"),
 		"content": content.id, "division": 1, "match": 1, "frame": 1, "score": 0, "money": int(content.kit.get("money", 6))}
 	if not saved.is_empty():
@@ -1287,17 +1294,26 @@ static func _card_art(path: String, side: int) -> Texture2D:
 ## E22-L01: the League's kits; one that waits for a gate (the Tournament Kit, the
 ## House title) is listed but disabled until the Career has earned it. KIT-FIX
 ## (E22-L04): its label names its own gate, so the Court Kit reads "win the Royal
-## League title".
+## League title". KIT-1 (W18-7): then every other live League's kit that carries
+## (KitCarry), marked with its home League: "Afterglow Kit · Neon League". The choice
+## follows the kit's id across Leagues when it is listed in both.
 func _refresh_kits() -> void:
-	var chosen: int = maxi(kit.selected, 0)
+	var chosen_id := ""
+	if kit.selected >= 0 and kit.selected < kit_entries.size():
+		chosen_id = String(kit_entries[kit.selected].kit.get("id", ""))
 	kit.clear()
-	var kits: Array = content.get("kits", [content.kit])
-	for i in kits.size():
-		var entry: Dictionary = kits[i]
-		var open := _kit_open(entry)
-		kit.add_item(entry.get("name", "House Kit") + ("" if open else " · " + kit_lock(career_graph, str(entry.get("unlock", "")))))
-		kit.set_item_disabled(i, not open)
-	kit.select(chosen if chosen < kits.size() and not kit.is_item_disabled(chosen) else 0)
+	kit_entries = KitCarry.picker(content.id, content.get("kits", [content.kit]), career, career_graph)
+	kit_entries_set = content.id
+	var select := 0
+	for i in kit_entries.size():
+		var entry: Dictionary = kit_entries[i]
+		var name := String(entry.kit.get("name", "House Kit"))
+		if not entry.own: name += " · " + String(entry.home_name)
+		elif not entry.open: name += " · " + kit_lock(career_graph, str(entry.kit.get("unlock", "")))
+		kit.add_item(name)
+		kit.set_item_disabled(i, not entry.open)
+		if entry.open and String(entry.kit.get("id", "")) == chosen_id: select = i
+	kit.select(select)
 
 ## How to earn a locked kit: the title of the League whose championship gate it waits
 ## for, else the gate's name.
@@ -1308,14 +1324,12 @@ static func kit_lock(graph: Dictionary, gate: String) -> String:
 			return "win the %s title" % league.get("name", league_id)
 	return "needs " + String(graph.get("gates", {}).get(gate, {}).get("name", gate))
 
-func _kit_open(entry: Dictionary) -> bool:
-	var unlock: String = str(entry.get("unlock", "initial"))
-	return unlock == "initial" or unlock in career.get("unlocked", [])
-
 func _chosen_kit() -> Dictionary:
 	var kits: Array = content.get("kits", [content.kit])
-	var index: int = kit.selected if kit.selected >= 0 and kit.selected < kits.size() else 0
-	return kits[index] if _kit_open(kits[index]) else kits[0]
+	# The tutorial and How to Play's practice lane play their own kit, not the picker's.
+	if kit_entries_set == content.id and kit.selected >= 0 and kit.selected < kit_entries.size() and kit_entries[kit.selected].open:
+		return kit_entries[kit.selected].kit
+	return kits[0]
 
 func _clear_lab() -> void:
 	if lab:

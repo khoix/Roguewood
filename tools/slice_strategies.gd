@@ -25,7 +25,9 @@ extends SceneTree
 ## E13 model, unchanged); the `smart` strategy buys whatever a real frame says is worth
 ## most per dollar (the closest stand-in for a thinking player); every report records
 ## where runs end, the money each source paid and what was bought when.
-## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon|salvage|royal] [--profile=average]
+## KIT-1 (W18-7): `--kit=<kit id>` starts every attempt with that kit, from any live
+## League (ContentSet.find_kit), for `qa.py kits`' kit and League pairings.
+## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon|salvage|royal] [--profile=average] [--kit=kit.neon]
 const ContentSet = preload("res://src/rules/content_set.gd")
 const League = preload("res://src/rules/league_run.gd")
 const RunInventory = preload("res://src/rules/run_inventory.gd")
@@ -136,12 +138,18 @@ func _init() -> void:
 	var profile_name := "average"
 	var only: Array = []
 	var targets_path := ""
+	var kit_id := ""
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--kit="): kit_id = arg.get_slice("=", 1)
 		if arg.begins_with("--content="): set_id = arg.get_slice("=", 1)
 		if arg.begins_with("--profile="): profile_name = arg.get_slice("=", 1)
 		if arg.begins_with("--only="): only = Array(arg.get_slice("=", 1).split(","))
 		if arg.begins_with("--targets="): targets_path = arg.get_slice("=", 1)
-	var report := simulate(runs, unlocked, set_id, profile_name, only, targets_path)
+	var report := simulate(runs, unlocked, set_id, profile_name, only, targets_path, kit_id)
+	if report.is_empty():
+		printerr("unknown kit: " + kit_id)
+		quit(1)
+		return
 	print(JSON.stringify(report.summary, "  "))
 	if not out.is_empty():
 		var file := FileAccess.open(out, FileAccess.WRITE)
@@ -165,9 +173,12 @@ static func strategies(set_id: String) -> Dictionary:
 
 ## only: run just these strategies. targets_path: a JSON [[opener, feature, boss], …]
 ## per Division that replaces the content's targets (E24a's curve search).
-static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice", profile_name: String = "average", only: Array = [], targets_path: String = "") -> Dictionary:
+static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice", profile_name: String = "average", only: Array = [], targets_path: String = "", kit_id: String = "") -> Dictionary:
 	profile = PROFILES.get(profile_name, PROFILES.average)
 	var content := ContentSet.load_set(set_id)
+	if not kit_id.is_empty():
+		content.kit = ContentSet.find_kit(kit_id, set_id)
+		if content.kit.is_empty(): return {}
 	if not targets_path.is_empty():
 		var curve: Array = JSON.parse_string(FileAccess.get_file_as_string(targets_path))
 		for d in mini(curve.size(), content.divisions.size()):
@@ -179,7 +190,7 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 	var summary := {"runs": runs, "career_unlocks": unlocked, "targets": content.divisions.map(func(d): return d.matches.map(func(m): return int(m.target))),
 		"outcome_model": {"strike": STRIKE, "ball_strike": BALL_STRIKE, "curve_strike": CURVE_STRIKE, "hook_overcurve": HOOK_OVERCURVE,
 			"anchor_strike": ANCHOR_STRIKE, "pocket": profile.pocket, "spare": profile.spare, "leave_one": LEAVE_ONE, "first_roll_count": "%d-%d uniform" % profile.first, "accuracy": profile.grades},
-		"profile": profile_name, "strategies": {}}
+		"profile": profile_name, "kit": String(content.kit.get("id", "")), "strategies": {}}
 	summary.outcome_model.strike = profile.strike
 	if set_id == "neon":
 		summary["content"] = set_id

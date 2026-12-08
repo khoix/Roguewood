@@ -57,6 +57,25 @@ const SETS := {
 	# J03C29 only (E18-C29): the Royal rules and lanes on three short Divisions.
 	"royal_c29": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/royal_c29_league.json", "unlocks": "res://content/fixtures/royal_c29_unlocks.json"},
 }
+## KIT-1 (W18-7): the live Leagues whose kits can carry into one another, in board order.
+const LEAGUES := ["house", "neon", "salvage", "royal"]
+
+## A League's kits as its spec lists them (the first is its starter), without loading
+## the whole set. [] for a set that is not a League.
+static func league_kits(set_id: String) -> Array:
+	var path: String = SETS.get(set_id, {}).get("league", "")
+	if path.is_empty(): return []
+	var spec: Variant = Contracts.read_json(path)
+	if not spec is Dictionary: return []
+	return spec.get("kits", [spec.get("kit", {})]).filter(func(k): return k.has("pins"))
+
+## The kit with this id in `set_id`'s League or, failing that, any live League's.
+static func find_kit(kit_id: String, set_id: String) -> Dictionary:
+	for id in [set_id] + LEAGUES:
+		for kit in league_kits(id):
+			if String(kit.get("id", "")) == kit_id: return kit
+	return {}
+
 ## E18-C23: items written for a League that is not live yet. Every other content set
 ## leaves them out (no shop offers them, the collection does not list them), so House
 ## and Neon stay as they are (owner, 2026-11-23); that League's own sets, and its test
