@@ -180,7 +180,7 @@ Each object fills about 70% of its cell's height, centred, with clear empty spac
 
 ## Image 10: the Royal Kit and the Court Kit
 
-**On hold** (owner, 2026-12-08: why do Royal's kits hold only other Leagues' items?). The loadouts below are E17-L04's, written before any Royal item existed. Claude has proposed Royal loadouts; this prompt is rewritten once the owner settles them. Do not generate it yet.
+**On hold** (owner, 2026-12-08: why do Royal's kits hold only other Leagues' items?). The loadouts below are E17-L04's, written before any Royal item existed. The owner moved the rework of every kit outside House to KIT-2 (2026-12-08); this prompt is rewritten there, once the loadouts are settled. Do not generate it yet.
 Aspect ratio 16:9. Attach: ref-kits.png, ref-royal-kit-items.png, ref-court-kit-items.png
 
 ```
