@@ -97,18 +97,24 @@ static func _specialists(royal: Dictionary, failures: Array[String]) -> void:
 	var tagged: Array = ROYAL.filter(func(id): return royal.specialists.tags.any(func(t): return t in items[id].synergy_tags))
 	_expect(not tagged.is_empty() and tagged.all(func(id): return biased.pool_weight(items[id]) == 2.0), "a specialist counts twice in Royal: %s" % str(tagged), failures)
 
-## The Nano art: the thirteen items with sheets have every art slot (pins and balls their
-## in-play look) and the flag; the rivals have sheets and plaques.
+## The Nano art: all 27 items (pack 1's 13, W18-5's 14) have every art slot (pins and
+## balls their in-play look) and the flag; the rivals have sheets and plaques; the three
+## mastery goals have their Clubhouse ribbons.
 static func _art(items: Dictionary, failures: Array[String]) -> void:
 	var drawn := ["pin.page", "pin.throne", "pin.marble", "pin.coffer", "ball.regent", "ball.scepter", "pin_mod.sash", "pin_mod.spearhead",
-		"consumable.heralds_call", "charm.bookends", "charm.precedence", "charm.heirloom", "charm.coronation"]
+		"consumable.heralds_call", "charm.bookends", "charm.precedence", "charm.heirloom", "charm.coronation",
+		"ball.orb", "pin.signet", "consumable.second_audience", "consumable.royal_decree", "shop_upgrade.royal_warrant", "shop_upgrade.treasury",
+		"charm.chamberlain", "charm.rear_guard", "charm.sentries", "charm.rank_and_file", "charm.single_combat", "charm.grace", "charm.regalia", "charm.royal_mint"]
 	for id in drawn:
 		var a: Dictionary = items[id].assets
 		var slots := ["icon", "card", "rarity_treatment", "reduced_motion"] + (["in_play"] if items[id].category in ["pin", "ball"] else [])
 		_expect(items[id].completeness.artwork and slots.all(func(s): return ResourceLoader.exists(a[s])), "%s: its Nano art resolves" % id, failures)
-	_expect(ROYAL.filter(func(id): return items[id].completeness.artwork).size() == 13, "the other fourteen still show the marked placeholder (a later Nano pack)", failures)
-	var throne: Material = load(items["pin.throne"].assets.in_play)
-	_expect(throne is ShaderMaterial and int(throne.get_shader_parameter("identity")) == 1 and not "TIME" in throne.shader.code, "the Throne Pin's in-play look is static", failures)
+	_expect(drawn.size() == 27 and ROYAL.all(func(id): return id in drawn), "every Royal item has its Nano art", failures)
+	for look in [["pin.throne", 1], ["ball.orb", 6], ["pin.signet", 7]]:
+		var material: Material = load(items[look[0]].assets.in_play)
+		_expect(material is ShaderMaterial and int(material.get_shader_parameter("identity")) == look[1] and not "TIME" in material.shader.code, "%s's in-play look is its own, and static" % look[0], failures)
+	for goal in ["head_of_the_table", "one_shot", "crown_jewels"]:
+		_expect(ResourceLoader.exists("res://assets/clubhouse/ribbon.%s.png" % goal), "mastery.%s has its Clubhouse ribbon" % goal, failures)
 	for rival in RIVALS:
 		_expect(RivalArt.portrait(rival, "defeated") != null and ResourceLoader.exists("res://assets/clubhouse/plaque.%s.png" % rival.trim_prefix("rival.")),
 			"%s has its sheet and plaque" % rival, failures)
