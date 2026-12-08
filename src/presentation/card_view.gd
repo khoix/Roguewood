@@ -323,6 +323,11 @@ const SHORT := {
 	"ball.scepter": {"detail": "Head pin first"},
 	"charm.precedence": {"detail": "Head pin first"},
 	"charm.heirloom": {"detail": "Costs 2 Mult"},
+	# E18-C32 (DC-R3)
+	"charm.rear_guard": {"detail": "Back row all down"}, "charm.sentries": {"detail": "Both corners down"},
+	"charm.rank_and_file": {"detail": "Per row cleared"},
+	"consumable.second_audience": {"hint": "Second roll"}, "consumable.royal_decree": {"hint": "A pin ×2 Value"},
+	"shop_upgrade.royal_warrant": {"hint": "Positional first"}, "shop_upgrade.treasury": {"hint": "Pins as savings"},
 }
 
 ## The short rule for a card face: an icon (value, mult, money or the category),

@@ -60,10 +60,11 @@ func ineligibility(item: Dictionary, inventory) -> String:
 		return "incompatible with owned items"
 	return ""
 
-func _pool(categories: Array, inventory, excluded: Array, slot: int = -1) -> Array:
+func _pool(categories: Array, inventory, excluded: Array, slot: int = -1, positional: bool = false) -> Array:
 	var pool: Array = []
 	for item in _catalogue.get("items", []):
-		if item.category in categories and item.id not in excluded and ineligibility(item, inventory).is_empty() and (slot != SPECIALIST or is_specialist(item)):
+		if item.category in categories and item.id not in excluded and ineligibility(item, inventory).is_empty() and (slot != SPECIALIST or is_specialist(item)) \
+				and (not positional or Upgrades.POSITIONAL in item.get("synergy_tags", [])):
 			pool.append(item)
 	return pool
 
@@ -129,17 +130,23 @@ func reprice(inventory) -> void:
 			offer.price = _price(inventory.item(offer.item_id), inventory)
 
 ## Category first, then rarity among those present, then pool weight.
+## E18-C32: with a Royal Warrant the first slot draws from the positional items of
+## every ordinary category (as the Charm slot would, when none is eligible).
 func _pick_slot(slot: int, inventory, excluded: Array) -> Dictionary:
+	var warrant := slot == 0 and Upgrades.owned(inventory, "positional_offer") \
+		and not _pool(EXTRA_CATEGORIES, inventory, excluded, slot, true).is_empty()
 	var categories: Array = []
-	for category in _categories(slot):
-		if not _pool([category], inventory, excluded, slot).is_empty():
+	for category in (EXTRA_CATEGORIES if warrant else _categories(slot)):
+		if not _pool([category], inventory, excluded, slot, warrant).is_empty():
 			categories.append(category)
 	var entry := {"visit": visit, "reroll": rerolls, "slot": slot, "category": "", "rarity": "", "eligible": 0, "item_id": ""}
+	if warrant:
+		entry["warrant"] = true
 	if categories.is_empty():
 		selection_log.append(entry)
 		return {}
 	var category: String = categories[_rng.randi_range(0, categories.size() - 1)]
-	var pool := _pool([category], inventory, excluded, slot)
+	var pool := _pool([category], inventory, excluded, slot, warrant)
 	var rarity := _roll_rarity(pool, Upgrades.rarity_weights(RARITY_WEIGHTS, inventory))
 	var choice := _weighted(pool.filter(func(i): return i.rarity == rarity))
 	entry.merge({"category": category, "rarity": rarity, "eligible": pool.size(), "item_id": choice.id}, true)

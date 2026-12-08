@@ -1,0 +1,158 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D27",
+ "status": "landed",
+ "note": "Royal League items, batch 3 (DC-R3): the rest of Royal's initial items. The last three of its six initial Charms: Rear Guard (the whole back row down), Sentries (both corners down) and Rank and File (Mult per row cleared, the new per count `rows_cleared`); the tactical cards Second Audience (a second roll under One and Done) and Royal Decree (one pin's Value doubled this frame), and the shop upgrades Royal Warrant (a positional first offer) and Treasury (non-Wood rack pins count toward interest). Written and landed together by E18-C32. They land with shop weight 0 and ContentSet.PENDING keeps them out of House, Neon and Salvage until E22-L04 sets their weights. Amounts and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "charm.rear_guard",
+   "landed_in": "E18-C32",
+   "design": {
+    "trigger": "+60 Value once, when 7, 8, 9 and 10 have all fallen this frame (a single payment, unlike House's Back Row, which pays per pin). Value is never capped: a Mult Cap answer for racks that clear the back.",
+    "primitives": [
+     "charm.add_value"
+    ],
+    "pool": "Initial Royal item (E17-L04's item plan). Until E22-L04 its shop weight is 0 and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "presentation_needs": "A line of four halberds behind a parapet; they lower together when the back row clears.",
+    "asset_ids": {
+     "icon": "icon.charm.rear_guard",
+     "card": "card.charm.rear_guard",
+     "in_play": "in_play.charm.rear_guard",
+     "rarity_treatment": "rarity_treatment.charm.rear_guard",
+     "activation": "activation.charm.rear_guard",
+     "sound": "sound.charm.rear_guard",
+     "reduced_motion": "reduced_motion.charm.rear_guard"
+    }
+   }
+  },
+  {
+   "id": "charm.sentries",
+   "landed_in": "E18-C32",
+   "design": {
+    "trigger": "+70 Value once, when both corners (7 and 10) have fallen this frame (unlike House's Corner Pockets, 25 per corner): a converted 7-10 or any strike.",
+    "primitives": [
+     "charm.add_value"
+    ],
+    "pool": "Initial Royal item (E17-L04's item plan). Until E22-L04 its shop weight is 0 and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "presentation_needs": "Two sentry boxes, one at each corner; their lanterns light when both corners fall.",
+    "asset_ids": {
+     "icon": "icon.charm.sentries",
+     "card": "card.charm.sentries",
+     "in_play": "in_play.charm.sentries",
+     "rarity_treatment": "rarity_treatment.charm.sentries",
+     "activation": "activation.charm.sentries",
+     "sound": "sound.charm.sentries",
+     "reduced_motion": "reduced_motion.charm.sentries"
+    }
+   }
+  },
+  {
+   "id": "charm.rank_and_file",
+   "landed_in": "E18-C32",
+   "design": {
+    "trigger": "+2 Mult for each row of the rack cleared this frame (the head pin; 2 and 3; 4 to 6; 7 to 10), the new per count `rows_cleared`: a strike is +8.",
+    "primitives": [
+     "charm.add_mult",
+     "count.rows_cleared"
+    ],
+    "pool": "Initial Royal item (E17-L04's item plan). Until E22-L04 its shop weight is 0 and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "presentation_needs": "Four ranks of tin soldiers; each rank salutes as its row clears.",
+    "asset_ids": {
+     "icon": "icon.charm.rank_and_file",
+     "card": "card.charm.rank_and_file",
+     "in_play": "in_play.charm.rank_and_file",
+     "rarity_treatment": "rarity_treatment.charm.rank_and_file",
+     "activation": "activation.charm.rank_and_file",
+     "sound": "sound.charm.rank_and_file",
+     "reduced_motion": "reduced_motion.charm.rank_and_file"
+    }
+   }
+  },
+  {
+   "id": "consumable.second_audience",
+   "landed_in": "E18-C32",
+   "design": {
+    "trigger": "Played before roll 1 in a match with One and Done: this frame gets its second roll (One and Done is lifted for it). The tactic `second_roll` (new).",
+    "primitives": [
+     "tactical.second_roll"
+    ],
+    "pool": "Initial Royal item (E17-L04's item plan). Until E22-L04 its shop weight is 0 and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "presentation_needs": "A gilt invitation with a second seal; the frame's second roll marker lights.",
+    "asset_ids": {
+     "icon": "icon.consumable.second_audience",
+     "card": "card.consumable.second_audience",
+     "in_play": "in_play.consumable.second_audience",
+     "rarity_treatment": "rarity_treatment.consumable.second_audience",
+     "activation": "activation.consumable.second_audience",
+     "sound": "sound.consumable.second_audience",
+     "reduced_motion": "reduced_motion.consumable.second_audience"
+    }
+   }
+  },
+  {
+   "id": "consumable.royal_decree",
+   "landed_in": "E18-C32",
+   "design": {
+    "trigger": "Played before roll 1: the player names a rack pin; every Value it adds this frame (its own, its modification's, copies and retriggers) is doubled, before Dull Pins. The tactic `decree` and frame context `decree` (new).",
+    "primitives": [
+     "tactical.decree",
+     "context.decree"
+    ],
+    "pool": "Initial Royal item (E17-L04's item plan). Until E22-L04 its shop weight is 0 and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "presentation_needs": "A sealed decree pinned to the chosen pin's spot; the pin glows gold until the frame banks.",
+    "asset_ids": {
+     "icon": "icon.consumable.royal_decree",
+     "card": "card.consumable.royal_decree",
+     "in_play": "in_play.consumable.royal_decree",
+     "rarity_treatment": "rarity_treatment.consumable.royal_decree",
+     "activation": "activation.consumable.royal_decree",
+     "sound": "sound.consumable.royal_decree",
+     "reduced_motion": "reduced_motion.consumable.royal_decree"
+    }
+   }
+  },
+  {
+   "id": "shop_upgrade.royal_warrant",
+   "landed_in": "E18-C32",
+   "design": {
+    "trigger": "The first offer of every shop visit and reroll is a positional item (synergy tag `positional`) of any ordinary category, in place of the first Charm; with none eligible, the slot is a Charm as usual. The upgrade kind `positional_offer` (new).",
+    "primitives": [
+     "shop.positional_offer"
+    ],
+    "pool": "Initial Royal item (E17-L04's item plan). Until E22-L04 its shop weight is 0 and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "presentation_needs": "A warrant with a royal seal hung over the shop's first shelf.",
+    "asset_ids": {
+     "icon": "icon.shop_upgrade.royal_warrant",
+     "card": "card.shop_upgrade.royal_warrant",
+     "in_play": "in_play.shop_upgrade.royal_warrant",
+     "rarity_treatment": "rarity_treatment.shop_upgrade.royal_warrant",
+     "activation": "activation.shop_upgrade.royal_warrant",
+     "sound": "sound.shop_upgrade.royal_warrant",
+     "reduced_motion": "reduced_motion.shop_upgrade.royal_warrant"
+    }
+   }
+  },
+  {
+   "id": "shop_upgrade.treasury",
+   "landed_in": "E18-C32",
+   "design": {
+    "trigger": "For interest, each rack pin that is not Wood counts as $3 held (the cap still applies): a rich rack earns interest without hoarding cash. The upgrade kind `rack_savings` (new). The plan's 'Value-rich pins' read as every pin above Wood; E24 may narrow it.",
+    "primitives": [
+     "shop.rack_savings"
+    ],
+    "pool": "Initial Royal item (E17-L04's item plan). Until E22-L04 its shop weight is 0 and ContentSet.PENDING keeps it out of House, Neon and Salvage.",
+    "presentation_needs": "A strongroom door; coins stack beside the rack's fine pins at the match's settlement.",
+    "asset_ids": {
+     "icon": "icon.shop_upgrade.treasury",
+     "card": "card.shop_upgrade.treasury",
+     "in_play": "in_play.shop_upgrade.treasury",
+     "rarity_treatment": "rarity_treatment.shop_upgrade.treasury",
+     "activation": "activation.shop_upgrade.treasury",
+     "sound": "sound.shop_upgrade.treasury",
+     "reduced_motion": "reduced_motion.shop_upgrade.treasury"
+    }
+   }
+  }
+ ]
+}

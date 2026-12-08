@@ -13,12 +13,17 @@ extends RefCounted
 ##     match_mended, saved with the attempt.
 ##   tactical.move_mod (Strip and Refit, E18-C27): a pin's modification moves to a pin
 ##     without one, for the rest of the run (RunInventory.refit).
+##   tactical.second_roll (Second Audience, E18-C32): under One and Done, played before
+##     roll 1: this frame gets its second roll (One and Done is lifted for the frame).
+##   tactical.decree (Royal Decree, E18-C32): before roll 1, a rack pin is chosen; every
+##     Value it adds this frame is doubled (FrameRules context `decree`).
 ## Every play is an action {kind, item_id, roll, ...} kept in the frame's actions and
 ## saved with the attempt, so a reload neither repeats nor loses one.
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
 const KINDS := {"consumable.nudge": "relocate_pin", "consumable.reserve_call": "reserve_swap", "consumable.rule_waiver": "waive_rule",
-	"consumable.quick_fix": "mend_match", "consumable.strip_and_refit": "move_mod"}
+	"consumable.quick_fix": "mend_match", "consumable.strip_and_refit": "move_mod",
+	"consumable.second_audience": "second_roll", "consumable.royal_decree": "decree"} # E18-C32
 ## Spots are adjacent when they are neighbours in the triangle (one pin spacing).
 const ADJACENT := Lane.PIN_SPACING * 1.05
 
@@ -33,6 +38,8 @@ static func describe(item_id: String) -> String:
 		"waive_rule": return "Boss match: The rival's rules are off for this frame"
 		"mend_match": return "Rust match: Rust is lifted for the rest of the match"
 		"move_mod": return "Move a pin's modification to a pin without one · kept"
+		"second_roll": return "One and Done: This frame gets its second roll"
+		"decree": return "Before roll 1: One rack pin's Value counts double this frame"
 	return ""
 
 ## Why a tactic cannot be played now ("" when it can). at: {roll_index, thrown (rolls
@@ -66,6 +73,18 @@ static func blocked(item_id: String, at: Dictionary) -> String:
 		"move_mod":
 			if refit_options(at.run).is_empty():
 				return "Strip and Refit needs a modified pin and a pin without a modification."
+		"second_roll":
+			if at.actions.any(func(a): return a.kind == "second_roll"):
+				return "Second Audience: This frame already has its second roll."
+			if not RivalRules.single_roll(active_rules(at.rules, at.actions, bool(at.get("mended", false)))):
+				return "Second Audience is played in a match with One and Done."
+			if int(at.roll_index) != 1 or int(at.thrown) > 0:
+				return "Second Audience is played at the start of a frame, before roll 1."
+		"decree":
+			if int(at.roll_index) != 1 or int(at.thrown) > 0:
+				return "Royal Decree is played at the start of a frame, before roll 1."
+			if decree(at.actions) > 0:
+				return "Royal Decree: A pin is already decreed this frame."
 		_:
 			return "not an instant tactic"
 	return ""
@@ -135,12 +154,22 @@ static func restore_swaps(run: RefCounted, actions: Array) -> void:
 static func waived(actions: Array) -> bool:
 	return actions.any(func(a): return a.kind == "waive_rule")
 
+## E18-C32: the rack spot a Royal Decree doubles this frame (0: none).
+static func decree(actions: Array) -> int:
+	for action in actions:
+		if action.kind == "decree":
+			return int(action.position)
+	return 0
+
 ## The rules in force: a Rule Waiver this frame suspends all of them; a Quick Fix
 ## this match (mended) lifts Rust.
 static func active_rules(rules: Array, actions: Array, mended: bool = false) -> Array:
 	if waived(actions):
 		return []
-	return rules.filter(func(r): return RivalRules.kind(r) != "no_mods") if mended else rules
+	var out := rules.filter(func(r): return RivalRules.kind(r) != "no_mods") if mended else rules
+	if actions.any(func(a): return a.kind == "second_roll"): # E18-C32: Second Audience
+		out = out.filter(func(r): return RivalRules.kind(r) != "single_roll")
+	return out
 
 ## One explanation line per action. names: item id -> name.
 static func text(action: Dictionary, names: Dictionary) -> String:
@@ -156,4 +185,8 @@ static func text(action: Dictionary, names: Dictionary) -> String:
 			return "Quick Fix: Rust lifted for the rest of this match."
 		"move_mod":
 			return "Strip and Refit: %s moved from pin %d to pin %d." % [names.get(action.mod, action.mod), int(action.position), int(action.to)]
+		"second_roll":
+			return "Second Audience: One and Done lifted, so this frame had its second roll."
+		"decree":
+			return "Royal Decree: pin %d (%s) counted double this frame." % [int(action.position), names.get(action.pin, action.pin)]
 	return ""

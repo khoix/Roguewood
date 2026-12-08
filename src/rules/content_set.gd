@@ -60,7 +60,10 @@ const SETS := {
 const PENDING := {
 	"league.royal": ["pin.page", "pin.throne", "consumable.heralds_call", "ball.regent", "pin_mod.sash", "charm.bookends",
 		# E18-C31 (DC-R2): the opening pool, with Spearhead (E17-D04).
-		"pin.marble", "pin.coffer", "ball.scepter", "pin_mod.spearhead", "charm.precedence", "charm.heirloom", "charm.coronation"],
+		"pin.marble", "pin.coffer", "ball.scepter", "pin_mod.spearhead", "charm.precedence", "charm.heirloom", "charm.coronation",
+		# E18-C32 (DC-R3): the rest of the initial items.
+		"charm.rear_guard", "charm.sentries", "charm.rank_and_file", "consumable.second_audience", "consumable.royal_decree",
+		"shop_upgrade.royal_warrant", "shop_upgrade.treasury"],
 }
 
 ## The catalogue without the items of Leagues not yet live, unless `league_id` is one.
