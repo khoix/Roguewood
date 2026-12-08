@@ -75,7 +75,7 @@ func _tally_pool() -> void:
 	var coffer := 5 + 5 * mini(floori(held / 5.0), 10)
 	_check(not coffer_down or (frame.lines.any(func(l): return l.contains("Coffer Pin +5 Value")) and frame.lines.any(func(l): return l.contains("Coffer Pin +%d Value (%d × +5 for every $5 held)" % [coffer - 5, (coffer - 5) / 5]))),
 		"the Coffer Pin adds 5 and %d more with $%d held, and the log counts the purse" % [coffer - 5, held])
-	_check(frame.result.category != "strike" or (float(frame.result.mult) == 30.0 and frame.lines.any(func(l): return l.begins_with("Mult Cap: Mult is held at 30"))), "the strike's Mult is held at 30")
+	_check(frame.result.category != "strike" or (float(frame.result.mult) == 25.0 and frame.lines.any(func(l): return l.begins_with("Mult Cap: Mult is held at 25"))), "the strike's Mult is held at 25")
 	var marble_down: bool = frame.reports.any(func(r): return 7 in r.roll_result.fallen_positions)
 	_check(marble_down == frame.lines.any(func(l): return l.contains("Marble Pin +35 Value")), "the Marble Pin adds 35 exactly when it falls (fell: %s)" % str(marble_down))
 	_check(frame.lines.any(func(l): return l.contains("Heirloom +60 Value")) and frame.lines.any(func(l): return l.contains("Heirloom −2 Mult")), "Heirloom adds 60 Value and costs 2 Mult")

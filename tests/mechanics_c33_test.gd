@@ -116,7 +116,7 @@ static func _orb(catalogue: Dictionary, items: Dictionary, failures: Array[Strin
 	_expect(r.ok and r.mult == plain.mult, "led by pin 2: nothing", failures)
 	var cap := RivalRules.frame_context(["boss_rule.mult_cap"], {})
 	r = _resolve(catalogue, _loadout({}, ["charm.pin_counter", "charm.pin_counter", "charm.pin_counter"]), _with_ball(_strike(), "ball.orb"), cap)
-	_expect(r.ok and r.mult == 30.0, "Mult Cap holds it (%s)" % str(r.get("mult")), failures)
+	_expect(r.ok and r.mult == float(RivalRules.MULT_CAP), "Mult Cap holds it (%s)" % str(r.get("mult")), failures)
 
 static func _chamberlain(catalogue: Dictionary, failures: Array[String]) -> void:
 	var c := "charm.chamberlain"

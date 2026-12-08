@@ -2,7 +2,7 @@
  "schema_version": 1,
  "batch": "E17-D24",
  "status": "authored",
- "note": "The definitions the Royal League spec (E17-L04) needs: its two lane conditions, Brass Inlay (lane.centre_strip) and the Crowned Lane (lane.crown_drift), and its two kits, the Royal Kit (initial) and the Court Kit (the Royal title). The lanes' mechanics land with Royal's rules and lanes, as E18-C20 did for Salvage; the kits land when the League goes live. Its three boss rules were written in E17-D03 (One and Done, Mult Cap) and E17-D05 (Court Order). E18-C29 (the rules and lanes of E17-L04) landed Brass Inlay and the Crowned Lane; the kits stay here until the League goes live. E22-L04 landed the two kits when the League went live (the Court Kit behind gate.royal_champion).",
+ "note": "The definitions the Royal League spec (E17-L04) needs: its two lane conditions, Brass Inlay (lane.centre_strip) and the Crowned Lane (lane.crown_drift), and its two kits, the Royal Kit (initial) and the Court Kit (the Royal title). The lanes' mechanics land with Royal's rules and lanes, as E18-C20 did for Salvage; the kits land when the League goes live. Its three boss rules were written in E17-D03 (One and Done, Mult Cap) and E17-D05 (Court Order). E18-C29 (the rules and lanes of E17-L04) landed Brass Inlay and the Crowned Lane; the kits stay here until the League goes live. E22-L04 landed the two kits when the League went live (the Court Kit behind gate.royal_champion). KIT-2 (owner, 2026-12-08) gave both kits Royal items.",
  "definitions": [],
  "landed": [
   {
@@ -49,7 +49,7 @@
    "id": "kit.royal",
    "landed_in": "E22-L04",
    "design": {
-    "trigger": "Start a Royal League attempt with ten Wood pins, a deck of two Hook Balls, two Hammer Balls and two Echo Balls (the House Ball is always available) and $6: the House Kit's loadout (E22-L04 balance, owner 2026-12-08; written as a Ruby head pin, Gold Pins at 2 and 3, two Hammer, Echo and Spare Balls and $4, which cleared Division 2 without buying). KIT-2 reworks it with Royal items.",
+    "trigger": "Start a Royal League attempt with Page Pins at 2 and 3 and eight Wood pins, a deck of two Scepter Balls, two Hook Balls and two Hammer Balls (the House Ball is always available) and $5: KIT-2's loadout (owner, 2026-12-08). Written as a Ruby head pin, Gold Pins at 2 and 3, two Hammer, Echo and Spare Balls and $4, which cleared Division 2 without buying; E22-L04 then gave it the House Kit's loadout until KIT-2.",
     "primitives": [
      "kit.loadout"
     ],
@@ -69,7 +69,7 @@
    "id": "kit.court",
    "landed_in": "E22-L04",
    "design": {
-    "trigger": "Start a Royal League attempt with a Ruby Pin at the head, Anchor Pins at 7 and 10 and seven Wood pins, a deck of two Hammer Balls and two Hook Balls and $12.",
+    "trigger": "Start a Royal League attempt with the Throne Pin at the head, Coffer Pins at 7 and 10 and seven Wood pins, a deck of two Regent Balls and two Scepter Balls and $10: KIT-2's loadout (owner, 2026-12-08). Written as a Ruby head pin, Anchor Pins at 7 and 10, two Hammer and two Hook Balls and $12.",
     "primitives": [
      "kit.loadout"
     ],

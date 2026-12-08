@@ -63,7 +63,7 @@
           "name": "Lord Tally",
           "initials": "LT",
           "rule": "boss_rule.mult_cap",
-          "intro": "Lord Tally keeps the royal accounts and trusts no number he cannot write in one line. Under Mult Cap a frame's Mult stops at 30, however many Charms stack it. Value is never capped, so rich pins, heavy Value Charms and a full rack of falling pins carry the score past him.",
+          "intro": "Lord Tally keeps the royal accounts and trusts no number he cannot write in one line. Under Mult Cap a frame's Mult stops at 25, however many Charms stack it. Value is never capped, so rich pins, heavy Value Charms and a full rack of falling pins carry the score past him.",
           "reactions": {
             "entrance": "Twenty, and not a figure more. The ledger insists.",
             "confident": "Capped. Columns balance so neatly when you lose.",

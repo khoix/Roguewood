@@ -72,8 +72,8 @@ func _run() -> void:
 	var deck: Array = lab.run.cards.values().map(func(c): return c.item_id)
 	deck.sort()
 	var rack: Array = range(1, 11).map(func(p): return lab.run.rack[p].item_id)
-	_check(scene.session.league_id == "league.royal" and scene.session.kit_id == "kit.royal" and lab.run.money == 6
-		and deck == ["ball.echo", "ball.echo", "ball.hammer", "ball.hammer", "ball.hook", "ball.hook"] and rack.count("pin.wood") == 10,
+	_check(scene.session.league_id == "league.royal" and scene.session.kit_id == "kit.royal" and lab.run.money == 5
+		and deck == ["ball.hammer", "ball.hammer", "ball.hook", "ball.hook", "ball.scepter", "ball.scepter"] and rack[1] == "pin.page" and rack[2] == "pin.page" and rack.count("pin.wood") == 8,
 		"the attempt starts with the Royal Kit: %s, %s and $%d" % [str(deck), str(rack), lab.run.money])
 	_check(ROYAL_REWARDS.all(func(id): return not _in_pool(id)), "the five rival and title rewards are not in a first attempt's pool")
 	_check(_in_pool("pin.page") and _in_pool("charm.rear_guard") and _in_pool("shop_upgrade.royal_warrant"), "Royal's initial items are in the pool")

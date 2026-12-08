@@ -43,10 +43,15 @@ static func run() -> Array[String]:
 	deck.sort()
 	var pins: Array = salvage.kit.pins.duplicate()
 	pins.sort()
-	_expect(salvage.kits.size() == 1 and salvage.kit.id == "kit.salvage" and salvage.kit.unlock == "initial" and int(salvage.kit.money) == 8
+	_expect(salvage.kits.size() == 2 and salvage.kit.id == "kit.salvage" and salvage.kit.unlock == "initial" and int(salvage.kit.money) == 6
 		and deck == ["ball.hammer", "ball.hammer", "ball.hook", "ball.hook", "ball.spare_ball", "ball.spare_ball"]
-		and pins.count("pin.tin") == 2 and pins.count("pin.rubber") == 2 and pins.count("pin.wood") == 6 and ContentSet.validate_kit(salvage.kit, salvage.catalogue).is_empty(),
-		"the Salvage Kit: a scrap rack, two Hammer, two Hook and two Spare Ball cards, $8", failures)
+		and salvage.kit.pins[4] == "pin.chain" and salvage.kit.pins[6] == "pin.patched" and salvage.kit.pins[9] == "pin.patched" and pins.count("pin.wood") == 7
+		and salvage.kits.all(func(k): return ContentSet.validate_kit(k, salvage.catalogue).is_empty()),
+		"the Salvage Kit (KIT-2): a Chain Pin at 5, Patched Pins at 7 and 10, two Hammer, two Hook and two Spare Ball cards, $6", failures)
+	var title: Dictionary = salvage.kits[1]
+	_expect(title.id == "kit.scrapyard" and title.unlock == "gate.salvage_champion" and title.pins.slice(0, 3) == ["pin.polished", "pin.polished", "pin.polished"] and title.pins[4] == "pin.chain"
+		and title.deck.count("ball.rebuilt") == 2 and title.deck.count("ball.hammer") == 2 and title.deck.size() == 4 and int(title.money) == 6,
+		"the Scrapyard Kit (KIT-2): behind the Salvage title, Polished Pins at 1 to 3, a Chain Pin at 5, two Rebuilt and two Hammer Ball cards, $6", failures)
 	var items := {}
 	for item in salvage.catalogue.items:
 		items[item.id] = item

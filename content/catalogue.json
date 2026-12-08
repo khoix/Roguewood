@@ -4930,7 +4930,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Mult cannot exceed 30 in the boss match.",
+      "downside": "Mult cannot exceed 25 in the boss match.",
       "synergy_tags": [
         "value",
         "glass",
@@ -5829,7 +5829,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "No Hammer or Echo Ball: Six cards split between curve and straight, with no power or retrigger ball.",
+      "downside": "No Hammer or Echo Ball: six cards split between curve and straight, and two Prism Pins in the back corners that pay only when a curve takes them.",
       "synergy_tags": [
         "curve",
         "straight",
@@ -5875,7 +5875,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "A scrap rack: Two Tin pins are worth half a Wood pin when they fall (though they pay for frames left standing), and two Rubber pins scatter unpredictably.",
+      "downside": "A scrap rack: two Patched Pins and a Chain Pin among Wood, and only $6.",
       "synergy_tags": [
         "material",
         "rack",
@@ -5920,7 +5920,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "A plain rack: ten Wood pins and House balls, so Royal's items must be bought (the House Kit's loadout until KIT-2).",
+      "downside": "Little cash ($5), and the Page Pins pay only what their neighbours pay: the rack must be built up.",
       "synergy_tags": [
         "positional",
         "value",
@@ -5967,11 +5967,105 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Four ball cards instead of six, and Anchor pins in the back corners that resist a weak hit.",
+      "downside": "Four ball cards instead of six, and the Coffer Pins pay only as much as the run holds.",
       "synergy_tags": [
         "positional",
         "strike",
         "royal"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "kit.afterglow",
+      "name": "Afterglow Kit",
+      "category": "kit",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "championship",
+        "prerequisites": [
+          "gate.neon_champion"
+        ]
+      },
+      "earliest_division": 1,
+      "purchase_price": 0,
+      "resale_price": 0,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Four ball cards instead of six, no Hook or Spare Ball, and only the Tempo Pin pays more than Wood.",
+      "synergy_tags": [
+        "curve",
+        "precision",
+        "neon"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "kit.scrapyard",
+      "name": "Scrapyard Kit",
+      "category": "kit",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "championship",
+        "prerequisites": [
+          "gate.salvage_champion"
+        ]
+      },
+      "earliest_division": 1,
+      "purchase_price": 0,
+      "resale_price": 0,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Four ball cards instead of six, all heavy, and only $6.",
+      "synergy_tags": [
+        "material",
+        "rack",
+        "salvage"
       ],
       "incompatibilities": [],
       "assets": {

@@ -39,7 +39,7 @@ static func _fresh(graph: Dictionary, failures: Array[String]) -> void:
 		"a fresh board: the House, Neon, Salvage and campaign Leagues open, Royal locked behind the House title (E22-L04), nothing played", failures)
 	var binder := Model.binder(career, graph, graph.catalogue)
 	var counts := Model.binder_counts(binder)
-	_expect(binder.size() == 170 and counts.locked == 51 and counts.available == 119 and counts.discovered == 0, "a fresh binder: 51 Locked, 119 Available (boss rules excluded; E22-L04 adds Royal's 29)", failures)
+	_expect(binder.size() == 172 and counts.locked == 53 and counts.available == 119 and counts.discovered == 0, "a fresh binder: 53 Locked, 119 Available (boss rules excluded; E22-L04 adds Royal's 29, KIT-2 two title kits)", failures)
 	var encore := _entry(binder, "charm.encore")
 	_expect(encore.state == "locked" and encore.requirement == "Beat The Surveyor (House League)" and encore.asset == _entry(graph.catalogue.items, "charm.encore").assets.card and Art.has_art(encore.asset),
 		"Encore names its unlocking rival and resolves its catalogue card artwork", failures)
