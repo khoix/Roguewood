@@ -41,6 +41,9 @@ WEB_EXCLUDE = [
     # preview scenes (house_ and neon_theme_preview, opened by tests) load these.
     "assets/leagues/house/music.league.house.after_hours.wav",
     "assets/leagues/neon/music.league.neon.circuit.wav",
+    # KIT-2 (W18-6): the Salvage Kit's first art (Tin and Rubber Pins), replaced by
+    # assets/items/kits/kit.salvage.png; kept for the record.
+    "assets/items/salvage/source.AV-S4-kit.png",
 ]
 BASE_EXCLUDE = ["docs/*", "tools/*", "artifacts/*", "tests/*", "build/*"]
 SKIP = ("build/", "artifacts/", ".godot/")

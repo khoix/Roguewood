@@ -51,7 +51,7 @@ func _run() -> void:
 func _tally() -> void:
 	await _to_boss("Division 1")
 	_check(lab.hud.intro_body.text.contains("Mult Cap"), "Lord Tally's introduction names Mult Cap")
-	# Fixture (logged): three Pin Counters, as if bought, so a strike's Mult passes 30.
+	# Fixture (logged): three Pin Counters, as if bought, so a strike's Mult passes the cap (25).
 	for i in 3:
 		lab.run.charms.append(Inventory._entry("charm.pin_counter", 0))
 	print("J03C29 fixture: three Pin Counters seated before Lord Tally")
@@ -64,8 +64,8 @@ func _tally() -> void:
 	await _capture("c29_mult_cap")
 	var frame := await _royal_frame([STRIKE], "Lord Tally strike")
 	var scored: Dictionary = lab.scored_frames[-1]
-	_check(frame.result.category == "strike" and float(frame.result.mult) == 30.0 and scored.steps.any(func(s): return String(s.text).begins_with("Mult Cap: Mult is held at 30 (was ")),
-		"a strike with three Pin Counters is held at Mult 30, and the log says so (Mult %s)" % str(frame.result.mult))
+	_check(frame.result.category == "strike" and float(frame.result.mult) == 25.0 and scored.steps.any(func(s): return String(s.text).begins_with("Mult Cap: Mult is held at 25 (was ")),
+		"a strike with three Pin Counters is held at Mult 25, and the log says so (Mult %s)" % str(frame.result.mult))
 	await _royal_win("Lord Tally", STRIKE, frame)
 
 func _herald() -> void:

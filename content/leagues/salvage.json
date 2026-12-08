@@ -33,12 +33,12 @@
         "pin.wood",
         "pin.wood",
         "pin.wood",
+        "pin.chain",
+        "pin.wood",
+        "pin.patched",
         "pin.wood",
         "pin.wood",
-        "pin.tin",
-        "pin.tin",
-        "pin.rubber",
-        "pin.rubber"
+        "pin.patched"
       ],
       "deck": [
         "ball.hammer",
@@ -48,7 +48,33 @@
         "ball.spare_ball",
         "ball.spare_ball"
       ],
-      "money": 8
+      "money": 6,
+      "note": "KIT-2 (owner, 2026-12-08): the League's own items; balance probed with qa.py balance's simulations (docs/handoffs/KIT-2.md)."
+    },
+    {
+      "id": "kit.scrapyard",
+      "name": "Scrapyard Kit",
+      "unlock": "gate.salvage_champion",
+      "pins": [
+        "pin.polished",
+        "pin.polished",
+        "pin.polished",
+        "pin.wood",
+        "pin.chain",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood"
+      ],
+      "deck": [
+        "ball.rebuilt",
+        "ball.rebuilt",
+        "ball.hammer",
+        "ball.hammer"
+      ],
+      "money": 6,
+      "note": "KIT-2 (owner, 2026-12-08): the League's own items; balance probed with qa.py balance's simulations (docs/handoffs/KIT-2.md). Salvage's title kit."
     }
   ],
   "championship": {

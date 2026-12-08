@@ -48,10 +48,14 @@ static func run() -> Array[String]:
 		"features from Division 2 and bosses from Division 3 play a Royal lane: %s" % str(lanes), failures)
 	_expect(royal.divisions.map(func(d): return d.matches[2].rival) == ["rival.lord_tally", "rival.herald", "rival.duchess", "rival.lord_tally", "rival.herald",
 		"rival.duchess", "rival.lord_tally", "rival.duchess_champion"], "Lord Tally, the Herald and the Duchess recur; the champion is last", failures)
-	_expect(royal.kits.size() == 2 and royal.kit.id == "kit.royal" and royal.kit.unlock == "initial" and int(royal.kit.money) == 6 and royal.kit.pins == ["pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood"]
-		and royal.kits[1].id == "kit.court" and royal.kits[1].unlock == "gate.royal_champion"
+	var court: Dictionary = royal.kits[1]
+	_expect(royal.kits.size() == 2 and royal.kit.id == "kit.royal" and royal.kit.unlock == "initial" and int(royal.kit.money) == 5
+		and royal.kit.pins == ["pin.wood", "pin.page", "pin.page", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood"]
+		and royal.kit.deck.count("ball.scepter") == 2 and royal.kit.deck.count("ball.hook") == 2 and royal.kit.deck.count("ball.hammer") == 2
+		and court.id == "kit.court" and court.unlock == "gate.royal_champion" and court.pins[0] == "pin.throne" and court.pins[6] == "pin.coffer" and court.pins[9] == "pin.coffer"
+		and court.deck.count("ball.regent") == 2 and court.deck.count("ball.scepter") == 2 and int(court.money) == 10
 		and royal.kits.all(func(k): return ContentSet.validate_kit(k, royal.catalogue).is_empty()),
-		"the Royal Kit is initial (the House Kit's loadout and $6 until KIT-2, owner 2026-12-08); the Court Kit waits for the title", failures)
+		"KIT-2 (owner, 2026-12-08): the Royal Kit (Page Pins at 2 and 3, two Scepter, Hook and Hammer Balls, $5) is initial; the Court Kit (a Throne head pin, Coffer Pins at 7 and 10, two Regent and two Scepter Balls, $10) waits for the title", failures)
 	var items := {}
 	for item in royal.catalogue.items:
 		items[item.id] = item

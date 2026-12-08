@@ -49,7 +49,7 @@
       "id": "kit.neon",
       "landed_in": "E18-C17",
       "design": {
-        "trigger": "Start a Neon League attempt with ten Wood pins, a deck of two Hook Balls, two Glow Balls and two Spare Balls (the House Ball is always available) and $6.",
+        "trigger": "Start a Neon League attempt with Prism Pins at 7 and 10 and eight Wood pins, a deck of two Hook Balls, two Glow Balls and two Spare Balls (the House Ball is always available) and $6: KIT-2's loadout (owner, 2026-12-08; written with ten Wood pins).",
         "primitives": [
           "kit.loadout"
         ],

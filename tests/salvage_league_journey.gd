@@ -5,8 +5,9 @@ extends "res://tests/neon_league_journey.gd"
 ## build is seated through the inventory API so assist strikes can reach the
 ## provisional targets; everything else is real play.
 ##   menu:      the production board lists House, Neon, Salvage; Salvage is open from
-##              the start; choosing it offers the Salvage Kit (a scrap rack, two Hammer,
-##              two Hook and two Spare Ball cards, $8);
+##              the start; choosing it offers the Salvage Kit (KIT-2: a Chain Pin at 5,
+##              Patched Pins at 7 and 10, two Hammer, two Hook and two Spare Ball cards,
+##              $6) and the Scrapyard Kit, locked, naming the Salvage title;
 ##   Divisions: the HUD "Dn/8"; every match on its lane (openers on House Oil, features
 ##              and bosses on Grit or Warped Boards as salvage.json lists, with their
 ##              finishes); each rival's introduction and rule in force (Frugal House,
@@ -73,8 +74,9 @@ func _run() -> void:
 	_check(scene.clubhouse.grade.visible and not scene.enter.disabled and not scene.kit.disabled and scene.details.text == "The lanes are waiting.",
 		"owner, 2026-12-06: on the Salvage card the Clubhouse takes Salvage's colours, and the run can start")
 	await _board_capture("jui85_salvage_colours")
-	_check(scene.content.divisions.size() == 8 and scene.kit.item_count == 1 and scene.kit.get_item_text(0) == "Salvage Kit" and not scene.kit.is_item_disabled(0),
-		"choosing it offers the eight-Division League and the Salvage Kit")
+	_check(scene.content.divisions.size() == 8 and scene.kit.item_count == 2 and scene.kit.get_item_text(0) == "Salvage Kit" and not scene.kit.is_item_disabled(0)
+		and scene.kit.get_item_text(1) == "Scrapyard Kit · win the Salvage League title" and scene.kit.is_item_disabled(1),
+		"choosing it offers the eight-Division League, the Salvage Kit, and the Scrapyard Kit behind the Salvage title (%s)" % scene.kit.get_item_text(1))
 	await _focus_accept(scene.enter)
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "throw lab ready")
 	lab = scene.lab
@@ -82,8 +84,8 @@ func _run() -> void:
 	var deck: Array = lab.run.cards.values().map(func(c): return c.item_id)
 	deck.sort()
 	var rack: Array = range(1, 11).map(func(p): return lab.run.rack[p].item_id)
-	_check(scene.session.league_id == "league.salvage" and scene.session.kit_id == "kit.salvage" and lab.run.money == 8
-		and deck == ["ball.hammer", "ball.hammer", "ball.hook", "ball.hook", "ball.spare_ball", "ball.spare_ball"] and rack.count("pin.tin") == 2 and rack.count("pin.rubber") == 2,
+	_check(scene.session.league_id == "league.salvage" and scene.session.kit_id == "kit.salvage" and lab.run.money == 6
+		and deck == ["ball.hammer", "ball.hammer", "ball.hook", "ball.hook", "ball.spare_ball", "ball.spare_ball"] and rack[4] == "pin.chain" and rack[6] == "pin.patched" and rack[9] == "pin.patched",
 		"the attempt starts with the Salvage Kit: %s, %s and $%d" % [str(deck), str(rack), lab.run.money])
 	_check(SALVAGE_REWARDS.all(func(id): return not _in_pool(id)), "the five rival and title rewards are not in a first attempt's pool")
 	await _focus_accept(scene.options)

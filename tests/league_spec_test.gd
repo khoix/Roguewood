@@ -68,9 +68,12 @@ static func _neon(specs: Array, roster: Dictionary, ahead: Dictionary, catalogue
 	for item in ahead.items:
 		items[item.id] = item
 	var kit: Dictionary = neon.kits[0]
-	_expect(neon.kits.size() == 1 and kit.id == "kit.neon" and kit.unlock == "initial" and items.get("kit.neon", {}).get("category") == "kit"
+	_expect(neon.kits.size() == 2 and kit.id == "kit.neon" and kit.unlock == "initial" and items.get("kit.neon", {}).get("category") == "kit"
+		and kit.pins.count("pin.prism") == 2 and kit.deck.count("ball.glow") == 2
 		and (kit.pins + kit.deck).all(func(id): return catalogue.items.any(func(i): return i.id == id and i.unlock.kind == "initial")),
-		"the Neon Kit is initial and racks only shipped items available from the start", failures)
+		"the Neon Kit is initial, carries Neon's Prism Pins and Glow Balls (KIT-2), and racks only shipped items available from the start", failures)
+	_expect(_title_kit(neon.kits[1], "kit.afterglow", "gate.neon_champion", ["gate.slick_cleared", "gate.laser_lena_cleared", "gate.dj_flicker_cleared"], catalogue, items),
+		"the Afterglow Kit waits for the Neon title and carries only items its bosses unlock (KIT-2)", failures)
 	for lane in ["lane_condition.long_oil", "lane_condition.two_tone"]:
 		_expect(items.get(lane, {}).get("category") == "lane_condition", "%s is an authored lane condition" % lane, failures)
 	var copy: Dictionary = neon.duplicate(true)
@@ -111,10 +114,12 @@ static func _salvage(specs: Array, roster: Dictionary, ahead: Dictionary, catalo
 	for item in ahead.items:
 		items[item.id] = item
 	var kit: Dictionary = salvage.kits[0]
-	_expect(salvage.kits.size() == 1 and kit.id == "kit.salvage" and kit.unlock == "initial" and items.get("kit.salvage", {}).get("category") == "kit"
-		and kit.pins.size() == 10 and kit.deck.size() == 6
+	_expect(salvage.kits.size() == 2 and kit.id == "kit.salvage" and kit.unlock == "initial" and items.get("kit.salvage", {}).get("category") == "kit"
+		and kit.pins.size() == 10 and kit.deck.size() == 6 and kit.pins[4] == "pin.chain" and kit.pins.count("pin.patched") == 2
 		and (kit.pins + kit.deck).all(func(id): return catalogue.items.any(func(i): return i.id == id and i.unlock.kind == "initial")),
-		"the Salvage Kit is initial and racks only shipped items available from the start", failures)
+		"the Salvage Kit is initial, racks Salvage's Chain and Patched Pins (KIT-2), and only shipped items available from the start", failures)
+	_expect(_title_kit(salvage.kits[1], "kit.scrapyard", "gate.salvage_champion", ["gate.grimewell_cleared", "gate.scrapjack_cleared"], catalogue, items),
+		"the Scrapyard Kit waits for the Salvage title and carries only items its bosses unlock (KIT-2)", failures)
 	for lane in ["lane_condition.grit", "lane_condition.warped_boards"]:
 		_expect(items.get(lane, {}).get("category") == "lane_condition", "%s is an authored lane condition" % lane, failures)
 	for rule in ["boss_rule.frugal_house", "boss_rule.dull_pins", "boss_rule.rust"]:
@@ -157,11 +162,11 @@ static func _royal(specs: Array, roster: Dictionary, ahead: Dictionary, catalogu
 		items[item.id] = item
 	var kit: Dictionary = royal.kits[0]
 	_expect(royal.kits.size() == 2 and kit.id == "kit.royal" and kit.unlock == "initial" and items.get("kit.royal", {}).get("category") == "kit"
-		and kit.pins.size() == 10 and kit.pins.all(func(p): return p == "pin.wood") and kit.deck.size() == 6 and int(kit.money) == 6
+		and kit.pins.size() == 10 and kit.pins[1] == "pin.page" and kit.pins[2] == "pin.page" and kit.deck.count("ball.scepter") == 2 and kit.deck.size() == 6 and int(kit.money) == 5
 		and (kit.pins + kit.deck).all(func(id): return catalogue.items.any(func(i): return i.id == id and i.unlock.kind == "initial")),
-		"the Royal Kit is initial, the House Kit's loadout until KIT-2 (E22-L04 balance), and racks only shipped items available from the start", failures)
-	_expect(royal.kits[1].id == "kit.court" and royal.kits[1].unlock == "gate.royal_champion" and items.get("kit.court", {}).get("category") == "kit",
-		"the Court Kit waits for the Royal title (its gate is registered with the League, E22-L04)", failures)
+		"the Royal Kit is initial, carries Royal's Page Pins and Scepter Balls (KIT-2), and racks only shipped items available from the start", failures)
+	_expect(_title_kit(royal.kits[1], "kit.court", "gate.royal_champion", ["gate.lord_tally_cleared", "gate.herald_cleared", "gate.duchess_cleared"], catalogue, items),
+		"the Court Kit waits for the Royal title and carries only items its bosses unlock (KIT-2)", failures)
 	for lane in ["lane_condition.inlay", "lane_condition.crowned"]:
 		_expect(items.get(lane, {}).get("category") == "lane_condition", "%s is an authored lane condition" % lane, failures)
 	for rule in ["boss_rule.one_and_done", "boss_rule.mult_cap", "boss_rule.court_order"]:
@@ -210,3 +215,12 @@ static func _counters(catalogue: Dictionary, failures: Array[String]) -> void:
 		var tags: Array = counters.get(id, [])
 		var answer: bool = catalogue.items.any(func(i): return i.unlock.kind == "initial" and float(i.pool_weight) > 0 and i.synergy_tags.any(func(t): return t in tags))
 		_expect(not tags.is_empty() and answer, "%s has counter tags met by an initially available item" % id, failures)
+
+## KIT-2: a title kit opens with its League's title, is in the catalogue, and holds only
+## initial items or items the League's rivals unlock (a champion has beaten them all).
+static func _title_kit(kit: Dictionary, id: String, gate: String, rival_gates: Array, catalogue: Dictionary, items: Dictionary) -> bool:
+	var reward_items: Array = (kit.pins + kit.deck).filter(func(i): return i != "pin.wood")
+	var allowed := func(i): return catalogue.items.any(func(e): return e.id == i and (e.unlock.kind == "initial" or (e.unlock.kind == "boss" and e.unlock.prerequisites.all(func(g): return g in rival_gates))))
+	return (kit.id == id and kit.unlock == gate and items.get(id, {}).get("category") == "kit" and kit.pins.size() == 10 and not reward_items.is_empty()
+		and (kit.pins + kit.deck).all(allowed))
+

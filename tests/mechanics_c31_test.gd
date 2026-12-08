@@ -101,7 +101,7 @@ static func _coffer(catalogue: Dictionary, failures: Array[String]) -> void:
 	_expect(two.ok and two.pin_value == wood.pin_value - 20.0 + 70.0, "two Coffer Pins each count the same purse", failures)
 	var cap := RivalRules.frame_context(["boss_rule.mult_cap"], {"money": 50})
 	var capped := _resolve(catalogue, _loadout({3: "pin.coffer"}, ["charm.pin_counter", "charm.pin_counter", "charm.pin_counter"]), _strike(), {}, cap)
-	_expect(capped.ok and capped.mult == 30.0 and capped.pin_value == wood.pin_value + 45.0, "under Mult Cap its Value is uncapped (%s)" % str(capped.get("pin_value", capped.get("errors"))), failures)
+	_expect(capped.ok and capped.mult == float(RivalRules.MULT_CAP) and capped.pin_value == wood.pin_value + 45.0, "under Mult Cap its Value is uncapped (%s)" % str(capped.get("pin_value", capped.get("errors"))), failures)
 	var events: Array = capped.get("events", []).filter(func(e): return e.get("per", "") == "money")
 	_expect(events.size() == 1 and int(events[0].count) == 10 and int(events[0].per_every) == 5, "the log's event counts ten steps of $5", failures)
 
@@ -153,7 +153,7 @@ static func _heirloom(catalogue: Dictionary, failures: Array[String]) -> void:
 	var counters := ["charm.pin_counter", "charm.pin_counter", "charm.pin_counter"]
 	var without := _resolve(catalogue, _loadout({}, counters), _strike(), {}, cap)
 	r = _resolve(catalogue, _loadout({}, counters + ["charm.heirloom"]), _strike(), {}, cap)
-	_expect(r.ok and without.ok and r.mult == 30.0 and without.mult == 30.0 and r.score == int((without.pin_value + 60.0) * 30.0), "under Mult Cap the lost Mult was over the cap: +60 Value, nothing lost", failures)
+	_expect(r.ok and without.ok and r.mult == float(RivalRules.MULT_CAP) and without.mult == float(RivalRules.MULT_CAP) and r.score == int((without.pin_value + 60.0) * RivalRules.MULT_CAP), "under Mult Cap the lost Mult was over the cap: +60 Value, nothing lost", failures)
 
 static func _coronation(catalogue: Dictionary, failures: Array[String]) -> void:
 	var plain: Dictionary = _resolve(catalogue, _loadout(), _strike())

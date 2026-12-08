@@ -12,7 +12,8 @@ extends "res://tests/backdrop_journey.gd"
 ## - all 27 items' icons and cards at game sizes (the shop's 64 px tile, the inspector's
 ##   160 px card) in Royal's frame, on two sheets (pack 1's 13; W18-5's 14);
 ## - the eighteen celebrations (their final tableaux), the four rivals in six poses, the
-##   plaques, the trophy and the three mastery ribbons (W18-5).
+##   plaques, the trophy and the three mastery ribbons (W18-5);
+## - KIT-2's kits (Royal, Court, Neon, Afterglow, Salvage, Scrapyard) at the same sizes.
 ## Captures are for the owner and are never committed.
 const LeagueTheme = preload("res://src/presentation/league_theme.gd")
 const PinIdentity = preload("res://src/presentation/pin_identity.gd")
@@ -26,6 +27,8 @@ const ITEMS_2 := ["ball.orb", "pin.signet", "consumable.second_audience", "consu
 	"shop_upgrade.treasury", "charm.chamberlain", "charm.rear_guard", "charm.sentries", "charm.rank_and_file", "charm.single_combat",
 	"charm.grace", "charm.regalia", "charm.royal_mint"]
 const RIBBONS := ["head_of_the_table", "one_shot", "crown_jewels"]
+# KIT-2 (W18-6): the reworked and new kits' Nano art, at game sizes in their Leagues' frames.
+const KITS := ["kit.royal", "kit.court", "kit.neon", "kit.afterglow", "kit.salvage", "kit.scrapyard"]
 const RIVALS := ["rival.lord_tally", "rival.herald", "rival.duchess", "rival.duchess_champion"]
 const MOODS := ["entrance", "confident", "impressed", "threatened", "defeated", "victorious"]
 var lab: Node
@@ -139,6 +142,7 @@ func _sheets() -> void:
 	# one sheet per art pack.
 	await _item_sheet(sheet, ITEMS, "royal_items_game_sizes")
 	await _item_sheet(sheet, ITEMS_2, "royal_items_game_sizes_2")
+	await _item_sheet(sheet, KITS, "kit2_kits_game_sizes")
 	await _sheet_rest(sheet, layer)
 
 func _item_sheet(sheet: Control, items: Array, capture: String) -> void:

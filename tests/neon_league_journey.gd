@@ -5,8 +5,9 @@ extends "res://tests/house_league_journey.gd"
 ## is seated through the inventory API so assist strikes can reach the provisional
 ## targets; everything else is real play.
 ##   menu:      the production board lists House, Neon and the campaign; Neon is open
-##              from the start; choosing it offers the Neon Kit (two Hook, two Glow
-##              and two Spare Ball cards, $6);
+##              from the start; choosing it offers the Neon Kit (KIT-2: Prism Pins at 7
+##              and 10, two Hook, two Glow and two Spare Ball cards, $6) and the
+##              Afterglow Kit, locked, naming the Neon title;
 ##   Divisions: the HUD "Dn/8"; every match on the lane neon.json gives it (openers
 ##              on House Oil, features and bosses on Long Oil or Two-Tone); each
 ##              rival's introduction (Slick, Laser Lena and DJ Flicker recur) and its
@@ -43,8 +44,9 @@ func _run() -> void:
 	_check(scene.content.id == "house" and scene.league.item_count == 4 and not scene.league.get_item_text(scene.league.item_count - 1).contains("Campaign") and scene.league.get_item_text(1) == "Neon League" and not scene.league.is_item_disabled(1),
 		"the board lists the Neon League after the House League, open from the start (Salvage third, E22-L03), and no test Campaign")
 	await _choose_neon()
-	_check(scene.content.id == "neon" and scene.content.divisions.size() == 8 and scene.kit.item_count == 1 and scene.kit.get_item_text(0) == "Neon Kit"
-		and not scene.kit.is_item_disabled(0) and scene.enter.text == "Start Run", "choosing it offers the eight-Division League and the Neon Kit")
+	_check(scene.content.id == "neon" and scene.content.divisions.size() == 8 and scene.kit.item_count == 2 and scene.kit.get_item_text(0) == "Neon Kit"
+		and not scene.kit.is_item_disabled(0) and scene.kit.get_item_text(1) == "Afterglow Kit · win the Neon League title" and scene.kit.is_item_disabled(1)
+		and scene.enter.text == "Start Run", "choosing it offers the eight-Division League, the Neon Kit, and the Afterglow Kit behind the Neon title (%s)" % scene.kit.get_item_text(1))
 	_check(not scene.continue_button.visible and is_equal_approx(scene.enter.size.x, scene.run_actions.size.x),
 		"UI-75: with no saved run, Start Run takes the whole row")
 	await _focus_accept(scene.enter)
@@ -53,8 +55,10 @@ func _run() -> void:
 	lab.trial_log_path = ""
 	var deck: Array = lab.run.cards.values().map(func(c): return c.item_id)
 	deck.sort()
+	var rack: Array = range(1, 11).map(func(p): return lab.run.rack[p].item_id)
 	_check(scene.session.league_id == "league.neon" and scene.session.kit_id == "kit.neon" and lab.run.money == 6
-		and deck == ["ball.glow", "ball.glow", "ball.hook", "ball.hook", "ball.spare_ball", "ball.spare_ball"], "the attempt starts with the Neon Kit: %s and $%d" % [str(deck), lab.run.money])
+		and deck == ["ball.glow", "ball.glow", "ball.hook", "ball.hook", "ball.spare_ball", "ball.spare_ball"] and rack[6] == "pin.prism" and rack[9] == "pin.prism",
+		"the attempt starts with the Neon Kit: %s, %s and $%d" % [str(deck), str(rack), lab.run.money])
 	_check(REWARDS.all(func(id): return not _in_pool(id)), "the five rival rewards are not in a first attempt's pool")
 	await _focus_accept(scene.options)
 	await _focus_accept(lab.settings_panel.reduced_motion)

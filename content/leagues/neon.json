@@ -35,10 +35,10 @@
         "pin.wood",
         "pin.wood",
         "pin.wood",
+        "pin.prism",
         "pin.wood",
         "pin.wood",
-        "pin.wood",
-        "pin.wood"
+        "pin.prism"
       ],
       "deck": [
         "ball.hook",
@@ -48,7 +48,33 @@
         "ball.spare_ball",
         "ball.spare_ball"
       ],
-      "money": 6
+      "money": 6,
+      "note": "KIT-2 (owner, 2026-12-08): the League's own items; balance probed with qa.py balance's simulations (docs/handoffs/KIT-2.md)."
+    },
+    {
+      "id": "kit.afterglow",
+      "name": "Afterglow Kit",
+      "unlock": "gate.neon_champion",
+      "pins": [
+        "pin.tempo",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood"
+      ],
+      "deck": [
+        "ball.laser",
+        "ball.laser",
+        "ball.oilskin",
+        "ball.oilskin"
+      ],
+      "money": 10,
+      "note": "KIT-2 (owner, 2026-12-08): the League's own items; balance probed with qa.py balance's simulations (docs/handoffs/KIT-2.md). Neon's title kit."
     }
   ],
   "championship": {

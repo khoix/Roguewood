@@ -33,9 +33,15 @@ static func run() -> Array[String]:
 		"rival.dj_flicker", "rival.slick", "rival.dj_flicker_champion"], "Slick, Laser Lena and DJ Flicker recur; the champion is last", failures)
 	var deck: Array = neon.kit.deck.duplicate()
 	deck.sort()
-	_expect(neon.kits.size() == 1 and neon.kit.id == "kit.neon" and neon.kit.unlock == "initial" and int(neon.kit.money) == 6
-		and deck == ["ball.glow", "ball.glow", "ball.hook", "ball.hook", "ball.spare_ball", "ball.spare_ball"] and ContentSet.validate_kit(neon.kit, neon.catalogue).is_empty(),
-		"the Neon Kit: two Hook, two Glow and two Spare Ball cards, $6", failures)
+	_expect(neon.kits.size() == 2 and neon.kit.id == "kit.neon" and neon.kit.unlock == "initial" and int(neon.kit.money) == 6
+		and deck == ["ball.glow", "ball.glow", "ball.hook", "ball.hook", "ball.spare_ball", "ball.spare_ball"]
+		and neon.kit.pins[6] == "pin.prism" and neon.kit.pins[9] == "pin.prism" and neon.kit.pins.count("pin.wood") == 8
+		and neon.kits.all(func(k): return ContentSet.validate_kit(k, neon.catalogue).is_empty()),
+		"the Neon Kit (KIT-2): Prism Pins at 7 and 10, two Hook, two Glow and two Spare Ball cards, $6", failures)
+	var title: Dictionary = neon.kits[1]
+	_expect(title.id == "kit.afterglow" and title.unlock == "gate.neon_champion" and title.pins[0] == "pin.tempo" and title.pins.count("pin.wood") == 9
+		and title.deck.count("ball.laser") == 2 and title.deck.count("ball.oilskin") == 2 and title.deck.size() == 4 and int(title.money) == 10,
+		"the Afterglow Kit (KIT-2): behind the Neon title, a Tempo head pin, two Laser and two Oilskin Ball cards, $10", failures)
 	var items := {}
 	for item in neon.catalogue.items:
 		items[item.id] = item
