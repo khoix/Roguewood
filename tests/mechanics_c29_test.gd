@@ -4,7 +4,7 @@ extends RefCounted
 ## - One and Done: every frame is roll 1 alone (no spares); a non-strike is open.
 ## - Court Order: unless the head pin falls first, the frame's Pin Value is halved after
 ##   the Charms, before banking.
-## - Mult Cap: the frame's Mult is held at 20 after the Charms and Court Order.
+## - Mult Cap: the frame's Mult is held at 30 (20 before E22-L04) after the Charms and Court Order.
 ## - Facts: the frame's first pin down (`first_fallen`, roll 1's, else roll 2's), a
 ##   pin's rack spot (`at`), a Charm's slot (`slot`), and `copy_neighbour` (P4).
 ## - Brass Inlay: no friction on the centre strip to 40 ft; the Crowned Lane pushes an
@@ -123,19 +123,19 @@ static func _court_order(failures: Array[String]) -> void:
 	_expect(not Rules.validate(bad).is_empty(), "first_pin_required must be a boolean", failures)
 
 static func _mult_cap(failures: Array[String]) -> void:
-	var big := _charm("charm.big", [{"op": "add_mult", "amount": 20, "trigger": "charm", "scope": "frame"}])
+	var big := _charm("charm.big", [{"op": "add_mult", "amount": 30, "trigger": "charm", "scope": "frame"}])
 	var frame := _frame([_roll(1, ALL)], _pins(), [big], [CAP])
 	var capped: Dictionary = Rules.resolve(frame)
-	_expect(capped.ok and capped.mult == 20.0 and capped.score == 2800, "a strike with +20 Mult: 24 held at 20, 140 × 20 = 2800 (%s)" % str(capped.get("score", capped.get("errors"))), failures)
-	_expect(ScoreLog.steps(capped, frame).any(func(s): return String(s.text) == "Mult Cap: Mult is held at 20 (was 24)"), "the log names the cap and the Mult it held", failures)
+	_expect(capped.ok and capped.mult == 30.0 and capped.score == 4200, "a strike with +30 Mult: 34 held at 30, 140 × 30 = 4200 (%s)" % str(capped.get("score", capped.get("errors"))), failures)
+	_expect(ScoreLog.steps(capped, frame).any(func(s): return String(s.text) == "Mult Cap: Mult is held at 30 (was 34)"), "the log names the cap and the Mult it held", failures)
 	var under: Dictionary = Rules.resolve(_frame([_roll(1, ALL)], _pins(), [], [CAP]))
 	_expect(under.ok and under.score == 560 and _rule_events(under).is_empty(), "a Mult under the cap is untouched, with no rule step", failures)
 	var rich := _pins([{"op": "add_value", "amount": 100, "trigger": "fallen", "scope": "frame"}])
 	var valued: Dictionary = Rules.resolve(_frame([_roll(1, ALL)], rich, [big], [CAP]))
-	_expect(valued.ok and valued.pin_value == 1040.0 and valued.score == 20800, "Value is never capped: 1040 × 20", failures)
+	_expect(valued.ok and valued.pin_value == 1040.0 and valued.score == 31200, "Value is never capped: 1040 × 30", failures)
 	var both: Dictionary = Rules.resolve(_frame([_roll(1, ALL, 3)], _pins(), [big], [COURT, CAP]))
 	var order: Array = _rule_events(both).map(func(e): return e.rule)
-	_expect(both.ok and both.score == 1400 and order == [Rules.COURT_ORDER, Rules.MULT_CAP], "Court Order then Mult Cap: 70 × 20 = 1400", failures)
+	_expect(both.ok and both.score == 2100 and order == [Rules.COURT_ORDER, Rules.MULT_CAP], "Court Order then Mult Cap: 70 × 30 = 2100", failures)
 	var bad := _frame([_roll(1, ALL)], _pins(), [], [CAP])
 	bad.context["mult_cap"] = 0
 	_expect(not Rules.validate(bad).is_empty(), "a Mult cap below 1 is refused", failures)

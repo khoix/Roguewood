@@ -49,7 +49,7 @@
    "id": "kit.royal",
    "landed_in": "E22-L04",
    "design": {
-    "trigger": "Start a Royal League attempt with a Ruby Pin at the head, Gold Pins at 2 and 3 and seven Wood pins, a deck of two Hammer Balls, two Echo Balls and two Spare Balls (the House Ball is always available) and $4.",
+    "trigger": "Start a Royal League attempt with ten Wood pins, a deck of two Hook Balls, two Hammer Balls and two Echo Balls (the House Ball is always available) and $6: the House Kit's loadout (E22-L04 balance, owner 2026-12-08; written as a Ruby head pin, Gold Pins at 2 and 3, two Hammer, Echo and Spare Balls and $4, which cleared Division 2 without buying). KIT-2 reworks it with Royal items.",
     "primitives": [
      "kit.loadout"
     ],

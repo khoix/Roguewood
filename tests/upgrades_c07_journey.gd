@@ -176,12 +176,13 @@ func _surveyor() -> void:
 	await _to_shop("division cleared")
 	var index := _license_index()
 	# E18-C18: Neon's Trade-In shares the catalogue, and (E22-L03) so do Salvage's Repair
-	# Bench and Scrap Stall; Specialist Shelf is never offered in a League without
-	# specialists, so the offer is one of those three not yet owned.
+	# Bench and Scrap Stall, and (E22-L04) Royal's Royal Warrant and Treasury; Specialist
+	# Shelf is never offered in a League without specialists, so the offer is one of those
+	# five not yet owned.
 	var owned: Array = lab.run.upgrades.map(func(e): return e.item_id)
-	var left: Array = ["shop_upgrade.trade_in", "shop_upgrade.repair_bench", "shop_upgrade.scrap_stall"].filter(func(id): return id not in owned)
+	var left: Array = ["shop_upgrade.trade_in", "shop_upgrade.repair_bench", "shop_upgrade.scrap_stall", "shop_upgrade.royal_warrant", "shop_upgrade.treasury"].filter(func(id): return id not in owned)
 	_check(index >= 0 and lab.shop.offers[index].division == 2 and lab.shop.offers[index].item_id in left and _button(index).text.begins_with("License"),
-		"Division 2's License offer is redrawn, and once every House upgrade is owned it offers Trade-In or a Salvage upgrade, never Specialist Shelf (%s)" % lab.shop.offers[index].item_id)
+		"Division 2's License offer is redrawn, and once every House upgrade is owned it offers Trade-In, a Salvage or a Royal upgrade, never Specialist Shelf (%s)" % lab.shop.offers[index].item_id)
 	await _capture("c07_division_two")
 
 func _capture(label: String) -> void:

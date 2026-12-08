@@ -157,9 +157,9 @@ static func _royal(specs: Array, roster: Dictionary, ahead: Dictionary, catalogu
 		items[item.id] = item
 	var kit: Dictionary = royal.kits[0]
 	_expect(royal.kits.size() == 2 and kit.id == "kit.royal" and kit.unlock == "initial" and items.get("kit.royal", {}).get("category") == "kit"
-		and kit.pins.size() == 10 and kit.pins[0] == "pin.ruby" and kit.deck.size() == 6
+		and kit.pins.size() == 10 and kit.pins.all(func(p): return p == "pin.wood") and kit.deck.size() == 6 and int(kit.money) == 6
 		and (kit.pins + kit.deck).all(func(id): return catalogue.items.any(func(i): return i.id == id and i.unlock.kind == "initial")),
-		"the Royal Kit is initial, a Ruby head pin, and racks only shipped items available from the start", failures)
+		"the Royal Kit is initial, the House Kit's loadout until KIT-2 (E22-L04 balance), and racks only shipped items available from the start", failures)
 	_expect(royal.kits[1].id == "kit.court" and royal.kits[1].unlock == "gate.royal_champion" and items.get("kit.court", {}).get("category") == "kit",
 		"the Court Kit waits for the Royal title (its gate is registered with the League, E22-L04)", failures)
 	for lane in ["lane_condition.inlay", "lane_condition.crowned"]:

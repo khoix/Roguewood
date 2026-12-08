@@ -118,7 +118,7 @@ static func _rank_and_file(catalogue: Dictionary, failures: Array[String]) -> vo
 	_expect(_gain(catalogue, c, _frame([2, 4, 7], [2, 4, 7]), "mult") == 0.0, "no whole row: nothing", failures)
 	var cap := RivalRules.frame_context(["boss_rule.mult_cap"], {})
 	var r := _resolve(catalogue, _loadout({}, ["charm.pin_counter", "charm.pin_counter", c]), _strike(), cap)
-	_expect(r.ok and float(r.mult) == 20.0, "Mult Cap holds it at 20 (%s)" % str(r.get("mult")), failures)
+	_expect(r.ok and float(r.mult) == 30.0, "Mult Cap holds it at 30 (%s)" % str(r.get("mult")), failures)
 
 static func _at(roll_index: int, rules: Array, actions: Array = [], thrown: int = 0) -> Dictionary:
 	return {"roll_index": roll_index, "thrown": thrown, "boss": true, "rules": rules, "rack": {}, "run": null, "actions": actions, "mended": false}

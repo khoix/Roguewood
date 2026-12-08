@@ -29,7 +29,7 @@ extends RefCounted
 ## One and Done ends every frame after its first roll (single_roll(): the lab and the
 ## simulation throw no second ball; a frame that is not a strike is open, its pins left
 ## standing), Court Order halves the frame's Pin Value unless the head pin falls first,
-## and Mult Cap holds the frame's Mult at 20, both after the Charms and before banking,
+## and Mult Cap holds the frame's Mult at 30 (20 before E22-L04), both after the Charms and before banking,
 ## each with its own line in the calculation.
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
@@ -43,7 +43,7 @@ const KINDS := {"boss_rule.lab_clean_sweep": "clean_sweep", "boss_rule.clean_swe
 const KNOWN := ["boss_rule.lab_clean_sweep", "boss_rule.clean_sweep", "boss_rule.dead_straight", "boss_rule.house_rules", "boss_rule.house_pins",
 	"boss_rule.oil_slick", "boss_rule.narrow_lane", "boss_rule.strobe", "boss_rule.frugal_house", "boss_rule.dull_pins", "boss_rule.rust",
 	"boss_rule.one_and_done", "boss_rule.court_order", "boss_rule.mult_cap"]
-const MULT_CAP := 20
+const MULT_CAP := 30 # 20 until E22-L04's balance check (owner, 2026-12-08); revisit with KIT-2's Royal Kit
 const PIN_VALUE_SCALE := 0.75
 const HOOK_SCALE := 0.5
 const NARROW_BOARDS := 2

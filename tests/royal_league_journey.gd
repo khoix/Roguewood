@@ -4,7 +4,9 @@ extends "res://tests/neon_league_journey.gd"
 ## Fixture setup (logged, as J22L01 to J22L03 do): the House title is granted to the
 ## Career through its API (J22L01 earns it for real), and after the first opener the
 ## champion build is seated through the inventory API so assist strikes can reach the
-## provisional targets; everything else is real play.
+## provisional targets: the House journeys' Charms on a value rack (Ruby Pins at 1 to 4,
+## Marble Pins behind), since Lord Tally's Mult Cap stops a Mult-only build, as his
+## introduction says; everything else is real play.
 ##   menu:      the production board lists House, Neon, Salvage and Royal; Royal is
 ##              locked for a new Career and names the House title; once the title is
 ##              held it opens; choosing it offers the Royal Kit and the Court Kit, the
@@ -70,8 +72,8 @@ func _run() -> void:
 	var deck: Array = lab.run.cards.values().map(func(c): return c.item_id)
 	deck.sort()
 	var rack: Array = range(1, 11).map(func(p): return lab.run.rack[p].item_id)
-	_check(scene.session.league_id == "league.royal" and scene.session.kit_id == "kit.royal" and lab.run.money == 4
-		and deck == ["ball.echo", "ball.echo", "ball.hammer", "ball.hammer", "ball.spare_ball", "ball.spare_ball"] and rack[0] == "pin.ruby" and rack.count("pin.gold") == 2,
+	_check(scene.session.league_id == "league.royal" and scene.session.kit_id == "kit.royal" and lab.run.money == 6
+		and deck == ["ball.echo", "ball.echo", "ball.hammer", "ball.hammer", "ball.hook", "ball.hook"] and rack.count("pin.wood") == 10,
 		"the attempt starts with the Royal Kit: %s, %s and $%d" % [str(deck), str(rack), lab.run.money])
 	_check(ROYAL_REWARDS.all(func(id): return not _in_pool(id)), "the five rival and title rewards are not in a first attempt's pool")
 	_check(_in_pool("pin.page") and _in_pool("charm.rear_guard") and _in_pool("shop_upgrade.royal_warrant"), "Royal's initial items are in the pool")
@@ -133,6 +135,14 @@ func _check_stage(division: int, m: Dictionary) -> void:
 			"Division %d boss: %s under %s (%s)" % [division, m.rival, str(ROYAL_RULES[m.rival]), str(rules)])
 		if division == 1: await _capture("j22r_lord_tally")
 	await process_frame
+
+## The House journeys' Charms on a value rack: Value is never capped under Mult Cap.
+func _seat_build() -> void:
+	for id in BUILD:
+		lab.run.place(id, 0, "charm:new")
+	for position in range(1, 11):
+		lab.run.rack[position] = Inventory._entry("pin.ruby" if position <= 4 else "pin.marble", 0)
+	print("%s fixture: seated %s, Ruby Pins at 1-4 and Marble Pins at 5-10 through the inventory API" % [tag, str(BUILD)])
 
 func _resumed_ok() -> bool:
 	return scene.content.id == "royal" and scene.league.selected == ROYAL_INDEX and scene.session.league_id == "league.royal" and lab.league_theme != null

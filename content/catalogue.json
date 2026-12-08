@@ -4930,7 +4930,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Mult cannot exceed 20 in the boss match.",
+      "downside": "Mult cannot exceed 30 in the boss match.",
       "synergy_tags": [
         "value",
         "glass",
@@ -5920,7 +5920,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Little cash: The rack is already rich (a Ruby head pin and two Gold pins behind it), so the first shop buys less.",
+      "downside": "A plain rack: ten Wood pins and House balls, so Royal's items must be bought (the House Kit's loadout until KIT-2).",
       "synergy_tags": [
         "positional",
         "value",

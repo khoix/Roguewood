@@ -3,8 +3,8 @@ extends RefCounted
 ## - The `royal` content set loads content/leagues/royal.json on the production
 ##   catalogue and registry: eight Divisions, the House League's targets, recurring rivals.
 ## - Openers keep House Oil; features and bosses play their listed lane.
-## - The Royal Kit (initial) and the Court Kit (the Royal title) are landed with E17-L04's
-##   loadouts (KIT-2 reworks them).
+## - The Royal Kit (initial) and the Court Kit (the Royal title) are landed; the Royal Kit
+##   has the House Kit's loadout and the Court Kit E17-L04's until KIT-2 (owner, 2026-12-08).
 ## - The registry lists the League behind the House title, with its four rival gates, its
 ##   title and its three mastery goals; the rewards wait for them; nothing is pending.
 ## - All 27 Royal items are offered (Spearhead, Sash and Treasury from Division 2).
@@ -48,10 +48,10 @@ static func run() -> Array[String]:
 		"features from Division 2 and bosses from Division 3 play a Royal lane: %s" % str(lanes), failures)
 	_expect(royal.divisions.map(func(d): return d.matches[2].rival) == ["rival.lord_tally", "rival.herald", "rival.duchess", "rival.lord_tally", "rival.herald",
 		"rival.duchess", "rival.lord_tally", "rival.duchess_champion"], "Lord Tally, the Herald and the Duchess recur; the champion is last", failures)
-	_expect(royal.kits.size() == 2 and royal.kit.id == "kit.royal" and royal.kit.unlock == "initial" and int(royal.kit.money) == 4 and royal.kit.pins[0] == "pin.ruby"
+	_expect(royal.kits.size() == 2 and royal.kit.id == "kit.royal" and royal.kit.unlock == "initial" and int(royal.kit.money) == 6 and royal.kit.pins == ["pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood"]
 		and royal.kits[1].id == "kit.court" and royal.kits[1].unlock == "gate.royal_champion"
 		and royal.kits.all(func(k): return ContentSet.validate_kit(k, royal.catalogue).is_empty()),
-		"the Royal Kit is initial ($4, a Ruby head pin); the Court Kit waits for the title", failures)
+		"the Royal Kit is initial (the House Kit's loadout and $6 until KIT-2, owner 2026-12-08); the Court Kit waits for the title", failures)
 	var items := {}
 	for item in royal.catalogue.items:
 		items[item.id] = item
