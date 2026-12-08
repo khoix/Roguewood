@@ -35,8 +35,9 @@ func _run() -> void:
 	root.add_child(scene)
 	await process_frame
 	await _wait_for(func(): return scene.enter.has_focus(), "menu focus")
-	_check(scene.content.id == "house" and scene.league.item_count == 3 and scene.league.get_item_text(2) == "Salvage League" and not scene.league.is_item_disabled(2),
-		"the board lists the Salvage League third, open from the start")
+	_check(scene.content.id == "house" and scene.league.item_count == 4 and scene.league.get_item_text(2) == "Salvage League" and not scene.league.is_item_disabled(2)
+		and scene.league.get_item_text(3) == "Royal League" and scene.league.is_item_disabled(3),
+		"the board lists the Salvage League third, open from the start (Royal, fourth, waits for the House title: E22-L04)")
 	# UI-75: from the House, the last card peeks out on the left (the row wraps round).
 	# Owner, 2026-12-06: after the live Leagues come the ones still to come, as
 	# "Coming Soon" cards; the last, Foundry, waits on the House's left. A tap on it
@@ -47,8 +48,8 @@ func _run() -> void:
 	var last: int = carousel.entries.size() - 1
 	_check(carousel.selected == 0 and carousel.entries.size() == 6 and carousel.offset(last) < -0.9
 		and carousel.entries.slice(3).map(func(e): return e.name) == ["Royal League", "Spectral League", "Foundry League"]
-		and carousel.entries.slice(3).all(func(e): return e.get("pending", false)),
-		"UI-75: after House, Neon and Salvage come Royal, Spectral and Foundry as Coming Soon cards; Foundry waits on the House's left")
+		and carousel.entries[3].locked and not carousel.entries[3].get("pending", false) and carousel.entries.slice(4).all(func(e): return e.get("pending", false)),
+		"UI-75: after House, Neon and Salvage comes Royal (live, locked: E22-L04), then Spectral and Foundry as Coming Soon cards; Foundry waits on the House's left")
 	var side: Rect2 = carousel.card_rect(last)
 	var middle: Rect2 = carousel.card_rect(0)
 	var at := carousel.get_global_rect().position + Vector2((maxf(side.position.x, carousel.ARROW.x + 4.0) + middle.position.x) * 0.5, side.position.y + side.size.y * 0.25)

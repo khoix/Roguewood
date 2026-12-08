@@ -318,7 +318,7 @@ func _ready() -> void:
 	if not content.errors.is_empty():
 		push_error("Content set %s invalid: %s" % [content.id, str(content.errors)])
 	_catalogue = content.catalogue
-	if content.get("id", "") in ["house", "neon", "salvage", "tutorial", "practice"]: # UI-13: the tutorial (and UI-39 practice) wear the House theme
+	if content.get("id", "") in ["house", "neon", "salvage", "royal", "tutorial", "practice"]: # UI-13: the tutorial (and UI-39 practice) wear the House theme
 		league_theme = LeagueTheme.for_league(content.get("theme", content.get("league_id", "")))
 		if league_theme != null:
 			_dressing.league_room = true # E22-L03: no fallback mural in front of the League's room
@@ -2964,7 +2964,7 @@ func dress_stage(number: int, at_championship: bool) -> void:
 			_stage_kept += old_materials
 			share_shaders(league_theme.environment)
 		var key := String(league_theme.manifest.get("league_id", "")).trim_prefix("league.")
-		if key in ["house", "neon", "salvage"]:
+		if key in ["house", "neon", "salvage", "royal"]:
 			if alley == null:
 				alley = AlleyInterior.new()
 				alley.name = "AlleyInterior"

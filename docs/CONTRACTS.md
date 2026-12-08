@@ -304,6 +304,14 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **`LiveDressing.league_room`:** true in a lab wearing a League theme, where E11's fallback mural is not built.
 - **Landed batch entries** may name an `E22-Lxx` integration as `landed_in` (the Salvage Kit, landed by E22-L03).
 
+**E22-L04 (the Royal League live):**
+- **Content set `royal`:** content/leagues/royal.json on the production catalogue and registry (`league.royal`, fourth on the board, `access: ["gate.house_champion"]`; its title is `gate.royal_champion`). `ContentSet.PENDING` is empty again.
+- **The Royal and Court Kits** landed from E17-D24 (`landed_in` E22-L04); `kit.court` is a championship item on `gate.royal_champion`.
+- **`Bootstrap.kit_lock(graph, gate)`** (KIT-FIX): a locked kit's label. A League's championship gate reads "win the <League> title"; any other gate "needs <gate name>".
+- **League sign style 3** (`royal`) in assets/leagues/league_sign.gd and .gdshader.
+- **The League theme manifest** may list `assets["trophy.<league>"]` (Royal's does).
+- **tools/slice_strategies.gd** takes `--content=royal` (ROYAL_STRATEGIES, ROYAL_MODEL, ROYAL_GATES); `qa.py balance` checks House, Neon, Salvage and Royal.
+
 **E24a (balance data):**
 - **content/balance/E24a.json:** the balance version.
   - `targets`: [[opener, feature, boss], …] for each of eight Divisions, the curve for every League it lists.

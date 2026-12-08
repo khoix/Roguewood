@@ -524,6 +524,19 @@ func _palette() -> Dictionary:
 			"cube_a": [Color("7a3a2a"), false], "cube_b": [Color("3e5a6a"), false], "cube_c": [Color("6a6a3a"), false], "cube_band": [Color("2a2a2a"), false],
 			"crate": [Color("6a4a2a"), false], "crate_slat": [Color("4a321c"), false], "trophy": [Color("f2c46a"), true],
 		}
+	if league == "royal": # E22-L04: the House hall's shape in the court's plum and gilt
+		var gilt := Color("f0c860") if championship else Color("d0a848")
+		return {
+			"floor": [Color("4a2236"), false], "fascia": [Color("1e0c16"), false], "trim": [Color("2a1020"), false], "edge": [gilt, false], "cap": [Color("3a1a2c"), false],
+			"column": [Color("e8dcc8"), false], "base": [gilt.darkened(0.2), false], "capital": [gilt, false], "wall": [Color("4a1a32"), false],
+			"beam": [Color("3a1428"), false], "ceiling": [Color("1e0c16"), false],
+			"bulb": [Color("ffe0a0"), true], "wire": [Color("2a1a10"), true],
+			"rail": [gilt, false], "brass": [gilt, false], "post": [Color("2a1020"), false], "planter": [Color("e8dcc8"), false],
+			"pine": [Color("1f4a32"), false], "fern": [Color("2f6a3a"), false],
+			"trunk": [Color("3a2616"), false], "topiary": [Color("265a34"), false],
+			"blossom_a": [Color("d0243c"), false], "blossom_b": [Color("f4ead8"), false],
+			"runner": [Color("8f1d2c"), false], "flag_a": [Color("2a4aa0"), false], "flag_b": [Color("8f1d2c"), false], "flag_c": [Color("e6b84a"), false],
+		}
 	var brass := Color("e9b768") if championship else Color("b79050")
 	return {
 		"floor": [Color("5a3b22"), false], "fascia": [Color("24170d"), false], "trim": [Color("2e1d10"), false], "edge": [brass, false], "cap": [Color("3a281a"), false],
@@ -674,9 +687,10 @@ func _floor_material() -> ShaderMaterial:
 	var salvage := league == "salvage"
 	var pair: Array = _neon_pair()
 	m.set_shader_parameter("style", 1 if neon else (2 if salvage else 0))
-	m.set_shader_parameter("tone_a", Color("1c1440") if neon else (Color("4c5153") if salvage else Color("664427")))
-	m.set_shader_parameter("tone_b", Color("140e2e") if neon else (Color("3c4042") if salvage else Color("4d311c")))
-	m.set_shader_parameter("seam", Color("0a0716") if neon else (Color("17191a") if salvage else Color("2a190d")))
+	var royal := league == "royal" # E22-L04: plum boards with gilt seams
+	m.set_shader_parameter("tone_a", Color("1c1440") if neon else (Color("4c5153") if salvage else (Color("5a2a40") if royal else Color("664427"))))
+	m.set_shader_parameter("tone_b", Color("140e2e") if neon else (Color("3c4042") if salvage else (Color("44203a") if royal else Color("4d311c"))))
+	m.set_shader_parameter("seam", Color("0a0716") if neon else (Color("17191a") if salvage else (Color("8a6420") if royal else Color("2a190d"))))
 	m.set_shader_parameter("grid_a", Color("6a3418") if salvage else pair[0])
 	m.set_shader_parameter("grid_b", Color("8a4a22") if salvage else pair[1])
 	m.set_shader_parameter("gutter_x", Lane.LANE_HALF_WIDTH + Lane.GUTTER_WIDTH + 0.22)

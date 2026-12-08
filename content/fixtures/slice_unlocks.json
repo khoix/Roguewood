@@ -40,6 +40,20 @@
       }
     },
     {
+      "id": "league.royal",
+      "name": "Royal League",
+      "content_set": "royal",
+      "access": [
+        "gate.house_champion"
+      ],
+      "championship": {
+        "gates": [
+          "gate.royal_champion"
+        ],
+        "text": "Royal League champion trophy for the Clubhouse shelf."
+      }
+    },
+    {
       "id": "league.house_campaign",
       "name": "House Campaign",
       "content_set": "campaign",
@@ -152,6 +166,31 @@
       "name": "Salvage League champion"
     },
     {
+      "id": "gate.lord_tally_cleared",
+      "kind": "boss",
+      "name": "Lord Tally cleared"
+    },
+    {
+      "id": "gate.herald_cleared",
+      "kind": "boss",
+      "name": "The Herald cleared"
+    },
+    {
+      "id": "gate.duchess_cleared",
+      "kind": "boss",
+      "name": "The Duchess cleared"
+    },
+    {
+      "id": "gate.royal_champion_cleared",
+      "kind": "boss",
+      "name": "The Royal champion cleared"
+    },
+    {
+      "id": "gate.royal_champion",
+      "kind": "championship",
+      "name": "Royal League champion"
+    },
+    {
       "id": "gate.mastery_spare_hand",
       "kind": "mastery",
       "name": "Spare Hand"
@@ -195,6 +234,21 @@
       "id": "gate.mastery_rust_proof",
       "kind": "mastery",
       "name": "Rust Proof"
+    },
+    {
+      "id": "gate.mastery_head_of_the_table",
+      "kind": "mastery",
+      "name": "Head of the Table"
+    },
+    {
+      "id": "gate.mastery_one_shot",
+      "kind": "mastery",
+      "name": "One Shot"
+    },
+    {
+      "id": "gate.mastery_crown_jewels",
+      "kind": "mastery",
+      "name": "Crown Jewels"
     }
   ],
   "objectives": [
@@ -314,6 +368,45 @@
         "gate.mastery_rust_proof"
       ],
       "reward": "Rust Proof ribbon for the trophy shelf; Mended, Rust Proof and Scrap Pile join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.head_of_the_table",
+      "name": "Head of the Table",
+      "text": "Have the head pin fall first in 10 frames of one run.",
+      "metric": "head_first",
+      "threshold": 10,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_head_of_the_table"
+      ],
+      "reward": "Head of the Table ribbon for the trophy shelf; the Orb Ball and Chamberlain join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.one_shot",
+      "name": "One Shot",
+      "text": "Strike five times under One and Done in one run.",
+      "metric": "one_and_done_strikes",
+      "threshold": 5,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_one_shot"
+      ],
+      "reward": "One Shot ribbon for the trophy shelf; Single Combat and Grace join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.crown_jewels",
+      "name": "Crown Jewels",
+      "text": "Strike with a Ruby, a Gold and a Throne Pin all on the rack.",
+      "metric": "crown_strikes",
+      "threshold": 1,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_crown_jewels"
+      ],
+      "reward": "Crown Jewels ribbon for the trophy shelf; the Signet Pin, Regalia and Royal Mint join the shop pool from your next run."
     }
   ],
   "counters": {

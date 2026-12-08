@@ -120,7 +120,7 @@ var league_sets: Array = [] # content set behind each League choice
 ## Owner, 2026-12-06: Leagues still to come show on the board's carousel as
 ## "Coming Soon" cards after the live ones; none can be entered. A League that goes
 ## live moves from here to `league_sets`.
-const PENDING_LEAGUES := [["royal", "Royal League"], ["spectral", "Spectral League"], ["foundry", "Foundry League"]]
+const PENDING_LEAGUES := [["spectral", "Spectral League"], ["foundry", "Foundry League"]]
 var pending_cards: Array = [] # [look, name] shown after the live Leagues
 var _pending_card := -1 # the carousel's index while a pending card is in the middle
 ## The Clubhouse (E16): the home screen; its League Board holds the panel below.
@@ -228,6 +228,8 @@ func _ready() -> void:
 		league_sets.append("neon")
 		league.add_item(ContentSet.load_set("salvage").get("name", "Salvage League")) # E22-L03
 		league_sets.append("salvage")
+		league.add_item(ContentSet.load_set("royal").get("name", "Royal League")) # E22-L04 (opened by the House title)
+		league_sets.append("royal")
 		pending_cards = PENDING_LEAGUES
 	if content.id == "slice":
 		# The provisional seeded campaign (E14) is a test fixture, not a League: it is
@@ -1078,7 +1080,7 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 	_clear_lab()
 	# E22-L02: the League's frame kit for everything the attempt builds, and for the
 	# session menu over it. The lab's own Theme carries the kit to its buttons.
-	UiTheme.use_kit(String(content.get("league_id", "")) if content.id in ["house", "neon", "salvage"] else "")
+	UiTheme.use_kit(String(content.get("league_id", "")) if content.id in ["house", "neon", "salvage", "royal"] else "")
 	_menu_sheet.add_theme_stylebox_override("panel", UiTheme.frame("menu", 20.0, 18.0))
 	# Throw lab (E04–E09); the lane draws beneath the session controls.
 	lab = ThrowLab.new()
@@ -1283,7 +1285,9 @@ static func _card_art(path: String, side: int) -> Texture2D:
 	return made
 
 ## E22-L01: the League's kits; one that waits for a gate (the Tournament Kit, the
-## House title) is listed but disabled until the Career has earned it.
+## House title) is listed but disabled until the Career has earned it. KIT-FIX
+## (E22-L04): its label names its own gate, so the Court Kit reads "win the Royal
+## League title".
 func _refresh_kits() -> void:
 	var chosen: int = maxi(kit.selected, 0)
 	kit.clear()
@@ -1291,9 +1295,18 @@ func _refresh_kits() -> void:
 	for i in kits.size():
 		var entry: Dictionary = kits[i]
 		var open := _kit_open(entry)
-		kit.add_item(entry.get("name", "House Kit") + ("" if open else " · win the House League title"))
+		kit.add_item(entry.get("name", "House Kit") + ("" if open else " · " + kit_lock(career_graph, str(entry.get("unlock", "")))))
 		kit.set_item_disabled(i, not open)
 	kit.select(chosen if chosen < kits.size() and not kit.is_item_disabled(chosen) else 0)
+
+## How to earn a locked kit: the title of the League whose championship gate it waits
+## for, else the gate's name.
+static func kit_lock(graph: Dictionary, gate: String) -> String:
+	for league_id in graph.get("leagues", {}):
+		var league: Dictionary = graph.leagues[league_id]
+		if gate in league.get("championship", {}).get("gates", []):
+			return "win the %s title" % league.get("name", league_id)
+	return "needs " + String(graph.get("gates", {}).get(gate, {}).get("name", gate))
 
 func _kit_open(entry: Dictionary) -> bool:
 	var unlock: String = str(entry.get("unlock", "initial"))

@@ -127,7 +127,7 @@ static func _salvage(specs: Array, roster: Dictionary, ahead: Dictionary, catalo
 ## Tally, the Herald and the Duchess recur and the Duchess is champion with One and Done
 ## plus Court Order on the Crowned Lane; Brass Inlay and the Crowned Lane join House
 ## Oil; the Royal Kit racks only items available from the start, and the Court Kit
-## waits for the Royal title. Not live: no content set or registry entry yet (E22-L04).
+## waits for the Royal title. E22-L04 made it live: its content set and registry entry.
 static func _royal(specs: Array, roster: Dictionary, ahead: Dictionary, catalogue: Dictionary, failures: Array[String]) -> void:
 	var found: Array = specs.filter(func(s): return s.data.get("id") == "league.royal")
 	_expect(found.size() == 1, "content/leagues/royal.json is the Royal League spec", failures)
@@ -166,7 +166,7 @@ static func _royal(specs: Array, roster: Dictionary, ahead: Dictionary, catalogu
 		_expect(items.get(lane, {}).get("category") == "lane_condition", "%s is an authored lane condition" % lane, failures)
 	for rule in ["boss_rule.one_and_done", "boss_rule.mult_cap", "boss_rule.court_order"]:
 		_expect(items.get(rule, {}).get("category") == "boss_rule", "%s is an authored boss rule" % rule, failures)
-	_expect(not ContentSet.SETS.has("royal") and not ContentSet.career_graph().leagues.has("league.royal"), "Royal is not live yet: no content set, not in the registry", failures)
+	_expect(ContentSet.SETS.has("royal") and ContentSet.career_graph().leagues.has("league.royal"), "Royal is live (E22-L04): a content set, in the registry", failures)
 	var copy: Dictionary = royal.duplicate(true)
 	copy.divisions[7].rivals[0].extra_rules = ["boss_rule.rust"]
 	_expect(not Leagues.validate_spec(copy, roster, ahead, "royal.json").is_empty(), "a Royal champion with another League's rule is refused", failures)

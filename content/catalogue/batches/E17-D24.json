@@ -2,135 +2,8 @@
  "schema_version": 1,
  "batch": "E17-D24",
  "status": "authored",
- "note": "The definitions the Royal League spec (E17-L04) needs: its two lane conditions, Brass Inlay (lane.centre_strip) and the Crowned Lane (lane.crown_drift), and its two kits, the Royal Kit (initial) and the Court Kit (the Royal title). The lanes' mechanics land with Royal's rules and lanes, as E18-C20 did for Salvage; the kits land when the League goes live. Its three boss rules were written in E17-D03 (One and Done, Mult Cap) and E17-D05 (Court Order). E18-C29 (the rules and lanes of E17-L04) landed Brass Inlay and the Crowned Lane; the kits stay here until the League goes live.",
- "definitions": [
-  {
-   "item": {
-    "id": "kit.royal",
-    "name": "Royal Kit",
-    "category": "kit",
-    "rarity": "common",
-    "pool_weight": 0,
-    "unlock": {
-     "kind": "initial",
-     "prerequisites": []
-    },
-    "earliest_division": 1,
-    "purchase_price": 0,
-    "resale_price": 0,
-    "effects": [],
-    "limits": {
-     "max_owned": 1,
-     "charges": 0,
-     "exhaustion": "none"
-    },
-    "downside": "Little cash: The rack is already rich (a Ruby head pin and two Gold pins behind it), so the first shop buys less.",
-    "synergy_tags": [
-     "positional",
-     "value",
-     "royal"
-    ],
-    "incompatibilities": [],
-    "assets": {
-     "icon": "",
-     "card": "",
-     "in_play": "",
-     "rarity_treatment": "",
-     "activation": "",
-     "sound": "",
-     "reduced_motion": ""
-    },
-    "completeness": {
-     "authored": true,
-     "mechanics": false,
-     "automated_validation": false,
-     "artwork": false,
-     "effects_audio": false,
-     "unlock_assigned": true,
-     "integrated": false
-    }
-   },
-   "design": {
-    "trigger": "Start a Royal League attempt with a Ruby Pin at the head, Gold Pins at 2 and 3 and seven Wood pins, a deck of two Hammer Balls, two Echo Balls and two Spare Balls (the House Ball is always available) and $4.",
-    "primitives": [
-     "kit.loadout"
-    ],
-    "pool": "Starting kit: chosen on the League Board for the Royal League; available when the League opens (the House title).",
-    "presentation_needs": "A kit card of a rack with a ruby head pin and gold pins behind it; the binder shows its loadout.",
-    "asset_ids": {
-     "icon": "icon.kit.royal",
-     "card": "card.kit.royal",
-     "rarity_treatment": "rarity_treatment.kit.royal",
-     "activation": "activation.kit.royal",
-     "sound": "sound.kit.royal",
-     "reduced_motion": "reduced_motion.kit.royal"
-    }
-   }
-  },
-  {
-   "item": {
-    "id": "kit.court",
-    "name": "Court Kit",
-    "category": "kit",
-    "rarity": "common",
-    "pool_weight": 0,
-    "unlock": {
-     "kind": "initial",
-     "prerequisites": []
-    },
-    "earliest_division": 1,
-    "purchase_price": 0,
-    "resale_price": 0,
-    "effects": [],
-    "limits": {
-     "max_owned": 1,
-     "charges": 0,
-     "exhaustion": "none"
-    },
-    "downside": "Four ball cards instead of six, and Anchor pins in the back corners that resist a weak hit.",
-    "synergy_tags": [
-     "positional",
-     "strike",
-     "royal"
-    ],
-    "incompatibilities": [],
-    "assets": {
-     "icon": "",
-     "card": "",
-     "in_play": "",
-     "rarity_treatment": "",
-     "activation": "",
-     "sound": "",
-     "reduced_motion": ""
-    },
-    "completeness": {
-     "authored": true,
-     "mechanics": false,
-     "automated_validation": false,
-     "artwork": false,
-     "effects_audio": false,
-     "unlock_assigned": true,
-     "integrated": false
-    }
-   },
-   "design": {
-    "trigger": "Start a Royal League attempt with a Ruby Pin at the head, Anchor Pins at 7 and 10 and seven Wood pins, a deck of two Hammer Balls and two Hook Balls and $12.",
-    "primitives": [
-     "kit.loadout"
-    ],
-    "pool": "Starting kit: unlocked by the Royal League title (gate.royal_champion), as the Tournament Kit is by the House title. Marked initial here until E22-L04 registers the gate; the League spec names it.",
-    "presentation_needs": "A kit card with the court's colours and the corner Anchors; the binder shows its loadout.",
-    "asset_ids": {
-     "icon": "icon.kit.court",
-     "card": "card.kit.court",
-     "rarity_treatment": "rarity_treatment.kit.court",
-     "activation": "activation.kit.court",
-     "sound": "sound.kit.court",
-     "reduced_motion": "reduced_motion.kit.court"
-    }
-   }
-  }
- ],
+ "note": "The definitions the Royal League spec (E17-L04) needs: its two lane conditions, Brass Inlay (lane.centre_strip) and the Crowned Lane (lane.crown_drift), and its two kits, the Royal Kit (initial) and the Court Kit (the Royal title). The lanes' mechanics land with Royal's rules and lanes, as E18-C20 did for Salvage; the kits land when the League goes live. Its three boss rules were written in E17-D03 (One and Done, Mult Cap) and E17-D05 (Court Order). E18-C29 (the rules and lanes of E17-L04) landed Brass Inlay and the Crowned Lane; the kits stay here until the League goes live. E22-L04 landed the two kits when the League went live (the Court Kit behind gate.royal_champion).",
+ "definitions": [],
  "landed": [
   {
    "id": "lane_condition.inlay",
@@ -169,6 +42,46 @@
      "activation": "activation.lane_condition.crowned",
      "sound": "sound.lane_condition.crowned",
      "reduced_motion": "reduced_motion.lane_condition.crowned"
+    }
+   }
+  },
+  {
+   "id": "kit.royal",
+   "landed_in": "E22-L04",
+   "design": {
+    "trigger": "Start a Royal League attempt with a Ruby Pin at the head, Gold Pins at 2 and 3 and seven Wood pins, a deck of two Hammer Balls, two Echo Balls and two Spare Balls (the House Ball is always available) and $4.",
+    "primitives": [
+     "kit.loadout"
+    ],
+    "pool": "Starting kit: chosen on the League Board for the Royal League; available when the League opens (the House title).",
+    "presentation_needs": "A kit card of a rack with a ruby head pin and gold pins behind it; the binder shows its loadout.",
+    "asset_ids": {
+     "icon": "icon.kit.royal",
+     "card": "card.kit.royal",
+     "rarity_treatment": "rarity_treatment.kit.royal",
+     "activation": "activation.kit.royal",
+     "sound": "sound.kit.royal",
+     "reduced_motion": "reduced_motion.kit.royal"
+    }
+   }
+  },
+  {
+   "id": "kit.court",
+   "landed_in": "E22-L04",
+   "design": {
+    "trigger": "Start a Royal League attempt with a Ruby Pin at the head, Anchor Pins at 7 and 10 and seven Wood pins, a deck of two Hammer Balls and two Hook Balls and $12.",
+    "primitives": [
+     "kit.loadout"
+    ],
+    "pool": "Starting kit: unlocked by the Royal League title (gate.royal_champion), as the Tournament Kit is by the House title. Marked initial here until E22-L04 registers the gate; the League spec names it.",
+    "presentation_needs": "A kit card with the court's colours and the corner Anchors; the binder shows its loadout.",
+    "asset_ids": {
+     "icon": "icon.kit.court",
+     "card": "card.kit.court",
+     "rarity_treatment": "rarity_treatment.kit.court",
+     "activation": "activation.kit.court",
+     "sound": "sound.kit.court",
+     "reduced_motion": "reduced_motion.kit.court"
     }
    }
   }
