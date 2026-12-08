@@ -7,7 +7,8 @@ extends "res://tests/backdrop_journey.gd"
 ##   flank following the room; no collision in the dressing; portrait and landscape;
 ## - the lane finishes for House Oil, Brass Inlay and the Crowned Lane;
 ## - the six pins and balls in play: the Page, Throne, Marble and Coffer Pins racked on
-##   the lane and the Regent and Scepter Balls on it (each takes its own material);
+##   the lane (a close capture) and the Regent and Scepter Balls armed from the hand
+##   (each takes its own material);
 ## - the thirteen items' icons and cards at game sizes (the shop's 64 px tile, the
 ##   inspector's 160 px card) in Royal's frame;
 ## - the eighteen celebrations (their final tableaux), the four rivals in six poses, the
@@ -17,6 +18,7 @@ const LeagueTheme = preload("res://src/presentation/league_theme.gd")
 const PinIdentity = preload("res://src/presentation/pin_identity.gd")
 const Assets = preload("res://src/presentation/item_assets.gd")
 const RivalArt = preload("res://src/presentation/rival_art.gd")
+const Deck = preload("res://src/rules/card_deck.gd")
 const ITEMS := ["pin.page", "pin.throne", "pin.marble", "pin.coffer", "ball.regent", "ball.scepter", "pin_mod.sash", "pin_mod.spearhead",
 	"consumable.heralds_call", "charm.bookends", "charm.precedence", "charm.heirloom", "charm.coronation"]
 const RIVALS := ["rival.lord_tally", "rival.herald", "rival.duchess", "rival.duchess_champion"]
@@ -87,13 +89,36 @@ func _in_play() -> void:
 	for position in racked:
 		var pin: RigidBody3D = lab.lane.pins.get(position)
 		_check(pin != null and PinIdentity.dress(pin, racked[position]) and pin.get_meta("art_item_id", "") == racked[position], "royal: the %s takes its in-play look" % racked[position])
+	# A close look at the rack: the camera moves in for the capture and goes back.
+	if _rendered():
+		var camera: Transform3D = lab._camera.transform
+		var head: Vector3 = lab.lane.pins[1].global_position
+		lab._camera.position = head + Vector3(0.0, 0.35, 1.1)
+		lab._camera.look_at(head + Vector3(0, 0.1, -0.3))
+		for i in 6: await process_frame
+		await _capture("royal_in_play_pins")
+		lab._camera.transform = camera
+	# Each ball arms from the hand (its card's own button), as a player arms it, and the
+	# aim ball takes its in-play look. Fixture (logged): the deck is that one ball card.
 	for ball_id in ["ball.regent", "ball.scepter"]:
-		Assets.dress_ball(lab.lane.aim_ball, ball_id)
+		for key in lab.run.cards.keys(): lab.run.cards.erase(key)
+		_check(lab.run.place(ball_id, 0, "card:new").is_empty(), "royal: a %s card joins the deck" % ball_id)
+		var uid: String = lab.run.cards.keys()[0]
+		lab.equipment = Deck.create_with(lab.run.deck_cards(), 1)
+		lab.equipment.start_frame()
+		lab.armed_ball = ""
+		lab._refresh_hand()
+		print("J22L04ART fixture: the hand is one %s card (%s)" % [ball_id, uid])
+		var button = lab.card_hand.button_for(uid)
+		_check(button != null, "royal: the %s card is in the hand" % ball_id)
+		if button == null: continue
+		button.pressed.emit()
+		for i in 8: await process_frame
+		_check(lab.armed_ball == uid and lab.lane.aim_ball.get_meta("art_item_id", "") == ball_id, "royal: the armed %s dresses the aim ball (%s)" % [ball_id, lab.lane.aim_ball.get_meta("art_item_id", "")])
 		var mesh: MeshInstance3D = null
 		for child in lab.lane.aim_ball.get_children():
 			if child is MeshInstance3D: mesh = child; break
 		_check(mesh != null and mesh.material_override == Assets.slot(ball_id, "in_play"), "royal: the %s takes its in-play look" % ball_id)
-		for i in 4: await process_frame
 		await _capture("royal_in_play_" + ball_id.trim_prefix("ball."))
 
 ## Sheets of 2D art drawn over the game (a CanvasLayer on top), each captured.

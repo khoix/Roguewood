@@ -21,6 +21,7 @@ var texture: Texture2D:
 
 func _ready() -> void:
 	size = Vector2(252, 90)
+	clip_contents = true # nothing is drawn outside the 252 x 90 card
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	set_process(false)
@@ -93,13 +94,14 @@ func _rack(i: int) -> Vector2: # pin i (0..9) of a small rack, head pin left
 	var k := i - row * (row + 1) / 2
 	return Vector2(row * 10, (k - row * 0.5) * 11)
 
-## The ball rolls in from the left to `home`, then the rack scatters by `scatter`.
+## The ball rolls in from the left to `home`, then the rack scatters by `scatter`,
+## tipping over where it stood (within the card: home.x + 43 at most).
 func _strike_rack(t: float, home: Vector2, hit: float = 0.3) -> float:
 	var scatter := smoothstep(hit, 0.5, t)
 	for i in 10:
 		var off := _rack(i)
-		var p := home + off + Vector2(18 + (i % 4) * 4, -24 + (i % 3) * 10) * scatter
-		Kit.pin(self, p, scatter * (i - 4.5) * 0.5, Kit.IVORY, 1.0 - scatter * 0.6)
+		var p := home + off + Vector2(4 + (i % 4) * 3, -6 + (i % 3) * 6) * scatter
+		Kit.pin(self, p, scatter * (i - 4.5) * 0.5, Kit.IVORY, 1.0 - scatter * 0.15)
 	if t < hit + 0.05: Kit.ball(self, Vector2(lerpf(-10.0, home.x, minf(t / hit, 1.0)), home.y), Vector2(22, 0))
 	return scatter
 
@@ -108,7 +110,7 @@ func _spare_rack(t: float, home: Vector2) -> float:
 	var hit := 0.35
 	var down := smoothstep(hit, 0.5, t)
 	for k in 2:
-		Kit.pin(self, home + Vector2(k * 12, k * 6) + Vector2(10, -12) * down, down * (1.2 + k * 0.4), Kit.IVORY, 1.0 - down * 0.5)
+		Kit.pin(self, home + Vector2(k * 12, k * 6) + Vector2(10, -12) * down, down * (1.2 + k * 0.4), Kit.IVORY, 1.0 - down * 0.15)
 	if t < hit + 0.05: Kit.ball(self, Vector2(lerpf(-10.0, home.x, minf(t / hit, 1.0)), home.y + 4), Vector2(20, 0))
 	return down
 
@@ -370,11 +372,14 @@ func _fan(t: float) -> void:
 	_name()
 	_defeated(smoothstep(0.6, 0.72, t), "SHE CONCEDES", smoothstep(0.72, 0.9, t))
 
-## The champion lays down her crown, and it floats across onto the player's name.
+## The champion lays down her crown: it floats across, above her name, and comes to rest
+## on her portrait's gilt frame.
 func _crowned(t: float) -> void:
 	_portrait()
 	var go := smoothstep(0.3, 0.7, t)
-	var at := Vector2(48, 14).lerp(Vector2(164, 30), go) + Vector2(0, -sin(go * PI) * 14.0)
+	# The crown arcs in from the right and comes to rest on the portrait's gilt frame,
+	# clear of the name and DEFEATED!.
+	var at := Vector2(214, 14).lerp(Vector2(48, 14), go) # above the name, never over it
 	_name()
 	Kit.crown(self, at, 22)
 	_defeated(smoothstep(0.6, 0.72, t), "LONG LIVE THE CHAMPION", smoothstep(0.72, 0.9, t))
