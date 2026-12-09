@@ -1,16 +1,17 @@
 extends "res://tests/neon_league_journey.gd"
 ## J22L04 (E22-L04): the full eight-Division Royal League, chosen on the League Board
 ## and played end to end in the real game with real input (assist strikes).
-## Fixture setup (logged, as J22L01 to J22L03 do): the House title is granted to the
-## Career through its API (J22L01 earns it for real), and after the first opener the
+## Fixture setup (logged, as J22L01 to J22L03 do): the House and Neon titles are granted
+## to the Career through its API (J22L01 and J22L02 earn them for real), and after the first opener the
 ## champion build is seated through the inventory API so assist strikes can reach the
 ## provisional targets: the House journeys' Charms on a value rack (Ruby Pins at 1 to 4,
 ## Marble Pins behind), since Lord Tally's Mult Cap stops a Mult-only build, as his
 ## introduction says; everything else is real play.
 ##   menu:      the production board lists House, Neon, Salvage and Royal; Royal is
-##              locked for a new Career and names the House title; once the title is
-##              held it opens; choosing it offers the Royal Kit and the Court Kit, the
-##              latter locked as "win the Royal League title" (KIT-FIX);
+##              locked for a new Career and names the three titles; one title is not
+##              enough; with two it opens (KIT-1, owner 2026-12-09); choosing it offers
+##              the Royal Kit and the Court Kit, the latter locked as "win the Royal
+##              League title" (KIT-FIX), then the two titles' carried kits;
 ##   Divisions: the HUD "Dn/8"; every match on its lane (openers on House Oil, features
 ##              and bosses on Brass Inlay or the Crowned Lane as royal.json lists, with
 ##              their finishes); each rival's introduction and rule in force (Mult Cap,
@@ -69,14 +70,15 @@ func _run() -> void:
 	await _to_royal_card()
 	await _wait_for(func(): return scene.clubhouse.room_color.is_equal_approx(carousel.LOOKS.royal.room), "the Clubhouse in Royal's colours")
 	_check(not scene.enter.disabled and scene.content.id == "royal" and scene.details.text == "The lanes are waiting." and carousel.entries[ROYAL_INDEX].subtitle == "New League",
-		"with the House title the Royal League opens (%s)" % scene.details.text)
-	_check(scene.content.divisions.size() == 8 and scene.kit.item_count == 4 and scene.kit.get_item_text(0) == "Royal Kit" and not scene.kit.is_item_disabled(0)
+		"with the House and Neon titles the Royal League opens (%s)" % scene.details.text)
+	_check(scene.content.divisions.size() == 8 and scene.kit.item_count == 6 and scene.kit.get_item_text(0) == "Royal Kit" and not scene.kit.is_item_disabled(0)
 		and scene.kit.get_item_text(1) == "Court Kit · win the Royal League title" and scene.kit.is_item_disabled(1),
 		"KIT-FIX: the Royal Kit is open; the Court Kit names its own gate (%s)" % scene.kit.get_item_text(1))
-	# KIT-1: the House title that opened Royal carries both House kits, after Royal's own.
-	_check(scene.kit.get_item_text(2) == "House Kit · House League" and scene.kit.get_item_text(3) == "Tournament Kit · House League"
-		and not scene.kit.is_item_disabled(2) and not scene.kit.is_item_disabled(3),
-		"KIT-1: the House title carries the House and Tournament Kits into Royal (%s, %s)" % [scene.kit.get_item_text(2), scene.kit.get_item_text(3)])
+	# KIT-1: the two titles that opened Royal carry their Leagues' kits, after Royal's own.
+	var carried: Array = range(2, 6).map(func(i): return scene.kit.get_item_text(i))
+	_check(carried == ["House Kit · House League", "Tournament Kit · House League", "Neon Kit · Neon League", "Afterglow Kit · Neon League"]
+		and range(2, 6).all(func(i): return not scene.kit.is_item_disabled(i)),
+		"KIT-1: the House and Neon titles carry their kits into Royal (%s)" % str(carried))
 	await _board_capture("j22r_board")
 	await _focus_accept(scene.enter)
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "throw lab ready")
