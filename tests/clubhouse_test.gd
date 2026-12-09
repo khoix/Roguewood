@@ -35,8 +35,8 @@ static func _fresh(graph: Dictionary, failures: Array[String]) -> void:
 	_expect(rows.size() == 5 and rows[0].id == "league.house" and rows[0].access.is_empty() and Model.record_line(rows[0]) == "House League · not played yet"
 		and rows[1].id == "league.neon" and rows[1].access.is_empty() and Model.record_line(rows[1]) == "Neon League · not played yet"
 		and rows[2].id == "league.salvage" and rows[2].access.is_empty() and Model.record_line(rows[2]) == "Salvage League · not played yet"
-		and rows[3].id == "league.royal" and rows[3].access == "Locked: Win the House League",
-		"a fresh board: the House, Neon, Salvage and campaign Leagues open, Royal locked behind the House title (E22-L04), nothing played", failures)
+		and rows[3].id == "league.royal" and rows[3].access == "Locked: 2 of these: Win the House League; Win the Neon League; Win the Salvage League",
+		"a fresh board: the House, Neon, Salvage and campaign Leagues open, Royal locked behind two of their titles (KIT-1), nothing played: %s" % rows[3].access, failures)
 	var binder := Model.binder(career, graph, graph.catalogue)
 	var counts := Model.binder_counts(binder)
 	_expect(binder.size() == 172 and counts.locked == 53 and counts.available == 119 and counts.discovered == 0, "a fresh binder: 53 Locked, 119 Available (boss rules excluded; E22-L04 adds Royal's 29, KIT-2 two title kits)", failures)

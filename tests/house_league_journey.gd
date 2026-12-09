@@ -288,9 +288,10 @@ func _title() -> void:
 		and not lab.hud.result_body.text.contains("Rule in force"),
 		"UI-40: the sheet has no Kept or Goals, and a bar of rivals defeated (%s, headings %s)" % [str(rivals), str(headings)])
 	# UI-44: what the run opened, as pieces for the award page: the items that join
-	# the pool, and the League and kit the title opens.
-	_check(["charm.house_special", "charm.wood_grain"].all(func(i): return i in kept_items) and "league:Royal League" in opened and "kit:Tournament Kit" in opened,
-		"UI-44: the awards will show the unlocked items and the Royal League and Tournament Kit (%s, %s)" % [str(kept_items), str(opened)])
+	# the pool, and the kit the title opens. KIT-1 (owner, 2026-12-09): the Royal League
+	# needs two of the first three titles, so the House title alone does not open it.
+	_check(["charm.house_special", "charm.wood_grain"].all(func(i): return i in kept_items) and "league:Royal League" not in opened and "kit:Tournament Kit" in opened,
+		"UI-44: the awards will show the unlocked items and the Tournament Kit, not yet the Royal League (%s, %s)" % [str(kept_items), str(opened)])
 	# UI-A9-H live (owner, 2026-11-24: enable the celebrations once viable): real
 	# strikes and the champion's defeat play the House manifest's own scenes.
 	var played: Array = lab.alley_screen.played

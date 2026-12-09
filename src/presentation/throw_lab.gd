@@ -70,6 +70,7 @@ const Reactions = preload("res://src/presentation/rival_reactions.gd")
 const DivisionHud = preload("res://src/presentation/division_hud.gd")
 const Snapshot = preload("res://src/persistence/attempt_snapshot.gd")
 const CareerProfile = preload("res://src/persistence/career_profile.gd")
+const UnlockGraph = preload("res://src/career/unlock_graph.gd")
 const ContentSet = preload("res://src/rules/content_set.gd")
 const Generator = preload("res://src/procedural/campaign_generator.gd")
 const Streams = preload("res://src/procedural/random_streams.gd")
@@ -1726,7 +1727,12 @@ func _kept_awards() -> Dictionary:
 	var items: Array = []
 	var opened: Array = []
 	var seen := {}
-	for gate in CareerProfile.gates_from(career, career_attempt):
+	var earned := CareerProfile.gates_from(career, career_attempt)
+	# KIT-1 (owner, 2026-12-09: Royal opens on "any 2 of the first 3 titles"): a League
+	# is opened by this run when its access is met now and was not without its gates.
+	for league_id in UnlockGraph.opened_by(career_graph, career.get("unlocked", []), earned):
+		opened.append({"kind": "league", "name": String(career_graph.leagues[league_id].get("name", league_id))})
+	for gate in earned:
 		for item_id in career_graph.get("items_by_gate", {}).get(gate, []):
 			if seen.has(item_id) or String(item_id).begins_with("kit."): continue # a kit is a badge below
 			seen[item_id] = true
@@ -1734,10 +1740,11 @@ func _kept_awards() -> Dictionary:
 		for kit in content.get("kits", []):
 			if String(kit.get("unlock", "")) == String(gate):
 				opened.append({"kind": "kit", "name": String(kit.get("name", kit.id))})
-		if String(gate) in league_entry.get("championship", {}).get("gates", []) and not String(content.get("opens", "")).is_empty():
-			var league_id := String(content.opens)
-			var known: Dictionary = career_graph.get("leagues", {}).get(league_id, {})
-			opened.append({"kind": "league", "name": String(known.get("name", league_id.trim_prefix("league.").capitalize() + " League"))})
+		# A roster League not yet in the game (the Spectral and Foundry Leagues) is
+		# named by the title's "opens"; a League in the graph is counted above.
+		var opens := String(content.get("opens", ""))
+		if String(gate) in league_entry.get("championship", {}).get("gates", []) and not opens.is_empty() and not career_graph.get("leagues", {}).has(opens):
+			opened.append({"kind": "league", "name": opens.trim_prefix("league.").capitalize() + " League"})
 	return {"items": items, "opened": opened}
 
 ## PERF-4: the game's heavy steps report their time to the Performance log, which

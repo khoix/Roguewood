@@ -108,6 +108,27 @@ static func _graph_refusals(failures: Array[String]) -> void:
 		w.registry.leagues.append({"id": "league.b", "name": "B", "content_set": "b", "access": ["gate.never"], "championship": {"gates": ["gate.never"], "text": "b"}})
 		w.sources["league.b"] = {"rivals": [], "bosses": [], "kit": {}})
 	_expect(_has(unreachable, "circular prerequisite") or _has(unreachable, "League league.b can never be entered"), "a League behind its own title is caught", failures)
+	# KIT-1 (owner, 2026-12-09: Royal opens on "any 2 of the first 3 titles"): a League
+	# may need only `access_count` of its access gates.
+	var some_of := func(count: Variant) -> Array:
+		return _errors_for(func(w):
+			w.registry.gates.append({"id": "gate.b_champion", "kind": "championship", "name": "B champion"})
+			w.registry.leagues.append({"id": "league.b", "name": "B", "content_set": "b", "access": ["gate.a_champion", "gate.spares"], "access_count": count,
+				"championship": {"gates": ["gate.b_champion"], "text": "b"}})
+			w.sources["league.b"] = {"rivals": [], "bosses": [], "kit": {}})
+	_expect(some_of.call(1).is_empty() and some_of.call(2).is_empty(), "a League may name how many of its access gates it needs: %s" % str(some_of.call(1)), failures)
+	var plan := {"objectives": [], "leagues": {"league.a": {"access": [], "championship": {"gates": ["gate.a"]}},
+		"league.b": {"access": ["gate.a", "gate.z"], "access_count": 1, "championship": {"gates": ["gate.b"]}}}}
+	var all_of := plan.duplicate(true)
+	all_of.leagues["league.b"].erase("access_count")
+	_expect(Graph.reachable(plan, {}, {}).has("gate.b") and not Graph.reachable(all_of, {}, {}).has("gate.b"),
+		"reachability counts a League open on one of two gates, and not without its count", failures)
+	_expect([0, 3, 1.5, "1"].all(func(c): return _has(some_of.call(c), "league.b: access_count must be a whole number from 1 to its access gates")),
+		"an access count outside 1..its gates is refused", failures)
+	var b := {"access": ["gate.x", "gate.y", "gate.z"], "access_count": 2}
+	_expect(not Graph.league_open(b, ["gate.x"]) and Graph.league_open(b, ["gate.x", "gate.z"]) and Graph.league_open({"access": []}, [])
+		and not Graph.league_open({"access": ["gate.x", "gate.y"]}, ["gate.x"]) and Graph.access_needed({"access": ["gate.x", "gate.y"]}) == 2,
+		"league_open: two of three, any League with no gates, and all of them without a count", failures)
 	# Self-unlock: three materials in one attempt with only two pins outside the reward.
 	var self_unlock := _errors_for(func(w):
 		w.registry.gates.append({"id": "gate.mix", "kind": "mastery", "name": "Mix"})

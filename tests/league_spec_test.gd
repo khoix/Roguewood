@@ -149,8 +149,9 @@ static func _royal(specs: Array, roster: Dictionary, ahead: Dictionary, catalogu
 		and royal.divisions[7].matches[2].lanes == ["lane_condition.crowned"],
 		"the champion plays One and Done plus Court Order on the Crowned Lane in the Championship", failures)
 	var house: Dictionary = specs.filter(func(s): return s.data.id == "league.house")[0].data
-	_expect(royal.access == ["gate.house_champion"] and house.championship.opens == "league.royal" and royal.championship.gates == ["gate.royal_champion"] and not royal.championship.has("opens"),
-		"the House title opens Royal; Royal's title is a branch's end and opens nothing", failures)
+	_expect(royal.access == ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion"] and int(royal.access_count) == 2 and not house.championship.has("opens")
+		and royal.championship.gates == ["gate.royal_champion"] and not royal.championship.has("opens"),
+		"KIT-1: any two of the House, Neon and Salvage titles open Royal; Royal's title is a branch's end and opens nothing", failures)
 	_expect(royal.lanes == ["lane_condition.house_oil", "lane_condition.inlay", "lane_condition.crowned"]
 		and royal.divisions.slice(1).all(func(d): return d.matches[1].has("lanes")) and royal.divisions.all(func(d): return not d.matches[0].has("lanes"))
 		and royal.divisions.slice(2).all(func(d): return d.matches[2].lanes[0] != "lane_condition.house_oil"),

@@ -75,7 +75,19 @@ Novice players clearing Division 1 range from 45% (the Neon Kit, at the floor in
 - **The Scrapyard Kit is next.** It wins 52% of titles in Neon, and clears Division 2 without buying 17–23% of the time outside Salvage. Average players take 23% of titles in Salvage.
 - **The Salvage Kit is the strongest starter outside its League.** It clears Division 2 without buying 20–22% of the time in House and Royal; at home it does so 7% of the time.
 - **Weak pairings are the player's choice.** The House and Neon Kits win 2–3% of Royal titles. Nothing forces them, and each League's own kit stays in budget (House 22, Neon 18, Salvage 30, Royal 22).
-- **Proposed to the owner, not changed:** whether title kits may exceed the starter budgets, being rewards, or whether to temper the Court Kit (and perhaps the Scrapyard Kit).
+- **Owner (2026-12-09): "Let's accept the Court kit as a reward for now."** Title kits are rewards and are not held to the starter budgets; no loadout changed. Recorded for later: "we might make Royal one of the last leagues you unlock so its kit doesn't throw off the balance of all leagues after it."
+
+## Royal's access (W18-7a, 2026-12-09)
+- **Owner:** "instead of requiring House title to unlock a 4th league (currently), it should be any 2 of the first 3 titles."
+- **The registry:** a League may name `access_count`, the number of its access gates it needs (all of them when it names none; a whole number from 1 to its gates, or the graph refuses it). Royal's access is `gate.house_champion`, `gate.neon_champion` and `gate.salvage_champion`, with `access_count` 2, in content/career/unlocks.json, the fixture registries and the spec (content/leagues/royal.json).
+- **`src/career/unlock_graph.gd`:** `access_needed`, `access_met`, `league_open` (used by reachability and the lock text) and `opened_by` (the Leagues a run's gates opened). The cycle check still follows every access gate, even where only some are needed.
+- **What the player sees:**
+  - the League Board: "Locked: Needs 2 of: House League champion, Neon League champion, Salvage League champion", then "Locked: Needs 1 more of: …" naming the titles not yet won;
+  - the Clubhouse records: "Locked: 2 of these: Win the House League; Win the Neon League; Win the Salvage League";
+  - a title's sheet: "a step toward the Royal League";
+  - the award page names the Royal League for the run whose title is the second; the House title's `opens` is gone (Spectral and Foundry, not yet in the game, keep theirs);
+  - the Custodian's first-clear line: the title "opens the Tournament Kit and counts toward the Royal League".
+- **Balance:** unchanged. A Career now needs two titles before Royal, so the Court Kit arrives later than before.
 
 ## Validation evidence
 | Command | Outcome |
