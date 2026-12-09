@@ -46,6 +46,7 @@ var run_actions: HBoxContainer
 var kit: OptionButton
 var kit_entries: Array = [] # KIT-1: the picker's rows (KitCarry.picker), one per kit item
 var kit_entries_set := "" # the content set they were listed for
+var kit_choices := {} # KIT-DEF: the kit id chosen on each League's picker this session
 var panel: VBoxContainer
 ## UI-5 (owner, 2026-11-10): one menu button on every match screen, beside the top
 ## bar, in place of a row of session buttons. Its sheet lists the entries; more can
@@ -1297,14 +1298,19 @@ static func _card_art(path: String, side: int) -> Texture2D:
 ## League title". KIT-1 (W18-7): then every other live League's kit that carries
 ## (KitCarry), marked with its home League: "Afterglow Kit · Neon League". The choice
 ## follows the kit's id across Leagues when it is listed in both.
+## KIT-DEF (owner's play note, 2026-12-09: "Kit dropdown menu should default to that
+## league's kit"): a choice is kept for the League it was made on, so a kit carried in
+## from another League (House's, chosen on House) does not follow the carousel to the
+## next League. Each League opens on the kit last chosen there this session, else its
+## own first open kit.
 func _refresh_kits() -> void:
-	var chosen_id := ""
-	if kit.selected >= 0 and kit.selected < kit_entries.size():
-		chosen_id = String(kit_entries[kit.selected].kit.get("id", ""))
+	if not kit_entries_set.is_empty() and kit.selected >= 0 and kit.selected < kit_entries.size():
+		kit_choices[kit_entries_set] = String(kit_entries[kit.selected].kit.get("id", ""))
+	var chosen_id := String(kit_choices.get(content.id, ""))
 	kit.clear()
 	kit_entries = KitCarry.picker(content.id, content.get("kits", [content.kit]), career, career_graph)
 	kit_entries_set = content.id
-	var select := 0
+	var select := -1
 	for i in kit_entries.size():
 		var entry: Dictionary = kit_entries[i]
 		var name := String(entry.kit.get("name", "House Kit"))
@@ -1313,6 +1319,12 @@ func _refresh_kits() -> void:
 		kit.add_item(name)
 		kit.set_item_disabled(i, not entry.open)
 		if entry.open and String(entry.kit.get("id", "")) == chosen_id: select = i
+	if select < 0:
+		select = 0
+		for i in kit_entries.size():
+			if kit_entries[i].own and kit_entries[i].open:
+				select = i
+				break
 	kit.select(select)
 
 ## How to earn a locked kit: the title of the League whose championship gate it waits
