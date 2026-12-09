@@ -27,5 +27,5 @@
 - **Not tried on a phone.** Installing from Android Chrome, and the iPhone's Add to Home Screen opening standalone, need the owner's check on the next Pages deploy.
 - **Offline, the loading screen's splash picture (`index.png`) is missing:** Godot's worker does not store it. The game itself starts.
 - **The offline launch needs the plain address** (`index.html`): the worker matches stored pages by address, so `index.html?qa=1` offline is not served. Installed apps open the plain address.
-- **Updates take two launches**, as above. A "new version, reload?" prompt in the game was not added.
+- **Updates take two launches**, as above. A "new version, reload?" prompt in the game was not added. (WEB-VER, 2026-12-09: a deploy is now picked up at the first launch: docs/handoffs/WEB-VER.md.)
 - **The stored game uses the phone's storage** (about 94 MB, the engine and the game). The browser can evict it; the game then downloads again.

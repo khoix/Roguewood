@@ -582,6 +582,7 @@ def web_journey(exe, inject_failure):
     target.parent.mkdir(parents=True)
     run([exe, "--headless", "--path", str(ROOT), "--export-release", "Web", str(target)], timeout=600)
     run([sys.executable, str(ROOT / "tools/web_sw.py"), str(target.parent / "index.service.worker.js")]) # WEB-SW1
+    run([sys.executable, str(ROOT / "tools/web_version.py"), str(target.parent)]) # WEB-VER
     sizes = {f.name: f.stat().st_size for f in sorted(target.parent.iterdir())}
     mode = "headless-failure" if inject_failure else "headless"
     artifact_dir = ROOT / "artifacts/e26-w01" / mode
@@ -603,7 +604,7 @@ def web_journey(exe, inject_failure):
         node = shutil.which("node")
         if not node:
             raise RuntimeError("node not found; the web journey needs Node and Playwright")
-        command = [node, str(ROOT / "tests/web/web_journey.mjs"), url, str(artifact_dir)] + (["--inject-failure"] if inject_failure else [])
+        command = [node, str(ROOT / "tests/web/web_journey.mjs"), url, str(artifact_dir), "--root=" + str(target.parent)] + (["--inject-failure"] if inject_failure else [])
         run(command, "ROGUEWOOD_JW01_OK", timeout=600)
     finally:
         server.shutdown()
