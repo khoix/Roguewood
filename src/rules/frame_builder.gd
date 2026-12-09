@@ -90,8 +90,16 @@ static func _spread(loadout: Dictionary, catalogue: Dictionary, pins: Array, own
 			errors.append("pin modification at %d reaches %d, which is not a neighbour" % [from, to])
 			continue
 		for pin in pins:
+			# SPREAD-2: each side pays only with the other down in the same roll.
+			if int(pin.position) == from:
+				for i in pin.effects.size():
+					if owners["pin:%d" % from][i] == mod.id and pin.effects[i].get("condition", {}).has("linked_fallen"):
+						pin.effects[i].condition.linked_fallen = to
 			if int(pin.position) == to:
-				pin.effects.append_array(mod.effects.duplicate(true))
+				var copies: Array = mod.effects.duplicate(true)
+				for effect in copies:
+					if effect.get("condition", {}).has("linked_fallen"): effect.condition.linked_fallen = from
+				pin.effects.append_array(copies)
 				for _e in mod.effects:
 					owners["pin:%d" % to].append(mod.id)
 

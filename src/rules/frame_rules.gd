@@ -54,6 +54,9 @@ extends RefCounted
 ## - pin `modified`: the pin carries a modification of its own (FrameBuilder sets it);
 ## - per `fallen_neighbours`, `standing_neighbours` and `modified_neighbours` (a pin's
 ##   own effects: its neighbouring pins that fell, stood, or carry a modification);
+## - condition `linked_fallen` (SPREAD-2, owner 2026-12-09: a pin's fallen effects pay
+##   only when the pin and the spot it is linked to fall in the same roll): `true` in
+##   the catalogue, a rack spot once FrameBuilder knows the link; with no link it fails;
 ## - condition `all_neighbours_fallen` (a pin's own effects: every neighbour fell);
 ## - op `copy_right` (a Charm's only effect, trigger "charm", amount 1): the Charm acts as
 ##   a full copy of the Charm to its right, with that Charm's conditions and growth, in
@@ -141,7 +144,7 @@ const MAX_RETRIGGERS := 8
 const HOUSE := "ball.house"
 const RUST := "boss_rule.rust" # per `mended` (E18-C28)
 const CONDITIONS := ["category", "match_frame", "standing_count", "curved", "all_house", "streak_min", "leave_min", "behind", "last_fallen",
-	"rebounded", "felled_curved", "first_hit", "left_side", "lane", "accurate", "all_neighbours_fallen", "rule", "unmodified", "modified_min",
+	"rebounded", "felled_curved", "first_hit", "left_side", "lane", "accurate", "all_neighbours_fallen", "linked_fallen", "rule", "unmodified", "modified_min",
 	"first_fallen", "at", "slot"]
 const COURT_ORDER := "boss_rule.court_order"
 const MULT_CAP := "boss_rule.mult_cap"
@@ -382,6 +385,11 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 				var around: Array = NEIGHBOURS.get(int(owner.get("position", 0)), [])
 				var all_down: bool = not around.is_empty() and around.all(func(q): return facts.fallen_at.has(int(q)))
 				if all_down != bool(wanted): return false
+			"linked_fallen":
+				# SPREAD-2: the pin and its linked spot, down in the same roll.
+				var own := int(owner.get("position", 0))
+				var together: bool = wanted is int and facts.fallen_at.has(own) and facts.fallen_at.has(int(wanted)) and int(facts.fallen_at[own]) == int(facts.fallen_at[int(wanted)])
+				if not together: return false
 			"felled_curved", "first_hit":
 				# A pin's own facts: the roll that knocked the owner down.
 				var by: Dictionary = facts.rolls.get(int(facts.fallen_at.get(int(owner.get("position", 0)), 0)), {})
@@ -691,6 +699,8 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 						errors.append("condition.%s belongs to a pin's fallen effects" % key)
 				if c.has("rule") and (not c.rule is Array or c.rule.is_empty() or not c.rule.all(func(r): return _valid_id(r, "boss_rule."))):
 					errors.append("condition.rule lists boss rule ids")
+				if c.has("linked_fallen") and (not (typeof(c.linked_fallen) == TYPE_BOOL and c.linked_fallen) and not _integer_between(c.linked_fallen, 1, 10) or prefix not in ["pin.", "pin_mod."] or effect.get("trigger") != "fallen"):
+					errors.append("condition.linked_fallen is true (or the linked rack spot) on a pin's fallen effects")
 				if c.has("all_neighbours_fallen") and (typeof(c.all_neighbours_fallen) != TYPE_BOOL or prefix != "pin."):
 					errors.append("condition.all_neighbours_fallen is a boolean on a pin's effects")
 		for key in ["per_every", "per_max"]:

@@ -237,6 +237,9 @@
                     "all_neighbours_fallen": {
                       "type": "boolean"
                     },
+                    "linked_fallen": {
+                      "type": "boolean"
+                    },
                     "rule": {
                       "type": "array",
                       "minItems": 1,
