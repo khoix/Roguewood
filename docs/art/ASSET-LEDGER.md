@@ -2269,3 +2269,51 @@ cut out and scaled to 1024 square:
 
 Art flags are on for all five; effects and audio are not done yet. WebP 0.9 import (PACK-A rule). J22L04ART
 captures the six reworked or new kits at game sizes (`kit2_kits_game_sizes`).
+
+## W18-8 — Royal items' effects and sounds (AV-R4, Claude, 2026-12-09)
+
+The 27 Royal items' Nano identities (AV-R1 to AV-R3) are reused intact: each item's icon
+sits in its cue. Original code-drawn cues (`src/presentation/royal_glyph.gd`, gold ink),
+each showing the resolver's count or fact, never the animation's: a crown (Throne Pin,
+Regent Ball, Coronation; "COURT" for Coronation's One and Done doubling), "1ST" for the
+head-pin-first items (Herald's Call, Scepter and Orb Balls, Precedence, Chamberlain),
+"FROM n" for the Page Pin's copied spot, "LAST" (Sash), a spear tip (Spearhead), two
+brackets with the paying end bright (Bookends), a veined stone (Marble Pin), a coin
+per counted step (Coffer Pin's $5s, Royal Mint's materials, Treasury's pins), "−2 MULT"
+(Heirloom), a mark per counted thing (Rear Guard, Sentries, Rank and File's rows,
+Grace's pins, Regalia's materials), "×2 OF n" or "PIN n" (Royal Decree), crossed blades
+(Single Combat), the ring of neighbours (Signet Pin), "2ND ROLL" (Second Audience) and a
+warrant (Royal Warrant). Static under reduced motion or flash. Counted spots are ringed
+on the score rack. Royal Warrant and Treasury cue in the shop (`royal_shop.gd`); Second
+Audience and Royal Decree also when played. The kits have no ability, so no activation
+or sound, as for every kit.
+
+Original deterministic foley from `tools/author_foley.py` and `tools/author_royal_audio.py`,
+no donor recordings (mono 22050 Hz); manifest `assets/audio/royal_sources.json`:
+- pin.page: wood, 520 Hz, 0.30 s, layers at 0/0.07 s, peak -6.745 dBFS, RMS -25.457 dBFS. SHA256 `e369ab9952853a5f9d3eb1f25f7c7fcd30b0857ec553cee76bacbd04231ebcae`.
+- pin.throne: metal, 330 Hz, 0.55 s, layers at 0/0.1/0.2 s, peak -6.745 dBFS, RMS -21.708 dBFS. SHA256 `88ee0a4d00a5204d7d471f2ba4ba912d7f049a2e4fef67ce8ae4317ea3312bae`.
+- consumable.heralds_call: metal, 660 Hz, 0.50 s, layers at 0/0.08/0.16 s, peak -6.745 dBFS, RMS -22.808 dBFS. SHA256 `0a019372f25c5d25ecce3b69af537757f8a820a8a3f95477aeb76021ca183c18`.
+- ball.regent: metal, 392 Hz, 0.55 s, layers at 0/0.06/0.12/0.24 s, peak -6.745 dBFS, RMS -21.359 dBFS. SHA256 `cfbafc087691bc6cea41c8cd2ff94ccaacb08b10b29c7a347aecbc0ec08b21e7`.
+- pin_mod.sash: cloth, 900 Hz, 0.35 s, layers at 0/0.05 s, peak -6.745 dBFS, RMS -19.839 dBFS. SHA256 `8f5f90d05dc2dddecec1d72d3906cedd66f0dfefc13b4e1d1918b90acb80bd55`.
+- charm.bookends: wood, 410 Hz, 0.40 s, layers at 0/0.2 s, peak -6.745 dBFS, RMS -24.082 dBFS. SHA256 `82cf44c74d4d04c72ffe9af16cdd313decc5fb45cacbda3c135014cbf0c2d581`.
+- pin.marble: glass, 700 Hz, 0.40 s, layers at 0/0.04 s, peak -6.745 dBFS, RMS -25.847 dBFS. SHA256 `4bfb31eed226cc0bf4b50f71bc2c0eaeb8f877063f5e2a24a035b2d66fd59ffa`.
+- pin.coffer: metal, 1500 Hz, 0.35 s, layers at 0/0.04/0.09 s, peak -6.745 dBFS, RMS -21.851 dBFS. SHA256 `abbb2625ddf8828123526b2fd72499338a16da131da391b5ee0ba935fb945eb4`.
+- ball.scepter: metal, 494 Hz, 0.45 s, layers at 0/0.09 s, peak -6.745 dBFS, RMS -22.604 dBFS. SHA256 `9b18cc7557729ca25c8b173b8675505bb2f219bd9d4bc4f0e13e8d0cc1814ac1`.
+- charm.precedence: metal, 784 Hz, 0.35 s, layers at 0/0.06 s, peak -6.745 dBFS, RMS -22.224 dBFS. SHA256 `c06fc0c987dc7b781ace4ab516409b2c857fb7b096f3dda5b7049e66b2f30159`.
+- charm.heirloom: glass, 980 Hz, 0.55 s, layers at 0/0.12 s, peak -6.745 dBFS, RMS -24.400 dBFS. SHA256 `4cefaeb1e372b3dc4df074d8022418cfdd09dc5e46a53eec294ab542a0c19e89`.
+- charm.coronation: metal, 523 Hz, 0.65 s, layers at 0/0.1/0.2/0.32 s, peak -6.745 dBFS, RMS -20.392 dBFS. SHA256 `aa99c02f786158f095763cbda0b7aaef2a30ddf6aeeff05a3a5c629f688ee8a2`.
+- pin_mod.spearhead: metal, 1250 Hz, 0.30 s, layers at 0/0.03 s, peak -6.745 dBFS, RMS -22.799 dBFS. SHA256 `1e9e1498da74f0dfba628eb8d054793c87e95eeeb70ba27347bd5dab69b092e7`.
+- charm.rear_guard: wood, 260 Hz, 0.45 s, layers at 0/0.08/0.16/0.24 s, peak -6.745 dBFS, RMS -21.640 dBFS. SHA256 `60720ba49b2105724e871fdd4313d212f3182e79039862a597d53500462ae300`.
+- charm.sentries: wood, 300 Hz, 0.40 s, layers at 0/0.16 s, peak -6.745 dBFS, RMS -24.606 dBFS. SHA256 `55fd17d5f4d490c103befea3b8b22eedf2acc6418f026af00188287bf400563e`.
+- charm.rank_and_file: wood, 350 Hz, 0.50 s, layers at 0/0.06/0.12/0.18 s, peak -6.745 dBFS, RMS -23.019 dBFS. SHA256 `63f79c54f53adb12172a7021d75bc46bfbd281ce029fa74ef4c95a3068cc80c4`.
+- consumable.second_audience: paper, 700 Hz, 0.45 s, layers at 0/0.18 s, peak -6.745 dBFS, RMS -25.792 dBFS. SHA256 `330adecf798cb0839fb9a0daa5fe46b677c32fa96f720b31044439867f28d7e4`.
+- consumable.royal_decree: paper, 600 Hz, 0.50 s, layers at 0/0.2 s, peak -6.745 dBFS, RMS -24.146 dBFS. SHA256 `55294a15a32c4705945a998d17127a487b84b22e3a3b2a70a5d09ff5a2359ffc`.
+- shop_upgrade.royal_warrant: paper, 820 Hz, 0.45 s, layers at 0/0.12 s, peak -6.745 dBFS, RMS -25.973 dBFS. SHA256 `0039d0147ad5815d6700bef2f9d1b191f2cf27af27a9d0453adb083f8af15386`.
+- shop_upgrade.treasury: metal, 1350 Hz, 0.50 s, layers at 0/0.05/0.1/0.15 s, peak -6.745 dBFS, RMS -21.703 dBFS. SHA256 `c9a49640025f4c98e0e5430d89d49215d69fe7b07f11e9104d49fda349292e76`.
+- ball.orb: glass, 880 Hz, 0.50 s, layers at 0/0.07 s, peak -6.745 dBFS, RMS -24.096 dBFS. SHA256 `f803fa55cccd30bc391c08cc6bc2a105dbc7e37c33fb5803dd7d30d5de663e6f`.
+- charm.chamberlain: metal, 1100 Hz, 0.40 s, layers at 0/0.1 s, peak -6.745 dBFS, RMS -21.735 dBFS. SHA256 `7c805dea2bd04d2e6ea3448669059bcebbb8f5cf2bbbdcb66b858b5ed45cc033`.
+- charm.single_combat: metal, 1700 Hz, 0.35 s, layers at 0/0.04 s, peak -6.745 dBFS, RMS -22.313 dBFS. SHA256 `73438d1b4e5b02f9c672aa9b1bc00f44a5b88cf722d3970e3707b04b955620a5`.
+- charm.grace: glass, 1320 Hz, 0.55 s, layers at 0/0.1/0.2 s, peak -6.745 dBFS, RMS -23.326 dBFS. SHA256 `4c352bd60989451db36670e1cad1aca6ec4745b89c9d1b60e3e89611a42d3d30`.
+- pin.signet: glass, 1047 Hz, 0.45 s, layers at 0/0.06 s, peak -6.745 dBFS, RMS -24.943 dBFS. SHA256 `23e132e8e5e4a3672bcfdd52f38cbebed896ee672488f81678eaa9a8a385a8c2`.
+- charm.regalia: glass, 1175 Hz, 0.60 s, layers at 0/0.06/0.12/0.18 s, peak -6.745 dBFS, RMS -22.930 dBFS. SHA256 `988b04154a2d6584c6ea94a5a51174575dc6ca12e50ff09603ce5b430a217f1e`.
+- charm.royal_mint: metal, 1600 Hz, 0.45 s, layers at 0/0.07/0.14 s, peak -6.745 dBFS, RMS -21.337 dBFS. SHA256 `5d0245c6ceeb37b6c969575db7fe933c2bf97f985b01d108287245dbe94a8a0b`.
