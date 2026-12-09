@@ -14,6 +14,8 @@ var suppressed := 0
 var max_active := 0
 var voices: Array[AudioStreamPlayer] = []
 var priorities: Array[int] = []
+var started: Array[int] = [] # when each voice's sound began, for taking the oldest
+var stolen := 0
 var last_at := {}
 var panel: PanelContainer
 var mute_button: CheckButton
@@ -40,6 +42,7 @@ func _ready() -> void:
 		add_child(voice)
 		voices.append(voice)
 		priorities.append(0)
+		started.append(0)
 	panel = PanelContainer.new()
 	panel.name = "SoundEffectsPanel"
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -143,9 +146,17 @@ func cue(id: String, stream: AudioStream, priority: int = 1) -> void:
 	if index < 0:
 		for i in voices.size():
 			if priorities[i] < priority: index = i; break
+	# Play note (2026-12-09): with four tally sounds of one priority still ringing, the
+	# last tally steps were silent. The newest step takes the voice of the same priority
+	# that has played longest; a lower priority still never cuts a higher one.
+	if index < 0:
+		for i in voices.size():
+			if priorities[i] == priority and (index < 0 or started[i] < started[index]): index = i
+		if index >= 0: stolen += 1
 	if index < 0: suppressed += 1; return
 	last_at[id] = now
 	priorities[index] = priority
+	started[index] = now
 	voices[index].stream = stream
 	_mix()
 	voices[index].play()
