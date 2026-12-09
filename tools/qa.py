@@ -347,6 +347,9 @@ STAGES["JDATA"] = 4
 JOURNEYS["JKIT1"] = ("res://tests/kit_carry_journey.gd", "ROGUEWOOD_JKIT1_OK", "artifacts/kit1/journey", (), 600, ["--fixed-fps", "60"])
 STAGES["JKIT1"] = 2
 CONTENT["JKIT1"] = "house"
+# MUSIC-LOAD (W18-10): the League's loading screen and its fetched track, as on the Web.
+JOURNEYS["JLOAD"] = ("res://tests/league_loading_journey.gd", "ROGUEWOOD_JLOAD_OK", "artifacts/music-load/journey", (), 600, ["--fixed-fps", "60"])
+CONTENT["JLOAD"] = "house"
 # Wave 2: retain the complete J11 flow and add Clubhouse art/layout assertions.
 JOURNEYS["J11ART"] = ("res://tests/art_club_journey.gd", "ROGUEWOOD_J11_OK", "artifacts/e16-art/native",
     ("clubhouse_locked_720", "clubhouse_mastered_1280", "clubhouse_trophies_bottom_720", "clubhouse_discovered_1280"), 1200, ["--fixed-fps", "60"])
@@ -572,7 +575,9 @@ def run(args, marker=None, log_path=None, timeout=120):
 # once painted art imported as lossy WebP (was 124.7 MB). A League's art (Salvage,
 # Wave 15) raises it on purpose, in the same change that adds the art.
 # E22-L03-ART: reserve 5 MB for Salvage painted rooms/trophy; export measurement pending binding.
-WEB_PCK_BUDGET_MB = 60
+# MUSIC-LOAD (W18-10): the League tracks left the pack (17.05 MB, fetched beside it,
+# tools/web_music.py); the budget comes down with them, from 60 MB.
+WEB_PCK_BUDGET_MB = 45
 PASS_NOTE = "" # WEB-SIZE: what a command adds to its PASS line
 
 
@@ -584,7 +589,9 @@ def web_journey(exe, inject_failure):
     run([exe, "--headless", "--path", str(ROOT), "--export-release", "Web", str(target)], timeout=600)
     run([sys.executable, str(ROOT / "tools/web_sw.py"), str(target.parent / "index.service.worker.js")]) # WEB-SW1
     run([sys.executable, str(ROOT / "tools/web_version.py"), str(target.parent)]) # WEB-VER
-    sizes = {f.name: f.stat().st_size for f in sorted(target.parent.iterdir())}
+    run([sys.executable, str(ROOT / "tools/web_music.py"), str(target.parent)]) # MUSIC-LOAD
+    sizes = {f.name: f.stat().st_size for f in sorted(target.parent.iterdir()) if f.is_file()}
+    sizes.update({"music/" + f.name: f.stat().st_size for f in sorted((target.parent / "music").iterdir())})
     mode = "headless-failure" if inject_failure else "headless"
     artifact_dir = ROOT / "artifacts/e26-w01" / mode
     shutil.rmtree(artifact_dir, ignore_errors=True)

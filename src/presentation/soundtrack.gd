@@ -22,12 +22,50 @@ const TRACKS := {
 }
 ## The music sits under the sound effects (as the League loops did).
 const MUSIC_DB := -18.0
+## MUSIC-LOAD (W18-10, owner 2026-12-09: "Initial preload could just grab the clubhouse
+## music, then maybe a thematic preload screen for each league to get that music"):
+## the Web pack keeps only the Clubhouse track. The others are copied beside the page
+## (music/<file>, tools/web_music.py) and fetched when a run needs them (MusicFetch);
+## the service worker keeps them. Each file's SHA-256, cut to 12, names its version, so
+## a re-authored track is fetched again (league_house_test checks these against the files).
+const WEB_ONLY := ["league.house", "league.neon", "league.salvage", "league.royal", "championship", "awards"]
+const VERSIONS := {"league.house": "169634cd4255", "league.neon": "a21d85d50d44", "league.salvage": "141822848565",
+	"league.royal": "384926562e6f", "championship": "5a00e81e4086", "awards": "6609304f04bd"}
+## Tracks fetched this session (key -> AudioStreamOggVorbis).
+static var fetched := {}
+## A test plays the Web build's case natively: WEB_ONLY tracks are not in the game.
+static var as_web := false
 
-static func has(key: String) -> bool:
+## In the game's own files (every track natively; on the Web only the Clubhouse's).
+static func resident(key: String) -> bool:
+	if as_web and key in WEB_ONLY: return false
 	return TRACKS.has(key) and ResourceLoader.exists(TRACKS[key])
 
+## Ready to play: in the game's files, or fetched.
+static func has(key: String) -> bool:
+	return fetched.has(key) or resident(key)
+
+## A track the soundtrack has that must be fetched before it plays (the Web build).
+static func remote(key: String) -> bool:
+	return TRACKS.has(key) and not has(key)
+
 static func stream(key: String) -> AudioStream:
-	return load(TRACKS[key]) if has(key) else null
+	if fetched.has(key): return fetched[key]
+	return load(TRACKS[key]) if resident(key) else null
+
+## A fetched file's bytes as a looping track, or null when they are not Ogg Vorbis.
+static func from_bytes(key: String, bytes: PackedByteArray) -> AudioStream:
+	if bytes.size() < 4 or bytes.slice(0, 4).get_string_from_ascii() != "OggS": return null
+	var track := AudioStreamOggVorbis.load_from_buffer(bytes)
+	if track == null: return null
+	track.loop = true
+	track.resource_name = key
+	fetched[key] = track
+	return track
+
+## The address of a track beside the Web page, its version in the query.
+static func web_path(key: String) -> String:
+	return "music/%s?v=%s" % [String(TRACKS[key]).get_file(), VERSIONS.get(key, "0")]
 
 ## The music's level for the session's settings: the Music slider (UI-11) and Mute.
 static func level_db(settings: Dictionary) -> float:

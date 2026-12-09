@@ -17,6 +17,8 @@ error page instead of the stored game. This rewrites the worker's fetch handler,
 - Other requests (the engine, the game) keep Godot's behaviour, except that one asking for a fresh
   copy (`cache: 'reload'` or `'no-store'`) goes to the network: WEB-VER's launch check refreshes the
   browser's own copies of the start files that way (tools/web_version.py).
+- MUSIC-LOAD: a League track (`music/…`, tools/web_music.py) is kept in its own store, across
+  deploys, and served from it once fetched.
 
 Usage: python3 tools/web_sw.py [build/web/index.service.worker.js]
 Run by `qa.py web` and by .github/workflows/web-preview.yml after `--export-release Web`.
@@ -62,6 +64,38 @@ async function fallbackPage(cache, stored) {
 		{ headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
+// MUSIC-LOAD (W18-10, tools/web_music.py): the League tracks, fetched when a run needs them, are
+// kept in their own store, which a new deploy leaves alone (so they are not fetched again). A
+// track's version is in its query: a newer one replaces the older copy.
+const MUSIC_CACHE = 'Roguewood-music';
+// On the very first install the open page is not yet this worker's, so the tracks it fetches
+// would not be kept: the first worker takes the page over once active. (Later workers wait for
+// Godot's own update flow, as before.)
+let firstInstall = false;
+self.addEventListener('install', () => {
+	firstInstall = !self.registration.active;
+});
+self.addEventListener('activate', (event) => {
+	if (firstInstall) {
+		event.waitUntil(self.clients.claim());
+	}
+});
+async function musicTrack(request) {
+	const cache = await caches.open(MUSIC_CACHE);
+	const stored = await cache.match(request);
+	if (stored) {
+		return isolated(stored);
+	}
+	const response = await fetch(request);
+	if (response.ok) {
+		const path = new URL(request.url).pathname;
+		const older = (await cache.keys()).filter((k) => new URL(k.url).pathname === path);
+		await Promise.all(older.map((k) => cache.delete(k)));
+		await cache.put(request, response.clone()).catch(() => {});
+	}
+	return isolated(response);
+}
+
 self.addEventListener('fetch', (event) => {
 	const isNavigate = event.request.mode === 'navigate';
 	const url = event.request.url || '';
@@ -69,6 +103,11 @@ self.addEventListener('fetch', (event) => {
 	const base = referrer.slice(0, referrer.lastIndexOf('/') + 1);
 	const local = url.startsWith(base) ? url.replace(base, '') : '';
 	const isCacheable = FULL_CACHE.some((v) => v === local) || (base === referrer && base.endsWith(CACHED_FILES[0]));
+	const scope = self.registration ? self.registration.scope : base;
+	if (!isNavigate && url.startsWith(scope) && url.slice(scope.length).startsWith('music/')) {
+		event.respondWith(musicTrack(event.request));
+		return;
+	}
 	if (isNavigate) {
 		event.respondWith((async () => {
 			const cache = await caches.open(CACHE_NAME);

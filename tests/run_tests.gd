@@ -110,6 +110,7 @@ func _initialize() -> void:
 		failures.append_array(load("res://tests/perf2_test.gd").run())
 		failures.append_array(load("res://tests/perf8_test.gd").run())
 		failures.append_array(load("res://tests/perf9_test.gd").run())
+		failures.append_array(load("res://tests/music_load_test.gd").run())
 		failures.append_array(load("res://tests/ui_sounds_test.gd").run())
 		failures.append_array(load("res://tests/alley_screen_test.gd").run())
 		failures.append_array(load("res://tests/house_celebration_test.gd").run())

@@ -44,6 +44,15 @@ WEB_EXCLUDE = [
     # KIT-2 (W18-6): the Salvage Kit's first art (Tin and Rubber Pins), replaced by
     # assets/items/kits/kit.salvage.png; kept for the record.
     "assets/items/salvage/source.AV-S4-kit.png",
+    # MUSIC-LOAD (W18-10, owner 2026-12-09): the Web pack keeps only the Clubhouse
+    # track. tools/web_music.py copies these beside the page, and the game fetches
+    # each when a run needs it (src/platform/music_fetch.gd; Soundtrack.WEB_ONLY).
+    "assets/audio/music/house.ogg",
+    "assets/audio/music/neon.ogg",
+    "assets/audio/music/salvage.ogg",
+    "assets/audio/music/royal.ogg",
+    "assets/audio/music/championship.ogg",
+    "assets/audio/music/awards.ogg",
 ]
 BASE_EXCLUDE = ["docs/*", "tools/*", "artifacts/*", "tests/*", "build/*"]
 SKIP = ("build/", "artifacts/", ".godot/")

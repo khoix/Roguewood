@@ -1,0 +1,125 @@
+extends "res://tests/slice_journey.gd"
+## JLOAD (MUSIC-LOAD, W18-10): a League run starts behind its own loading screen while
+## the stage is drawn and the League's track is fetched, as on the Web. Natively the
+## tracks are in the game, so the journey plays the Web build's case: Soundtrack.as_web
+## leaves the Web-only tracks out, the screen is asked for (`loading_always`), and the
+## fetcher answers from the track files on disk (`fake`) or fails (offline).
+##   1 the track arrives: Enter League shows the House screen over the run (input held,
+##     the menu button hidden). On a slow network it waits, the stage drawn, while the
+##     track comes (1.5 s; a League quip, never what it waits for: owner, 2026-12-09); it lifts once the stage has drawn
+##     three frames, the track has arrived and 0.6 s have passed, with the House track
+##     playing; the run then takes input. The Championship and Awards tracks follow;
+##   2 offline: the track fails, and the screen offers
+##     Play Now once the stage is drawn, waiting for the player; Play Now starts the run in silence, and the
+##     track arriving later fades in (the run's mixer from 0 up);
+##   3 rendered only: the screen of each live League, captured.
+const Soundtrack = preload("res://src/presentation/soundtrack.gd")
+const LeagueLoading = preload("res://src/presentation/league_loading.gd")
+
+func _run() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--artifact-dir="): artifact_dir = arg.trim_prefix("--artifact-dir=")
+	root.size = PORTRAIT
+	Soundtrack.as_web = true
+	Soundtrack.fetched.clear()
+	scene = load("res://src/bootstrap/bootstrap.tscn").instantiate()
+	root.add_child(scene)
+	await process_frame
+	await _wait_for(func(): return scene.screen == "menu", "menu")
+	scene.loading_always = true
+	_check(Soundtrack.remote("league.house") and not Soundtrack.remote("clubhouse"), "as on the Web, the League tracks are fetched and the Clubhouse's is in the game")
+	await _arrives()
+	await _offline()
+	await _gallery()
+	if lab != null and lab.league_theme != null and lab.league_theme.music != null: lab.league_theme.music.stop()
+	for i in 4: await process_frame
+	if failures.is_empty(): print("ROGUEWOOD_JLOAD_OK")
+	quit(0 if failures.is_empty() else 1)
+
+func _bytes() -> Dictionary:
+	var out := {}
+	for key in Soundtrack.WEB_ONLY:
+		out[key] = FileAccess.get_file_as_bytes(Soundtrack.TRACKS[key])
+	return out
+
+func _arrives() -> void:
+	scene.music_fetch.fake = _bytes()
+	scene.music_fetch.hold = true # a slow network: the track is on its way
+	await _focus_accept(scene.enter)
+	lab = scene.lab
+	_check(scene.loading_shown() and lab != null and lab.input_paused and not scene.menu_button.visible
+		and scene.loading.mouse_filter == Control.MOUSE_FILTER_STOP and scene.loading.look == "house" and scene.loading.league_name == "House League"
+		and scene.loading.room != null and scene.loading.trophy != null,
+		"Enter League shows the House League's screen over the run, input held (%s)" % str(scene.loading_log))
+	for i in 90: await process_frame # 1.5 s: the stage has drawn, the track is still coming
+	_check(scene.loading_shown() and scene.loading_log.music == "fetching" and scene.loading.line in LeagueLoading.LINES.house and not scene.loading.play_button.visible
+		and lab.input_paused and (lab.league_theme.music == null or not lab.league_theme.music.playing),
+		"with the stage drawn, the screen waits for the track (%s)" % str(scene.loading_log))
+	await _capture_screen("jload_house_loading")
+	var start := Time.get_ticks_msec()
+	scene.music_fetch.release()
+	await _wait_for(func(): return not scene.loading_shown(), "the screen lifts", 600)
+	var log: Dictionary = scene.loading_log
+	_check(log.revealed == "ready" and int(log.frames) >= scene.STAGE_FRAMES and float(log.seconds) >= scene.LOADING_MIN and log.music == "ready" and log.music_at_reveal,
+		"it lifts once the stage has drawn, the track is in and %.1f s have passed (%s)" % [scene.LOADING_MIN, str(log)])
+	_check(lab.league_theme.music != null and lab.league_theme.music.playing and lab.league_theme.music.stream == Soundtrack.fetched.get("league.house"),
+		"the fetched House track is playing")
+	_check(not lab.input_paused and scene.menu_button.visible and lab.state == "aim", "the run then takes input")
+	await _wait_for(func(): return Soundtrack.fetched.has("championship") and Soundtrack.fetched.has("awards"), "the Championship and Awards tracks", 240)
+	_check(Soundtrack.fetched.has("championship") and Soundtrack.fetched.has("awards"), "the Championship and Awards tracks follow in the background")
+	print("JLOAD arrives: %s, %d ms" % [str(log), Time.get_ticks_msec() - start])
+	await _capture_screen("jload_house_revealed")
+
+func _offline() -> void:
+	scene.exit_to_clubhouse()
+	await _wait_for(func(): return scene.screen == "menu", "the Clubhouse")
+	Soundtrack.fetched.clear()
+	scene.music_fetch.state.clear()
+	scene.music_fetch.fake = {} # every fetch fails
+	await _focus_accept(scene.enter)
+	lab = scene.lab
+	await _wait_for(func(): return scene.loading_shown() and scene.loading.play_button.visible, "Play Now", 300)
+	_check(scene.loading_shown() and scene.loading.play_button.visible and scene.loading_log.music == "failed" and scene.loading.line in LeagueLoading.LINES.house
+		and (lab.league_theme.music == null or not lab.league_theme.music.playing),
+		"offline: the screen offers Play Now, saying nothing of what it waits for (%s)" % str(scene.loading_log))
+	for i in 90: await process_frame
+	_check(scene.loading_shown() and scene.loading.play_button.visible and lab.input_paused, "without the music it waits for the player, never lifting on its own")
+	await _capture_screen("jload_offline")
+	scene.loading.play_button.grab_focus()
+	await _action("ui_accept")
+	await _wait_for(func(): return not scene.loading_shown(), "Play Now starts the run")
+	_check(scene.loading_log.revealed == "play_now" and not lab.input_paused and (lab.league_theme.music == null or not lab.league_theme.music.playing),
+		"Play Now starts the run in silence (%s)" % str(scene.loading_log))
+	scene.music_fetch.fake = _bytes()
+	scene.music_fetch.want("league.house", true)
+	await _wait_for(func(): return lab.league_theme.music != null and lab.league_theme.music.playing, "the late track")
+	var fade: float = lab.motion.sound.fade
+	_check(lab.league_theme.music != null and lab.league_theme.music.playing and fade < 0.6, "the track arriving later fades in (mixer at %.2f)" % fade)
+	for i in 30: await process_frame
+	_check(lab.motion.sound.fade > fade, "and keeps rising (%.2f)" % lab.motion.sound.fade)
+
+func _gallery() -> void:
+	if artifact_dir.is_empty() or DisplayServer.get_name() == "headless": return
+	for look in ["neon", "salvage", "royal"]:
+		var layer := CanvasLayer.new()
+		layer.layer = 60
+		root.add_child(layer)
+		var screen := LeagueLoading.new()
+		screen.look = look
+		screen.league_name = "%s League" % look.capitalize()
+		screen.room = scene._card_art("res://assets/leagues/%s/backdrop.league.%s.division_01.tres" % [look, look], scene.ROOM_SIDE)
+		screen.trophy = scene._card_art("res://assets/clubhouse/trophy.%s.png" % look, scene.TROPHY_SIDE)
+		screen.progress = 0.7
+		layer.add_child(screen)
+		for i in 40: await process_frame
+		await _capture_screen("jload_%s_loading" % look)
+		layer.queue_free()
+		await process_frame
+
+func _capture_screen(label: String) -> void:
+	print("JLOAD %s loading=%s" % [label, str(scene.loading_log)])
+	if artifact_dir.is_empty() or DisplayServer.get_name() == "headless": return
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	if image == null or image.is_empty() or image.save_png(artifact_dir.path_join(label + ".png")) != OK:
+		_check(false, "Cannot capture " + label)

@@ -24,6 +24,8 @@ const DataFiles = preload("res://src/platform/data_files.gd")
 const ConfirmOverlay = preload("res://src/presentation/confirm_overlay.gd")
 const TutorialCoach = preload("res://src/presentation/tutorial_coach.gd")
 const KitCarry = preload("res://src/career/kit_carry.gd")
+const MusicFetch = preload("res://src/platform/music_fetch.gd")
+const LeagueLoading = preload("res://src/presentation/league_loading.gd")
 ## UI-13: the tutorial's practice lane always deals the same cards.
 const TUTORIAL_SEED := 7
 ## Every new run in the real game gets its own random seed and the next run number
@@ -139,12 +141,29 @@ var notice: Label
 var save_notice := ""
 ## The content set every attempt this run plays (E13): the slice, or --content=lab.
 var content: Dictionary = {}
+## MUSIC-LOAD (W18-10): the Web build fetches the League tracks (MusicFetch), and a
+## League run starts behind its own loading screen while the stage is drawn and the
+## track arrives. Natively the tracks are in the game, and the screen shows only when
+## a test asks (`loading_always`), so the journeys keep their timing.
+var music_fetch: MusicFetch
+var loading: LeagueLoading
+var loading_layer: CanvasLayer
+var loading_always := false
+var loading_log: Dictionary = {} # the last screen: what it waited for and how long (tests, WebQA)
+const LOADING_MIN := 0.6 # seconds: the screen reads as a screen, not a flash
+const PLAY_NOW_AFTER := 5.0 # a slow track: offer to play without it
+const STAGE_FRAMES := 3 # frames drawn behind the screen before it lifts
+const LOADING_SETS := ["house", "neon", "salvage", "royal"]
 
 func _ready() -> void:
 	_load_settings()
 	ui_sounds = UiSounds.new()
 	ui_sounds.settings = throw_settings
 	add_child(ui_sounds)
+	music_fetch = MusicFetch.new()
+	music_fetch.name = "MusicFetch"
+	add_child(music_fetch)
+	music_fetch.arrived.connect(_on_track_arrived)
 	_awaiting_title = show_title_on_start()
 	random_runs = show_title_on_start() and not WebQA.requested()
 	# UI-2: one House theme (frame kit, Pixelify Sans) for every screen.
@@ -1131,6 +1150,112 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 	menu_button.grab_focus()
 	if content.id == "tutorial" and (attempt == 1 or coach != null):
 		_attach_coach()
+	_start_run_music()
+
+## MUSIC-LOAD: the run's tracks, the League's first; then its loading screen.
+func _start_run_music() -> void:
+	var theme = lab.get("league_theme")
+	var key := String(theme.manifest.get("league_id", "")) if theme != null else ""
+	if not key.is_empty(): music_fetch.want(key, true)
+	if theme != null and content.id in LOADING_SETS:
+		for later in ["championship", "awards"]: music_fetch.want(later)
+	if content.id in LOADING_SETS and (OS.has_feature("web") or loading_always):
+		_show_loading(key)
+
+## The run's tracks are fetched on the Web: one arriving starts or swaps the music.
+func _on_track_arrived(_key: String) -> void:
+	if lab == null or not is_instance_valid(lab) or lab.get("league_theme") == null: return
+	var started: bool = lab.league_theme.track_arrived()
+	if started and loading == null and lab.motion != null and lab.motion.get("sound") != null:
+		# Late (after Play Now): it fades in.
+		lab.motion.sound.fade = 0.0
+		lab.motion.sound.create_tween().tween_property(lab.motion.sound, "fade", 1.0, 2.0)
+
+func _show_loading(key: String) -> void:
+	_hide_loading()
+	var look: String = content.id if content.id in LeagueCarousel.LOOKS else "house"
+	if loading_layer == null:
+		loading_layer = CanvasLayer.new()
+		loading_layer.name = "LoadingLayer"
+		loading_layer.layer = 40 # over the run's views, under the exit curtain
+		add_child(loading_layer)
+	loading = LeagueLoading.new()
+	loading.look = look
+	loading.league_name = String(content.get("name", "House League"))
+	loading.room = _card_art("res://assets/leagues/%s/backdrop.league.%s.division_01.tres" % [look, look], ROOM_SIDE)
+	loading.trophy = _card_art("res://assets/clubhouse/trophy.%s.png" % look, TROPHY_SIDE)
+	loading.reduced = bool(throw_settings.get("reduced_motion", false))
+	loading_layer.add_child(loading)
+	loading.play_now.connect(func(): _reveal("play_now"))
+	loading.grab_focus()
+	lab.input_paused = true
+	menu_button.hide()
+	loading_log = {"league": key, "music": "resident" if not Soundtrack.remote(key) else "fetching", "drawn": 0, "seconds": 0.0, "revealed": "", "music_at_reveal": false}
+	_run_loading(loading, key)
+
+func _run_loading(screen_node: LeagueLoading, key: String) -> void:
+	var frames_at := Engine.get_frames_drawn()
+	var frames := 0
+	var seconds := 0.0 # the game's own time (a test's fixed frame rate runs faster than the clock)
+	while is_instance_valid(screen_node) and screen_node == loading and not screen_node.done:
+		await get_tree().process_frame
+		if not is_instance_valid(screen_node) or screen_node != loading: return
+		frames += 1
+		seconds += get_process_delta_time()
+		var drawn := Engine.get_frames_drawn() - frames_at
+		# Every frame draws on the Web (single-threaded: process, then draw); a test's
+		# on-demand renderer draws only for its captures, so frames count there.
+		var stage := clampf(float(maxi(frames, drawn)) / STAGE_FRAMES, 0.0, 1.0)
+		var state := String(music_fetch.state.get(key, "ready")) if Soundtrack.TRACKS.has(key) else "none"
+		if Soundtrack.has(key) or not Soundtrack.TRACKS.has(key): state = "ready"
+		var heard := 1.0 if state == "ready" else _fetch_fraction()
+		screen_node.progress = 0.5 * stage + 0.5 * heard
+		loading_log.drawn = drawn
+		loading_log.frames = frames
+		loading_log.seconds = seconds
+		loading_log.music = state
+		_hold_music_level()
+		if stage >= 1.0 and state == "ready" and seconds >= LOADING_MIN:
+			_reveal("ready")
+			return
+		screen_node.offer_play_now(stage >= 1.0 and (state == "failed" or seconds >= PLAY_NOW_AFTER))
+
+## How much of the fetching track has arrived (0..1), from the request's own counts.
+func _fetch_fraction() -> float:
+	var http: HTTPRequest = music_fetch.get_node_or_null("MusicRequest")
+	if http == null or http.get_body_size() <= 0: return 0.0
+	return clampf(float(http.get_downloaded_bytes()) / http.get_body_size(), 0.0, 0.98)
+
+## Under the screen the run's own mixer is busy with the stage; the music keeps the
+## settings' level (the Music slider and Mute).
+func _hold_music_level() -> void:
+	var theme = lab.get("league_theme") if lab != null and is_instance_valid(lab) else null
+	if theme != null and theme.music != null:
+		theme.music.volume_db = Soundtrack.level_db(throw_settings)
+
+func _reveal(how: String) -> void:
+	if loading == null or loading.done: return
+	loading_log.revealed = how
+	loading_log.music_at_reveal = lab != null and lab.get("league_theme") != null and lab.league_theme.music != null and lab.league_theme.music.playing
+	loading.finish()
+	loading = null
+	if lab != null and is_instance_valid(lab):
+		lab.input_paused = false
+		menu_button.show()
+		_place_menu()
+		menu_button.grab_focus()
+
+func _hide_loading() -> void:
+	if loading != null and is_instance_valid(loading): loading.queue_free()
+	loading = null
+	if loading_layer != null and is_instance_valid(loading_layer):
+		for child in loading_layer.get_children():
+			if child.get("done") == true: continue # a fade still finishing frees itself
+			child.queue_free()
+
+## True while a run's loading screen is up.
+func loading_shown() -> bool:
+	return loading != null and is_instance_valid(loading) and not loading.done
 
 ## The session fixture tracks the lab's banked total and current frame.
 func _on_frame_scored(scored: Dictionary) -> void:
@@ -1347,6 +1472,7 @@ func _chosen_kit() -> Dictionary:
 	return kits[0]
 
 func _clear_lab() -> void:
+	_hide_loading()
 	if lab:
 		remove_child(lab)
 		lab.free()

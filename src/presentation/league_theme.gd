@@ -181,9 +181,20 @@ func _track() -> AudioStream:
 	if _championship and Soundtrack.has("championship"):
 		return Soundtrack.stream("championship")
 	var league := String(manifest.get("league_id", ""))
-	if Soundtrack.has(league):
+	if Soundtrack.TRACKS.has(league):
+		# MUSIC-LOAD: on the Web a League's track may not be fetched yet: silence until
+		# it arrives (track_arrived), never the theme's own loop (not in the Web pack).
 		return Soundtrack.stream(league)
 	return load(_asset(manifest.get("music", {}).get("asset_id", "")))
+
+## MUSIC-LOAD: a fetched track arrived; starts the music, or swaps it in (the
+## Championship's). True when it started the music.
+func track_arrived() -> bool:
+	if music == null:
+		play_music()
+		return music != null
+	_retune()
+	return false
 
 ## A stage change (into or out of the Championship) swaps the playing track.
 func _retune() -> void:
