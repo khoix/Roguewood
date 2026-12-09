@@ -24,10 +24,11 @@ func _run() -> void:
 	_check(scored.result.category == "strike" and scored.result.retriggers == 1,"dense real strike and causal Echo")
 	_check(lab.motion.abilities.world_glyphs.size() == 4 and lab.motion.sound.max_active <= 4,"bounded visual/audio pools")
 	_check(lab.motion.sound.played > 0,"native foley playback")
-	# Play note (2026-12-09): the tally's last items kept their sounds. Every Charm's
-	# cue in the dense chain played, though four voices were busy before the last.
-	var charm_cues: Array = lab.motion.abilities.history.filter(func(e): return e.id.begins_with("charm.") and not e.skipped and e.event != "encounter")
-	_check(not charm_cues.is_empty() and charm_cues.all(func(e): return e.audio_played),"every Charm in the tally plays its sound %s" % str(charm_cues.filter(func(e): return not e.audio_played).map(func(e): return e.id)))
+	# Play note (2026-12-09): the tally's last items kept their sounds. Every scored step
+	# but a fallen rack pin's (the Charms, Echo, the Gold and Grower Pins after the bank)
+	# played, though the rack's pins had filled the four voices before them.
+	var tally_cues: Array = lab.motion.abilities.history.filter(func(e): return not e.skipped and e.event not in ["fallen","physical_knockdown","encounter"])
+	_check(tally_cues.size() >= 7 and tally_cues.all(func(e): return e.audio_played),"every Charm and late tally step plays its sound %s" % str(tally_cues.filter(func(e): return not e.audio_played).map(func(e): return e.id)))
 	# Four sounds of one priority still ringing: a fifth takes the oldest voice, and a
 	# lower priority is still dropped.
 	var probe: Node = lab.motion.sound

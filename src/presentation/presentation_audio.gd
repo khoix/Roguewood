@@ -17,6 +17,10 @@ var priorities: Array[int] = []
 var started: Array[int] = [] # when each voice's sound began, for taking the oldest
 var stolen := 0
 var last_at := {}
+## The repeat guard's clock: game time, so it matches play and stays the same under the
+## journeys' fixed frame rate, which runs faster than the wall clock. Two Royal Warrant
+## cues from two shop visits once landed 79 ms apart by the wall clock in a journey.
+var clock_ms := 0.0
 var panel: PanelContainer
 var mute_button: CheckButton
 var effects_button: CheckButton
@@ -136,7 +140,7 @@ func fade_music(seconds: float) -> void:
 	t.tween_property(self, "fade", 0.0, seconds)
 
 func cue(id: String, stream: AudioStream, priority: int = 1) -> void:
-	var now := Time.get_ticks_msec()
+	var now := int(clock_ms)
 	if muted or volume <= 0 or stream == null or now - int(last_at.get(id,-1000)) < 85:
 		suppressed += 1
 		return
@@ -178,6 +182,7 @@ func go_back() -> void:
 	back.emit()
 
 func _process(delta: float) -> void:
+	clock_ms += delta * 1000.0
 	var target := MENU_DUCK if menu_open() else 1.0
 	var ceremony = lab.get("award_ceremony")
 	if ceremony != null and ceremony.visible and (ceremony.playing or ceremony.hold):
