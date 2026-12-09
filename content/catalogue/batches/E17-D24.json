@@ -53,7 +53,7 @@
     "primitives": [
      "kit.loadout"
     ],
-    "pool": "Starting kit: chosen on the League Board for the Royal League; available when the League opens (the House title).",
+    "pool": "Starting kit: chosen on the League Board for the Royal League; available when the League opens (any two of the House, Neon and Salvage titles).",
     "presentation_needs": "A kit card of a rack with a ruby head pin and gold pins behind it; the binder shows its loadout.",
     "asset_ids": {
      "icon": "icon.kit.royal",

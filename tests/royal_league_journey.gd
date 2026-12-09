@@ -49,12 +49,21 @@ func _run() -> void:
 		and not carousel.entries[ROYAL_INDEX].get("pending", false) and carousel.entries[ROYAL_INDEX].room != null,
 		"its card is live (its first room) and barred, not a Coming Soon card")
 	await _to_royal_card()
-	_check(scene.enter.disabled and scene.details.text == "Locked: Needs House League champion", "a locked Royal cannot be entered, and names the House title (%s)" % scene.details.text)
+	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 2 of: House League champion, Neon League champion, Salvage League champion",
+		"a locked Royal cannot be entered, and names the three titles (%s)" % scene.details.text)
 	await _board_capture("j22r_locked")
-	# Logged fixture step: the House title, as J22L01 earns it for real.
+	# Logged fixture steps: two titles (KIT-1, owner 2026-12-09: "any 2 of the first 3
+	# titles"), as J22L01 and J22L02 earn them for real. One is not enough.
 	scene.career.unlocked.append("gate.house_champion")
 	scene._save_career()
-	print("%s fixture: granted gate.house_champion through the Career API (J22L01 earns it in play)" % tag)
+	scene._show_menu()
+	await _wait_for(func(): return scene.screen == "menu" and not scene.carousel.sliding(), "the board again")
+	await _to_royal_card()
+	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 1 more of: Neon League champion, Salvage League champion",
+		"one title is not enough: Royal asks for one more (%s)" % scene.details.text)
+	scene.career.unlocked.append("gate.neon_champion")
+	scene._save_career()
+	print("%s fixture: granted gate.house_champion and gate.neon_champion through the Career API (J22L01 and J22L02 earn them in play)" % tag)
 	scene._show_menu()
 	await _wait_for(func(): return scene.screen == "menu" and not scene.carousel.sliding(), "the board again")
 	await _to_royal_card()

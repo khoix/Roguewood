@@ -44,8 +44,11 @@
       "name": "Royal League",
       "content_set": "royal",
       "access": [
-        "gate.house_champion"
+        "gate.house_champion",
+        "gate.neon_champion",
+        "gate.salvage_champion"
       ],
+      "access_count": 2,
       "championship": {
         "gates": [
           "gate.royal_champion"

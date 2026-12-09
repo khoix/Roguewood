@@ -4,10 +4,13 @@
   "name": "Royal League",
   "batch": "E17-L04",
   "status": "authored",
-  "note": "Royal League spec (E17-L04): eight Divisions, opened by the House League title (design §16: \"position-sensitive scoring, valuable targets, and demanding clear objectives\"). Each boss sets a standard to meet: Lord Tally's Mult Cap stops a frame's Mult at 25 (Value is uncapped; 20 until the E22-L04 balance check, then 30 until KIT-2), the Herald's Court Order halves a frame's Value unless the head pin falls first, and the Duchess's One and Done ends every frame after its first roll. The champion is the Duchess with One and Done plus Court Order on the Crowned Lane. Targets follow the House League's curve and are provisional until E24. Openers keep House Oil; features from Division 2 and bosses from Division 3 play a Royal lane. The rivals' first-clear items are chosen in the Royal item batches; their gates are named here and registered when the League goes live (E22-L04).",
+  "note": "Royal League spec (E17-L04): eight Divisions, opened by any two of the House, Neon and Salvage League titles (owner, 2026-12-09; first the House title alone) (design §16: \"position-sensitive scoring, valuable targets, and demanding clear objectives\"). Each boss sets a standard to meet: Lord Tally's Mult Cap stops a frame's Mult at 25 (Value is uncapped; 20 until the E22-L04 balance check, then 30 until KIT-2), the Herald's Court Order halves a frame's Value unless the head pin falls first, and the Duchess's One and Done ends every frame after its first roll. The champion is the Duchess with One and Done plus Court Order on the Crowned Lane. Targets follow the House League's curve and are provisional until E24. Openers keep House Oil; features from Division 2 and bosses from Division 3 play a Royal lane. The rivals' first-clear items are chosen in the Royal item batches; their gates are named here and registered when the League goes live (E22-L04).",
   "access": [
-    "gate.house_champion"
+    "gate.house_champion",
+    "gate.neon_champion",
+    "gate.salvage_champion"
   ],
+  "access_count": 2,
   "rivals_recur": true,
   "lanes": [
     "lane_condition.house_oil",

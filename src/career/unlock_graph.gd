@@ -68,6 +68,10 @@ static func build(registry: Dictionary, catalogue: Dictionary, sources: Dictiona
 		if not league.get("content_set") is String or not league.get("access") is Array or not champion is Dictionary or not champion.get("gates") is Array:
 			errors.append(league.id + ": needs content_set, access and championship {gates, text}")
 			continue
+		var count: Variant = league.get("access_count", league.access.size())
+		if not (count is float or count is int) or float(count) != floorf(float(count)) or int(count) < mini(1, league.access.size()) or int(count) > league.access.size():
+			errors.append(league.id + ": access_count must be a whole number from 1 to its access gates")
+			continue
 		graph.leagues[league.id] = league
 		graph.league_of_set[league.content_set] = league.id
 		if not sources.has(league.id):
@@ -180,7 +184,7 @@ static func reachable(graph: Dictionary, items: Dictionary, sources: Dictionary,
 				flag.changed = true
 		for league_id in graph.leagues:
 			var league: Dictionary = graph.leagues[league_id]
-			if not league.access.all(func(g): return met.has(g)):
+			if not access_met(league, func(g): return met.has(g)):
 				continue
 			for gate in league.championship.gates:
 				gain.call(gate)
@@ -207,7 +211,7 @@ static func _reachability(graph: Dictionary, items: Dictionary, sources: Diction
 	var errors: Array = []
 	var met := reachable(graph, items, sources)
 	for league_id in graph.leagues:
-		if not graph.leagues[league_id].access.all(func(g): return met.has(g)):
+		if not access_met(graph.leagues[league_id], func(g): return met.has(g)):
 			errors.append("League %s can never be entered" % league_id)
 	for objective in graph.objectives:
 		if not objective.gates.all(func(g): return met.has(g)):
@@ -218,7 +222,8 @@ static func _reachability(graph: Dictionary, items: Dictionary, sources: Diction
 			errors.append("%s is unreachable: %s never met" % [item.id, ", ".join(waiting)])
 	return errors
 
-## Requirement edges: League -> access gates, objective -> prerequisite gates, gate
+## Requirement edges: League -> access gates (all of them, even where only some
+## are needed: a loop through any is refused), objective -> prerequisite gates, gate
 ## -> each source (a League or objective), item -> its gates. Any loop is refused.
 static func _cycles(graph: Dictionary, items: Dictionary) -> Array:
 	var edges := {}
@@ -288,12 +293,40 @@ static func availability(catalogue: Dictionary) -> Dictionary:
 		out[item.category]["initial" if item.unlock.kind == "initial" else "locked"] += 1
 	return out
 
+## KIT-1 (owner, 2026-12-09: "instead of requiring House title to unlock a 4th
+## league, it should be any 2 of the first 3 titles"): a League needs
+## `access_count` of its access gates, all of them when it names no count.
+static func access_needed(league: Dictionary) -> int:
+	return int(league.get("access_count", league.get("access", []).size()))
+
+## Whether `has` (gate -> bool) holds enough of the League's access gates.
+static func access_met(league: Dictionary, has: Callable) -> bool:
+	return league.get("access", []).filter(func(g): return has.call(g)).size() >= access_needed(league)
+
+## Whether a Career holding `unlocked` may enter the League.
+static func league_open(league: Dictionary, unlocked: Array) -> bool:
+	return access_met(league, func(g): return g in unlocked)
+
+## The Leagues with access gates that `earned` opened: open with `unlocked` (which
+## holds `earned`) and not without them. For the award page (UI-44).
+static func opened_by(graph: Dictionary, unlocked: Array, earned: Array) -> Array:
+	var before: Array = unlocked.filter(func(g): return g not in earned)
+	return graph.get("leagues", {}).keys().filter(func(id):
+		var league: Dictionary = graph.leagues[id]
+		return not league.get("access", []).is_empty() and league_open(league, unlocked) and not league_open(league, before))
+
 ## "" when the Career may enter the League, else why not.
 static func league_access(graph: Dictionary, career: Dictionary, league_id: String) -> String:
 	var league: Dictionary = graph.get("leagues", {}).get(league_id, {})
 	if league.is_empty():
 		return "unknown League"
-	var missing: Array = league.access.filter(func(g): return g not in career.get("unlocked", []))
-	if missing.is_empty():
+	var unlocked: Array = career.get("unlocked", [])
+	if league_open(league, unlocked):
 		return ""
-	return "Locked: Needs " + ", ".join(missing.map(func(g): return graph.gates.get(g, {}).get("name", g)))
+	var missing: Array = league.access.filter(func(g): return g not in unlocked)
+	var names := ", ".join(missing.map(func(g): return graph.gates.get(g, {}).get("name", g)))
+	var needed := access_needed(league)
+	if needed == league.access.size():
+		return "Locked: Needs " + names
+	var held: int = league.access.size() - missing.size()
+	return "Locked: Needs %d %sof: %s" % [needed - held, "more " if held > 0 else "", names]

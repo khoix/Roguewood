@@ -14,6 +14,7 @@ extends RefCounted
 ## Every visual slot names a stable asset ID; ClubhouseArt draws the file when one
 ## exists and a marked placeholder otherwise (E16-ART supplies the files).
 const Career = preload("res://src/persistence/career_profile.gd")
+const UnlockGraph = preload("res://src/career/unlock_graph.gd")
 ## Categories a player collects; boss rules appear on rival plaques instead.
 const BINDER_CATEGORIES := ["ball", "pin", "charm", "consumable", "ball_mod", "pin_mod", "shop_upgrade", "kit"]
 const CATEGORY_NAMES := {"ball": "Balls", "pin": "Pins", "charm": "Charms", "consumable": "Tactical", "ball_mod": "Ball mods",
@@ -86,10 +87,16 @@ static func board(career: Dictionary, graph: Dictionary, sets: Array = []) -> Ar
 	return rows
 
 static func _access(career: Dictionary, graph: Dictionary, league_id: String) -> String:
-	var missing: Array = graph.leagues[league_id].access.filter(func(g): return g not in career.unlocked)
-	if missing.is_empty():
+	var league: Dictionary = graph.leagues[league_id]
+	if UnlockGraph.league_open(league, career.unlocked):
 		return ""
-	return "Locked: " + "; ".join(missing.map(func(g): return _sources_text(graph, g)))
+	var missing: Array = league.access.filter(func(g): return g not in career.unlocked)
+	var needed := UnlockGraph.access_needed(league)
+	if needed == league.access.size():
+		return "Locked: " + "; ".join(missing.map(func(g): return _sources_text(graph, g)))
+	# KIT-1: "any 2 of the first 3 titles": how many more, then the choices.
+	var held: int = league.access.size() - missing.size()
+	return "Locked: %d %sof these: %s" % [needed - held, "more " if held > 0 else "", "; ".join(missing.map(func(g): return _sources_text(graph, g)))]
 
 ## One line per League for the board.
 static func record_line(row: Dictionary) -> String:
@@ -263,19 +270,27 @@ static func story(slot: Dictionary, career: Dictionary, graph: Dictionary) -> Di
 static func gate_rewards(graph: Dictionary, gates: Array) -> String:
 	var names: Array = []
 	var leagues_opened: Array = []
+	var leagues_toward: Array = []
 	for gate in gates:
 		for id in graph.get("items_by_gate", {}).get(gate, []):
 			var name := _item_name(graph, id)
 			if name not in names:
 				names.append(name)
 		for league_id in graph.get("leagues", {}):
-			if gate in graph.leagues[league_id].get("access", []) and graph.leagues[league_id].name not in leagues_opened:
-				leagues_opened.append(graph.leagues[league_id].name)
+			var league: Dictionary = graph.leagues[league_id]
+			if gate not in league.get("access", []):
+				continue
+			# KIT-1: a gate that is one of several needed only counts toward the League.
+			var into: Array = leagues_opened if UnlockGraph.access_needed(league) <= 1 else leagues_toward
+			if league.name not in into:
+				into.append(league.name)
 	var parts: Array = []
 	if not names.is_empty():
 		parts.append("%s for the shop" % _listed(names))
 	if not leagues_opened.is_empty():
 		parts.append("the %s" % _listed(leagues_opened))
+	if not leagues_toward.is_empty():
+		parts.append("a step toward the %s" % _listed(leagues_toward))
 	return (_listed(parts) + ".") if not parts.is_empty() else ""
 
 static func _listed(words: Array) -> String:
