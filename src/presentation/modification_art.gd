@@ -46,6 +46,11 @@ static func dress(body,mod:String,host:String) -> void:
  if not Assets.has_art(mod,"icon"):return
  var resource=Assets.slot(mod,"in_play")
  var overlay=resource.instantiate() if resource is PackedScene else Overlay.new()
+ # PERF-9 (the owner's log, 2026-12-09: 4,444 draws with Ballast on the ball): the
+ # overlay names itself in _ready, which waits for the tree. The aim ball is out of
+ # the tree while the ball rolls, so the lookup above missed the overlay it had just
+ # added and added another every frame (39 on one desktop roll). Named first, it is found.
+ overlay.name="ModificationOverlay"
  overlay.item_id=mod;overlay.host_id=host;body.add_child(overlay)
 static func _badge(parent:Control,id:String,extent:int) -> void:
  var node:=parent.get_node_or_null("ModificationBadge") as TextureRect

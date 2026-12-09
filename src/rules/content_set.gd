@@ -62,12 +62,16 @@ const LEAGUES := ["house", "neon", "salvage", "royal"]
 
 ## A League's kits as its spec lists them (the first is its starter), without loading
 ## the whole set. [] for a set that is not a League.
+static var _kits := {} # PERF-9: path -> {key, kits}
+
 static func league_kits(set_id: String) -> Array:
 	var path: String = SETS.get(set_id, {}).get("league", "")
 	if path.is_empty(): return []
-	var spec: Variant = Contracts.read_json(path)
-	if not spec is Dictionary: return []
-	return spec.get("kits", [spec.get("kit", {})]).filter(func(k): return k.has("pins"))
+	var key := FileAccess.get_modified_time(path)
+	if not _kits.has(path) or _kits[path].key != key:
+		var spec: Variant = Contracts.read_json(path)
+		_kits[path] = {"key": key, "kits": spec.get("kits", [spec.get("kit", {})]).filter(func(k): return k.has("pins")) if spec is Dictionary else []}
+	return _kits[path].kits.duplicate(true)
 
 ## The kit with this id in `set_id`'s League or, failing that, any live League's.
 static func find_kit(kit_id: String, set_id: String) -> Dictionary:
@@ -127,7 +131,31 @@ static func requested() -> String:
 
 ## {id, name, catalogue, divisions, kit, hashes, unlocks (registry path), errors};
 ## errors is [] when usable.
+## PERF-9 (the owner's phone log, 2026-12-09: a 250-300 ms frame at each turn of the
+## League carousel): a set is read and checked once per file version, then handed out
+## as a deep copy (about 3 ms on desktop, against 40-55 ms to read the catalogue and
+## validate it against its schema again).
+static var _loaded := {} # set id -> {key, set}
+
 static func load_set(set_id: String, seed_value: int = 1) -> Dictionary:
+	if set_id == "campaign" or not SETS.has(set_id):
+		return _read_set(set_id, seed_value)
+	var paths: Dictionary = SETS[set_id]
+	var key := "%d:%d" % [FileAccess.get_modified_time(paths.catalogue), FileAccess.get_modified_time(String(paths.get("league", paths.get("division", ""))))]
+	if not _loaded.has(set_id) or _loaded[set_id].key != key:
+		_loaded[set_id] = {"key": key, "set": _read_set(set_id, seed_value)}
+	return _loaded[set_id].set.duplicate(true)
+
+static var _catalogues := {} # path -> {key, catalogue, errors}
+
+static func _catalogue(path: String) -> Dictionary:
+	var key := FileAccess.get_modified_time(path)
+	if not _catalogues.has(path) or _catalogues[path].key != key:
+		var catalogue = Contracts.read_json(path)
+		_catalogues[path] = {"key": key, "catalogue": catalogue, "errors": Contracts.validate("catalogue", catalogue) if catalogue is Dictionary else []}
+	return _catalogues[path]
+
+static func _read_set(set_id: String, seed_value: int = 1) -> Dictionary:
 	if set_id == "campaign":
 		var out := load_set("house")
 		var profile: Dictionary = Contracts.read_json(CAMPAIGN_PROFILE)
@@ -147,11 +175,13 @@ static func load_set(set_id: String, seed_value: int = 1) -> Dictionary:
 		return out
 	var paths: Dictionary = SETS[set_id]
 	out.unlocks = paths.unlocks
-	out.catalogue = Contracts.read_json(paths.catalogue)
+	# PERF-9: the Leagues share one catalogue; it is read and checked once per version.
+	var read: Dictionary = _catalogue(paths.catalogue)
+	out.catalogue = read.catalogue
 	if not out.catalogue is Dictionary:
 		out.errors.append("catalogue unreadable: " + paths.catalogue)
 		return out
-	out.errors.append_array(Contracts.validate("catalogue", out.catalogue))
+	out.errors.append_array(read.errors)
 	var spec_path: String = paths.get("league", paths.get("division", ""))
 	var spec: Variant = Contracts.read_json(spec_path)
 	var league: Dictionary

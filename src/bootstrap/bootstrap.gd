@@ -242,8 +242,9 @@ func _ready() -> void:
 		league_sets.append("campaign")
 	if league_sets.size() > 1:
 		league.item_selected.connect(func(index):
+			var turned := screen == "menu" # PERF-9: a turn of the carousel on the board
 			content = ContentSet.load_set(league_sets[index])
-			_show_menu())
+			_show_menu(turned))
 	play_box.add_child(league)
 	Clubhouse.selector_style(league)
 	league.clip_text = true # a long name is cut, never widens the column
@@ -1200,7 +1201,9 @@ func _curtain() -> void:
 	curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	curtain_layer.add_child(curtain)
 
-func _show_menu() -> void:
+## PERF-9: `turned`, a turn of the League carousel on the board: the Career line and
+## the board's records, the same for every League, are not built again.
+func _show_menu(turned: bool = false) -> void:
 	_end_tutorial()
 	if not _awaiting_title: # under the title at start-up the menu is built, not yet seen
 		_play_clubhouse_music()
@@ -1208,7 +1211,7 @@ func _show_menu() -> void:
 	session = {}
 	details.text = "The lanes are waiting."
 	_clear_lab()
-	_refresh_career_line()
+	if not turned: _refresh_career_line()
 	# League access from the unlock graph: a locked League is shown but cannot be entered.
 	enter.disabled = false
 	for i in league.item_count:
@@ -1235,7 +1238,7 @@ func _show_menu() -> void:
 	clubhouse.career = career
 	clubhouse.league_sets = league_sets
 	clubhouse.show()
-	clubhouse.show_tab("board")
+	if not turned or clubhouse.current_tab != "board": clubhouse.show_tab("board")
 	session_menu.hide()
 	menu_button.hide()
 	club_menu_button.show()
