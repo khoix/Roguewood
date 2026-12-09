@@ -20,7 +20,7 @@ static func run() -> Array[String]:
 		"ball.hook": ["ball", "Hook ×1.6", "Spin response"],
 		"ball.gold": ["money", "+$1", "Per 3 pins · max $3"], # Wave 16 close (Codex's AV-S2 notes)
 		"ball_mod.true_rail": ["ball", "Holds the line", "On Warped Boards"],
-		"pin_mod.spread": ["value", "+10 Value", "Its pin + a neighbour"],
+		"pin_mod.spread": ["value", "+10 Value", "Both down, same roll"],
 		"consumable.nudge": ["consumable", "", "Before roll 2 · once"],
 		"shop_upgrade.punch_card": ["shop_upgrade", "Free first reroll", "Kept for the run"], # UI-81 shorthand
 		"consumable.strip_and_refit": ["consumable", "Move a mod", "Once"], # UI-81: not "Once · once"

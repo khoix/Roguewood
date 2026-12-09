@@ -313,6 +313,7 @@ static func condition_text(condition: Dictionary, facts: Dictionary = {}, names:
 			"accurate": parts.append("sweet or perfect" if v else "not sweet or perfect")
 			"unmodified": parts.append("nothing modified" if v else "something modified")
 			"modified_min": parts.append("%d+ modified pins" % int(v)) # E18-C28
+			"linked_fallen": parts.append("with its linked pin, in the same roll" if v is bool else "with pin %d, in the same roll" % int(v))
 			"all_neighbours_fallen": parts.append("every neighbouring pin down" if v else "a neighbouring pin standing")
 			"rule": parts.append("under " + " or ".join(v.map(func(r): return names.get(r, String(r).get_slice(".", 1).replace("_", " ").capitalize().replace(" And ", " and ")))))
 			"lane":

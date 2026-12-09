@@ -71,7 +71,7 @@
    "id": "pin_mod.spread",
    "landed_in": "E18-C24",
    "design": {
-    "trigger": "When its pin falls: +10 Value, on its own pin and on the neighbouring pin the player linked it to when fitting it (PROX-1 M2).",
+    "trigger": "When its pin and the neighbouring pin the player linked it to when fitting it (PROX-1 M2) fall in the same roll: +10 Value on each (SPREAD-2, owner 2026-12-09; before, each paid +10 when it fell).",
     "primitives": [
      "rules.reach_chosen_neighbour"
     ],

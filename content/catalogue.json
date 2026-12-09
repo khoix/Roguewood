@@ -7590,7 +7590,10 @@
           "op": "add_value",
           "amount": 10,
           "trigger": "fallen",
-          "scope": "frame"
+          "scope": "frame",
+          "condition": {
+            "linked_fallen": true
+          }
         }
       ],
       "limits": {
@@ -7598,7 +7601,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Reaches only the neighbour it links to: The link belongs to the rack spot, so a pin moved off that spot leaves the link behind.",
+      "downside": "Pays only when its pin and the neighbour it links to fall in the same roll. The link belongs to the rack spot, so a pin moved off that spot leaves the link behind.",
       "synergy_tags": [
         "rack",
         "modification",

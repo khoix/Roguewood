@@ -400,7 +400,8 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 		qualifier = ScoreLog._per_text(String(pick.per), names).strip_edges()
 	elif String(item.get("reach", "")) == "chosen_neighbour":
 		# Spread: its pin and the neighbour it links to (Codex's AV-S2 note).
-		qualifier = "its pin + a neighbour"
+		# SPREAD-2 (owner, 2026-12-09): each pays only with the other down in the same roll.
+		qualifier = "both down, same roll"
 	elif pick.has("condition"):
 		qualifier = ScoreLog.condition_text(pick.condition, {}, names)
 	elif pick.trigger == "fallen":

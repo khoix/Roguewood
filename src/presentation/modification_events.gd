@@ -22,7 +22,13 @@ static func _joined(effects:Array,base:Dictionary,extras:Array,items:Dictionary)
   if item.is_empty():return []
   expected.append_array(item.effects)
   for _e in item.effects:ids.append(id)
- return ids if expected==effects else []
+ return ids if expected==_unlinked(effects) else []
+## SPREAD-2: FrameBuilder names a Spread's linked spot in its condition; the item says true.
+static func _unlinked(effects:Array) -> Array:
+ var out:Array=effects.duplicate(true)
+ for effect in out:
+  if effect.get("condition",{}).has("linked_fallen"):effect.condition.linked_fallen=true
+ return out
 static func project(frame:Dictionary,event:Dictionary,owners_by_source:Dictionary) -> Array:
  var source:String=event.get("source","")
  var ids:Array=owners_by_source.get(source,[])

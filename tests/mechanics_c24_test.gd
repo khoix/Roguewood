@@ -103,11 +103,26 @@ static func _items(catalogue: Dictionary, items: Dictionary, failures: Array[Str
 	r = _resolve(catalogue, _loadout({4: "pin.iron"}), [Scoring.report(1, ALL, ALL)])
 	_expect(r.ok and r.pin_value == wood - 10.0 + 8.0, "hit by another pin it adds 8", failures)
 	_expect(float(items["pin.iron"].physics.mass_scale) == 1.5, "and it is heavy (1.5×)", failures)
-	# Spread: its +10 on its pin and the linked neighbour.
+	# Spread (SPREAD-2, owner 2026-12-09): +10 on its pin and on the linked neighbour,
+	# only when both fall in the same roll.
 	r = _resolve(catalogue, _loadout({}, {5: "pin_mod.spread"}, {5: 9}), [Scoring.report(1, ALL, ALL)])
-	_expect(r.ok and r.pin_value == wood + 20.0, "Spread on 5 linked to 9 adds 10 to each", failures)
+	_expect(r.ok and r.pin_value == wood + 20.0, "Spread on 5 linked to 9, both down in one roll: 10 on each", failures)
 	r = _resolve(catalogue, _loadout({}, {5: "pin_mod.spread"}), [Scoring.report(1, ALL, ALL)])
-	_expect(r.ok and r.pin_value == wood + 10.0, "unlinked, only its own pin", failures)
+	_expect(r.ok and r.pin_value == wood, "unlinked, it pays nothing (%s)" % str(r.get("pin_value", r.get("errors"))), failures)
+	var without_9 := [Scoring.report(1, [1, 2, 3, 4, 5, 6, 7, 8, 10], ALL), Scoring.report(2, [], [9])]
+	var plain: float = _resolve(catalogue, _loadout(), without_9).pin_value
+	r = _resolve(catalogue, _loadout({}, {5: "pin_mod.spread"}, {5: 9}), without_9)
+	_expect(r.ok and r.pin_value == plain, "5 down and 9 standing: nothing on either (%s vs %s)" % [str(r.get("pin_value", r.get("errors"))), plain], failures)
+	var apart := [Scoring.report(1, [1, 2, 3, 4, 5, 6, 7, 8, 10], ALL), Scoring.report(2, [9], [9])]
+	plain = _resolve(catalogue, _loadout(), apart).pin_value
+	r = _resolve(catalogue, _loadout({}, {5: "pin_mod.spread"}, {5: 9}), apart)
+	_expect(r.ok and r.pin_value == plain, "5 down in the first roll, 9 in the second: nothing (%s vs %s)" % [str(r.get("pin_value", r.get("errors"))), plain], failures)
+	var together := [Scoring.report(1, [1, 2, 3, 4, 6, 7, 8, 10], ALL), Scoring.report(2, [5, 9], [5, 9])]
+	plain = _resolve(catalogue, _loadout(), together).pin_value
+	r = _resolve(catalogue, _loadout({}, {5: "pin_mod.spread"}, {5: 9}), together)
+	_expect(r.ok and r.pin_value == plain + 20.0, "both down in the second roll: 10 on each", failures)
+	var why := ScoreLog.item_text(items["pin_mod.spread"])
+	_expect(why == "+10 Value when down (with its linked pin, in the same roll)", "the card's rules say so: %s" % why, failures)
 	# Strongbox: $2 when its pin stands at the end of the frame.
 	var open := [Scoring.report(1, [1, 2, 3, 4, 5, 6, 8, 9], ALL), Scoring.report(2, [], [7, 10])]
 	r = _resolve(catalogue, _loadout({}, {7: "pin_mod.strongbox"}), open)
