@@ -11,7 +11,7 @@ extends RefCounted
 ## - KIT-FIX: a locked kit names its own gate (the Court Kit: the Royal League title).
 ## - The theme: nine painted rooms (Nano), Royal's sign, a lane finish for every lane,
 ##   the flank, the pin deck, the celebrations and stings, the trophy and plaques, and
-##   the House track (owner, 2026-12-08); the House frames.
+##   the owner's Royal track (W18-8); the House frames.
 const ContentSet = preload("res://src/rules/content_set.gd")
 const LeagueTheme = preload("res://src/presentation/league_theme.gd")
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
@@ -152,7 +152,9 @@ static func _theme(royal: Dictionary, failures: Array[String]) -> void:
 		"every lane the League lists has a finish: %s" % str(listed.keys()), failures)
 	var crowned: ShaderMaterial = load(theme._asset("lane_visual.lane_condition.crowned"))
 	_expect(crowned != null and int(crowned.get_shader_parameter("finish")) == 2 and not "TIME" in crowned.shader.code, "the Crowned Lane's finish is a static shader", failures)
-	_expect(Soundtrack.has("league.royal") and Soundtrack.TRACKS["league.royal"] == Soundtrack.TRACKS["league.house"], "the music is the House track (owner, 2026-12-08)", failures)
+	_expect(Soundtrack.has("league.royal") and Soundtrack.TRACKS["league.royal"] == "res://assets/audio/music/royal.ogg", "the music is the owner's Royal track (W18-8)", failures)
+	var royal_music: AudioStream = Soundtrack.stream("league.royal")
+	_expect(royal_music is AudioStreamOggVorbis and royal_music.loop and royal_music.get_length() > 150.0, "the Royal track is a looping OGG of about 2 min 39 s", failures)
 	_expect(ResourceLoader.exists(theme.manifest.pin_deck) and ResourceLoader.exists(theme._asset("trophy.royal")), "the pin deck and the trophy resolve", failures)
 	_expect(bool(theme.manifest.get("celebrations_complete", false)) and LeagueTheme.celebration_gaps(theme.manifest, RIVALS).is_empty(),
 		"the celebrations are complete: five strikes, five spares, two per rival", failures)

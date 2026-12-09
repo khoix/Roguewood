@@ -21,7 +21,7 @@ extends "res://tests/neon_league_journey.gd"
 ##   title:     the title and four first clears; Royal's celebrations played; the Royal
 ##              trophy; a new attempt has the five rival and title rewards in its pool,
 ##              and the Court Kit is open.
-##   theme:     the House track (owner, 2026-12-08), the palace flank, no legacy mural in
+##   theme:     the owner's Royal track (W18-8; the House track until then), the palace flank, no legacy mural in
 ##              front of the room, and the House frames (Royal has no frame kit).
 ## Run with --fixed-fps 60.
 const ROYAL_GATES := ["gate.lord_tally_cleared", "gate.herald_cleared", "gate.duchess_cleared", "gate.royal_champion_cleared", "gate.royal_champion"]
@@ -86,7 +86,7 @@ func _run() -> void:
 	await _focus_accept(lab.settings_panel.assist)
 	await _focus_accept(lab.settings_panel.close);await _focus_accept(scene.resume)
 	_check(lab.league_theme != null and lab.league_theme.music != null and lab.league_theme.music.playing
-		and lab.league_theme.music.stream.resource_path == "res://assets/audio/music/house.ogg", "Royal plays the House track (owner, 2026-12-08)")
+		and lab.league_theme.music.stream.resource_path == "res://assets/audio/music/royal.ogg", "Royal plays the owner's Royal track (W18-8)")
 	_check(lab.backdrop.get_meta("backdrop_id", "") == manifest.flank.normal and lab.backdrop.reduced and lab.backdrop.get_index() == 0
 		and lab.backdrop.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the palace flank is behind the lane, still under reduced motion")
 	_check(UiTheme.kit_id() == "house" and _frame(lab.hud.bar).begins_with("res://assets/ui/house/"), "Royal wears the House frames")
@@ -125,7 +125,7 @@ func _check_stage(division: int, m: Dictionary) -> void:
 	var expected := _stage_id(division, championship)
 	_check(not expected.is_empty() and _environment() == expected, "Division %d %s: room %s (%s)" % [division, m.kind, expected, _environment()])
 	var music: AudioStreamPlayer = lab.league_theme.music if lab.league_theme != null else null
-	var track := "championship.ogg" if championship else "house.ogg"
+	var track := "championship.ogg" if championship else "royal.ogg"
 	_check(music != null and music.playing and music.stream.resource_path.ends_with(track), "Division %d %s: the music is %s" % [division, m.kind, track])
 	if m.has("lane_condition"):
 		_check(_lane_visual() == "lane_visual." + lane, "Division %d %s: the %s finish (%s)" % [division, m.kind, lane, _lane_visual()])

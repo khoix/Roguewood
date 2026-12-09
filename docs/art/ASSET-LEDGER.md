@@ -1625,6 +1625,14 @@ The owner's Suno track `assets/audio/music/source/salvage.mp3` (added with "New 
 |---|---|
 | `assets/audio/music/salvage.ogg` | `141822848565106c93bde895d25ad0173af7642518d88e41db1d59dbac07f048` |
 
+## Royal League music (owner's track; converted 2026-12-09, W18-8)
+
+The owner's Suno track `assets/audio/music/source/royal.mp3`, in the repository since 2026-11-20 (PR #56). E22-L04 missed it, so Royal played the House track. `tools/author_soundtrack.py` turned it into a seamless loop (MUSIC-1's method: cut 3.5 s before the end, 2 s crossfade into the start): Vorbis q5, 44.1 kHz, 2 min 39 s, imported looping. Loudness as delivered. `Soundtrack.TRACKS["league.royal"]`. `source/foundry.mp3` and `source/spectral.mp3` wait for their Leagues.
+
+| Source/output | SHA-256 |
+|---|---|
+| `assets/audio/music/royal.ogg` | `384926562e6fe87f05c8c55a9f37a3d297210beb8887664fc0848dbbcf15fab9` |
+
 ## E21-R10 — Scrapjack and champion (2026-11-30, DONE)
 
 Original OpenAI generated art and reference edits; no external donor assets.
