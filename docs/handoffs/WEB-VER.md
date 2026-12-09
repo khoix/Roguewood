@@ -2,7 +2,7 @@
 
 ## Assignment
 - **Objective** (owner's play note, 2026-12-09): playing the Royal League on a phone, the game restarted without warning and came back as an old build: the League dropdown with its "League" caption (removed by UI-75 on 2026-12-05), no carousel, "Your Career holds 2 unlock(s) this version does not use" and "The saved attempt no longer fits this version's content (made with the royal content, not house)". The owner's go-ahead: a version stamp and a launch check.
-- **Owner:** Claude. **State:** W18-8b.
+- **Owner:** Claude. **State:** DONE (W18-8b).
 - **Paths:** tools/web_version.py (new), export_presets.cfg (`rw-version`), tools/web_sw.py, tools/qa.py (`web`), .github/workflows/web-preview.yml, tests/web/web_journey.mjs (JW01).
 
 ## Diagnosis (what is known, and what is not)
@@ -22,7 +22,7 @@
 | Command | Outcome |
 |---|---|
 | The page script alone in headless Chromium (a page stamped A, `version.json` B) | The stale page reloads once and records "A -> B"; with the server still on A, no second reload; a page stamped B loads once and records its build. |
-| `python3 tools/qa.py web` (JW01) | New checks: the page knows its build as `version.json` does; after a new build is put on the server, the stored page reloads once into it and keeps the player's data (Continue, 7 runs); a lagging server gets one reload, never a loop. **Runs in CI** (the Web export template is not installed in this container). |
+| `python3 tools/qa.py web` (JW01) | New checks: the page knows its build as `version.json` does; after a new build is put on the server, the stored page reloads once into it and keeps the player's data (Continue, 7 runs); a lagging server gets one reload, never a loop. **PASS in CI #797** (dc8c482; the Web export template is not installed in this container). |
 
 ## Limitations
 - **A build from before this change cannot be fixed after the fact**: it has no check. This change makes the current page replace the stored start files, so an old entry page should not come back; whether the phone's own store behaves as Chromium's does is for the owner's phone check.
