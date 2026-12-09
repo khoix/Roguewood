@@ -190,9 +190,18 @@ func cue(id: String, event: String, skipped: bool, details: Dictionary = {}) -> 
 	# player chose. With two Prism Pins in the Neon Kit, the rack alone filled the four voices
 	# and Steady Hand's and Metronome's paid sounds were dropped.
 	var priority: int = mini(recipe.priority, 2) if event == "fallen" and id.begins_with("pin.") else recipe.priority
+	# Play notes (owner, 2026-12-09: the last tally items were silent): the tally's steps
+	# come 0.3 s apart and their sounds last up to a second, so the four voices fill. Every
+	# other scored step outranks a rack pin's, and the newest takes the oldest equal voice.
+	if _tallying and not (event == "fallen" and id.begins_with("pin.")): priority = maxi(priority, 3)
 	lab.motion.sound.cue(audio_key,Assets.slot(id,"sound"),priority)
 	history[-1].audio_played = lab.motion.sound.played > before
+var _tallying := false
 func _step(step: Dictionary, index: int, skipped: bool) -> void:
+	_tallying = true
+	_tally_step(step, index, skipped)
+	_tallying = false
+func _tally_step(step: Dictionary, index: int, skipped: bool) -> void:
 	if index == 0: _projected.clear()
 	if step.phase == "rule" and int(step.get("pin",0)) == 0 and not _boss.is_empty(): cue(_boss,"bank_rule",skipped)
 	if lab.scored_frames.is_empty(): return

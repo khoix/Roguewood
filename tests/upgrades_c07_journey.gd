@@ -189,7 +189,10 @@ func _capture(label: String) -> void:
 	await process_frame
 	await process_frame
 	if label == "c07_upgrades":
-		_check(lab.motion.upgrades.caddy.get_child_count() == 3 and lab.motion.upgrades.caddy.get_child(2).visible, "caddy shows the added third pocket")
+		# Play notes (owner, 2026-12-09): the Pin Caddy's third pocket is in the run, and the
+		# shop shows no pocket preview of its own (the Payout & Rack slip lists the reserves).
+		_check(lab.run.reserves.size() == 3 and lab.motion.upgrades.row.get_child_count() == 1 and lab.shop_panel.find_children("*", "Label", true, false).all(func(l): return not l.text.begins_with("Pocket ")),
+			"the Pin Caddy adds a third pocket, with no pocket preview in the shop")
 		for index in lab.shop.offers.size():
 			var offer: Dictionary = lab.shop.offers[index]
 			if offer.sold or offer.item_id.is_empty(): continue

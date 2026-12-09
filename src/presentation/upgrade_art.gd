@@ -6,10 +6,8 @@ var lab: Control
 var seen: Array = []
 var initialized := false
 var row: HBoxContainer
-var caddy: HBoxContainer
 var glyph: Control
 var history: Array = []
-var case_icon: TextureRect
 var passbook: TextureRect
 var cap_label: Label
 var spotlight: HBoxContainer
@@ -59,26 +57,8 @@ func _ready() -> void:
 	lab.shop_panel._main.move_child(row,lab.shop_panel.rack_label.get_index()+1)
 	glyph = preload("res://src/presentation/ability_glyph.gd").new()
 	row.add_child(glyph)
-	case_icon = TextureRect.new()
-	case_icon.texture = Assets.slot("shop_upgrade.pin_caddy","icon")
-	case_icon.custom_minimum_size = Vector2(64,64)
-	case_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	case_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	case_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	row.add_child(case_icon)
-	caddy = HBoxContainer.new()
-	row.add_child(caddy)
-	for index in 3:
-		var pocket := Label.new()
-		pocket.custom_minimum_size = Vector2(110,56)
-		pocket.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color("17363c")
-		style.border_color = Color("c49a56")
-		style.set_border_width_all(2)
-		style.set_corner_radius_all(8)
-		pocket.add_theme_stylebox_override("normal", style)
-		caddy.add_child(pocket)
+	# Play notes (owner, 2026-12-09): no Pin Caddy pocket preview here; the Payout &
+	# Rack slip already lists the reserves. The row only carries a purchase's cue.
 func _process(_delta: float) -> void:
 	if lab.run == null: return
 	var owned: Array = lab.run.upgrades.map(func(e): return e.item_id)
@@ -92,15 +72,7 @@ func _process(_delta: float) -> void:
 	seen = owned.duplicate()
 	initialized = true
 	glyph.enabled = lab.motion.sound.enabled
-	row.visible = lab.state == "shop" and ("shop_upgrade.pin_caddy" in owned or glyph.age < 1.2)
-	caddy.visible = "shop_upgrade.pin_caddy" in owned
-	case_icon.visible = "shop_upgrade.pin_caddy" in owned
-	for index in 3:
-		var pocket: Label = caddy.get_child(index)
-		pocket.visible = index < lab.run.reserves.size()
-		var entry = lab.run.reserves[index] if index < lab.run.reserves.size() else null
-		pocket.text = "Pocket %d\n%s" % [index+1, "Empty" if entry == null else lab.run.item(entry.item_id).name]
-		pocket.add_theme_color_override("font_color",Color("f2d6a0") if index == 2 else Color.WHITE)
+	row.visible = lab.state == "shop" and glyph.style != null and glyph.age < 1.2
 	passbook.visible = "shop_upgrade.savings_book" in owned
 	cap_label.visible = passbook.visible
 	spotlight.visible = "shop_upgrade.spotlight_sign" in owned

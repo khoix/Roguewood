@@ -14,7 +14,13 @@ var suppressed := 0
 var max_active := 0
 var voices: Array[AudioStreamPlayer] = []
 var priorities: Array[int] = []
+var started: Array[int] = [] # when each voice's sound began, for taking the oldest
+var stolen := 0
 var last_at := {}
+## The repeat guard's clock: game time, so it matches play and stays the same under the
+## journeys' fixed frame rate, which runs faster than the wall clock. Two Royal Warrant
+## cues from two shop visits once landed 79 ms apart by the wall clock in a journey.
+var clock_ms := 0.0
 var panel: PanelContainer
 var mute_button: CheckButton
 var effects_button: CheckButton
@@ -40,6 +46,7 @@ func _ready() -> void:
 		add_child(voice)
 		voices.append(voice)
 		priorities.append(0)
+		started.append(0)
 	panel = PanelContainer.new()
 	panel.name = "SoundEffectsPanel"
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -133,7 +140,7 @@ func fade_music(seconds: float) -> void:
 	t.tween_property(self, "fade", 0.0, seconds)
 
 func cue(id: String, stream: AudioStream, priority: int = 1) -> void:
-	var now := Time.get_ticks_msec()
+	var now := int(clock_ms)
 	if muted or volume <= 0 or stream == null or now - int(last_at.get(id,-1000)) < 85:
 		suppressed += 1
 		return
@@ -143,9 +150,17 @@ func cue(id: String, stream: AudioStream, priority: int = 1) -> void:
 	if index < 0:
 		for i in voices.size():
 			if priorities[i] < priority: index = i; break
+	# Play note (2026-12-09): with four tally sounds of one priority still ringing, the
+	# last tally steps were silent. The newest step takes the voice of the same priority
+	# that has played longest; a lower priority still never cuts a higher one.
+	if index < 0:
+		for i in voices.size():
+			if priorities[i] == priority and (index < 0 or started[i] < started[index]): index = i
+		if index >= 0: stolen += 1
 	if index < 0: suppressed += 1; return
 	last_at[id] = now
 	priorities[index] = priority
+	started[index] = now
 	voices[index].stream = stream
 	_mix()
 	voices[index].play()
@@ -167,6 +182,7 @@ func go_back() -> void:
 	back.emit()
 
 func _process(delta: float) -> void:
+	clock_ms += delta * 1000.0
 	var target := MENU_DUCK if menu_open() else 1.0
 	var ceremony = lab.get("award_ceremony")
 	if ceremony != null and ceremony.visible and (ceremony.playing or ceremony.hold):

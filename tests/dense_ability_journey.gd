@@ -24,6 +24,26 @@ func _run() -> void:
 	_check(scored.result.category == "strike" and scored.result.retriggers == 1,"dense real strike and causal Echo")
 	_check(lab.motion.abilities.world_glyphs.size() == 4 and lab.motion.sound.max_active <= 4,"bounded visual/audio pools")
 	_check(lab.motion.sound.played > 0,"native foley playback")
+	# Play note (2026-12-09): the tally's last items kept their sounds. Every scored step
+	# but a fallen rack pin's (the Charms, Echo, the Gold and Grower Pins after the bank)
+	# played, though the rack's pins had filled the four voices before them.
+	var tally_cues: Array = lab.motion.abilities.history.filter(func(e): return not e.skipped and e.event not in ["fallen","physical_knockdown","encounter"])
+	_check(tally_cues.size() >= 7 and tally_cues.all(func(e): return e.audio_played),"every Charm and late tally step plays its sound %s" % str(tally_cues.filter(func(e): return not e.audio_played).map(func(e): return e.id)))
+	# Four sounds of one priority still ringing: a fifth takes the oldest voice, and a
+	# lower priority is still dropped.
+	var probe: Node = lab.motion.sound
+	var long_sound: AudioStream = preload("res://src/presentation/item_assets.gd").slot("charm.encore","sound")
+	for v in probe.voices: v.stop()
+	for i in 4:
+		probe.cue("busy_probe_%d" % i,long_sound,3)
+		probe.started[i] -= 40 * (4 - i) # voice 0 began first
+	var oldest: int = probe.started.find(probe.started.min())
+	var before_steal: int = probe.played
+	probe.cue("fifth_probe",long_sound,3)
+	_check(probe.played == before_steal + 1 and probe.started[oldest] == probe.started.max() and probe.voices.filter(func(v): return v.playing).size() <= 4,"a fifth equal sound takes the oldest voice")
+	var dropped: int = probe.suppressed
+	probe.cue("low_probe",long_sound,2)
+	_check(probe.played == before_steal + 1 and probe.suppressed == dropped + 1,"a lower sound never cuts four higher ones")
 	await _capture("dense")
 	var report: Dictionary = lab.motion.metrics()
 	var unchanged := JSON.stringify({"total":lab.total_score,"inventory":lab.run.to_dict(),"result":scored.result})
