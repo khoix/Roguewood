@@ -462,6 +462,13 @@ suites:
     run: |
       python3 tools/qa.py e2e --journey J22L04ART
       xvfb-run -a python3 tools/qa.py e2e --journey J22L04ART --rendered
+  - name: Royal items' effects and sounds (AV-R4)
+    shard: art
+    run: |
+      for journey in JAVR4A JAVR4B JAVR4C JAVR4D; do
+        python3 tools/qa.py e2e --journey $journey
+        xvfb-run -a python3 tools/qa.py e2e --journey $journey --rendered
+      done
   - name: Neon environment and signage art (E22-L02-ART session 1)
     shard: art
     run: |

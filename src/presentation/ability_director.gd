@@ -33,6 +33,7 @@ var salvage_s4: Node2D
 var salvage_grease: Node2D
 var salvage_s3_shop: Node
 var salvage_s4_shop: Node
+var royal_shop: Node
 func _ready() -> void:
 	name = "AbilityDirector"
 	marquee = TextureRect.new()
@@ -122,6 +123,10 @@ func _ready() -> void:
 	salvage_s4_shop.lab = lab
 	salvage_s4_shop.director = self
 	lab.motion.add_child(salvage_s4_shop)
+	royal_shop = preload("res://src/presentation/royal_shop.gd").new()
+	royal_shop.lab = lab
+	royal_shop.director = self
+	lab.motion.add_child(royal_shop)
 func _process(_delta: float) -> void:
 	if lab.run != null:
 		marquee.visible = lab.run.charms.any(func(e): return e.item_id == "charm.opening_act")
@@ -235,6 +240,15 @@ func _step(step: Dictionary, index: int, skipped: bool) -> void:
 		var host: String = preload("res://src/presentation/ability_events.gd").owner(scored.frame,event.get("source",""))
 		activations = activations.filter(func(a): return a.id != host or a.get("phase","") == "retrigger")
 	activations.append_array(claimed)
+	# W18-8 (AV-R4): Royal's items, the same way: their events by effect index, the
+	# decreed pin's doubled payment, and no generic cue for a modification or Charm.
+	var royal = preload("res://src/presentation/royal_events.gd")
+	var crowned: Array = royal.project(scored.frame,event,opening.owners(scored.frame,Assets._items,snapshot))
+	activations = activations.filter(func(a): return a.id not in royal.IDS)
+	if crowned.any(func(c): return c.id != "consumable.royal_decree"):
+		var host: String = preload("res://src/presentation/ability_events.gd").owner(scored.frame,event.get("source",""))
+		if host not in royal.IDS: activations = activations.filter(func(a): return a.id != host or a.get("phase","") == "retrigger")
+	activations.append_array(crowned)
 	# W17-3: under Frugal House the house keeps every item payout (the log strikes it);
 	# a kept payout plays no coin and no sound, whichever item owns it (Tin, Gold, Charms).
 	if event.get("op","") == "payout":
@@ -302,7 +316,7 @@ func _world_cue(id: String, event: String, point: Vector2) -> void:
 ## Highlight actual counted slots without replacing the rack's roll colours,
 ## position labels or standing outlines. The resolver-owned count stays on the cue.
 func counted_rack_positions() -> Array:
-	if not glyph.enabled or glyph.style == null or glyph.style.item_id not in ["charm.front_line","charm.corner_pockets","charm.head_pin","charm.back_row","pin_mod.keystone","pin_mod.lantern","ball_mod.echo_charge","consumable.double_take","consumable.pin_count","charm.cleanup_crew"] + preload("res://src/presentation/salvage_s5_events.gd").COUNTED or glyph.age >= glyph.style.duration: return []
+	if not glyph.enabled or glyph.style == null or glyph.style.item_id not in ["charm.front_line","charm.corner_pockets","charm.head_pin","charm.back_row","pin_mod.keystone","pin_mod.lantern","ball_mod.echo_charge","consumable.double_take","consumable.pin_count","charm.cleanup_crew"] + preload("res://src/presentation/salvage_s5_events.gd").COUNTED + preload("res://src/presentation/royal_events.gd").IDS or glyph.age >= glyph.style.duration: return []
 	return glyph.details.get("positions",[]).duplicate()
 func _draw_counted_rack() -> void:
 	var view: Control = lab.score_panel.rack_view

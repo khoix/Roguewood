@@ -8826,8 +8826,8 @@
         "card": "res://assets/items/royal/card.pin.page.tres",
         "in_play": "res://assets/items/royal/in_play.pin.page.tres",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.pin.page.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.pin.page.tres",
+        "sound": "res://assets/audio/sound.pin.page.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.pin.page.tres"
       },
       "completeness": {
@@ -8835,7 +8835,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -8891,8 +8891,8 @@
         "card": "res://assets/items/royal/card.pin.throne.tres",
         "in_play": "res://assets/items/royal/in_play.pin.throne.tres",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.pin.throne.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.pin.throne.tres",
+        "sound": "res://assets/audio/sound.pin.throne.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.pin.throne.tres"
       },
       "completeness": {
@@ -8900,7 +8900,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -8948,8 +8948,8 @@
         "card": "res://assets/items/royal/card.consumable.heralds_call.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.consumable.heralds_call.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.consumable.heralds_call.tres",
+        "sound": "res://assets/audio/sound.consumable.heralds_call.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.consumable.heralds_call.tres"
       },
       "completeness": {
@@ -8957,7 +8957,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9011,8 +9011,8 @@
         "card": "res://assets/items/royal/card.ball.regent.tres",
         "in_play": "res://assets/items/royal/in_play.ball.regent.tres",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.ball.regent.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.ball.regent.tres",
+        "sound": "res://assets/audio/sound.ball.regent.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.ball.regent.tres"
       },
       "completeness": {
@@ -9020,7 +9020,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9069,8 +9069,8 @@
         "card": "res://assets/items/royal/card.pin_mod.sash.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.pin_mod.sash.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.pin_mod.sash.tres",
+        "sound": "res://assets/audio/sound.pin_mod.sash.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.pin_mod.sash.tres"
       },
       "completeness": {
@@ -9078,7 +9078,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9135,8 +9135,8 @@
         "card": "res://assets/items/royal/card.charm.bookends.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.charm.bookends.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.charm.bookends.tres",
+        "sound": "res://assets/audio/sound.charm.bookends.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.charm.bookends.tres"
       },
       "completeness": {
@@ -9144,7 +9144,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9190,8 +9190,8 @@
         "card": "res://assets/items/royal/card.pin.marble.tres",
         "in_play": "res://assets/items/royal/in_play.pin.marble.tres",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.pin.marble.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.pin.marble.tres",
+        "sound": "res://assets/audio/sound.pin.marble.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.pin.marble.tres"
       },
       "completeness": {
@@ -9199,7 +9199,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9252,8 +9252,8 @@
         "card": "res://assets/items/royal/card.pin.coffer.tres",
         "in_play": "res://assets/items/royal/in_play.pin.coffer.tres",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.pin.coffer.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.pin.coffer.tres",
+        "sound": "res://assets/audio/sound.pin.coffer.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.pin.coffer.tres"
       },
       "completeness": {
@@ -9261,7 +9261,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9311,8 +9311,8 @@
         "card": "res://assets/items/royal/card.ball.scepter.tres",
         "in_play": "res://assets/items/royal/in_play.ball.scepter.tres",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.ball.scepter.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.ball.scepter.tres",
+        "sound": "res://assets/audio/sound.ball.scepter.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.ball.scepter.tres"
       },
       "completeness": {
@@ -9320,7 +9320,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9366,8 +9366,8 @@
         "card": "res://assets/items/royal/card.charm.precedence.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.charm.precedence.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.charm.precedence.tres",
+        "sound": "res://assets/audio/sound.charm.precedence.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.charm.precedence.tres"
       },
       "completeness": {
@@ -9375,7 +9375,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9424,8 +9424,8 @@
         "card": "res://assets/items/royal/card.charm.heirloom.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.charm.heirloom.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.charm.heirloom.tres",
+        "sound": "res://assets/audio/sound.charm.heirloom.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.charm.heirloom.tres"
       },
       "completeness": {
@@ -9433,7 +9433,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9495,8 +9495,8 @@
         "card": "res://assets/items/royal/card.charm.coronation.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.charm.coronation.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.charm.coronation.tres",
+        "sound": "res://assets/audio/sound.charm.coronation.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.charm.coronation.tres"
       },
       "completeness": {
@@ -9504,7 +9504,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9550,8 +9550,8 @@
         "card": "res://assets/items/royal/card.pin_mod.spearhead.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.pin_mod.spearhead.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.pin_mod.spearhead.tres",
+        "sound": "res://assets/audio/sound.pin_mod.spearhead.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.pin_mod.spearhead.tres"
       },
       "completeness": {
@@ -9559,7 +9559,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9605,8 +9605,8 @@
         "card": "res://assets/items/royal/card.charm.rear_guard.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.charm.rear_guard.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.charm.rear_guard.tres",
+        "sound": "res://assets/audio/sound.charm.rear_guard.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.charm.rear_guard.tres"
       },
       "completeness": {
@@ -9614,7 +9614,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9660,8 +9660,8 @@
         "card": "res://assets/items/royal/card.charm.sentries.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.charm.sentries.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.charm.sentries.tres",
+        "sound": "res://assets/audio/sound.charm.sentries.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.charm.sentries.tres"
       },
       "completeness": {
@@ -9669,7 +9669,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9713,8 +9713,8 @@
         "card": "res://assets/items/royal/card.charm.rank_and_file.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.charm.rank_and_file.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.charm.rank_and_file.tres",
+        "sound": "res://assets/audio/sound.charm.rank_and_file.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.charm.rank_and_file.tres"
       },
       "completeness": {
@@ -9722,7 +9722,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9758,8 +9758,8 @@
         "card": "res://assets/items/royal/card.consumable.second_audience.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.consumable.second_audience.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.consumable.second_audience.tres",
+        "sound": "res://assets/audio/sound.consumable.second_audience.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.consumable.second_audience.tres"
       },
       "completeness": {
@@ -9767,7 +9767,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9803,8 +9803,8 @@
         "card": "res://assets/items/royal/card.consumable.royal_decree.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.consumable.royal_decree.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.consumable.royal_decree.tres",
+        "sound": "res://assets/audio/sound.consumable.royal_decree.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.consumable.royal_decree.tres"
       },
       "completeness": {
@@ -9812,7 +9812,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9848,8 +9848,8 @@
         "card": "res://assets/items/royal/card.shop_upgrade.royal_warrant.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.shop_upgrade.royal_warrant.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.shop_upgrade.royal_warrant.tres",
+        "sound": "res://assets/audio/sound.shop_upgrade.royal_warrant.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.shop_upgrade.royal_warrant.tres"
       },
       "completeness": {
@@ -9857,7 +9857,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9893,8 +9893,8 @@
         "card": "res://assets/items/royal/card.shop_upgrade.treasury.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.shop_upgrade.treasury.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.shop_upgrade.treasury.tres",
+        "sound": "res://assets/audio/sound.shop_upgrade.treasury.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.shop_upgrade.treasury.tres"
       },
       "completeness": {
@@ -9902,7 +9902,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -9954,8 +9954,8 @@
         "card": "res://assets/items/royal/card.ball.orb.tres",
         "in_play": "res://assets/items/royal/in_play.ball.orb.tres",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.ball.orb.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.ball.orb.tres",
+        "sound": "res://assets/audio/sound.ball.orb.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.ball.orb.tres"
       },
       "completeness": {
@@ -9963,7 +9963,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -10015,8 +10015,8 @@
         "card": "res://assets/items/royal/card.charm.chamberlain.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.charm.chamberlain.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.charm.chamberlain.tres",
+        "sound": "res://assets/audio/sound.charm.chamberlain.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.charm.chamberlain.tres"
       },
       "completeness": {
@@ -10024,7 +10024,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -10077,8 +10077,8 @@
         "card": "res://assets/items/royal/card.charm.single_combat.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.charm.single_combat.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.charm.single_combat.tres",
+        "sound": "res://assets/audio/sound.charm.single_combat.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.charm.single_combat.tres"
       },
       "completeness": {
@@ -10086,7 +10086,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -10140,8 +10140,8 @@
         "card": "res://assets/items/royal/card.charm.grace.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.charm.grace.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.charm.grace.tres",
+        "sound": "res://assets/audio/sound.charm.grace.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.charm.grace.tres"
       },
       "completeness": {
@@ -10149,7 +10149,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -10203,8 +10203,8 @@
         "card": "res://assets/items/royal/card.pin.signet.tres",
         "in_play": "res://assets/items/royal/in_play.pin.signet.tres",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.pin.signet.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.pin.signet.tres",
+        "sound": "res://assets/audio/sound.pin.signet.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.pin.signet.tres"
       },
       "completeness": {
@@ -10212,7 +10212,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -10258,8 +10258,8 @@
         "card": "res://assets/items/royal/card.charm.regalia.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.charm.regalia.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.charm.regalia.tres",
+        "sound": "res://assets/audio/sound.charm.regalia.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.charm.regalia.tres"
       },
       "completeness": {
@@ -10267,7 +10267,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -10320,8 +10320,8 @@
         "card": "res://assets/items/royal/card.charm.royal_mint.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/royal/rarity_treatment.charm.royal_mint.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/royal/activation.charm.royal_mint.tres",
+        "sound": "res://assets/audio/sound.charm.royal_mint.wav",
         "reduced_motion": "res://assets/items/royal/reduced_motion.charm.royal_mint.tres"
       },
       "completeness": {
@@ -10329,7 +10329,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }

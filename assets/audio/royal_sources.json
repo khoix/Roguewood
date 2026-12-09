@@ -1,0 +1,654 @@
+[
+  {
+    "id": "pin.page",
+    "material": "wood",
+    "pitch_hz": 520,
+    "duration": 0.3,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.07,
+        0.6,
+        1.5
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -25.457,
+    "sha256": "e369ab9952853a5f9d3eb1f25f7c7fcd30b0857ec553cee76bacbd04231ebcae"
+  },
+  {
+    "id": "pin.throne",
+    "material": "metal",
+    "pitch_hz": 330,
+    "duration": 0.5499773242630386,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.1,
+        0.8,
+        1.26
+      ],
+      [
+        0.2,
+        0.7,
+        1.5
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.708,
+    "sha256": "88ee0a4d00a5204d7d471f2ba4ba912d7f049a2e4fef67ce8ae4317ea3312bae"
+  },
+  {
+    "id": "consumable.heralds_call",
+    "material": "metal",
+    "pitch_hz": 660,
+    "duration": 0.5,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.08,
+        0.9,
+        1.5
+      ],
+      [
+        0.16,
+        1,
+        2
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -22.808,
+    "sha256": "0a019372f25c5d25ecce3b69af537757f8a820a8a3f95477aeb76021ca183c18"
+  },
+  {
+    "id": "ball.regent",
+    "material": "metal",
+    "pitch_hz": 392,
+    "duration": 0.5499773242630386,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.06,
+        0.7,
+        1.26
+      ],
+      [
+        0.12,
+        0.6,
+        1.5
+      ],
+      [
+        0.24,
+        0.8,
+        2
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.359,
+    "sha256": "cfbafc087691bc6cea41c8cd2ff94ccaacb08b10b29c7a347aecbc0ec08b21e7"
+  },
+  {
+    "id": "pin_mod.sash",
+    "material": "cloth",
+    "pitch_hz": 900,
+    "duration": 0.34997732426303857,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.05,
+        0.5,
+        1.2
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -19.839,
+    "sha256": "8f5f90d05dc2dddecec1d72d3906cedd66f0dfefc13b4e1d1918b90acb80bd55"
+  },
+  {
+    "id": "charm.bookends",
+    "material": "wood",
+    "pitch_hz": 410,
+    "duration": 0.4,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.2,
+        1,
+        1
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -24.082,
+    "sha256": "82cf44c74d4d04c72ffe9af16cdd313decc5fb45cacbda3c135014cbf0c2d581"
+  },
+  {
+    "id": "pin.marble",
+    "material": "glass",
+    "pitch_hz": 700,
+    "duration": 0.4,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.04,
+        0.4,
+        0.75
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -25.847,
+    "sha256": "4bfb31eed226cc0bf4b50f71bc2c0eaeb8f877063f5e2a24a035b2d66fd59ffa"
+  },
+  {
+    "id": "pin.coffer",
+    "material": "metal",
+    "pitch_hz": 1500,
+    "duration": 0.34997732426303857,
+    "layers": [
+      [
+        0,
+        0.7,
+        1
+      ],
+      [
+        0.04,
+        0.9,
+        1.1
+      ],
+      [
+        0.09,
+        1,
+        0.95
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.851,
+    "sha256": "abbb2625ddf8828123526b2fd72499338a16da131da391b5ee0ba935fb945eb4"
+  },
+  {
+    "id": "ball.scepter",
+    "material": "metal",
+    "pitch_hz": 494,
+    "duration": 0.44997732426303855,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.09,
+        0.7,
+        1.5
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -22.604,
+    "sha256": "9b18cc7557729ca25c8b173b8675505bb2f219bd9d4bc4f0e13e8d0cc1814ac1"
+  },
+  {
+    "id": "charm.precedence",
+    "material": "metal",
+    "pitch_hz": 784,
+    "duration": 0.34997732426303857,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.06,
+        0.8,
+        1.33
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -22.224,
+    "sha256": "c06fc0c987dc7b781ace4ab516409b2c857fb7b096f3dda5b7049e66b2f30159"
+  },
+  {
+    "id": "charm.heirloom",
+    "material": "glass",
+    "pitch_hz": 980,
+    "duration": 0.5499773242630386,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.12,
+        0.6,
+        0.84
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -24.4,
+    "sha256": "4cefaeb1e372b3dc4df074d8022418cfdd09dc5e46a53eec294ab542a0c19e89"
+  },
+  {
+    "id": "charm.coronation",
+    "material": "metal",
+    "pitch_hz": 523,
+    "duration": 0.6499773242630386,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.1,
+        0.9,
+        1.26
+      ],
+      [
+        0.2,
+        0.9,
+        1.5
+      ],
+      [
+        0.32,
+        1,
+        2
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -20.392,
+    "sha256": "aa99c02f786158f095763cbda0b7aaef2a30ddf6aeeff05a3a5c629f688ee8a2"
+  },
+  {
+    "id": "pin_mod.spearhead",
+    "material": "metal",
+    "pitch_hz": 1250,
+    "duration": 0.3,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.03,
+        0.5,
+        1.4
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -22.799,
+    "sha256": "1e9e1498da74f0dfba628eb8d054793c87e95eeeb70ba27347bd5dab69b092e7"
+  },
+  {
+    "id": "charm.rear_guard",
+    "material": "wood",
+    "pitch_hz": 260,
+    "duration": 0.44997732426303855,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.08,
+        0.8,
+        1
+      ],
+      [
+        0.16,
+        0.8,
+        1
+      ],
+      [
+        0.24,
+        1,
+        1.2
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.64,
+    "sha256": "60720ba49b2105724e871fdd4313d212f3182e79039862a597d53500462ae300"
+  },
+  {
+    "id": "charm.sentries",
+    "material": "wood",
+    "pitch_hz": 300,
+    "duration": 0.4,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.16,
+        1,
+        1.12
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -24.606,
+    "sha256": "55fd17d5f4d490c103befea3b8b22eedf2acc6418f026af00188287bf400563e"
+  },
+  {
+    "id": "charm.rank_and_file",
+    "material": "wood",
+    "pitch_hz": 350,
+    "duration": 0.5,
+    "layers": [
+      [
+        0,
+        0.7,
+        1
+      ],
+      [
+        0.06,
+        0.8,
+        1.12
+      ],
+      [
+        0.12,
+        0.9,
+        1.26
+      ],
+      [
+        0.18,
+        1,
+        1.5
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -23.019,
+    "sha256": "63f79c54f53adb12172a7021d75bc46bfbd281ce029fa74ef4c95a3068cc80c4"
+  },
+  {
+    "id": "consumable.second_audience",
+    "material": "paper",
+    "pitch_hz": 700,
+    "duration": 0.44997732426303855,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.18,
+        0.8,
+        1.1
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -25.792,
+    "sha256": "330adecf798cb0839fb9a0daa5fe46b677c32fa96f720b31044439867f28d7e4"
+  },
+  {
+    "id": "consumable.royal_decree",
+    "material": "paper",
+    "pitch_hz": 600,
+    "duration": 0.5,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.2,
+        0.9,
+        1
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -24.146,
+    "sha256": "55294a15a32c4705945a998d17127a487b84b22e3a3b2a70a5d09ff5a2359ffc"
+  },
+  {
+    "id": "shop_upgrade.royal_warrant",
+    "material": "paper",
+    "pitch_hz": 820,
+    "duration": 0.44997732426303855,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.12,
+        0.7,
+        1.33
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -25.973,
+    "sha256": "0039d0147ad5815d6700bef2f9d1b191f2cf27af27a9d0453adb083f8af15386"
+  },
+  {
+    "id": "shop_upgrade.treasury",
+    "material": "metal",
+    "pitch_hz": 1350,
+    "duration": 0.5,
+    "layers": [
+      [
+        0,
+        0.6,
+        1
+      ],
+      [
+        0.05,
+        0.7,
+        1.06
+      ],
+      [
+        0.1,
+        0.8,
+        0.94
+      ],
+      [
+        0.15,
+        1,
+        1.12
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.703,
+    "sha256": "c9a49640025f4c98e0e5430d89d49215d69fe7b07f11e9104d49fda349292e76"
+  },
+  {
+    "id": "ball.orb",
+    "material": "glass",
+    "pitch_hz": 880,
+    "duration": 0.5,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.07,
+        0.7,
+        1.5
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -24.096,
+    "sha256": "f803fa55cccd30bc391c08cc6bc2a105dbc7e37c33fb5803dd7d30d5de663e6f"
+  },
+  {
+    "id": "charm.chamberlain",
+    "material": "metal",
+    "pitch_hz": 1100,
+    "duration": 0.4,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.1,
+        0.8,
+        0.75
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.735,
+    "sha256": "7c805dea2bd04d2e6ea3448669059bcebbb8f5cf2bbbdcb66b858b5ed45cc033"
+  },
+  {
+    "id": "charm.single_combat",
+    "material": "metal",
+    "pitch_hz": 1700,
+    "duration": 0.34997732426303857,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.04,
+        1,
+        1.06
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -22.313,
+    "sha256": "73438d1b4e5b02f9c672aa9b1bc00f44a5b88cf722d3970e3707b04b955620a5"
+  },
+  {
+    "id": "charm.grace",
+    "material": "glass",
+    "pitch_hz": 1320,
+    "duration": 0.5499773242630386,
+    "layers": [
+      [
+        0,
+        0.8,
+        1
+      ],
+      [
+        0.1,
+        0.7,
+        1.2
+      ],
+      [
+        0.2,
+        0.6,
+        1.5
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -23.326,
+    "sha256": "4c352bd60989451db36670e1cad1aca6ec4745b89c9d1b60e3e89611a42d3d30"
+  },
+  {
+    "id": "pin.signet",
+    "material": "glass",
+    "pitch_hz": 1047,
+    "duration": 0.44997732426303855,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.06,
+        0.6,
+        1.26
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -24.943,
+    "sha256": "23e132e8e5e4a3672bcfdd52f38cbebed896ee672488f81678eaa9a8a385a8c2"
+  },
+  {
+    "id": "charm.regalia",
+    "material": "glass",
+    "pitch_hz": 1175,
+    "duration": 0.6,
+    "layers": [
+      [
+        0,
+        0.8,
+        1
+      ],
+      [
+        0.06,
+        0.8,
+        1.26
+      ],
+      [
+        0.12,
+        0.8,
+        1.5
+      ],
+      [
+        0.18,
+        1,
+        2
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -22.93,
+    "sha256": "988b04154a2d6584c6ea94a5a51174575dc6ca12e50ff09603ce5b430a217f1e"
+  },
+  {
+    "id": "charm.royal_mint",
+    "material": "metal",
+    "pitch_hz": 1600,
+    "duration": 0.44997732426303855,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.07,
+        0.8,
+        1.06
+      ],
+      [
+        0.14,
+        0.9,
+        0.94
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.337,
+    "sha256": "5d0245c6ceeb37b6c969575db7fe933c2bf97f985b01d108287245dbe94a8a0b"
+  }
+]
