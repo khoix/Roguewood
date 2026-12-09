@@ -2,7 +2,9 @@ extends RefCounted
 ## Pure per-tick knockdown bookkeeping for one roll. No scene or physics access:
 ## the lane world feeds observations; identical observations give identical reports.
 ## A pin is credited once, at the first tick it exceeds the fall tilt or leaves the
-## deck, and is never resurrected. Attribution is the first disturbing contact.
+## deck, and is never resurrected. Attribution is the first disturbing contact, and
+## its tick is kept (`struck`): the order the pins were hit, which a fall's tilt can
+## reverse (a head pin driven back tips past 45° after the 3-pin beside it).
 ## Gutter rule (USBC illegal pinfall): a ball that leaves the lane before touching
 ## any pin is a gutter ball; pins it disturbs are voided and respotted, not credited.
 const Lane = preload("res://src/simulation/lane_spec.gd")
@@ -60,7 +62,7 @@ func _init(standing_positions: Array, edge: float = Lane.LANE_HALF_WIDTH, reboun
 		positions.append(int(position))
 	positions.sort()
 	for position in positions:
-		pins[position] = {"cause": "", "source": 0, "depth": 0, "fallen": false, "reason": "", "tick": -1, "tilt": 0.0}
+		pins[position] = {"cause": "", "source": 0, "depth": 0, "fallen": false, "reason": "", "tick": -1, "tilt": 0.0, "struck": -1}
 
 ## observation = {"ball": {x, y, f, speed}, "pins": {position: {tilt, x, y, f, linear, angular, contacts}}}
 ## contacts lists "ball", other rack positions (int) or "static". Returns true once finished.
@@ -131,6 +133,7 @@ func _attribute(pin: Dictionary, contacts: Array, disturbed: Dictionary) -> void
 	if "ball" in contacts:
 		pin.cause = "ball"
 		pin.depth = 1
+		pin.struck = tick
 	else:
 		var best := 0
 		for other in contacts:
@@ -142,6 +145,7 @@ func _attribute(pin: Dictionary, contacts: Array, disturbed: Dictionary) -> void
 		pin.cause = "pin"
 		pin.source = best
 		pin.depth = disturbed[best] + 1
+		pin.struck = tick
 	if first_contact_tick < 0:
 		first_contact_tick = tick
 
@@ -181,8 +185,10 @@ func knockdowns() -> Array:
 	var result: Array = []
 	for index in sequence.size():
 		var pin: Dictionary = pins[sequence[index]]
-		result.append({"position": sequence[index], "sequence": index + 1, "tick": pin.tick, "cause": pin.cause,
-			"source_position": pin.source, "chain_depth": pin.depth, "reason": pin.reason})
+		var entry := {"position": sequence[index], "sequence": index + 1, "tick": pin.tick, "cause": pin.cause,
+			"source_position": pin.source, "chain_depth": pin.depth, "reason": pin.reason}
+		if pin.struck >= 0: entry["struck"] = pin.struck # first contact (not for an uncaused fall)
+		result.append(entry)
 	return result
 
 func target_offset() -> float:

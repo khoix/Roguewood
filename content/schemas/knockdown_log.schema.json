@@ -67,6 +67,11 @@
               "off_deck",
               "lean"
             ]
+          },
+          "struck": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
           }
         },
         "required": [

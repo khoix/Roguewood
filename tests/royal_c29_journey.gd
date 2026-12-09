@@ -18,10 +18,12 @@ extends "res://tests/neon_c13_journey.gd"
 ## Every bank equals an independent resolution. Run with --fixed-fps 60.
 const Inventory = preload("res://src/rules/run_inventory.gd")
 ## The Crowned Lane pushes an off-centre ball outward, so its lines aim back in
-## (measured on the lane with the House Ball: both strike; the first leads with the
-## head pin, the second with pin 2).
+## (measured on the lane with the House Ball: the first strikes, leading with the
+## head pin; the second meets pin 2 first and leaves two). Play note (owner,
+## 2026-12-09): the first pin down is the first struck, so a straight shot that meets
+## the head pin first (the old off-head line, [0.05, 0.0, 0.7]) leads with it.
 const CROWN_STRIKE := [0.1, -0.25, 0.7]
-const CROWN_OFF_HEAD := [0.05, 0.0, 0.7]
+const CROWN_OFF_HEAD := [-0.1, -0.25, 0.7]
 
 func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
