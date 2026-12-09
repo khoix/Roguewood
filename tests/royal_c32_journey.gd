@@ -90,7 +90,7 @@ func _tap_card(uid: String) -> bool:
 		return false
 	await _tap(button)
 	await process_frame
-	return lab.state == "tactic" and lab.tactic_sheet.visible
+	return lab.state == "tactic" and (lab.tactic_sheet.visible or lab.pins_view.visible)
 
 func _tally() -> void:
 	await _to_boss("Division 1")
@@ -101,9 +101,13 @@ func _tally() -> void:
 	print("J03C32 fixture: $0 held for Lord Tally's match")
 	await _aim()
 	var uid := await _deal("consumable.royal_decree")
-	_check(await _tap_card(uid) and lab.tactic_sheet.prompt.text.contains("Royal Decree: Which pin's Value counts double this frame?"), "tapping Royal Decree asks which pin")
-	_check(lab.tactic_sheet.choices.get_child_count() == 10, "it lists the ten rack pins")
-	await _tap(lab.tactic_sheet.button(6))
+	_check(await _tap_card(uid) and lab.pins_view.picking and lab.pins_view.title.text.contains("Royal Decree: Which pin's Value counts double this frame?"), "tapping Royal Decree asks which pin, on the Pins view")
+	# PIN-PICK (owner, 2026-12-09): never the list of pin buttons.
+	_check(not lab.tactic_sheet.visible and lab.pins_view._tiles.filter(func(t): return String(t.name).begins_with("Pin_") and not t.disabled).size() == 10, "the rack map offers the ten standing pins")
+	await _tap(lab.pins_view.tile("Pin_7"))
+	_check(lab.pins_view.detail.text.begins_with("The 7-pin: Ruby Pin") and not lab.pins_view.choose_button.disabled and lab.pins_view.choose_button.text == "Double", "tapping pin 7 reads it and readies Double")
+	await _capture("c32_decree_pick")
+	await _tap(lab.pins_view.choose_button)
 	await process_frame
 	await process_frame
 	_check(lab.state == "aim" and Tactics.decree(lab.frame_actions) == 7 and lab.frame_context().get("decree", 0) == 7, "pin 7 is decreed for the frame")

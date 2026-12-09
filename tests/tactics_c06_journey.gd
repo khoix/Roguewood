@@ -113,12 +113,30 @@ func _play(item_id: String) -> bool:
 		return false
 	await _tap(lab.card_hand.button_for(option.uid))
 	await process_frame
-	return lab.state == "tactic" and lab.tactic_sheet.visible
+	return lab.state == "tactic" and (lab.tactic_sheet.visible or lab.pins_view.visible)
 
 func _choose(index: int) -> void:
 	await _tap(lab.tactic_sheet.button(index))
 	await process_frame
 	await process_frame
+
+## PIN-PICK: taps a place on the Pins view's question, then its Choose.
+func _pick(tile_name: String) -> void:
+	await _tap(lab.pins_view.tile(tile_name))
+	await _tap(lab.pins_view.choose_button)
+	await process_frame
+	await process_frame
+
+func _sorted(names: Array) -> Array:
+	var out := names.duplicate()
+	out.sort_custom(func(x, y): return x.naturalnocasecmp_to(y) < 0)
+	return out
+
+## The places the Pins view's question offers ("Pin_3", "Reserve_1").
+func _offered() -> Array:
+	var names: Array = lab.pins_view._tiles.filter(func(t): return not t.disabled).map(func(t): return String(t.name))
+	names.sort_custom(func(x, y): return x.naturalnocasecmp_to(y) < 0) # the view lists the triangle's rows, back first
+	return names
 
 func _feature() -> void:
 	await _aim()
@@ -130,10 +148,11 @@ func _feature() -> void:
 		"Nudge is refused before roll 1")
 	# Reserve Call: reserve 1 (the bought pin) into position 1 for this frame.
 	var wood: Dictionary = lab.run.rack[1]
-	_check(await _play("consumable.reserve_call") and lab.tactic_sheet.prompt.text.contains("Which reserve pin"), "Reserve Call opens its chooser")
-	await _choose(0)
-	_check(lab.tactic_sheet.prompt.text.contains("replaces which rack pin") and lab.tactic_sheet.choices.get_child_count() == 10, "it then lists the ten rack positions")
-	await _choose(0)
+	_check(await _play("consumable.reserve_call") and lab.pins_view.picking and lab.pins_view.title.text.contains("Which reserve pin") and not lab.tactic_sheet.visible, "Reserve Call asks on the Pins view")
+	_check(_offered() == ["Reserve_1"], "it offers the reserve holding a pin")
+	await _pick("Reserve_1")
+	_check(lab.pins_view.title.text.contains("replaces which rack pin") and _offered().size() == 10 and _offered().all(func(n): return n.begins_with("Pin_")), "it then offers the ten rack pins")
+	await _pick("Pin_1")
 	_check(lab.state == "aim" and lab.run.rack[1].item_id == called_pin and lab.run.reserves[0] == wood and lab.frame_actions.size() == 1
 		and _option("consumable.reserve_call").is_empty() and lab.status.text.contains("Reserve Call: %s played at position 1" % lab.run.name_of(called_pin)),
 		"Reserve Call racks %s at position 1 for the frame and the card is spent" % called_pin)
@@ -155,19 +174,25 @@ func _feature() -> void:
 	_check(lab.state != "scoring" and not lab.rack.standing.is_empty(), "roll 1 leaves pins standing")
 	await _aim()
 	# Nudge before roll 2: the first standing pin with a free neighbour moves.
+	# Owner, 2026-12-09: the hand's Pins view shows the pins down this roll as empty spots.
+	await _tap(lab.card_hand.pins_button)
+	var gone: Array = range(1, 11).filter(func(q): return not lab.rack.standing.any(func(e): return int(e.position) == q))
+	_check(lab.pins_view.visible and not lab.pins_view.picking and not gone.is_empty() and gone.all(func(q): return lab.pins_view._entries["Pin_%d" % q].item_id == "")
+		and lab.rack.standing.all(func(e): return lab.pins_view._entries["Pin_%d" % int(e.position)].item_id == lab.run.rack[int(e.position)].item_id), "the hand's Pins view shows only the pins still up")
+	await _tap(lab.pins_view.close_button)
+	await process_frame
 	var options := Tactics.nudge_options(lab.rack)
-	_check(not options.is_empty() and await _play("consumable.nudge") and lab.tactic_sheet.choices.get_child_count() == options.size(), "Nudge lists the standing pins that can move")
-	await _choose(0)
+	_check(not options.is_empty() and await _play("consumable.nudge") and lab.pins_view.picking and _offered() == _sorted(options.map(func(o): return "Pin_%d" % o.position)), "Nudge offers the standing pins that can move")
+	# Owner, 2026-12-09: the pins down this roll are not shown, only their empty spots.
+	var down: Array = range(1, 11).filter(func(q): return not lab.rack.standing.any(func(e): return int(e.position) == q))
+	_check(not down.is_empty() and down.all(func(q): return lab.pins_view._entries["Pin_%d" % q].item_id == ""), "the pins down this roll show as empty spots %s" % str(down))
 	var pin: int = options[0].position
 	var spot: int = options[0].to[0]
-	_check(lab.tactic_sheet.prompt.text.contains("Move pin %d" % pin) and lab.tactic_sheet.choices.get_child_count() == options[0].to.size(), "then its adjacent fallen spots")
-	_check(lab.tactic_sheet.rack_diagram.visible and lab.tactic_sheet.rack_diagram.get_child_count() == 10, "Nudge shows the ten rack spots")
-	var enabled: Array = lab.tactic_sheet.rack_diagram.get_children().filter(func(b): return not b.disabled)
-	_check(enabled.map(func(b): return b.get_meta("rack_position")) == options[0].to, "diagram highlights exactly the legal adjacent empty spots")
+	await _pick("Pin_%d" % pin)
+	_check(lab.pins_view.title.text.contains("Move pin %d" % pin) and _offered() == _sorted(options[0].to.map(func(q): return "Pin_%d" % q)), "then exactly its adjacent empty spots")
+	_check(lab.pins_view.tile("Pin_%d" % pin).get_node("Selected").visible, "the pin that moves stays ringed")
 	await _capture("c06_nudge_chooser")
-	await _tap(enabled[0])
-	await process_frame
-	await process_frame
+	await _pick("Pin_%d" % spot)
 	var moved: Dictionary = lab.rack.standing.filter(func(e): return int(e.position) == pin)[0]
 	var body: Vector3 = lab.lane.pins[pin].global_position
 	_check(lab.state == "aim" and is_equal_approx(moved.x, LaneSpec.spot(spot).x) and absf(body.x - LaneSpec.spot(spot).x) < 0.01 and absf(-body.z - LaneSpec.spot(spot).y) < 0.01,

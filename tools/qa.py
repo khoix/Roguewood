@@ -224,7 +224,7 @@ JOURNEYS["J03C30"] = ("res://tests/royal_c30_journey.gd", "ROGUEWOOD_J03C30_OK",
 CONTENT["J03C30"] = "royal_c29"
 JOURNEYS["J03C31"] = ("res://tests/royal_c31_journey.gd", "ROGUEWOOD_J03C31_OK", "artifacts/e18-c31", ("c31_lord_tally", "c31_herald", "c31_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C31"] = "royal_c29"
-JOURNEYS["J03C32"] = ("res://tests/royal_c32_journey.gd", "ROGUEWOOD_J03C32_OK", "artifacts/e18-c32", ("c32_lord_tally", "c32_shop", "c32_champion"), 900, ["--fixed-fps", "60"])
+JOURNEYS["J03C32"] = ("res://tests/royal_c32_journey.gd", "ROGUEWOOD_J03C32_OK", "artifacts/e18-c32", ("c32_decree_pick", "c32_lord_tally", "c32_shop", "c32_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C32"] = "royal_c29"
 JOURNEYS["J03C33"] = ("res://tests/royal_c33_journey.gd", "ROGUEWOOD_J03C33_OK", "artifacts/e18-c33", ("c33_lord_tally", "c33_champion_open", "c33_champion_strike"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C33"] = "royal_c29"
@@ -582,6 +582,7 @@ def web_journey(exe, inject_failure):
     target.parent.mkdir(parents=True)
     run([exe, "--headless", "--path", str(ROOT), "--export-release", "Web", str(target)], timeout=600)
     run([sys.executable, str(ROOT / "tools/web_sw.py"), str(target.parent / "index.service.worker.js")]) # WEB-SW1
+    run([sys.executable, str(ROOT / "tools/web_version.py"), str(target.parent)]) # WEB-VER
     sizes = {f.name: f.stat().st_size for f in sorted(target.parent.iterdir())}
     mode = "headless-failure" if inject_failure else "headless"
     artifact_dir = ROOT / "artifacts/e26-w01" / mode
@@ -603,7 +604,7 @@ def web_journey(exe, inject_failure):
         node = shutil.which("node")
         if not node:
             raise RuntimeError("node not found; the web journey needs Node and Playwright")
-        command = [node, str(ROOT / "tests/web/web_journey.mjs"), url, str(artifact_dir)] + (["--inject-failure"] if inject_failure else [])
+        command = [node, str(ROOT / "tests/web/web_journey.mjs"), url, str(artifact_dir), "--root=" + str(target.parent)] + (["--inject-failure"] if inject_failure else [])
         run(command, "ROGUEWOOD_JW01_OK", timeout=600)
     finally:
         server.shutdown()

@@ -87,6 +87,15 @@ func _stage_one() -> void:
 	await _capture("jkit1_house_picker")
 	await _choose_kit(3)
 	_check(scene.kit.selected == 3 and scene._chosen_kit().get("id") == "kit.afterglow", "the Afterglow Kit is chosen with the keys (%d)" % scene.kit.selected)
+	# KIT-DEF (owner, 2026-12-09): the next League opens on its own kit, not the one
+	# chosen on House; turning back to House finds the Afterglow Kit still chosen.
+	scene.carousel.grab_focus()
+	await _action("ui_right")
+	await _wait_for(func(): return scene.content.id == "neon" and not scene.carousel.sliding(), "the Neon League on the carousel")
+	_check(scene.kit.selected == 0 and scene._chosen_kit().get("id") == "kit.neon", "the Neon League opens on the Neon Kit, not the Afterglow Kit chosen on House (%d: %s)" % [scene.kit.selected, scene.kit.get_item_text(scene.kit.selected)])
+	await _action("ui_left")
+	await _wait_for(func(): return scene.content.id == "house" and not scene.carousel.sliding(), "the House League again")
+	_check(scene.kit.selected == 3 and scene._chosen_kit().get("id") == "kit.afterglow", "back on House, the Afterglow Kit is still chosen (%d)" % scene.kit.selected)
 	await _focus_accept(scene.enter)
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "the run starts", ROLL_FRAMES)
 	lab = scene.lab

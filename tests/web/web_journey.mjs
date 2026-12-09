@@ -4,8 +4,9 @@
 // through the title screen, enters the League, throws with a real mouse drag on the ball (touch emulation),
 // waits for the roll to settle and the attempt save, reloads the page, and
 // exports and imports player data (DATA-1), and continues the saved attempt; checks the
-// PWA manifest and service worker, and an offline launch from its cache. Records load time, frame rate and download size.
-// Usage: node tests/web/web_journey.mjs <url> <artifact-dir> [--inject-failure]
+// PWA manifest and service worker, and an offline launch from its cache; then WEB-VER, a stored
+// page older than the deploy reloading into the current build. Records load time, frame rate and download size.
+// Usage: node tests/web/web_journey.mjs <url> <artifact-dir> [--root=<build dir>] [--inject-failure]
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -344,6 +345,32 @@ try {
     check(ok && (await page.title()) === "Roguewood", `WEB-SW1: offline, ${address.replace(/^https?:\/\/[^/]+/, "")} starts the stored game (opened ${opened}, started ${ok})`);
   }
   await page.context().setOffline(false);
+  // WEB-VER (owner's play note, 2026-12-09: the game came back as a stored build from
+  // before 2026-12-05): the page knows its build, and a page older than the deploy
+  // (here the stored one, after a new build is put on the server) clears the stored
+  // copies and reloads once into the current build, keeping the player's data.
+  const root = (process.argv.find((a) => a.startsWith("--root=")) || "").slice(7);
+  const built = await page.evaluate(() => window.rwBuild);
+  const served = root ? JSON.parse(fs.readFileSync(path.join(root, "version.json"), "utf8")).build : "";
+  check(root && built && built === served && !built.startsWith("_"), `WEB-VER: the page knows its build, as version.json does (${built} / ${served})`);
+  const next = built + "-next";
+  const indexFile = path.join(root, "index.html");
+  fs.writeFileSync(indexFile, fs.readFileSync(indexFile, "utf8").replace(built, next));
+  fs.writeFileSync(path.join(root, "version.json"), JSON.stringify({ build: next }));
+  let navigations = 0;
+  page.on("framenavigated", (f) => { if (f === page.mainFrame()) navigations++; });
+  const updated = await load("after a deploy");
+  const seen = await page.evaluate(() => ({ build: window.rwBuild, stale: localStorage.getItem("rw.staleSeen") }));
+  await page.screenshot({ path: path.join(outDir, "web_updated.png") });
+  check(seen.build === next && seen.stale === `${built} -> ${next}` && navigations === 2,
+    `WEB-VER: the stored page, older than the deploy, reloads once into the current build (${JSON.stringify(seen)}, ${navigations} loads)`);
+  check(updated.s.continue.visible && updated.s.runs === 7, `WEB-VER: the reload keeps the player's data (Continue ${updated.s.continue.visible}, ${updated.s.runs} runs)`);
+  // A server whose page still lags its version.json reloads once, then plays on: no loop.
+  fs.writeFileSync(path.join(root, "version.json"), JSON.stringify({ build: next + "-ahead" }));
+  navigations = 0;
+  const steady = await load("a lagging server");
+  const lagging = await page.evaluate(() => window.rwBuild);
+  check(steady.s.screen === "menu" && lagging === next && navigations === 2, `WEB-VER: a lagging server gets one reload, never a loop (${navigations} loads, build ${lagging})`);
   if (injectFailure) check(false, "Injected diagnostic failure");
 } catch (e) {
   if (!failures.length) check(false, String(e));

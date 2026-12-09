@@ -63,6 +63,8 @@ static func _attribution(failures: Array[String]) -> void:
 	_expect(knocked[0].cause == "ball" and knocked[0].reason == "tilt" and knocked[0].tick == 3, "ball knockdown record", failures)
 	_expect(knocked[1].reason == "off_deck" and knocked[1].cause == "pin", "off deck knockdown", failures)
 	_expect(knocked[2].cause == "environment" and knocked[2].chain_depth == 0, "uncaused fall is environment", failures)
+	_expect(knocked[0].has("struck") and int(knocked[0].struck) <= int(knocked[0].tick) and knocked[1].has("struck") and not knocked[2].has("struck"),
+		"each pin knocked down by contact keeps when it was first struck; an uncaused fall has none", failures)
 	_expect(tracker.sequence.size() == 3, "upright again is never resurrected or recredited", failures)
 	var swapped := Tracker.new(range(1, 11))
 	var plain := Tracker.new(range(1, 11))

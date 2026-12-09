@@ -136,15 +136,15 @@ func _refit() -> void:
 	if button == null: return
 	await _tap(button)
 	await process_frame
-	_check(lab.state == "tactic" and lab.tactic_sheet.prompt.text.contains("Which pin's modification moves?"), "it asks which modification moves")
-	var from: int = lab._tactic.get("values", []).find(8)
-	if from < 0: return
-	await _tap(lab.tactic_sheet.button(from))
+	_check(lab.state == "tactic" and lab.pins_view.picking and not lab.tactic_sheet.visible and lab.pins_view.title.text.contains("Which pin's modification moves?"), "it asks which modification moves, on the Pins view")
+	if lab.pins_view.tile("Pin_8") == null or lab.pins_view.tile("Pin_8").disabled: return
+	await _tap(lab.pins_view.tile("Pin_8"))
+	await _tap(lab.pins_view.choose_button)
 	await process_frame
-	_check(lab.tactic_sheet.prompt.text.contains("Move Brass Cap from pin 8 to which pin?"), "then where to")
-	var to: int = lab._tactic.get("values", []).find(1)
-	if to < 0: return
-	await _tap(lab.tactic_sheet.button(to))
+	_check(lab.pins_view.title.text.contains("Move Brass Cap from pin 8 to which pin?"), "then where to")
+	if lab.pins_view.tile("Pin_1") == null or lab.pins_view.tile("Pin_1").disabled: return
+	await _tap(lab.pins_view.tile("Pin_1"))
+	await _tap(lab.pins_view.choose_button)
 	await process_frame
 	await process_frame
 	_check(lab.run.rack[1].mod == "pin_mod.brass_cap" and lab.run.rack[8].mod == "", "the Brass Cap is now on pin 1")

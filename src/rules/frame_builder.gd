@@ -37,14 +37,19 @@ static func first_direct(knockdown_log: Dictionary) -> int:
 			best = int(entry.position)
 	return best
 
-## The pin a roll knocked down first (lowest knockdown sequence, any cause; 0 if none):
-## Spearhead's and Court Order's test (E18-C29).
+## The pin a roll knocked down first (0 if none): Spearhead's, Court Order's and the
+## head-pin items' test (E18-C29). Play note (owner, 2026-12-09: "This says the head pin
+## didn't fall first, but it definitely did"): of the pins knocked down, the one struck
+## first (`struck`, its first contact), not the first to tip past the fall tilt: a head
+## pin driven straight back tips after the 3-pin the ball meets next. A tie, or a log
+## without `struck` (saved before), keeps the knockdown order.
 static func first_fallen(knockdown_log: Dictionary) -> int:
 	var best := 0
-	var sequence := 1 << 30
+	var key := [1 << 30, 1 << 30]
 	for entry in knockdown_log.get("knockdowns", []):
-		if int(entry.sequence) < sequence:
-			sequence = int(entry.sequence)
+		var at := [int(entry.get("struck", entry.get("tick", 0))), int(entry.sequence)]
+		if at[0] < key[0] or (at[0] == key[0] and at[1] < key[1]):
+			key = at
 			best = int(entry.position)
 	return best
 

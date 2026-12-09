@@ -161,6 +161,19 @@ static func _first_fallen(failures: Array[String]) -> void:
 	_expect(not Rules.validate(_frame([_roll(1, ALL)], wrong)).is_empty(), "first_fallen names \"self\" or a pin item", failures)
 	var built := Builder.first_fallen({"knockdowns": [{"position": 6, "sequence": 4, "cause": "pin"}, {"position": 3, "sequence": 2, "cause": "pin"}, {"position": 1, "sequence": 3, "cause": "ball"}]})
 	_expect(built == 3 and Builder.first_fallen({"knockdowns": []}) == 0, "the builder takes the lowest knockdown sequence, whatever knocked it down", failures)
+	# Play note (owner, 2026-12-09): a pocket strike where the ball meets the head pin
+	# first, but pin 3 tips past the fall tilt first. The head pin fell first.
+	var pocket := {"knockdowns": [
+		{"position": 3, "sequence": 1, "tick": 108, "struck": 102, "cause": "ball"},
+		{"position": 1, "sequence": 2, "tick": 114, "struck": 100, "cause": "ball"},
+		{"position": 6, "sequence": 3, "tick": 120, "struck": 110, "cause": "pin"},
+		{"position": 9, "sequence": 4, "tick": 125, "cause": "environment"}]}
+	_expect(Builder.first_fallen(pocket) == 1, "the pin struck first that went down fell first, though another tipped before it", failures)
+	pocket.knockdowns[1].struck = 102
+	_expect(Builder.first_fallen(pocket) == 3, "struck together, the knockdown order decides", failures)
+	pocket.knockdowns[0].erase("struck")
+	pocket.knockdowns[1].erase("struck")
+	_expect(Builder.first_fallen(pocket) == 3, "a log saved without first contacts keeps the knockdown order", failures)
 
 static func _at_and_slot(failures: Array[String]) -> void:
 	var corners := {"op": "add_value", "amount": 7, "trigger": "fallen", "scope": "frame", "condition": {"at": [7, 10]}}

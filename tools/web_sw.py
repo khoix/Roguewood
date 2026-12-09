@@ -14,7 +14,9 @@ error page instead of the stored game. This rewrites the worker's fetch handler,
 - Otherwise the network, as before. If that fails: the stored page when the game is stored, else
   Godot's offline page, else a small page with a Try Again link. Never an error.
 - A failed navigation preload falls back to a plain fetch; a failed cache write is ignored.
-- Other requests (the engine, the game) keep Godot's behaviour.
+- Other requests (the engine, the game) keep Godot's behaviour, except that one asking for a fresh
+  copy (`cache: 'reload'` or `'no-store'`) goes to the network: WEB-VER's launch check refreshes the
+  browser's own copies of the start files that way (tools/web_version.py).
 
 Usage: python3 tools/web_sw.py [build/web/index.service.worker.js]
 Run by `qa.py web` and by .github/workflows/web-preview.yml after `--export-release Web`.
@@ -84,7 +86,7 @@ self.addEventListener('fetch', (event) => {
 				return fallbackPage(cache, stored);
 			}
 		})());
-	} else if (isCacheable) {
+	} else if (isCacheable && event.request.cache !== 'reload' && event.request.cache !== 'no-store') {
 		event.respondWith((async () => {
 			const cache = await caches.open(CACHE_NAME);
 			const cached = await cache.match(event.request);

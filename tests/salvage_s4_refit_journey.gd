@@ -23,8 +23,9 @@ func _deal(item_id: String) -> String:
 	await _focus_accept(lab.settings_panel.close); await _focus_accept(scene.resume)
 	var before: String = JSON.stringify(lab.run.to_dict())
 	await _tap(lab.card_hand.button_for(uid))
-	await _tap(lab.tactic_sheet.button(lab._tactic.get("values",[]).find(8)))
-	await _tap(lab.tactic_sheet.cancel)
+	await _tap(lab.pins_view.tile("Pin_8"))
+	await _tap(lab.pins_view.choose_button)
+	await _tap(lab.pins_view.close_button) # PIN-PICK: Cancel on the second question
 	_check(lab.state == "aim" and JSON.stringify(lab.run.to_dict()) == before,"cancel second pick preserves run/card")
 	_check(lab.motion.tacticals.played.is_empty() and lab.motion.tacticals.audio_events.is_empty(),"cancel emits no art/sound")
 	await _capture("refit_cancel")
