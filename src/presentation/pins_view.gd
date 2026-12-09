@@ -10,9 +10,17 @@ extends Control
 ## Rack slip, the same sheet manages the pins (`manage`): Move swaps the selected pin
 ## with the next place tapped (rack or reserve, design §"Rack editing"), Sell opens
 ## its sale. The lab applies both; this view only asks.
+## PIN-PICK (owner, 2026-12-09: "no feature should ever use this format of selecting a
+## pin again unless explicitly requested. If a pin needs to be selected from the rack,
+## use the pin view and modify it as needed"): `open_pick` asks a question over the
+## same rack map. Only the places the question allows can be tapped; the others are
+## dimmed. A tap rings the pin and reads it; Choose answers with that place. Close
+## (or the scrim, or Cancel on the keys) is the question's Cancel.
 signal closed
 signal swap_requested(from_tile: String, to_tile: String)
 signal sell_requested(tile_name: String)
+signal picked(tile_name: String) # PIN-PICK: Choose, with the ringed place
+signal pick_cancelled
 
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const RulesText = preload("res://src/presentation/rules_text.gd")
@@ -30,7 +38,11 @@ var close_button: Button
 var actions: HBoxContainer
 var move_button: Button
 var sell_button: Button
+var choose_button: Button # PIN-PICK
 var manage := false
+var picking := false # PIN-PICK: a question is open
+var _allowed: Array = [] # PIN-PICK: the tile names the question accepts
+var _source := "" # PIN-PICK: the pin a second question moves
 var _texts: Dictionary = {} # tile name -> its description
 var _entries: Dictionary = {} # tile name -> its entry (manage: item_id, sellable, value)
 var _selected := ""
@@ -57,6 +69,7 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 8)
 	sheet.add_child(box)
 	title = _label(box, "PinsTitle", 26, "Your pins")
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART # a question can be two lines
 	body = BoxContainer.new()
 	body.name = "PinsBody"
 	body.vertical = true
@@ -91,6 +104,7 @@ func _ready() -> void:
 	box.add_child(actions)
 	move_button = _action("MovePin", "Move", _toggle_move)
 	sell_button = _action("SellPin", "Sell", func(): if not _selected.is_empty(): sell_requested.emit(_selected))
+	choose_button = _action("ChoosePin", "Choose", _choose)
 	close_button = _action("ClosePins", "Close", close)
 	hide()
 
@@ -127,6 +141,9 @@ func open(rack: Array, reserves: Array, hint: String, managing: bool = false) ->
 	_entries.clear()
 	_tiles.clear()
 	manage = managing
+	picking = false
+	_allowed = []
+	_source = ""
 	_selected = ""
 	_moving = ""
 	title.text = "Manage your pins" if manage else "Your pins"
@@ -161,6 +178,43 @@ func open(rack: Array, reserves: Array, hint: String, managing: bool = false) ->
 	move_to_front()
 	_fit()
 	close_button.grab_focus()
+
+## PIN-PICK: the rack map asks `question`; only the tiles named in `allowed` ("Pin_3",
+## "Reserve_1") can be tapped and chosen. `choose_text` names the answer ("Double",
+## "Move here"). Answers with `picked`, or `pick_cancelled` on Close.
+## `source` (a second question's first answer, as the pin that moves) stays bright and
+## ringed in sea-glass, though it cannot be chosen.
+func open_pick(rack: Array, reserves: Array, question: String, allowed: Array, hint: String, choose_text: String = "Choose", source: String = "") -> void:
+	open(rack, reserves, hint)
+	picking = true
+	_allowed = allowed.duplicate()
+	_source = source
+	title.text = question
+	choose_button.text = choose_text
+	for t in _tiles:
+		var open_to := String(t.name) in _allowed
+		t.disabled = not open_to
+		t.focus_mode = Control.FOCUS_ALL if open_to else Control.FOCUS_NONE
+		if open_to and String(_entries.get(String(t.name), {}).get("item_id", "")).is_empty():
+			t.modulate.a = 0.85 # an empty spot it can go to reads as a place, not a gap
+		elif not open_to and String(t.name) != source:
+			t.modulate.a = 0.35
+		var ring := t.get_node_or_null("Selected") as CanvasItem
+		if ring != null and String(t.name) == source:
+			ring.visible = true
+			ring.modulate = UiTheme.SEA_GLASS
+	_show_actions()
+	_fit()
+	if _allowed.size() == 1: select(_allowed[0]) # one answer: ringed, ready to Choose
+	var first := tile(_allowed[0]) if not _allowed.is_empty() else null
+	if first != null: first.grab_focus()
+
+func _choose() -> void:
+	if not picking or _selected not in _allowed: return
+	var chosen := _selected
+	picking = false
+	hide()
+	picked.emit(chosen)
 
 ## Shrinks the sheet to its content and centres it on the screen. The description
 ## wraps, so its height is right only once it has the sheet's width: the width is
@@ -244,6 +298,7 @@ static func bench(tile: Button) -> void:
 ## Shows the description of the tile with this name, and rings it. While a pin is
 ## being moved, the tile tapped is where it goes (the same tile again cancels).
 func select(node_name: String) -> void:
+	if picking and node_name not in _allowed: return
 	if manage and not _moving.is_empty():
 		var from := _moving
 		_moving = ""
@@ -254,7 +309,7 @@ func select(node_name: String) -> void:
 	_selected = node_name
 	for tile in _tiles:
 		var ring := tile.get_node_or_null("Selected")
-		if ring != null: ring.visible = tile.name == node_name
+		if ring != null: ring.visible = tile.name == node_name or tile.name == _source
 	detail.text = _texts.get(node_name, "")
 	_show_actions()
 
@@ -272,10 +327,19 @@ func _toggle_move() -> void:
 	detail.text = "Move %s: tap the place it goes. A pin there swaps with it." % name_text
 	_show_actions()
 
-## Move and Sell show only when managing, and act on the selected pin.
+## Move and Sell show only when managing, and act on the selected pin; Choose only
+## while a question is open, once an allowed pin is ringed.
 func _show_actions() -> void:
 	move_button.visible = manage
 	sell_button.visible = manage
+	choose_button.visible = picking
+	choose_button.disabled = _selected not in _allowed
+	close_button.text = "Cancel" if picking else "Close"
+	if picking:
+		for button in [choose_button, close_button]:
+			button.custom_minimum_size.x = 0.0
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		return
 	# Three buttons share a phone's width (each at 160 px they widened the sheet off it).
 	for button in [move_button, sell_button, close_button]:
 		button.custom_minimum_size.x = 0.0 if manage else 160.0
@@ -294,6 +358,10 @@ func tile(node_name: String) -> Button:
 func close() -> void:
 	if not visible: return
 	hide()
+	if picking:
+		picking = false
+		pick_cancelled.emit()
+		return
 	closed.emit()
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -429,6 +429,8 @@ func _ready() -> void:
 	tactic_sheet = TacticSheet.new()
 	tactic_sheet.chosen.connect(_on_tactic_choice)
 	tactic_sheet.cancelled.connect(_close_tactic)
+	pins_view.picked.connect(_on_tactic_pick) # PIN-PICK
+	pins_view.pick_cancelled.connect(_close_tactic)
 	add_child(tactic_sheet)
 	motion = preload("res://src/presentation/motion_director.gd").new()
 	motion.lab = self
@@ -567,7 +569,9 @@ func _open_tactic(uid: String) -> void:
 	last_cancel = ""
 	_tactic_step()
 
-## The next question for the tactic being chosen.
+## The next question for the tactic being chosen. PIN-PICK (owner, 2026-12-09): a
+## question about pins is asked on the Pins view (`_ask_pins`); the list sheet keeps
+## only the confirmations (Rule Waiver, Quick Fix, Second Audience).
 func _tactic_step() -> void:
 	var name_at := func(entry): return _names.get(entry.item_id, entry.item_id)
 	var text := ""
@@ -575,29 +579,25 @@ func _tactic_step() -> void:
 	var values: Array = []
 	match _tactic.kind:
 		"relocate_pin":
+			var options: Array = Tactics.nudge_options(rack)
 			if not _tactic.has("position"):
-				text = "Nudge: Which standing pin moves?"
-				for option in Tactics.nudge_options(rack):
-					labels.append("Pin %d · %s" % [option.position, name_at.call(run.rack[option.position])])
-					values.append(option.position)
+				_ask_pins("Nudge: Which standing pin moves?", options.map(func(o): return int(o.position)), false,
+					"Tap a standing pin to read it, then Choose. It moves to an empty spot beside it, this roll only.", "Choose")
 			else:
-				text = "Nudge: Move pin %d to which empty spot?" % _tactic.position
-				for option in Tactics.nudge_options(rack):
-					if option.position == _tactic.position:
-						for q in option.to:
-							labels.append("Spot %d" % q)
-							values.append(q)
+				var to: Array = []
+				for option in options:
+					if option.position == _tactic.position: to = option.to.map(func(q): return int(q))
+				_ask_pins("Nudge: Move pin %d to which empty spot?" % _tactic.position, to, false,
+					"Tap an empty spot beside it, then Move Here.", "Move Here", "Pin_%d" % _tactic.position)
+			return
 		"reserve_swap":
 			if not _tactic.has("reserve"):
-				text = "Reserve Call: Which reserve pin plays this frame?"
-				for r in Tactics.reserve_options(run):
-					labels.append("%s · reserve %d" % [name_at.call(run.reserves[r - 1]), r])
-					values.append(r)
+				_ask_pins("Reserve Call: Which reserve pin plays this frame?", Tactics.reserve_options(run), true,
+					"Tap a reserve to read it, then Choose.", "Choose")
 			else:
-				text = "Reserve Call: %s replaces which rack pin, this frame only?" % name_at.call(run.reserves[_tactic.reserve - 1])
-				for k in range(1, RunInventory.RACK_SIZE + 1):
-					labels.append("Position %d · %s" % [k, name_at.call(run.rack[k])])
-					values.append(k)
+				_ask_pins("Reserve Call: %s replaces which rack pin, this frame only?" % name_at.call(run.reserves[_tactic.reserve - 1]),
+					range(1, RunInventory.RACK_SIZE + 1), false, "Tap the rack pin it stands in for, then Swap In.", "Swap In", "Reserve_%d" % _tactic.reserve)
+			return
 		"waive_rule":
 			var rules: Array = division.rules().map(func(r): return _names.get(r, r))
 			text = "Rule Waiver: %s will not apply for the rest of this frame." % " + ".join(rules)
@@ -612,27 +612,63 @@ func _tactic_step() -> void:
 			labels.append("Take a second roll")
 			values.append(true)
 		"decree": # E18-C32
-			text = "Royal Decree: Which pin's Value counts double this frame?"
-			for k in range(1, RunInventory.RACK_SIZE + 1):
-				labels.append("Pin %d · %s" % [k, name_at.call(run.rack[k])])
-				values.append(k)
+			_ask_pins("Royal Decree: Which pin's Value counts double this frame?", range(1, RunInventory.RACK_SIZE + 1), false,
+				"Tap a pin to read it, then Double.", "Double")
+			return
 		"move_mod":
+			var options: Array = Tactics.refit_options(run)
 			if not _tactic.has("position"):
-				text = "Strip and Refit: Which pin's modification moves?"
-				for option in Tactics.refit_options(run):
-					labels.append("Pin %d · %s" % [option.position, _names.get(run.rack[option.position].mod, run.rack[option.position].mod)])
-					values.append(option.position)
+				_ask_pins("Strip and Refit: Which pin's modification moves?", options.map(func(o): return int(o.position)), false,
+					"Tap a modified pin to read it, then Choose.", "Choose", "", false)
 			else:
 				var mod_id: String = run.rack[_tactic.position].mod
-				text = "Strip and Refit: Move %s from pin %d to which pin? It stays there for the run." % [_names.get(mod_id, mod_id), _tactic.position]
-				for option in Tactics.refit_options(run):
-					if option.position == _tactic.position:
-						for q in option.to:
-							labels.append("Pin %d · %s" % [q, name_at.call(run.rack[q])])
-							values.append(q)
+				var to: Array = []
+				for option in options:
+					if option.position == _tactic.position: to = option.to.map(func(q): return int(q))
+				_ask_pins("Strip and Refit: Move %s from pin %d to which pin?" % [_names.get(mod_id, mod_id), _tactic.position], to, false,
+					"Tap a pin without a modification, then Refit. It stays there for the run.", "Refit", "Pin_%d" % _tactic.position, false)
+			return
 	_tactic.values = values
 	tactic_sheet.open(text, labels)
 	_update_status()
+
+## PIN-PICK: asks a tactic's question about pins on the Pins view. `values` are rack
+## positions, or reserve slots (1-based) when `reserve`; `source` is the place a second
+## question moves. Owner, 2026-12-09: "the pin view shouldn't show pins not currently
+## up in-game unless it makes sense for the mod/feature": the pins down this roll show
+## as empty spots and cannot be chosen, except for a choice that outlasts the roll
+## (`standing_only` false: Strip and Refit's modification stays for the run).
+func _ask_pins(question: String, values: Array, reserve: bool, hint: String, choose_text: String, source: String = "", standing_only: bool = true) -> void:
+	var rack_entries := _rack_entries(standing_only)
+	if standing_only and not reserve: # a spot asked for empty (Nudge) is still a choice
+		values = values.filter(func(v): return not String(rack_entries[int(v) - 1].item_id).is_empty() or source.begins_with("Pin_"))
+	_tactic.values = values
+	tactic_sheet.hide()
+	var reserves: Array = []
+	for i in run.reserves.size():
+		reserves.append(_pin_entry(run.reserves[i] if run.reserves[i] is Dictionary else {}, "Reserve %d" % (i + 1), 0))
+	var allowed: Array = values.map(func(v): return ("Reserve_%d" if reserve else "Pin_%d") % int(v))
+	pins_view.make_tile = shop_panel._tile
+	pins_view.open_pick(rack_entries, reserves, question, allowed, hint, choose_text, source)
+	_update_status()
+
+## The Pins view's rack (1..10). `standing_only`: a pin down this roll is an empty spot.
+func _rack_entries(standing_only: bool) -> Array:
+	var standing := {}
+	for entry in rack.get("standing", []):
+		standing[int(entry.position)] = true
+	var out: Array = []
+	for position in range(1, RunInventory.RACK_SIZE + 1):
+		if standing_only and not standing.has(position):
+			out.append({"item_id": "", "mod": "", "text": "The %d-pin's spot: empty, its pin is down this roll." % position})
+		else:
+			out.append(_pin_entry(run.rack.get(position, {}), "The %d-pin" % position, position))
+	return out
+
+## PIN-PICK: Choose on the Pins view answers the tactic's question.
+func _on_tactic_pick(tile_name: String) -> void:
+	if state != "tactic": return
+	_on_tactic_choice(_tactic.get("values", []).find(int(tile_name.get_slice("_", 1))))
 
 func _on_tactic_choice(index: int) -> void:
 	if state != "tactic" or index < 0 or index >= _tactic.get("values", []).size():
@@ -690,6 +726,7 @@ func _play_tactic(fields: Dictionary) -> void:
 	armed_tactical = "" # one tactical card per roll
 	_tactic = {}
 	tactic_sheet.hide()
+	_end_pick()
 	if action.kind in ["waive_rule", "mend_match", "second_roll", "decree"]: # the rack is unchanged
 		state = "aim"
 		_checkpoint("aim")
@@ -703,8 +740,15 @@ func _close_tactic() -> void:
 		return
 	_tactic = {}
 	tactic_sheet.hide()
+	_end_pick()
 	state = "aim"
 	_update_status()
+
+## PIN-PICK: puts away a question still open on the Pins view, without answering it.
+func _end_pick() -> void:
+	if pins_view != null and pins_view.picking:
+		pins_view.picking = false
+		pins_view.hide()
 
 ## Cycle arms a one-card swap: the next card pressed is discarded and replaced.
 func _on_cycle() -> void:
@@ -2763,13 +2807,13 @@ func lane_notes() -> String:
 	return "\n".join(lines)
 
 ## UI-53 (owner, 2026-12-01): the hand's Pins button. The run's rack in the shop's
-## triangle and its reserves, read-only; a tap shows a pin's description.
+## triangle and its reserves, read-only; a tap shows a pin's description. Owner,
+## 2026-12-09: in play, the pins knocked down this roll show as empty spots; between
+## frames the next frame's full rack shows.
 func open_pins() -> void:
 	if state not in ["aim", "frame_done"] or run == null: return
 	pins_view.make_tile = shop_panel._tile
-	var rack: Array = []
-	for position in range(1, RunInventory.RACK_SIZE + 1):
-		rack.append(_pin_entry(run.rack.get(position, {}), "The %d-pin" % position, position))
+	var rack: Array = _rack_entries(state == "aim")
 	var reserves: Array = []
 	for i in run.reserves.size():
 		reserves.append(_pin_entry(run.reserves[i] if run.reserves[i] is Dictionary else {}, "Reserve %d" % (i + 1), 0))
