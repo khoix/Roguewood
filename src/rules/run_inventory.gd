@@ -403,7 +403,14 @@ func reaches(mod_id: String) -> bool:
 
 ## The spots a reaching modification at rack `position` can link to (its neighbours).
 func link_choices(position: int) -> Array:
-	if not rack.has(position) or not reaches(String(rack[position].mod)):
+	if not rack.has(position):
+		return []
+	return reach_choices(position, String(rack[position].mod))
+
+## The spots `mod_id` would reach from rack `position` before it is fitted there (PLAY-
+## SPREAD: the neighbour is picked before a Spread is bought). [] if it does not reach.
+func reach_choices(position: int, mod_id: String) -> Array:
+	if not reaches(mod_id):
 		return []
 	return Rules.NEIGHBOURS.get(position, []).duplicate()
 

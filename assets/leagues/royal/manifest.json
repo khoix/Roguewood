@@ -152,7 +152,7 @@
   "backdrop.ui.royal.reduced": "res://assets/ui/backdrops/royal_reduced.tscn",
   "trophy.royal": "res://assets/clubhouse/trophy.royal.png"
  },
- "note": "E22-L04: Royal's live theme. The nine painted rooms, the trophy, the rivals and their plaques are Nano art (docs/art/briefs/ROYAL-NANO-prompts.md). The lane finishes (House Oil, Brass Inlay, the Crowned Lane; assets/leagues/royal/lane.gdshader), the pin deck, the flank backdrop (assets/ui/backdrops/royal_palace.gd), the celebrations and the stings are Claude's, drawn in code. The music is the House track until the owner makes Royal's (owner, 2026-12-08).",
+ "note": "E22-L04: Royal's live theme. The nine painted rooms, the trophy, the rivals and their plaques are Nano art (docs/art/briefs/ROYAL-NANO-prompts.md). The lane finishes (House Oil, Brass Inlay, the Crowned Lane; assets/leagues/royal/lane.gdshader), the pin deck, the flank backdrop (assets/ui/backdrops/royal_palace.gd), the celebrations and the stings are Claude's, drawn in code. The music is the owner's Royal track (assets/audio/music/royal.ogg, W18-8; the House track until then).",
  "celebrations": {
   "strike": [
    "res://assets/ui/alley_screen/royal/strike_fanfare.tscn",

@@ -335,6 +335,10 @@ STAGES["JSEED"] = 2
 # DATA-1 (owner, 2026-12-04): export and import player data between games.
 JOURNEYS["JDATA"] = ("res://tests/player_data_journey.gd", "ROGUEWOOD_JDATA_OK", "artifacts/player-data", (), 600, ["--fixed-fps", "60"])
 STAGES["JDATA"] = 4
+# KIT-1 (W18-7): a kit earned in one League chosen in another, across a real restart.
+JOURNEYS["JKIT1"] = ("res://tests/kit_carry_journey.gd", "ROGUEWOOD_JKIT1_OK", "artifacts/kit1/journey", (), 600, ["--fixed-fps", "60"])
+STAGES["JKIT1"] = 2
+CONTENT["JKIT1"] = "house"
 # Wave 2: retain the complete J11 flow and add Clubhouse art/layout assertions.
 JOURNEYS["J11ART"] = ("res://tests/art_club_journey.gd", "ROGUEWOOD_J11_OK", "artifacts/e16-art/native",
     ("clubhouse_locked_720", "clubhouse_mastered_1280", "clubhouse_trophies_bottom_720", "clubhouse_discovered_1280"), 1200, ["--fixed-fps", "60"])
@@ -718,7 +722,7 @@ def _batch_commands(items):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["doctor", "import", "smoke", "export", "unit", "integration", "content", "physics", "shell", "e2e", "experiment", "slice", "balance", "web", "batch", "matrix"])
+    parser.add_argument("command", choices=["doctor", "import", "smoke", "export", "unit", "integration", "content", "physics", "shell", "e2e", "experiment", "slice", "balance", "kits", "web", "batch", "matrix"])
     parser.add_argument("items", nargs="*", help="batch: suites and journeys to run, e.g. unit content J05 J06:rendered")
     parser.add_argument("--workers", type=int, default=3, help="batch and matrix: commands at once (3 suits 4 cores)")
     parser.add_argument("--shard", choices=["game", "art"], help="matrix: one CI shard only (tools/ci_suites.yml)")
@@ -790,21 +794,32 @@ def _dispatch(args):
             report.unlink(missing_ok=True)
             run([exe, "--headless", "--path", str(ROOT), "--script", "res://tools/slice_strategies.gd", "--", "--runs=%d" % args.runs,
                  "--out=" + str(report), *flags], "ROGUEWOOD_SLICE_SIM_OK", artifact_dir / ("slice-%s.log" % label), timeout=900)
-    elif args.command == "balance":
+    elif args.command in ("balance", "kits"):
         # E24a: the intended difficulty as budgets (content/balance/E24a.json), checked on
         # fixed-seed simulations of House, Neon, Salvage and (E22-L04) Royal with three player profiles.
+        # KIT-1 (W18-7): `kits` plays every live League's kit in every live League with the
+        # same budgets and flags each pairing outside them. It reports; it does not fail.
         balance = json.loads((ROOT / "content/balance/E24a.json").read_text())
         budgets = balance["budgets"]
-        artifact_dir = ROOT / "artifacts/e24a"
+        leagues = ("house", "neon", "salvage", "royal")
+        profiles = ("novice", "average", "accurate")
+        if args.command == "balance":
+            artifact_dir = ROOT / "artifacts/e24a"
+            jobs = [(league, "", profile) for league in leagues for profile in profiles]
+        else:
+            artifact_dir = ROOT / "artifacts/kit1"
+            kits = [kit["id"] for league in leagues for kit in json.loads((ROOT / "content/leagues" / (league + ".json")).read_text())["kits"]]
+            jobs = [(league, kit, profile) for kit in kits for league in leagues for profile in profiles]
         artifact_dir.mkdir(parents=True, exist_ok=True)
-        jobs = [(league, profile) for league in ("house", "neon", "salvage", "royal") for profile in ("novice", "average", "accurate")]
         def simulate(job):
-            league, profile = job
-            report = artifact_dir / ("%s-%s.json" % (league, profile))
+            league, kit, profile = job
+            stem = "-".join(filter(None, (league, kit, profile)))
+            report = artifact_dir / (stem + ".json")
             report.unlink(missing_ok=True)
             run([exe, "--headless", "--path", str(ROOT), "--script", "res://tools/slice_strategies.gd", "--", "--runs=%d" % budgets["runs"],
-                 "--content=" + league, "--profile=" + profile, "--only=smart,house_only,random_buyer", "--out=" + str(report)],
-                "ROGUEWOOD_SLICE_SIM_OK", artifact_dir / ("%s-%s.log" % (league, profile)), timeout=1800)
+                 "--content=" + league, "--profile=" + profile, "--only=smart,house_only,random_buyer", "--out=" + str(report),
+                 *(["--kit=" + kit] if kit else [])],
+                "ROGUEWOOD_SLICE_SIM_OK", artifact_dir / (stem + ".log"), timeout=1800)
             return job, json.loads(report.read_text())["summary"]["strategies"]
         with concurrent.futures.ThreadPoolExecutor(max(1, min(4, os.cpu_count() or 2))) as pool:
             results = dict(pool.map(simulate, jobs))
@@ -814,21 +829,23 @@ def _dispatch(args):
             reached = strategy["matches_won_distribution"]
             return sum(reached[3 * int(name[1:]):]) # Division n cleared: 3n matches won
         failures, lines = [], []
-        for (league, profile), strategies in sorted(results.items()):
+        for (league, kit, profile), strategies in sorted(results.items()):
             for check in budgets["checks"]:
                 if check["profile"] != profile:
                     continue
                 value = measure(strategies[check["strategy"]], check["measure"])
                 ok = value >= check.get("min", 0.0) and value <= check.get("max", 1.0)
-                line = "%s %s %s %s = %.2f (budget %s..%s)" % (league, profile, check["strategy"], check["measure"], value, check.get("min", 0), check.get("max", 1))
-                lines.append(("PASS " if ok else "FAIL ") + line)
+                line = "%s %s%s %s %s = %.2f (budget %s..%s)" % (league, kit + " " if kit else "", profile, check["strategy"], check["measure"], value, check.get("min", 0), check.get("max", 1))
+                lines.append(("PASS " if ok else ("FLAG " if kit else "FAIL ")) + line)
                 if not ok:
                     failures.append(line)
-        (artifact_dir / "budgets.txt").write_text("\n".join(lines) + "\n")
-        if VERBOSE:
+        (artifact_dir / ("budgets.txt" if args.command == "balance" else "pairings.txt")).write_text("\n".join(lines) + "\n")
+        if VERBOSE or args.command == "kits":
             print("\n".join(lines))
-        if failures:
+        if failures and args.command == "balance":
             raise RuntimeError("balance budgets missed:\n" + "\n".join(failures))
+        if failures:
+            print("%d pairing checks outside the budgets (artifacts/kit1/pairings.txt)" % len(failures))
     elif args.command == "e2e":
         script, marker, artifacts, captures, timeout, engine_flags = JOURNEYS[args.journey]
         flags = ["--audio-driver", "Dummy", *engine_flags]

@@ -3,8 +3,8 @@ extends RefCounted
 ## Clubhouse, each League and the Championship. A track here takes precedence over a
 ## League theme's own loop (LeagueTheme falls back to its manifest's music). The
 ## files are trimmed before Suno's fade-out and crossfaded into their own start, so
-## each loops seamlessly (tools/author_soundtrack.py). Royal, Spectral and
-## Foundry add theirs as the owner makes them.
+## each loops seamlessly (tools/author_soundtrack.py). Spectral's and Foundry's
+## tracks wait in source/ for their Leagues.
 const TRACKS := {
 	"clubhouse": "res://assets/audio/music/clubhouse.ogg",
 	"league.house": "res://assets/audio/music/house.ogg",
@@ -12,9 +12,9 @@ const TRACKS := {
 	# 2026-11-30: the owner's Salvage track, ready for when Salvage goes live (E22-L03;
 	# left out of the Web build until then, tools/web_textures.py WEB_EXCLUDE).
 	"league.salvage": "res://assets/audio/music/salvage.ogg",
-	# E22-L04 (owner, 2026-12-08: "House's track for now"): Royal plays the House track
-	# until the owner makes Royal's.
-	"league.royal": "res://assets/audio/music/house.ogg",
+	# W18-8 (2026-12-09): the owner's Royal track, in source/ since 2026-11-20. E22-L04
+	# had missed it, so Royal played the House track.
+	"league.royal": "res://assets/audio/music/royal.ogg",
 	"championship": "res://assets/audio/music/championship.ogg",
 	# UI-22: the award ceremony after a run. The owner's Suno track goes here (run
 	# tools/author_soundtrack.py awards.mp3); until then the ceremony plays without it.

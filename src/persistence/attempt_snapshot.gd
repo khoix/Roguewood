@@ -58,6 +58,10 @@ static func build(parts: Dictionary, content: Dictionary, content_set: String = 
 	# older snapshots (they are given a new uid on resume).
 	if int(parts.get("career_attempt", 0)) > 0:
 		out["career_attempt"] = int(parts.career_attempt)
+	# KIT-1 (W18-7): the kit the attempt began with, which may be another League's.
+	# Additive; an older snapshot resumes with its League's first kit, as before.
+	if not String(parts.get("kit_id", "")).is_empty():
+		out["kit_id"] = String(parts.kit_id)
 	return out
 
 ## A League dict from either a League's or a single Division run's to_dict().

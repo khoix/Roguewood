@@ -518,8 +518,23 @@ func _spread_link() -> void:
 	await _tap(lab.shop_panel.choice_confirm)
 	await process_frame
 	var around: Array = load("res://src/rules/frame_rules.gd").NEIGHBOURS[position]
-	_check(run.rack[position].mod == spread.id, "Spread is fitted to the %d-pin" % position)
-	_check(lab._choice.get("kind", "") == "link" and lab.shop_panel.choice_sheet.visible and lab.shop_panel.choice_count() == around.size()
+	# PLAY-SPREAD (owner, 2026-12-08): the neighbour is picked before Spread is bought;
+	# Cancel there backs up to the pin picker with nothing bought.
+	var money: int = run.money
+	var price: int = shop.offers[slot].price
+	_check(String(run.rack[position].mod).is_empty() and not shop.offers[slot].sold and lab._choice.get("kind", "") == "buy_link",
+		"picking the %d-pin buys nothing yet: the neighbour comes first" % position)
+	await _tap(lab.shop_panel.cancel_choice)
+	await process_frame
+	_check(lab.shop_panel.choice_sheet.visible and lab._choice.get("kind", "") == "buy" and lab._choice.get("targets", []).has(host)
+		and run.money == money and not shop.offers[slot].sold and String(run.rack[position].mod).is_empty() and lab.shop_message.contains("Nothing bought yet"),
+		"Cancel at the neighbour backs up to the pin picker, nothing bought (%s)" % lab.shop_message)
+	await _capture("spread_backed_up")
+	index = lab._choice.get("targets", []).find(host)
+	await _tap(lab.shop_panel.choice_button(index), false)
+	await _tap(lab.shop_panel.choice_confirm)
+	await process_frame
+	_check(lab._choice.get("kind", "") == "buy_link" and lab.shop_panel.choice_sheet.visible and lab.shop_panel.choice_count() == around.size()
 		and lab._choice.targets == around.map(func(q): return "rack:%d" % q),
 		"the rack map asks for one of the %d-pin's %d neighbours, and only those" % [position, around.size()])
 	_check(lab.shop_panel.choice_prompt.text.contains("pick the neighbour it reaches"), "the prompt says what to pick (%s)" % lab.shop_panel.choice_prompt.text)
@@ -528,8 +543,9 @@ func _spread_link() -> void:
 	await _tap(lab.shop_panel.choice_button(around.size() - 1), false)
 	_check(lab.shop_panel.choice_detail.text.contains("reaches the %d-pin" % to), "the picked neighbour previews the reach (%s)" % lab.shop_panel.choice_detail.text)
 	await _tap(lab.shop_panel.choice_confirm)
-	_check(not lab.shop_panel.choice_sheet.visible and int(run.mod_links.get(position, 0)) == to and lab.shop_message.contains("%d-pin to the %d-pin" % [position, to]),
-		"Confirm links the %d-pin's Spread to the %d-pin" % [position, to])
+	_check(not lab.shop_panel.choice_sheet.visible and int(run.mod_links.get(position, 0)) == to and lab.shop_message.contains("%d-pin to the %d-pin" % [position, to])
+		and run.rack[position].mod == spread.id and shop.offers[slot].sold and run.money == money - price,
+		"Confirm buys Spread for its price, fits it to the %d-pin and links it to the %d-pin (%s)" % [position, to, lab.shop_message])
 	_check(run.loadout().get("pin_mod_links", {}) == {position: to}, "the scoring loadout carries the link")
 	var restored = load("res://src/rules/run_inventory.gd").from_dict(JSON.parse_string(JSON.stringify(run.to_dict())), {"items": lab._catalogue.items})
 	_check(int(restored.mod_links.get(position, 0)) == to, "the link is saved with the run")
