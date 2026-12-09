@@ -28,7 +28,7 @@
 |---|---|
 | `perf9_test` (in `unit`) | An overlay dressed five times on a ball outside the tree is one overlay, and is removed when undressed; a set and a League's kits are handed out as copies. **Mutation:** without naming the overlay first, the test counts 5 overlays and fails. |
 | A rendered desktop probe (House, Ballast armed, three rolls, Normal and Low textures) | The numbers above. |
-| `unit`, `content`, J11, J22L02, JKIT1, J03C24, JAVS2 (rendered), J04, J22L03 | see the commit's record |
+| `unit`, `content`, J11, J22L02, JKIT1, J03C24, JAVS2 (rendered), J04, J22L03 | PASS |
 
 ## Later
 - **Shop openings** (120–550 ms on the phone) take under 4 ms on desktop, at Low too, so the phone's cost is not reproduced here; the next phone log shows whether they remain once the overlays are gone.
