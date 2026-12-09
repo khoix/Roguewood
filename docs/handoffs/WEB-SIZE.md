@@ -31,7 +31,7 @@ The Web export (`--export-release Web`, Godot 4.5.2's single-threaded template, 
 | Check | Outcome |
 |---|---|
 | `qa.py web` (JW01, locally, with the templates installed here for the first time) | PASS in 114 s, with WEB-VER's new checks (a stale page reloads once into the new build, and keeps its data); `index.pck 57.65 MB of 60 MB` |
-| The batch runner's PASS note | A child's `PASS … · note` line is carried onto the batch line. |
+| The batch runner's PASS note | A child's `PASS … · note` line is carried onto the batch line. CI #804 (`079f30b`): `PASS 82 s python3 tools/qa.py web · index.pck 57.65 MB of 60 MB (57,648,988 bytes)`. |
 
 ## For the owner
 - **A fifth League will not fit as Royal did.** A League has cost about 7 MB (its art and its track), and 2.35 MB is left. Options, for a later decision (not started):
