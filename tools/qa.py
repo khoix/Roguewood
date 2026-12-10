@@ -347,6 +347,9 @@ STAGES["JDATA"] = 4
 JOURNEYS["JKIT1"] = ("res://tests/kit_carry_journey.gd", "ROGUEWOOD_JKIT1_OK", "artifacts/kit1/journey", (), 600, ["--fixed-fps", "60"])
 STAGES["JKIT1"] = 2
 CONTENT["JKIT1"] = "house"
+# MUSIC-LOAD (W18-10): the League's loading screen and its fetched track, as on the Web.
+JOURNEYS["JLOAD"] = ("res://tests/league_loading_journey.gd", "ROGUEWOOD_JLOAD_OK", "artifacts/music-load/journey", (), 600, ["--fixed-fps", "60"])
+CONTENT["JLOAD"] = "house"
 # Wave 2: retain the complete J11 flow and add Clubhouse art/layout assertions.
 JOURNEYS["J11ART"] = ("res://tests/art_club_journey.gd", "ROGUEWOOD_J11_OK", "artifacts/e16-art/native",
     ("clubhouse_locked_720", "clubhouse_mastered_1280", "clubhouse_trophies_bottom_720", "clubhouse_discovered_1280"), 1200, ["--fixed-fps", "60"])
@@ -572,7 +575,10 @@ def run(args, marker=None, log_path=None, timeout=120):
 # once painted art imported as lossy WebP (was 124.7 MB). A League's art (Salvage,
 # Wave 15) raises it on purpose, in the same change that adds the art.
 # E22-L03-ART: reserve 5 MB for Salvage painted rooms/trophy; export measurement pending binding.
-WEB_PCK_BUDGET_MB = 60
+# MUSIC-LOAD (W18-10): the League tracks left the pack (17.05 MB, fetched beside it,
+# tools/web_music.py); the budget comes down with them, from 60 MB.
+WEB_PCK_BUDGET_MB = 45
+PASS_NOTE = "" # WEB-SIZE: what a command adds to its PASS line
 
 
 def web_journey(exe, inject_failure):
@@ -583,7 +589,9 @@ def web_journey(exe, inject_failure):
     run([exe, "--headless", "--path", str(ROOT), "--export-release", "Web", str(target)], timeout=600)
     run([sys.executable, str(ROOT / "tools/web_sw.py"), str(target.parent / "index.service.worker.js")]) # WEB-SW1
     run([sys.executable, str(ROOT / "tools/web_version.py"), str(target.parent)]) # WEB-VER
-    sizes = {f.name: f.stat().st_size for f in sorted(target.parent.iterdir())}
+    run([sys.executable, str(ROOT / "tools/web_music.py"), str(target.parent)]) # MUSIC-LOAD
+    sizes = {f.name: f.stat().st_size for f in sorted(target.parent.iterdir()) if f.is_file()}
+    sizes.update({"music/" + f.name: f.stat().st_size for f in sorted((target.parent / "music").iterdir())})
     mode = "headless-failure" if inject_failure else "headless"
     artifact_dir = ROOT / "artifacts/e26-w01" / mode
     shutil.rmtree(artifact_dir, ignore_errors=True)
@@ -591,6 +599,9 @@ def web_journey(exe, inject_failure):
     (artifact_dir / "sizes.json").write_text(json.dumps(sizes, indent=1))
     print("Web build sizes (bytes):", json.dumps(sizes))
     pck_mb = sizes.get("index.pck", 0) / 1e6
+    # WEB-SIZE (W18-9): the pack's size on the PASS line, so every CI run records it.
+    global PASS_NOTE
+    PASS_NOTE = " · index.pck %.2f MB of %d MB (%s bytes)" % (pck_mb, WEB_PCK_BUDGET_MB, format(sizes.get("index.pck", 0), ","))
     if pck_mb > WEB_PCK_BUDGET_MB:
         raise RuntimeError("index.pck is %.1f MB, over the %d MB Web budget (PACK-A): check tools/web_textures.py --check, or raise WEB_PCK_BUDGET_MB with the art that needs it" % (pck_mb, WEB_PCK_BUDGET_MB))
 
@@ -693,7 +704,13 @@ def _run_many(commands, workers, out_dir, timeout=1500):
         results[index] = (code, seconds)
         with open(out_dir / "results.txt", "a") as table:
             table.write("%d|%d|%.0f|%s\n" % (index + 1, code, seconds, command))
-        print("%s %4.0f s  %s" % ("PASS" if code == 0 else "FAIL", seconds, command.replace(str(ROOT) + "/", "")), flush=True)
+        # WEB-SIZE (W18-9): a child's own PASS note (`web`: the pack's size) on its line.
+        note = ""
+        if code == 0:
+            for line in log.read_text(errors="replace").splitlines():
+                if line.startswith("PASS ") and " · " in line:
+                    note = line[line.index(" · "):]
+        print("%s %4.0f s  %s%s" % ("PASS" if code == 0 else "FAIL", seconds, command.replace(str(ROOT) + "/", ""), note), flush=True)
 
     serial = [i for i, c in enumerate(commands) if any(k in c for k in SERIAL)]
     # QA-10: the first rendered run goes alone too. It creates user://shader_cache, which
@@ -764,7 +781,7 @@ def main():
     _dispatch(args)
     what = args.command + (" " + args.journey + (" rendered" if args.rendered else " headless") if args.command == "e2e" else "")
     if args.command != "doctor":
-        print(f"PASS {what} in {time.monotonic() - started:.0f} s")
+        print(f"PASS {what} in {time.monotonic() - started:.0f} s{PASS_NOTE}")
 
 
 def _dispatch(args):

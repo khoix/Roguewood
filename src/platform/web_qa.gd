@@ -20,7 +20,7 @@ static func requested() -> bool:
 func _process(delta: float) -> void:
 	_clock += delta
 	var status := snapshot()
-	var key := "%s|%s|%d|%s" % [status.screen, status.get("state", ""), int(status.get("history", 0)), JSON.stringify(status.get("data", {}))]
+	var key := "%s|%s|%d|%s|%s" % [status.screen, status.get("state", ""), int(status.get("history", 0)), JSON.stringify(status.get("data", {})), str(status.get("loading", {}).get("shown", false))]
 	if key != _last or _clock >= 1.0:
 		_last = key
 		_clock = 0.0
@@ -77,6 +77,15 @@ func snapshot() -> Dictionary:
 		out.match = int(lab.match_number)
 		out.ball = _point(to_window * lab.ball_screen_position())
 		out.ball_radius = lab.ball_touch_radius() * to_window.get_scale().x
+		# MUSIC-LOAD (W18-10): the League's loading screen and its fetched music.
+		var theme = lab.get("league_theme")
+		var player: AudioStreamPlayer = theme.music if theme != null else null
+		out.music = {"playing": player != null and player.playing, "track": player.stream.resource_name if player != null and player.stream != null else "",
+			"fetched": preload("res://src/presentation/soundtrack.gd").fetched.keys(), "state": shell.music_fetch.state}
+	out.loading = {"shown": shell.loading_shown(), "log": shell.loading_log}
+	if shell.loading_shown():
+		var play: Button = shell.loading.play_button
+		out.loading.play_now = {"visible": play.is_visible_in_tree(), "at": _point(to_window * play.get_global_rect().get_center())}
 	return out
 
 static func _point(p: Vector2) -> Array:

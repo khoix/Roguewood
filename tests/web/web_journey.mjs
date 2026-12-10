@@ -5,7 +5,8 @@
 // waits for the roll to settle and the attempt save, reloads the page, and
 // exports and imports player data (DATA-1), and continues the saved attempt; checks the
 // PWA manifest and service worker, and an offline launch from its cache; then WEB-VER, a stored
-// page older than the deploy reloading into the current build. Records load time, frame rate and download size.
+// page older than the deploy reloading into the current build; MUSIC-LOAD, the League's loading screen and
+// its fetched track. Records load time, frame rate and download size.
 // Usage: node tests/web/web_journey.mjs <url> <artifact-dir> [--root=<build dir>] [--inject-failure]
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -47,6 +48,9 @@ page.on("pageerror", (e) => errors.push(String(e)));
 let chooserSeen = null;
 page.on("filechooser", (c) => { chooserSeen = c; });
 page.on("response", async (r) => { const len = Number(r.headers()["content-length"] || 0); bytes += len; });
+// MUSIC-LOAD (W18-10): the League tracks the page asks for, in order.
+const musicAsked = [];
+page.on("request", (r) => { const m = r.url().match(/\/music\/([\w.]+)\?v=([0-9a-f]+)/); if (m) musicAsked.push(m[1]); });
 
 async function waitFor(pred, label, ms = 60000) {
   const start = Date.now();
@@ -209,7 +213,18 @@ try {
   // first tap" is asserted; real browsers start suspended and Godot resumes on input.
   log.push(`INFO audio contexts before the first tap: ${before.join(",") || "none"}`);
   check(after.some((st) => st === "running"), `audio is running after the first taps (${after.join(",")})`);
-  let s = await waitFor((s) => s.screen === "session" && s.state === "aim", "lab ready to aim");
+  // MUSIC-LOAD (W18-10; owner, 2026-12-09): the pack keeps only the Clubhouse track. Enter
+  // League opens the House League's screen over the run; the House track is fetched from beside
+  // the page, and the screen lifts once the stage has drawn behind it and the track plays.
+  let s = await waitFor((s) => s.screen === "session" && s.loading && (s.loading.shown || s.loading.log.revealed), "the League's loading screen", 30000);
+  const screenSeen = s.loading.shown;
+  if (screenSeen) await page.screenshot({ path: path.join(outDir, "web_league_loading.png") });
+  s = await waitFor((s) => s.screen === "session" && s.state === "aim" && !s.loading.shown, "lab ready to aim", 60000);
+  const lift = s.loading.log;
+  check(screenSeen && lift.revealed === "ready" && lift.drawn >= 3 && lift.music_at_reveal && musicAsked[0] === "house.ogg",
+    `MUSIC-LOAD: the House League's screen stays up while the stage draws and the House track is fetched (${JSON.stringify(lift)}, asked ${musicAsked.join(",")})`);
+  check(s.music && s.music.playing && s.music.track === "league.house", `MUSIC-LOAD: the fetched House track plays (${JSON.stringify(s.music)})`);
+  log.push(`INFO MUSIC-LOAD: the screen lifted after ${lift.seconds.toFixed(2)} s, ${lift.drawn} frames drawn`);
   await page.screenshot({ path: path.join(outDir, "web_aim.png") });
 
   // A real drag on the ball: hold, then flick straight up fast.
@@ -270,6 +285,14 @@ try {
     `PWA: the manifest names Roguewood, opens standalone, with 144, 180 and 512 px icons (${JSON.stringify({ link: pwa.link, manifest: pwa.manifest, icons })})`);
   check(pwa.controlled && pwa.active && Object.values(pwa.cache).every(Boolean),
     `PWA: the service worker serves the page and has cached the engine and the game (${JSON.stringify(pwa)})`);
+  // MUSIC-LOAD: the Championship and Awards tracks followed in the background, and the service
+  // worker keeps the fetched tracks in their own store, which a new deploy leaves alone.
+  const stored = await page.evaluate(async () => {
+    const cache = await caches.open("Roguewood-music");
+    return (await cache.keys()).map((k) => new URL(k.url).pathname.split("/").pop()).sort();
+  });
+  check(["awards.ogg", "championship.ogg"].every((f) => musicAsked.includes(f)) && ["awards.ogg", "championship.ogg", "house.ogg"].every((f) => stored.includes(f)),
+    `MUSIC-LOAD: the Championship and Awards tracks follow, and the service worker keeps all three (asked ${musicAsked.join(",")}; stored ${stored.join(",")})`);
   // DATA-1 (owner, 2026-12-04): Menu > Player Data. Export is a browser download;
   // Import opens the browser's file picker, says what the file holds, and Replace
   // My Data makes it this game's (here a copy with its run count changed to 7).
@@ -300,8 +323,11 @@ try {
   check(true, "DATA-1: Replace My Data makes the file's Career and run this game's");
   await page.waitForTimeout(1500); // let the browser flush user:// to IndexedDB
   await click(s.continue.at);
-  s = await waitFor((s) => s.screen === "session" && s.history >= 1, "the attempt resumes with its roll", 30000);
+  const askedBefore = musicAsked.length;
+  s = await waitFor((s) => s.screen === "session" && s.history >= 1 && s.loading && !s.loading.shown && s.loading.log.revealed, "the attempt resumes with its roll", 60000);
   check(s.history >= 1, `the resumed attempt keeps its committed roll (history ${s.history}, state ${s.state})`);
+  check(s.loading.log.revealed === "ready" && s.loading.log.music_at_reveal && s.music && s.music.playing,
+    `MUSIC-LOAD: Continue opens the League's screen too, and the stored track plays at once (${JSON.stringify(s.loading.log)}; ${musicAsked.length - askedBefore} asked)`);
   await page.screenshot({ path: path.join(outDir, "web_resumed.png") });
   check(errors.length === 0, `no script errors (${errors.slice(0, 3).join(" | ")})`);
   // PERF-1: a lost WebGL context (forced here) shows the reload screen, not the
