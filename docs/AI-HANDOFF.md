@@ -354,6 +354,7 @@ Base: `claude/roguewood-build` at the "Wave 17 closed" commit. Codex merges it i
   - **PR #121** for W18-10b, WEB-POST (CI #810 PASS on `ec2e41c`): **merged** (owner, 2026-12-10; main `c34330e`). The owner's host is to call `web_post.py` from its exporter (instructions given to the owner's local agent).
   - **The owner's host runs WEB-POST** (owner, 2026-12-10): its exporter calls `python3 tools/web_post.py <scratch folder>` before the swap and keeps the previous build on a non-zero exit; on khoix.net `music/house.ogg?v=169634cd4255` answers 200 (audio/ogg, 3,124,769 bytes, sha256 matching), `version.json` matches the page (`c34330e-20261210034757`), the manifest is JSON. Its first build failed in `web_sw.py` on the host's Latin-1 locale and left the old build live.
   - [x] **W18-10c, WEB-UTF8, the Web scripts read and write UTF-8 whatever the locale** (DONE 2026-12-10; handoffs/MUSIC-LOAD.md): every `read_text()`/`write_text()` in `tools/web_*.py` passes `encoding="utf-8"`. Checked: a fresh export, `web_post.py` under an ASCII locale (`LC_ALL=C PYTHONCOERCECLOCALE=0 python3 -X utf8=0`) fails before (UnicodeDecodeError, byte 0xe2) and is ready to serve after; `web_textures.py --check` passes there and regenerating changes nothing.
+  - **PR #122** for W18-10c, WEB-UTF8 (CI #812 PASS on `b6a2d3d`): open.
   - [ ] **W18-11, close Wave 18** (last): Codex's branch merged if anything is new, the full local matrix, the closing record.
 
 ## Wave 17 close
