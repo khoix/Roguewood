@@ -39,7 +39,7 @@ Repository: https://github.com/khoix/Roguewood. You are the coordinator and buil
 3. **W19-3, Spectral's rules and lane conditions** (High), as E18-C29 did: the three boss rules and the two lane conditions. The conditions are code-drawn and shown in the Lane view, with mechanics tests and a journey.
 4. **W19-4, close Wave 19** (last):
    - merge Codex's branch if it has anything new;
-   - run the full local matrix (`python3 tools/qa.py matrix`);
+   - run the full local matrix (`python3 tools/qa.py matrix`). If the container lacks the Linux export template, `export` fails there; the owner accepted recording that as not run locally, because CI runs it on every push;
    - write "Wave 19 close", the Wave 20 claims and checklist, and docs/prompts/claude-wave20-session.md (plus Codex's prompt if Codex has work);
    - commit "Wave 19 closed", wait for CI, and open the PR.
 
