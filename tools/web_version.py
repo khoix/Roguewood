@@ -37,11 +37,11 @@ def default_stamp() -> str:
 
 def stamp(build: pathlib.Path, value: str) -> None:
     page = build / "index.html"
-    text = page.read_text()
+    text = page.read_text(encoding="utf-8")
     if text.count(PLACEHOLDER) != 1:
         raise RuntimeError("index.html holds %d %s placeholders, not 1: check the Web preset's rw-version script" % (text.count(PLACEHOLDER), PLACEHOLDER))
-    page.write_text(text.replace(PLACEHOLDER, value))
-    (build / "version.json").write_text(json.dumps({"build": value}) + "\n")
+    page.write_text(text.replace(PLACEHOLDER, value), encoding="utf-8")
+    (build / "version.json").write_text(json.dumps({"build": value}) + "\n", encoding="utf-8")
     print("WEB-VER: stamped", page, value)
 
 
