@@ -97,11 +97,11 @@ def problems():
     for source, imp in images():
         if excluded(source):
             continue
-        mode, quality = import_params(imp.read_text())
+        mode, quality = import_params(imp.read_text(encoding="utf-8"))
         want_mode, want_quality = wanted(source)
         if mode != want_mode or (want_quality is not None and (quality is None or abs(quality - want_quality) > 1e-6)):
             found.append(f"{source}: compress/mode={mode} lossy_quality={quality}; want mode={want_mode} quality={want_quality}")
-    presets = (ROOT / "export_presets.cfg").read_text()
+    presets = (ROOT / "export_presets.cfg").read_text(encoding="utf-8")
     start, end = preset_section(presets)
     current = re.search(r'^exclude_filter="(.*)"$', presets[start:end], re.M)
     if not current or current.group(1) != web_filter():
@@ -118,19 +118,19 @@ def apply():
     for source, imp in images():
         if excluded(source):
             continue
-        text = imp.read_text()
+        text = imp.read_text(encoding="utf-8")
         want_mode, want_quality = wanted(source)
         new = re.sub(r"^compress/mode=\d+$", f"compress/mode={want_mode}", text, flags=re.M)
         if want_quality is not None:
             new = re.sub(r"^compress/lossy_quality=[\d.]+$", f"compress/lossy_quality={want_quality}", new, flags=re.M)
         if new != text:
-            imp.write_text(new)
+            imp.write_text(new, encoding="utf-8")
             changed += 1
     path = ROOT / "export_presets.cfg"
-    presets = path.read_text()
+    presets = path.read_text(encoding="utf-8")
     start, end = preset_section(presets)
     block = re.sub(r'^exclude_filter=".*"$', f'exclude_filter="{web_filter()}"', presets[start:end], flags=re.M)
-    path.write_text(presets[:start] + block + presets[end:])
+    path.write_text(presets[:start] + block + presets[end:], encoding="utf-8")
     print(f"{changed} image imports updated; Web exclude_filter set ({len(WEB_EXCLUDE)} art entries)")
 
 

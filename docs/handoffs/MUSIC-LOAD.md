@@ -51,3 +51,7 @@ Owner's play notes: "League loading screen just sits at halfway and never moves.
 
 ## W18-10b, WEB-POST (2026-12-10)
 khoix.net answered 404 for `music/*.ogg`: the production host builds with its own exporter, which never ran the post-export steps. `tools/web_post.py <export dir>` now runs WEB-SW1, WEB-VER and MUSIC-LOAD and checks the result; `qa.py web` and web-preview.yml call it, and the host's exporter is to call it on its scratch folder before swapping it in. Files fetched beside `index.html` that Godot does not export: `version.json` and `music/*` only (the page's other fetches, `index.html` and `index.js`, are Godot's).
+
+## W18-10c, WEB-UTF8 (2026-12-10)
+
+The owner's host ran `web_post.py` from its exporter; its first build failed in `web_sw.py` because Python's default text encoding follows the locale (Latin-1 there) and Godot's worker holds UTF-8 bytes. The exporter now sets `PYTHONUTF8=1`, and every `read_text()`/`write_text()` in `tools/web_*.py` names `encoding="utf-8"`, so the scripts no longer depend on the caller. Reproduced and checked on a fresh export under an ASCII locale: before, UnicodeDecodeError (byte 0xe2); after, ready to serve. Production now serves the tracks (200, audio/ogg, matching hash) and a matching `version.json`.

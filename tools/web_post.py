@@ -42,7 +42,7 @@ def check(build: pathlib.Path) -> list:
     """What is missing from a finished export (empty when it is complete)."""
     problems = []
     page = build / "index.html"
-    text = page.read_text() if page.exists() else ""
+    text = page.read_text(encoding="utf-8") if page.exists() else ""
     if not text:
         problems.append("index.html is missing")
     if "__RW_BUILD__" in text:
@@ -51,15 +51,15 @@ def check(build: pathlib.Path) -> list:
     if not version.exists():
         problems.append("version.json is missing")
     else:
-        stamp = json.loads(version.read_text()).get("build", "")
+        stamp = json.loads(version.read_text(encoding="utf-8")).get("build", "")
         if not stamp or ("'%s'" % stamp) not in text:
             problems.append("version.json's build (%s) is not the page's" % stamp)
     worker = build / "index.service.worker.js"
-    worker_text = worker.read_text() if worker.exists() else ""
+    worker_text = worker.read_text(encoding="utf-8") if worker.exists() else ""
     for mark in ("WEB-SW1", "Roguewood-music"):
         if mark not in worker_text:
             problems.append("index.service.worker.js lacks %s" % mark)
-    soundtrack = (ROOT / "src/presentation/soundtrack.gd").read_text()
+    soundtrack = (ROOT / "src/presentation/soundtrack.gd").read_text(encoding="utf-8")
     paths = dict(re.findall(r'^\s*"([\w.]+)": "res://(assets/audio/music/[\w.]+)",', soundtrack, re.M))
     for key in re.findall(r'"([\w.]+)"', re.search(r"const WEB_ONLY := \[(.*?)\]", soundtrack).group(1)):
         source = ROOT / paths[key]
@@ -79,7 +79,7 @@ def main() -> int:
     if not (build / "index.html").exists():
         print("web_post: %s holds no Web export (no index.html)" % build, file=sys.stderr)
         return 1
-    if "__RW_BUILD__" not in (build / "index.html").read_text():
+    if "__RW_BUILD__" not in (build / "index.html").read_text(encoding="utf-8"):
         print("web_post: %s was already processed (its page is stamped): export again, then run this once" % build, file=sys.stderr)
         return 1
     for name, command in steps(build, stamp):

@@ -163,10 +163,10 @@ def patch(text: str) -> str:
 
 def main() -> int:
     target = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build/web/index.service.worker.js"
-    text = target.read_text()
+    text = target.read_text(encoding="utf-8")
     patched = patch(text)
     if patched != text:
-        target.write_text(patched)
+        target.write_text(patched, encoding="utf-8")
         print("WEB-SW1: patched", target)
     else:
         print("WEB-SW1: already patched", target)

@@ -24,7 +24,7 @@ SOUNDTRACK = ROOT / "src/presentation/soundtrack.gd"
 
 def tracks():
     """(key, res path, version) for each Web-only track, read from soundtrack.gd."""
-    text = SOUNDTRACK.read_text()
+    text = SOUNDTRACK.read_text(encoding="utf-8")
     paths = dict(re.findall(r'^\s*"([\w.]+)": "(res://assets/audio/music/[\w.]+)",', text, re.M))
     web_only = re.findall(r'"([\w.]+)"', re.search(r"const WEB_ONLY := \[(.*?)\]", text).group(1))
     versions = dict(re.findall(r'"([\w.]+)": "([0-9a-f]{12})"', re.search(r"const VERSIONS := \{(.*?)\}", text, re.S).group(1)))
