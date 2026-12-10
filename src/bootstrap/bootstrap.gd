@@ -26,6 +26,7 @@ const TutorialCoach = preload("res://src/presentation/tutorial_coach.gd")
 const KitCarry = preload("res://src/career/kit_carry.gd")
 const MusicFetch = preload("res://src/platform/music_fetch.gd")
 const LeagueLoading = preload("res://src/presentation/league_loading.gd")
+const AboutPage = preload("res://src/bootstrap/about_page.gd")
 ## UI-13: the tutorial's practice lane always deals the same cards.
 const TUTORIAL_SEED := 7
 ## Every new run in the real game gets its own random seed and the next run number
@@ -91,6 +92,8 @@ var club_options: ClubOptions
 var club_how_list: VBoxContainer
 ## DATA-1: the menu's Player Data page, its file layer and an import waiting to be confirmed.
 var club_data_list: VBoxContainer
+## ABOUT-1: the menu's About page (version details and the update check).
+var club_about: VBoxContainer
 var data_files: Node
 var data_status: Label
 var data_import: Button
@@ -665,10 +668,22 @@ func _build_club_menu() -> void:
 			else: club_options.open(page))
 	var data_button := _button(club_menu_list, "Player Data", "ClubPlayerData", 320)
 	data_button.pressed.connect(show_player_data)
+	var about_button := _button(club_menu_list, "About", "ClubAbout", 320)
+	about_button.pressed.connect(show_about)
 	var close_button := _button(club_menu_list, "Close", "CloseClubMenu", 320)
 	close_button.pressed.connect(close_club_menu)
 	_build_how_to_play(sheet)
 	_build_player_data(sheet)
+	club_about = AboutPage.new()
+	club_about.make_button = _button
+	club_about.save_versions = store.versions if store != null else {}
+	club_about.build()
+	club_about.hide()
+	sheet.add_child(club_about)
+	club_about.back_pressed.connect(func():
+		_show_club_entries()
+		club_menu_list.get_node("ClubAbout").grab_focus())
+	club_about.updating.connect(save_settings)
 	club_options = ClubOptions.new()
 	club_options.settings = throw_settings
 	add_child(club_options)
@@ -879,8 +894,14 @@ func how_to_play_back() -> void:
 	_show_club_entries()
 	club_menu_list.get_node("ClubHowToPlay").grab_focus()
 
+## ABOUT-1: the About page, which checks for a newer build as it opens.
+func show_about() -> void:
+	club_menu_list.hide()
+	club_about.open()
+
 func _show_club_entries() -> void:
 	club_how_list.hide()
+	if club_about != null: club_about.close()
 	if club_data_list != null:
 		club_data_list.hide()
 		_data_reset()
