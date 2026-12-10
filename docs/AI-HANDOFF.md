@@ -368,6 +368,7 @@ Base: `claude/roguewood-build` at the "Wave 17 closed" commit. Codex merges it i
       - JW01's Update Now reloads once into the server's build, keeping the data; offline is reported;
       - J11, J11ART, JDATA, JTUT, JUI87, JLOAD and content pass;
       - the mutations fail JABOUT.
+  - **PR #123** for W18-10d, ABOUT-1 (CI #814 PASS on `02a9571`): open.
   - [ ] **W18-11, close Wave 18** (last): Codex's branch merged if anything is new, the full local matrix, the closing record.
 
 ## Wave 17 close
