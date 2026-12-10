@@ -481,10 +481,15 @@ static func _frame_value(run, loadout: Dictionary, catalogue: Dictionary) -> flo
 	var total := 0.0
 	var plays := [[ALL, []], [[1, 2, 3, 4, 5, 6, 7, 8], [9]]]
 	var weights := [float(profile.strike), 1.0 - float(profile.strike)]
+	# CI #805 (2026-12-10): each valuation drew its accuracy grade from a new, randomly
+	# seeded generator, so the same seed bought differently from one run to the next
+	# (Neon novice smart D1: 0.50, then 0.435, on one commit). A fixed seed per play.
 	for i in plays.size():
-		var reports: Array = [_report(1, plays[i][0], ALL, "ball.hammer", 0.0, RandomNumberGenerator.new())]
+		var valuing := RandomNumberGenerator.new()
+		valuing.seed = hash(["valuation", i])
+		var reports: Array = [_report(1, plays[i][0], ALL, "ball.hammer", 0.0, valuing)]
 		if not plays[i][1].is_empty():
-			reports.append(_report(2, plays[i][1], ALL.filter(func(p): return p not in plays[i][0]), "ball.hammer", 0.0, RandomNumberGenerator.new()))
+			reports.append(_report(2, plays[i][1], ALL.filter(func(p): return p not in plays[i][0]), "ball.hammer", 0.0, valuing))
 		var built := Builder.build(loadout, catalogue, reports, {}, {"match_frame": 1})
 		if not built.ok:
 			return -1.0
