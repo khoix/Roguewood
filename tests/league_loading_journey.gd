@@ -56,6 +56,18 @@ func _arrives() -> void:
 		and lab.input_paused and (lab.league_theme.music == null or not lab.league_theme.music.playing),
 		"with the stage drawn, the screen waits for the track (%s)" % str(scene.loading_log))
 	await _capture_screen("jload_house_loading")
+	# Owner, 2026-12-10: "League loading screen just sits at halfway and never moves", and
+	# "give 10 seconds for each quote". With the size unknown the ball keeps rolling; the
+	# quote holds for 10 s; Play Now comes at 5 s.
+	var early: float = scene.loading.progress
+	var quote: String = scene.loading.line
+	for i in 240: await process_frame # 5.5 s in all
+	var later: float = scene.loading.progress
+	_check(early > 0.5 and later > early + 0.1 and later < 0.96, "while the track comes the ball keeps rolling, short of the pin (%.2f, then %.2f)" % [early, later])
+	_check(scene.loading.line == quote, "a quote stays for 10 s (%s)" % quote)
+	_check(scene.loading.play_button.visible and scene.loading_shown(), "after 5 s Play Now is offered")
+	for i in 300: await process_frame # 10.5 s in all
+	_check(scene.loading.line != quote and scene.loading.line in LeagueLoading.LINES.house, "then the next quote (%s)" % scene.loading.line)
 	var start := Time.get_ticks_msec()
 	scene.music_fetch.release()
 	await _wait_for(func(): return not scene.loading_shown(), "the screen lifts", 600)
