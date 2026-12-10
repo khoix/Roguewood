@@ -48,3 +48,6 @@ Owner's play notes: "League loading screen just sits at halfway and never moves.
 - `bootstrap.gd` `_run_loading`: the track's half of the ball's roll is the larger of the bytes read (when the size is known) and a creep, `0.9 × (1 − e^(−t/6))`.
 - `league_loading.gd`: `LINE_TIME` 10 s.
 - Not reproduced on a phone here; the next phone check is the proof.
+
+## W18-10b, WEB-POST (2026-12-10)
+khoix.net answered 404 for `music/*.ogg`: the production host builds with its own exporter, which never ran the post-export steps. `tools/web_post.py <export dir>` now runs WEB-SW1, WEB-VER and MUSIC-LOAD and checks the result; `qa.py web` and web-preview.yml call it, and the host's exporter is to call it on its scratch folder before swapping it in. Files fetched beside `index.html` that Godot does not export: `version.json` and `music/*` only (the page's other fetches, `index.html` and `index.js`, are Godot's).

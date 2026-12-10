@@ -12,7 +12,7 @@ This writes the build's stamp (the commit and the export time) in two places, af
   and reloads once (export_presets.cfg, `rw-version`).
 
 Usage: python3 tools/web_version.py [build/web] [stamp]
-Run by `qa.py web` and by .github/workflows/web-preview.yml after `--export-release Web`.
+Run by tools/web_post.py (every Web build path calls it after `--export-release Web`).
 """
 import datetime
 import json

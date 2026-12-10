@@ -10,7 +10,7 @@ Each track's version in src/presentation/soundtrack.gd (VERSIONS, the file's SHA
 must match the file, or a player could keep an old copy: this script fails if one does not.
 
 Usage: python3 tools/web_music.py [build/web]
-Run by `qa.py web` and by .github/workflows/web-preview.yml after `--export-release Web`.
+Run by tools/web_post.py (every Web build path calls it after `--export-release Web`).
 """
 import hashlib
 import pathlib
