@@ -376,6 +376,7 @@ Base: `claude/roguewood-build` at the "Wave 17 closed" commit. Codex merges it i
     - Checked: unit, JABOUT (plain and rendered), JW01 (the loading screen's label within 3 px of the D's right end; the title and the Clubhouse carry it), J11, J11ART, JUI87 and content; an unlabelled export carries an empty label.
   - BETA-1: CI #816 PASS on `b473141`.
   - [x] **W18-10f, UI-95, an unlock that adds no item shows what it awarded** (DONE 2026-12-10; clubhouse_test) (owner, 2026-12-10, of Latest Unlocks' "The House champion cleared": "Should the house cleared one have an icon?"): `ClubhouseModel.award_asset`: a rival's first clear shows its plaque (else its League's trophy), a title the League's trophy, a goal its ribbon. Checked: every rival, title and goal in every League resolves to art that exists (unit); a rendered board shows the Custodian's plaque beside "The House champion cleared"; J11, J11ART pass.
+  - **PR #124** for W18-10e BETA-1 and W18-10f UI-95 (CI #817 PASS on `7a3dbba`): open.
   - [ ] **W18-11, close Wave 18** (last): Codex's branch merged if anything is new, the full local matrix, the closing record.
 
 ## Wave 17 close
