@@ -21,7 +21,7 @@ error page instead of the stored game. This rewrites the worker's fetch handler,
   deploys, and served from it once fetched.
 
 Usage: python3 tools/web_sw.py [build/web/index.service.worker.js]
-Run by `qa.py web` and by .github/workflows/web-preview.yml after `--export-release Web`.
+Run by tools/web_post.py (every Web build path calls it after `--export-release Web`).
 """
 import pathlib
 import sys

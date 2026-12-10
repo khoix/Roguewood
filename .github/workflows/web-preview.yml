@@ -42,9 +42,7 @@ jobs:
           "$GODOT_BIN" --headless --path . --editor --import
           mkdir -p build/web
           "$GODOT_BIN" --headless --path . --export-release Web build/web/index.html
-          python3 tools/web_sw.py build/web/index.service.worker.js # WEB-SW1: page loads never fail while stored
-          python3 tools/web_version.py build/web # WEB-VER: a stale stored page reloads into this build
-          python3 tools/web_music.py build/web # MUSIC-LOAD: the League tracks beside the page, fetched by the game
+          python3 tools/web_post.py build/web # WEB-POST: the service worker, the build stamp and the League tracks, checked
           ls -la build/web
       - uses: actions/upload-pages-artifact@v3
         with:
