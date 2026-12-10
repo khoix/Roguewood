@@ -102,7 +102,17 @@ async function load(label, tap = true) {
       cap: window.rwDensity ? window.rwDensity.cap : null, // PERF-1: the density cap while the engine loads
     };
   });
-  if (!tap) await page.screenshot({ path: path.join(outDir, "web_loading.png") });
+  if (!tap) {
+    // BETA-1: a labelled build (the GitHub preview's "Beta") shows it under the splash's D.
+    await page.waitForFunction(() => { const b = document.getElementById("rw-label"); return !b || getComputedStyle(b).visibility === "visible"; }, null, { timeout: 5000 }).catch(() => {});
+    head.label = await read(() => {
+      const b = document.getElementById("rw-label"), im = document.getElementById("status-splash");
+      if (!b || !im) return { found: false, rwLabel: window.rwLabel };
+      const r = b.getBoundingClientRect(), s = im.getBoundingClientRect(), k = s.width / 720;
+      return { found: true, text: b.textContent, visible: getComputedStyle(b).visibility, right: r.right, top: r.top, height: r.height, dRight: s.left + 685 * k, dBottom: s.top + 318 * k };
+    });
+    await page.screenshot({ path: path.join(outDir, "web_loading.png") });
+  }
   let s = await waitFor((s) => s.screen === "title" && s.title.visible, `${label}: title screen`, 120000);
   const seconds = (Date.now() - start) / 1000;
   log.push(`INFO ${label}: title after ${seconds.toFixed(1)} s`);
@@ -127,6 +137,10 @@ try {
   check(splash && splash[0] === 720 && splash[1] === 560 && head.splashClass.includes("fullsize--false") && head.statusColor === "rgb(11, 17, 22)",
     `the loading screen is the Roguewood splash on the night background (${head.splash} ${splash}, ${head.splashClass}, ${head.statusColor})`);
   check(head.theme === "#0b1116" && head.homeName === "Roguewood" && head.title === "Roguewood", `theme colour, home-screen name and page title (${JSON.stringify(head)})`);
+  const label = head.label || {};
+  check(label.found && label.text === "Beta" && label.visible === "visible" && Math.abs(label.right - label.dRight) < 3 && label.top >= label.dBottom - 2 && label.top <= label.dBottom + 12,
+    `BETA-1: the loading screen shows "Beta" under the title's D, at its right end (${JSON.stringify(label)})`);
+  check(titled.s.beta && titled.s.beta.title === "Beta" && titled.s.beta.clubhouse === "Beta", `BETA-1: the title's and the Clubhouse's logos carry "Beta" (${JSON.stringify(titled.s.beta)})`);
   // UI-10: the loading progress is a pixel ball rolling down a short lane toward a pin,
   // driven by the engine's own progress element (kept, invisible); the pin tips at 100%.
   // UI-36: the spin, bob and roll are CSS animations and transitions (they keep playing

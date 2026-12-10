@@ -68,6 +68,8 @@ var goals_message: Label
 const LOGO_PATH := "res://assets/brand/logo.png"
 const FOOTER_TEXT := "Roguewood 2026 | khoix"
 var logo: TextureRect
+## BETA-1: the build's label at the logo's bottom right (the GitHub preview's "Beta"), or null.
+var beta: Label
 var league_cards: VBoxContainer
 var unlock_list: VBoxContainer
 ## Owner, 2026-12-06: the room takes the highlighted League's colour, easing to it.
@@ -125,6 +127,7 @@ func _init() -> void:
 		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		logo.custom_minimum_size = Vector2(240, 80)
 		masthead.add_child(logo)
+		beta = preload("res://src/presentation/beta_badge.gd").attach(logo) # BETA-1
 	else:
 		var wordmark := Label.new()
 		wordmark.name = "ClubhouseWordmark"

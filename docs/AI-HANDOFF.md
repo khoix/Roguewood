@@ -368,7 +368,12 @@ Base: `claude/roguewood-build` at the "Wave 17 closed" commit. Codex merges it i
       - JW01's Update Now reloads once into the server's build, keeping the data; offline is reported;
       - J11, J11ART, JDATA, JTUT, JUI87, JLOAD and content pass;
       - the mutations fail JABOUT.
-  - **PR #123** for W18-10d, ABOUT-1 (CI #814 PASS on `02a9571`): open.
+  - **PR #123** for W18-10d, ABOUT-1 (CI #814 PASS on `02a9571`): **merged** (owner, 2026-12-10).
+  - [x] **W18-10e, BETA-1, "Beta" by the logo on the GitHub preview** (DONE 2026-12-10; handoffs/BETA-1.md; about_test, JABOUT, JW01) (owner, 2026-12-10: "Beta" under the Roguewood title of the loading screen, the title screen and the Clubhouse, "bottom right, near the D"):
+    - `web_post.py --label=Beta` (web-preview.yml only; production passes none) writes `window.rwLabel`.
+    - The loading screen's `rw-label-js` and `beta_badge.gd` on the title's and the Clubhouse's logos place it under the D, at the lettering's right end.
+    - `qa.py web` builds labelled, as the preview does.
+    - Checked: unit, JABOUT (plain and rendered), JW01 (the loading screen's label within 3 px of the D's right end; the title and the Clubhouse carry it), J11, J11ART, JUI87 and content; an unlabelled export carries an empty label.
   - [ ] **W18-11, close Wave 18** (last): Codex's branch merged if anything is new, the full local matrix, the closing record.
 
 ## Wave 17 close

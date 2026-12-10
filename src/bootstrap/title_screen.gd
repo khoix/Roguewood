@@ -32,6 +32,8 @@ var backdrop: TextureRect
 var wordmark: Label
 var ball: TextureRect
 var logo: TextureRect # null until Codex's logo lands
+## BETA-1: the build's label at the logo's bottom right (the GitHub preview's "Beta"), or null.
+var beta: Label
 var prompt: Label
 ## The whole screen is one button, so a tap anywhere, the accept key and focus all start.
 var start: Button
@@ -154,6 +156,7 @@ func _ready() -> void:
 		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(logo)
 		wordmark.hide()
+		beta = preload("res://src/presentation/beta_badge.gd").attach(logo) # BETA-1
 	ball = TextureRect.new()
 	ball.name = "Ball"
 	ball_view = SubViewport.new()

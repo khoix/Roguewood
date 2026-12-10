@@ -26,6 +26,18 @@ static func run() -> Array[String]:
 	BuildInfo.fake = {"stamp": "x", "seen": "garbled"}
 	if BuildInfo.last_update() != "":
 		failures.append("ABOUT-1: a note that is not 'old -> new' shows nothing")
+	# BETA-1: only a labelled build (the GitHub preview) shows a label by the logo.
+	var BetaBadge = load("res://src/presentation/beta_badge.gd")
+	var logo := TextureRect.new()
+	logo.texture = load("res://assets/brand/logo.png")
+	BuildInfo.fake = {"stamp": "x"}
+	if BetaBadge.attach(logo) != null or logo.get_child_count() != 0:
+		failures.append("BETA-1: a build without a label (production) shows none")
+	BuildInfo.fake = {"label": "Beta"}
+	var badge = BetaBadge.attach(logo)
+	if badge == null or badge.text != "Beta" or badge.get_parent() != logo:
+		failures.append("BETA-1: a labelled build puts its label on the logo")
+	logo.free()
 	BuildInfo.fake = {}
 	if not OS.has_feature("web") and (BuildInfo.stamp() != "" or BuildInfo.state() != "unavailable"):
 		failures.append("ABOUT-1: a native build is not stamped and does not check")

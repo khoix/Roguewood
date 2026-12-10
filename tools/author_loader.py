@@ -86,6 +86,8 @@ STYLE = (
     "#rw-lost b{display:block;font-size:22px;color:#e7bc70;margin-bottom:10px;}"
     "#rw-lost p{font-size:16px;line-height:1.4;margin:0 0 18px;color:#c9d3cf;}"
     "#rw-lost button{font:inherit;font-size:18px;font-weight:700;color:#101820;background:#e7bc70;border:0;border-radius:4px;padding:14px 28px;min-height:52px;}"
+    # BETA-1: the build's label (the GitHub preview's "Beta") under the splash's D; placed by rw-label.
+    "#rw-label{position:absolute;visibility:hidden;pointer-events:none;font:700 26px/1 system-ui,sans-serif;letter-spacing:.08em;color:#f4e6cd;text-shadow:0 2px 0 #101820,0 0 6px #101820;}"
     "#rw-lost small{display:block;margin-top:14px;font-size:13px;color:#95d9cb;}"
 )
 ## PERF-1, before the engine starts: the saved Resolution level caps the canvas's

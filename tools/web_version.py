@@ -11,18 +11,25 @@ This writes the build's stamp (the commit and the export time) in two places, af
   differs from the page's own stamp, the page is older than the deploy: it clears the stored copies
   and reloads once (export_presets.cfg, `rw-version`).
 
-Usage: python3 tools/web_version.py [build/web] [stamp]
+BETA-1 (owner, 2026-12-10: "Beta" under the title on the GitHub preview only): `--label=<word>`
+puts a short label in the page (`window.rwLabel`, placeholder `__RW_LABEL__`), shown by the
+loading screen, the title screen and the Clubhouse at the logo's bottom right. Without it the
+label is empty and nothing is shown (the production host passes none).
+
+Usage: python3 tools/web_version.py [build/web] [stamp] [--label=<word>]
 Run by tools/web_post.py (every Web build path calls it after `--export-release Web`).
 """
 import datetime
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PLACEHOLDER = "__RW_BUILD__"
+LABEL_PLACEHOLDER = "__RW_LABEL__"
 
 
 def default_stamp() -> str:
@@ -35,19 +42,29 @@ def default_stamp() -> str:
     return "%s-%s" % (sha, datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S"))
 
 
-def stamp(build: pathlib.Path, value: str) -> None:
+def clean_label(label: str) -> str:
+    """Letters, digits and spaces, at most 16 characters (it is written into a script's string)."""
+    if not re.fullmatch(r"[A-Za-z0-9 ]{0,16}", label):
+        raise ValueError("a label is letters, digits and spaces, at most 16: %r" % label)
+    return label.strip()
+
+
+def stamp(build: pathlib.Path, value: str, label: str = "") -> None:
     page = build / "index.html"
     text = page.read_text(encoding="utf-8")
-    if text.count(PLACEHOLDER) != 1:
-        raise RuntimeError("index.html holds %d %s placeholders, not 1: check the Web preset's rw-version script" % (text.count(PLACEHOLDER), PLACEHOLDER))
-    page.write_text(text.replace(PLACEHOLDER, value), encoding="utf-8")
+    for placeholder in (PLACEHOLDER, LABEL_PLACEHOLDER):
+        if text.count(placeholder) != 1:
+            raise RuntimeError("index.html holds %d %s placeholders, not 1: check the Web preset's rw-version script" % (text.count(placeholder), placeholder))
+    page.write_text(text.replace(PLACEHOLDER, value).replace(LABEL_PLACEHOLDER, clean_label(label)), encoding="utf-8")
     (build / "version.json").write_text(json.dumps({"build": value}) + "\n", encoding="utf-8")
-    print("WEB-VER: stamped", page, value)
+    print("WEB-VER: stamped", page, value, ("label %r" % clean_label(label)) if label else "")
 
 
 def main() -> int:
-    build = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build/web"
-    stamp(build, sys.argv[2] if len(sys.argv) > 2 else default_stamp())
+    args = [a for a in sys.argv[1:] if not a.startswith("--label=")]
+    label = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--label=")), "")
+    build = pathlib.Path(args[0]) if args else ROOT / "build/web"
+    stamp(build, args[1] if len(args) > 1 else default_stamp(), label)
     return 0
 
 

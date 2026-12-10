@@ -58,6 +58,8 @@ func snapshot() -> Dictionary:
 	for pair in [["enter", shell.enter], ["continue", shell.continue_button]]:
 		var button: Button = pair[1]
 		out[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center())}
+	# BETA-1: the build's label on the title's and the Clubhouse's logos.
+	out.beta = {"title": title.beta.text if title != null and title.get("beta") != null else "", "clubhouse": shell.clubhouse.beta.text if shell.clubhouse != null and shell.clubhouse.beta != null else ""}
 	# DATA-1: the Clubhouse menu's Player Data page.
 	out.runs = int(shell.career.get("attempts", 0))
 	out.menu = {"visible": shell.club_menu_button.is_visible_in_tree(), "at": _point(to_window * shell.club_menu_button.get_global_rect().get_center())}
