@@ -351,7 +351,7 @@ CONTENT["JKIT1"] = "house"
 JOURNEYS["JLOAD"] = ("res://tests/league_loading_journey.gd", "ROGUEWOOD_JLOAD_OK", "artifacts/music-load/journey", (), 600, ["--fixed-fps", "60"])
 CONTENT["JLOAD"] = "house"
 # ABOUT-1: the Clubhouse menu's About page, its version details and update check.
-JOURNEYS["JABOUT"] = ("res://tests/about_journey.gd", "ROGUEWOOD_JABOUT_OK", "artifacts/about", ("about_native", "about_update", "about_landscape"), 300, [])
+JOURNEYS["JABOUT"] = ("res://tests/about_journey.gd", "ROGUEWOOD_JABOUT_OK", "artifacts/about", ("beta_clubhouse", "beta_title", "about_native", "about_update", "about_landscape"), 300, [])
 CONTENT["JABOUT"] = "house"
 # Wave 2: retain the complete J11 flow and add Clubhouse art/layout assertions.
 JOURNEYS["J11ART"] = ("res://tests/art_club_journey.gd", "ROGUEWOOD_J11_OK", "artifacts/e16-art/native",
@@ -590,7 +590,7 @@ def web_journey(exe, inject_failure):
     shutil.rmtree(target.parent, ignore_errors=True)
     target.parent.mkdir(parents=True)
     run([exe, "--headless", "--path", str(ROOT), "--export-release", "Web", str(target)], timeout=600)
-    run([sys.executable, str(ROOT / "tools/web_post.py"), str(target.parent)]) # WEB-POST: WEB-SW1, WEB-VER, MUSIC-LOAD and their check
+    run([sys.executable, str(ROOT / "tools/web_post.py"), str(target.parent), "--label=Beta"]) # WEB-POST: WEB-SW1, WEB-VER, MUSIC-LOAD and their check; BETA-1: labelled as the GitHub preview is
     sizes = {f.name: f.stat().st_size for f in sorted(target.parent.iterdir()) if f.is_file()}
     sizes.update({"music/" + f.name: f.stat().st_size for f in sorted((target.parent / "music").iterdir())})
     mode = "headless-failure" if inject_failure else "headless"

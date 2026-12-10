@@ -10,6 +10,10 @@ extends "res://tests/slice_journey.gd"
 ##     Again; a newer one on the server offers Update Now, which saves the settings
 ##     and updates once; a failed check says so and Check Again checks again; the page
 ##     fits in landscape.
+##   BETA-1 (owner, 2026-12-10: "Beta" under the title on the GitHub preview, "bottom
+##   right, near the D"): the game starts with the build labelled "Beta" (as
+##   `web_post.py --label=Beta` makes the preview); the Clubhouse's logo and the title
+##   screen's carry it at the lettering's bottom right, inside the logo.
 ## The browser's own check and reload are JW01's (tests/web/web_journey.mjs).
 const BuildInfo = preload("res://src/platform/build_info.gd")
 const LANDSCAPE := Vector2i(1280, 720)
@@ -18,10 +22,12 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--artifact-dir="): artifact_dir = arg.trim_prefix("--artifact-dir=")
 	root.size = PORTRAIT
+	BuildInfo.fake = {"label": "Beta"} # BETA-1: the preview's label; no stamp, no check
 	scene = load("res://src/bootstrap/bootstrap.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
 	await _wait_for(func(): return scene.screen == "menu", "menu")
+	await _beta()
 	await _unstamped()
 	await _stamped()
 	BuildInfo.fake = {}
@@ -37,6 +43,33 @@ func _capture(label: String) -> void:
 	var image := root.get_texture().get_image()
 	if image == null or image.is_empty() or image.save_png(artifact_dir.path_join(label + ".png")) != OK:
 		_check(false, "Cannot capture " + label)
+
+## BETA-1: "Beta" at the logo's bottom right, under the D, in the Clubhouse and on the title.
+func _beta() -> void:
+	await _badge_check(scene.clubhouse.logo, scene.clubhouse.beta, "the Clubhouse")
+	await _capture("beta_clubhouse")
+	var title: Control = preload("res://src/bootstrap/title_screen.gd").new()
+	title.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scene.add_child(title)
+	for i in 3: await process_frame
+	await _badge_check(title.logo, title.beta, "the title screen")
+	await _capture("beta_title")
+	title.queue_free()
+	await process_frame
+
+func _badge_check(logo: TextureRect, badge: Label, where: String) -> void:
+	for i in 2: await process_frame
+	_check(logo != null and badge != null and badge.text == "Beta" and badge.is_visible_in_tree(), "BETA-1: %s's logo carries the label" % where)
+	if logo == null or badge == null: return
+	var art := logo.texture.get_size()
+	var k := minf(logo.size.x / art.x, logo.size.y / art.y)
+	var drawn := Rect2(logo.global_position + (logo.size - art * k) * 0.5, art * k)
+	var box := badge.get_global_rect()
+	var d_right := drawn.position.x + 2150.0 * k
+	var d_bottom := drawn.position.y + 521.0 * k
+	_check(absf(box.end.x - d_right) < 3.0 and box.position.y >= d_bottom - box.size.y * 0.4 and box.position.y <= d_bottom + 6.0,
+		"BETA-1: on %s it sits under the D, at the lettering's bottom right (label %s, lettering ends %.0f, %.0f)" % [where, str(box), d_right, d_bottom])
+	_check(scene.get_viewport_rect().encloses(box) and box.size.y < (521.0 - 203.0) * k, "BETA-1: on %s it is on screen and smaller than the lettering (%s)" % [where, str(box.size)])
 
 func _open_about() -> void:
 	await _tap(scene.club_menu_button)

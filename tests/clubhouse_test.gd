@@ -105,6 +105,25 @@ static func _after_play(graph: Dictionary, failures: Array[String]) -> void:
 	var latest := Model.latest(career, graph)
 	_expect(latest.size() == 3 and latest[0].gate == "gate.house_champion" and latest[0].text == "Win the House League: Crown Pin, Split Specialist, Crown Jewel, Echo Charge, Tournament Kit join the shop pool from your next run."
 		and latest[2].text == "Beat The Surveyor (House League): Encore joins the shop pool from your next run.", "latest unlocks, newest first: %s" % str(latest.map(func(l): return l.text)), failures)
+	# UI-95: an unlock with no item shows what it awarded, with real art in every League.
+	var Art = load("res://src/clubhouse/clubhouse_art.gd")
+	for league_id in graph.leagues.keys():
+		for rival_id in graph.rivals.keys():
+			if graph.rivals[rival_id].league != league_id: continue
+			var picture := Model.award_asset(graph, league_id + ":" + rival_id)
+			_expect(not picture.is_empty() and Art.has_art(picture), "UI-95: beating %s shows %s, with art" % [rival_id, picture], failures)
+		var trophy := Model.award_asset(graph, "championship:" + league_id)
+		_expect(trophy == Model.asset_id("trophy", league_id) and Art.has_art(trophy), "UI-95: the %s title shows its trophy (%s)" % [league_id, trophy], failures)
+	for objective in graph.objectives:
+		var goal_ribbon := Model.award_asset(graph, "mastery:" + objective.id)
+		_expect(Art.has_art(goal_ribbon), "UI-95: %s shows its ribbon (%s)" % [objective.id, goal_ribbon], failures)
+	var cleared := Career.fresh()
+	cleared.unlocked = ["gate.house_champion_cleared"]
+	var champion := "rival.custodian_champion"
+	cleared.awards = {"gate.house_champion_cleared": {"source": "league.house:" + champion}}
+	var cleared_row: Dictionary = Model.latest(cleared, graph)[0]
+	_expect(graph.items_by_gate.get("gate.house_champion_cleared", []).is_empty() and cleared_row.asset == Model.asset_id("plaque", champion),
+		"UI-95: the House champion cleared, which adds no item, shows the champion's plaque (%s, %s)" % [champion, cleared_row.asset], failures)
 
 static func _goals(graph: Dictionary, failures: Array[String]) -> void:
 	var career := Career.fresh()

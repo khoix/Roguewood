@@ -49,6 +49,12 @@ static func platform() -> String:
 	var installed = _eval("!!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true)", false)
 	return "Web · installed app" if installed else "Web · browser tab"
 
+## BETA-1 (owner, 2026-12-10): the build's label ("Beta" on the GitHub preview, written
+## by `web_post.py --label=Beta`), shown at the logo's bottom right; "" elsewhere.
+static func label() -> String:
+	if not fake.is_empty(): return str(fake.get("label", ""))
+	return str(_eval("window.rwLabel||''", "")).strip_edges()
+
 static func engine() -> String:
 	var info := Engine.get_version_info()
 	var method := RenderingServer.get_current_rendering_method()

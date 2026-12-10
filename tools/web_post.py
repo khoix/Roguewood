@@ -16,7 +16,8 @@ Then it checks its own output and exits non-zero if anything is missing, so a ho
 previous build live. Anything the page or the game fetches from beside index.html that Godot's
 export does not make must be produced here.
 
-Usage: python3 tools/web_post.py <export dir> [--stamp=<build stamp>]
+Usage: python3 tools/web_post.py <export dir> [--stamp=<build stamp>] [--label=<word>]
+(`--label=Beta` on the GitHub preview, BETA-1: shown at the logo's bottom right; none in production.)
 Needs python3 (standard library only) and this repository's checkout (the scripts read the
 soundtrack and its tracks from it). git is optional: it names the build's commit (else
 $GITHUB_SHA, else "local"). The export folder must be fresh: the stamp step refuses a page that is
@@ -32,9 +33,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 TOOLS = ROOT / "tools"
 
 
-def steps(build: pathlib.Path, stamp: str):
+def steps(build: pathlib.Path, stamp: str, label: str = ""):
     yield "WEB-SW1", [sys.executable, str(TOOLS / "web_sw.py"), str(build / "index.service.worker.js")]
-    yield "WEB-VER", [sys.executable, str(TOOLS / "web_version.py"), str(build)] + ([stamp] if stamp else [])
+    yield "WEB-VER", [sys.executable, str(TOOLS / "web_version.py"), str(build)] + ([stamp] if stamp else []) + (["--label=" + label] if label else [])
     yield "MUSIC-LOAD", [sys.executable, str(TOOLS / "web_music.py"), str(build)]
 
 
@@ -45,8 +46,9 @@ def check(build: pathlib.Path) -> list:
     text = page.read_text(encoding="utf-8") if page.exists() else ""
     if not text:
         problems.append("index.html is missing")
-    if "__RW_BUILD__" in text:
-        problems.append("index.html still holds the __RW_BUILD__ placeholder")
+    for placeholder in ("__RW_BUILD__", "__RW_LABEL__"):
+        if placeholder in text:
+            problems.append("index.html still holds the %s placeholder" % placeholder)
     version = build / "version.json"
     if not version.exists():
         problems.append("version.json is missing")
@@ -72,6 +74,7 @@ def check(build: pathlib.Path) -> list:
 def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     stamp = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--stamp=")), "")
+    label = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--label=")), "")
     if len(args) != 1:
         print(__doc__.strip().split("\n\n")[-2], file=sys.stderr)
         return 2
@@ -82,7 +85,7 @@ def main() -> int:
     if "__RW_BUILD__" not in (build / "index.html").read_text(encoding="utf-8"):
         print("web_post: %s was already processed (its page is stamped): export again, then run this once" % build, file=sys.stderr)
         return 1
-    for name, command in steps(build, stamp):
+    for name, command in steps(build, stamp, label):
         if subprocess.run(command).returncode != 0:
             print("web_post: %s failed; the export is not ready to serve" % name, file=sys.stderr)
             return 1

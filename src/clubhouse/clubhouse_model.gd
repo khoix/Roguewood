@@ -347,8 +347,23 @@ static func latest(career: Dictionary, graph: Dictionary, limit: int = 3) -> Arr
 			if not names.is_empty() else "%s: %s." % [how, graph.get("gates", {}).get(gate, {}).get("name", gate)]
 		# UI-9: the board shows each unlock as its items' pictures and names over how it was won.
 		out.append({"gate": gate, "name": graph.get("gates", {}).get(gate, {}).get("name", gate), "text": text, "items": items.duplicate(), "item_names": names, "how": how,
-			"asset": _item_card(graph, items[0]) if not items.is_empty() else ""})
+			"asset": _item_card(graph, items[0]) if not items.is_empty() else award_asset(graph, source)})
 	return out
+
+## UI-95 (owner, 2026-12-10: "Should the house cleared one have an icon?"): an unlock
+## that adds no item shows what it awarded: a rival's first clear its plaque, a title
+## the League's trophy, a goal its ribbon ("" where there is none).
+static func award_asset(graph: Dictionary, source: String) -> String:
+	if source.begins_with("mastery:") or source.begins_with("mastery."):
+		return asset_id("ribbon", source.trim_prefix("mastery:"))
+	if source.begins_with("championship:") or graph.get("leagues", {}).has(source):
+		return asset_id("trophy", source.trim_prefix("championship:"))
+	if source.contains(":"):
+		var rival_id := source.get_slice(":", 1)
+		var rival: Dictionary = graph.get("rivals", {}).get(rival_id, {})
+		if rival.get("plaque", false): return asset_id("plaque", rival_id)
+		if not String(rival.get("league", "")).is_empty(): return asset_id("trophy", rival.league)
+	return ""
 
 static func _item_card(graph: Dictionary, id: String) -> String:
 	for item in graph.get("catalogue", {}).get("items", []):
