@@ -281,6 +281,7 @@ Base: `claude/roguewood-build` at the "Wave 18 closed" commit, once the owner ha
 ## Wave 18 close
 - **Wave 18 closed** (Claude, 2026-12-10), on `claude/roguewood-build` after PR #124:
   - **Codex's branch:** nothing new to merge (`codex/roguewood-build` at `251ef3f`, already in).
+  - **PR #125** "Wave 18 closed" (docs only; the last code commit `7a3dbba` passed CI #817): **open**, awaiting the owner's merge. No Wave 19 work is pushed until it merges.
   - **Full local matrix: 472 of 473 PASS** (2026-12-10; 197 test-minutes). The one failure is `export`: this container has no Linux export template (`linux_debug.x86_64`), so Godot refuses before it reads the project. CI installs it and runs `export` on every push (CI #817 on `7a3dbba` PASS). Owner agreed to exclude it from the local matrix on that ground.
   - **Done in Wave 18:** the Royal League live and complete (DC-R2 to DC-R4, E22-L04 with KIT-FIX, Royal's Nano art in three packs, AV-R4's effects and sound, its music); KIT-2 and KIT-1 (every League's kits from its own items, two title kits, kits carrying across Leagues); ROYAL-ACCESS (any two of the first three titles); the owner's play notes (PLAY-SPREAD, PIN-PICK, WEB-VER, FIRST-STRUCK, KIT-DEF, PERF-9, SPREAD-2, UI-95); the Web work (WEB-SIZE, MUSIC-LOAD with its loading screen and LOAD-FIX, WEB-POST and WEB-UTF8 for the production host, ABOUT-1, BETA-1); BAL-SEED (the balance simulation made deterministic).
   - **PRs:** #106 to #124, all merged.
