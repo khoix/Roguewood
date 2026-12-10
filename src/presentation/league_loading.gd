@@ -23,7 +23,7 @@ const LINES := {
 	"royal": ["The Herald is practising your name.", "Lord Tally is counting the counters.", "Mind the carpet. It's older than the kingdom.",
 		"The Duchess will see you shortly.", "Bow to the head pin. It insists.", "The crown jewels are on loan to the pins."],
 }
-const LINE_TIME := 4.0
+const LINE_TIME := 10.0 # owner, 2026-12-10: "give 10 seconds for each quote"
 
 signal play_now
 

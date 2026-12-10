@@ -80,7 +80,8 @@ self.addEventListener('activate', (event) => {
 		event.waitUntil(self.clients.claim());
 	}
 });
-async function musicTrack(request) {
+async function musicTrack(event) {
+	const request = event.request;
 	const cache = await caches.open(MUSIC_CACHE);
 	const stored = await cache.match(request);
 	if (stored) {
@@ -88,10 +89,16 @@ async function musicTrack(request) {
 	}
 	const response = await fetch(request);
 	if (response.ok) {
+		// The copy is stored while the game reads the track, never before: Safari can hold
+		// one branch of a split stream until the other is read, so waiting for the store
+		// first left the game's request hanging (owner's phone, 2026-12-10).
+		const copy = response.clone();
 		const path = new URL(request.url).pathname;
-		const older = (await cache.keys()).filter((k) => new URL(k.url).pathname === path);
-		await Promise.all(older.map((k) => cache.delete(k)));
-		await cache.put(request, response.clone()).catch(() => {});
+		event.waitUntil((async () => {
+			const older = (await cache.keys()).filter((k) => new URL(k.url).pathname === path);
+			await Promise.all(older.map((k) => cache.delete(k)));
+			await cache.put(request, copy);
+		})().catch(() => {}));
 	}
 	return isolated(response);
 }
@@ -105,7 +112,7 @@ self.addEventListener('fetch', (event) => {
 	const isCacheable = FULL_CACHE.some((v) => v === local) || (base === referrer && base.endsWith(CACHED_FILES[0]));
 	const scope = self.registration ? self.registration.scope : base;
 	if (!isNavigate && url.startsWith(scope) && url.slice(scope.length).startsWith('music/')) {
-		event.respondWith(musicTrack(event.request));
+		event.respondWith(musicTrack(event));
 		return;
 	}
 	if (isNavigate) {

@@ -41,3 +41,10 @@
 - Boss lanes are not pre-warmed (PERF-8's first-boss shader compiles remain).
 - A League's first visit downloads its track (about 3 MB) at the network's pace.
 - League art loading on the same screen (PACK-B) is not started.
+
+## W18-10a, LOAD-FIX (2026-12-10)
+Owner's play notes: "League loading screen just sits at halfway and never moves. Also, give 10 seconds for each quote."
+- `tools/web_sw.py` `musicTrack(event)`: the track goes to the game at once; its stored copy is written beside it (`event.waitUntil`). Before, the worker awaited `cache.put(clone)` first, which Safari can stall (a split stream held until its other branch is read).
+- `bootstrap.gd` `_run_loading`: the track's half of the ball's roll is the larger of the bytes read (when the size is known) and a creep, `0.9 × (1 − e^(−t/6))`.
+- `league_loading.gd`: `LINE_TIME` 10 s.
+- Not reproduced on a phone here; the next phone check is the proof.

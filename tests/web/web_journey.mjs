@@ -79,7 +79,16 @@ async function load(label, tap = true) {
   await page.goto(url, { waitUntil: "load" });
   // While the engine loads, the page shows its own loading screen (gone once the
   // engine starts, so it is read now).
-  const head = await page.evaluate(() => {
+  // WEB-VER's launch check may reload the page while this reads it: read the new page then.
+  const read = async (fn) => {
+    for (let i = 0; ; i++) {
+      try { return await page.evaluate(fn); } catch (e) {
+        if (i >= 3 || !/context was destroyed|navigation/i.test(String(e))) throw e;
+        await page.waitForLoadState("load");
+      }
+    }
+  };
+  const head = await read(() => {
     const splash = document.querySelector("#status-splash");
     const overlay = document.querySelector("#status");
     return {

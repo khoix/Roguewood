@@ -1208,7 +1208,9 @@ func _run_loading(screen_node: LeagueLoading, key: String) -> void:
 		var stage := clampf(float(maxi(frames, drawn)) / STAGE_FRAMES, 0.0, 1.0)
 		var state := String(music_fetch.state.get(key, "ready")) if Soundtrack.TRACKS.has(key) else "none"
 		if Soundtrack.has(key) or not Soundtrack.TRACKS.has(key): state = "ready"
-		var heard := 1.0 if state == "ready" else _fetch_fraction()
+		# While the track comes the ball keeps rolling: the bytes so far when the size is
+		# known, else a creep toward the pin (owner, 2026-12-10: it "just sits at halfway").
+		var heard := 1.0 if state == "ready" else maxf(_fetch_fraction(), 0.9 * (1.0 - exp(-seconds / 6.0)))
 		screen_node.progress = 0.5 * stage + 0.5 * heard
 		loading_log.drawn = drawn
 		loading_log.frames = frames
