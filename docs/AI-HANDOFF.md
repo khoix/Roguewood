@@ -354,7 +354,21 @@ Base: `claude/roguewood-build` at the "Wave 17 closed" commit. Codex merges it i
   - **PR #121** for W18-10b, WEB-POST (CI #810 PASS on `ec2e41c`): **merged** (owner, 2026-12-10; main `c34330e`). The owner's host is to call `web_post.py` from its exporter (instructions given to the owner's local agent).
   - **The owner's host runs WEB-POST** (owner, 2026-12-10): its exporter calls `python3 tools/web_post.py <scratch folder>` before the swap and keeps the previous build on a non-zero exit; on khoix.net `music/house.ogg?v=169634cd4255` answers 200 (audio/ogg, 3,124,769 bytes, sha256 matching), `version.json` matches the page (`c34330e-20261210034757`), the manifest is JSON. Its first build failed in `web_sw.py` on the host's Latin-1 locale and left the old build live.
   - [x] **W18-10c, WEB-UTF8, the Web scripts read and write UTF-8 whatever the locale** (DONE 2026-12-10; handoffs/MUSIC-LOAD.md): every `read_text()`/`write_text()` in `tools/web_*.py` passes `encoding="utf-8"`. Checked: a fresh export, `web_post.py` under an ASCII locale (`LC_ALL=C PYTHONCOERCECLOCALE=0 python3 -X utf8=0`) fails before (UnicodeDecodeError, byte 0xe2) and is ready to serve after; `web_textures.py --check` passes there and regenerating changes nothing.
-  - **PR #122** for W18-10c, WEB-UTF8 (CI #812 PASS on `b6a2d3d`): open.
+  - **PR #122** for W18-10c, WEB-UTF8 (CI #812 PASS on `b6a2d3d`): **merged** (owner, 2026-12-10; main `cd8671b`).
+  - **The owner's W18-8 phone check, 2026-12-10:**
+    - The pin picker and tally sounds are good, and so are the loading screens.
+    - Owner: "No significant lags observed". The Performance log they sent runs from 2026-12-07 to 2026-12-09 23:48. Its last WebGL context loss is on 2026-12-07, before PERF-9 merged (2026-12-09). The 12-09 entries show the known first-aim hitch at run start (0.4 to 0.8 s) and shop opens of 0.1 to 0.3 s. The log has no 2026-12-10 entries, so it says nothing of today's build (each site, khoix.net or github.io, keeps its own log).
+    - The owner asked for ABOUT-1 (W18-10d).
+  - [x] **W18-10d, ABOUT-1, the About page and the build version check** (DONE 2026-12-10; handoffs/ABOUT-1.md; about_test, JABOUT, JW01) (owner, 2026-12-10: "add a build version check. Also an about page to the hamburger menu where I can see version details"):
+    - The Clubhouse menu's About shows the version (WEB-VER's commit), the build time (UTC), platform, engine, graphics adapter, save formats and the page's last self-update.
+    - Opening it checks the server's `version.json`: latest, newer (Update Now: saves the settings, then WEB-VER's reload path) or offline. An unstamped build says it doesn't check.
+    - The head include's `rw-version` script now gives `rwCheckVersion()` and `rwUpdateNow()` beside its unchanged launch check.
+    - Checked:
+      - unit and JABOUT (plain and rendered), in portrait and landscape;
+      - JW01's Update Now reloads once into the server's build, keeping the data; offline is reported;
+      - J11, J11ART, JDATA, JTUT, JUI87, JLOAD and content pass;
+      - the mutations fail JABOUT.
+  - **PR #123** for W18-10d, ABOUT-1 (CI #814 PASS on `02a9571`): open.
   - [ ] **W18-11, close Wave 18** (last): Codex's branch merged if anything is new, the full local matrix, the closing record.
 
 ## Wave 17 close

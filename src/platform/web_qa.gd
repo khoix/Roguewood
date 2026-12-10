@@ -20,7 +20,7 @@ static func requested() -> bool:
 func _process(delta: float) -> void:
 	_clock += delta
 	var status := snapshot()
-	var key := "%s|%s|%d|%s|%s" % [status.screen, status.get("state", ""), int(status.get("history", 0)), JSON.stringify(status.get("data", {})), str(status.get("loading", {}).get("shown", false))]
+	var key := "%s|%s|%d|%s|%s" % [status.screen, status.get("state", ""), int(status.get("history", 0)), JSON.stringify(status.get("data", {})) + JSON.stringify(status.get("about", {})), str(status.get("loading", {}).get("shown", false))]
 	if key != _last or _clock >= 1.0:
 		_last = key
 		_clock = 0.0
@@ -67,6 +67,15 @@ func snapshot() -> Dictionary:
 			var button: Button = pair[1]
 			data[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center()), "text": button.text}
 		out.data = data
+	# ABOUT-1: the menu's About page, its details and its update check.
+	if shell.club_about != null:
+		var page = shell.club_about
+		var about := {"shown": page.is_visible_in_tree(), "version": page.row("Version"), "built": page.row("Built"), "last": page.row("Last update"),
+			"platform": page.row("Platform"), "status": page.status.text}
+		for pair in [["entry", shell.club_menu_list.get_node("ClubAbout")], ["action", page.action], ["back", page.back]]:
+			var button: Button = pair[1]
+			about[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center()), "text": button.text, "disabled": button.disabled}
+		out.about = about
 	var lab = shell.lab
 	if lab != null and is_instance_valid(lab) and lab.lane != null:
 		out.state = lab.state

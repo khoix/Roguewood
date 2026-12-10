@@ -388,7 +388,8 @@ try {
   const built = await page.evaluate(() => window.rwBuild);
   const served = root ? JSON.parse(fs.readFileSync(path.join(root, "version.json"), "utf8")).build : "";
   check(root && built && built === served && !built.startsWith("_"), `WEB-VER: the page knows its build, as version.json does (${built} / ${served})`);
-  const next = built + "-next";
+  // Later builds keep the stamp's shape ("<commit>-<UTC time>"), as the About page reads it.
+  const next = built.replace(/\d{14}$/, "20991231235959");
   const indexFile = path.join(root, "index.html");
   fs.writeFileSync(indexFile, fs.readFileSync(indexFile, "utf8").replace(built, next));
   fs.writeFileSync(path.join(root, "version.json"), JSON.stringify({ build: next }));
@@ -401,11 +402,49 @@ try {
     `WEB-VER: the stored page, older than the deploy, reloads once into the current build (${JSON.stringify(seen)}, ${navigations} loads)`);
   check(updated.s.continue.visible && updated.s.runs === 7, `WEB-VER: the reload keeps the player's data (Continue ${updated.s.continue.visible}, ${updated.s.runs} runs)`);
   // A server whose page still lags its version.json reloads once, then plays on: no loop.
-  fs.writeFileSync(path.join(root, "version.json"), JSON.stringify({ build: next + "-ahead" }));
+  const ahead = built.replace(/^[^-]+/, "abc1234").replace(/\d{14}$/, "21000101000000");
+  fs.writeFileSync(path.join(root, "version.json"), JSON.stringify({ build: ahead }));
   navigations = 0;
   const steady = await load("a lagging server");
   const lagging = await page.evaluate(() => window.rwBuild);
   check(steady.s.screen === "menu" && lagging === next && navigations === 2, `WEB-VER: a lagging server gets one reload, never a loop (${navigations} loads, build ${lagging})`);
+  // ABOUT-1 (owner, 2026-12-10: "add a build version check. Also an about page to the
+  // hamburger menu where I can see version details"): the menu's About page gives this
+  // build and checks the server as it opens; Update Now reloads into the server's build.
+  const short = (stamp) => stamp.split("-").slice(0, -1).join("-");
+  await click(steady.s.menu.at);
+  s = await waitFor((s) => s.about && s.about.entry.visible, "the Clubhouse menu lists About", 15000);
+  await click(s.about.entry.at);
+  s = await waitFor((s) => s.about.shown && s.about.action.text === "Update Now", "About finds the newer build", 15000);
+  await page.screenshot({ path: path.join(outDir, "web_about_update.png") });
+  check(s.about.version === short(next) && s.about.built === "31 Dec 2099, 23:59 UTC" && s.about.last === "" && s.about.platform === "Web · browser tab",
+    `ABOUT-1: About gives this build, when it was built, and the platform; the lagging server's reload, which did not land, is no update (${JSON.stringify([s.about.version, s.about.built, s.about.last, s.about.platform])})`);
+  check(s.about.status === "A newer version is ready (abc1234).", `ABOUT-1: opening About checks the server and names its newer build (${s.about.status})`);
+  // The server catches up; Update Now reloads once into its build, keeping the data.
+  fs.writeFileSync(indexFile, fs.readFileSync(indexFile, "utf8").replace(next, ahead));
+  navigations = 0;
+  status = null;
+  await click(s.about.action.at);
+  s = await waitFor((s) => s.screen === "title" && s.title.visible, "Update Now reloads into the new build", 120000);
+  await page.waitForTimeout(300);
+  await click(s.title.at);
+  s = await waitFor((s) => s.screen === "menu", "the updated game's Clubhouse", 15000);
+  const updatedTo = await page.evaluate(() => ({ build: window.rwBuild, stale: localStorage.getItem("rw.staleSeen") }));
+  check(updatedTo.build === ahead && updatedTo.stale === `${next} -> ${ahead}` && navigations === 1 && s.runs === 7,
+    `ABOUT-1: Update Now reloads once into the server's build, keeping the player's data (${JSON.stringify(updatedTo)}, ${navigations} loads, ${s.runs} runs)`);
+  await click(s.menu.at);
+  s = await waitFor((s) => s.about && s.about.entry.visible, "the menu again", 15000);
+  await click(s.about.entry.at);
+  s = await waitFor((s) => s.about.shown && s.about.status === "You have the latest version.", "About after the update", 15000);
+  check(s.about.version === "abc1234" && s.about.action.text === "Check Again" && s.about.last === `${short(next)} → abc1234`,
+    `ABOUT-1: the updated build is the latest, and names the update (${s.about.version}, ${s.about.status}, ${s.about.last})`);
+  // Offline, Check Again says it could not reach the server.
+  await page.context().setOffline(true);
+  await click(s.about.action.at);
+  s = await waitFor((s) => s.about.status.startsWith("Couldn't reach the server"), "About offline", 15000);
+  await page.screenshot({ path: path.join(outDir, "web_about_offline.png") });
+  check(s.about.action.text === "Check Again", `ABOUT-1: offline, the check says so (${s.about.status})`);
+  await page.context().setOffline(false);
   if (injectFailure) check(false, "Injected diagnostic failure");
 } catch (e) {
   if (!failures.length) check(false, String(e));

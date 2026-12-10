@@ -350,6 +350,9 @@ CONTENT["JKIT1"] = "house"
 # MUSIC-LOAD (W18-10): the League's loading screen and its fetched track, as on the Web.
 JOURNEYS["JLOAD"] = ("res://tests/league_loading_journey.gd", "ROGUEWOOD_JLOAD_OK", "artifacts/music-load/journey", (), 600, ["--fixed-fps", "60"])
 CONTENT["JLOAD"] = "house"
+# ABOUT-1: the Clubhouse menu's About page, its version details and update check.
+JOURNEYS["JABOUT"] = ("res://tests/about_journey.gd", "ROGUEWOOD_JABOUT_OK", "artifacts/about", ("about_native", "about_update", "about_landscape"), 300, [])
+CONTENT["JABOUT"] = "house"
 # Wave 2: retain the complete J11 flow and add Clubhouse art/layout assertions.
 JOURNEYS["J11ART"] = ("res://tests/art_club_journey.gd", "ROGUEWOOD_J11_OK", "artifacts/e16-art/native",
     ("clubhouse_locked_720", "clubhouse_mastered_1280", "clubhouse_trophies_bottom_720", "clubhouse_discovered_1280"), 1200, ["--fixed-fps", "60"])
