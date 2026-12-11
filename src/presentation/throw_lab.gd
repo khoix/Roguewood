@@ -189,6 +189,9 @@ var _kept_last_frame := ""
 var frame_mods: Dictionary = {} # roll index -> ball modification of the thrown card
 var frame_growth: Dictionary = {} # E18-C22: roll index -> the thrown card's growth
 var match_mended := false # E18-C26: a Quick Fix lifted Rust for the rest of this match
+## E18-C34: the Ghost Line's previous line, the match's last roll on it (LaneSpec
+## ghost samples); empty at a match's start, saved with the attempt.
+var ghost_path: Array = []
 var run: RunInventory
 var shop: Shop
 var shop_panel: ShopPanel
@@ -959,6 +962,7 @@ func _new_roll(save: bool = true) -> void:
 	lane.name = "Lane"
 	_viewport.add_child(lane)
 	lane.lane_condition = division.current().get("lane_condition", "lane.house")
+	lane.ghost_path = ghost_path.duplicate()
 	_arm_lane_rules()
 	var setup_at := Time.get_ticks_usec()
 	lane.setup(rack, _dressing, ItemPhysics.profiles(_catalogue, run.loadout().pins))
@@ -968,6 +972,7 @@ func _new_roll(save: bool = true) -> void:
 		league_theme.dress_lane(lane, lane.lane_condition)
 	else: # E18-C29: a lane drawn in code needs no theme (Royal's, on its fixture League)
 		LeagueTheme.dress_code_finish(lane, lane.lane_condition)
+	LeagueTheme.show_ghost_path(lane, ghost_path) # E18-C34: the previous line on the Ghost Line
 	share_shaders(lane)
 	if old_lane:
 		# Materials dressed onto the lane after this point (ball art, pin identities
@@ -1270,6 +1275,8 @@ func _cancel(reason: String) -> void:
 
 func _on_roll_finished(report: Dictionary) -> void:
 	frame_reports.append(report)
+	if report.has("ghost_path"): # E18-C34: the next roll's Ghost Line
+		ghost_path = report.ghost_path.duplicate()
 	history.append(report)
 	pending_launch = {}
 	_checkpoint("roll_resolved")
@@ -1491,6 +1498,7 @@ func _next_practice_game() -> void:
 	_advance_frame()
 	match_number += 1
 	match_mended = false
+	ghost_path = []
 	match_frame = 1
 	division.next_match()
 	equipment.start_match()
@@ -1529,7 +1537,7 @@ func _open_shop() -> void:
 			_save_career()
 			shop_message += " First clear: " + rival.first_clear.text
 	run.drop_consumed(equipment.exhausted.duplicate())
-	settlement = run.settle_match(int(division.results[-1].frames))
+	settlement = run.settle_match(int(division.results[-1].frames), RivalRules.frozen(division.rules())) # E18-C34: Charm Freeze
 	shop.open_visit(run, division.division_number() + (1 if division.division_cleared() else 0))
 	if shop.visit == 1 and content.has("tutorial_offers"):
 		_fix_offers(content.tutorial_offers)
@@ -1569,6 +1577,7 @@ func _start_next_match() -> void:
 	_advance_frame()
 	match_number += 1
 	match_mended = false
+	ghost_path = []
 	match_frame = 1
 	division.next_match()
 	if settings.equipment != _equipment_model or _equipment_model == "direct":
@@ -1872,7 +1881,7 @@ func _checkpoint(phase: String) -> void:
 			"score": s.result.score, "income": s.income, "match_over": s.match_over, "match_won": s.match_won, "frame_number": s.frame_number}
 	var lab := {"frame_number": frame_number, "roll_index": roll_index, "match_number": match_number, "match_frame": match_frame,
 		"total_score": total_score, "launch_serial": _launch_serial, "rack": rack, "frame_reports": frame_reports,
-		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "match_mended": match_mended, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
+		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "match_mended": match_mended, "ghost_path": ghost_path, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
 		"settlement": settlement, "last_scored": last_scored, "pending": pending_launch if phase == "committed" else null,
 		"result": _result_view if phase == "division_over" else null}
 	var saving := Time.get_ticks_usec()
@@ -1922,6 +1931,7 @@ func _restore(payload: Dictionary) -> void:
 	frame_mods = lab.frame_mods
 	frame_growth = lab.get("frame_growth", {})
 	match_mended = bool(lab.get("match_mended", false))
+	ghost_path = lab.get("ghost_path", [])
 	_kept_last_frame = lab.kept_last_frame
 	_equipment_model = lab.equipment_model
 	settlement = lab.settlement if lab.settlement is Dictionary else {}
@@ -2679,7 +2689,7 @@ func _compose_status() -> void:
 			if not RivalRules.ball_allowed(active_rules(), "ball.hook"):
 				status.text += "\nHouse Rules: Only the House Ball may be thrown; tactical cards are allowed."
 			for rule in active_rules():
-				if RivalRules.kind(rule) in ["hook_scale", "lane_width", "ring_scale", "no_item_income", "pin_value_scale", "no_mods", "single_roll", "first_pin_required", "mult_cap"]:
+				if RivalRules.kind(rule) in ["hook_scale", "lane_width", "ring_scale", "no_item_income", "pin_value_scale", "no_mods", "single_roll", "first_pin_required", "mult_cap", "silence", "charm_freeze", "fading"]:
 					var said := RivalRules.summary(rule).split(" — ", true, 1)
 					status.text += "\n" + (said[0] + ": " + Sentence.cap(said[1]) if said.size() == 2 else said[0])
 			if lane != null and lane.lane_condition.begins_with("lane_condition.") and lane.lane_condition != "lane_condition.house_oil":
@@ -2786,7 +2796,7 @@ func _describe(report: Dictionary) -> String:
 ## roll will meet it: its condition and the rules in force that change the roll.
 func open_lane() -> void:
 	if state not in ["aim", "frame_done"] or lane == null: return
-	lane_view.open(LaneView.spec(lane.lane_condition, lane_rules(), lane_name(), lane_notes()))
+	lane_view.open(LaneView.spec(lane.lane_condition, lane_rules(), lane_name(), lane_notes(), ghost_path))
 
 ## The lane condition's name ("House Oil" for the standard lane).
 func lane_name() -> String:

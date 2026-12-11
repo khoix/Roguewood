@@ -173,6 +173,59 @@ const CROWN_START_F := 4.572 # 15 ft
 const CROWN_END_F := 13.716 # 45 ft
 const CROWN_GAIN := 0.6 # m/s² per metre off the centre line
 
+## Spectral lane conditions (E18-C34, owner 2026-12-11). The Mirror Line is a silvered
+## line across the lane at MIRROR_F: when the ball crosses it, its side spin (the spin
+## about its line of travel) reverses, keeping its size, once a roll; a hook that has
+## begun bends back the other way, and a straight ball runs on unchanged. It sits past
+## the oil (40 ft), where a hook has started: on the oil there is almost no hook, so a
+## line there would only mirror the whole hook rather than bend it back.
+## The Ghost Line remembers the match's previous roll: from 20 to 45 ft the ball is
+## pulled sideways toward that roll's line at the same distance, at GHOST_GAIN m/s² per
+## metre apart, damped toward that line's own sideways speed (GHOST_DAMP per second) so
+## it settles onto the line rather than swinging past it, capped at GHOST_MAX m/s²,
+## whatever its mass. The previous line is the
+## ball's lateral offset sampled every GHOST_STEP from GHOST_START_F (ghost_samples());
+## the match's first roll has none and plays as House Oil. The oil and hook are
+## unchanged on both.
+const MIRROR := "lane_condition.mirror"
+const GHOST_LINE := "lane_condition.ghost_line"
+const MIRROR_F := 12.8016 # 42 ft: 2 ft past the oil (measured, E18-C34)
+const GHOST_START_F := 6.096 # 20 ft
+const GHOST_END_F := 13.716 # 45 ft
+const GHOST_STEP := 0.3048 # one sample a foot: 26 from 20 to 45 ft
+const GHOST_GAIN := 2.0 # m/s² per metre between the ball and the previous line
+const GHOST_DAMP := 2.8 # per second, toward the previous line's sideways speed (about critical)
+const GHOST_MAX := 0.2 # m/s²
+
+## How many samples a Ghost Line path holds.
+static func ghost_samples() -> int:
+	return int(round((GHOST_END_F - GHOST_START_F) / GHOST_STEP)) + 1
+
+## The previous roll's lateral offset at forward distance f, from its sampled path
+## (NAN outside the Ghost Line's zone or past the path's end).
+static func ghost_target(path: Array, f: float) -> float:
+	if path.is_empty() or f < GHOST_START_F or f >= GHOST_END_F:
+		return NAN
+	var at := (f - GHOST_START_F) / GHOST_STEP
+	var i := int(floor(at))
+	if i + 1 >= path.size():
+		return float(path[-1]) if i < path.size() else NAN
+	return lerpf(float(path[i]), float(path[i + 1]), at - i)
+
+## The Ghost Line's pull on a ball at (f, x), moving at `velocity` (m/s, world axes),
+## of the given mass toward `path` (zero on another lane, off the lane's surface,
+## outside the zone or with no path).
+static func ghost_force(condition: String, path: Array, f: float, x: float, velocity: Vector3, mass: float) -> Vector3:
+	if condition != GHOST_LINE or absf(x) > LANE_HALF_WIDTH:
+		return Vector3.ZERO
+	var target := ghost_target(path, f)
+	if is_nan(target):
+		return Vector3.ZERO
+	var ahead := ghost_target(path, f + 0.05)
+	var slope := 0.0 if is_nan(ahead) else (ahead - target) / 0.05
+	var drift := slope * -velocity.z - velocity.x # the line's sideways speed less the ball's
+	return Vector3(clampf(GHOST_GAIN * (target - x) + GHOST_DAMP * drift, -GHOST_MAX, GHOST_MAX) * mass, 0.0, 0.0)
+
 ## True when a ball at forward distance f and lane offset x is on Brass Inlay's strip.
 static func on_inlay(condition: String, f: float, x: float) -> bool:
 	return condition == INLAY and f < INLAY_END_F and absf(x) <= INLAY_HALF_WIDTH

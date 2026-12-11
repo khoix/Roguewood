@@ -1,0 +1,539 @@
+{
+  "schema_version": 1,
+  "batch": "E18-C34 fixture",
+  "note": "Test registry for the spectral_c34 content set (J03C34 only): the production registry (content/career/unlocks.json) plus the fixture League. qa.py content checks that everything else matches production.",
+  "leagues": [
+    {
+      "id": "league.house",
+      "name": "House League",
+      "content_set": "house",
+      "access": [],
+      "championship": {
+        "gates": [
+          "gate.house_champion"
+        ],
+        "text": "House League champion trophy for the Clubhouse shelf."
+      }
+    },
+    {
+      "id": "league.neon",
+      "name": "Neon League",
+      "content_set": "neon",
+      "access": [],
+      "championship": {
+        "gates": [
+          "gate.neon_champion"
+        ],
+        "text": "Neon League champion trophy for the Clubhouse shelf."
+      }
+    },
+    {
+      "id": "league.salvage",
+      "name": "Salvage League",
+      "content_set": "salvage",
+      "access": [],
+      "championship": {
+        "gates": [
+          "gate.salvage_champion"
+        ],
+        "text": "Salvage League champion trophy for the Clubhouse shelf."
+      }
+    },
+    {
+      "id": "league.royal",
+      "name": "Royal League",
+      "content_set": "royal",
+      "access": [
+        "gate.house_champion",
+        "gate.neon_champion",
+        "gate.salvage_champion"
+      ],
+      "access_count": 2,
+      "championship": {
+        "gates": [
+          "gate.royal_champion"
+        ],
+        "text": "Royal League champion trophy for the Clubhouse shelf."
+      }
+    },
+    {
+      "id": "league.house_campaign",
+      "name": "House Campaign",
+      "content_set": "campaign",
+      "access": [],
+      "championship": {
+        "gates": [
+          "gate.house_campaign_champion"
+        ],
+        "text": "House Campaign champion trophy for the Clubhouse shelf."
+      },
+      "provisional_rivals": true
+    },
+    {
+      "id": "league.spectral_c34",
+      "name": "Spectral League (E18-C34 fixture)",
+      "content_set": "spectral_c34",
+      "access": [],
+      "championship": {
+        "gates": [],
+        "text": "Fixture League: No title."
+      }
+    }
+  ],
+  "gates": [
+    {
+      "id": "gate.surveyor_cleared",
+      "kind": "boss",
+      "name": "The Surveyor cleared"
+    },
+    {
+      "id": "gate.custodian_cleared",
+      "kind": "boss",
+      "name": "The Custodian cleared"
+    },
+    {
+      "id": "gate.proprietor_cleared",
+      "kind": "boss",
+      "name": "The Proprietor cleared"
+    },
+    {
+      "id": "gate.old_lou_cleared",
+      "kind": "boss",
+      "name": "Old Lou cleared"
+    },
+    {
+      "id": "gate.house_champion_cleared",
+      "kind": "boss",
+      "name": "The House champion cleared"
+    },
+    {
+      "id": "gate.house_champion",
+      "kind": "championship",
+      "name": "House League champion"
+    },
+    {
+      "id": "gate.house_campaign_champion",
+      "kind": "championship",
+      "name": "House Campaign champion"
+    },
+    {
+      "id": "gate.slick_cleared",
+      "kind": "boss",
+      "name": "Slick cleared"
+    },
+    {
+      "id": "gate.laser_lena_cleared",
+      "kind": "boss",
+      "name": "Laser Lena cleared"
+    },
+    {
+      "id": "gate.dj_flicker_cleared",
+      "kind": "boss",
+      "name": "DJ Flicker cleared"
+    },
+    {
+      "id": "gate.neon_champion_cleared",
+      "kind": "boss",
+      "name": "The Neon champion cleared"
+    },
+    {
+      "id": "gate.neon_champion",
+      "kind": "championship",
+      "name": "Neon League champion"
+    },
+    {
+      "id": "gate.miser_moll_cleared",
+      "kind": "boss",
+      "name": "Miser Moll cleared"
+    },
+    {
+      "id": "gate.grimewell_cleared",
+      "kind": "boss",
+      "name": "Grimewell cleared"
+    },
+    {
+      "id": "gate.scrapjack_cleared",
+      "kind": "boss",
+      "name": "Scrapjack cleared"
+    },
+    {
+      "id": "gate.salvage_champion_cleared",
+      "kind": "boss",
+      "name": "The Salvage champion cleared"
+    },
+    {
+      "id": "gate.salvage_champion",
+      "kind": "championship",
+      "name": "Salvage League champion"
+    },
+    {
+      "id": "gate.lord_tally_cleared",
+      "kind": "boss",
+      "name": "Lord Tally cleared"
+    },
+    {
+      "id": "gate.herald_cleared",
+      "kind": "boss",
+      "name": "The Herald cleared"
+    },
+    {
+      "id": "gate.duchess_cleared",
+      "kind": "boss",
+      "name": "The Duchess cleared"
+    },
+    {
+      "id": "gate.royal_champion_cleared",
+      "kind": "boss",
+      "name": "The Royal champion cleared"
+    },
+    {
+      "id": "gate.royal_champion",
+      "kind": "championship",
+      "name": "Royal League champion"
+    },
+    {
+      "id": "gate.mastery_spare_hand",
+      "kind": "mastery",
+      "name": "Spare Hand"
+    },
+    {
+      "id": "gate.mastery_true_curve",
+      "kind": "mastery",
+      "name": "True Curve"
+    },
+    {
+      "id": "gate.mastery_mixed_rack",
+      "kind": "mastery",
+      "name": "Mixed Rack"
+    },
+    {
+      "id": "gate.mastery_controlled_curve",
+      "kind": "mastery",
+      "name": "Controlled Curve"
+    },
+    {
+      "id": "gate.mastery_both_halves",
+      "kind": "mastery",
+      "name": "Both Halves"
+    },
+    {
+      "id": "gate.mastery_rebound_rescue",
+      "kind": "mastery",
+      "name": "Rebound Rescue"
+    },
+    {
+      "id": "gate.mastery_mixed_metal",
+      "kind": "mastery",
+      "name": "Mixed Metal"
+    },
+    {
+      "id": "gate.mastery_full_kit",
+      "kind": "mastery",
+      "name": "Full Kit"
+    },
+    {
+      "id": "gate.mastery_rust_proof",
+      "kind": "mastery",
+      "name": "Rust Proof"
+    },
+    {
+      "id": "gate.mastery_head_of_the_table",
+      "kind": "mastery",
+      "name": "Head of the Table"
+    },
+    {
+      "id": "gate.mastery_one_shot",
+      "kind": "mastery",
+      "name": "One Shot"
+    },
+    {
+      "id": "gate.mastery_crown_jewels",
+      "kind": "mastery",
+      "name": "Crown Jewels"
+    }
+  ],
+  "objectives": [
+    {
+      "id": "mastery.spare_hand",
+      "name": "Spare Hand",
+      "text": "Convert 10 spares across your Career.",
+      "metric": "spares",
+      "threshold": 10,
+      "scope": "career",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_spare_hand"
+      ],
+      "reward": "Spare Hand ribbon for the trophy shelf."
+    },
+    {
+      "id": "mastery.true_curve",
+      "name": "True Curve",
+      "text": "Strike with a curved roll three times in one run.",
+      "metric": "curved_strikes",
+      "threshold": 3,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_true_curve"
+      ],
+      "reward": "True Curve ribbon for the trophy shelf; Banana Ball and Spin Wax join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.mixed_rack",
+      "name": "Mixed Rack",
+      "text": "Knock down pins of three different materials in one run.",
+      "metric": "pin_materials",
+      "threshold": 3,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_mixed_rack"
+      ],
+      "reward": "Mixed Rack ribbon for the trophy shelf; Keystone joins the shop pool from your next run."
+    },
+    {
+      "id": "mastery.controlled_curve",
+      "name": "Controlled Curve",
+      "text": "Strike with a curved roll released sweet or perfect three times in one run.",
+      "metric": "controlled_curves",
+      "threshold": 3,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_controlled_curve"
+      ],
+      "reward": "Controlled Curve ribbon for the trophy shelf; Comet Ball, Metronome and Steady Hand join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.both_halves",
+      "name": "Both Halves",
+      "text": "On a Two-Tone lane, strike once from each half in one run: Once with the ball left of centre at 34 ft, once right of it.",
+      "metric": "two_tone_halves",
+      "threshold": 2,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_both_halves"
+      ],
+      "reward": "Both Halves ribbon for the trophy shelf; Compass Pin, Split Pattern, Dry Run and Long Game join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.rebound_rescue",
+      "name": "Rebound Rescue",
+      "text": "Turn three rebounds off the gutter edge into a spare or strike across your Career.",
+      "metric": "rescues",
+      "threshold": 3,
+      "scope": "career",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_rebound_rescue"
+      ],
+      "reward": "Rebound Rescue ribbon for the trophy shelf; Second Chance joins the shop pool from your next run."
+    },
+    {
+      "id": "mastery.mixed_metal",
+      "name": "Mixed Metal",
+      "text": "Knock down pins of four different materials in one run.",
+      "metric": "pin_materials",
+      "threshold": 4,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_mixed_metal"
+      ],
+      "reward": "Mixed Metal ribbon for the trophy shelf; Alloy Pin and Mixed Bag join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.full_kit",
+      "name": "Full Kit",
+      "text": "Strike three times in one run with five or more modified pins on the rack.",
+      "metric": "modded_strikes",
+      "threshold": 3,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_full_kit"
+      ],
+      "reward": "Full Kit ribbon for the trophy shelf; Shared, Rebuild and Full Kit join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.rust_proof",
+      "name": "Rust Proof",
+      "text": "Strike three times under Rust in one run.",
+      "metric": "rust_strikes",
+      "threshold": 3,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_rust_proof"
+      ],
+      "reward": "Rust Proof ribbon for the trophy shelf; Mended, Rust Proof and Scrap Pile join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.head_of_the_table",
+      "name": "Head of the Table",
+      "text": "Have the head pin fall first in 10 frames of one run.",
+      "metric": "head_first",
+      "threshold": 10,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_head_of_the_table"
+      ],
+      "reward": "Head of the Table ribbon for the trophy shelf; the Orb Ball and Chamberlain join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.one_shot",
+      "name": "One Shot",
+      "text": "Strike five times under One and Done in one run.",
+      "metric": "one_and_done_strikes",
+      "threshold": 5,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_one_shot"
+      ],
+      "reward": "One Shot ribbon for the trophy shelf; Single Combat and Grace join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.crown_jewels",
+      "name": "Crown Jewels",
+      "text": "Strike with a Ruby, a Gold and a Throne Pin all on the rack.",
+      "metric": "crown_strikes",
+      "threshold": 1,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_crown_jewels"
+      ],
+      "reward": "Crown Jewels ribbon for the trophy shelf; the Signet Pin, Regalia and Royal Mint join the shop pool from your next run."
+    }
+  ],
+  "counters": {
+    "boss_rule.dead_straight": [
+      "straight",
+      "strike",
+      "power",
+      "precision",
+      "retrigger"
+    ],
+    "boss_rule.clean_sweep": [
+      "strike",
+      "spare",
+      "clearing"
+    ],
+    "boss_rule.oil_slick": [
+      "straight",
+      "precision",
+      "power"
+    ],
+    "boss_rule.heavy_set": [
+      "power",
+      "spare",
+      "strike"
+    ],
+    "boss_rule.frugal_house": [
+      "mult",
+      "value",
+      "baseline"
+    ],
+    "boss_rule.house_rules": [
+      "straight",
+      "baseline",
+      "house"
+    ],
+    "boss_rule.charm_freeze": [
+      "mult",
+      "value"
+    ],
+    "boss_rule.narrow_lane": [
+      "precision",
+      "straight"
+    ],
+    "boss_rule.one_and_done": [
+      "strike",
+      "standing"
+    ],
+    "boss_rule.mult_cap": [
+      "value",
+      "growth",
+      "glass"
+    ],
+    "boss_rule.dull_pins": [
+      "mult",
+      "strike"
+    ],
+    "boss_rule.house_pins": [
+      "mult",
+      "strike",
+      "retrigger"
+    ],
+    "boss_rule.strobe": [
+      "straight",
+      "power",
+      "value"
+    ],
+    "boss_rule.rust": [
+      "baseline",
+      "mult",
+      "value"
+    ],
+    "boss_rule.court_order": [
+      "precision",
+      "positional",
+      "accuracy"
+    ],
+    "boss_rule.silence": [
+      "value",
+      "mult",
+      "straight"
+    ],
+    "boss_rule.fading": [
+      "spare",
+      "standing",
+      "open"
+    ],
+    "boss_rule.brittle_rack": [
+      "baseline",
+      "economy",
+      "value"
+    ],
+    "boss_rule.blast_doors": [
+      "power",
+      "precision",
+      "accuracy"
+    ],
+    "boss_rule.pressure_gauge": [
+      "mult",
+      "strike",
+      "growth"
+    ]
+  },
+  "cosmetics": [
+    {
+      "id": "deco.club_sign",
+      "name": "Restored club sign",
+      "text": "The sign over the door lights up again.",
+      "requires": {
+        "first_clears": 1
+      }
+    },
+    {
+      "id": "deco.lane_trim",
+      "name": "Brass lane trim",
+      "text": "Polished trim along the lanes.",
+      "requires": {
+        "mastery": 1
+      }
+    },
+    {
+      "id": "deco.trophy_case",
+      "name": "Trophy case",
+      "text": "A glass case for your League titles.",
+      "requires": {
+        "championships": 1
+      }
+    }
+  ]
+}

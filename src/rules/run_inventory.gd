@@ -356,9 +356,13 @@ func apply_frame(result: Dictionary, frame: Dictionary) -> Array:
 	return grown
 
 ## Completed-match growth: every owned Charm with a match_end grow_value effect.
-func grow_after_match() -> Array:
+## Under Charm Freeze (`frozen`, E18-C34) the leftmost Charm did nothing in the match,
+## so it does not grow either.
+func grow_after_match(frozen: bool = false) -> Array:
 	var grown: Array = []
 	for i in charms.size():
+		if frozen and i == 0:
+			continue
 		for effect in item(charms[i].item_id).get("effects", []):
 			if effect.trigger == "match_end" and effect.op == "grow_value":
 				charms[i].growth = int(charms[i].get("growth", 0)) + int(effect.amount)
@@ -367,13 +371,13 @@ func grow_after_match() -> Array:
 
 ## Match end: growth for the completed match, interest on the balance held, then
 ## the match payout. Returns the summary.
-func settle_match(frames_used: int) -> Dictionary:
+func settle_match(frames_used: int, frozen: bool = false) -> Dictionary:
 	var earned := 0
 	for row in ledger:
 		if row.match == match_number and row.kind == "item_income":
 			earned += int(row.amount)
 	var summary := {"match": match_number, "balance_before": money, "interest": Upgrades.interest(money, self),
-		"payout": Economy.match_payout(frames_used), "item_income": earned, "grown": grow_after_match()}
+		"payout": Economy.match_payout(frames_used), "item_income": earned, "grown": grow_after_match(frozen)}
 	credit(summary.interest, "interest")
 	credit(summary.payout, "payout")
 	summary.balance = money

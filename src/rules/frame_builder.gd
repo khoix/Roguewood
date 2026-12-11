@@ -196,7 +196,7 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		frame_context["pin_value_scale"] = float(context.pin_value_scale)
 	if not context.get("rival_rules", []).is_empty():
 		frame_context["rival_rules"] = context.rival_rules.duplicate()
-	for key in ["single_roll", "first_pin_required"]: # E18-C29: One and Done, Court Order
+	for key in ["single_roll", "first_pin_required", "silence", "charm_freeze", "fading"]: # E18-C29: One and Done, Court Order; E18-C34: Spectral's
 		if bool(context.get(key, false)):
 			frame_context[key] = true
 	if context.has("mult_cap"): # E18-C29: Mult Cap

@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[ext_resource type="Shader" path="res://assets/leagues/spectral/lane.gdshader" id="1"]
+[resource]
+shader = ExtResource("1")
+shader_parameter/finish = 2
+shader_parameter/oil_end_f = 12.192
+shader_parameter/deck_start_f = 17.288
+shader_parameter/mirror_f = 12.8016
+shader_parameter/ghost_start_f = 6.096
+shader_parameter/ghost_end_f = 13.716
+shader_parameter/ghost_step = 0.3048
+shader_parameter/ghost_count = 0

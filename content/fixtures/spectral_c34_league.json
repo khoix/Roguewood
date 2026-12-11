@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "id": "league.spectral_c34",
+  "name": "Spectral League (E18-C34 fixture)",
+  "batch": "E18-C34",
+  "note": "Test fixture for J03C34 only (--content=spectral_c34): Hush (Silence) on the Mirror Line, the Winter Widow (Charm Freeze) on the Ghost Line, then the Wisp (Fading) on the Mirror Line, with Wood pins, a deck of two Echo Balls (always in the hand, so Silence has a retrigger to stop) and low targets so assist strikes reach every boss; each boss asks for two frames (the journey seats two Patient Investors before the Widow, to see the leftmost one neither score nor grow). The rivals are spectral.json's, without Career rewards. Not a League players see; the real Spectral League goes live after its item batches.",
+  "kit": {
+    "id": "kit.house",
+    "name": "House Kit",
+    "pins": [
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood"
+    ],
+    "deck": [
+      "ball.echo",
+      "ball.echo"
+    ],
+    "money": 6
+  },
+  "divisions": [
+    {
+      "schema_version": 1,
+      "division": 1,
+      "name": "Spectral fixture · Division 1",
+      "frames_per_match": 3,
+      "matches": [
+        {
+          "id": "match.c34_d1_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 100
+        },
+        {
+          "id": "match.c34_d1_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 150
+        },
+        {
+          "id": "match.c34_d1_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 1000,
+          "rival": "rival.hush",
+          "lane_condition": "lane_condition.mirror"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.hush",
+          "name": "The Hush",
+          "initials": "HU",
+          "rule": "boss_rule.silence",
+          "intro": "The Hush keeps the hall so quiet you can hear the pins settle. Under Silence nothing echoes: Retriggers do nothing for the match, so Echo Balls, Encore and every repeat fall flat. Pins and Charms that pay once, in full, carry the score: rich Value, steady Mult and a clean, straight strike.",
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          },
+          "reactions": {
+            "entrance": "Shh. Nothing in this hall repeats.",
+            "confident": "Not a whisper. Not an echo.",
+            "impressed": "That landed loud, without a single echo.",
+            "threatened": "Too loud. Far too loud.",
+            "defeated": "...Well bowled. Quietly.",
+            "victorious": "Hush now. It's over."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 2,
+      "name": "Spectral fixture · Division 2",
+      "frames_per_match": 3,
+      "matches": [
+        {
+          "id": "match.c34_d2_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 1050
+        },
+        {
+          "id": "match.c34_d2_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 1100
+        },
+        {
+          "id": "match.c34_d2_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 1150,
+          "rival": "rival.winter_widow",
+          "lane_condition": "lane_condition.ghost_line"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.winter_widow",
+          "name": "The Winter Widow",
+          "initials": "WW",
+          "rule": "boss_rule.charm_freeze",
+          "intro": "The Winter Widow breathes frost along the Charm row. Under Charm Freeze the leftmost Charm does nothing for the match. Order the row before she arrives: Put the Charm you need least first, and let Value pins and the Charms behind it carry what the cold takes.",
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          },
+          "reactions": {
+            "entrance": "Your first Charm is mine. It sleeps in the ice.",
+            "confident": "Cold hands, colder Charms.",
+            "impressed": "You built around the frost. Clever.",
+            "threatened": "The thaw is coming too fast.",
+            "defeated": "The ice gives way. Go on.",
+            "victorious": "Frozen out, as I promised."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 3,
+      "name": "Spectral fixture · Division 3",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.c34_d3_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 1160
+        },
+        {
+          "id": "match.c34_d3_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 1170
+        },
+        {
+          "id": "match.c34_d3_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 1200,
+          "rival": "rival.wisp",
+          "lane_condition": "lane_condition.mirror"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.wisp",
+          "name": "Wisp",
+          "initials": "WI",
+          "rule": "boss_rule.fading",
+          "intro": "Wisp flickers at the end of the lane, and the first roll's pins go pale. Under Fading, pins knocked down by a frame's first roll score half their Value; the second roll's count in full. Leave pins for the spare, build on standing pins and spare payouts, and make the second ball count.",
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          },
+          "reactions": {
+            "entrance": "Now you see them... now they're half there.",
+            "confident": "Faded, faded, gone.",
+            "impressed": "You saved the bright ones for later!",
+            "threatened": "Your second ball shines too brightly.",
+            "defeated": "I'm... fading. Well bowled.",
+            "victorious": "Just a glimmer. Then nothing."
+          }
+        }
+      ]
+    }
+  ]
+}

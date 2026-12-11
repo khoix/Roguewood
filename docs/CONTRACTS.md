@@ -297,6 +297,17 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **Career metrics** (E18-C33): `head_first` (a frame whose first pin down was the head pin), `one_and_done_strikes` (a strike while One and Done is in force, after any tactic) and `crown_strikes` (a strike with a Ruby, a Gold and a Throne Pin on the run's rack), counted per frame in Career and attempt scope. `frame_stats`' sixth argument adds `first_fallen` and `single_roll`.
 - **The three goals** (Head of the Table, One Shot, Crown Jewels) are written in batch E17-D28 under `mastery_goals`; E22-L04 binds them.
 
+**E18-C34 (the Spectral rules and lanes, W19-3):**
+- **Frame v2, all optional booleans in the context:**
+  - `silence` (Silence): every retrigger does nothing, a pin's own and a ball's; the result's `retriggers` stays 0. One event of phase `rule` (`rule`, `silenced`: the repeats stopped, `pin_value`, `mult`) after the pins, when any was stopped.
+  - `charm_freeze` (Charm Freeze): the leftmost Charm (slot 1) applies none of its effects, charm or after-bank, and keeps its slot. One event of phase `rule` (`rule`, `charm`: its item id) where it would have applied.
+  - `fading` (Fading): a pin's `add_value` is halved, rounded down per effect, when roll 1 knocked that pin down (its own effects, its modification's, a copy's and their retriggers); after Dull Pins. The event keeps the amount before as `faded_from`. A copy (`copy_neighbour`) copies the neighbour's amount before Dull Pins and Fading.
+- **Boss rules:** `RivalRules` maps `boss_rule.silence` (`silence`), `boss_rule.charm_freeze` (`charm_freeze`) and `boss_rule.fading` (`fading`); `frame_context` adds each. `frozen(rules)` is true under Charm Freeze; `RunInventory.settle_match(frames, frozen)` and `grow_after_match(frozen)` then skip the leftmost Charm's match-end growth.
+- **Lane conditions:**
+  - The Mirror Line (`lane_condition.mirror`): crossing `LaneSpec.MIRROR_F` (12.8016 m, 42 ft) reverses the ball's side spin (the angular velocity about the travel axis), once a roll.
+  - The Ghost Line (`lane_condition.ghost_line`): from 6.096 to 13.716 m, `ghost_force(condition, path, f, x, velocity, mass)` pulls along x toward the previous line, (2.0 × the gap + 2.8 × the line's sideways speed less the ball's), capped at ±0.2 m/s², × mass. A path is `ghost_samples()` (26) lateral offsets, one every 0.3048 m from 6.096 m; `ghost_target(path, f)` interpolates it. `LaneWorld.ghost_path` is set before the launch; on the Ghost Line the report carries the roll's own `ghost_path`. The lab keeps the match's last one (attempt snapshot lab key `ghost_path`, optional, floats), cleared at each match start.
+  - Neither applies to a ball with `oil_hold`, and the oil is unchanged; the physics digest is unchanged.
+
 **E22-L03 (the Salvage League live):**
 - **Content set `salvage`:** content/leagues/salvage.json on the production catalogue and registry (`league.salvage`, open from the start, third on the board).
 - **`ContentSet.PENDING` is empty.** A later League lists its items there until it is live. Once unlocked, a League's items join every League's shop (owner, 2026-11-30).

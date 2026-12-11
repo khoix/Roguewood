@@ -18,7 +18,10 @@ const MUSIC_DB := -18.0
 ## E18-C29: lane finishes drawn in code for conditions a League's theme may not dress
 ## yet (Royal's, before its theme). A theme's own finish for the condition wins.
 const CODE_FINISHES := {"lane_condition.inlay": "res://assets/leagues/royal/lane_visual.lane_condition.inlay.tres",
-	"lane_condition.crowned": "res://assets/leagues/royal/lane_visual.lane_condition.crowned.tres"}
+	"lane_condition.crowned": "res://assets/leagues/royal/lane_visual.lane_condition.crowned.tres",
+	# E18-C34: Spectral's, before its theme.
+	"lane_condition.mirror": "res://assets/leagues/spectral/lane_visual.lane_condition.mirror.tres",
+	"lane_condition.ghost_line": "res://assets/leagues/spectral/lane_visual.lane_condition.ghost_line.tres"}
 
 var manifest: Dictionary = {}
 var stage_id := "" # the environment id on show
@@ -119,6 +122,23 @@ static func dress_code_finish(lane_world: Node3D, condition: String) -> String:
 	if not CODE_FINISHES.has(condition):
 		return ""
 	return _apply(lane_world, load(CODE_FINISHES[condition]), "lane_visual." + condition)
+
+## E18-C34: the Ghost Line's previous line on a lane its finish dresses (a copy of the
+## finish per lane, sharing its shader, so no shader is compiled again). True when shown.
+static func show_ghost_path(lane_world: Node3D, path: Array) -> bool:
+	var body := lane_world.get_node_or_null("Lane")
+	if body == null or path.size() < 2:
+		return false
+	var shown := false
+	for child in body.get_children():
+		if child is MeshInstance3D and child.material_override is ShaderMaterial and String(child.get_meta("lane_visual", "")) == "lane_visual.lane_condition.ghost_line":
+			var material: ShaderMaterial = child.material_override.duplicate()
+			var xs := PackedFloat32Array(path.slice(0, 26))
+			material.set_shader_parameter("ghost_x", xs)
+			material.set_shader_parameter("ghost_count", xs.size())
+			child.material_override = material
+			shown = true
+	return shown
 
 static func _apply(lane_world: Node3D, material: Material, visual: String) -> String:
 	var body := lane_world.get_node_or_null("Lane")

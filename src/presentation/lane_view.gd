@@ -10,6 +10,8 @@ extends Control
 ## - Grit's front 30 ft and Warped Boards' band from 20 to 40 ft, with its push;
 ## - Brass Inlay's centre strip to 40 ft and the Crowned Lane's band from 15 to 45 ft,
 ##   with its outward push (E18-C29);
+## - the Mirror Line across the lane at 42 ft, and the Ghost Line's band from 20 to
+##   45 ft with the match's previous line drawn in it (E18-C34);
 ## - Narrow Lane's lost boards;
 ## - distance marks every 10 ft;
 ## - the lane's description and the rules in force that change the roll.
@@ -26,7 +28,9 @@ const GRIT := Color(0.62, 0.46, 0.3)
 const WARP := Color(0.78, 0.55, 1.0)
 const BRASS := Color(0.96, 0.8, 0.36)
 const CROWN := Color(0.95, 0.5, 0.75)
-const ZONE_COLOURS := {"grit": GRIT, "warp": WARP, "inlay": BRASS, "crown": CROWN}
+const MIRROR := Color(0.86, 0.92, 1.0)
+const GHOST := Color(0.55, 0.95, 0.9)
+const ZONE_COLOURS := {"grit": GRIT, "warp": WARP, "inlay": BRASS, "crown": CROWN, "mirror": MIRROR, "ghost": GHOST}
 const NARROW := Color(0.95, 0.35, 0.3)
 const WOOD := Color("c59a62")
 const WOOD_DARK := Color("8f6a3e")
@@ -46,7 +50,8 @@ var spec_shown: Dictionary = {}
 ## What the view draws, from the lane's condition and the rules in force:
 ## {name, oil_left, oil_right (m), dry (bool), zones: [{kind, from, to, label}],
 ## edge (m from the centre), text}. `rules` is LaneWorld.rules (RivalRules.lane_rules).
-static func spec(condition: String, rules: Dictionary, name: String, text: String) -> Dictionary:
+## `ghost_path`: the Ghost Line's previous line this match (E18-C34), drawn in its band.
+static func spec(condition: String, rules: Dictionary, name: String, text: String, ghost_path: Array = []) -> Dictionary:
 	var out := {"name": name, "oil_left": Lane.oil_end(condition, -0.1), "oil_right": Lane.oil_end(condition, 0.1),
 		"dry": condition in Lane.DRY_BACKEND, "zones": [], "edge": float(rules.get("gutter_edge", Lane.LANE_HALF_WIDTH)), "text": text}
 	if condition == Lane.GRIT:
@@ -60,6 +65,12 @@ static func spec(condition: String, rules: Dictionary, name: String, text: Strin
 	if condition == Lane.CROWNED:
 		out.zones.append({"kind": "crown", "from": Lane.CROWN_START_F, "to": Lane.CROWN_END_F,
 			"label": "Crowned · %d–%d ft\npushes it outward" % [_ft(Lane.CROWN_START_F), _ft(Lane.CROWN_END_F)]})
+	if condition == Lane.MIRROR:
+		out.zones.append({"kind": "mirror", "from": Lane.MIRROR_F - 0.2, "to": Lane.MIRROR_F + 0.2, "at": Lane.MIRROR_F,
+			"label": "Mirror · %d ft\nthe hook turns back" % _ft(Lane.MIRROR_F)})
+	if condition == Lane.GHOST_LINE:
+		out.zones.append({"kind": "ghost", "from": Lane.GHOST_START_F, "to": Lane.GHOST_END_F, "path": ghost_path.duplicate(),
+			"label": ("Ghost · %d–%d ft\ndrawn to the last line" if not ghost_path.is_empty() else "Ghost · %d–%d ft\nno line yet") % [_ft(Lane.GHOST_START_F), _ft(Lane.GHOST_END_F)]})
 	return out
 
 static func _ft(metres: float) -> int:
@@ -259,6 +270,25 @@ class LaneMap extends Control:
 					draw_line(Vector2(strip.position.x, y0), Vector2(strip.position.x, y1), BRASS.darkened(0.35), 1.5)
 					draw_line(Vector2(strip.end.x, y0), Vector2(strip.end.x, y1), BRASS.darkened(0.35), 1.5)
 					draw_line(Vector2(r.position.x, y0), Vector2(r.end.x, y0), Color(BRASS, 0.95), 2.5)
+				"mirror":
+					# A silvered line across the lane with a pair of arrows turning back.
+					var y := at(0.0, float(zone.get("at", Lane.MIRROR_F))).y
+					draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color(MIRROR, 0.95), 4.0)
+					draw_line(Vector2(r.position.x, y - 3), Vector2(r.end.x, y - 3), Color(0.35, 0.4, 0.5, 0.9), 1.0)
+					for sign in [-1.0, 1.0]:
+						var cx: float = r.position.x + r.size.x * (0.5 + sign * 0.22)
+						draw_polyline(PackedVector2Array([Vector2(cx - sign * 10, y + 16), Vector2(cx, y + 4), Vector2(cx + sign * 10, y + 16)]), Color(1, 1, 1, 0.9), 2.5)
+				"ghost":
+					draw_rect(band, Color(GHOST, 0.14))
+					draw_rect(band, Color(GHOST, 0.8), false, 1.5)
+					# The match's previous line, a sample a foot, as a pale trail.
+					var path: Array = zone.get("path", [])
+					var points := PackedVector2Array()
+					for i in path.size():
+						points.append(at(clampf(float(path[i]), -Lane.LANE_HALF_WIDTH, Lane.LANE_HALF_WIDTH), Lane.GHOST_START_F + i * Lane.GHOST_STEP))
+					if points.size() > 1:
+						draw_polyline(points, Color(GHOST, 0.35), 9.0)
+						draw_polyline(points, Color(1, 1, 1, 0.9), 2.0)
 				"crown":
 					draw_rect(band, Color(CROWN, 0.26))
 					draw_rect(band, Color(CROWN, 0.95), false, 2.0)
