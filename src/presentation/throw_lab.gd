@@ -1090,7 +1090,8 @@ func card_rules(thrown: Dictionary = {}) -> Dictionary:
 		mod_id = "" # Rust: the modification does nothing in the roll either (unless it resists, E18-C22)
 	var used: bool = frame_reports.any(func(r): return bool(r.knockdown_log.get("rebounded", false)))
 	var tactic_id: String = String(thrown.get("tactical", _item_of(armed_tactical) if not armed_tactical.is_empty() else ""))
-	return ItemPhysics.roll_rules(run.item(ball_id), run.item(mod_id) if not mod_id.is_empty() else {}, used, run.item(tactic_id) if not tactic_id.is_empty() else {})
+	# E18-C35: phasing can be a roll's own (Phase Coat on roll 2).
+	return ItemPhysics.roll_rules(run.item(ball_id), run.item(mod_id) if not mod_id.is_empty() else {}, used, run.item(tactic_id) if not tactic_id.is_empty() else {}, int(thrown.get("roll_index", frame_reports.size() + 1)))
 
 ## Strobe's narrowed ring zones (1.0 otherwise), for the ring's colour.
 func zone_scale() -> float:
@@ -1220,7 +1221,7 @@ func _resume_commit(pending: Dictionary) -> void:
 	# The same card physics as when it was thrown, from the saved input.
 	var saved: Dictionary = pending.get("input", {}).get("equipment", {})
 	_arm_lane_rules({"ball_id": String(pending.launch.get("ball_id", HOUSE)), "mod": String(saved.get("mod", "")) if saved.get("mod") != null else "",
-		"tactical": String(saved.get("tactical", "")) if saved.get("tactical") != null else ""})
+		"tactical": String(saved.get("tactical", "")) if saved.get("tactical") != null else "", "roll_index": int(pending.launch.get("roll_index", frame_reports.size() + 1))})
 	var errors := lane.commit(pending.launch)
 	if not errors.is_empty():
 		push_error("Saved launch rejected on resume: " + str(errors))

@@ -356,7 +356,7 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 	var effects: Array = item.get("effects", [])
 	var physics: Dictionary = item.get("physics", {})
 	var pick: Dictionary = {}
-	for op in ["copy_right", "copy_neighbour", "multiply_mult", "add_mult", "payout", "retrigger", "add_value", "lose_mult"]:
+	for op in ["copy_right", "copy_left", "copy_neighbour", "copy_previous", "retrigger_bonus", "multiply_mult", "add_mult", "payout", "retrigger", "add_value", "lose_mult"]:
 		for effect in effects:
 			if effect.op == op and pick.is_empty():
 				pick = effect
@@ -364,6 +364,13 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 		# E18-C14: what a card does to its roll leads; a Mult loss is its cost, never its headline.
 		if physics.get("gutter_rebound", false):
 			return {"icon": category_icon(id), "hint": "Gutter rebound", "detail": "Once a frame"}
+		# E18-C35: phasing, a phantom pin and a throw on House Oil.
+		if physics.get("phase_first", false):
+			return {"icon": category_icon(id), "hint": "Phases", "detail": ("Roll %d · first pin" % int(physics.phase_roll)) if physics.has("phase_roll") else "Through the first pin"}
+		if physics.get("phantom", false):
+			return {"icon": category_icon(id), "hint": "Phantom", "detail": "Only pins fell it"}
+		if physics.get("oil_hold", false) and category == "consumable":
+			return {"icon": category_icon(id), "hint": "House Oil", "detail": "For one throw"}
 		if physics.get("oil_hold", false) and not physics.has("spin_response"):
 			return {"icon": category_icon(id), "hint": "Holds its hook", "detail": "On any oil"}
 		# E18-C24/C27: a line held on Warped Boards (True Rail) leads its small hook cost
@@ -386,8 +393,11 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 		"add_mult": hint = "+%s Mult" % amount; icon = "mult"
 		"multiply_mult": hint = "×%s Mult" % amount; icon = "mult"
 		"payout": hint = "+$%s" % amount; icon = "money"
-		"retrigger": hint = "Repeat first hit"; icon = category_icon(id)
+		"retrigger": hint = {"last_fallen": "Repeat last down", "first_fallen": "Repeat first down", "direct": "Repeat each hit", "first_roll": "Repeat roll 1", "next_fallen": "Repeat next down"}.get(String(pick.get("target", "")), "Repeat first hit"); icon = category_icon(id)
+		"retrigger_bonus": return {"icon": category_icon(id), "hint": "+%s repeat" % amount, "detail": "First retrigger"}
 		"copy_right": return {"icon": category_icon(id), "hint": "Copies a Charm", "detail": "The one to its right"}
+		"copy_left": return {"icon": category_icon(id), "hint": "Copies a Charm", "detail": "The one to its left"}
+		"copy_previous": return {"icon": "value", "hint": "Echoes a pin", "detail": "The one down before it"}
 		"copy_neighbour": return {"icon": "value", "hint": "Copies Value", "detail": "Best fallen neighbour"}
 	var qualifier := ""
 	if pick.has("per") and int(pick.get("per_every", 1)) > 1:

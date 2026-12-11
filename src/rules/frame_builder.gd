@@ -53,6 +53,18 @@ static func first_fallen(knockdown_log: Dictionary) -> int:
 			best = int(entry.position)
 	return best
 
+## E18-C35: a roll's pins in knockdown order (`order`), and those the ball knocked down
+## directly (`direct`), in that order; only pins the result counts as fallen.
+static func knockdown_order(knockdown_log: Dictionary, fallen: Array, direct_only: bool = false) -> Array:
+	var counted := fallen.map(func(p): return int(p))
+	var entries: Array = knockdown_log.get("knockdowns", []).filter(func(e): return int(e.position) in counted and (not direct_only or e.cause == "ball"))
+	entries.sort_custom(func(a, b): return int(a.sequence) < int(b.sequence))
+	var out: Array = []
+	for entry in entries:
+		if int(entry.position) not in out:
+			out.append(int(entry.position))
+	return out
+
 ## The pin a roll knocked down last (highest knockdown sequence; 0 if none): Crown's test.
 static func last_fallen(knockdown_log: Dictionary) -> int:
 	var best := 0
@@ -159,7 +171,8 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		owners["roll:%d" % int(result.roll_index)] = effect_owners
 		rolls.append({"roll_index": int(result.roll_index), "ball_id": ball.id, "fallen_positions": result.fallen_positions.duplicate(),
 			"accuracy": result.accuracy, "effects": effects, "first_direct": first_direct(report.knockdown_log), "last_fallen": last_fallen(report.knockdown_log), "first_fallen": first_fallen(report.knockdown_log),
-			"curved": Lane.is_curved(float(report.launch.spin))})
+			"curved": Lane.is_curved(float(report.launch.spin)),
+			"order": knockdown_order(report.knockdown_log, result.fallen_positions), "direct": knockdown_order(report.knockdown_log, result.fallen_positions, true)})
 		# E18-C22: the thrown card's growth (the modifications it has carried).
 		var roll_growth: Dictionary = loadout.get("roll_growth", {})
 		var grown := int(roll_growth.get(int(result.roll_index), roll_growth.get(str(int(result.roll_index)), 0)))

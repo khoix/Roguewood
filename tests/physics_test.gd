@@ -116,6 +116,7 @@ func run(tree: SceneTree, report_path: String) -> Array[String]:
 	await _salvage(tree, fixtures)
 	await _royal(tree, fixtures)
 	await _spectral(tree, fixtures)
+	await _phasing(tree, fixtures)
 	await _cards(tree, fixtures)
 	var report := {"engine": Engine.get_version_info().string, "physics_engine": ProjectSettings.get_setting("physics/3d/physics_engine"),
 		"ticks_per_second": Engine.physics_ticks_per_second, "simulations": results.size(), "elapsed_ms": Time.get_ticks_msec() - started,
@@ -394,6 +395,33 @@ func _spectral(tree: SceneTree, fixtures: Array) -> void:
 	print("PHYSICS spectral mirror line_gap=%.4f hook house=%.3f mirror=%.3f · ghost pulled=%.3f of %.3f same=%.4f · fallen curve=%s mirror_curve=%s line=%s pulled=%s" % [
 		line_gap, hook.call("spectral.curve"), hook.call("spectral.mirror_curve"), pulled, previous, same_gap,
 		fell.call("spectral.curve"), fell.call("spectral.mirror_curve"), fell.call("spectral.line"), fell.call("spectral.ghost_pulled")])
+
+## E18-C35: a phasing ball passes through the first pin it meets, and every ball through
+## a phantom pin; neither ever knocks that pin down itself.
+func _phasing(tree: SceneTree, fixtures: Array) -> void:
+	var by := {}
+	for fixture in fixtures:
+		by[fixture.id] = fixture
+	var full: Dictionary = rack_of(by.pocket.rack)
+	var line := launch_of({"start_x": 0.0, "angle_deg": 0.0, "power": 0.5}, "line")
+	var phantom := {"pins": {1: {"mass_scale": 1.0, "bounce": Lane.PIN_BOUNCE, "phantom": true}}}
+	await _run_jobs(tree, [
+		["phase.line", full, line, 0],
+		["phase.first", full, line, 0, {"phase_first": true}],
+		["phase.first#1", full, line, 0, {"phase_first": true}],
+		["phase.phantom", full, line, 0, {}, "lane.house", phantom],
+		["phase.phantom#1", full, line, 0, {}, "lane.house", phantom]])
+	var log_of := func(key: String) -> Dictionary: return results.get(key, {}).get("knockdown_log", {})
+	var by_ball := func(key: String, position: int) -> bool: return log_of.call(key).get("knockdowns", []).any(func(k): return int(k.position) == position and k.cause == "ball")
+	var same := func(a: String, b: String) -> bool: return not results.get(a, {}).is_empty() and results.get(a, {}).get("final_state") == results.get(b, {}).get("final_state")
+	_check(by_ball.call("phase.line", 1), "a straight ball down the middle knocks the head pin down itself")
+	_check(int(log_of.call("phase.first").get("phased", 0)) == 1 and not by_ball.call("phase.first", 1),
+		"phasing: the ball passes through the head pin, the first it meets, and never knocks it down (%s)" % str(log_of.call("phase.first").get("knockdowns", []).map(func(k): return [k.position, k.cause])))
+	_check(not log_of.call("phase.line").has("phased") and not log_of.call("phase.phantom").has("phased"), "only a phasing ball reports a phased pin")
+	_check(same.call("phase.first", "phase.first#1") and same.call("phase.phantom", "phase.phantom#1"), "phasing and phantom rolls repeat exactly")
+	_check(not by_ball.call("phase.phantom", 1) and not same.call("phase.phantom", "phase.line"), "a phantom head pin: the ball passes through it, so only pins can fell it")
+	var fell := func(key: String) -> String: return str(results.get(key, {}).get("roll_result", {}).get("fallen_positions"))
+	print("PHYSICS phasing line=%s first=%s phantom=%s" % [fell.call("phase.line"), fell.call("phase.first"), fell.call("phase.phantom")])
 
 ## Survivor racks persist as JSON (E10); a round trip must not change roll two.
 func _second_roll_round_trip(tree: SceneTree, fixtures: Array) -> void:

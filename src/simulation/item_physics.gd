@@ -14,7 +14,10 @@ static func ball(item: Dictionary) -> Dictionary:
 
 static func pin(item: Dictionary) -> Dictionary:
 	var physics: Dictionary = item.get("physics", {})
-	return {"mass_scale": float(physics.get("mass_scale", 1.0)), "bounce": float(physics.get("bounce", Lane.PIN_BOUNCE))}
+	var out := {"mass_scale": float(physics.get("mass_scale", 1.0)), "bounce": float(physics.get("bounce", Lane.PIN_BOUNCE))}
+	if bool(physics.get("phantom", false)): # E18-C35: the ball passes through it
+		out["phantom"] = true
+	return out
 
 ## E18-C14: what the thrown card brings to its own roll, for LaneWorld.rules.
 ## - a ball with `oil_hold` meets every lane as House Oil;
@@ -22,11 +25,19 @@ static func pin(item: Dictionary) -> Dictionary:
 ##   gutter edge, unless the frame has used it (`rebound_used`);
 ## - a ball modification's `spin_response` scales the hook the charge produces;
 ## - E18-C17: so does a tactical card's played with the throw (Hook Shot), on top.
+## - E18-C35: phasing (`phase_first`, from the ball, its modification or the tactical
+##   card, on every roll or on its `phase_roll` alone): the ball passes through the
+##   first pin it meets; a tactical card's `oil_hold` (Still Air) plays its throw on
+##   House Oil. roll_index is the roll being thrown (1 or 2).
 ## An empty result changes nothing.
-static func roll_rules(ball_item: Dictionary, mod_item: Dictionary = {}, rebound_used: bool = false, tactic_item: Dictionary = {}) -> Dictionary:
+static func roll_rules(ball_item: Dictionary, mod_item: Dictionary = {}, rebound_used: bool = false, tactic_item: Dictionary = {}, roll_index: int = 1) -> Dictionary:
 	var out := {}
-	if bool(ball_item.get("physics", {}).get("oil_hold", false)):
+	if bool(ball_item.get("physics", {}).get("oil_hold", false)) or bool(tactic_item.get("physics", {}).get("oil_hold", false)):
 		out["oil_hold"] = true
+	for source in [ball_item, mod_item, tactic_item]:
+		var phase: Dictionary = source.get("physics", {})
+		if bool(phase.get("phase_first", false)) and int(phase.get("phase_roll", roll_index)) == roll_index:
+			out["phase_first"] = true
 	var mod: Dictionary = mod_item.get("physics", {})
 	if bool(mod.get("gutter_rebound", false)) and not rebound_used:
 		out["gutter_rebound"] = true
