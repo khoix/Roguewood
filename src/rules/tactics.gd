@@ -17,13 +17,17 @@ extends RefCounted
 ##     roll 1: this frame gets its second roll (One and Done is lifted for the frame).
 ##   tactical.decree (Royal Decree, E18-C32): before roll 1, a rack pin is chosen; every
 ##     Value it adds this frame is doubled (FrameRules context `decree`).
+##   tactical.swap_charms (Changeling, E18-C38): before any roll, two Charms change
+##     places for this frame's scoring (event order, copy targets, and which is leftmost
+##     under Charm Freeze); the run's row is untouched. Played once a frame.
 ## Every play is an action {kind, item_id, roll, ...} kept in the frame's actions and
 ## saved with the attempt, so a reload neither repeats nor loses one.
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
 const KINDS := {"consumable.nudge": "relocate_pin", "consumable.reserve_call": "reserve_swap", "consumable.rule_waiver": "waive_rule",
 	"consumable.quick_fix": "mend_match", "consumable.strip_and_refit": "move_mod",
-	"consumable.second_audience": "second_roll", "consumable.royal_decree": "decree"} # E18-C32
+	"consumable.second_audience": "second_roll", "consumable.royal_decree": "decree", # E18-C32
+	"consumable.changeling": "swap_charms"} # E18-C38
 ## Spots are adjacent when they are neighbours in the triangle (one pin spacing).
 const ADJACENT := Lane.PIN_SPACING * 1.05
 
@@ -40,6 +44,7 @@ static func describe(item_id: String) -> String:
 		"move_mod": return "Move a pin's modification to a pin without one · kept"
 		"second_roll": return "One and Done: This frame gets its second roll"
 		"decree": return "Before roll 1: One rack pin's Value counts double this frame"
+		"swap_charms": return "Before a roll: Two Charms change places for this frame"
 	return ""
 
 ## Why a tactic cannot be played now ("" when it can). at: {roll_index, thrown (rolls
@@ -85,6 +90,11 @@ static func blocked(item_id: String, at: Dictionary) -> String:
 				return "Royal Decree is played at the start of a frame, before roll 1."
 			if decree(at.actions) > 0:
 				return "Royal Decree: A pin is already decreed this frame."
+		"swap_charms": # E18-C38
+			if at.run.charms.size() < 2:
+				return "Changeling needs two Charms."
+			if at.actions.any(func(a): return a.kind == "swap_charms"):
+				return "Changeling: Two Charms already changed places this frame."
 		_:
 			return "not an instant tactic"
 	return ""
@@ -161,6 +171,44 @@ static func decree(actions: Array) -> int:
 			return int(action.position)
 	return 0
 
+## E18-C38 (Changeling): the frame's scoring loadout with each swap's two Charms (and
+## their growth) changed places. The run's own row is never changed.
+static func swap_charms(loadout: Dictionary, actions: Array) -> Dictionary:
+	var out := loadout.duplicate(true)
+	for action in actions:
+		if action.kind != "swap_charms":
+			continue
+		var a := int(action.slots[0]) - 1
+		var b := int(action.slots[1]) - 1
+		for key in ["charms", "charm_growth"]:
+			var row: Array = out.get(key, [])
+			if a >= 0 and b >= 0 and a < row.size() and b < row.size():
+				var held = row[a]
+				row[a] = row[b]
+				row[b] = held
+	return out
+
+## E18-C38: the run's Charm slot (1-based) that scored at frame slot `slot` this frame.
+static func run_slot(slot: int, actions: Array) -> int:
+	for i in range(actions.size() - 1, -1, -1):
+		var action: Dictionary = actions[i]
+		if action.kind == "swap_charms":
+			if slot == int(action.slots[0]): slot = int(action.slots[1])
+			elif slot == int(action.slots[1]): slot = int(action.slots[0])
+	return slot
+
+## E18-C38: a resolved frame whose deferred Charm effects name the run's slots again,
+## so growth reaches the Charm that earned it after a Changeling swap.
+static func run_slots(result: Dictionary, actions: Array) -> Dictionary:
+	if not actions.any(func(a): return a.kind == "swap_charms"):
+		return result
+	var out := result.duplicate(true)
+	for event in out.get("future_effects", []):
+		var source := String(event.get("source", ""))
+		if source.begins_with("charm:"):
+			event.source = "charm:%d" % run_slot(int(source.get_slice(":", 1)), actions)
+	return out
+
 ## The rules in force: a Rule Waiver this frame suspends all of them; a Quick Fix
 ## this match (mended) lifts Rust.
 static func active_rules(rules: Array, actions: Array, mended: bool = false) -> Array:
@@ -189,4 +237,6 @@ static func text(action: Dictionary, names: Dictionary) -> String:
 			return "Second Audience: One and Done lifted, so this frame had its second roll."
 		"decree":
 			return "Royal Decree: pin %d (%s) counted double this frame." % [int(action.position), names.get(action.pin, action.pin)]
+		"swap_charms": # E18-C38
+			return "Changeling: %s and %s changed places this frame." % [names.get(action.charms[0], action.charms[0]), names.get(action.charms[1], action.charms[1])]
 	return ""

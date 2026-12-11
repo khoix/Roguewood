@@ -1,0 +1,135 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D32",
+ "status": "landed",
+ "note": "Spectral League items, batch 3 (DC-SP3): the rest of the initial items. The four tactical cards (Ghost Step, Echo Call, Changeling, Still Air) and the two shop upgrades (Séance Table, Echo Stall), written and landed together by E18-C38 with Changeling's Charm swap (`swap_charms`) and the upgrades' offers (`echo_offer`, `charm_copy`). With DC-SP2's seven these are Spectral's thirteen initial items. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until E22-L05 sets their weights. Amounts and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "consumable.ghost_step",
+   "landed_in": "E18-C38",
+   "design": {
+    "trigger": "Played with a throw (armed like a ball card): that throw's ball passes through the first pin it meets, so it reaches the pins behind it.",
+    "primitives": [
+     "physics.phase_first"
+    ],
+    "pool": "Initial (the Spectral opening pool). Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "The ball turns translucent for the throw; the passed pin flickers (AV-SP3).",
+    "asset_ids": {
+     "icon": "icon.consumable.ghost_step",
+     "card": "card.consumable.ghost_step",
+     "in_play": "in_play.consumable.ghost_step",
+     "rarity_treatment": "rarity_treatment.consumable.ghost_step",
+     "activation": "activation.consumable.ghost_step",
+     "sound": "sound.consumable.ghost_step",
+     "reduced_motion": "reduced_motion.consumable.ghost_step"
+    }
+   }
+  },
+  {
+   "id": "consumable.echo_call",
+   "landed_in": "E18-C38",
+   "design": {
+    "trigger": "Played with a throw: the last pin that throw knocks down scores again, once (the Wraith Ball's effect for one throw).",
+    "primitives": [
+     "rules.retrigger_last_fallen"
+    ],
+    "pool": "Initial (the Spectral opening pool). Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A call echoing down the lane; the last pin down rings once.",
+    "asset_ids": {
+     "icon": "icon.consumable.echo_call",
+     "card": "card.consumable.echo_call",
+     "in_play": "in_play.consumable.echo_call",
+     "rarity_treatment": "rarity_treatment.consumable.echo_call",
+     "activation": "activation.consumable.echo_call",
+     "sound": "sound.consumable.echo_call",
+     "reduced_motion": "reduced_motion.consumable.echo_call"
+    }
+   }
+  },
+  {
+   "id": "consumable.changeling",
+   "landed_in": "E18-C38",
+   "design": {
+    "trigger": "Played before a roll: the player names two Charms; they change places for this frame's scoring (event order, copy targets, and which is leftmost under Charm Freeze). The run's own row is unchanged. The tactic `swap_charms` (new).",
+    "primitives": [
+     "tactical.swap_charms"
+    ],
+    "pool": "Initial (the Spectral opening pool; the Charm Freeze counter). Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "Two Charm cards trade places with a shimmer, and trade back when the frame banks.",
+    "asset_ids": {
+     "icon": "icon.consumable.changeling",
+     "card": "card.consumable.changeling",
+     "in_play": "in_play.consumable.changeling",
+     "rarity_treatment": "rarity_treatment.consumable.changeling",
+     "activation": "activation.consumable.changeling",
+     "sound": "sound.consumable.changeling",
+     "reduced_motion": "reduced_motion.consumable.changeling"
+    }
+   }
+  },
+  {
+   "id": "consumable.still_air",
+   "landed_in": "E18-C38",
+   "design": {
+    "trigger": "Played with a throw: that throw plays the lane as House Oil, so the Mirror Line does not turn it and the Ghost Line does not pull it.",
+    "primitives": [
+     "physics.oil_hold"
+    ],
+    "pool": "Initial (the Spectral opening pool; the lane counter). Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "The lane's finish dims for the throw; a still candle flame on the card.",
+    "asset_ids": {
+     "icon": "icon.consumable.still_air",
+     "card": "card.consumable.still_air",
+     "in_play": "in_play.consumable.still_air",
+     "rarity_treatment": "rarity_treatment.consumable.still_air",
+     "activation": "activation.consumable.still_air",
+     "sound": "sound.consumable.still_air",
+     "reduced_motion": "reduced_motion.consumable.still_air"
+    }
+   }
+  },
+  {
+   "id": "shop_upgrade.seance_table",
+   "landed_in": "E18-C38",
+   "design": {
+    "trigger": "The first offer of every shop visit and reroll is a retrigger or phase item (synergy tag `retrigger` or `phase`) of any ordinary category, in place of the first Charm; beside a Royal Warrant, the second offer is. With none eligible, the slot is as usual. The upgrade kind `echo_offer` (new).",
+    "primitives": [
+     "shop.echo_offer"
+    ],
+    "pool": "Initial (the Spectral opening pool). Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A round séance table with a candle over the shop's first shelf.",
+    "asset_ids": {
+     "icon": "icon.shop_upgrade.seance_table",
+     "card": "card.shop_upgrade.seance_table",
+     "in_play": "in_play.shop_upgrade.seance_table",
+     "rarity_treatment": "rarity_treatment.shop_upgrade.seance_table",
+     "activation": "activation.shop_upgrade.seance_table",
+     "sound": "sound.shop_upgrade.seance_table",
+     "reduced_motion": "reduced_motion.shop_upgrade.seance_table"
+    }
+   }
+  },
+  {
+   "id": "shop_upgrade.echo_stall",
+   "landed_in": "E18-C38",
+   "design": {
+    "trigger": "One more offer each shop visit and reroll: a copy of one of the run's Charms (not a legendary), at its price. It may be bought though the run owns that Charm already, so two of it play side by side. The upgrade kind `charm_copy` (new).",
+    "primitives": [
+     "shop.charm_copy"
+    ],
+    "pool": "Initial (the Spectral opening pool), from Division 2. Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A stall whose shelf shows a ghostly double of one of your Charms.",
+    "asset_ids": {
+     "icon": "icon.shop_upgrade.echo_stall",
+     "card": "card.shop_upgrade.echo_stall",
+     "in_play": "in_play.shop_upgrade.echo_stall",
+     "rarity_treatment": "rarity_treatment.shop_upgrade.echo_stall",
+     "activation": "activation.shop_upgrade.echo_stall",
+     "sound": "sound.shop_upgrade.echo_stall",
+     "reduced_motion": "reduced_motion.shop_upgrade.echo_stall"
+    }
+   }
+  }
+ ]
+}

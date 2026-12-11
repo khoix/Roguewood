@@ -17,8 +17,9 @@ const SLOTS := [["charm"], ["charm"], ["ball", "pin"], ["consumable"], ["pin_mod
 const EXTRA := 5 # Extra Shelf: any category the slots sell
 const LICENSE := 6
 const SPECIALIST := 7 # Specialist Shelf (E18-C18): any category, the League's specialist items only
+const ECHO := 8 # Echo Stall (E18-C38): a copy of a Charm the run owns
 const EXTRA_CATEGORIES := ["charm", "ball", "pin", "consumable", "pin_mod", "ball_mod"]
-const SLOT_NAMES := ["Charm", "Charm", "Equipment", "Tactical", "Workshop", "Extra Shelf", "License", "Specialist"]
+const SLOT_NAMES := ["Charm", "Charm", "Equipment", "Tactical", "Workshop", "Extra Shelf", "License", "Specialist", "Echo Stall"]
 ## Provisional ordinary-shop rarity weights (percent). Legendary is reward-only.
 const RARITY_WEIGHTS := {"common": 55, "uncommon": 30, "rare": 12, "epic": 3, "legendary": 0}
 const RARITIES := ["common", "uncommon", "rare", "epic", "legendary"]
@@ -60,13 +61,25 @@ func ineligibility(item: Dictionary, inventory) -> String:
 		return "incompatible with owned items"
 	return ""
 
-func _pool(categories: Array, inventory, excluded: Array, slot: int = -1, positional: bool = false) -> Array:
+## tags: when not empty, only items carrying one of them (the Warrant's and the Séance
+## Table's slots).
+func _pool(categories: Array, inventory, excluded: Array, slot: int = -1, tags: Array = []) -> Array:
 	var pool: Array = []
 	for item in _catalogue.get("items", []):
 		if item.category in categories and item.id not in excluded and ineligibility(item, inventory).is_empty() and (slot != SPECIALIST or is_specialist(item)) \
-				and (not positional or Upgrades.POSITIONAL in item.get("synergy_tags", [])):
+				and (tags.is_empty() or item.get("synergy_tags", []).any(func(t): return t in tags)):
 			pool.append(item)
 	return pool
+
+## E18-C38 (Echo Stall): the Charms the run owns that a copy may be made of, by id.
+func copyable(inventory) -> Array:
+	var out: Array = []
+	for entry in inventory.charms:
+		var item: Dictionary = inventory.item(entry.item_id)
+		if not item.is_empty() and item.rarity != "legendary" and item.id not in out:
+			out.append(item.id)
+	out.sort()
+	return out
 
 ## An item carrying one of the League's specialist tags.
 func is_specialist(item: Dictionary) -> bool:
@@ -110,7 +123,8 @@ func _generate(inventory, previous: Array) -> void:
 ## The ordinary slots, plus Extra Shelf's.
 func _slots(inventory) -> Array:
 	return range(SLOTS.size()) + ([EXTRA] if Upgrades.owned(inventory, "extra_offer") else []) \
-		+ ([SPECIALIST] if Upgrades.owned(inventory, "specialist_offer") and not specialists.get("tags", []).is_empty() else [])
+		+ ([SPECIALIST] if Upgrades.owned(inventory, "specialist_offer") and not specialists.get("tags", []).is_empty() else [])\
+		+ ([ECHO] if Upgrades.owned(inventory, "charm_copy") and not copyable(inventory).is_empty() else [])
 
 func _categories(slot: int) -> Array:
 	return EXTRA_CATEGORIES if slot in [EXTRA, SPECIALIST] else (["shop_upgrade"] if slot == LICENSE else SLOTS[slot])
@@ -132,26 +146,53 @@ func reprice(inventory) -> void:
 ## Category first, then rarity among those present, then pool weight.
 ## E18-C32: with a Royal Warrant the first slot draws from the positional items of
 ## every ordinary category (as the Charm slot would, when none is eligible).
+## E18-C38: with a Séance Table the first slot (the second, beside a Warrant) draws
+## from the retrigger and phase items the same way; the Echo Stall's slot picks one of
+## the run's Charms, evenly.
 func _pick_slot(slot: int, inventory, excluded: Array) -> Dictionary:
-	var warrant := slot == 0 and Upgrades.owned(inventory, "positional_offer") \
-		and not _pool(EXTRA_CATEGORIES, inventory, excluded, slot, true).is_empty()
+	if slot == ECHO:
+		return _pick_copy(inventory, excluded)
+	var tags: Array = []
+	if slot == 0 and Upgrades.owned(inventory, "positional_offer"):
+		tags = [Upgrades.POSITIONAL]
+	elif slot == (1 if Upgrades.owned(inventory, "positional_offer") else 0) and Upgrades.owned(inventory, "echo_offer"):
+		tags = Upgrades.SEANCE_TAGS
+	if not tags.is_empty() and _pool(EXTRA_CATEGORIES, inventory, excluded, slot, tags).is_empty():
+		tags = []
 	var categories: Array = []
-	for category in (EXTRA_CATEGORIES if warrant else _categories(slot)):
-		if not _pool([category], inventory, excluded, slot, warrant).is_empty():
+	for category in (EXTRA_CATEGORIES if not tags.is_empty() else _categories(slot)):
+		if not _pool([category], inventory, excluded, slot, tags).is_empty():
 			categories.append(category)
 	var entry := {"visit": visit, "reroll": rerolls, "slot": slot, "category": "", "rarity": "", "eligible": 0, "item_id": ""}
-	if warrant:
+	if Upgrades.POSITIONAL in tags:
 		entry["warrant"] = true
+	elif not tags.is_empty():
+		entry["seance"] = true
 	if categories.is_empty():
 		selection_log.append(entry)
 		return {}
 	var category: String = categories[_rng.randi_range(0, categories.size() - 1)]
-	var pool := _pool([category], inventory, excluded, slot, warrant)
+	var pool := _pool([category], inventory, excluded, slot, tags)
 	var rarity := _roll_rarity(pool, Upgrades.rarity_weights(RARITY_WEIGHTS, inventory))
 	var choice := _weighted(pool.filter(func(i): return i.rarity == rarity))
 	entry.merge({"category": category, "rarity": rarity, "eligible": pool.size(), "item_id": choice.id}, true)
 	selection_log.append(entry)
 	return choice
+
+## E18-C38 (Echo Stall): one of the run's Charms, evenly, avoiding `excluded` where it can.
+func _pick_copy(inventory, excluded: Array) -> Dictionary:
+	var ids := copyable(inventory)
+	var fresh: Array = ids.filter(func(id): return id not in excluded)
+	if not fresh.is_empty():
+		ids = fresh
+	var entry := {"visit": visit, "reroll": rerolls, "slot": ECHO, "category": "charm", "rarity": "", "eligible": ids.size(), "item_id": "", "copy": true}
+	if ids.is_empty():
+		selection_log.append(entry)
+		return {}
+	var item: Dictionary = inventory.item(ids[_rng.randi_range(0, ids.size() - 1)])
+	entry.merge({"rarity": item.rarity, "item_id": item.id}, true)
+	selection_log.append(entry)
+	return item
 
 ## Rarities with nothing eligible are dropped and the rest renormalized.
 func _roll_rarity(pool: Array, weights: Dictionary = RARITY_WEIGHTS) -> String:
@@ -223,7 +264,7 @@ func plan(index: int, inventory) -> Dictionary:
 	if offer.item_id.is_empty() or offer.sold:
 		return {"ok": false, "reason": "sold" if offer.sold else "nothing on offer"}
 	var item: Dictionary = inventory.item(offer.item_id)
-	var reason := ineligibility(item, inventory)
+	var reason := ineligibility(item, inventory) if int(offer.slot) != ECHO else ("" if offer.item_id in copyable(inventory) else "no longer owned")
 	if not reason.is_empty():
 		return {"ok": false, "reason": reason}
 	if offer.price > inventory.money:
