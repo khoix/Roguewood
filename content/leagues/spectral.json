@@ -1,0 +1,537 @@
+{
+  "schema_version": 1,
+  "id": "league.spectral",
+  "name": "Spectral League",
+  "batch": "E17-L05",
+  "status": "authored",
+  "note": "Spectral League spec (E17-L05, W19-2): eight Divisions, opened by the Neon League title (design §16: \"Phasing, echoes, and limited retriggers; strict event-order clarity\"). Each boss takes away part of a build: the Hush's Silence stops every retrigger, the Winter Widow's Charm Freeze switches off the leftmost Charm, and Wisp's Fading halves the Value of pins a frame's first roll knocks down. The champion is the Winter Widow with Charm Freeze plus Silence on the Ghost Line. Targets follow E24a's curve and are provisional until E24. Openers keep House Oil; features from Division 2 and bosses from Division 3 play a Spectral lane: the Mirror Line (side spin reverses at 30 ft) and the Ghost Line (the ball is drawn toward the previous roll's line), owner 2026-12-11. Pending: not in the unlock registry and no content set until E22-L05; its board card stays 'coming soon'. The rivals' first-clear items are chosen in the Spectral item batches (handoffs/E17-L05.md).",
+  "access": [
+    "gate.neon_champion"
+  ],
+  "rivals_recur": true,
+  "lanes": [
+    "lane_condition.house_oil",
+    "lane_condition.mirror",
+    "lane_condition.ghost_line"
+  ],
+  "specialists": {
+    "tags": [
+      "retrigger",
+      "echo",
+      "phase",
+      "order"
+    ],
+    "weight": 2,
+    "note": "Provisional until E24: an item with one of these tags counts twice in the shop's pick within its category and rarity. Nothing is excluded."
+  },
+  "kits": [
+    {
+      "id": "kit.spectral",
+      "name": "Spectral Kit",
+      "unlock": "initial",
+      "pins": [
+        "pin.ruby",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood"
+      ],
+      "deck": [
+        "ball.echo",
+        "ball.echo",
+        "ball.hook",
+        "ball.hook",
+        "ball.spare_ball",
+        "ball.spare_ball"
+      ],
+      "money": 6,
+      "note": "Interim (E17-L05): shipped items only, until Spectral's initial ball lands; then reworked from the League's own items as KIT-2 did (owner, 2026-12-08). Its pins stay shipped ones: all four Spectral pins are locked (the 16-of-32 initial pin target)."
+    },
+    {
+      "id": "kit.seance",
+      "name": "Séance Kit",
+      "unlock": "gate.spectral_champion",
+      "pins": [
+        "pin.ruby",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.anchor",
+        "pin.wood",
+        "pin.wood",
+        "pin.anchor"
+      ],
+      "deck": [
+        "ball.echo",
+        "ball.echo",
+        "ball.hammer",
+        "ball.hammer"
+      ],
+      "money": 10,
+      "note": "Spectral's title kit (owner, 2026-12-11: two kits, twelve in all). Interim from shipped items; at E22-L05 it racks the rivals' unlocked pins (Frost and Phantom) and Revenant Balls, as KIT-2 did for the other title kits."
+    }
+  ],
+  "championship": {
+    "gates": [
+      "gate.spectral_champion"
+    ]
+  },
+  "divisions": [
+    {
+      "schema_version": 1,
+      "division": 1,
+      "name": "Spectral League · Division 1",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.spectral_d1_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 200
+        },
+        {
+          "id": "match.spectral_d1_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 350
+        },
+        {
+          "id": "match.spectral_d1_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 600,
+          "rival": "rival.hush",
+          "lanes": [
+            "lane_condition.house_oil"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.hush",
+          "name": "The Hush",
+          "initials": "HU",
+          "rule": "boss_rule.silence",
+          "intro": "The Hush keeps the hall so quiet you can hear the pins settle. Under Silence nothing echoes: Retriggers do nothing for the match, so Echo Balls, Encore and every repeat fall flat. Pins and Charms that pay once, in full, carry the score: rich Value, steady Mult and a clean, straight strike.",
+          "first_clear": {
+            "unlocks": [
+              "gate.hush_cleared"
+            ],
+            "text": "A Spectral item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Shh. Nothing in this hall repeats.",
+            "confident": "Not a whisper. Not an echo.",
+            "impressed": "That landed loud, without a single echo.",
+            "threatened": "Too loud. Far too loud.",
+            "defeated": "...Well bowled. Quietly.",
+            "victorious": "Hush now. It's over."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 2,
+      "name": "Spectral League · Division 2",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.spectral_d2_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 750
+        },
+        {
+          "id": "match.spectral_d2_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 1100,
+          "lanes": [
+            "lane_condition.mirror"
+          ]
+        },
+        {
+          "id": "match.spectral_d2_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 1500,
+          "rival": "rival.winter_widow",
+          "lanes": [
+            "lane_condition.house_oil"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.winter_widow",
+          "name": "The Winter Widow",
+          "initials": "WW",
+          "rule": "boss_rule.charm_freeze",
+          "intro": "The Winter Widow breathes frost along the Charm row. Under Charm Freeze the leftmost Charm does nothing for the match. Order the row before she arrives: Put the Charm you need least first, and let Value pins and the Charms behind it carry what the cold takes.",
+          "first_clear": {
+            "unlocks": [
+              "gate.winter_widow_cleared"
+            ],
+            "text": "A Spectral item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Your first Charm is mine. It sleeps in the ice.",
+            "confident": "Cold hands, colder Charms.",
+            "impressed": "You built around the frost. Clever.",
+            "threatened": "The thaw is coming too fast.",
+            "defeated": "The ice gives way. Go on.",
+            "victorious": "Frozen out, as I promised."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 3,
+      "name": "Spectral League · Division 3",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.spectral_d3_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 1700
+        },
+        {
+          "id": "match.spectral_d3_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 2200,
+          "lanes": [
+            "lane_condition.ghost_line"
+          ]
+        },
+        {
+          "id": "match.spectral_d3_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 2800,
+          "rival": "rival.wisp",
+          "lanes": [
+            "lane_condition.ghost_line"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.wisp",
+          "name": "Wisp",
+          "initials": "WI",
+          "rule": "boss_rule.fading",
+          "intro": "Wisp flickers at the end of the lane, and the first roll's pins go pale. Under Fading, pins knocked down by a frame's first roll score half their Value; the second roll's count in full. Leave pins for the spare, build on standing pins and spare payouts, and make the second ball count.",
+          "first_clear": {
+            "unlocks": [
+              "gate.wisp_cleared"
+            ],
+            "text": "A Spectral item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Now you see them... now they're half there.",
+            "confident": "Faded, faded, gone.",
+            "impressed": "You saved the bright ones for later!",
+            "threatened": "Your second ball shines too brightly.",
+            "defeated": "I'm... fading. Well bowled.",
+            "victorious": "Just a glimmer. Then nothing."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 4,
+      "name": "Spectral League · Division 4",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.spectral_d4_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 3100
+        },
+        {
+          "id": "match.spectral_d4_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 3800,
+          "lanes": [
+            "lane_condition.mirror"
+          ]
+        },
+        {
+          "id": "match.spectral_d4_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 4500,
+          "rival": "rival.hush",
+          "lanes": [
+            "lane_condition.mirror"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.hush",
+          "name": "The Hush",
+          "initials": "HU",
+          "rule": "boss_rule.silence",
+          "intro": "The Hush keeps the hall so quiet you can hear the pins settle. Under Silence nothing echoes: Retriggers do nothing for the match, so Echo Balls, Encore and every repeat fall flat. Pins and Charms that pay once, in full, carry the score: rich Value, steady Mult and a clean, straight strike.",
+          "first_clear": {
+            "unlocks": [
+              "gate.hush_cleared"
+            ],
+            "text": "A Spectral item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Shh. Nothing in this hall repeats.",
+            "confident": "Not a whisper. Not an echo.",
+            "impressed": "That landed loud, without a single echo.",
+            "threatened": "Too loud. Far too loud.",
+            "defeated": "...Well bowled. Quietly.",
+            "victorious": "Hush now. It's over."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 5,
+      "name": "Spectral League · Division 5",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.spectral_d5_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 4750
+        },
+        {
+          "id": "match.spectral_d5_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 6000,
+          "lanes": [
+            "lane_condition.ghost_line"
+          ]
+        },
+        {
+          "id": "match.spectral_d5_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 7000,
+          "rival": "rival.winter_widow",
+          "lanes": [
+            "lane_condition.ghost_line"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.winter_widow",
+          "name": "The Winter Widow",
+          "initials": "WW",
+          "rule": "boss_rule.charm_freeze",
+          "intro": "The Winter Widow breathes frost along the Charm row. Under Charm Freeze the leftmost Charm does nothing for the match. Order the row before she arrives: Put the Charm you need least first, and let Value pins and the Charms behind it carry what the cold takes.",
+          "first_clear": {
+            "unlocks": [
+              "gate.winter_widow_cleared"
+            ],
+            "text": "A Spectral item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Your first Charm is mine. It sleeps in the ice.",
+            "confident": "Cold hands, colder Charms.",
+            "impressed": "You built around the frost. Clever.",
+            "threatened": "The thaw is coming too fast.",
+            "defeated": "The ice gives way. Go on.",
+            "victorious": "Frozen out, as I promised."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 6,
+      "name": "Spectral League · Division 6",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.spectral_d6_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 7250
+        },
+        {
+          "id": "match.spectral_d6_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 8500,
+          "lanes": [
+            "lane_condition.mirror"
+          ]
+        },
+        {
+          "id": "match.spectral_d6_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 10000,
+          "rival": "rival.wisp",
+          "lanes": [
+            "lane_condition.mirror"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.wisp",
+          "name": "Wisp",
+          "initials": "WI",
+          "rule": "boss_rule.fading",
+          "intro": "Wisp flickers at the end of the lane, and the first roll's pins go pale. Under Fading, pins knocked down by a frame's first roll score half their Value; the second roll's count in full. Leave pins for the spare, build on standing pins and spare payouts, and make the second ball count.",
+          "first_clear": {
+            "unlocks": [
+              "gate.wisp_cleared"
+            ],
+            "text": "A Spectral item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Now you see them... now they're half there.",
+            "confident": "Faded, faded, gone.",
+            "impressed": "You saved the bright ones for later!",
+            "threatened": "Your second ball shines too brightly.",
+            "defeated": "I'm... fading. Well bowled.",
+            "victorious": "Just a glimmer. Then nothing."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 7,
+      "name": "Spectral League · Division 7",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.spectral_d7_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 10100
+        },
+        {
+          "id": "match.spectral_d7_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 11500,
+          "lanes": [
+            "lane_condition.ghost_line"
+          ]
+        },
+        {
+          "id": "match.spectral_d7_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 13500,
+          "rival": "rival.hush",
+          "lanes": [
+            "lane_condition.ghost_line"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.hush",
+          "name": "The Hush",
+          "initials": "HU",
+          "rule": "boss_rule.silence",
+          "intro": "The Hush keeps the hall so quiet you can hear the pins settle. Under Silence nothing echoes: Retriggers do nothing for the match, so Echo Balls, Encore and every repeat fall flat. Pins and Charms that pay once, in full, carry the score: rich Value, steady Mult and a clean, straight strike.",
+          "first_clear": {
+            "unlocks": [
+              "gate.hush_cleared"
+            ],
+            "text": "A Spectral item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Shh. Nothing in this hall repeats.",
+            "confident": "Not a whisper. Not an echo.",
+            "impressed": "That landed loud, without a single echo.",
+            "threatened": "Too loud. Far too loud.",
+            "defeated": "...Well bowled. Quietly.",
+            "victorious": "Hush now. It's over."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 8,
+      "name": "Spectral League · Division 8",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.spectral_d8_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 13600
+        },
+        {
+          "id": "match.spectral_d8_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 15500,
+          "lanes": [
+            "lane_condition.mirror"
+          ]
+        },
+        {
+          "id": "match.spectral_d8_boss",
+          "kind": "boss",
+          "name": "Championship",
+          "target": 18000,
+          "rival": "rival.winter_widow_champion",
+          "lanes": [
+            "lane_condition.ghost_line"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.winter_widow_champion",
+          "name": "The Winter Widow, Spectral Champion",
+          "initials": "WW",
+          "rule": "boss_rule.charm_freeze",
+          "extra_rules": [
+            "boss_rule.silence"
+          ],
+          "of": "rival.winter_widow",
+          "intro": "The Winter Widow holds the Spectral title night with the Hush at her side, on the Ghost Line. Under Charm Freeze the leftmost Charm does nothing, and under Silence nothing echoes: Retriggers fall flat. The lane draws each ball toward the last one's path. Order the row, build Value that pays once, and choose each line on purpose.",
+          "first_clear": {
+            "unlocks": [
+              "gate.spectral_champion_cleared"
+            ],
+            "text": "A Spectral reward joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Title night. Your first Charm freezes; your echoes die.",
+            "confident": "Silent and frozen, as it should be.",
+            "impressed": "No echoes, no first Charm, and still you score.",
+            "threatened": "The frost is cracking.",
+            "defeated": "Take the title. Spring is yours.",
+            "victorious": "The hall is quiet again. You lost."
+          }
+        }
+      ]
+    }
+  ]
+}

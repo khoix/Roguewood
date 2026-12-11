@@ -6,7 +6,7 @@ extends RefCounted
 ## pool, a champion with another League's rule, a missing reaction, an unknown kit.
 ## The D05 boss rules' counter tags are met by an initially available item.
 ## E17-L02 adds the Neon League spec (_neon); E17-L03 the Salvage League spec (_salvage);
-## E17-L04 the Royal League spec (_royal).
+## E17-L04 the Royal League spec (_royal); E17-L05 the Spectral League spec (_spectral).
 const Leagues = preload("res://src/content/league_specs.gd")
 const Authored = preload("res://src/content/authored_batches.gd")
 const ContentSet = preload("res://src/rules/content_set.gd")
@@ -37,6 +37,7 @@ static func run() -> Array[String]:
 	_neon(specs, roster, ahead, catalogue, failures)
 	_salvage(specs, roster, ahead, catalogue, failures)
 	_royal(specs, roster, ahead, catalogue, failures)
+	_spectral(specs, roster, ahead, catalogue, failures)
 	return failures
 
 ## E17-L02: the Neon League spec. Eight Divisions, open from the start, its three
@@ -176,6 +177,60 @@ static func _royal(specs: Array, roster: Dictionary, ahead: Dictionary, catalogu
 	var copy: Dictionary = royal.duplicate(true)
 	copy.divisions[7].rivals[0].extra_rules = ["boss_rule.rust"]
 	_expect(not Leagues.validate_spec(copy, roster, ahead, "royal.json").is_empty(), "a Royal champion with another League's rule is refused", failures)
+
+## E17-L05 (W19-2): the Spectral League spec. Eight Divisions, opened by the Neon title
+## alone; the Hush, the Winter Widow and Wisp recur, and the Widow is champion with
+## Charm Freeze plus Silence on the Ghost Line; the Mirror Line and the Ghost Line
+## (owner, 2026-12-11) on features from Division 2 and bosses from Division 3; two kits
+## (owner, 2026-12-11), the initial one racking only shipped initial items; pending:
+## no content set and not in the registry until E22-L05.
+static func _spectral(specs: Array, roster: Dictionary, ahead: Dictionary, catalogue: Dictionary, failures: Array[String]) -> void:
+	var found: Array = specs.filter(func(s): return s.data.get("id") == "league.spectral")
+	_expect(found.size() == 1, "content/leagues/spectral.json is the Spectral League spec", failures)
+	if found.is_empty():
+		return
+	var spectral: Dictionary = found[0].data
+	var errors := Leagues.validate_spec(spectral, roster, ahead, "spectral.json")
+	_expect(errors.is_empty(), "the Spectral spec validates: %s" % str(errors), failures)
+	var bosses: Array = spectral.divisions.map(func(d): return String(d.matches[2].rival))
+	_expect(bosses == ["rival.hush", "rival.winter_widow", "rival.wisp", "rival.hush", "rival.winter_widow", "rival.wisp", "rival.hush", "rival.winter_widow_champion"],
+		"the Hush, the Winter Widow and Wisp recur, and the Widow is the champion: %s" % str(bosses), failures)
+	var champion: Dictionary = spectral.divisions[7].rivals[0]
+	_expect(champion.rule == "boss_rule.charm_freeze" and champion.extra_rules == ["boss_rule.silence"] and champion.of == "rival.winter_widow"
+		and spectral.divisions[7].matches[2].name == "Championship" and spectral.divisions[7].matches[2].lanes == ["lane_condition.ghost_line"],
+		"the champion plays Charm Freeze plus Silence on the Ghost Line in the Championship", failures)
+	var neon: Dictionary = specs.filter(func(s): return s.data.id == "league.neon")[0].data
+	_expect(spectral.access == ["gate.neon_champion"] and not spectral.has("access_count") and neon.championship.get("opens") == "league.spectral"
+		and spectral.championship.gates == ["gate.spectral_champion"] and not spectral.championship.has("opens"),
+		"the Neon title opens Spectral (design §16); Spectral's title is a branch's end and opens nothing", failures)
+	_expect(spectral.lanes == ["lane_condition.house_oil", "lane_condition.mirror", "lane_condition.ghost_line"]
+		and spectral.divisions.slice(1).all(func(d): return d.matches[1].has("lanes")) and spectral.divisions.all(func(d): return not d.matches[0].has("lanes"))
+		and not spectral.divisions[0].matches[1].has("lanes") and spectral.divisions.slice(2).all(func(d): return d.matches[2].lanes[0] != "lane_condition.house_oil"),
+		"the Mirror Line and the Ghost Line join House Oil; features from Division 2 and bosses from Division 3 play a Spectral lane, openers keep House Oil", failures)
+	var house: Dictionary = specs.filter(func(s): return s.data.id == "league.house")[0].data
+	_expect(spectral.divisions.map(func(d): return d.matches.map(func(m): return int(m.target))) == house.divisions.map(func(d): return d.matches.map(func(m): return int(m.target))),
+		"Spectral's targets follow E24a's curve (provisional until E24)", failures)
+	var items := {}
+	for item in ahead.items:
+		items[item.id] = item
+	var kit: Dictionary = spectral.kits[0]
+	_expect(spectral.kits.size() == 2 and kit.id == "kit.spectral" and kit.unlock == "initial" and items.get("kit.spectral", {}).get("category") == "kit"
+		and kit.pins.size() == 10 and kit.deck.count("ball.echo") == 2 and int(kit.money) == 6
+		and (kit.pins + kit.deck).all(func(id): return catalogue.items.any(func(i): return i.id == id and i.unlock.kind == "initial")),
+		"the Spectral Kit is initial and racks only shipped items available from the start (interim until Spectral's initial ball)", failures)
+	var seance: Dictionary = spectral.kits[1]
+	_expect(seance.id == "kit.seance" and seance.unlock == "gate.spectral_champion" and items.get("kit.seance", {}).get("category") == "kit"
+		and seance.pins.size() == 10 and (seance.pins + seance.deck).all(func(id): return catalogue.items.any(func(i): return i.id == id)),
+		"the Séance Kit waits for the Spectral title (interim loadout until E22-L05)", failures)
+	for lane in ["lane_condition.mirror", "lane_condition.ghost_line"]:
+		_expect(items.get(lane, {}).get("category") == "lane_condition", "%s is an authored lane condition" % lane, failures)
+	for rule in ["boss_rule.charm_freeze", "boss_rule.silence", "boss_rule.fading"]:
+		_expect(items.get(rule, {}).get("category") == "boss_rule", "%s is an authored boss rule" % rule, failures)
+	_expect(not ContentSet.SETS.has("spectral") and not ContentSet.career_graph().leagues.has("league.spectral"),
+		"Spectral is pending: no content set, not in the registry (E22-L05 registers it)", failures)
+	var copy: Dictionary = spectral.duplicate(true)
+	copy.divisions[7].rivals[0].extra_rules = ["boss_rule.court_order"]
+	_expect(not Leagues.validate_spec(copy, roster, ahead, "spectral.json").is_empty(), "a Spectral champion with another League's rule is refused", failures)
 
 static func _expect(condition: bool, label: String, failures: Array[String]) -> void:
 	if not condition:
