@@ -1633,6 +1633,14 @@ The owner's Suno track `assets/audio/music/source/royal.mp3`, in the repository 
 |---|---|
 | `assets/audio/music/royal.ogg` | `384926562e6fe87f05c8c55a9f37a3d297210beb8887664fc0848dbbcf15fab9` |
 
+## Spectral League music (owner's track; converted 2026-12-11, E17-L05)
+
+The owner's Suno track `assets/audio/music/source/spectral.mp3`, converted with the Spectral spec (W19-2) so it is ready when the League goes live (E22-L05), as Salvage's was. `tools/author_soundtrack.py` (MUSIC-1's method: cut 3.5 s before the end, 2 s crossfade into the start): Vorbis q5, 44.1 kHz, 2 min 39 s, imported looping. Loudness as delivered. `Soundtrack.TRACKS["league.spectral"]`, fetched on the Web (Soundtrack.WEB_ONLY) and left out of the pack (tools/web_textures.py). `source/foundry.mp3` waits for its League.
+
+| Source/output | SHA-256 |
+|---|---|
+| `assets/audio/music/spectral.ogg` | `19544b36a71e73b0aadd05887e4b90e57e15e7c8257d8d4334e8ab5088318b1e` |
+
 ## E21-R10 — Scrapjack and champion (2026-11-30, DONE)
 
 Original OpenAI generated art and reference edits; no external donor assets.

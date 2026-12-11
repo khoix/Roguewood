@@ -893,6 +893,182 @@
         "Bow out gracefully.",
         "Come back when you can hit the head pin."
       ]
+    },
+    "rival.hush": {
+      "entrance": [
+        "Quiet, please. The pins are listening.",
+        "Leave your echoes at the door.",
+        "One sound each. No more.",
+        "The hall is holding its breath.",
+        "Speak once. Roll once. Count once."
+      ],
+      "confident": [
+        "Your echo died in the dark.",
+        "Silence suits your score.",
+        "A repeat? Not in my hall.",
+        "Hear that? Nothing.",
+        "Your Encore sat this one out."
+      ],
+      "impressed": [
+        "That rang out true, once.",
+        "Loud enough without a repeat.",
+        "Clean. Single. Effective.",
+        "You need no echo. Noted.",
+        "A strike I can almost hear."
+      ],
+      "threatened": [
+        "The quiet is breaking.",
+        "Please, lower your score.",
+        "My silence is losing its grip.",
+        "Every pin you hit is shouting.",
+        "Too much noise from your lane."
+      ],
+      "defeated": [
+        "Fine. Make your noise.",
+        "The hall applauds. Softly.",
+        "You won without a single echo.",
+        "I yield, in a whisper.",
+        "Go on, then. Be heard."
+      ],
+      "victorious": [
+        "Silence wins again.",
+        "Not a single echo answered you.",
+        "Quiet as the grave, your score.",
+        "Shh. Try again later.",
+        "Your repeats never came."
+      ]
+    },
+    "rival.winter_widow": {
+      "entrance": [
+        "Mind the frost on your first Charm.",
+        "Winter comes for the leftmost.",
+        "I keep the first Charm cold.",
+        "Your row looks warm. Not for long.",
+        "Order it well. The ice chooses first."
+      ],
+      "confident": [
+        "Frozen solid, your best Charm.",
+        "The cold took your leading Charm.",
+        "Ice in the first slot. How sad.",
+        "Your row starts in winter.",
+        "The frost thanks you for the gift."
+      ],
+      "impressed": [
+        "You gave the ice a decoy. Wise.",
+        "Warm work, under my frost.",
+        "The Charms behind it carried you.",
+        "Pins that pay without Charms. Bold.",
+        "You read the cold well."
+      ],
+      "threatened": [
+        "The frost is melting at the edges.",
+        "My ice can't hold this score.",
+        "Spring creeps up your lane.",
+        "The row thaws, Charm by Charm.",
+        "Colder. I must be colder."
+      ],
+      "defeated": [
+        "The ice breaks. You've earned it.",
+        "Warmth wins, this once.",
+        "My frost yields to you.",
+        "Your first Charm wakes. Go.",
+        "A thaw I did not expect."
+      ],
+      "victorious": [
+        "Left out in the cold.",
+        "The frost keeps your first Charm.",
+        "Winter wins the row.",
+        "Iced, as always.",
+        "Come back in spring."
+      ]
+    },
+    "rival.wisp": {
+      "entrance": [
+        "Follow the light, if you can.",
+        "Your first roll will flicker.",
+        "Pale pins tonight.",
+        "Catch me on the second ball.",
+        "Bright, then faint. That's my game."
+      ],
+      "confident": [
+        "Half there. Half gone.",
+        "Your first ball faded out.",
+        "A pale strike is still pale.",
+        "Flicker, flicker, half Value.",
+        "Gone before the count."
+      ],
+      "impressed": [
+        "The second ball kept its glow!",
+        "A spare that shines in full.",
+        "You let them stand. Clever.",
+        "Bright where it counts.",
+        "That conversion lit the hall."
+      ],
+      "threatened": [
+        "Your light won't go out!",
+        "Too bright, too steady.",
+        "Stop saving the best for last!",
+        "I can't dim that spare.",
+        "You're outshining me."
+      ],
+      "defeated": [
+        "I flicker out. Well bowled.",
+        "Your light lasts longer than mine.",
+        "Fading... gracefully.",
+        "Bright work. I'm gone.",
+        "The glow is yours."
+      ],
+      "victorious": [
+        "Faded away, like I said.",
+        "Your score was only half there.",
+        "A glimmer, then dark.",
+        "Too pale to win.",
+        "Now you see it, now you don't."
+      ]
+    },
+    "rival.winter_widow_champion": {
+      "entrance": [
+        "Ice on your first Charm. Silence on the rest.",
+        "The Hush keeps quiet; I keep cold.",
+        "Title night. Nothing echoes here.",
+        "Follow your own line. If you dare.",
+        "The coldest night of the season."
+      ],
+      "confident": [
+        "Frozen and silent. Perfect.",
+        "Your echoes froze mid-air.",
+        "Cold row, quiet lane.",
+        "The ghost of your last ball leads you astray.",
+        "No Charm, no echo, no title."
+      ],
+      "impressed": [
+        "Value that pays once. Correct.",
+        "You chose that line on purpose.",
+        "Even the Hush is impressed.",
+        "Through frost and silence. Remarkable.",
+        "A champion's ball, cold and true."
+      ],
+      "threatened": [
+        "The winter is ending.",
+        "The silence is cracking.",
+        "Your score is far too warm.",
+        "My frost and his hush, both failing.",
+        "The title slips through the ice."
+      ],
+      "defeated": [
+        "The crown thaws. Take it.",
+        "The hall rings for you now.",
+        "Winter's over. The title is yours.",
+        "Frost and silence, beaten.",
+        "Go. Wear spring well."
+      ],
+      "victorious": [
+        "Frozen, silenced, finished.",
+        "The title stays in winter.",
+        "Not a sound. Not a chance.",
+        "Cold comfort for you tonight.",
+        "Next season, perhaps. Bring warmth."
+      ]
     }
   }
 }
