@@ -1401,7 +1401,9 @@ func _score_frame() -> void:
 	# attempt's frame_done checkpoint (a crash between them cannot count it twice).
 	var stats := CareerProfile.frame_stats(result.category, frame_reports, run.loadout().pins, func(spin): return Lane.is_curved(spin), lane.lane_condition,
 		{"modified": run.loadout().pin_mods.size(), "rust": RivalRules.mods_off(active_rules()), # E18-C28
-		"first_fallen": int(result.get("facts", {}).get("first_fallen", 0)), "single_roll": RivalRules.single_roll(active_rules())}) # E18-C33
+		"first_fallen": int(result.get("facts", {}).get("first_fallen", 0)), "single_roll": RivalRules.single_roll(active_rules()), # E18-C33
+		"retriggers": int(result.get("retriggers", 0)), "silence": active_rules().any(func(r): return RivalRules.kind(r) == "silence"), # E18-C39
+		"fading": active_rules().any(func(r): return RivalRules.kind(r) == "fading")})
 	var counted: Dictionary = CareerProfile.bank_frame(career, career_attempt, frame_number, stats, {"league": _league_key(),
 		"practice": division.practice, "division": division.division_number(), "total": total_score, "frame_score": int(banked.score)},
 		career_graph.get("objectives", []))

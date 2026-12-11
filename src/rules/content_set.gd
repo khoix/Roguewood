@@ -91,7 +91,8 @@ static func find_kit(kit_id: String, set_id: String) -> Dictionary:
 ## on) wait for E22-L05.
 const PENDING := {"league.spectral": ["ball.revenant", "pin.frost", "pin.phantom", "charm.requiem", "ball.spectre", "pin.bell",
 		"ball.wraith", "ball_mod.phase_coat", "charm.haunting", "charm.reflection", "charm.last_rites", "charm.second_sight", "charm.vigil",
-		"consumable.ghost_step", "consumable.echo_call", "consumable.changeling", "consumable.still_air", "shop_upgrade.seance_table", "shop_upgrade.echo_stall"]}
+		"consumable.ghost_step", "consumable.echo_call", "consumable.changeling", "consumable.still_air", "shop_upgrade.seance_table", "shop_upgrade.echo_stall",
+		"pin.echo", "charm.choir", "charm.bell_tower", "ball_mod.second_echo", "charm.vow_of_silence", "charm.stillness", "ball.ghost", "charm.ember", "charm.wick"]}
 
 ## The catalogue without the items of Leagues not yet live, unless `league_id` is one.
 static func without_pending(catalogue: Dictionary, league_id: String) -> Dictionary:
