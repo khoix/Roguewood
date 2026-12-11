@@ -56,6 +56,8 @@ const SETS := {
 	"salvage_c20": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/salvage_c20_league.json", "unlocks": "res://content/fixtures/salvage_c20_unlocks.json"},
 	# J03C29 only (E18-C29): the Royal rules and lanes on three short Divisions.
 	"royal_c29": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/royal_c29_league.json", "unlocks": "res://content/fixtures/royal_c29_unlocks.json"},
+	# J03C34 only (E18-C34): the Spectral rules and lanes on three short Divisions.
+	"spectral_c34": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/spectral_c34_league.json", "unlocks": "res://content/fixtures/spectral_c34_unlocks.json"},
 }
 ## KIT-1 (W18-7): the live Leagues whose kits can carry into one another, in board order.
 const LEAGUES := ["house", "neon", "salvage", "royal"]

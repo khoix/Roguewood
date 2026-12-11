@@ -2,134 +2,8 @@
   "schema_version": 1,
   "batch": "E17-D05",
   "status": "authored",
-  "note": "E17-L01's definitions: the nine new boss rules that complete the 20 (one per rival in content/leagues/rivals.json), House's second kit and House's two lane conditions (formalising the campaign fixtures). Each rule needs a rule primitive in rival_rules.gd (E18); the House ones land in E18-C05. Nothing here is in content/catalogue.json until E18. E18-C05 landed boss_rule.house_pins, lane_condition.house_oil, lane_condition.dry_backend. E18-C13 (the rules of E17-L02) landed boss_rule.strobe. E18-C20 (the rules of E17-L03) landed Rust. E18-C29 (the rules and lanes of E17-L04) landed Court Order.",
+  "note": "E17-L01's definitions: the nine new boss rules that complete the 20 (one per rival in content/leagues/rivals.json), House's second kit and House's two lane conditions (formalising the campaign fixtures). Each rule needs a rule primitive in rival_rules.gd (E18); the House ones land in E18-C05. Nothing here is in content/catalogue.json until E18. E18-C05 landed boss_rule.house_pins, lane_condition.house_oil, lane_condition.dry_backend. E18-C13 (the rules of E17-L02) landed boss_rule.strobe. E18-C20 (the rules of E17-L03) landed Rust. E18-C29 (the rules and lanes of E17-L04) landed Court Order. E18-C34 (W19-3, Spectral's rules and lanes) landed boss_rule.silence, boss_rule.fading.",
   "definitions": [
-    {
-      "item": {
-        "id": "boss_rule.silence",
-        "name": "Silence",
-        "category": "boss_rule",
-        "rarity": "common",
-        "pool_weight": 0,
-        "unlock": {
-          "kind": "initial",
-          "prerequisites": []
-        },
-        "earliest_division": 1,
-        "purchase_price": 0,
-        "resale_price": 0,
-        "effects": [],
-        "limits": {
-          "max_owned": 1,
-          "charges": 0,
-          "exhaustion": "none"
-        },
-        "downside": "Retriggers do nothing for the boss match.",
-        "synergy_tags": [
-          "retrigger",
-          "spectral"
-        ],
-        "incompatibilities": [],
-        "assets": {
-          "icon": "",
-          "card": "",
-          "in_play": "",
-          "rarity_treatment": "",
-          "activation": "",
-          "sound": "",
-          "reduced_motion": ""
-        },
-        "completeness": {
-          "authored": true,
-          "mechanics": false,
-          "automated_validation": false,
-          "artwork": false,
-          "effects_audio": false,
-          "unlock_assigned": true,
-          "integrated": false
-        }
-      },
-      "design": {
-        "trigger": "For every frame of the boss match, no effect is repeated: Echo Ball, Echo Charge and any other retrigger apply nothing extra. Each pin and item still applies its own effects once.",
-        "primitives": [
-          "rule.no_retrigger"
-        ],
-        "pool": "Boss rule: never in a shop; used by its rival in the Spectral League spec (docs/ROADMAP.md).",
-        "counterplay": "Builds without retriggers: Value pins, Mult Charms, Back Row, Hot Streak.",
-        "presentation_needs": "Echo rings fade out mid-pulse; the rule badge shows a muted bell.",
-        "asset_ids": {
-          "icon": "icon.boss_rule.silence",
-          "card": "card.boss_rule.silence",
-          "rarity_treatment": "rarity_treatment.boss_rule.silence",
-          "activation": "activation.boss_rule.silence",
-          "sound": "sound.boss_rule.silence",
-          "reduced_motion": "reduced_motion.boss_rule.silence"
-        }
-      }
-    },
-    {
-      "item": {
-        "id": "boss_rule.fading",
-        "name": "Fading",
-        "category": "boss_rule",
-        "rarity": "common",
-        "pool_weight": 0,
-        "unlock": {
-          "kind": "initial",
-          "prerequisites": []
-        },
-        "earliest_division": 1,
-        "purchase_price": 0,
-        "resale_price": 0,
-        "effects": [],
-        "limits": {
-          "max_owned": 1,
-          "charges": 0,
-          "exhaustion": "none"
-        },
-        "downside": "Pins knocked down by the first roll score half their Value.",
-        "synergy_tags": [
-          "spare",
-          "spectral"
-        ],
-        "incompatibilities": [],
-        "assets": {
-          "icon": "",
-          "card": "",
-          "in_play": "",
-          "rarity_treatment": "",
-          "activation": "",
-          "sound": "",
-          "reduced_motion": ""
-        },
-        "completeness": {
-          "authored": true,
-          "mechanics": false,
-          "automated_validation": false,
-          "artwork": false,
-          "effects_audio": false,
-          "unlock_assigned": true,
-          "integrated": false
-        }
-      },
-      "design": {
-        "trigger": "In each frame of the boss match, every pin knocked down by roll 1 adds half its usual Value (rounded down); pins knocked down by roll 2 score normally. A strike is all roll 1, so it scores half.",
-        "primitives": [
-          "rule.first_roll_value_scale"
-        ],
-        "pool": "Boss rule: never in a shop; used by its rival in the Spectral League spec (docs/ROADMAP.md).",
-        "counterplay": "Spare and Mult builds: Split Specialist, Spare Change, Chalk Grip, Flat Bonus.",
-        "presentation_needs": "Pins that fall in roll 1 turn translucent in the rack diagram; the rule badge shows a fading pin.",
-        "asset_ids": {
-          "icon": "icon.boss_rule.fading",
-          "card": "card.boss_rule.fading",
-          "rarity_treatment": "rarity_treatment.boss_rule.fading",
-          "activation": "activation.boss_rule.fading",
-          "sound": "sound.boss_rule.fading",
-          "reduced_motion": "reduced_motion.boss_rule.fading"
-        }
-      }
-    },
     {
       "item": {
         "id": "boss_rule.brittle_rack",
@@ -463,6 +337,48 @@
           "activation": "activation.boss_rule.court_order",
           "sound": "sound.boss_rule.court_order",
           "reduced_motion": "reduced_motion.boss_rule.court_order"
+        }
+      }
+    },
+    {
+      "id": "boss_rule.silence",
+      "landed_in": "E18-C34",
+      "design": {
+        "trigger": "For every frame of the boss match, no effect is repeated: Echo Ball, Echo Charge and any other retrigger apply nothing extra. Each pin and item still applies its own effects once.",
+        "primitives": [
+          "rule.no_retrigger"
+        ],
+        "pool": "Boss rule: never in a shop; used by its rival in the Spectral League spec (docs/ROADMAP.md).",
+        "counterplay": "Builds without retriggers: Value pins, Mult Charms, Back Row, Hot Streak.",
+        "presentation_needs": "Echo rings fade out mid-pulse; the rule badge shows a muted bell.",
+        "asset_ids": {
+          "icon": "icon.boss_rule.silence",
+          "card": "card.boss_rule.silence",
+          "rarity_treatment": "rarity_treatment.boss_rule.silence",
+          "activation": "activation.boss_rule.silence",
+          "sound": "sound.boss_rule.silence",
+          "reduced_motion": "reduced_motion.boss_rule.silence"
+        }
+      }
+    },
+    {
+      "id": "boss_rule.fading",
+      "landed_in": "E18-C34",
+      "design": {
+        "trigger": "In each frame of the boss match, every pin knocked down by roll 1 adds half its usual Value (rounded down); pins knocked down by roll 2 score normally. A strike is all roll 1, so it scores half.",
+        "primitives": [
+          "rule.first_roll_value_scale"
+        ],
+        "pool": "Boss rule: never in a shop; used by its rival in the Spectral League spec (docs/ROADMAP.md).",
+        "counterplay": "Spare and Mult builds: Split Specialist, Spare Change, Chalk Grip, Flat Bonus.",
+        "presentation_needs": "Pins that fall in roll 1 turn translucent in the rack diagram; the rule badge shows a fading pin.",
+        "asset_ids": {
+          "icon": "icon.boss_rule.fading",
+          "card": "card.boss_rule.fading",
+          "rarity_treatment": "rarity_treatment.boss_rule.fading",
+          "activation": "activation.boss_rule.fading",
+          "sound": "sound.boss_rule.fading",
+          "reduced_motion": "reduced_motion.boss_rule.fading"
         }
       }
     }

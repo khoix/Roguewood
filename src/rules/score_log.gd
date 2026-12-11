@@ -78,6 +78,13 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 					var first := int(event.get("first_fallen", 0))
 					step.text = "Court Order: %s, so the Value is halved (%s → %s)" % [
 						"no pin fell" if first == 0 else "pin %d fell first, not the head pin" % first, _n(event.from), _n(value)]
+				elif String(event.rule) == "boss_rule.silence":
+					# E18-C34: Spectral's rules, each a line of its own.
+					var n := int(event.get("silenced", 0))
+					step.text = "Silence: %d retrigger%s did nothing" % [n, "" if n == 1 else "s"]
+				elif String(event.rule) == "boss_rule.charm_freeze":
+					var charm := String(event.get("charm", ""))
+					step.text = "Charm Freeze: %s, the leftmost Charm, did nothing" % names.get(charm, charm.get_slice(".", 1).replace("_", " ").capitalize())
 				else:
 					step.text = "Mult Cap: Mult is held at %s (was %s)" % [_n(mult), _n(event.from)]
 			"after_bank":
@@ -123,6 +130,8 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 					step.text += " (Royal Decree: twice %s)" % _n(event.decreed_from)
 				if event.has("dulled_from"):
 					step.text += " (Dull Pins: Three quarters of %s, rounded down)" % _n(event.dulled_from)
+				if event.has("faded_from"):
+					step.text += " (Fading: half of %s, rounded down)" % _n(event.faded_from)
 				if event.phase == "standing":
 					step.text += " (standing)"
 				if int(event.get("repeat", 0)) > 0:
