@@ -326,6 +326,11 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
   - `oil_hold` on a tactical card (Still Air): its throw plays the lane as House Oil, as an oil-holding ball's does.
   - Without them the physics digest is unchanged.
 
+**E18-C36 (DC-SP1, Spectral's unlock spine, batch E17-D30):**
+- **Six items** on E18-C35's primitives: `ball.revenant`, `pin.frost`, `pin.phantom`, `charm.requiem`, `ball.spectre`, `pin.bell` (batch E17-D30, `landed_in` E18-C36). Shop weight 0 and unlock initial until E22-L05 assigns their gates.
+- **`ContentSet.PENDING["league.spectral"]`** lists them: every content set leaves them out but Spectral's own and its fixtures (League ids beginning `league.spectral`, such as `league.spectral_c34`).
+- **Card faces:** a retrigger with a `limit` reads "At most n"; one followed by a retrigger of the last pin down reads "And the last down". Requiem's face is shorthand ("Repeat first").
+
 **E22-L03 (the Salvage League live):**
 - **Content set `salvage`:** content/leagues/salvage.json on the production catalogue and registry (`league.salvage`, open from the start, third on the board).
 - **`ContentSet.PENDING` is empty.** A later League lists its items there until it is live. Once unlocked, a League's items join every League's shop (owner, 2026-11-30).
