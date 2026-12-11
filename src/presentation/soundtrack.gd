@@ -3,8 +3,8 @@ extends RefCounted
 ## Clubhouse, each League and the Championship. A track here takes precedence over a
 ## League theme's own loop (LeagueTheme falls back to its manifest's music). The
 ## files are trimmed before Suno's fade-out and crossfaded into their own start, so
-## each loops seamlessly (tools/author_soundtrack.py). Spectral's and Foundry's
-## tracks wait in source/ for their Leagues.
+## each loops seamlessly (tools/author_soundtrack.py). Foundry's track waits in
+## source/ for its League.
 const TRACKS := {
 	"clubhouse": "res://assets/audio/music/clubhouse.ogg",
 	"league.house": "res://assets/audio/music/house.ogg",
@@ -15,6 +15,9 @@ const TRACKS := {
 	# W18-8 (2026-12-09): the owner's Royal track, in source/ since 2026-11-20. E22-L04
 	# had missed it, so Royal played the House track.
 	"league.royal": "res://assets/audio/music/royal.ogg",
+	# E17-L05 (W19-2, 2026-12-11): the owner's Spectral track, ready for when Spectral
+	# goes live (E22-L05), as Salvage's was; fetched on the Web like the others.
+	"league.spectral": "res://assets/audio/music/spectral.ogg",
 	"championship": "res://assets/audio/music/championship.ogg",
 	# UI-22: the award ceremony after a run. The owner's Suno track goes here (run
 	# tools/author_soundtrack.py awards.mp3); until then the ceremony plays without it.
@@ -28,9 +31,9 @@ const MUSIC_DB := -18.0
 ## (music/<file>, tools/web_music.py) and fetched when a run needs them (MusicFetch);
 ## the service worker keeps them. Each file's SHA-256, cut to 12, names its version, so
 ## a re-authored track is fetched again (league_house_test checks these against the files).
-const WEB_ONLY := ["league.house", "league.neon", "league.salvage", "league.royal", "championship", "awards"]
+const WEB_ONLY := ["league.house", "league.neon", "league.salvage", "league.royal", "league.spectral", "championship", "awards"]
 const VERSIONS := {"league.house": "169634cd4255", "league.neon": "a21d85d50d44", "league.salvage": "141822848565",
-	"league.royal": "384926562e6f", "championship": "5a00e81e4086", "awards": "6609304f04bd"}
+	"league.royal": "384926562e6f", "league.spectral": "19544b36a71e", "championship": "5a00e81e4086", "awards": "6609304f04bd"}
 ## Tracks fetched this session (key -> AudioStreamOggVorbis).
 static var fetched := {}
 ## A test plays the Web build's case natively: WEB_ONLY tracks are not in the game.

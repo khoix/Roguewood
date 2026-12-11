@@ -1,0 +1,262 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D29",
+ "status": "authored",
+ "note": "The definitions the Spectral League spec (E17-L05) needs: its two lane conditions, the Mirror Line (lane.spin_mirror) and the Ghost Line (lane.ghost_trail), owner 2026-12-11, and its two kits, the Spectral Kit (initial) and the Séance Kit (the Spectral title; owner 2026-12-11: two kits, twelve in all). The lanes' mechanics land with Spectral's rules and lanes (W19-3), as E18-C29 did for Royal; the kits land when the League goes live. Its three boss rules were written in E17-D03 (Charm Freeze) and E17-D05 (Silence, Fading).",
+ "definitions": [
+  {
+   "item": {
+    "id": "lane_condition.mirror",
+    "name": "Mirror Line",
+    "category": "lane_condition",
+    "rarity": "common",
+    "pool_weight": 0,
+    "unlock": {
+     "kind": "initial",
+     "prerequisites": []
+    },
+    "earliest_division": 1,
+    "purchase_price": 0,
+    "resale_price": 0,
+    "effects": [],
+    "limits": {
+     "max_owned": 1,
+     "charges": 0,
+     "exhaustion": "none"
+    },
+    "downside": "At 30 ft the ball's side spin reverses: A hook bends back the other way after the line, so a curve must be thrown to break back into the pocket.",
+    "synergy_tags": [
+     "curve",
+     "straight",
+     "lane",
+     "spectral"
+    ],
+    "incompatibilities": [],
+    "assets": {
+     "icon": "",
+     "card": "",
+     "in_play": "",
+     "rarity_treatment": "",
+     "activation": "",
+     "sound": "",
+     "reduced_motion": ""
+    },
+    "completeness": {
+     "authored": true,
+     "mechanics": false,
+     "automated_validation": false,
+     "artwork": false,
+     "effects_audio": false,
+     "unlock_assigned": true,
+     "integrated": false
+    }
+   },
+   "design": {
+    "trigger": "A silvered line crosses the lane at 30 ft (9.14 m). When the ball crosses it, its side spin reverses sign, keeping its size: A ball hooking left before the line hooks right after it, by the same oil and friction rules. A straight ball (spin under the curve threshold) is unaffected, and so is the ball's speed. Once per roll; the ball's visible rotation turns with it.",
+    "primitives": [
+     "lane.spin_mirror"
+    ],
+    "pool": "Lane condition: never in a shop; listed in a League's lane pool (Spectral League spec).",
+    "presentation_needs": "A bright silvered line across the lane at 30 ft, readable without colour, and a small mirrored arrow pair on it; the ball's spin sparkle flips as it crosses. The HUD, the Lane view and the shop's next-match preview name it.",
+    "asset_ids": {
+     "icon": "icon.lane_condition.mirror",
+     "card": "card.lane_condition.mirror",
+     "rarity_treatment": "rarity_treatment.lane_condition.mirror",
+     "activation": "activation.lane_condition.mirror",
+     "sound": "sound.lane_condition.mirror",
+     "reduced_motion": "reduced_motion.lane_condition.mirror"
+    }
+   }
+  },
+  {
+   "item": {
+    "id": "lane_condition.ghost_line",
+    "name": "Ghost Line",
+    "category": "lane_condition",
+    "rarity": "common",
+    "pool_weight": 0,
+    "unlock": {
+     "kind": "initial",
+     "prerequisites": []
+    },
+    "earliest_division": 1,
+    "purchase_price": 0,
+    "resale_price": 0,
+    "effects": [],
+    "limits": {
+     "max_owned": 1,
+     "charges": 0,
+     "exhaustion": "none"
+    },
+    "downside": "From 20 to 45 ft the ball is drawn toward the previous roll's line: Repeat a good line and it holds, but a different line for a spare is pulled back toward the first.",
+    "synergy_tags": [
+     "precision",
+     "spare",
+     "lane",
+     "spectral"
+    ],
+    "incompatibilities": [],
+    "assets": {
+     "icon": "",
+     "card": "",
+     "in_play": "",
+     "rarity_treatment": "",
+     "activation": "",
+     "sound": "",
+     "reduced_motion": ""
+    },
+    "completeness": {
+     "authored": true,
+     "mechanics": false,
+     "automated_validation": false,
+     "artwork": false,
+     "effects_audio": false,
+     "unlock_assigned": true,
+     "integrated": false
+    }
+   },
+   "design": {
+    "trigger": "The lane remembers. From 20 to 45 ft (6.10 to 13.72 m) the ball is pulled sideways toward the line the match's previous roll took at the same distance, with a pull that grows with the gap and is capped, whatever the ball's mass. The match's first roll has no line to follow and plays as House Oil. The previous line is a sampled path (lateral position by distance) kept with the match, so it survives a save and resume.",
+    "primitives": [
+     "lane.ghost_trail"
+    ],
+    "pool": "Lane condition: never in a shop; listed in a League's lane pool (Spectral League spec).",
+    "presentation_needs": "A faint, cold trail of the previous roll's path between 20 and 45 ft, drawn on the lane and in the Lane view, fading at both ends; none before the match's first roll. The HUD and the shop's next-match preview name it; reduced motion keeps the trail still.",
+    "asset_ids": {
+     "icon": "icon.lane_condition.ghost_line",
+     "card": "card.lane_condition.ghost_line",
+     "rarity_treatment": "rarity_treatment.lane_condition.ghost_line",
+     "activation": "activation.lane_condition.ghost_line",
+     "sound": "sound.lane_condition.ghost_line",
+     "reduced_motion": "reduced_motion.lane_condition.ghost_line"
+    }
+   }
+  },
+  {
+   "item": {
+    "id": "kit.spectral",
+    "name": "Spectral Kit",
+    "category": "kit",
+    "rarity": "common",
+    "pool_weight": 0,
+    "unlock": {
+     "kind": "initial",
+     "prerequisites": []
+    },
+    "earliest_division": 1,
+    "purchase_price": 0,
+    "resale_price": 0,
+    "effects": [],
+    "limits": {
+     "max_owned": 1,
+     "charges": 0,
+     "exhaustion": "none"
+    },
+    "downside": "Two Echo Balls in the deck: Their repeats are silenced by the Hush and the Widow's champion, so the kit must find Value that pays once.",
+    "synergy_tags": [
+     "retrigger",
+     "echo",
+     "spectral"
+    ],
+    "incompatibilities": [],
+    "assets": {
+     "icon": "",
+     "card": "",
+     "in_play": "",
+     "rarity_treatment": "",
+     "activation": "",
+     "sound": "",
+     "reduced_motion": ""
+    },
+    "completeness": {
+     "authored": true,
+     "mechanics": false,
+     "automated_validation": false,
+     "artwork": false,
+     "effects_audio": false,
+     "unlock_assigned": true,
+     "integrated": false
+    }
+   },
+   "design": {
+    "trigger": "Start a Spectral League attempt with a Ruby Pin at the head and nine Wood pins, a deck of two Echo Balls, two Hook Balls and two Spare Balls (the House Ball is always available) and $6. Interim loadout: reworked from Spectral's initial items when they land (KIT-2's rule).",
+    "primitives": [
+     "kit.loadout"
+    ],
+    "pool": "Starting kit: chosen on the League Board for the Spectral League; available when the League opens (the Neon title).",
+    "presentation_needs": "A kit card of a pale rack with a ruby head pin and echo rings; the binder shows its loadout.",
+    "asset_ids": {
+     "icon": "icon.kit.spectral",
+     "card": "card.kit.spectral",
+     "rarity_treatment": "rarity_treatment.kit.spectral",
+     "activation": "activation.kit.spectral",
+     "sound": "sound.kit.spectral",
+     "reduced_motion": "reduced_motion.kit.spectral"
+    }
+   }
+  },
+  {
+   "item": {
+    "id": "kit.seance",
+    "name": "Séance Kit",
+    "category": "kit",
+    "rarity": "common",
+    "pool_weight": 0,
+    "unlock": {
+     "kind": "initial",
+     "prerequisites": []
+    },
+    "earliest_division": 1,
+    "purchase_price": 0,
+    "resale_price": 0,
+    "effects": [],
+    "limits": {
+     "max_owned": 1,
+     "charges": 0,
+     "exhaustion": "none"
+    },
+    "downside": "Four ball cards instead of six, and Anchor pins in the back corners that pay only if they stay standing.",
+    "synergy_tags": [
+     "retrigger",
+     "standing",
+     "spectral"
+    ],
+    "incompatibilities": [],
+    "assets": {
+     "icon": "",
+     "card": "",
+     "in_play": "",
+     "rarity_treatment": "",
+     "activation": "",
+     "sound": "",
+     "reduced_motion": ""
+    },
+    "completeness": {
+     "authored": true,
+     "mechanics": false,
+     "automated_validation": false,
+     "artwork": false,
+     "effects_audio": false,
+     "unlock_assigned": true,
+     "integrated": false
+    }
+   },
+   "design": {
+    "trigger": "Start a Spectral League attempt with a Ruby Pin at the head, Anchor Pins at 7 and 10 and seven Wood pins, a deck of two Echo Balls and two Hammer Balls and $10. Interim loadout: at E22-L05 it racks the rivals' unlocked pins (Frost and Phantom) and Revenant Balls, as KIT-2 did for the other title kits.",
+    "primitives": [
+     "kit.loadout"
+    ],
+    "pool": "Starting kit: unlocked by the Spectral League title (gate.spectral_champion). Marked initial here until E22-L05 registers the gate; the League spec names it.",
+    "presentation_needs": "A kit card of a séance table with candles and the corner Anchors; the binder shows its loadout.",
+    "asset_ids": {
+     "icon": "icon.kit.seance",
+     "card": "card.kit.seance",
+     "rarity_treatment": "rarity_treatment.kit.seance",
+     "activation": "activation.kit.seance",
+     "sound": "sound.kit.seance",
+     "reduced_motion": "reduced_motion.kit.seance"
+    }
+   }
+  }
+ ]
+}
