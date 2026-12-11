@@ -54,7 +54,7 @@ static func _pending(failures: Array[String]) -> void:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
 		_expect(not IDS.any(func(id): return id in ids), "%s leaves the six out" % set_id, failures)
 	var spectral: Array = ContentSet.PENDING.get("league.spectral", [])
-	_expect(IDS.all(func(id): return id in spectral) and spectral.size() == 19, "ContentSet.PENDING holds Spectral's nineteen (the spine's six and the thirteen initial)", failures)
+	_expect(IDS.all(func(id): return id in spectral), "ContentSet.PENDING holds Spectral's thirteen initial and the spine's six", failures)
 	var graph: Dictionary = ContentSet.career_graph()
 	_expect(graph.errors.is_empty() and not graph.catalogue.items.any(func(i): return i.id in IDS), "the production Career graph leaves them out", failures)
 

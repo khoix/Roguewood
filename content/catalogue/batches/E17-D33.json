@@ -1,0 +1,198 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D33",
+ "status": "landed",
+ "note": "Spectral League items, batch 4 (DC-SP4): the mastery items and goals. The owner's three goals (2026-12-11): Echo Chamber (25 retriggers across the Career) unlocks the Echo Pin, Choir and Bell Tower; Unbroken Silence (3 strikes under Silence in one run) unlocks Second Echo, Vow of Silence and Stillness; Last Light (5 spares under Fading in one run) unlocks the Ghost Ball, Ember and Wick. The Ghost Ball and Echo Pin, authored in E17-D01, land in that batch's landed list (E18-C39); this batch lands the other seven. Written and landed by E18-C39 with the metrics retriggers, silence_strikes and fading_spares. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until E22-L05 binds the goals and gates. Item designs, amounts and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "charm.choir",
+   "landed_in": "E18-C39",
+   "design": {
+    "trigger": "+20 Value for each retrigger this frame, from any ball, pin or Charm, with no cap (each pin repeats at most eight times).",
+    "primitives": [
+     "rules.per_retriggers"
+    ],
+    "pool": "Spectral's Echo Chamber mastery goal unlocks it (gate.mastery_echo_chamber; assigned by E22-L05). Until then its shop weight is 0 and unlock initial, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A row of singers; one more voice for each retrigger.",
+    "asset_ids": {
+     "icon": "icon.charm.choir",
+     "card": "card.charm.choir",
+     "in_play": "in_play.charm.choir",
+     "rarity_treatment": "rarity_treatment.charm.choir",
+     "activation": "activation.charm.choir",
+     "sound": "sound.charm.choir",
+     "reduced_motion": "reduced_motion.charm.choir"
+    }
+   }
+  },
+  {
+   "id": "charm.bell_tower",
+   "landed_in": "E18-C39",
+   "design": {
+    "trigger": "+$1 after the frame banks for each retrigger this frame, at most $3; never repeated itself.",
+    "primitives": [
+     "rules.per_retriggers",
+     "rules.per_max"
+    ],
+    "pool": "Spectral's Echo Chamber mastery goal unlocks it (gate.mastery_echo_chamber; assigned by E22-L05). Until then its shop weight is 0 and unlock initial, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A bell tower ringing once per retrigger, up to three coins.",
+    "asset_ids": {
+     "icon": "icon.charm.bell_tower",
+     "card": "card.charm.bell_tower",
+     "in_play": "in_play.charm.bell_tower",
+     "rarity_treatment": "rarity_treatment.charm.bell_tower",
+     "activation": "activation.charm.bell_tower",
+     "sound": "sound.charm.bell_tower",
+     "reduced_motion": "reduced_motion.charm.bell_tower"
+    }
+   }
+  },
+  {
+   "id": "ball_mod.second_echo",
+   "landed_in": "E18-C39",
+   "design": {
+    "trigger": "On a ball that repeats pins (Echo, Wraith, Spectre, Revenant), its first repeat each roll happens twice (E18-C35's retrigger_bonus).",
+    "primitives": [
+     "rules.retrigger_bonus"
+    ],
+    "pool": "Spectral's Unbroken Silence mastery goal unlocks it (gate.mastery_unbroken_silence; assigned by E22-L05). Until then its shop weight is 0 and unlock initial, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A second, fainter ring around the ball; the first repeated pin flashes twice.",
+    "asset_ids": {
+     "icon": "icon.ball_mod.second_echo",
+     "card": "card.ball_mod.second_echo",
+     "in_play": "in_play.ball_mod.second_echo",
+     "rarity_treatment": "rarity_treatment.ball_mod.second_echo",
+     "activation": "activation.ball_mod.second_echo",
+     "sound": "sound.ball_mod.second_echo",
+     "reduced_motion": "reduced_motion.ball_mod.second_echo"
+    }
+   }
+  },
+  {
+   "id": "charm.vow_of_silence",
+   "landed_in": "E18-C39",
+   "design": {
+    "trigger": "+60 Value on a strike, and +60 more on a strike under Silence. Paid once a frame, with no retrigger needed.",
+    "primitives": [
+     "rules.condition_rule"
+    ],
+    "pool": "Spectral's Unbroken Silence mastery goal unlocks it (gate.mastery_unbroken_silence; assigned by E22-L05). Until then its shop weight is 0 and unlock initial, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A sealed letter; its wax seal glows on a strike.",
+    "asset_ids": {
+     "icon": "icon.charm.vow_of_silence",
+     "card": "card.charm.vow_of_silence",
+     "in_play": "in_play.charm.vow_of_silence",
+     "rarity_treatment": "rarity_treatment.charm.vow_of_silence",
+     "activation": "activation.charm.vow_of_silence",
+     "sound": "sound.charm.vow_of_silence",
+     "reduced_motion": "reduced_motion.charm.vow_of_silence"
+    }
+   }
+  },
+  {
+   "id": "charm.stillness",
+   "landed_in": "E18-C39",
+   "design": {
+    "trigger": "×1.5 Mult on a strike when no roll of the frame curved (the Banana Ball's mirror). Paid once a frame, with no retrigger needed.",
+    "primitives": [
+     "rules.condition_curved"
+    ],
+    "pool": "Spectral's Unbroken Silence mastery goal unlocks it (gate.mastery_unbroken_silence; assigned by E22-L05). Until then its shop weight is 0 and unlock initial, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A still pond; a strike drops into it without a ripple.",
+    "asset_ids": {
+     "icon": "icon.charm.stillness",
+     "card": "card.charm.stillness",
+     "in_play": "in_play.charm.stillness",
+     "rarity_treatment": "rarity_treatment.charm.stillness",
+     "activation": "activation.charm.stillness",
+     "sound": "sound.charm.stillness",
+     "reduced_motion": "reduced_motion.charm.stillness"
+    }
+   }
+  },
+  {
+   "id": "charm.ember",
+   "landed_in": "E18-C39",
+   "design": {
+    "trigger": "On a spare: +3 Mult for each pin the frame's second roll knocked down.",
+    "primitives": [
+     "rules.per_second_roll"
+    ],
+    "pool": "Spectral's Last Light mastery goal unlocks it (gate.mastery_last_light; assigned by E22-L05). Until then its shop weight is 0 and unlock initial, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A glowing ember that brightens for each pin the second ball takes.",
+    "asset_ids": {
+     "icon": "icon.charm.ember",
+     "card": "card.charm.ember",
+     "in_play": "in_play.charm.ember",
+     "rarity_treatment": "rarity_treatment.charm.ember",
+     "activation": "activation.charm.ember",
+     "sound": "sound.charm.ember",
+     "reduced_motion": "reduced_motion.charm.ember"
+    }
+   }
+  },
+  {
+   "id": "charm.wick",
+   "landed_in": "E18-C39",
+   "design": {
+    "trigger": "×1.5 Mult on a spare, and ×1.5 more on a spare under Fading (×2.25).",
+    "primitives": [
+     "rules.condition_rule"
+    ],
+    "pool": "Spectral's Last Light mastery goal unlocks it (gate.mastery_last_light; assigned by E22-L05). Until then its shop weight is 0 and unlock initial, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A candle wick that flares on a spare, brighter under Fading.",
+    "asset_ids": {
+     "icon": "icon.charm.wick",
+     "card": "card.charm.wick",
+     "in_play": "in_play.charm.wick",
+     "rarity_treatment": "rarity_treatment.charm.wick",
+     "activation": "activation.charm.wick",
+     "sound": "sound.charm.wick",
+     "reduced_motion": "reduced_motion.charm.wick"
+    }
+   }
+  }
+ ],
+ "mastery_goals": [
+  {
+   "id": "mastery.echo_chamber",
+   "name": "Echo Chamber",
+   "text": "Retrigger pins 25 times across your Career.",
+   "metric": "retriggers",
+   "threshold": 25,
+   "scope": "career",
+   "prerequisites": [],
+   "gates": [
+    "gate.mastery_echo_chamber"
+   ],
+   "reward": "Echo Chamber ribbon for the trophy shelf; the Echo Pin, Choir and Bell Tower join the shop pool from your next run."
+  },
+  {
+   "id": "mastery.unbroken_silence",
+   "name": "Unbroken Silence",
+   "text": "Strike three times under Silence in one run.",
+   "metric": "silence_strikes",
+   "threshold": 3,
+   "scope": "attempt",
+   "prerequisites": [],
+   "gates": [
+    "gate.mastery_unbroken_silence"
+   ],
+   "reward": "Unbroken Silence ribbon for the trophy shelf; Second Echo, Vow of Silence and Stillness join the shop pool from your next run."
+  },
+  {
+   "id": "mastery.last_light",
+   "name": "Last Light",
+   "text": "Make five spares under Fading in one run.",
+   "metric": "fading_spares",
+   "threshold": 5,
+   "scope": "attempt",
+   "prerequisites": [],
+   "gates": [
+    "gate.mastery_last_light"
+   ],
+   "reward": "Last Light ribbon for the trophy shelf; the Ghost Ball, Ember and Wick join the shop pool from your next run."
+  }
+ ]
+}

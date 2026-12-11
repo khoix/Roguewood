@@ -280,6 +280,10 @@ const SHORT := {
 	# E18-C38 (DC-SP3)
 	"consumable.ghost_step": {"detail": "First pin it meets"}, "consumable.changeling": {"hint": "Swap two Charms"},
 	"shop_upgrade.seance_table": {"hint": "Retrigger first"}, "shop_upgrade.echo_stall": {"hint": "Copies a Charm"},
+	# E18-C39 (DC-SP4)
+	"pin.echo": {"detail": "The pin before it"}, "ball.ghost": {"detail": "Past the first pin"},
+	"charm.ember": {"detail": "Spare: per pin, roll 2"}, "charm.bell_tower": {"detail": "Per retrigger, max 3"},
+	"charm.vow_of_silence": {"detail": "Strike, ×2 Silence"}, "charm.wick": {"detail": "Spare, ×2.25 Fading"},
 	"charm.standing_order": {"detail": "Per Anchor standing"},
 	"charm.hot_streak": {"detail": "Strike streak 2+"},
 	"charm.split_specialist": {"detail": "Spare after 4+ left"},

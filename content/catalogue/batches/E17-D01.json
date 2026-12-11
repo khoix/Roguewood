@@ -2,7 +2,7 @@
  "schema_version": 1,
  "batch": "E17-D01",
  "status": "authored",
- "note": "Authored definitions only; mechanics are E18-C work, briefs and art are Codex's. Nothing here is in content/catalogue.json or any shop pool until E18 moves it there. E18-C02 landed Glass Pin and E18-C03 Crown Pin; their design blocks stay under `landed`.",
+ "note": "Authored definitions only; mechanics are E18-C work, briefs and art are Codex's. Nothing here is in content/catalogue.json or any shop pool until E18 moves it there. E18-C02 landed Glass Pin and E18-C03 Crown Pin; their design blocks stay under `landed`. E18-C39 landed the Echo Pin and Ghost Ball for Spectral's mastery goals (owner, 2026-12-11).",
  "definitions": [
   {
    "item": {
@@ -70,72 +70,6 @@
   },
   {
    "item": {
-    "id": "ball.ghost",
-    "name": "Ghost Ball",
-    "category": "ball",
-    "rarity": "rare",
-    "pool_weight": 1,
-    "unlock": {
-     "kind": "mastery",
-     "prerequisites": [
-      "gate.mastery_true_curve"
-     ]
-    },
-    "earliest_division": 2,
-    "purchase_price": 8,
-    "resale_price": 4,
-    "effects": [],
-    "limits": {
-     "max_owned": 2,
-     "charges": 0,
-     "exhaustion": "cycle"
-    },
-    "downside": "Gives up the front hit: The first pin it meets is passed through, so ordinary pocket entries lose their carry.",
-    "synergy_tags": [
-     "precision",
-     "phase",
-     "backrow"
-    ],
-    "incompatibilities": [],
-    "assets": {
-     "icon": "res://assets/items/d01/icon.ball.ghost.tres",
-     "card": "res://assets/items/d01/card.ball.ghost.tres",
-     "in_play": "res://assets/items/d01/in_play.ball.ghost.tscn",
-     "rarity_treatment": "res://assets/items/d01/rarity_treatment.ball.ghost.tres",
-     "activation": "",
-     "sound": "",
-     "reduced_motion": "res://assets/items/d01/reduced_motion.ball.ghost.tres"
-    },
-    "completeness": {
-     "authored": true,
-     "mechanics": false,
-     "automated_validation": false,
-     "artwork": false,
-     "effects_audio": false,
-     "unlock_assigned": true,
-     "integrated": false
-    }
-   },
-   "design": {
-    "trigger": "The first standing pin the ball touches in its roll is passed through: No contact force either way, and the ball does not knock it down (it may still fall from other pins). When that contact ends the ball is solid for the rest of the roll. Once per roll.",
-    "primitives": [
-     "physics.phase_first_contact"
-    ],
-    "pool": "Unlocked by the True Curve mastery goal; then the Equipment slot from Division 2.",
-    "presentation_needs": "Readable as translucent until its first contact and solid after it, without relying on colour; the passed pin flickers once.",
-    "asset_ids": {
-     "icon": "icon.ball.ghost",
-     "card": "card.ball.ghost",
-     "in_play": "in_play.ball.ghost",
-     "rarity_treatment": "rarity_treatment.ball.ghost",
-     "activation": "activation.ball.ghost",
-     "sound": "sound.ball.ghost",
-     "reduced_motion": "reduced_motion.ball.ghost"
-    }
-   }
-  },
-  {
-   "item": {
     "id": "ball.splitter",
     "name": "Splitter Ball",
     "category": "ball",
@@ -197,79 +131,6 @@
      "activation": "activation.ball.splitter",
      "sound": "sound.ball.splitter",
      "reduced_motion": "reduced_motion.ball.splitter"
-    }
-   }
-  },
-  {
-   "item": {
-    "id": "pin.echo",
-    "name": "Echo Pin",
-    "category": "pin",
-    "rarity": "rare",
-    "pool_weight": 1,
-    "unlock": {
-     "kind": "mastery",
-     "prerequisites": [
-      "gate.mastery_mixed_rack"
-     ]
-    },
-    "earliest_division": 2,
-    "purchase_price": 8,
-    "resale_price": 4,
-    "effects": [
-     {
-      "op": "add_value",
-      "amount": 10,
-      "trigger": "fallen",
-      "scope": "frame"
-     }
-    ],
-    "limits": {
-     "max_owned": 4,
-     "charges": 0,
-     "exhaustion": "none"
-    },
-    "downside": "Rack-order puzzle: Worth only its +10 if it falls first or right after a plain pin.",
-    "synergy_tags": [
-     "echo",
-     "rack_order",
-     "retrigger"
-    ],
-    "incompatibilities": [],
-    "assets": {
-     "icon": "res://assets/items/d01/icon.pin.echo.tres",
-     "card": "res://assets/items/d01/card.pin.echo.tres",
-     "in_play": "res://assets/items/d01/in_play.pin.echo.tscn",
-     "rarity_treatment": "res://assets/items/d01/rarity_treatment.pin.echo.tres",
-     "activation": "",
-     "sound": "",
-     "reduced_motion": "res://assets/items/d01/reduced_motion.pin.echo.tres"
-    },
-    "completeness": {
-     "authored": true,
-     "mechanics": false,
-     "automated_validation": false,
-     "artwork": false,
-     "effects_audio": false,
-     "unlock_assigned": true,
-     "integrated": false
-    }
-   },
-   "design": {
-    "trigger": "+10 Value when knocked down; then repeats the basic Value and Mult effects (add_value, add_mult) of the pin that fell immediately before it in this frame's resolution order. It never copies retriggers, payouts, growth or breakage, and copies nothing when it falls first. Up to four in a rack.",
-    "primitives": [
-     "pin.copy_previous"
-    ],
-    "pool": "Unlocked by the Mixed Rack mastery goal; then the Equipment slot from Division 2.",
-    "presentation_needs": "The score log and the flat rack diagram must show which pin it echoed; an arrow from the copied pin is enough.",
-    "asset_ids": {
-     "icon": "icon.pin.echo",
-     "card": "card.pin.echo",
-     "in_play": "in_play.pin.echo",
-     "rarity_treatment": "rarity_treatment.pin.echo",
-     "activation": "activation.pin.echo",
-     "sound": "sound.pin.echo",
-     "reduced_motion": "reduced_motion.pin.echo"
     }
    }
   },
@@ -466,6 +327,48 @@
      "activation": "activation.ball.gold",
      "sound": "sound.ball.gold",
      "reduced_motion": "reduced_motion.ball.gold"
+    }
+   }
+  },
+  {
+   "id": "pin.echo",
+   "landed_in": "E18-C39",
+   "design": {
+    "trigger": "+10 Value when knocked down; then repeats the basic Value and Mult effects (add_value, add_mult) of the pin that fell immediately before it in this frame's resolution order. It never copies retriggers, payouts, growth or breakage, and copies nothing when it falls first. Up to four in a rack.",
+    "primitives": [
+     "pin.copy_previous"
+    ],
+    "pool": "Spectral's Echo Chamber mastery goal unlocks it (gate.mastery_echo_chamber; assigned by E22-L05). Until then its shop weight is 0 and unlock initial, and ContentSet.PENDING keeps it out of every other League. Landed by E18-C39 beside batch E17-D33 (it was authored on a House goal; handoffs/E17-L05.md).",
+    "presentation_needs": "The score log and the flat rack diagram must show which pin it echoed; an arrow from the copied pin is enough.",
+    "asset_ids": {
+     "icon": "icon.pin.echo",
+     "card": "card.pin.echo",
+     "in_play": "in_play.pin.echo",
+     "rarity_treatment": "rarity_treatment.pin.echo",
+     "activation": "activation.pin.echo",
+     "sound": "sound.pin.echo",
+     "reduced_motion": "reduced_motion.pin.echo"
+    }
+   }
+  },
+  {
+   "id": "ball.ghost",
+   "landed_in": "E18-C39",
+   "design": {
+    "trigger": "The first standing pin the ball touches in its roll is passed through: No contact force either way, and the ball does not knock it down (it may still fall from other pins). When that contact ends the ball is solid for the rest of the roll. Once per roll. (E18-C35's phase_first, every roll.)",
+    "primitives": [
+     "physics.phase_first_contact"
+    ],
+    "pool": "Spectral's Last Light mastery goal unlocks it (gate.mastery_last_light; assigned by E22-L05). Until then its shop weight is 0 and unlock initial, and ContentSet.PENDING keeps it out of every other League. Landed by E18-C39 beside batch E17-D33 (it was authored on a House goal; handoffs/E17-L05.md).",
+    "presentation_needs": "Readable as translucent until its first contact and solid after it, without relying on colour; the passed pin flickers once.",
+    "asset_ids": {
+     "icon": "icon.ball.ghost",
+     "card": "card.ball.ghost",
+     "in_play": "in_play.ball.ghost",
+     "rarity_treatment": "rarity_treatment.ball.ghost",
+     "activation": "activation.ball.ghost",
+     "sound": "sound.ball.ghost",
+     "reduced_motion": "reduced_motion.ball.ghost"
     }
    }
   }
