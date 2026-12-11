@@ -52,6 +52,13 @@ var _railed := false
 var ghost_path: Array = []
 var _path: Array = []
 var _mirrored := false
+## E18-C35: the pin a phasing ball passed through (0: none yet). The ball is never
+## solid to that pin, or to a phantom pin, for the rest of the roll.
+var phased := 0
+## How far ahead (in steps of travel) a phasing ball looks for the pin it will meet,
+## and the gap that counts as meeting it.
+const PHASE_LOOKAHEAD := 2.0
+const PHASE_GAP := 0.005
 
 ## dressing (optional) attaches presentation meshes; it never adds collision.
 ## item_physics (optional) gives per-item ball and pin profiles (ADR 008).
@@ -260,6 +267,8 @@ func _apply_launch() -> void:
 	ball.angular_velocity = Vector3.UP.cross(velocity) / Lane.BALL_RADIUS + direction * Lane.side_spin(launch.spin) * hook
 	for position in pins:
 		pins[position].freeze = false
+		if bool(physics.get("pins", {}).get(position, {}).get("phantom", false)):
+			ball.add_collision_exception_with(pins[position]) # E18-C35: a phantom pin
 	tracker = Tracker.new(pins.keys(), gutter_edge(), 1 if bool(rules.get("gutter_rebound", false)) else 0)
 	state = "rolling"
 
@@ -273,6 +282,7 @@ func _physics_process(_delta: float) -> void:
 	elif state == "rolling" and tracker.step(observe()):
 		_finish()
 	if state == "rolling":
+		_phase(_delta)
 		_rebound()
 		_rail()
 		_oil_pattern()
@@ -349,6 +359,30 @@ func _ghost() -> void:
 	var force := Lane.ghost_force(lane_condition, ghost_path, f, ball.global_position.x, ball.linear_velocity, ball.mass)
 	if force != Vector3.ZERO:
 		ball.apply_central_force(force)
+
+## Phasing (E18-C35): before the ball first meets a pin, the pin its path reaches within
+## the next few steps is made one it passes through: no force either way, so the ball
+## never knocks it down (other pins still can). Deterministic; once per roll.
+func _phase(delta: float) -> void:
+	if phased != 0 or not bool(rules.get("phase_first", false)):
+		return
+	var from := Vector2(ball.global_position.x, ball.global_position.z)
+	var travel := Vector2(ball.linear_velocity.x, ball.linear_velocity.z) * delta * PHASE_LOOKAHEAD
+	var reach := Lane.BALL_RADIUS + Lane.PIN_BELLY_RADIUS + PHASE_GAP
+	var best := 0
+	var best_t := INF
+	for position in pins:
+		var body: RigidBody3D = pins[position]
+		if ball.get_collision_exceptions().has(body):
+			continue
+		var at := Vector2(body.global_position.x, body.global_position.z)
+		var t := 0.0 if travel.length_squared() < 1e-12 else clampf((at - from).dot(travel) / travel.length_squared(), 0.0, 1.0)
+		if (from + travel * t).distance_to(at) <= reach and t < best_t:
+			best_t = t
+			best = position
+	if best != 0:
+		phased = best
+		ball.add_collision_exception_with(pins[best])
 
 ## Brass Inlay (E18-C29): on the strip the brass wipes the ball's side spin away (the
 ## spin about its line of travel), so it runs straight from there; its forward roll is
@@ -429,6 +463,8 @@ func _finish() -> void:
 		report.knockdown_log["rebounded"] = true # only when it happened: older logs stay as they were
 	if tracker.left_side:
 		report.knockdown_log["left_side"] = true # likewise only when true
+	if phased != 0:
+		report.knockdown_log["phased"] = phased # E18-C35: the pin the ball passed through
 	if lane_condition == Lane.GHOST_LINE:
 		report["ghost_path"] = _path.duplicate() # E18-C34: the next roll's Ghost Line
 	for position in pins:
