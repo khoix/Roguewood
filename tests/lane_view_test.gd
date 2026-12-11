@@ -27,6 +27,14 @@ static func run() -> Array[String]:
 	var crown := LaneView.spec(Lane.CROWNED, {}, "", "")
 	_expect(crown.zones.size() == 1 and crown.zones[0].kind == "crown" and crown.zones[0].from == Lane.CROWN_START_F and crown.zones[0].to == Lane.CROWN_END_F
 		and String(crown.zones[0].label).contains("15–45 ft") and String(crown.zones[0].label).contains("outward"), "the Crowned Lane (E18-C29): 15 to 45 ft, pushing outward", failures)
+	var mirror := LaneView.spec(Lane.MIRROR, {}, "", "")
+	_expect(mirror.zones.size() == 1 and mirror.zones[0].kind == "mirror" and mirror.zones[0].at == Lane.MIRROR_F and String(mirror.zones[0].label).contains("42 ft")
+		and mirror.oil_right == Lane.OIL_END_F, "the Mirror Line (E18-C34): a line at 42 ft, House Oil before it", failures)
+	var ghost := LaneView.spec(Lane.GHOST_LINE, {}, "", "", [0.1, 0.11, 0.12])
+	var no_line := LaneView.spec(Lane.GHOST_LINE, {}, "", "")
+	_expect(ghost.zones.size() == 1 and ghost.zones[0].kind == "ghost" and ghost.zones[0].from == Lane.GHOST_START_F and ghost.zones[0].to == Lane.GHOST_END_F
+		and ghost.zones[0].path == [0.1, 0.11, 0.12] and String(ghost.zones[0].label).contains("20–45 ft") and String(no_line.zones[0].label).contains("no line yet"),
+		"the Ghost Line (E18-C34): 20 to 45 ft with the previous line drawn, or none yet", failures)
 	var narrow := LaneView.spec("lane.house", RivalRules.lane_rules(["boss_rule.narrow_lane"]), "", "")
 	_expect(narrow.edge < Lane.LANE_HALF_WIDTH and is_equal_approx(narrow.edge, Lane.LANE_HALF_WIDTH - 2 * Lane.BOARD_WIDTH), "Narrow Lane: each edge two boards in", failures)
 	return failures

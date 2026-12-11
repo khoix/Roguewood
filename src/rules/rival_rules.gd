@@ -31,6 +31,11 @@ extends RefCounted
 ## standing), Court Order halves the frame's Pin Value unless the head pin falls first,
 ## and Mult Cap holds the frame's Mult at 30 (20 before E22-L04), both after the Charms and before banking,
 ## each with its own line in the calculation.
+## E18-C34 (W19-3) adds the Spectral rules, which the frame calculation applies too
+## (frame_context()), each with its own line: Silence makes every retrigger do nothing
+## (`silence`), Charm Freeze switches the leftmost Charm off for the match, its frame
+## and after-bank effects and its match-end growth (`charm_freeze`, and frozen()), and
+## Fading halves every Value a pin adds when roll 1 knocked it down (`fading`).
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
 const CLEAN_SWEEP := "boss_rule.lab_clean_sweep"
@@ -39,10 +44,12 @@ const KINDS := {"boss_rule.lab_clean_sweep": "clean_sweep", "boss_rule.clean_swe
 	"boss_rule.house_rules": "house_only", "boss_rule.house_pins": "plain_rack",
 	"boss_rule.oil_slick": "hook_scale", "boss_rule.narrow_lane": "lane_width", "boss_rule.strobe": "ring_scale",
 	"boss_rule.frugal_house": "no_item_income", "boss_rule.dull_pins": "pin_value_scale", "boss_rule.rust": "no_mods",
-	"boss_rule.one_and_done": "single_roll", "boss_rule.court_order": "first_pin_required", "boss_rule.mult_cap": "mult_cap"}
+	"boss_rule.one_and_done": "single_roll", "boss_rule.court_order": "first_pin_required", "boss_rule.mult_cap": "mult_cap",
+	"boss_rule.silence": "silence", "boss_rule.charm_freeze": "charm_freeze", "boss_rule.fading": "fading"}
 const KNOWN := ["boss_rule.lab_clean_sweep", "boss_rule.clean_sweep", "boss_rule.dead_straight", "boss_rule.house_rules", "boss_rule.house_pins",
 	"boss_rule.oil_slick", "boss_rule.narrow_lane", "boss_rule.strobe", "boss_rule.frugal_house", "boss_rule.dull_pins", "boss_rule.rust",
-	"boss_rule.one_and_done", "boss_rule.court_order", "boss_rule.mult_cap"]
+	"boss_rule.one_and_done", "boss_rule.court_order", "boss_rule.mult_cap",
+	"boss_rule.silence", "boss_rule.charm_freeze", "boss_rule.fading"]
 const MULT_CAP := 25 # owner, 2026-12-08: 20 at first, 30 with E22-L04's interim House-strength Royal Kit, 25 with KIT-2's Royal Kit
 const PIN_VALUE_SCALE := 0.75
 const HOOK_SCALE := 0.5
@@ -172,7 +179,15 @@ static func frame_context(rule_ids: Array, context: Dictionary) -> Dictionary:
 		out["first_pin_required"] = true
 	if _has(rule_ids, "mult_cap"):
 		out["mult_cap"] = MULT_CAP
+	for mechanic in ["silence", "charm_freeze", "fading"]: # E18-C34: Spectral's
+		if _has(rule_ids, mechanic):
+			out[mechanic] = true
 	return out
+
+## True when Charm Freeze is in force: the leftmost Charm does nothing this match, its
+## match-end growth included (E18-C34).
+static func frozen(rule_ids: Array) -> bool:
+	return _has(rule_ids, "charm_freeze")
 
 ## What the run is paid for a resolved frame: Frugal House takes every payout out of
 ## the result's future effects ({result, kept}: kept is the amount the house kept).
@@ -242,6 +257,12 @@ static func summary(rule_id: String) -> String:
 			return "Court Order — unless the head pin falls first, the frame's Value is halved."
 		"mult_cap":
 			return "Mult Cap — a frame's Mult is held at %d; Value is never capped." % MULT_CAP
+		"silence":
+			return "Silence — retriggers do nothing: every pin scores once."
+		"charm_freeze":
+			return "Charm Freeze — the leftmost Charm does nothing this match."
+		"fading":
+			return "Fading — pins the first roll knocks down score half their Value (rounded down)."
 	return rule_id
 
 ## All rules of a rival (a League champion can carry more than one), as one line.

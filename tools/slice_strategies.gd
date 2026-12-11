@@ -299,7 +299,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 			break
 		var cleared: bool = league.division_cleared()
 		run.drop_consumed(deck.exhausted.duplicate())
-		run.settle_match(int(league.results[-1].frames))
+		run.settle_match(int(league.results[-1].frames), RivalRules.frozen(league.rules())) # E18-C34: Charm Freeze
 		shop.open_visit(run, league.division_number() + (1 if cleared else 0))
 		var before_buys: int = stats.bought.values().reduce(func(a, n): return a + n, 0)
 		if strategy.get("smart", false):

@@ -48,6 +48,7 @@ func _simulate(tree: SceneTree, key: String, rack: Dictionary, launch: Dictionar
 	viewport.add_child(world)
 	world.rules = rules
 	world.lane_condition = condition
+	world.ghost_path = rules.get("ghost_path", []) # E18-C34: the Ghost Line's previous line
 	world.setup(rack, null, item_physics)
 	for i in idle_ticks:
 		await tree.physics_frame
@@ -114,6 +115,7 @@ func run(tree: SceneTree, report_path: String) -> Array[String]:
 	await _neon(tree, fixtures)
 	await _salvage(tree, fixtures)
 	await _royal(tree, fixtures)
+	await _spectral(tree, fixtures)
 	await _cards(tree, fixtures)
 	var report := {"engine": Engine.get_version_info().string, "physics_engine": ProjectSettings.get_setting("physics/3d/physics_engine"),
 		"ticks_per_second": Engine.physics_ticks_per_second, "simulations": results.size(), "elapsed_ms": Time.get_ticks_msec() - started,
@@ -340,6 +342,58 @@ func _royal(tree: SceneTree, fixtures: Array) -> void:
 	print("PHYSICS royal inlay line_gap=%.4f hook house=%.3f inlay=%.3f · crowned centre=%.4f near=%.3f far=%.3f pocket=%.3f · fallen pocket=%s crowned_pocket=%s curve=%s inlay_curve=%s" % [
 		line_gap, hook.call("royal.curve"), hook.call("royal.inlay_curve"), centre_gap, near_drift, far_drift, pocket_drift,
 		fell.call("royal.pocket"), fell.call("royal.crowned_pocket"), fell.call("royal.curve"), fell.call("royal.inlay_curve")])
+
+## E18-C34: Spectral's lanes. The Mirror Line turns a hook back past the oil and leaves a
+## straight ball alone; the Ghost Line draws a ball toward the match's previous line,
+## plays as House Oil with no previous line, and records the roll's own line.
+func _spectral(tree: SceneTree, fixtures: Array) -> void:
+	var by := {}
+	for fixture in fixtures:
+		by[fixture.id] = fixture
+	var full: Dictionary = rack_of(by.pocket.rack)
+	var line := launch_of({"start_x": 0.0, "angle_deg": 0.0, "power": 0.5}, "line")
+	var curve := launch_of({"start_x": 0.0, "angle_deg": -1.2, "power": 0.5, "spin": 0.7}, "curve")
+	var far := launch_of({"start_x": 0.3, "angle_deg": 0.0, "power": 0.5}, "far")
+	await _run_jobs(tree, [
+		["spectral.line", full, line, 0],
+		["spectral.mirror_line", full, line, 0, {}, Lane.MIRROR],
+		["spectral.curve", full, curve, 0],
+		["spectral.mirror_curve", full, curve, 0, {}, Lane.MIRROR],
+		["spectral.mirror_curve#1", full, curve, 0, {}, Lane.MIRROR],
+		["spectral.held_mirror", full, curve, 0, {"oil_hold": true}, Lane.MIRROR],
+		["spectral.far", full, far, 0],
+		["spectral.ghost_far", full, far, 0, {}, Lane.GHOST_LINE],
+		["spectral.ghost_line", full, line, 0, {}, Lane.GHOST_LINE]])
+	var far_path: Array = results.get("spectral.ghost_far", {}).get("ghost_path", [])
+	var line_path: Array = results.get("spectral.ghost_line", {}).get("ghost_path", [])
+	await _run_jobs(tree, [
+		["spectral.ghost_pulled", full, line, 0, {"ghost_path": far_path}, Lane.GHOST_LINE],
+		["spectral.ghost_pulled#1", full, line, 0, {"ghost_path": far_path}, Lane.GHOST_LINE],
+		["spectral.ghost_same", full, line, 0, {"ghost_path": line_path}, Lane.GHOST_LINE],
+		["spectral.held_ghost", full, line, 0, {"ghost_path": far_path, "oil_hold": true}, Lane.GHOST_LINE]])
+	var offset := func(key: String) -> float: return float(results.get(key, {}).get("knockdown_log", {}).get("target_offset", NAN)) * Lane.LANE_HALF_WIDTH
+	var hook := func(key: String) -> float: return curve_of(results.get(key, {}))
+	var same := func(a: String, b: String) -> bool: return not results.get(a, {}).is_empty() and results.get(a, {}).get("final_state") == results.get(b, {}).get("final_state")
+	var line_gap: float = absf(offset.call("spectral.mirror_line") - offset.call("spectral.line"))
+	_check(line_gap < 0.005, "Mirror Line: a straight ball runs as on House Oil (%.4f m apart)" % line_gap)
+	_check(hook.call("spectral.curve") > 0.05 and hook.call("spectral.mirror_curve") < hook.call("spectral.curve") * 0.7,
+		"Mirror Line: a hook bends back past the line (%.3f m against %.3f)" % [hook.call("spectral.mirror_curve"), hook.call("spectral.curve")])
+	_check(same.call("spectral.mirror_curve", "spectral.mirror_curve#1"), "Mirror Line rolls repeat exactly")
+	_check(same.call("spectral.held_mirror", "spectral.curve"), "an oil-holding ball meets the Mirror Line as House Oil")
+	_check(same.call("spectral.ghost_far", "spectral.far") and same.call("spectral.ghost_line", "spectral.line"), "Ghost Line: with no previous line a roll plays as House Oil")
+	_check(far_path.size() == Lane.ghost_samples() and line_path.size() == Lane.ghost_samples() and absf(float(far_path[0]) - 0.3 * Lane.LANE_HALF_WIDTH) < 0.02,
+		"Ghost Line: a roll records its line, a sample a foot from 20 to 45 ft (%d samples)" % far_path.size())
+	var pulled: float = offset.call("spectral.ghost_pulled") - offset.call("spectral.line")
+	var same_gap: float = absf(offset.call("spectral.ghost_same") - offset.call("spectral.line"))
+	var previous: float = offset.call("spectral.far") - offset.call("spectral.line")
+	_check(pulled > 0.02 and pulled < previous, "Ghost Line: a ball is drawn toward the previous line, not past it (%.3f m of %.3f)" % [pulled, previous])
+	_check(same_gap < 0.005, "Ghost Line: a ball on the previous line runs true (%.4f m)" % same_gap)
+	_check(same.call("spectral.ghost_pulled", "spectral.ghost_pulled#1"), "Ghost Line rolls repeat exactly")
+	_check(same.call("spectral.held_ghost", "spectral.line"), "an oil-holding ball feels no Ghost Line pull")
+	var fell := func(key: String) -> String: return str(results.get(key, {}).get("roll_result", {}).get("fallen_positions"))
+	print("PHYSICS spectral mirror line_gap=%.4f hook house=%.3f mirror=%.3f · ghost pulled=%.3f of %.3f same=%.4f · fallen curve=%s mirror_curve=%s line=%s pulled=%s" % [
+		line_gap, hook.call("spectral.curve"), hook.call("spectral.mirror_curve"), pulled, previous, same_gap,
+		fell.call("spectral.curve"), fell.call("spectral.mirror_curve"), fell.call("spectral.line"), fell.call("spectral.ghost_pulled")])
 
 ## Survivor racks persist as JSON (E10); a round trip must not change roll two.
 func _second_roll_round_trip(tree: SceneTree, fixtures: Array) -> void:

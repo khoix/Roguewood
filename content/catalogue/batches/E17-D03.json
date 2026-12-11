@@ -2,7 +2,7 @@
   "schema_version": 1,
   "batch": "E17-D03",
   "status": "authored",
-  "note": "Boss rules (9). Each needs a rule primitive in rival_rules.gd (E18) and a rival identity (E17 League batches, E21). Counter tags are in content/career/unlocks.json. Nothing here is in content/catalogue.json until E18. E18-C05 landed boss_rule.house_rules. E18-C13 (the rules of E17-L02) landed Oil Slick and Narrow Lane. E18-C20 (the rules of E17-L03) landed Frugal House and Dull Pins. E18-C29 (the rules and lanes of E17-L04) landed One and Done and Mult Cap.",
+  "note": "Boss rules (9). Each needs a rule primitive in rival_rules.gd (E18) and a rival identity (E17 League batches, E21). Counter tags are in content/career/unlocks.json. Nothing here is in content/catalogue.json until E18. E18-C05 landed boss_rule.house_rules. E18-C13 (the rules of E17-L02) landed Oil Slick and Narrow Lane. E18-C20 (the rules of E17-L03) landed Frugal House and Dull Pins. E18-C29 (the rules and lanes of E17-L04) landed One and Done and Mult Cap. E18-C34 (W19-3, Spectral's rules and lanes) landed boss_rule.charm_freeze.",
   "definitions": [
     {
       "item": {
@@ -65,70 +65,6 @@
           "activation": "activation.boss_rule.heavy_set",
           "sound": "sound.boss_rule.heavy_set",
           "reduced_motion": "reduced_motion.boss_rule.heavy_set"
-        }
-      }
-    },
-    {
-      "item": {
-        "id": "boss_rule.charm_freeze",
-        "name": "Charm Freeze",
-        "category": "boss_rule",
-        "rarity": "common",
-        "pool_weight": 0,
-        "unlock": {
-          "kind": "initial",
-          "prerequisites": []
-        },
-        "earliest_division": 1,
-        "purchase_price": 0,
-        "resale_price": 0,
-        "effects": [],
-        "limits": {
-          "max_owned": 1,
-          "charges": 0,
-          "exhaustion": "none"
-        },
-        "downside": "The leftmost Charm does nothing in the boss match.",
-        "synergy_tags": [
-          "mult",
-          "value",
-          "order"
-        ],
-        "incompatibilities": [],
-        "assets": {
-          "icon": "",
-          "card": "",
-          "in_play": "",
-          "rarity_treatment": "",
-          "activation": "",
-          "sound": "",
-          "reduced_motion": ""
-        },
-        "completeness": {
-          "authored": true,
-          "mechanics": false,
-          "automated_validation": false,
-          "artwork": false,
-          "effects_audio": false,
-          "unlock_assigned": true,
-          "integrated": false
-        }
-      },
-      "design": {
-        "trigger": "During the boss match the Charm in slot 1 (leftmost) is silent: Its effects do not apply and do not grow. The other Charms apply in order as usual. An empty slot 1 means nothing is lost.",
-        "primitives": [
-          "rule.silence_charm_slot"
-        ],
-        "pool": "Boss rule: never in a shop; assigned to rivals by League specs (E17 League batch, E21).",
-        "counterplay": "Reorder Charms in the shop before the boss match so the weakest sits in slot 1, or keep slot 1 empty.",
-        "presentation_needs": "Slot 1 visibly frozen (frost overlay, a lock glyph); the shop preview names the rule before purchases so reordering is possible.",
-        "asset_ids": {
-          "icon": "icon.boss_rule.charm_freeze",
-          "card": "card.boss_rule.charm_freeze",
-          "rarity_treatment": "rarity_treatment.boss_rule.charm_freeze",
-          "activation": "activation.boss_rule.charm_freeze",
-          "sound": "sound.boss_rule.charm_freeze",
-          "reduced_motion": "reduced_motion.boss_rule.charm_freeze"
         }
       }
     }
@@ -278,6 +214,27 @@
           "activation": "activation.boss_rule.mult_cap",
           "sound": "sound.boss_rule.mult_cap",
           "reduced_motion": "reduced_motion.boss_rule.mult_cap"
+        }
+      }
+    },
+    {
+      "id": "boss_rule.charm_freeze",
+      "landed_in": "E18-C34",
+      "design": {
+        "trigger": "During the boss match the Charm in slot 1 (leftmost) is silent: Its effects do not apply and do not grow. The other Charms apply in order as usual. An empty slot 1 means nothing is lost.",
+        "primitives": [
+          "rule.silence_charm_slot"
+        ],
+        "pool": "Boss rule: never in a shop; assigned to rivals by League specs (E17 League batch, E21).",
+        "counterplay": "Reorder Charms in the shop before the boss match so the weakest sits in slot 1, or keep slot 1 empty.",
+        "presentation_needs": "Slot 1 visibly frozen (frost overlay, a lock glyph); the shop preview names the rule before purchases so reordering is possible.",
+        "asset_ids": {
+          "icon": "icon.boss_rule.charm_freeze",
+          "card": "card.boss_rule.charm_freeze",
+          "rarity_treatment": "rarity_treatment.boss_rule.charm_freeze",
+          "activation": "activation.boss_rule.charm_freeze",
+          "sound": "sound.boss_rule.charm_freeze",
+          "reduced_motion": "reduced_motion.boss_rule.charm_freeze"
         }
       }
     }

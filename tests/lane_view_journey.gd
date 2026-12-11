@@ -106,6 +106,19 @@ func _others() -> void:
 	for i in 3: await process_frame
 	_centred(view, "Crowned Lane")
 	await _capture("ui61_crowned")
+	# E18-C34: Spectral's two lanes; the Ghost Line with a previous roll's hooking line.
+	view.open(view.spec(LaneSpec.MIRROR, {}, "Mirror Line", "At 42 ft the ball's spin turns over: A hook that has begun bends back the other way, and a straight ball runs on."))
+	for i in 3: await process_frame
+	_centred(view, "Mirror Line")
+	await _capture("ui61_mirror")
+	var line: Array = []
+	for i in LaneSpec.ghost_samples():
+		line.append(0.28 - 0.3 * pow(float(i) / float(LaneSpec.ghost_samples() - 1), 2.0))
+	view.open(view.spec(LaneSpec.GHOST_LINE, {}, "Ghost Line", "From 20 to 45 ft the ball is drawn toward the match's previous roll: Its line repeats.", line))
+	for i in 3: await process_frame
+	_check(view.map.spec.zones.any(func(z): return z.kind == "ghost" and z.path.size() == LaneSpec.ghost_samples()), "the Ghost Line's map carries the previous line")
+	_centred(view, "Ghost Line")
+	await _capture("ui61_ghost")
 	view.close()
 
 ## UI-63: the drawing (distance marks, lane, labels) sits in the middle of the

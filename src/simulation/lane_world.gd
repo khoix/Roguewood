@@ -46,6 +46,12 @@ const REBOUND_SPEED := 0.15
 ## so it never rolls on to pins that cannot count.
 const RAIL_SPEED := 1.2
 var _railed := false
+## E18-C34: the Ghost Line's previous line (LaneSpec.ghost_target), set by the caller
+## before the launch; this roll's own line (`path`, in the report on the Ghost Line),
+## and whether the Mirror Line has turned this roll's spin.
+var ghost_path: Array = []
+var _path: Array = []
+var _mirrored := false
 
 ## dressing (optional) attaches presentation meshes; it never adds collision.
 ## item_physics (optional) gives per-item ball and pin profiles (ADR 008).
@@ -272,6 +278,8 @@ func _physics_process(_delta: float) -> void:
 		_oil_pattern()
 		_lane_push()
 		_inlay(_delta)
+		_mirror()
+		_ghost()
 
 ## Bumper Guard: the tracker ruled a rebound at the gutter edge. The ball keeps its
 ## speed down the lane and its sideways speed is mirrored (at least REBOUND_SPEED),
@@ -311,6 +319,34 @@ func _lane_push() -> void:
 	if bool(rules.get("drift_hold", false)) and lane_condition == Lane.WARPED_BOARDS:
 		return # E18-C24: True Rail holds the line
 	var force := Lane.lane_force(lane_condition, -ball.global_position.z, ball.global_position.x, ball.linear_velocity, ball.mass)
+	if force != Vector3.ZERO:
+		ball.apply_central_force(force)
+
+## The Mirror Line (E18-C34): crossing it reverses the ball's side spin (about its line
+## of travel), keeping its size and its forward roll; once a roll. A ball that meets
+## every lane as House Oil is untouched.
+func _mirror() -> void:
+	if _mirrored or lane_condition != Lane.MIRROR or bool(rules.get("oil_hold", false)) or -ball.global_position.z < Lane.MIRROR_F:
+		return
+	_mirrored = true
+	var travel := Vector3(ball.linear_velocity.x, 0.0, ball.linear_velocity.z)
+	if travel.length() < 0.01:
+		return
+	var axis := travel.normalized()
+	ball.angular_velocity -= axis * 2.0 * ball.angular_velocity.dot(axis)
+
+## The Ghost Line (E18-C34): records this roll's line (a sample a foot from 20 to 45 ft)
+## and pulls the ball toward the previous roll's. A ball that meets every lane as House
+## Oil records its line but feels no pull.
+func _ghost() -> void:
+	if lane_condition != Lane.GHOST_LINE:
+		return
+	var f := -ball.global_position.z
+	while _path.size() < Lane.ghost_samples() and f >= Lane.GHOST_START_F + _path.size() * Lane.GHOST_STEP:
+		_path.append(snappedf(ball.global_position.x, 0.0001))
+	if bool(rules.get("oil_hold", false)):
+		return
+	var force := Lane.ghost_force(lane_condition, ghost_path, f, ball.global_position.x, ball.linear_velocity, ball.mass)
 	if force != Vector3.ZERO:
 		ball.apply_central_force(force)
 
@@ -393,6 +429,8 @@ func _finish() -> void:
 		report.knockdown_log["rebounded"] = true # only when it happened: older logs stay as they were
 	if tracker.left_side:
 		report.knockdown_log["left_side"] = true # likewise only when true
+	if lane_condition == Lane.GHOST_LINE:
+		report["ghost_path"] = _path.duplicate() # E18-C34: the next roll's Ghost Line
 	for position in pins:
 		pins[position].freeze = true
 	ball.freeze = true

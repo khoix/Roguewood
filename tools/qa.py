@@ -206,7 +206,7 @@ JOURNEYS["J03C27"] = ("res://tests/salvage_c27_journey.gd", "ROGUEWOOD_J03C27_OK
 CONTENT["J03C27"] = "salvage_c20"
 JOURNEYS["JUI53"] = ("res://tests/pins_view_journey.gd", "ROGUEWOOD_UI53_OK", "artifacts/ui-53", ("ui53_pins", "ui53_pull", "ui53_pins_landscape"), 600, ["--fixed-fps", "60"])
 CONTENT["JUI53"] = "house"
-JOURNEYS["JUI61"] = ("res://tests/lane_view_journey.gd", "ROGUEWOOD_UI61_OK", "artifacts/ui-61", ("ui61_hand", "ui61_house", "ui61_warped", "ui61_two_tone_narrow", "ui61_grit", "ui61_inlay", "ui61_crowned", "ui61_landscape"), 600, ["--fixed-fps", "60"])
+JOURNEYS["JUI61"] = ("res://tests/lane_view_journey.gd", "ROGUEWOOD_UI61_OK", "artifacts/ui-61", ("ui61_hand", "ui61_house", "ui61_warped", "ui61_two_tone_narrow", "ui61_grit", "ui61_inlay", "ui61_crowned", "ui61_mirror", "ui61_ghost", "ui61_landscape"), 600, ["--fixed-fps", "60"])
 CONTENT["JUI61"] = "house"
 # UI-94: the Inventory's Charm tiles, names only and fitted, in three window sizes.
 JOURNEYS["JUI94"] = ("res://tests/charm_tiles_journey.gd", "ROGUEWOOD_UI94_OK", "artifacts/ui-94", ("ui94_450x800", "ui94_390x844", "ui94_844x390"), 900, ["--fixed-fps", "60"])
@@ -220,6 +220,8 @@ CONTENT["J03C28"] = "salvage_c20"
 # E18-C29: Royal's rules and lanes on the C29 fixture League.
 JOURNEYS["J03C29"] = ("res://tests/royal_c29_journey.gd", "ROGUEWOOD_J03C29_OK", "artifacts/e18-c29", ("c29_mult_cap", "c29_court_order", "c29_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C29"] = "royal_c29"
+JOURNEYS["J03C34"] = ("res://tests/spectral_c34_journey.gd", "ROGUEWOOD_J03C34_OK", "artifacts/e18-c34", ("c34_silence", "c34_charm_freeze", "c34_fading"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C34"] = "spectral_c34"
 JOURNEYS["J03C30"] = ("res://tests/royal_c30_journey.gd", "ROGUEWOOD_J03C30_OK", "artifacts/e18-c30", ("c30_lord_tally", "c30_herald", "c30_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C30"] = "royal_c29"
 JOURNEYS["J03C31"] = ("res://tests/royal_c31_journey.gd", "ROGUEWOOD_J03C31_OK", "artifacts/e18-c31", ("c31_lord_tally", "c31_herald", "c31_champion"), 900, ["--fixed-fps", "60"])
