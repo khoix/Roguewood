@@ -87,8 +87,9 @@ static func find_kit(kit_id: String, set_id: String) -> Dictionary:
 ## and Neon stay as they are (owner, 2026-11-23); that League's own sets, and its test
 ## fixtures (League ids that begin with its id), keep them. E22-L03 removed Salvage's
 ## entry when it bound the League, and E22-L04 Royal's (its 27 items, E18-C30 to
-## E18-C33); a later League lists its items here until it is live.
-const PENDING := {}
+## E18-C33); a later League lists its items here until it is live. Spectral's (E18-C36
+## on) wait for E22-L05.
+const PENDING := {"league.spectral": ["ball.revenant", "pin.frost", "pin.phantom", "charm.requiem", "ball.spectre", "pin.bell"]}
 
 ## The catalogue without the items of Leagues not yet live, unless `league_id` is one.
 static func without_pending(catalogue: Dictionary, league_id: String) -> Dictionary:

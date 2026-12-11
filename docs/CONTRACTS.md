@@ -308,7 +308,7 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
   - The Ghost Line (`lane_condition.ghost_line`): from 6.096 to 13.716 m, `ghost_force(condition, path, f, x, velocity, mass)` pulls along x toward the previous line, (2.0 × the gap + 2.8 × the line's sideways speed less the ball's), capped at ±0.2 m/s², × mass. A path is `ghost_samples()` (26) lateral offsets, one every 0.3048 m from 6.096 m; `ghost_target(path, f)` interpolates it. `LaneWorld.ghost_path` is set before the launch; on the Ghost Line the report carries the roll's own `ghost_path`. The lab keeps the match's last one (attempt snapshot lab key `ghost_path`, optional, floats), cleared at each match start.
   - Neither applies to a ball with `oil_hold`, and the oil is unchanged; the physics digest is unchanged.
 
-**E18-C35 (Spectral's item primitives, W19-3b):**
+**E18-C35 (Spectral's item primitives, W19-5):**
 - **Frame v2 rolls, optional:** `order` (the pins the roll knocked down, by knockdown sequence) and `direct` (those the ball knocked down itself, in that order); each lists distinct pins that fell that roll. `FrameBuilder.knockdown_order(log, fallen, direct_only)` makes both. Without them a roll reads its pins by spot.
 - **Retrigger targets** (effect key `target`, for `retrigger` only; the first listed is the default):
   - a roll's (ball, modification, tactical card; trigger `ball`): `first_direct`, `last_fallen` (the roll's last pin down), `direct` (each pin it knocked down itself) and `first_roll` (roll 1's pins in knockdown order). `limit` (1–10) caps `direct` and `first_roll`.
@@ -325,6 +325,11 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
   - `phantom` (a pin): `ItemPhysics.pin` keeps it in the profile; the ball passes through that pin all roll, so only pins can fell it.
   - `oil_hold` on a tactical card (Still Air): its throw plays the lane as House Oil, as an oil-holding ball's does.
   - Without them the physics digest is unchanged.
+
+**E18-C36 (DC-SP1, Spectral's unlock spine, batch E17-D30):**
+- **Six items** on E18-C35's primitives: `ball.revenant`, `pin.frost`, `pin.phantom`, `charm.requiem`, `ball.spectre`, `pin.bell` (batch E17-D30, `landed_in` E18-C36). Shop weight 0 and unlock initial until E22-L05 assigns their gates.
+- **`ContentSet.PENDING["league.spectral"]`** lists them: every content set leaves them out but Spectral's own and its fixtures (League ids beginning `league.spectral`, such as `league.spectral_c34`).
+- **Card faces:** a retrigger with a `limit` reads "At most n"; one followed by a retrigger of the last pin down reads "And the last down". Requiem's face is shorthand ("Repeat first").
 
 **E22-L03 (the Salvage League live):**
 - **Content set `salvage`:** content/leagues/salvage.json on the production catalogue and registry (`league.salvage`, open from the start, third on the board).
