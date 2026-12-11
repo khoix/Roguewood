@@ -618,6 +618,15 @@ func _tactic_step() -> void:
 			_ask_pins("Royal Decree: Which pin's Value counts double this frame?", range(1, RunInventory.RACK_SIZE + 1), false,
 				"Tap a pin to read it, then Double.", "Double")
 			return
+		"swap_charms": # E18-C38: two questions on the list sheet, a Charm each
+			var charm_label := func(slot): return "Charm %d: %s" % [slot, _names.get(run.charms[slot - 1].item_id, run.charms[slot - 1].item_id)]
+			if not _tactic.has("first"):
+				text = "Changeling: Which Charm changes places, for this frame only?"
+				values = range(1, run.charms.size() + 1)
+			else:
+				text = "Changeling: %s changes places with which Charm?" % charm_label.call(int(_tactic.first))
+				values = range(1, run.charms.size() + 1).filter(func(slot): return slot != int(_tactic.first))
+			labels = values.map(func(slot): return charm_label.call(slot))
 		"move_mod":
 			var options: Array = Tactics.refit_options(run)
 			if not _tactic.has("position"):
@@ -697,6 +706,12 @@ func _on_tactic_choice(index: int) -> void:
 			_play_tactic({})
 		"decree":
 			_play_tactic({"position": value, "pin": run.rack[value].item_id})
+		"swap_charms":
+			if not _tactic.has("first"):
+				_tactic.first = value
+				_tactic_step()
+				return
+			_play_tactic({"slots": [int(_tactic.first), int(value)], "charms": [run.charms[int(_tactic.first) - 1].item_id, run.charms[int(value) - 1].item_id]})
 		"move_mod":
 			if not _tactic.has("position"):
 				_tactic.position = value
@@ -730,7 +745,7 @@ func _play_tactic(fields: Dictionary) -> void:
 	_tactic = {}
 	tactic_sheet.hide()
 	_end_pick()
-	if action.kind in ["waive_rule", "mend_match", "second_roll", "decree"]: # the rack is unchanged
+	if action.kind in ["waive_rule", "mend_match", "second_roll", "decree", "swap_charms"]: # the rack is unchanged
 		state = "aim"
 		_checkpoint("aim")
 		_update_status()
@@ -1346,7 +1361,7 @@ func _score_frame() -> void:
 	# House Pins scores every racked pin as plain Wood and Rust drops the pin
 	# modifications (RivalRules.frame_loadout); Dull Pins cuts pin Value by a quarter
 	# (frame_context); a Rule Waiver suspends the rival's rules for the frame (active_rules).
-	var loadout: Dictionary = RivalRules.frame_loadout(active_rules(), run.loadout(), run.item)
+	var loadout: Dictionary = Tactics.swap_charms(RivalRules.frame_loadout(active_rules(), run.loadout(), run.item), frame_actions) # E18-C38: Changeling
 	if not frame_growth.is_empty():
 		loadout["roll_growth"] = frame_growth.duplicate()
 	var built := FrameBuilder.build(loadout, _catalogue, frame_reports, extras, RivalRules.frame_context(active_rules(), frame_context()))
@@ -1372,7 +1387,7 @@ func _score_frame() -> void:
 				step.text += " · kept by the house (Frugal House)"
 				step["struck"] = true
 	var income := run.credit_frame(paid.result, built.frame)
-	var grown: Array = run.apply_frame(result, built.frame) # growth and the strike streak, banked with the frame
+	var grown: Array = run.apply_frame(Tactics.run_slots(result, frame_actions), built.frame) # growth and the strike streak, banked with the frame (E18-C38: to the run's own Charm slots)
 	for change in run.transformed: # rolled once on the effects stream; saved with the frame below
 		steps.append({"phase": "rule", "symbol": "✕", "pin": int(change.position), "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": banked.score,
 			"text": "%s at %d cracked: Now a %s." % [_names.get(change.from, change.from), int(change.position), _names.get(change.into, change.into)]})

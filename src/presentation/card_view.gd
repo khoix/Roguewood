@@ -277,6 +277,9 @@ const SHORT := {
 	# E18-C37 (DC-SP2)
 	"ball.wraith": {"detail": "Once a roll"}, "charm.haunting": {"detail": "Per retrigger, max 5"},
 	"charm.second_sight": {"detail": "Per pin, roll 2"}, "charm.vigil": {"detail": "Pins left, ×2 Fading"},
+	# E18-C38 (DC-SP3)
+	"consumable.ghost_step": {"detail": "First pin it meets"}, "consumable.changeling": {"hint": "Swap two Charms"},
+	"shop_upgrade.seance_table": {"hint": "Retrigger first"}, "shop_upgrade.echo_stall": {"hint": "Copies a Charm"},
 	"charm.standing_order": {"detail": "Per Anchor standing"},
 	"charm.hot_streak": {"detail": "Strike streak 2+"},
 	"charm.split_specialist": {"detail": "Spare after 4+ left"},
