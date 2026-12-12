@@ -2378,3 +2378,32 @@ no donor recordings (mono 22050 Hz); manifest `assets/audio/spectral_sources.jso
 - charm.ouija_ball: wood, 420 Hz, 0.60 s, layers at 0/0.18/0.36 s, peak -6.745 dBFS, RMS -24.524 dBFS. SHA256 `820bb94864e256c7fbdb162844e8001bdf86481996d931f76df6fd00431063b6`.
 - shop_upgrade.clairvoyance: glass, 1400 Hz, 0.60 s, layers at 0/0.12 s, peak -6.745 dBFS, RMS -25.248 dBFS. SHA256 `aceca514b42b7b7552b5c84fb5060a0a8519d179f8867dfb497710035d1760ae`.
 - shop_upgrade.wake_the_dead: wood, 180 Hz, 0.70 s, layers at 0/0.25/0.5 s, peak -6.745 dBFS, RMS -23.249 dBFS. SHA256 `2f0d79f4cd265271847e932f65462874247daaab8ef644251089545679c903d1`.
+
+## W19-10a — Spectral League celebrations and stings (Claude, 2026-12-12)
+
+Eighteen original code-drawn alley-screen storyboards on the UI-A9-H contract (252 × 90; play, skip, duration, finished; reduced motion holds the final tableau; reduced flash keeps every light steady, with no shake), in a haunted winter manor at midnight: an indigo panelled hall, two arched windows with snow falling past the moon, flagstones under a teal mist, and a silver frame with frost crystals.
+- **Strikes:** Poltergeist (the pins rise and hang in the air), Séance (a candle ring turns teal and the pins' spirits rise), Phase (the ball passes through the standing rack before it falls), Blizzard, Midnight (a third of the rack falls on each chime).
+- **Spares:** Echo (the pins' echoes fall after them), Lantern, Mirror (the reflection falls the other way), Candles (snuffed out), Footsteps.
+- **Rivals,** each turning the rival's rule on them:
+  - the Hush: Bell (the felt slips and it rings), Echoes (his silence fills);
+  - the Winter Widow: Thaw, Charm (the frozen Charm breaks free);
+  - Wisp: Lantern (it goes out), Fade (she fades and the pins shine on);
+  - the Winter Widow, Spectral Champion: Crown (it shatters into snow), Dawn, with a frost flourish.
+
+Geometry and motion are authored in `assets/ui/alley_screen/spectral/{spectral_kit,celebration}.gd`; each `.tscn` selects its variant from the script's `VARIANTS`. No external reference image, stock animation, borrowed gag layout or sample. Pixelify Sans and the RivalArt portraits are reused unchanged under their existing entries; Spectral's portraits are cut and wired in W19-11, and until then the frame shows a "?". Names come from context. The scene list (`celebrations.json`) is copied into Spectral's manifest when its theme is bound (W19-11).
+
+Three original deterministic PCM stings from `python3 tools/author_spectral_celebration_stings.py`: 44.1 kHz mono, signed 16-bit, peak at most -6 dBFS.
+- **Voices:** a glass harmonica, a small icy celesta, a soft wordless choir, a breath of filtered-noise wind and the manor clock's deep toll.
+- **Durations:** strike 0.85 s, spare 0.65 s, boss 1.25 s, the same as the other four sets.
+- **Loudness:** each -20.5 dBFS RMS after the Royal set's soft clip (peaks -8.1, -7.0, -7.8 dBFS).
+- **Not auditioned** by Claude (no listening); the owner reviews in play.
+
+| Source/output | SHA-256 |
+|---|---|
+| `assets/ui/alley_screen/spectral/spectral_kit.gd` | `714ce9f93dab95d29243e476911beeea533f3ac8db5597ba84ad63a721c223e0` |
+| `assets/ui/alley_screen/spectral/celebration.gd` | `4b68669b4984e7c519f1377f95bd7408084a0f56b9b7a2c45399c520c189f7ad` |
+| `assets/ui/alley_screen/spectral/celebrations.json` | `aea44fb6b8bd0d2f7d9e060411479aaa34a808d33b5f0f703d93cf92bbdb81b1` |
+| `tools/author_spectral_celebration_stings.py` | `1dacfa3f22d4088a581760116a12cd35245f1f26521152fd530154ae96223b3b` |
+| `assets/ui/alley_screen/spectral/strike.wav` | `88e63362fa3d3d4f5cb8611e4ac8b90d05f3fcf7bf2218e79f0c266e4928437c` |
+| `assets/ui/alley_screen/spectral/spare.wav` | `2dd8c8384d7a00e30750358845976b6d2d3c9b1ef281aa822b603c22cd092cf6` |
+| `assets/ui/alley_screen/spectral/boss_defeated.wav` | `541052c0415344938fe63f854dc98875e5fe8f815d24d4cd7761361e847d8d2c` |

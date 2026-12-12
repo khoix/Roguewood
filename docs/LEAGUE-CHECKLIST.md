@@ -49,6 +49,7 @@ The detail behind docs/ROADMAP.md, "Building a League, step by step" (its number
 - [ ] Reference images cut from the previous League's originals, sent to the owner and not committed.
 - [ ] Prompts file: `docs/art/briefs/<LEAGUE>-NANO-prompts.md`, with a "Received" review when the images arrive.
 - [ ] **Corrective prompts** (owner, 2026-12-12): every defect the review finds that Claude cannot correct when cutting gets a corrective prompt (an edit of the received image where possible) under "Corrective prompts" in the same file, before the art is cut.
+- [ ] **Sending prompts to the owner** (owner, 2026-12-12): every request to run Nano prompts sends the prompts' .md file and a preview of every image to attach, full size and named by prompt.
 
 ## 4. Item primitives (E18-Cnn; High)
 - [ ] Every rule piece the item plan needs, built on the fixture League before any item uses it, with mechanics tests and mutation checks. New item fields go in `content/schemas/catalogue.schema.json` and `src/contracts/contracts.gd`, with their score-log words (`src/rules/score_log.gd`).

@@ -531,6 +531,11 @@ CONTENT["JUIA9NB"] = "house"
 JOURNEYS["JUIA9S"] = ("res://tests/salvage_celebration_journey.gd", "ROGUEWOOD_UIA9S_OK", "artifacts/ui-a9-s/scenes",
                       ("strike_crusher", "spare_wrench", "boss_scrapjack_champion_trophy_reduced"), 300, [])
 
+# W19-10a (Claude, 2026-12-12): the eighteen Spectral celebrations (Spectral is not
+# live yet; its scene list waits beside the scenes for W19-11, E22-L05).
+JOURNEYS["JUIA9SP"] = ("res://tests/spectral_celebration_journey.gd", "ROGUEWOOD_UIA9SP_OK", "artifacts/w19-10a/scenes",
+                       ("strike_poltergeist", "spare_echo", "boss_winter_widow_champion_dawn_reduced"), 300, [])
+
 JOURNEYS["JUIA9HV"] = ("res://tests/house_celebration_live_journey.gd", "ROGUEWOOD_UIA9HV_OK", "artifacts/ui-a9-h/live",
                        ("live_strike", "live_spare", "celebration_strike", "scoring", "strike", "spare", "open"), 300, ["--fixed-fps", "60"])
 CONTENT["JUIA9HV"] = "house"
