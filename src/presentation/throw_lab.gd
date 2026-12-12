@@ -1212,6 +1212,7 @@ func _commit(launch: Dictionary, source: String) -> void:
 
 func _commit_launch(launch: Dictionary, source: String) -> void:
 	_arm_lane_rules()
+	launch = spirit_launch(launch)
 	var errors := lane.commit(launch)
 	if not errors.is_empty():
 		push_error("Rejected lab launch: " + str(errors))
@@ -2481,8 +2482,17 @@ func _refresh_shop_view() -> void:
 		"reroll_cost": shop.reroll_cost(run), "can_reroll": run.money >= shop.reroll_cost(run),
 		"removal_price": Economy.REMOVAL_PRICE, "can_remove": run.money >= Economy.REMOVAL_PRICE and not run.cards.is_empty(),
 		"rack": rack_text, "sellables": sellables, "payout": payout, "holdings": holdings,
-		"message": shop_message, "message_serial": shop_message_serial, "columns": 3, "landscape": size.x > size.y})
+		"message": shop_message, "message_serial": shop_message_serial, "columns": 3, "landscape": size.x > size.y, "vision": shop_vision()})
 	money_changed.emit(run.money)
+
+## W19-9a (Clairvoyance): what the visit's first reroll would offer, as one line, or
+## "" when there is no vision.
+func shop_vision() -> String:
+	var seen: Array = shop.vision(run)
+	if seen.is_empty():
+		return ""
+	var names: Array = seen.map(func(o): return "nothing" if String(o.item_id).is_empty() else _names.get(o.item_id, o.item_id))
+	return "%s · The reroll would bring: %s" % [_names.get("shop_upgrade.clairvoyance", "Clairvoyance"), ", ".join(names)]
 
 func _normalized(position: Vector2) -> Vector2:
 	return position / minf(size.x, size.y)
@@ -2655,6 +2665,40 @@ func _nearest_lane_depth() -> float:
 			nearest = minf(nearest, -(inverse * (origin + normal * (-origin.y / normal.y))).z)
 	return nearest
 
+## W19-9a: the side spin the items give this throw in place of the player's, as
+## committed: Apparition's floating ball none at all, the Ouija Ball its own hook.
+func spirit_launch(launch: Dictionary) -> Dictionary:
+	if floating():
+		launch = launch.duplicate(true)
+		launch.spin = 0.0
+	elif not is_zero_approx(ouija_spin()):
+		launch = launch.duplicate(true)
+		launch.spin = ouija_spin()
+	return launch
+
+## W19-9a: true while the armed tactical card floats the ball (Apparition).
+func floating() -> bool:
+	return bool(card_rules().get("float", false))
+
+## W19-9a: the frame's Charm row as it scores (Changeling's swap included).
+func frame_charms() -> Array:
+	if run == null:
+		return []
+	return Tactics.swap_charms(RivalRules.frame_loadout(active_rules(), run.loadout(), run.item), frame_actions).get("charms", [])
+
+## W19-9a: the Ouija Ball's spin, or 0 while it does not work. It works while it is
+## the frame's rightmost Charm: not when Charm Freeze stops it (the leftmost Charm, so
+## when it is the only one), not under Dead Straight, and not for a floating ball.
+## The hook breaks toward the bowler's pocket: left for a right hand (negative spin).
+func ouija_spin() -> float:
+	var charms := frame_charms()
+	if charms.is_empty() or spin_disabled() or floating():
+		return 0.0
+	var hook := float(run.item(String(charms[-1])).get("physics", {}).get("auto_hook", 0.0))
+	if hook <= 0.0 or (charms.size() == 1 and RivalRules.frozen(active_rules())):
+		return 0.0
+	return hook if settings.handedness == "left" else -hook
+
 ## True while a rule in force (Dead Straight) disables charged spin.
 func spin_disabled() -> bool:
 	return division != null and RivalRules.spin_disabled(active_rules())
@@ -2662,8 +2706,11 @@ func spin_disabled() -> bool:
 ## Spin shown by the meter and guide: live gesture charge or the assist setting;
 ## always zero while spin is disabled, because that is what will be committed.
 func charged_spin() -> float:
-	if spin_disabled():
+	if spin_disabled() or floating():
 		return 0.0
+	var ouija := ouija_spin()
+	if ouija != 0.0:
+		return ouija # W19-9a: the Ouija Ball hooks the ball by itself
 	if state == "holding":
 		var raw := _flick.charge()
 		return raw if absf(raw) >= float(_flick.tuning.curve_threshold) else 0.0
@@ -2704,6 +2751,10 @@ func _compose_status() -> void:
 				status.text = lead + "\nHold the ball, swirl to curve, flick up · tap the lane to aim"
 			if spin_disabled():
 				status.text += "\nDead Straight: Spin is disabled — every throw rolls straight."
+			elif floating(): # W19-9a
+				status.text += "\n%s: The ball floats — straight, past the oil and the lane." % _names.get("consumable.apparition", "Apparition")
+			elif not is_zero_approx(ouija_spin()):
+				status.text += "\n%s: The ball hooks by itself — aim where the hook should land." % _names.get("charm.ouija_ball", "Ouija Ball")
 			if not RivalRules.ball_allowed(active_rules(), "ball.hook"):
 				status.text += "\nHouse Rules: Only the House Ball may be thrown; tactical cards are allowed."
 			for rule in active_rules():
@@ -3049,6 +3100,10 @@ func _place_prompt() -> void:
 		hint = hint.filter(func(line): return not line.begins_with("Set position, aim"))
 	toasts.avoid = assist_panel
 	var alerts := ["House Rules: That ball cannot be thrown here.", "No throw ("]
+	if aiming: # W19-9a: a notice no longer true goes, and may show again once it is
+		toasts.keep_only(notices)
+		for key in _toasted.keys().filter(func(k): return not String(k).contains("#") and not k in notices):
+			_toasted.erase(key)
 	for line in notices:
 		var alert: bool = line == _tactic_note or alerts.any(func(a): return String(line).begins_with(a))
 		var key: String = line + ("#%d" % _cancel_serial if alert else "")

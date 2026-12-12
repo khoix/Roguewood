@@ -37,7 +37,8 @@ var physics: Dictionary = {}
 ## gutter_rebound (Bumper Guard: one rebound off the gutter edge), spin_scale (a
 ## modification's hook multiplier) and oil_hold (a ball that meets every lane as
 ## House Oil). E18-C24 adds mass_scale (a modification's weight, times the ball's)
-## and drift_hold (no Warped Boards drift).
+## and drift_hold (no Warped Boards drift). W19-9a adds float (Apparition: the ball
+## runs straight, with no side spin, as well as holding the oil).
 var rules: Dictionary = {}
 ## The rebound mirrors the ball's sideways speed, as a bumper does; this is the least
 ## it comes back with (m/s), so a ball creeping over the edge still returns.
@@ -264,6 +265,8 @@ func _apply_launch() -> void:
 	# a ball's spin response scales the side spin its charge produces.
 	# Oil Slick halves the hook the charge produces; the committed spin is unchanged.
 	var hook := float(profile.get("spin_response", 1.0)) * float(rules.get("hook_scale", 1.0)) * float(rules.get("spin_scale", 1.0))
+	if bool(rules.get("float", false)):
+		hook = 0.0 # W19-9a: Apparition's floating ball cannot hook
 	ball.angular_velocity = Vector3.UP.cross(velocity) / Lane.BALL_RADIUS + direction * Lane.side_spin(launch.spin) * hook
 	for position in pins:
 		pins[position].freeze = false

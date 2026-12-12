@@ -29,11 +29,17 @@ static func pin(item: Dictionary) -> Dictionary:
 ##   card, on every roll or on its `phase_roll` alone): the ball passes through the
 ##   first pin it meets; a tactical card's `oil_hold` (Still Air) plays its throw on
 ##   House Oil. roll_index is the roll being thrown (1 or 2).
+## - W19-9a: a tactical card's `float` (Apparition): the ball floats over the lane, so
+##   it meets it as House Oil with no lane condition (oil_hold) and runs straight
+##   (`float`: LaneWorld gives it no side spin).
 ## An empty result changes nothing.
 static func roll_rules(ball_item: Dictionary, mod_item: Dictionary = {}, rebound_used: bool = false, tactic_item: Dictionary = {}, roll_index: int = 1) -> Dictionary:
 	var out := {}
 	if bool(ball_item.get("physics", {}).get("oil_hold", false)) or bool(tactic_item.get("physics", {}).get("oil_hold", false)):
 		out["oil_hold"] = true
+	if bool(tactic_item.get("physics", {}).get("float", false)):
+		out["oil_hold"] = true
+		out["float"] = true
 	for source in [ball_item, mod_item, tactic_item]:
 		var phase: Dictionary = source.get("physics", {})
 		if bool(phase.get("phase_first", false)) and int(phase.get("phase_roll", roll_index)) == roll_index:

@@ -1,0 +1,92 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D34",
+ "status": "landed",
+ "note": "Spectral League items, batch 5 (W19-9a, owner 2026-12-12): Spectral's own ideas. Apparition (a tactical card: the ball floats, straight, past every lane condition) and the Ouija Ball (a Charm: while it is the rightmost Charm the ball hooks by itself), and two shop upgrades in place of the Séance Table and the Echo Stall, which reused earlier Leagues' patterns: Clairvoyance (see the next reroll before paying) and Wake the Dead (sold items return at half price). Written and landed together by E18-C40. With DC-SP1 to DC-SP4 these make Spectral's 30 items. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until E22-L05 sets their weights. Amounts and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "consumable.apparition",
+   "landed_in": "E18-C40",
+   "design": {
+    "trigger": "Played with a throw (armed like a ball card): that throw's ball floats above the lane, so it ignores the oil and every lane condition (it plays as House Oil, with no push, line or inlay) and runs straight: its side spin is zero, whatever the player gives it, and a Ouija Ball cannot hook it either. Gutters and the rival's rules still apply.",
+    "primitives": [
+     "physics.float"
+    ],
+    "pool": "Initial (the Spectral opening pool). Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "The ball lifts a hand's breadth off the boards, pale and translucent, with a faint mist trail and no lane contact (AV-SP3).",
+    "asset_ids": {
+     "icon": "icon.consumable.apparition",
+     "card": "card.consumable.apparition",
+     "rarity_treatment": "rarity_treatment.consumable.apparition",
+     "activation": "activation.consumable.apparition",
+     "sound": "sound.consumable.apparition",
+     "reduced_motion": "reduced_motion.consumable.apparition"
+    }
+   }
+  },
+  {
+   "id": "charm.ouija_ball",
+   "landed_in": "E18-C40",
+   "design": {
+    "trigger": "While it is the frame's rightmost Charm and working (Charm Freeze stops it when it is the only Charm; Dead Straight and Apparition win), every throw hooks by itself toward the bowler's pocket: the launch's side spin is set to 0.6 (to the left for a right-handed bowler, to the right for a left-handed one), whatever the player gives. The player still aims. The aim guide turns ghostly and bends to hint the hook. It adds no Value or Mult.",
+    "primitives": [
+     "physics.auto_hook"
+    ],
+    "pool": "Initial (the Spectral opening pool). Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A planchette-shaped Charm; while it works, the aim guide is drawn in spirit teal and curves toward the pocket.",
+    "asset_ids": {
+     "icon": "icon.charm.ouija_ball",
+     "card": "card.charm.ouija_ball",
+     "in_play": "in_play.charm.ouija_ball",
+     "rarity_treatment": "rarity_treatment.charm.ouija_ball",
+     "activation": "activation.charm.ouija_ball",
+     "sound": "sound.charm.ouija_ball",
+     "reduced_motion": "reduced_motion.charm.ouija_ball"
+    }
+   }
+  },
+  {
+   "id": "shop_upgrade.clairvoyance",
+   "landed_in": "E18-C40",
+   "design": {
+    "trigger": "Before the first reroll of each shop visit, the shop shows what that reroll would offer (its ordinary and extra shelves, not the License, which a reroll keeps), worked out from the shop's own seeded stream exactly as the reroll will draw it; buying or selling first changes the vision to match. After that reroll it shows nothing more that visit. The upgrade kind `reroll_vision` (new).",
+    "primitives": [
+     "shop.reroll_vision"
+    ],
+    "pool": "Initial (the Spectral opening pool). Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A crystal ball on the shop counter; the vision is a misted row of the next offers' names under the reroll button.",
+    "asset_ids": {
+     "icon": "icon.shop_upgrade.clairvoyance",
+     "card": "card.shop_upgrade.clairvoyance",
+     "in_play": "in_play.shop_upgrade.clairvoyance",
+     "rarity_treatment": "rarity_treatment.shop_upgrade.clairvoyance",
+     "activation": "activation.shop_upgrade.clairvoyance",
+     "sound": "sound.shop_upgrade.clairvoyance",
+     "reduced_motion": "reduced_motion.shop_upgrade.clairvoyance"
+    }
+   }
+  },
+  {
+   "id": "shop_upgrade.wake_the_dead",
+   "landed_in": "E18-C40",
+   "design": {
+    "trigger": "One more offer each shop visit and reroll, on the Risen shelf: an item the run has sold or replaced (not a legendary, and never one with no price), evenly among those the run could take now, at half its price (rounded up; the Clearance Tag still applies). Each item rises only once a run. The upgrade kind `sold_return` (new).",
+    "primitives": [
+     "shop.sold_return"
+    ],
+    "pool": "Initial (the Spectral opening pool), from Division 2. Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A cracked crypt door at the end of the shop's shelves; the risen offer rises out of it with frost on its card.",
+    "asset_ids": {
+     "icon": "icon.shop_upgrade.wake_the_dead",
+     "card": "card.shop_upgrade.wake_the_dead",
+     "in_play": "in_play.shop_upgrade.wake_the_dead",
+     "rarity_treatment": "rarity_treatment.shop_upgrade.wake_the_dead",
+     "activation": "activation.shop_upgrade.wake_the_dead",
+     "sound": "sound.shop_upgrade.wake_the_dead",
+     "reduced_motion": "reduced_motion.shop_upgrade.wake_the_dead"
+    }
+   }
+  }
+ ]
+}

@@ -11490,8 +11490,56 @@
       }
     },
     {
-      "id": "shop_upgrade.seance_table",
-      "name": "Séance Table",
+      "id": "consumable.apparition",
+      "name": "Apparition",
+      "category": "consumable",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 5,
+      "resale_price": 2,
+      "effects": [],
+      "limits": {
+        "max_owned": 2,
+        "charges": 1,
+        "exhaustion": "consume"
+      },
+      "downside": "One throw only: The ball floats straight and cannot hook, so it can miss the pocket, and a lane that would help you does nothing either.",
+      "synergy_tags": [
+        "tactical",
+        "lane",
+        "straight"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "physics": {
+        "float": true
+      }
+    },
+    {
+      "id": "shop_upgrade.clairvoyance",
+      "name": "Clairvoyance",
       "category": "shop_upgrade",
       "rarity": "uncommon",
       "pool_weight": 0,
@@ -11508,11 +11556,11 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "The first offer is always a retrigger or phase item, wanted or not, in place of a Charm. Kept for the run; cannot be sold.",
+      "downside": "It shows only the first reroll of each visit, and the reroll still costs as much. Kept for the run; cannot be sold.",
       "synergy_tags": [
         "shop",
         "selection",
-        "retrigger"
+        "reroll"
       ],
       "incompatibilities": [],
       "assets": {
@@ -11535,8 +11583,8 @@
       }
     },
     {
-      "id": "shop_upgrade.echo_stall",
-      "name": "Echo Stall",
+      "id": "shop_upgrade.wake_the_dead",
+      "name": "Wake the Dead",
       "category": "shop_upgrade",
       "rarity": "rare",
       "pool_weight": 0,
@@ -11553,11 +11601,11 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "It only copies Charms you already own, at full price, and takes a Charm slot like any other. Kept for the run; cannot be sold.",
+      "downside": "Only what you have sold returns, and each item only once. Kept for the run; cannot be sold.",
       "synergy_tags": [
         "shop",
         "selection",
-        "copy"
+        "sell"
       ],
       "incompatibilities": [],
       "assets": {
@@ -12100,6 +12148,54 @@
         "effects_audio": false,
         "unlock_assigned": true,
         "integrated": false
+      }
+    },
+    {
+      "id": "charm.ouija_ball",
+      "name": "Ouija Ball",
+      "category": "charm",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 6,
+      "resale_price": 3,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Adds no Value or Mult, works only as your rightmost Charm, and decides the hook for you: Your own spin is ignored.",
+      "synergy_tags": [
+        "hook",
+        "aim",
+        "position"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "physics": {
+        "auto_hook": 0.6
       }
     }
   ]

@@ -1,14 +1,12 @@
 extends "res://tests/spectral_c37_journey.gd"
-## J03C38 (E18-C38, DC-SP3): the rest of Spectral's initial items in the real game, on
-## the C34 fixture League (--content=spectral_c34, whose catalogue keeps Spectral's
-## pending items). The six are not offered yet (shop weight 0 until E22-L05), so logged
-## fixture steps seat Flat Bonus and Reflection, a Séance Table and an Echo Stall, and
-## deal each tactical card into the hand before the match that plays it. Real input:
+## J03C38 (E18-C38, DC-SP3): four of Spectral's initial items in the real game, on the
+## C34 fixture League (--content=spectral_c34, whose catalogue keeps Spectral's pending
+## items). They are not offered yet (shop weight 0 until E22-L05), so logged fixture
+## steps seat Flat Bonus and Reflection and deal each tactical card into the hand
+## before the match that plays it. (E18-C38's two shop upgrades were replaced in W19-9a;
+## J03C40 plays theirs.) Real input:
 ##   opener: Ghost Step, armed by a tap: the strike's ball passes through the head pin
 ##            (the knockdown log reports it; the ball never knocks it down itself);
-##   every shop: the Séance Table's first offer is a retrigger or phase item; the Echo
-##            Stall offers a copy of a Charm the run owns, and the first visit buys it
-##            by a tap though the run owns that Charm already;
 ##   feature: Echo Call, armed: the throw's last pin down scores again, the line naming it;
 ##   the Hush (Silence, the Mirror Line): Still Air, armed: the throw plays on House Oil,
 ##            so the Mirror Line never turns the ball;
@@ -17,11 +15,7 @@ extends "res://tests/spectral_c37_journey.gd"
 ##            later frames have the run's own order.
 ## Every bank equals an independent resolution. Run with --fixed-fps 60.
 const Tactics = preload("res://src/rules/tactics.gd")
-const Upgrades = preload("res://src/rules/upgrades.gd")
-const Shop = preload("res://src/rules/shop.gd")
-const BATCH := ["consumable.ghost_step", "consumable.echo_call", "consumable.changeling", "consumable.still_air", "shop_upgrade.seance_table", "shop_upgrade.echo_stall"]
-var seance_checked := 0
-var copy_bought := ""
+const BATCH := ["consumable.ghost_step", "consumable.echo_call", "consumable.changeling", "consumable.still_air"]
 
 func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -37,21 +31,17 @@ func _run() -> void:
 	lab.trial_log_path = ""
 	_check(lab.content.id == "spectral_c34", "the C34 fixture League is loaded")
 	var items: Array = lab.content.catalogue.items.filter(func(i): return i.id in BATCH)
-	_check(items.size() == BATCH.size() and items.all(func(i): return float(i.pool_weight) == 0.0), "the fixture's catalogue keeps Spectral's six last initial items, not offered yet")
+	_check(items.size() == BATCH.size() and items.all(func(i): return float(i.pool_weight) == 0.0), "the fixture's catalogue keeps the four, not offered yet")
 	await _focus_accept(scene.options)
 	await _focus_accept(lab.settings_panel.reduced_motion)
 	await _focus_accept(lab.settings_panel.assist)
 	await _focus_accept(lab.settings_panel.close);await _focus_accept(scene.resume)
 	lab.run.charms = [Inventory._entry("charm.flat_bonus", 0), Inventory._entry("charm.reflection", 6)]
-	lab.run.upgrades.append(Inventory._entry("shop_upgrade.seance_table", 6))
-	lab.run.upgrades.append(Inventory._entry("shop_upgrade.echo_stall", 8))
-	print("J03C38 fixture: Flat Bonus and Reflection; a Séance Table and an Echo Stall")
+	print("J03C38 fixture: Flat Bonus and Reflection")
 	await _ghost_step()
 	await _echo_call()
 	await _still_air()
 	await _changeling()
-	_check(seance_checked >= 4, "the Séance Table's first offer was judged at %d shops" % seance_checked)
-	_check(not copy_bought.is_empty(), "an Echo Stall copy was bought")
 	if "--inject-failure" in OS.get_cmdline_user_args(): _check(false, "Injected diagnostic failure")
 	for i in 60: await process_frame
 	if failures.is_empty(): print("ROGUEWOOD_J03C38_OK")
@@ -155,34 +145,6 @@ func _changeling() -> void:
 	await _wait_for(func(): return lab.state in ["aim", "intro"], "Division 3 under way", ROLL_FRAMES)
 	_check(not lab.frame_actions.any(func(a): return a.kind == "swap_charms") and lab.run.charms.map(func(c): return c.item_id).slice(0, 2) == ["charm.flat_bonus", "charm.reflection"],
 		"the swap lasted its frame: the next frame has no swap, and the run's row keeps its own order")
-
-## Every shop: the Séance Table's first offer, and the Echo Stall's copy (bought once).
-func _leave_shop() -> void:
-	var shop = lab.shop
-	var first: Array = shop.offers.filter(func(o): return o.slot == 0)
-	var id: String = first[0].item_id if not first.is_empty() else ""
-	var tags: Array = lab.run.item(id).get("synergy_tags", []) if not id.is_empty() else []
-	seance_checked += 1
-	print("J03C38 shop visit %d: first offer %s %s" % [shop.visit, id, str(tags)])
-	_check(tags.any(func(t): return t in Upgrades.SEANCE_TAGS) and shop.selection_log.filter(func(e): return e.slot == 0)[-1].get("seance", false),
-		"shop visit %d: the Séance Table's first offer is a retrigger or phase item (%s)" % [shop.visit, id])
-	var echo: Array = shop.offers.filter(func(o): return o.slot == Shop.ECHO)
-	var owned: Array = lab.run.charms.map(func(c): return c.item_id)
-	_check(echo.size() == 1 and echo[0].item_id in owned, "shop visit %d: the Echo Stall copies a Charm the run owns (%s of %s)" % [shop.visit, str(echo), str(owned)])
-	if copy_bought.is_empty() and echo.size() == 1:
-		var index: int = shop.offers.find(echo[0])
-		var copied: String = echo[0].item_id
-		if lab.run.money < int(echo[0].price):
-			lab.run.credit(int(echo[0].price) - lab.run.money, "fixture: the Echo Stall copy")
-			lab._refresh_shop()
-			print("J03C38 fixture: money for the Echo Stall copy")
-		await _tap(lab.shop_panel.button_for_offer(index))
-		await process_frame
-		_check(shop.offers[index].sold and lab.run.charms.filter(func(c): return c.item_id == copied).size() == 2,
-			"the Echo Stall copy of %s is bought by a tap, though the run owned one: two side by side" % copied)
-		copy_bought = copied
-		await _capture("c38_echo_stall")
-	await super._leave_shop()
 
 ## The bank of the frame begun at history index `before`, against an independent
 ## resolution: the rules in force after any tactic, Changeling's swap and the cards

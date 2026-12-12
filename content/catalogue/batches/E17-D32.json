@@ -2,7 +2,7 @@
  "schema_version": 1,
  "batch": "E17-D32",
  "status": "landed",
- "note": "Spectral League items, batch 3 (DC-SP3): the rest of the initial items. The four tactical cards (Ghost Step, Echo Call, Changeling, Still Air) and the two shop upgrades (Séance Table, Echo Stall), written and landed together by E18-C38 with Changeling's Charm swap (`swap_charms`) and the upgrades' offers (`echo_offer`, `charm_copy`). With DC-SP2's seven these are Spectral's thirteen initial items. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until E22-L05 sets their weights. Amounts and prices are provisional (E24).",
+ "note": "Spectral League items, batch 3 (DC-SP3): the rest of the initial items. The four tactical cards (Ghost Step, Echo Call, Changeling, Still Air), written and landed by E18-C38 with Changeling's Charm swap (`swap_charms`). E18-C38 also landed two shop upgrades here, the Séance Table and the Echo Stall; W19-9a (E18-C40, batch E17-D34) replaced them with Clairvoyance and Wake the Dead (owner, 2026-12-12). They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until E22-L05 sets their weights. Amounts and prices are provisional (E24).",
  "definitions": [],
  "landed": [
   {
@@ -86,48 +86,6 @@
      "activation": "activation.consumable.still_air",
      "sound": "sound.consumable.still_air",
      "reduced_motion": "reduced_motion.consumable.still_air"
-    }
-   }
-  },
-  {
-   "id": "shop_upgrade.seance_table",
-   "landed_in": "E18-C38",
-   "design": {
-    "trigger": "The first offer of every shop visit and reroll is a retrigger or phase item (synergy tag `retrigger` or `phase`) of any ordinary category, in place of the first Charm; beside a Royal Warrant, the second offer is. With none eligible, the slot is as usual. The upgrade kind `echo_offer` (new).",
-    "primitives": [
-     "shop.echo_offer"
-    ],
-    "pool": "Initial (the Spectral opening pool). Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
-    "presentation_needs": "A round séance table with a candle over the shop's first shelf.",
-    "asset_ids": {
-     "icon": "icon.shop_upgrade.seance_table",
-     "card": "card.shop_upgrade.seance_table",
-     "in_play": "in_play.shop_upgrade.seance_table",
-     "rarity_treatment": "rarity_treatment.shop_upgrade.seance_table",
-     "activation": "activation.shop_upgrade.seance_table",
-     "sound": "sound.shop_upgrade.seance_table",
-     "reduced_motion": "reduced_motion.shop_upgrade.seance_table"
-    }
-   }
-  },
-  {
-   "id": "shop_upgrade.echo_stall",
-   "landed_in": "E18-C38",
-   "design": {
-    "trigger": "One more offer each shop visit and reroll: a copy of one of the run's Charms (not a legendary), at its price. It may be bought though the run owns that Charm already, so two of it play side by side. The upgrade kind `charm_copy` (new).",
-    "primitives": [
-     "shop.charm_copy"
-    ],
-    "pool": "Initial (the Spectral opening pool), from Division 2. Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
-    "presentation_needs": "A stall whose shelf shows a ghostly double of one of your Charms.",
-    "asset_ids": {
-     "icon": "icon.shop_upgrade.echo_stall",
-     "card": "card.shop_upgrade.echo_stall",
-     "in_play": "in_play.shop_upgrade.echo_stall",
-     "rarity_treatment": "rarity_treatment.shop_upgrade.echo_stall",
-     "activation": "activation.shop_upgrade.echo_stall",
-     "sound": "sound.shop_upgrade.echo_stall",
-     "reduced_motion": "reduced_motion.shop_upgrade.echo_stall"
     }
    }
   }

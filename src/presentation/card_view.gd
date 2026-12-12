@@ -279,7 +279,8 @@ const SHORT := {
 	"charm.second_sight": {"detail": "Per pin, roll 2"}, "charm.vigil": {"detail": "Pins left, ×2 Fading"},
 	# E18-C38 (DC-SP3)
 	"consumable.ghost_step": {"detail": "First pin it meets"}, "consumable.changeling": {"hint": "Swap two Charms"},
-	"shop_upgrade.seance_table": {"hint": "Retrigger first"}, "shop_upgrade.echo_stall": {"hint": "Copies a Charm"},
+	# W19-9a (E18-C40)
+	"shop_upgrade.clairvoyance": {"hint": "Sees the reroll"}, "shop_upgrade.wake_the_dead": {"hint": "Sold items return"},
 	# E18-C39 (DC-SP4)
 	"pin.echo": {"detail": "The pin before it"}, "ball.ghost": {"detail": "Past the first pin"},
 	"charm.ember": {"detail": "Spare: per pin, roll 2"}, "charm.bell_tower": {"detail": "Per retrigger, max 3"},
@@ -380,6 +381,10 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 			return {"icon": category_icon(id), "hint": "Phases", "detail": ("Roll %d · first pin" % int(physics.phase_roll)) if physics.has("phase_roll") else "Through the first pin"}
 		if physics.get("phantom", false):
 			return {"icon": category_icon(id), "hint": "Phantom", "detail": "Only pins fell it"}
+		if physics.get("float", false): # W19-9a: Apparition
+			return {"icon": category_icon(id), "hint": "Floats", "detail": "Straight, no lane"}
+		if physics.has("auto_hook"): # W19-9a: the Ouija Ball
+			return {"icon": category_icon(id), "hint": "Hooks by itself", "detail": "Rightmost Charm"}
 		if physics.get("oil_hold", false) and category == "consumable":
 			return {"icon": category_icon(id), "hint": "House Oil", "detail": "For one throw"}
 		if physics.get("oil_hold", false) and not physics.has("spin_response"):

@@ -295,8 +295,12 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 		parts.append("passes through the first pin it meets" + (" on roll %d" % int(physics.phase_roll) if physics.has("phase_roll") else ""))
 	if bool(physics.get("phantom", false)):
 		parts.append("the ball passes through it; only pins can fell it")
-	if bool(physics.get("oil_hold", false)) and item.get("category", "") == "consumable":
+	if bool(physics.get("float", false)): # W19-9a: Apparition
+		parts.append("the ball floats: it runs straight, past the oil and every lane condition")
+	elif bool(physics.get("oil_hold", false)) and item.get("category", "") == "consumable":
 		parts.append("the throw plays on House Oil")
+	if physics.has("auto_hook"): # W19-9a: the Ouija Ball
+		parts.append("while it is your rightmost Charm, the ball hooks by itself toward your pocket, whatever spin you give it; it adds no Value or Mult")
 	if item.get("category", "") == "consumable":
 		parts.append("once")
 	return " · ".join(parts) if not parts.is_empty() else "—"

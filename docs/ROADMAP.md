@@ -86,6 +86,7 @@ The full release is 270 definitions plus 6 League specs (design §15–§16). Th
 | Lane conditions (0 of 12) | 2 (House oil, Dry backend) | 2 | 2 | 2 | 2 | 2 | 12 |
 | Kits (1 of 10; 12 since 2026-12-11, owner: two per League) | 2 (House ✓, +1) | 1 | 2 | 2 | 2 | 2 | 12 |
 
+- **Spectral's bundle is 30 items since W19-9a** (owner, 2026-12-12: the Ouija Ball, a thirteenth Charm, and Apparition, a fifth tactical card). The per-category totals are open with the owner: Foundry gives up one Charm and one tactical card, or the totals become 101 and 25 (docs/AI-HANDOFF.md, W19-9a).
 - **Rivals:** each boss rule has one rival (20 in all, design §18). A League's champion is its final-Division boss: one of its own rivals with a compatible two-rule set, which adds no new mechanic. Wave 5 writes the full roster (names, rules, Leagues), so Codex can plan rival art early.
 - **Unlocks:** each League spec assigns its items to initial, boss, championship and mastery unlocks. Across all bundles they must meet the design's availability targets (12/24 balls, 16/32 pins and 60/100 Charms available at the start). `qa.py content` checks the graph.
 

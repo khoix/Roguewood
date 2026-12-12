@@ -169,12 +169,17 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 		if item.has("physics"):
 			# E18-C14: a ball modification may carry what it brings to its ball's roll;
 			# E18-C17: a tactical card played with a throw may scale that roll's hook.
-			if item.category not in ["ball", "pin", "ball_mod", "consumable"]: errors.append(item.id + ": only balls, pins, ball modifications and tactical cards have physics profiles")
+			# W19-9a (E18-C40): a Charm's only physics is the Ouija Ball's auto_hook.
+			if item.category not in ["ball", "pin", "ball_mod", "consumable", "charm"]: errors.append(item.id + ": only balls, pins, ball modifications, tactical cards and Charms have physics profiles")
+			if item.category == "charm" and (item.physics.keys() != ["auto_hook"] or float(item.physics.auto_hook) <= 0.0 or float(item.physics.auto_hook) > 1.0):
+				errors.append(item.id + ": a Charm's physics is auto_hook alone, a spin above 0 and at most 1 (W19-9a)")
 			if item.category == "ball_mod" and item.physics.keys().any(func(k): return k not in ["gutter_rebound", "spin_response", "mass_scale", "drift_hold", "phase_first", "phase_roll"]):
 				errors.append(item.id + ": a ball modification's physics is gutter_rebound, spin_response, mass_scale, drift_hold or phasing (E18-C24, E18-C35)")
 			if item.physics.has("drift_hold") and item.category != "ball_mod": errors.append(item.id + ": the drift hold belongs to a ball modification")
-			if item.category == "consumable" and item.physics.keys().any(func(k): return k not in ["spin_response", "mass_scale", "oil_hold", "phase_first", "phase_roll"]):
-				errors.append(item.id + ": a tactical card's physics is spin_response, mass_scale, oil_hold or phasing (E18-C27, E18-C35)")
+			if item.category == "consumable" and item.physics.keys().any(func(k): return k not in ["spin_response", "mass_scale", "oil_hold", "phase_first", "phase_roll", "float"]):
+				errors.append(item.id + ": a tactical card's physics is spin_response, mass_scale, oil_hold, phasing or float (E18-C27, E18-C35, W19-9a)")
+			# W19-9a: a floating throw (Apparition) cannot hook, so it scales no hook.
+			if item.physics.has("float") and (item.category != "consumable" or item.physics.has("spin_response")): errors.append(item.id + ": only a tactical card floats its throw, and a floating ball has no hook to scale")
 			if item.physics.has("oil_hold") and item.category not in ["ball", "consumable"]: errors.append(item.id + ": only a ball, or a tactical card for its throw, plays the lane as House Oil")
 			# E18-C35: phasing (the thrown ball passes through the first pin it meets, on
 			# every roll or on phase_roll's) and a phantom pin (the ball always passes through).
