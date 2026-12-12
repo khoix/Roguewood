@@ -185,3 +185,14 @@ Claude's review against the prompts. Everything is usable as is unless the owner
 - **Trophy:** matches: a silver lantern with frosted panes, the ivory pin lit teal, the bell under the peak and the indigo plinth with its silver band.
 - **Items, sheet A:** all six match: the Revenant Ball, the Spectre Ball, Requiem, the Frost Pin, the Phantom Pin and the Bell Pin.
 - **Every image** carries the generator's small sparkle mark in the bottom-right corner. On magenta it keys out with the background. On the rooms it sits over room 9's corner and is patched when the rooms are cut.
+
+### Second look (2026-12-12)
+The review above missed some defects. Each one is for the owner to retry or accept before W19-11 cuts the art:
+- **Wisp:**
+  - In poses 1, 2, 4 and 5 the lantern is held apart from the pole, or set down; the prompt puts it on the pole's end.
+  - The lantern's panes show the magenta background, so keying leaves holes where the prompt asked for solid light. Worth a retry.
+- **The champion:**
+  - The crystal staff and the crown run off the top edge in poses 1–3.
+  - Pose 5 shows two bells, one floating and one in her hand.
+- **The Winter Widow:** the staff's crystal touches the top edge in poses 1 and 2. This is minor, since cutting keeps the head.
+- **The prompts themselves:** these match the game. The rivals, their rules and the six moods follow `rival_art.gd`'s order (entrance, confident, impressed, threatened, defeated, victorious).
