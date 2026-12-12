@@ -126,6 +126,8 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 					step.text += " (%s)" % condition_text(event.condition, facts, names)
 				if event.has("copy_spot"):
 					step.text += " (copies pin %d's Value)" % int(event.copy_spot)
+				if event.has("echo_spot"): # E18-C35: the Echo Pin
+					step.text += " (echoes pin %d)" % int(event.echo_spot)
 				if event.has("decreed_from"):
 					step.text += " (Royal Decree: twice %s)" % _n(event.decreed_from)
 				if event.has("dulled_from"):
@@ -138,7 +140,7 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 					var by := ""
 					if not String(event.get("cause", "")).is_empty():
 						var nth := int(event.repeat) - int(first_repeat.get("%s#%s" % [event.source, event.cause], event.repeat))
-						by = " · " + _cause(event.cause, nth, frame, owners, names, _owner(event.cause, pins, balls, charms, names))
+						by = " · " + _cause(event.cause, nth, frame, owners, names, _owner(event.cause, pins, balls, charms, names), int(event.get("cause_effect", -1)))
 					step.text += " (retrigger %d%s)" % [int(event.repeat), by]
 				if String(event.source).begins_with("pin:"):
 					step.pin = int(String(event.source).trim_prefix("pin:"))
@@ -183,7 +185,11 @@ static func _effect_owner(event: Dictionary, frame: Dictionary, owners: Dictiona
 ## E18-C11). FrameRules grants a roll's repeats in effect order, `amount` each, so
 ## the nth repeat (from 0) that roll gave a pin comes from the effect that granted
 ## it. No retrigger effect carries a condition, so every one of them grants.
-static func _cause(cause: String, nth: int, frame: Dictionary, owners: Dictionary, names: Dictionary, fallback: String) -> String:
+## E18-C35: a repeat that names its effect (`cause_effect`) is named from it directly.
+static func _cause(cause: String, nth: int, frame: Dictionary, owners: Dictionary, names: Dictionary, fallback: String, effect: int = -1) -> String:
+	var listed_owner: Array = owners.get(cause, [])
+	if effect >= 0 and effect < listed_owner.size() and cause.get_slice(":", 0) in ["roll", "pin"]:
+		return "%s %s %s" % [cause.get_slice(":", 0).capitalize(), cause.get_slice(":", 1), names.get(listed_owner[effect], listed_owner[effect])]
 	if not cause.begins_with("roll:"):
 		return fallback
 	var index := int(cause.trim_prefix("roll:"))
@@ -238,8 +244,11 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 			"multiply_mult": text = "×%s Mult" % amount
 			"lose_mult": text = "−%s Mult, never below 1," % amount
 			"payout": text = "+$%s" % amount
-			"retrigger": text = "Retriggers the first pin it hits directly"
+			"retrigger": text = _retrigger_text(effect)
+			"retrigger_bonus": text = "its first retrigger each frame repeats %s more time%s" % [amount, "" if amount == "1" else "s"] # E18-C35
 			"copy_right": text = "Copies the Charm to its right"
+			"copy_left": text = "Copies the Charm to its left, even a frozen one" # E18-C35
+			"copy_previous": text = "Repeats the Value and Mult of the pin down just before it" # E18-C35
 			"copy_neighbour": text = "Copies the Value of its best fallen neighbour" # DC-R1, P4
 			"grow_value": text = "grows +%s" % amount
 		# UI-60 (owner, 2026-12-03: "Says 'When down' twice"): an effect with no words
@@ -281,9 +290,28 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 		parts.append("mass ×%s" % String.num(physics.mass_scale, 2))
 	if physics.has("bounce"):
 		parts.append("bouncier")
+	# E18-C35: phasing, a phantom pin, and a throw on House Oil.
+	if bool(physics.get("phase_first", false)):
+		parts.append("passes through the first pin it meets" + (" on roll %d" % int(physics.phase_roll) if physics.has("phase_roll") else ""))
+	if bool(physics.get("phantom", false)):
+		parts.append("the ball passes through it; only pins can fell it")
+	if bool(physics.get("oil_hold", false)) and item.get("category", "") == "consumable":
+		parts.append("the throw plays on House Oil")
 	if item.get("category", "") == "consumable":
 		parts.append("once")
 	return " · ".join(parts) if not parts.is_empty() else "—"
+
+## E18-C35: what a retrigger repeats, by its target.
+static func _retrigger_text(effect: Dictionary) -> String:
+	var times := "" if int(effect.amount) == 1 else " %d times" % int(effect.amount)
+	var limit := int(effect.get("limit", 0))
+	match String(effect.get("target", "")):
+		"last_fallen": return "Retriggers the last pin it knocks down%s" % times if effect.trigger == "ball" else "Retriggers the frame's last pin down%s" % times
+		"first_fallen": return "Retriggers the frame's first pin down%s" % times
+		"direct": return "Retriggers each pin it knocks down directly%s%s" % [times, ", at most %d" % limit if limit > 0 else ""]
+		"first_roll": return "Retriggers %s pins the first roll knocked down%s" % ["up to %d" % limit if limit > 0 else "the", times]
+		"next_fallen": return "Retriggers the next pin down after it%s" % times
+	return "Retriggers the first pin it hits directly%s" % times
 
 static func _fell(frame: Dictionary, position: int) -> bool:
 	return frame.rolls.any(func(r): return position in r.fallen_positions.map(func(p): return int(p)))
@@ -309,7 +337,9 @@ static func condition_text(condition: Dictionary, facts: Dictionary = {}, names:
 				else:
 					parts.append("match score under half the target" if v else "not behind")
 			"last_fallen":
-				parts.append("fell last" if v == "self" else "%s fell last" % names.get(v, v))
+				# E18-C35: a rack spot too.
+				parts.append(("the head pin fell last" if int(v) == 1 else "pin %d fell last" % int(v)) if not v is String else ("fell last" if v == "self" else "%s fell last" % names.get(v, v)))
+			"felled_roll": parts.append("knocked down by roll %d" % int(v)) # E18-C35
 			"first_fallen":
 				# DC-R1: a rack spot (the Herald's Call: the head pin).
 				parts.append(("the head pin fell first" if int(v) == 1 else "pin %d fell first" % int(v)) if not v is String else ("fell first" if v == "self" else "%s fell first" % names.get(v, v)))
@@ -342,6 +372,7 @@ static func _per_text(per: String, names: Dictionary) -> String:
 		"standing": return " per %s standing" % what
 		"accurate": return " per sweet or perfect roll"
 		"fallen_roll": return " per pin this roll"
+		"second_roll": return " per pin the second roll knocks down" # E18-C35
 		"modified": return " per modified pin"
 		"fallen_neighbours": return " per neighbouring pin down"
 		"standing_neighbours": return " per neighbouring pin standing"

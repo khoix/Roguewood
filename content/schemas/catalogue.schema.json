@@ -111,7 +111,10 @@
                     "transform",
                     "lose_mult",
                     "copy_right",
-                    "copy_neighbour"
+                    "copy_neighbour",
+                    "copy_left",
+                    "retrigger_bonus",
+                    "copy_previous"
                   ]
                 },
                 "amount": {
@@ -186,8 +189,17 @@
                       "type": "boolean"
                     },
                     "last_fallen": {
-                      "type": "string",
-                      "pattern": "^(self|pin\\.[a-z][a-z0-9_]*)$"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(self|pin\\.[a-z][a-z0-9_]*)$"
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10
+                        }
+                      ]
                     },
                     "first_fallen": {
                       "anyOf": [
@@ -263,6 +275,11 @@
                     },
                     "unmodified": {
                       "type": "boolean"
+                    },
+                    "felled_roll": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2
                     }
                   },
                   "required": [],
@@ -270,7 +287,7 @@
                 },
                 "per": {
                   "type": "string",
-                  "pattern": "^((growth|retriggers|accurate|fallen_roll|modified|fallen_neighbours|standing_neighbours|modified_neighbours|materials|mended|sold|money|rows_cleared)|(fallen|standing)(:[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*)?|fallen_at:([1-9]|10)(,([1-9]|10))*)$"
+                  "pattern": "^((growth|retriggers|accurate|fallen_roll|modified|fallen_neighbours|standing_neighbours|modified_neighbours|materials|mended|sold|money|rows_cleared|second_roll)|(fallen|standing)(:[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*)?|fallen_at:([1-9]|10)(,([1-9]|10))*)$"
                 },
                 "into": {
                   "type": "string",
@@ -285,6 +302,22 @@
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 100
+                },
+                "target": {
+                  "type": "string",
+                  "enum": [
+                    "first_direct",
+                    "last_fallen",
+                    "direct",
+                    "first_roll",
+                    "next_fallen",
+                    "first_fallen"
+                  ]
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
                 }
               },
               "required": [
@@ -445,6 +478,17 @@
                 "type": "boolean"
               },
               "drift_hold": {
+                "type": "boolean"
+              },
+              "phase_first": {
+                "type": "boolean"
+              },
+              "phase_roll": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2
+              },
+              "phantom": {
                 "type": "boolean"
               }
             },

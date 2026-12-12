@@ -308,6 +308,24 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
   - The Ghost Line (`lane_condition.ghost_line`): from 6.096 to 13.716 m, `ghost_force(condition, path, f, x, velocity, mass)` pulls along x toward the previous line, (2.0 × the gap + 2.8 × the line's sideways speed less the ball's), capped at ±0.2 m/s², × mass. A path is `ghost_samples()` (26) lateral offsets, one every 0.3048 m from 6.096 m; `ghost_target(path, f)` interpolates it. `LaneWorld.ghost_path` is set before the launch; on the Ghost Line the report carries the roll's own `ghost_path`. The lab keeps the match's last one (attempt snapshot lab key `ghost_path`, optional, floats), cleared at each match start.
   - Neither applies to a ball with `oil_hold`, and the oil is unchanged; the physics digest is unchanged.
 
+**E18-C35 (Spectral's item primitives, W19-3b):**
+- **Frame v2 rolls, optional:** `order` (the pins the roll knocked down, by knockdown sequence) and `direct` (those the ball knocked down itself, in that order); each lists distinct pins that fell that roll. `FrameBuilder.knockdown_order(log, fallen, direct_only)` makes both. Without them a roll reads its pins by spot.
+- **Retrigger targets** (effect key `target`, for `retrigger` only; the first listed is the default):
+  - a roll's (ball, modification, tactical card; trigger `ball`): `first_direct`, `last_fallen` (the roll's last pin down), `direct` (each pin it knocked down itself) and `first_roll` (roll 1's pins in knockdown order). `limit` (1–10) caps `direct` and `first_roll`.
+  - a pin's or its modification's (trigger `fallen`, target `next_fallen`, required): the next pin down after it in the frame's knockdown order (roll 1's, then roll 2's); none if it fell last.
+  - a Charm's (trigger `charm`): `first_fallen` or `last_fallen`, the frame's. A frozen Charm grants nothing; a copy Charm grants what it copies.
+  - Each target is repeated `amount` times. Grants are gathered rolls, then pins, then Charms; every one is stopped by Silence and counted in its rule event. A repeat's event carries `cause` (`roll:n`, `pin:n` or `charm:n`) and `cause_effect`, the index of the granting effect in that owner.
+- **`retrigger_bonus`** (trigger `ball`, 1–8, unscaled, no target): the roll's first grant that reaches a fallen pin repeats `amount` more times. Nothing without a retrigger.
+- **`copy_left`** (Reflection): as `copy_right`, a Charm's only effect, toward the left. `copy_target` skips copy Charms either way, so there is no copy of a copy. A frozen Charm can be copied (Charm Freeze stops only slot 1 itself).
+- **`copy_previous`** (the Echo Pin; a pin's unscaled `fallen` effect of amount 1): the pin repeats the `add_value` and `add_mult` effects of the pin down just before it in the frame's order, judged by that pin's conditions; its Values are the owner's own (Royal Decree, Dull Pins and Fading judge the owner's spot). The events carry `echo_spot`. Nothing when it fell first; never payouts, growth, transforms or retriggers.
+- **Conditions:** `felled_roll` (1 or 2; a pin's fallen effects): the roll that knocked the owner down. `last_fallen` may also be a rack spot (1: the head pin fell last).
+- **Per count** `second_roll`: the pins the frame's second roll knocked down.
+- **Physics** (catalogue `physics`):
+  - `phase_first` (a ball, a ball modification or a tactical card) with optional `phase_roll` (1 or 2): `ItemPhysics.roll_rules(…, roll_index)` gives the roll `phase_first`. `LaneWorld` then makes the first pin the ball's path reaches (two steps of travel ahead, within the ball and pin radii and 5 mm) one it passes through for the rest of the roll; the knockdown log reports it as `phased` (only when it happened).
+  - `phantom` (a pin): `ItemPhysics.pin` keeps it in the profile; the ball passes through that pin all roll, so only pins can fell it.
+  - `oil_hold` on a tactical card (Still Air): its throw plays the lane as House Oil, as an oil-holding ball's does.
+  - Without them the physics digest is unchanged.
+
 **E22-L03 (the Salvage League live):**
 - **Content set `salvage`:** content/leagues/salvage.json on the production catalogue and registry (`league.salvage`, open from the start, third on the board).
 - **`ContentSet.PENDING` is empty.** A later League lists its items there until it is live. Once unlocked, a League's items join every League's shop (owner, 2026-11-30).

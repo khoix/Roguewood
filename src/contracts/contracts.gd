@@ -151,7 +151,12 @@ static func _in_enum(value: Variant, options: Array) -> bool:
 ## first-direct-pin retrigger, match-end growth and item physics profiles; a v1
 ## catalogue may use none of them.
 const V2_TRIGGERS := ["match_end", "sold"]
-const V2_OPS := ["retrigger", "transform", "copy_right", "copy_neighbour"]
+const V2_OPS := ["retrigger", "transform", "copy_right", "copy_neighbour", "copy_left", "retrigger_bonus", "copy_previous"]
+## E18-C35: a retrigger's owner and its targets (the first is the default): what is
+## thrown (ball, ball modification, tactical card) on "ball", a pin or its modification
+## on "fallen" (the next pin down), a Charm on "charm".
+const RETRIGGER_TARGETS := {"ball": ["first_direct", "last_fallen", "direct", "first_roll"], "fallen": ["next_fallen"], "charm": ["first_fallen", "last_fallen"]}
+const THROWN := ["ball", "ball_mod", "consumable"]
 ## E18-C21: neighbour counts and conditions belong to pins and pin modifications.
 const NEIGHBOUR_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
 
@@ -165,12 +170,17 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			# E18-C14: a ball modification may carry what it brings to its ball's roll;
 			# E18-C17: a tactical card played with a throw may scale that roll's hook.
 			if item.category not in ["ball", "pin", "ball_mod", "consumable"]: errors.append(item.id + ": only balls, pins, ball modifications and tactical cards have physics profiles")
-			if item.category == "ball_mod" and item.physics.keys().any(func(k): return k not in ["gutter_rebound", "spin_response", "mass_scale", "drift_hold"]):
-				errors.append(item.id + ": a ball modification's physics is gutter_rebound, spin_response, mass_scale or drift_hold (E18-C24)")
+			if item.category == "ball_mod" and item.physics.keys().any(func(k): return k not in ["gutter_rebound", "spin_response", "mass_scale", "drift_hold", "phase_first", "phase_roll"]):
+				errors.append(item.id + ": a ball modification's physics is gutter_rebound, spin_response, mass_scale, drift_hold or phasing (E18-C24, E18-C35)")
 			if item.physics.has("drift_hold") and item.category != "ball_mod": errors.append(item.id + ": the drift hold belongs to a ball modification")
-			if item.category == "consumable" and item.physics.keys().any(func(k): return k not in ["spin_response", "mass_scale"]):
-				errors.append(item.id + ": a tactical card's physics is spin_response or mass_scale (E18-C27)")
-			if item.physics.has("oil_hold") and item.category != "ball": errors.append(item.id + ": only a ball holds its hook through oil")
+			if item.category == "consumable" and item.physics.keys().any(func(k): return k not in ["spin_response", "mass_scale", "oil_hold", "phase_first", "phase_roll"]):
+				errors.append(item.id + ": a tactical card's physics is spin_response, mass_scale, oil_hold or phasing (E18-C27, E18-C35)")
+			if item.physics.has("oil_hold") and item.category not in ["ball", "consumable"]: errors.append(item.id + ": only a ball, or a tactical card for its throw, plays the lane as House Oil")
+			# E18-C35: phasing (the thrown ball passes through the first pin it meets, on
+			# every roll or on phase_roll's) and a phantom pin (the ball always passes through).
+			if (item.physics.has("phase_first") or item.physics.has("phase_roll")) and item.category not in THROWN: errors.append(item.id + ": phasing belongs to what is thrown")
+			if item.physics.has("phase_roll") and not bool(item.physics.get("phase_first", false)): errors.append(item.id + ": phase_roll times a phase_first")
+			if item.physics.has("phantom") and item.category != "pin": errors.append(item.id + ": only a pin is a phantom")
 			if item.physics.has("gutter_rebound") and item.category != "ball_mod": errors.append(item.id + ": the gutter rebound belongs to a ball modification")
 			if item.category == "pin" and item.physics.has("spin_response"): errors.append(item.id + ": pins have no spin response")
 			if item.category == "ball" and item.physics.has("bounce"): errors.append(item.id + ": ball bounce is fixed")
@@ -188,7 +198,7 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			elif item.mends == "neighbours" and (item.category != "pin_mod" or "boss_rule.rust" not in item.get("resists", [])):
 				errors.append(item.id + ": only a pin modification that resists Rust mends its neighbours'")
 			elif item.mends not in ["own", "neighbours"]: errors.append(item.id + ": mends is own or neighbours")
-		if item.effects.any(func(e): return e.op == "copy_right") and (item.category != "charm" or item.effects.size() != 1):
+		if item.effects.any(func(e): return e.op in ["copy_right", "copy_left"]) and (item.category != "charm" or item.effects.size() != 1):
 			errors.append(item.id + ": a copy is a Charm's only effect")
 		if ids.has(item.id): errors.append("Duplicate item ID: " + item.id)
 		ids[item.id] = true
@@ -204,9 +214,18 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			if effect.op not in ["payout", "grow_value"] and effect.trigger == "after_bank": errors.append(item.id + ": score mutation cannot follow banking")
 			if effect.op == "multiply_mult" and effect.amount <= 0: errors.append(item.id + ": multiplier must be positive")
 			if effect.trigger == "match_end" and effect.op != "grow_value": errors.append(item.id + ": only growth happens at match end")
-			if effect.op == "retrigger":
-				if effect.trigger != "ball" or effect.amount != floor(effect.amount) or effect.amount < 1 or effect.amount > 8: errors.append(item.id + ": a retrigger is 1-8 repeats from a ball")
+			if effect.op in ["retrigger", "retrigger_bonus"]:
+				# E18-C35: from what is thrown, a pin (the next pin down) or a Charm.
+				var owner_ok: bool = (item.category in THROWN and effect.trigger == "ball") or (effect.op == "retrigger" and ((item.category in ["pin", "pin_mod"] and effect.trigger == "fallen") or (item.category == "charm" and effect.trigger == "charm")))
+				if not owner_ok or effect.amount != floor(effect.amount) or effect.amount < 1 or effect.amount > 8: errors.append(item.id + ": a retrigger is 1-8 repeats from what is thrown, a pin or a Charm")
 				if effect.has("per"): errors.append(item.id + ": a retrigger does not scale")
+				if effect.op == "retrigger" and effect.trigger == "fallen" and effect.get("target") != "next_fallen": errors.append(item.id + ": a pin's retrigger repeats the next pin down (target next_fallen)")
+			if effect.has("target") and (effect.op != "retrigger" or effect.target not in RETRIGGER_TARGETS.get(effect.trigger, [])): errors.append(item.id + ": unknown retrigger target")
+			if effect.has("limit") and (effect.op != "retrigger" or effect.get("target") not in ["direct", "first_roll"]): errors.append(item.id + ": limit caps a direct or first_roll retrigger")
+			if effect.op == "copy_previous" and (item.category != "pin" or effect.trigger != "fallen" or effect.amount != 1 or effect.has("per")):
+				errors.append(item.id + ": copy_previous is a pin's unscaled fallen effect of amount 1")
+			if effect.get("condition", {}).has("felled_roll") and (item.category not in ["pin", "pin_mod"] or effect.trigger != "fallen"):
+				errors.append(item.id + ": felled_roll belongs to a pin's fallen effects")
 			if effect.has("per") and effect.op in ["multiply_mult", "lose_mult"]: errors.append(item.id + ": multipliers and Mult losses do not scale per count")
 			if effect.has("per") and effect.op == "payout" and not effect.has("per_max"): errors.append(item.id + ": a payout scales per count only with a cap (per_max)")
 			if (effect.has("per_every") or effect.has("per_max")) and not effect.has("per"): errors.append(item.id + ": per_every and per_max shape a per count")
@@ -214,8 +233,8 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			for key in ["felled_curved", "first_hit"]:
 				if effect.get("condition", {}).has(key) and (item.category not in ["pin", "pin_mod"] or effect.trigger != "fallen"):
 					errors.append(item.id + ": %s belongs to a pin's fallen effects" % key)
-			if effect.op == "copy_right" and (effect.trigger != "charm" or effect.amount != 1 or effect.has("per") or effect.has("condition")):
-				errors.append(item.id + ": copy_right is an unconditional, unscaled charm effect of amount 1")
+			if effect.op in ["copy_right", "copy_left"] and (effect.trigger != "charm" or effect.amount != 1 or effect.has("per") or effect.has("condition")):
+				errors.append(item.id + ": %s is an unconditional, unscaled charm effect of amount 1" % effect.op)
 			if (effect.has("per") and String(effect.per) in NEIGHBOUR_PER) or effect.get("condition", {}).has("all_neighbours_fallen"):
 				if item.category not in ["pin", "pin_mod"]: errors.append(item.id + ": neighbour counts and conditions belong to pins and pin modifications")
 			if effect.op == "transform":
@@ -236,9 +255,9 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			for key in ["last_fallen", "first_fallen"]:
 				var named: Variant = effect.get("condition", {}).get(key)
 				if named == null: continue
-				var spot: bool = key == "first_fallen" and (named is float or named is int) and int(named) == named and int(named) >= 1 and int(named) <= 10
+				var spot: bool = (named is float or named is int) and int(named) == named and int(named) >= 1 and int(named) <= 10
 				if not spot and ((named == "self" and item.category not in ["pin", "pin_mod"]) or (named != "self" and not items.any(func(i): return i.id == named and i.category == "pin"))):
-					errors.append(item.id + ": %s is \"self\" on a pin or its modification, names a catalogue pin%s" % [key, " or a rack spot" if key == "first_fallen" else ""])
+					errors.append(item.id + ": %s is \"self\" on a pin or its modification, names a catalogue pin or a rack spot" % key)
 			var where: Variant = effect.get("condition", {}).get("at")
 			if where != null and item.category not in ["pin", "pin_mod"]: errors.append(item.id + ": at is a pin's rack spot")
 			if effect.get("condition", {}).has("slot") and item.category != "charm": errors.append(item.id + ": slot is a Charm's place in the row")
