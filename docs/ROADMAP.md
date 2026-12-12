@@ -70,7 +70,7 @@ Updated 2026-11-25, Wave 15 open (Waves 1–14 merged; Wave 14 closed by PR #69,
 5. **Batch limits** stay as written in the execution plan: 12 definitions, 6 mechanics items, 4 identity sets, 3 abilities per session. They are never raised to save sessions.
 
 ## How the remaining content is split
-The full release is 270 definitions plus 6 League specs (design §15–§16). The items still to finish are split into the League bundles below. Each League keeps its theme's specialist items; House carries the broad pool and the systems every League uses. Item counts are targets for the bundles; a League spec may move a few items between bundles, and the per-category totals must stay exact.
+The full release is 270 definitions plus 6 League specs (design §15–§16); 272 since W19-9a added two Spectral items (owner, 2026-12-12). The items still to finish are split into the League bundles below. Each League keeps its theme's specialist items; House carries the broad pool and the systems every League uses. Item counts are targets for the bundles; a League spec may move a few items between bundles. The per-category totals are minimums, not limits (owner, 2026-12-12).
 
 | Remaining | House | Neon | Salvage | Royal | Spectral | Foundry | Total |
 |---|---|---|---|---|---|---|---|
@@ -78,15 +78,15 @@ The full release is 270 definitions plus 6 League specs (design §15–§16). Th
 | Pins (8 of 32) | 2 | 3 | 5 | 5 | 4 (incl. Echo Pin) | 5 (incl. Fuse) | 24 |
 | Ball modifications (0 of 16) | 4 (Chalk Grip, Spin Wax, Coin Slot, Echo Charge) | 3 (incl. Bumper Guard) | 3 | 0 | 2 | 4 (incl. Lead Core) | 16 |
 | Pin modifications (0 of 16) | 4 (Brass Cap, Gilt Leaf, Lantern, Keystone) | 1 | 5 | 2 (incl. Spearhead) | 0 | 4 (incl. Lead Weight) | 16 |
-| Charms (24 of 100) | 16 | 12 | 12 | 12 | 12 | 12 | 76 |
-| Tactical cards (0 of 24) | 6 (incl. Nudge, Reserve Call, Rule Waiver) | 3 | 4 | 3 | 4 | 4 | 24 |
+| Charms (24 of 101) | 16 | 12 | 12 | 12 | 13 | 12 | 77 |
+| Tactical cards (0 of 25) | 6 (incl. Nudge, Reserve Call, Rule Waiver) | 3 | 4 | 3 | 5 | 4 | 25 |
 | Shop upgrades (0 of 16) | 6 (and the system) | 2 | 2 | 2 | 2 | 2 | 16 |
-| **Items** | **40** | **28** | **33** | **27** | **28** | **36** | **192** |
+| **Items** | **40** | **28** | **33** | **27** | **30** | **36** | **194** |
 | Boss rules and rivals (2 of 20) | 4: Dead Straight ✓, Clean Sweep ✓, House Rules, +1 new | 3: Oil Slick, Narrow Lane, +1 | 3: Frugal House, Dull Pins, +1 | 3: One and Done, Mult Cap, +1 | 3: Charm Freeze, +2 | 4: Heavy Set, +3 | 20 |
 | Lane conditions (0 of 12) | 2 (House oil, Dry backend) | 2 | 2 | 2 | 2 | 2 | 12 |
 | Kits (1 of 10; 12 since 2026-12-11, owner: two per League) | 2 (House ✓, +1) | 1 | 2 | 2 | 2 | 2 | 12 |
 
-- **Spectral's bundle is 30 items since W19-9a** (owner, 2026-12-12: the Ouija Ball, a thirteenth Charm, and Apparition, a fifth tactical card). The per-category totals are open with the owner: Foundry gives up one Charm and one tactical card, or the totals become 101 and 25 (docs/AI-HANDOFF.md, W19-9a).
+- **Spectral's bundle is 30 items since W19-9a** (owner, 2026-12-12: the Ouija Ball, a thirteenth Charm, and Apparition, a fifth tactical card). The totals are minimums (owner, 2026-12-12: "those weren't hard limits, they were minimums"), so the release now has 101 Charms and 25 tactical cards, and Foundry's bundle is unchanged.
 - **Rivals:** each boss rule has one rival (20 in all, design §18). A League's champion is its final-Division boss: one of its own rivals with a compatible two-rule set, which adds no new mechanic. Wave 5 writes the full roster (names, rules, Leagues), so Codex can plan rival art early.
 - **Unlocks:** each League spec assigns its items to initial, boss, championship and mastery unlocks. Across all bundles they must meet the design's availability targets (12/24 balls, 16/32 pins and 60/100 Charms available at the start). `qa.py content` checks the graph.
 
@@ -148,6 +148,7 @@ After the phone pass the owner asked for what it had missed. Claude reviewed eve
 
 ### Building a League, step by step (the checklist form)
 Owner, 2026-12-11: "the point of this wave is to complete the Spectral League … start to finish". A League can be built in one wave or across several (the table above). Either way its steps are the wave's checklist items, in this order, each with its own handoff and tests. This is how Salvage (Waves 14–15) and Royal (Waves 16–18) were built.
+**The full checklist is docs/LEAGUE-CHECKLIST.md** (owner, 2026-12-12): every piece each step must deliver (the owner's decisions before the spec, the theme pieces drawn in code, the music and Web wiring, the Career and registry wiring, balance builds, effects, Clubhouse awards), with where Royal put each. Each step's handoff ticks its section.
 1. **The spec** (E17-L0n; High): eight Divisions; three rivals and a champion with a compatible two-rule set; lanes and two lane conditions; kits; rewards; the item plan with initial, boss, championship and mastery unlocks against the availability targets; the music. The League stays pending (`ContentSet.PENDING`, a "coming soon" card). **Ask the owner first:** the lanes, the mastery goals, the kit count, who makes the art.
 2. **Its rules and lanes** (E18-C, as E18-C29; High): the three boss rules in the frame calculation, each with its own log and status line; the two lane conditions in the physics (the digest unchanged), code-drawn and in the Lane view; a fixture League (`--content=<league>_cNN`) with mechanics tests, mutation checks and a journey.
 3. **The Nano art prompts, pack 1** (as ROYAL-NANO-prompts.md; Medium; early, so the owner can generate while the code goes on), when the owner assigns the art to Nano: the four rivals with plaques, the nine rooms, the trophy, then the item art batch by batch. With Codex instead, Codex's brief.

@@ -34,6 +34,7 @@ var salvage_grease: Node2D
 var salvage_s3_shop: Node
 var salvage_s4_shop: Node
 var royal_shop: Node
+var spectral_shop: Node
 func _ready() -> void:
 	name = "AbilityDirector"
 	marquee = TextureRect.new()
@@ -127,6 +128,10 @@ func _ready() -> void:
 	royal_shop.lab = lab
 	royal_shop.director = self
 	lab.motion.add_child(royal_shop)
+	spectral_shop = preload("res://src/presentation/spectral_shop.gd").new()
+	spectral_shop.lab = lab
+	spectral_shop.director = self
+	lab.motion.add_child(spectral_shop)
 func _process(_delta: float) -> void:
 	if lab.run != null:
 		marquee.visible = lab.run.charms.any(func(e): return e.item_id == "charm.opening_act")
@@ -258,6 +263,12 @@ func _tally_step(step: Dictionary, index: int, skipped: bool) -> void:
 		var host: String = preload("res://src/presentation/ability_events.gd").owner(scored.frame,event.get("source",""))
 		if host not in royal.IDS: activations = activations.filter(func(a): return a.id != host or a.get("phase","") == "retrigger")
 	activations.append_array(crowned)
+	# W19-10 (AV-SP3): Spectral's items, the same way: payments by effect index, and each
+	# repeat cued by the item that caused it (cause, cause_effect).
+	var spectral = preload("res://src/presentation/spectral_events.gd")
+	var haunted: Array = spectral.project(scored.frame,event,opening.owners(scored.frame,Assets._items,snapshot))
+	activations = activations.filter(func(a): return a.id not in spectral.IDS)
+	activations.append_array(haunted)
 	# W17-3: under Frugal House the house keeps every item payout (the log strikes it);
 	# a kept payout plays no coin and no sound, whichever item owns it (Tin, Gold, Charms).
 	if event.get("op","") == "payout":
@@ -284,6 +295,7 @@ func _physical() -> void:
 		if identity!=null and pin.get_meta("art_item_id","")=="pin.oak":
 			identity.reduced=lab.settings.reduced_motion or lab.settings.reduced_flash
 	if lab.state != "rolling": return
+	_spectral_roll()
 	var launch: Dictionary = lab.lane.launch
 	var ball_id: String = launch.get("ball_id","")
 	if ball_id == "ball.hook" and not _hook and preload("res://src/simulation/lane_spec.gd").is_curved(float(launch.get("spin",0))):
@@ -306,10 +318,41 @@ func _physical() -> void:
 			_world_cue(ball_id,"physical_impact",point)
 		if id in ["pin.wood","pin.ruby"]: _world_cue(id,"physical_knockdown",point)
 	_fallen = sequence.size()
-func _world_cue(id: String, event: String, point: Vector2) -> void:
+## W19-10 (AV-SP3): Spectral's cues while the ball rolls, each once a roll: the item
+## that made the ball pass through a pin (the lane's own `phased`), Still Air where
+## the Mirror Line would have turned the ball or the Ghost Line pulled it, and
+## Apparition's float or the Ouija Ball's hook at the oil's end.
+var _phase_roll := -1
+var _still_roll := -1
+var _spirit_roll := -1
+func _spectral_roll() -> void:
+	var lane = lab.lane
+	var serial: int = lab.history.size() # this roll, until it is recorded
+	var tactic: Array = lab.frame_tactics.get(lab.roll_index, [])
+	if int(lane.phased) != 0 and _phase_roll != serial and lane.pins.has(int(lane.phased)):
+		_phase_roll = serial
+		var id := ""
+		if "consumable.ghost_step" in tactic: id = "consumable.ghost_step"
+		elif String(lab.frame_mods.get(lab.roll_index, "")) == "ball_mod.phase_coat": id = "ball_mod.phase_coat"
+		elif String(lane.launch.get("ball_id", "")) == "ball.ghost": id = "ball.ghost"
+		if not id.is_empty(): _world_cue(id, "phase", lab.screen_point(lane.pins[int(lane.phased)].global_position))
+	if bool(lane.rules.get("oil_hold", false)) and _still_roll != serial and "consumable.still_air" in tactic:
+		var spec = preload("res://src/simulation/lane_spec.gd")
+		var at: float = {spec.MIRROR: spec.MIRROR_F, spec.GHOST_LINE: spec.GHOST_START_F}.get(lane.lane_condition, -1.0)
+		if at > 0 and -lane.ball_position().z >= at:
+			_still_roll = serial
+			_world_cue("consumable.still_air", "held", lab.screen_point(lane.ball_position()))
+	# Apparition's ball floats on past the oil's end, where a hook would have taken; the
+	# Ouija Ball's hook takes there by itself.
+	if not lab.spirit_roll.is_empty() and _spirit_roll != serial:
+		if -lane.ball_position().z >= preload("res://src/simulation/lane_spec.gd").oil_end(lane.lane_condition):
+			_spirit_roll = serial
+			_world_cue("consumable.apparition" if lab.spirit_roll == "float" else "charm.ouija_ball", lab.spirit_roll, lab.screen_point(lane.ball_position()),
+				{"caption": "FLOATS" if lab.spirit_roll == "float" else "HOOKS", "condition": lane.lane_condition, "roll": serial})
+func _world_cue(id: String, event: String, point: Vector2, details: Dictionary = {}) -> void:
 	var recipe := Assets.slot(id,"activation")
 	if recipe == null: return
-	cue(id,event,false)
+	cue(id,event,false,details)
 	var selected: Control
 	for marker in world_glyphs:
 		if marker.style == null or marker.age > marker.style.duration:
@@ -320,12 +363,12 @@ func _world_cue(id: String, event: String, point: Vector2) -> void:
 			if marker.style.priority < recipe.priority: selected = marker; break
 	if selected == null: return
 	selected.position = (point-Vector2(32,32)).clamp(Vector2.ZERO,lab.size-Vector2(64,64))
-	selected.show_cue(recipe,lab.settings.reduced_motion or lab.settings.reduced_flash,Assets.slot(id,"icon"))
+	selected.show_cue(recipe,lab.settings.reduced_motion or lab.settings.reduced_flash,Assets.slot(id,"icon"),details)
 
 ## Highlight actual counted slots without replacing the rack's roll colours,
 ## position labels or standing outlines. The resolver-owned count stays on the cue.
 func counted_rack_positions() -> Array:
-	if not glyph.enabled or glyph.style == null or glyph.style.item_id not in ["charm.front_line","charm.corner_pockets","charm.head_pin","charm.back_row","pin_mod.keystone","pin_mod.lantern","ball_mod.echo_charge","consumable.double_take","consumable.pin_count","charm.cleanup_crew"] + preload("res://src/presentation/salvage_s5_events.gd").COUNTED + preload("res://src/presentation/royal_events.gd").IDS or glyph.age >= glyph.style.duration: return []
+	if not glyph.enabled or glyph.style == null or glyph.style.item_id not in ["charm.front_line","charm.corner_pockets","charm.head_pin","charm.back_row","pin_mod.keystone","pin_mod.lantern","ball_mod.echo_charge","consumable.double_take","consumable.pin_count","charm.cleanup_crew"] + preload("res://src/presentation/salvage_s5_events.gd").COUNTED + preload("res://src/presentation/royal_events.gd").IDS + preload("res://src/presentation/spectral_events.gd").IDS or glyph.age >= glyph.style.duration: return []
 	return glyph.details.get("positions",[]).duplicate()
 func _draw_counted_rack() -> void:
 	var view: Control = lab.score_panel.rack_view
