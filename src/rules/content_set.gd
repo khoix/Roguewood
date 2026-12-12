@@ -89,7 +89,8 @@ static func find_kit(kit_id: String, set_id: String) -> Dictionary:
 ## entry when it bound the League, and E22-L04 Royal's (its 27 items, E18-C30 to
 ## E18-C33); a later League lists its items here until it is live. Spectral's (E18-C36
 ## on) wait for E22-L05.
-const PENDING := {"league.spectral": ["ball.revenant", "pin.frost", "pin.phantom", "charm.requiem", "ball.spectre", "pin.bell"]}
+const PENDING := {"league.spectral": ["ball.revenant", "pin.frost", "pin.phantom", "charm.requiem", "ball.spectre", "pin.bell",
+		"ball.wraith", "ball_mod.phase_coat", "charm.haunting", "charm.reflection", "charm.last_rites", "charm.second_sight", "charm.vigil"]}
 
 ## The catalogue without the items of Leagues not yet live, unless `league_id` is one.
 static func without_pending(catalogue: Dictionary, league_id: String) -> Dictionary:

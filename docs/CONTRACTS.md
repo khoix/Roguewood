@@ -331,6 +331,12 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **`ContentSet.PENDING["league.spectral"]`** lists them: every content set leaves them out but Spectral's own and its fixtures (League ids beginning `league.spectral`, such as `league.spectral_c34`).
 - **Card faces:** a retrigger with a `limit` reads "At most n"; one followed by a retrigger of the last pin down reads "And the last down". Requiem's face is shorthand ("Repeat first").
 
+**E18-C37 (DC-SP2, Spectral's opening pool, batch E17-D31):**
+- **Seven initial items** on E18-C35's primitives and existing pieces: `ball.wraith` (a roll's retrigger of its last pin down), `ball_mod.phase_coat` (physics `phase_first`, `phase_roll: 2`, no effects), `charm.haunting` (per `retriggers` with `per_max` 5), `charm.reflection` (`copy_left`), `charm.last_rites` (×2 Mult, condition `last_fallen: 1`), `charm.second_sight` (per `second_roll`), `charm.vigil` (per `standing`, and again with condition `rule: [boss_rule.fading]`). Batch E17-D31, `landed_in` E18-C37; shop weight 0 until E22-L05.
+- **`ContentSet.PENDING["league.spectral"]`** now holds DC-SP1's six and these seven.
+- **Names:** the plan's "Afterimage Ball" is the **Wraith Ball**: Neon already has a Charm called Afterimage.
+- **Card faces** in UI-81's shorthand: "Repeat last down / Once a roll", "+2 Mult / Per retrigger, max 5", "+10 Value / Per pin, roll 2", "+6 Value / Pins left, ×2 Fading".
+
 **E22-L03 (the Salvage League live):**
 - **Content set `salvage`:** content/leagues/salvage.json on the production catalogue and registry (`league.salvage`, open from the start, third on the board).
 - **`ContentSet.PENDING` is empty.** A later League lists its items there until it is live. Once unlocked, a League's items join every League's shop (owner, 2026-11-30).

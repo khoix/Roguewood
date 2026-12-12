@@ -1,0 +1,159 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D31",
+ "status": "landed",
+ "note": "Spectral League items, batch 2 (DC-SP2): the opening pool. Seven of the thirteen initial items (E17-L05's plan): the Wraith Ball (the plan's Afterimage Ball, renamed because Neon has a Charm called Afterimage), Phase Coat and the five initial Charms (Haunting, Reflection, Last Rites, Second Sight, Vigil), written and landed together by E18-C37 on E18-C35's primitives. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until E22-L05 sets their weights. Amounts and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "ball.wraith",
+   "landed_in": "E18-C37",
+   "design": {
+    "trigger": "Thrown with it: the last pin it knocks down in its roll scores again, once (the Echo Ball's mirror).",
+    "primitives": [
+     "rules.retrigger_last_fallen"
+    ],
+    "pool": "Initial (the Spectral opening pool). Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A pale double of the ball trails it and settles on the last pin down, which flashes once.",
+    "asset_ids": {
+     "icon": "icon.ball.wraith",
+     "card": "card.ball.wraith",
+     "in_play": "in_play.ball.wraith",
+     "rarity_treatment": "rarity_treatment.ball.wraith",
+     "activation": "activation.ball.wraith",
+     "sound": "sound.ball.wraith",
+     "reduced_motion": "reduced_motion.ball.wraith"
+    }
+   }
+  },
+  {
+   "id": "ball_mod.phase_coat",
+   "landed_in": "E18-C37",
+   "design": {
+    "trigger": "On roll 2 the ball passes through the first pin it meets, so it reaches the pins behind it (a sleeper-spare tool). No scoring effect of its own.",
+    "primitives": [
+     "physics.phase_first",
+     "physics.phase_roll"
+    ],
+    "pool": "Initial (the Spectral opening pool). Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A thin shimmer on the ball for roll 2; the passed pin flickers (AV-SP3).",
+    "asset_ids": {
+     "icon": "icon.ball_mod.phase_coat",
+     "card": "card.ball_mod.phase_coat",
+     "in_play": "in_play.ball_mod.phase_coat",
+     "rarity_treatment": "rarity_treatment.ball_mod.phase_coat",
+     "activation": "activation.ball_mod.phase_coat",
+     "sound": "sound.ball_mod.phase_coat",
+     "reduced_motion": "reduced_motion.ball_mod.phase_coat"
+    }
+   }
+  },
+  {
+   "id": "charm.haunting",
+   "landed_in": "E18-C37",
+   "design": {
+    "trigger": "+2 Mult for each retrigger this frame, from any ball, pin or Charm, at most +10 (five retriggers).",
+    "primitives": [
+     "rules.per_retriggers",
+     "rules.per_max"
+    ],
+    "pool": "Initial (the Spectral opening pool). Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A row of small ghosts that lights one per retrigger, up to five.",
+    "asset_ids": {
+     "icon": "icon.charm.haunting",
+     "card": "card.charm.haunting",
+     "in_play": "in_play.charm.haunting",
+     "rarity_treatment": "rarity_treatment.charm.haunting",
+     "activation": "activation.charm.haunting",
+     "sound": "sound.charm.haunting",
+     "reduced_motion": "reduced_motion.charm.haunting"
+    }
+   }
+  },
+  {
+   "id": "charm.reflection",
+   "landed_in": "E18-C37",
+   "design": {
+    "trigger": "Copies the Charm to its left, a frozen one included (the Charm Freeze counter); skips copy Charms, so no copy of a copy.",
+    "primitives": [
+     "rules.copy_left"
+    ],
+    "pool": "Initial (the Spectral opening pool; the Charm Freeze counter). Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A mirror frame that shows the Charm to its left, reversed.",
+    "asset_ids": {
+     "icon": "icon.charm.reflection",
+     "card": "card.charm.reflection",
+     "in_play": "in_play.charm.reflection",
+     "rarity_treatment": "rarity_treatment.charm.reflection",
+     "activation": "activation.charm.reflection",
+     "sound": "sound.charm.reflection",
+     "reduced_motion": "reduced_motion.charm.reflection"
+    }
+   }
+  },
+  {
+   "id": "charm.last_rites",
+   "landed_in": "E18-C37",
+   "design": {
+    "trigger": "×2 Mult when the head pin is the frame's last pin down, on either roll (a sleeper, or a head pin left for roll 2).",
+    "primitives": [
+     "rules.last_fallen_spot"
+    ],
+    "pool": "Initial (the Spectral opening pool; a Silence counter: no retrigger needed). Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A candle snuffed as the head pin falls last.",
+    "asset_ids": {
+     "icon": "icon.charm.last_rites",
+     "card": "card.charm.last_rites",
+     "in_play": "in_play.charm.last_rites",
+     "rarity_treatment": "rarity_treatment.charm.last_rites",
+     "activation": "activation.charm.last_rites",
+     "sound": "sound.charm.last_rites",
+     "reduced_motion": "reduced_motion.charm.last_rites"
+    }
+   }
+  },
+  {
+   "id": "charm.second_sight",
+   "landed_in": "E18-C37",
+   "design": {
+    "trigger": "+10 Value for each pin the frame's second roll knocks down (a spare or a pickup); nothing on a strike.",
+    "primitives": [
+     "rules.per_second_roll"
+    ],
+    "pool": "Initial (the Spectral opening pool; a Fading counter). Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A second eye that opens with the second ball.",
+    "asset_ids": {
+     "icon": "icon.charm.second_sight",
+     "card": "card.charm.second_sight",
+     "in_play": "in_play.charm.second_sight",
+     "rarity_treatment": "rarity_treatment.charm.second_sight",
+     "activation": "activation.charm.second_sight",
+     "sound": "sound.charm.second_sight",
+     "reduced_motion": "reduced_motion.charm.second_sight"
+    }
+   }
+  },
+  {
+   "id": "charm.vigil",
+   "landed_in": "E18-C37",
+   "design": {
+    "trigger": "+6 Value for each pin standing at the frame's end, and +6 more for each under Fading.",
+    "primitives": [
+     "rules.per_standing",
+     "rules.condition_rule"
+    ],
+    "pool": "Initial (the Spectral opening pool; a Fading counter). Until E22-L05 its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A lantern for each pin left standing; brighter under Fading.",
+    "asset_ids": {
+     "icon": "icon.charm.vigil",
+     "card": "card.charm.vigil",
+     "in_play": "in_play.charm.vigil",
+     "rarity_treatment": "rarity_treatment.charm.vigil",
+     "activation": "activation.charm.vigil",
+     "sound": "sound.charm.vigil",
+     "reduced_motion": "reduced_motion.charm.vigil"
+    }
+   }
+  }
+ ]
+}

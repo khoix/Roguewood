@@ -274,6 +274,9 @@ func consume_long_press() -> bool:
 const FACE_LINE := 142.0 # px at the native size: the hint at 16 px, the detail at 14 px
 const SHORT := {
 	"charm.requiem": {"hint": "Repeat first", "detail": "And the last down"}, # E18-C36
+	# E18-C37 (DC-SP2)
+	"ball.wraith": {"detail": "Once a roll"}, "charm.haunting": {"detail": "Per retrigger, max 5"},
+	"charm.second_sight": {"detail": "Per pin, roll 2"}, "charm.vigil": {"detail": "Pins left, ×2 Fading"},
 	"charm.standing_order": {"detail": "Per Anchor standing"},
 	"charm.hot_streak": {"detail": "Strike streak 2+"},
 	"charm.split_specialist": {"detail": "Spare after 4+ left"},
