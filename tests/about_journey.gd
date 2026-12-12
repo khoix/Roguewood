@@ -75,6 +75,13 @@ func _open_about() -> void:
 	await _tap(scene.club_menu_button)
 	await _wait_for(func(): return scene.club_menu.visible, "the Clubhouse menu")
 	var entry: Button = scene.club_menu_list.get_node("ClubAbout")
+	# The menu's entries are laid out a frame after it shows; a player taps what is drawn.
+	var last := [Rect2()]
+	await _wait_for(func():
+		var rect := entry.get_global_rect()
+		var settled: bool = rect == last[0] and scene.get_viewport_rect().encloses(rect)
+		last[0] = rect
+		return settled, "the menu laid out")
 	_check(entry.is_visible_in_tree() and scene.get_viewport_rect().encloses(entry.get_global_rect()), "About is in the menu, on screen (%s)" % str(entry.get_global_rect()))
 	await _tap(entry)
 	await _wait_for(func(): return scene.club_about.visible, "the About page")
