@@ -10,10 +10,10 @@ The detail behind docs/ROADMAP.md, "Building a League, step by step" (its number
 - [ ] **The lanes:** two lane conditions plus House Oil.
 - [ ] **The three mastery goals**, and whether each is one run or Career.
 - [ ] **The kit count:** two per League from Spectral on.
-- [ ] **The music track** in `assets/audio/music/source/`. Missed before: Royal played the House track until W18-8.
+- [ ] **The music track** in `assets/audio/music/source/`. Missed before: Royal played the House track until W18-8. Spectral wired it in its spec step (E17-L05); it can land there or at go-live (step 8, "Music").
 - [ ] **What opens it** (`opens` on the earlier League, or a rule like ROYAL-ACCESS's "any two of the first three titles"), and **what its title opens**.
 - [ ] **New ideas, not reused patterns** (owner, 2026-12-12, W19-9a). Shop upgrades and Charms should be new and fit the theme, not a reskin of an earlier League's (Royal Warrant's forced offer, Salvage's copy).
-- [ ] **Catalogue totals:** the release counts (100 Charms, 24 tacticals). Say what the League's items do to the remaining Leagues' share.
+- [ ] **Catalogue totals:** the release counts are minimums, not limits (owner, 2026-12-12): 101 Charms and 25 tacticals since W19-9a. Say what the League's items do to the remaining Leagues' share, and update `Authored.TARGETS` (`src/content/authored_batches.gd`) and docs/ROADMAP.md's table when a count moves.
 
 ## 1. The spec (E17-L0n; High)
 - [ ] `content/leagues/<id>.json`:
@@ -26,21 +26,21 @@ The detail behind docs/ROADMAP.md, "Building a League, step by step" (its number
   - kits;
   - rewards;
   - `access`.
-- [ ] **Rivals** in `content/leagues/rivals.json`, with their **line library** in `content/rival_lines.json` (introduction, signature, defeat).
+- [ ] **Rivals** in `content/leagues/rivals.json`, with their **line library** in `content/rival_lines.json` (entrance, confident, impressed, threatened, defeated and victorious, five or more lines each; the champion has its own entry).
 - [ ] **The item plan:**
   - about 27–30 items across pins, balls, Charms, tacticals and shop upgrades;
   - initial, boss, champion, title and mastery unlocks against the availability targets;
   - which primitives each item needs.
 - [ ] **Definitions batch** (E17-Dnn): lanes, kits and any definitions the spec needs.
-- [ ] **Registered as pending:** `ContentSet.PENDING`, and a "coming soon" card on the carousel.
+- [ ] **Registered as pending:** `ContentSet.PENDING` (`src/rules/content_set.gd`), the "coming soon" entry (`PENDING_LEAGUES`, `src/bootstrap/bootstrap.gd`) and its carousel colours (`src/clubhouse/league_carousel.gd`).
 - [ ] **Handoff** with the spec, the open owner questions and the pieces E18 must build.
 
 ## 2. Rules and lanes (E18-Cnn; High)
 - [ ] **Three boss rules** in the frame calculation (frame_rules / frame_builder / rival_rules). Each has its own score-log line and status line, and rule badge text.
 - [ ] **Two lane conditions** in physics (`lane_spec.gd`), with the physics digest unchanged.
-  - Each is code-drawn as a lane finish (`lane_visual.lane_condition.*.tres`, lane.gdshader) and shown in the **Lane view**.
+  - Each is code-drawn as a lane finish (`assets/leagues/<id>/lane_visual.lane_condition.*.tres` and `assets/leagues/<id>/lane.gdshader`, listed in `CODE_FINISHES` in `src/presentation/league_theme.gd` until the theme lands) and shown in the **Lane view** (`src/presentation/lane_view.gd`, `lane_view_test`).
   - Tune by measurement, not by the spec's number (Spectral's Mirror Line moved from 30 ft to 42 ft).
-- [ ] **Fixture League** (`--content=<id>_cNN`, content/fixtures/), its fixture theme mapping (`FIXTURE_THEMES`), `mechanics_cNN_test`, mutation checks, and a journey (J03Cnn).
+- [ ] **Fixture League** (`--content=<id>_cNN`: `content/fixtures/<id>_cNN_league.json` and `_unlocks.json`, registered in `ContentSet`), `mechanics_cNN_test`, mutation checks, and a journey (J03Cnn). Its theme mapping (`FIXTURE_THEMES`) waits for the League's manifest (step 8).
 
 ## 3. Art prompts, pack 1 (Medium; early, so the owner can generate while the code goes on)
 - [ ] **Four rivals** as six-pose portrait sheets; the champion is an edit of a rival.
@@ -50,7 +50,7 @@ The detail behind docs/ROADMAP.md, "Building a League, step by step" (its number
 - [ ] Prompts file: `docs/art/briefs/<LEAGUE>-NANO-prompts.md`, with a "Received" review when the images arrive.
 
 ## 4. Item primitives (E18-Cnn; High)
-- [ ] Every rule piece the item plan needs, built on the fixture League before any item uses it, with mechanics tests and mutation checks.
+- [ ] Every rule piece the item plan needs, built on the fixture League before any item uses it, with mechanics tests and mutation checks. New item fields go in `content/schemas/catalogue.schema.json` and `src/contracts/contracts.gd`, with their score-log words (`src/rules/score_log.gd`).
 - [ ] Physics-heavy pieces (phasing, mass, ghosts) get their own session.
 
 ## 5–7. Items, in batches (DC-x1…x4; Medium–High each; one item group, one PR)
@@ -58,8 +58,9 @@ Each batch needs:
 - [ ] a catalogue batch (`content/catalogue/batches/E17-Dnn.json`) and its `authored_batches.gd` entry;
 - [ ] mechanics tests, mutation checks, and a real-game journey (J03Cnn);
 - [ ] the items held pending at shop weight 0 until the League goes live;
-- [ ] card hints (`card_view.gd`), tactical labels (`tactical_art.gd`), and any pick UI on the **Pins view** (owner rule: never a list of pin buttons);
-- [ ] **count updates** in the shared tests (authored, career, clubhouse, slice, mechanics_c11).
+- [ ] card hints (`src/presentation/card_view.gd`): each item's hint names its signature effect, not just its first (missed before: the Frost Pin and the Phantom Pin show only their +Value); tactical labels (`tactical_art.gd`) and status lines; any pick UI on the **Pins view** (owner rule: never a list of pin buttons);
+- [ ] **count updates** in the shared tests (authored, career, clubhouse, slice, mechanics_c11), and the earlier batches' tests when an item is replaced (W19-9a: mechanics_c38, J03C38);
+- [ ] a mastery goal's metric in `src/persistence/career_profile.gd` and its scopes in `src/career/unlock_graph.gd` (batch 4).
 
 The batches, in order:
 1. **The unlock spine:** each rival's first-clear item, the champion's and the title's.
@@ -73,9 +74,9 @@ The batches, in order:
 - [ ] Every item's unlock and shop weight.
 - [ ] Gates: each first clear, the title, and the goals.
 - [ ] `content/career/unlocks.json`.
-- [ ] Fixture registries mirrored; `qa.py content` passes.
-- [ ] **League Board:** its position, its lock text naming its own gate (KIT-FIX), and its access rule.
-- [ ] Bootstrap's League list and `LOADING_SETS`; `UiTheme.use_kit` League list (frames: its own, or House's).
+- [ ] Fixture registries mirrored (every `content/fixtures/*_unlocks.json`); `qa.py content` passes.
+- [ ] **League Board:** its position, its lock text naming its own gate (KIT-FIX), and its access rule (`src/clubhouse/clubhouse_model.gd`; ROYAL-ACCESS's `access_count`).
+- [ ] Bootstrap's League list (out of `PENDING_LEAGUES`) and `LOADING_SETS` (`src/bootstrap/bootstrap.gd`); `HouseUiTheme.KITS` in `src/presentation/house_ui_theme.gd` (frames: its own, or House's, as Salvage and Royal use).
 
 **The theme manifest** (`assets/leagues/<id>/manifest.json`)
 - [ ] Nine stages: environment scene, signage and backdrop for each.
@@ -83,22 +84,23 @@ The batches, in order:
 - [ ] Flank backdrop, normal and reduced (`assets/ui/backdrops/<id>_*.tscn`).
 - [ ] Pin deck shader.
 - [ ] Trophy.
-- [ ] **Celebrations:** 18 (5 strikes, 5 spares, 2 per rival; the UI-A9 contract, 252 × 90), with the reduced-motion final tableau and three stings.
+- [ ] **Celebrations:** 18 (5 strikes, 5 spares, 2 per rival; the UI-A9 contract, 252 × 90, `src/presentation/alley_screen.gd`), scenes in `assets/ui/alley_screen/<id>/` with its `<id>_kit.gd`, the reduced-motion final tableau, and three stings (`tools/author_<id>_celebration_stings.py`). Drawn in code, so they need not wait for the art; missed before: no Wave 19 item named Spectral's until the owner asked.
 - [ ] `celebrations_complete`, `delivery_status`.
 
 **Code-drawn theme pieces** (each League adds its own branch)
 - [ ] The alley's palette and shape (`alley_interior.gd`).
-- [ ] The Division sign style (`league_sign.gd`/`.gdshader`, UI-54).
-- [ ] The carousel title card's colours (`league_carousel.gd`, UI-75).
+- [ ] The Division sign style (`assets/leagues/league_sign.gd`/`.gdshader`, UI-54).
+- [ ] The carousel title card's colours (`src/clubhouse/league_carousel.gd`, UI-75; set when the League is registered as pending).
 - [ ] The loading screen's lines and look (`league_loading.gd`, MUSIC-LOAD).
-- [ ] The League manifest path (`league_theme.gd`).
+- [ ] The League manifest path (`MANIFESTS` in `src/presentation/league_theme.gd`), and `FIXTURE_THEMES` for its fixture League (Royal added `league.royal_c29` at go-live).
+- [ ] The flank backdrop's scene script (`assets/ui/backdrops/<theme>.gd`, beside `<id>_normal.tscn` and `<id>_reduced.tscn`).
 
 **Music**
 - [ ] OGG from the source MP3; `soundtrack.gd` mapping.
 - [ ] `WEB_ONLY` plus its hash; fetched on the Web (`web_music.py`), not in the pack.
 
 **Pack-1 art integrated**
-- [ ] Rivals, plaques, rooms, trophy and spine items.
+- [ ] Rivals (`assets/rivals/manifest.json`, provenance in `assets/rivals/sources/*.txt`), plaques and trophy (provenance in `assets/clubhouse/sources/*.txt`), rooms and spine items; cut by `tools/author_<id>_art.py`.
 - [ ] Sources kept lossless in `sources/` (`.gdignore`, export filter).
 - [ ] `web_textures.py` compression.
 - [ ] **ASSET-LEDGER** entries (source Nano).
@@ -106,23 +108,23 @@ The batches, in order:
 
 **Balance**
 - [ ] `qa.py balance` against the E24a budgets (novice, average and accurate players, 60 seeds each).
-- [ ] `slice_strategies.gd` gets the League's builds and a model of its lane conditions.
+- [ ] `tools/slice_strategies.gd` gets the League's builds and a model of its lane conditions.
 - [ ] Fix walls such as Royal's Mult Cap; owner sign-off on changes.
 
 **Tests**
 - [ ] `league_<id>_test` (set, targets, lanes, rivals, kits, items, rewards, registry, goals, specialists, theme).
 - [ ] **J22L0n**: the full League end to end (board, attempt, all eight Divisions with banks checked independently, save and resume, title, rewards in attempt 2).
 - [ ] **J22L0nART**: stages in both orientations, finishes, pins and balls in play, item art, celebrations, rivals, plaques, trophy.
-- [ ] J10, J11, J11ART, JLOAD and the earlier Leagues' J22L0x.
-- [ ] Registered in `qa.py` JOURNEYS, `tools/ci_suites.yml` and the AGENTS.md journey list.
+- [ ] J10, J11, J11ART, JLOAD (`music_load_test`), `league_spec_test`, and the earlier Leagues' J22L0x.
+- [ ] Registered in `qa.py` JOURNEYS, `tools/ci_suites.yml` and the AGENTS.md journey list. Missed before: AGENTS.md still stops at J22L03 (Royal's J22L04 was never added).
 
 **Web**
-- [ ] `qa.py web` (JW01).
+- [ ] `qa.py web` (JW01); a League that adds fetched files also updates `tools/web_sw.py`, `src/platform/web_qa.gd` and `tests/web/web_journey.mjs` (MUSIC-LOAD did for the tracks).
 - [ ] `index.pck` under budget (45 MB); record the size (WEB-SIZE).
 
 ## 9. Kits from the League's own items (as KIT-2; High)
 - [ ] Claude probes loadouts; **[Owner]** picks them.
-- [ ] Kit catalogue entries and kit art (card and icon; `assets/items/kits/`).
+- [ ] Kit catalogue entries and kit art (card, icon and reduced motion; `assets/items/kits/`, cut by `tools/author_kit_art.py`). The spec's interim kits (shipped items only) are reworked from the League's own items here.
 - [ ] `qa.py kits`: every kit in every live League (KIT-1's carry rules), plus a `qa.py balance` re-run.
 
 ## 10. Art pack 2 (as AV-R3; Medium)
@@ -133,8 +135,8 @@ The batches, in order:
 - [ ] An events projection (`<id>_events.gd`) wired into `ability_director.gd`.
 - [ ] Glyph motifs (`<id>_glyph.gd`), shop cues (`<id>_shop.gd`) and tactical markers.
 - [ ] Authored foley and activation sounds (`tools/author_<id>_audio.py`, `assets/audio/<id>_sources.json`).
-- [ ] Reduced-motion versions; the `effects_audio` flags on.
-- [ ] **Effects journeys** per batch (JAVxnA–D), registered in CI.
+- [ ] Reduced-motion versions of the cues (still under Reduced Motion or flash); the `effects_audio` flags on. The items' `reduced_motion` asset slot comes with their art (packs 1 and 2), not with this step.
+- [ ] **Effects journeys** per batch (JAVxnA–D; Spectral's JAVSP3A–E, one more for W19-9a's items), registered in CI; an item no journey makes pay is covered by a projection unit test (`<id>_events_test`).
 
 ## 11b. The owner's phone check (the end of step 11)
 - [ ] The whole League end to end on a phone; the kit list, wording, art, effects and music.
