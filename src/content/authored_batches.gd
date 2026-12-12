@@ -16,8 +16,8 @@ extends RefCounted
 const Contracts = preload("res://src/contracts/contracts.gd")
 const DIRECTORY := "res://content/catalogue/batches/"
 const BATCH_LIMIT := 12
-## Design §15 release targets (270 definitions, 272 with the owner's twelve kits; six League specs are separate).
-const TARGETS := {"ball": 24, "pin": 32, "ball_mod": 16, "pin_mod": 16, "charm": 100, "consumable": 24, "shop_upgrade": 16,
+## Design §15 release targets, minimums (owner, 2026-12-12): 272 definitions with the design's ten kits, 274 with the owner's twelve (one more Charm and tactical since W19-9a); six League specs are separate.
+const TARGETS := {"ball": 24, "pin": 32, "ball_mod": 16, "pin_mod": 16, "charm": 101, "consumable": 25, "shop_upgrade": 16,
 	"lane_condition": 12, "boss_rule": 20, "kit": 12} # kits: ten in the design; twelve, two per League (owner, 2026-12-11)
 ## Provisional purchase bands (design §15); legendary is reward-only.
 const NOT_SOLD := ["boss_rule", "lane_condition", "kit"]

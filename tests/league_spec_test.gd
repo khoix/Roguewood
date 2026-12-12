@@ -58,8 +58,8 @@ static func _neon(specs: Array, roster: Dictionary, ahead: Dictionary, catalogue
 	var champion: Dictionary = neon.divisions[7].rivals[0]
 	_expect(champion.rule == "boss_rule.strobe" and champion.extra_rules == ["boss_rule.oil_slick"] and neon.divisions[7].matches[2].name == "Championship",
 		"the champion plays Strobe plus Oil Slick in the Championship", failures)
-	_expect(neon.access.is_empty() and neon.championship.opens == "league.spectral" and neon.championship.gates == ["gate.neon_champion"],
-		"Neon is open from the start, and its title opens the Spectral League", failures)
+	_expect(neon.access.is_empty() and not neon.championship.has("opens") and neon.championship.gates == ["gate.neon_champion"],
+		"Neon is open from the start; its title opens nothing alone (owner, 2026-12-12: Spectral needs three titles)", failures)
 	_expect(neon.lanes == ["lane_condition.house_oil", "lane_condition.long_oil", "lane_condition.two_tone"]
 		and neon.divisions.slice(1).all(func(d): return d.matches[1].has("lanes")) and neon.divisions.all(func(d): return not d.matches[0].has("lanes")),
 		"Long Oil and Two-Tone join House Oil; features from Division 2 play a Neon lane, openers keep House Oil", failures)
@@ -102,8 +102,8 @@ static func _salvage(specs: Array, roster: Dictionary, ahead: Dictionary, catalo
 	_expect(champion.rule == "boss_rule.rust" and champion.extra_rules == ["boss_rule.dull_pins"] and salvage.divisions[7].matches[2].name == "Championship"
 		and salvage.divisions[7].matches[2].lanes == ["lane_condition.grit"],
 		"the champion plays Rust plus Dull Pins on Grit in the Championship", failures)
-	_expect(salvage.access.is_empty() and salvage.championship.opens == "league.foundry" and salvage.championship.gates == ["gate.salvage_champion"],
-		"Salvage is open from the start, and its title opens the Foundry League", failures)
+	_expect(salvage.access.is_empty() and not salvage.championship.has("opens") and salvage.championship.gates == ["gate.salvage_champion"],
+		"Salvage is open from the start; its title opens nothing alone (owner, 2026-12-12: Foundry needs four titles)", failures)
 	_expect(salvage.lanes == ["lane_condition.house_oil", "lane_condition.grit", "lane_condition.warped_boards"]
 		and salvage.divisions.slice(1).all(func(d): return d.matches[1].has("lanes")) and salvage.divisions.all(func(d): return not d.matches[0].has("lanes"))
 		and salvage.divisions.slice(2).all(func(d): return d.matches[2].lanes[0] != "lane_condition.house_oil"),
@@ -200,9 +200,9 @@ static func _spectral(specs: Array, roster: Dictionary, ahead: Dictionary, catal
 		and spectral.divisions[7].matches[2].name == "Championship" and spectral.divisions[7].matches[2].lanes == ["lane_condition.ghost_line"],
 		"the champion plays Charm Freeze plus Silence on the Ghost Line in the Championship", failures)
 	var neon: Dictionary = specs.filter(func(s): return s.data.id == "league.neon")[0].data
-	_expect(spectral.access == ["gate.neon_champion"] and not spectral.has("access_count") and neon.championship.get("opens") == "league.spectral"
+	_expect(spectral.access == ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion", "gate.royal_champion"] and int(spectral.access_count) == 3 and not neon.championship.has("opens")
 		and spectral.championship.gates == ["gate.spectral_champion"] and not spectral.championship.has("opens"),
-		"the Neon title opens Spectral (design §16); Spectral's title is a branch's end and opens nothing", failures)
+		"W19-9b (owner, 2026-12-12): Spectral opens on any three of the House, Neon, Salvage and Royal titles; its own title opens nothing alone and counts toward Foundry's four", failures)
 	_expect(spectral.lanes == ["lane_condition.house_oil", "lane_condition.mirror", "lane_condition.ghost_line"]
 		and spectral.divisions.slice(1).all(func(d): return d.matches[1].has("lanes")) and spectral.divisions.all(func(d): return not d.matches[0].has("lanes"))
 		and not spectral.divisions[0].matches[1].has("lanes") and spectral.divisions.slice(2).all(func(d): return d.matches[2].lanes[0] != "lane_condition.house_oil"),

@@ -274,6 +274,9 @@ func consume_long_press() -> bool:
 const FACE_LINE := 142.0 # px at the native size: the hint at 16 px, the detail at 14 px
 const SHORT := {
 	"charm.requiem": {"hint": "Repeat first", "detail": "And the last down"}, # E18-C36
+	# W19-9b (the League checklist, steps 5–7): the face names the signature effect,
+	# not only the first one: the Frost Pin's roll-2 bonus, the Phantom Pin's pass-through.
+	"pin.frost": {"hint": "+30 Value", "detail": "Roll 2 · else +10"}, "pin.phantom": {"detail": "Ball passes through"},
 	# E18-C37 (DC-SP2)
 	"ball.wraith": {"detail": "Once a roll"}, "charm.haunting": {"detail": "Per retrigger, max 5"},
 	"charm.second_sight": {"detail": "Per pin, roll 2"}, "charm.vigil": {"detail": "Pins left, ×2 Fading"},

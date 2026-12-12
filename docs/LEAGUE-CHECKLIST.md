@@ -11,7 +11,7 @@ The detail behind docs/ROADMAP.md, "Building a League, step by step" (its number
 - [ ] **The three mastery goals**, and whether each is one run or Career.
 - [ ] **The kit count:** two per League from Spectral on.
 - [ ] **The music track** in `assets/audio/music/source/`. Missed before: Royal played the House track until W18-8. Spectral wired it in its spec step (E17-L05); it can land there or at go-live (step 8, "Music").
-- [ ] **What opens it** (`opens` on the earlier League, or a rule like ROYAL-ACCESS's "any two of the first three titles"), and **what its title opens**.
+- [ ] **What opens it** (`access` and `access_count` in `content/leagues/<id>.json`; the earlier title's `opens` must agree), and **what its title opens**. Owner, 2026-12-12: each League from Royal on needs one more title than the last: Royal any two of the first three titles, Spectral any three of the first four, Foundry any four of the first five.
 - [ ] **New ideas, not reused patterns** (owner, 2026-12-12, W19-9a). Shop upgrades and Charms should be new and fit the theme, not a reskin of an earlier League's (Royal Warrant's forced offer, Salvage's copy).
 - [ ] **Catalogue totals:** the release counts are minimums, not limits (owner, 2026-12-12): 101 Charms and 25 tacticals since W19-9a. Say what the League's items do to the remaining Leagues' share, and update `Authored.TARGETS` (`src/content/authored_batches.gd`) and docs/ROADMAP.md's table when a count moves.
 
@@ -48,6 +48,7 @@ The detail behind docs/ROADMAP.md, "Building a League, step by step" (its number
 - [ ] **The unlock spine's items.**
 - [ ] Reference images cut from the previous League's originals, sent to the owner and not committed.
 - [ ] Prompts file: `docs/art/briefs/<LEAGUE>-NANO-prompts.md`, with a "Received" review when the images arrive.
+- [ ] **Corrective prompts** (owner, 2026-12-12): every defect the review finds that Claude cannot correct when cutting gets a corrective prompt (an edit of the received image where possible) under "Corrective prompts" in the same file, before the art is cut.
 
 ## 4. Item primitives (E18-Cnn; High)
 - [ ] Every rule piece the item plan needs, built on the fixture League before any item uses it, with mechanics tests and mutation checks. New item fields go in `content/schemas/catalogue.schema.json` and `src/contracts/contracts.gd`, with their score-log words (`src/rules/score_log.gd`).
@@ -144,6 +145,7 @@ The batches, in order:
 - [ ] Fixes land as lettered items.
 
 ## Every step
+- [ ] **The gaps list** (owner, 2026-12-12): any difference found between what a wave did or plans and this checklist goes on the wave's gaps list in docs/AI-HANDOFF.md, with the item that closes it, until it is closed.
 - [ ] **One item, one PR:** CI passes, then the PR is opened; the owner merges before the next item starts.
 - [ ] `docs/handoffs/<id>.md`, the checklist line in AI-HANDOFF (CI number, PR, merge), and the ROADMAP row.
 - [ ] `qa.py batch` on what the step touches; `qa.py import` after new scripts; mutation checks for new rules.

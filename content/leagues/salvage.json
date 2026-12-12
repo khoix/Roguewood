@@ -80,8 +80,7 @@
   "championship": {
     "gates": [
       "gate.salvage_champion"
-    ],
-    "opens": "league.foundry"
+    ]
   },
   "divisions": [
     {

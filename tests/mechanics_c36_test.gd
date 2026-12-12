@@ -163,7 +163,7 @@ static func _words(items: Dictionary, failures: Array[String]) -> void:
 	for id in texts:
 		var text := ScoreLog.item_text(items[id])
 		_expect(text.contains(texts[id]), "%s reads \"%s\": %s" % [id, texts[id], text], failures)
-	var faces := {"ball.revenant": "Repeat roll 1", "pin.frost": "+10 Value", "pin.phantom": "+50 Value", "charm.requiem": "Repeat first", "ball.spectre": "Repeat each hit", "pin.bell": "Repeat next down"}
+	var faces := {"ball.revenant": "Repeat roll 1", "pin.frost": "+30 Value", "pin.phantom": "+50 Value", "charm.requiem": "Repeat first", "ball.spectre": "Repeat each hit", "pin.bell": "Repeat next down"} # W19-9b: the Frost Pin leads with its roll-2 bonus
 	for id in faces:
 		var face := CardView.summary(items[id])
 		_expect(face.hint == faces[id] and not String(face.detail).is_empty(), "%s's face leads with %s: %s" % [id, faces[id], str(face)], failures)

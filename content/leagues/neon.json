@@ -80,8 +80,7 @@
   "championship": {
     "gates": [
       "gate.neon_champion"
-    ],
-    "opens": "league.spectral"
+    ]
   },
   "divisions": [
     {

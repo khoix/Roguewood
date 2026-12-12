@@ -4,10 +4,14 @@
   "name": "Spectral League",
   "batch": "E17-L05",
   "status": "authored",
-  "note": "Spectral League spec (E17-L05, W19-2): eight Divisions, opened by the Neon League title (design §16: \"Phasing, echoes, and limited retriggers; strict event-order clarity\"). Each boss takes away part of a build: the Hush's Silence stops every retrigger, the Winter Widow's Charm Freeze switches off the leftmost Charm, and Wisp's Fading halves the Value of pins a frame's first roll knocks down. The champion is the Winter Widow with Charm Freeze plus Silence on the Ghost Line. Targets follow E24a's curve and are provisional until E24. Openers keep House Oil; features from Division 2 and bosses from Division 3 play a Spectral lane: the Mirror Line (side spin reverses at 42 ft, just past the oil) and the Ghost Line (the ball is drawn toward the previous roll's line), owner 2026-12-11. Pending: not in the unlock registry and no content set until E22-L05; its board card stays 'coming soon'. The rivals' first-clear items are chosen in the Spectral item batches (handoffs/E17-L05.md).",
+  "note": "Spectral League spec (E17-L05, W19-2): eight Divisions, opened by any three of the House, Neon, Salvage and Royal titles (owner, 2026-12-12; design §16: \"Phasing, echoes, and limited retriggers; strict event-order clarity\"). Each boss takes away part of a build: the Hush's Silence stops every retrigger, the Winter Widow's Charm Freeze switches off the leftmost Charm, and Wisp's Fading halves the Value of pins a frame's first roll knocks down. The champion is the Winter Widow with Charm Freeze plus Silence on the Ghost Line. Targets follow E24a's curve and are provisional until E24. Openers keep House Oil; features from Division 2 and bosses from Division 3 play a Spectral lane: the Mirror Line (side spin reverses at 42 ft, just past the oil) and the Ghost Line (the ball is drawn toward the previous roll's line), owner 2026-12-11. Pending: not in the unlock registry and no content set until E22-L05; its board card stays 'coming soon'. The rivals' first-clear items are chosen in the Spectral item batches (handoffs/E17-L05.md).",
   "access": [
-    "gate.neon_champion"
+    "gate.house_champion",
+    "gate.neon_champion",
+    "gate.salvage_champion",
+    "gate.royal_champion"
   ],
+  "access_count": 3,
   "rivals_recur": true,
   "lanes": [
     "lane_condition.house_oil",
