@@ -1,0 +1,43 @@
+{
+  "note": "W19-10a (Claude, 2026-12-12): the Spectral League's celebrations and stings. Spectral is not live yet; when its theme is bound (W19-11, E22-L05), these three keys are copied into assets/leagues/spectral/manifest.json, which LeagueTheme reads.",
+  "celebrations": {
+    "strike": [
+      "res://assets/ui/alley_screen/spectral/strike_poltergeist.tscn",
+      "res://assets/ui/alley_screen/spectral/strike_seance.tscn",
+      "res://assets/ui/alley_screen/spectral/strike_phase.tscn",
+      "res://assets/ui/alley_screen/spectral/strike_blizzard.tscn",
+      "res://assets/ui/alley_screen/spectral/strike_midnight.tscn"
+    ],
+    "spare": [
+      "res://assets/ui/alley_screen/spectral/spare_echo.tscn",
+      "res://assets/ui/alley_screen/spectral/spare_lantern.tscn",
+      "res://assets/ui/alley_screen/spectral/spare_mirror.tscn",
+      "res://assets/ui/alley_screen/spectral/spare_candles.tscn",
+      "res://assets/ui/alley_screen/spectral/spare_footsteps.tscn"
+    ],
+    "boss_defeated": {
+      "rival.hush": [
+        "res://assets/ui/alley_screen/spectral/boss_hush_bell.tscn",
+        "res://assets/ui/alley_screen/spectral/boss_hush_echoes.tscn"
+      ],
+      "rival.winter_widow": [
+        "res://assets/ui/alley_screen/spectral/boss_winter_widow_thaw.tscn",
+        "res://assets/ui/alley_screen/spectral/boss_winter_widow_charm.tscn"
+      ],
+      "rival.wisp": [
+        "res://assets/ui/alley_screen/spectral/boss_wisp_lantern.tscn",
+        "res://assets/ui/alley_screen/spectral/boss_wisp_fade.tscn"
+      ],
+      "rival.winter_widow_champion": [
+        "res://assets/ui/alley_screen/spectral/boss_winter_widow_champion_crown.tscn",
+        "res://assets/ui/alley_screen/spectral/boss_winter_widow_champion_dawn.tscn"
+      ]
+    }
+  },
+  "celebration_sounds": {
+    "strike": "res://assets/ui/alley_screen/spectral/strike.wav",
+    "spare": "res://assets/ui/alley_screen/spectral/spare.wav",
+    "boss_defeated": "res://assets/ui/alley_screen/spectral/boss_defeated.wav"
+  },
+  "celebrations_complete": true
+}
