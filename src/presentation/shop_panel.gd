@@ -44,6 +44,7 @@ var _toast_line := Rect2()
 var toast_over: Control # while it shows (the Pins view's rack), toasts stand just above it
 var offers_grid: GridContainer
 var reroll_button: Button
+var vision: Label # W19-9a: Clairvoyance's view of the next reroll
 var remove_button: Button
 var continue_button: Button
 var rack_label: Label
@@ -192,6 +193,10 @@ func _ready() -> void:
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
 	message.hide()
+	vision = _label(_main, "ShopVision", 18)
+	vision.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vision.add_theme_color_override("font_color", Color(0.6, 0.95, 0.9))
+	vision.hide()
 	# UI-3: the payout breakdown and the rack list fold behind Details in portrait.
 	var tools := HBoxContainer.new()
 	tools.name = "ShopTools"
@@ -724,7 +729,8 @@ func _button(parent: Control, node_name: String, action: Callable, flags: int = 
 ## view: {title, summary, money, offers: [{text, state}], reroll_cost, can_reroll,
 ## removal_price, can_remove, rack, sellables: [{ref, label, item_id, mod, name, value,
 ## detail}] (Charms by their `charm:N` refs, in the Inventory's Charm row), payout and
-## holdings (UI-32's slip, see _build_ledger), message, columns}.
+## holdings (UI-32's slip, see _build_ledger), message, columns, vision (W19-9a:
+## Clairvoyance's line, "" for none)}.
 ## Offer states: "buy", "poor" (unaffordable), "blocked", "sold", "empty".
 func show_view(view: Dictionary) -> void:
 	title.text = view.title
@@ -794,6 +800,8 @@ func show_view(view: Dictionary) -> void:
 		button.disabled = offer.state in ["sold", "empty"] or item_id.is_empty() or choice_sheet.visible
 	reroll_button.text = "Reroll $%d" % view.reroll_cost
 	reroll_button.disabled = not view.can_reroll or choice_sheet.visible
+	vision.text = String(view.get("vision", ""))
+	vision.visible = not vision.text.is_empty()
 	remove_button.text = "Remove a Card $%d" % view.removal_price
 	remove_button.disabled = not view.can_remove or choice_sheet.visible
 	continue_button.disabled = choice_sheet.visible

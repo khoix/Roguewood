@@ -490,6 +490,14 @@
               },
               "phantom": {
                 "type": "boolean"
+              },
+              "float": {
+                "type": "boolean"
+              },
+              "auto_hook": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1.0
               }
             },
             "required": [],

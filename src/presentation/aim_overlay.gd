@@ -10,6 +10,10 @@ const GUIDE_LENGTH := 4.5
 const GUIDE_BEND := 0.06 # meters of qualitative bend at full spin; Oil Slick halves it
 const DASHES := 9
 const GUIDE_COLOR := Color(1.0, 1.0, 1.0, 0.55)
+## W19-9a: while the Ouija Ball hooks the ball by itself, the guide turns spirit teal and
+## bends far enough to hint which way the hook goes (still qualitative, not a forecast).
+const SPIRIT_COLOR := Color(0.55, 1.0, 0.9, 0.75)
+const SPIRIT_BEND := 0.5
 const RETICLE_PX := 240.0 # per unit of normalized ring radius, at a 720 px shorter side
 const RETICLE_FLATTEN := 0.45
 
@@ -22,6 +26,7 @@ var trail_duration := PackedFloat32Array()
 var trail_colors := PackedColorArray()
 var trail_sizes := PackedFloat32Array()
 var guide_points := PackedVector2Array()
+var guide_color := GUIDE_COLOR # W19-9a: the colour last drawn, for the journey
 var _cursor := 0
 var _emission := 0.0
 var _previous := Vector2.ZERO
@@ -111,13 +116,14 @@ func _draw() -> void:
 		NeonArt.rails(self, lab.screen_point, edge, maxf(1.0, minf(size.x, size.y) / 720.0))
 	var spin: float = lab.charged_spin() * lab.hook_scale()
 	var ball: Vector3 = lab.lane.ball_position()
-
+	var spirit: bool = not is_zero_approx(lab.ouija_spin())
+	guide_color = SPIRIT_COLOR if spirit else GUIDE_COLOR
 	for i in DASHES * 2 + 1:
 		var t := float(i) / (DASHES * 2)
-		var bend := spin * GUIDE_BEND * t * t
+		var bend := spin * (SPIRIT_BEND if spirit else GUIDE_BEND) * t * t
 		guide_points[i] = lab.screen_point(Lane.world(ball.x + bend, Lane.BALL_START_F + Lane.BALL_RADIUS * 2.0 + GUIDE_LENGTH * t, 0.002))
 	for dash in DASHES:
-		draw_line(guide_points[dash * 2], guide_points[dash * 2 + 1], GUIDE_COLOR, 4.0, true)
+		draw_line(guide_points[dash * 2], guide_points[dash * 2 + 1], guide_color, 4.0, true)
 	if lab.state != "holding":
 		return
 	_draw_charge()

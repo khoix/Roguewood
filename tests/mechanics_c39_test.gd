@@ -79,7 +79,7 @@ static func _pending(failures: Array[String]) -> void:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
 		_expect(not IDS.any(func(id): return id in ids), "%s leaves the nine out" % set_id, failures)
 	var spectral: Array = ContentSet.PENDING.get("league.spectral", [])
-	_expect(IDS.all(func(id): return id in spectral) and spectral.size() == 28, "ContentSet.PENDING holds all 28 of Spectral's items", failures)
+	_expect(IDS.all(func(id): return id in spectral) and spectral.size() == 30, "ContentSet.PENDING holds all 30 of Spectral's items", failures)
 	var graph: Dictionary = ContentSet.career_graph()
 	_expect(graph.errors.is_empty() and not graph.catalogue.items.any(func(i): return i.id in IDS), "the production Career graph leaves them out", failures)
 	_expect(not graph.get("objectives", []).any(func(o): return String(o.id) in ["mastery.echo_chamber", "mastery.unbroken_silence", "mastery.last_light"]),

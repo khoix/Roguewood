@@ -117,6 +117,7 @@ func run(tree: SceneTree, report_path: String) -> Array[String]:
 	await _royal(tree, fixtures)
 	await _spectral(tree, fixtures)
 	await _phasing(tree, fixtures)
+	await _floating(tree, fixtures)
 	await _cards(tree, fixtures)
 	var report := {"engine": Engine.get_version_info().string, "physics_engine": ProjectSettings.get_setting("physics/3d/physics_engine"),
 		"ticks_per_second": Engine.physics_ticks_per_second, "simulations": results.size(), "elapsed_ms": Time.get_ticks_msec() - started,
@@ -422,6 +423,36 @@ func _phasing(tree: SceneTree, fixtures: Array) -> void:
 	_check(not by_ball.call("phase.phantom", 1) and not same.call("phase.phantom", "phase.line"), "a phantom head pin: the ball passes through it, so only pins can fell it")
 	var fell := func(key: String) -> String: return str(results.get(key, {}).get("roll_result", {}).get("fallen_positions"))
 	print("PHYSICS phasing line=%s first=%s phantom=%s" % [fell.call("phase.line"), fell.call("phase.first"), fell.call("phase.phantom")])
+
+## W19-9a: Apparition's floating ball (rules float and oil_hold, as ItemPhysics gives
+## them) has no side spin, whatever the launch's: it rolls as a straight ball thrown the
+## same way, on any lane, the Mirror Line and the Ghost Line included.
+func _floating(tree: SceneTree, fixtures: Array) -> void:
+	var by := {}
+	for fixture in fixtures:
+		by[fixture.id] = fixture
+	var full: Dictionary = rack_of(by.pocket.rack)
+	var curve := launch_of({"start_x": 0.2, "angle_deg": -1.2, "power": 0.5, "spin": -0.7}, "curve")
+	var straight := launch_of({"start_x": 0.2, "angle_deg": -1.2, "power": 0.5, "spin": 0.0}, "curve")
+	var floated := {"oil_hold": true, "float": true}
+	var far_path: Array = results.get("spectral.ghost_far", {}).get("ghost_path", [])
+	await _run_jobs(tree, [
+		["float.hook", full, curve, 0],
+		["float.straight", full, straight, 0],
+		["float.curve", full, curve, 0, floated],
+		["float.curve#1", full, curve, 0, floated],
+		["float.long_oil", full, curve, 0, floated, Lane.LONG_OIL],
+		["float.mirror", full, curve, 0, floated, Lane.MIRROR],
+		["float.ghost", full, curve, 0, floated.merged({"ghost_path": far_path}), Lane.GHOST_LINE]])
+	var same := func(a: String, b: String) -> bool: return not results.get(a, {}).is_empty() and results.get(a, {}).get("final_state") == results.get(b, {}).get("final_state")
+	var hook := func(key: String) -> float: return curve_of(results.get(key, {}))
+	_check(hook.call("float.hook") < -0.05, "the same launch hooks when it does not float (%.3f m)" % hook.call("float.hook"))
+	_check(same.call("float.curve", "float.straight"), "a floating ball rolls as the straight ball thrown the same way: no hook (%.3f m against %.3f)" % [hook.call("float.curve"), hook.call("float.straight")])
+	_check(same.call("float.curve", "float.curve#1"), "floating rolls repeat exactly")
+	_check(same.call("float.long_oil", "float.straight") and same.call("float.mirror", "float.straight") and same.call("float.ghost", "float.straight"),
+		"a floating ball ignores Long Oil, the Mirror Line and the Ghost Line")
+	print("PHYSICS floating hook=%.3f floated=%.3f straight=%.3f fallen float=%s" % [hook.call("float.hook"), hook.call("float.curve"), hook.call("float.straight"),
+		str(results.get("float.curve", {}).get("roll_result", {}).get("fallen_positions"))])
 
 ## Survivor racks persist as JSON (E10); a round trip must not change roll two.
 func _second_roll_round_trip(tree: SceneTree, fixtures: Array) -> void:

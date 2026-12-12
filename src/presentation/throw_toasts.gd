@@ -95,7 +95,7 @@ func _next() -> void:
 		pill.add_child(label)
 	add_child(pill)
 	move_child(hint_pill, get_child_count() - 1)
-	_toasts.append({"node": pill, "left": seconds})
+	_toasts.append({"node": pill, "left": seconds, "alert": alert})
 	_fit()
 
 ## The toast showing now, then those waiting, as written (tests read them).
@@ -115,6 +115,17 @@ static func _icon_room(pill: Control) -> float:
 ## The aim hint as the lab wrote it (before it was broken into lines).
 func hint_text() -> String:
 	return String(hint.get_meta("words", hint.text)) if hint.text == String(hint.get_meta("wrapped", "")) else hint.text
+
+## W19-9a: drops the notices, showing or waiting, that are no longer true (not among
+## `lines`), as when arming Apparition stops the Ouija Ball; alerts stay their time.
+func keep_only(lines: Array) -> void:
+	_queue = _queue.filter(func(q): return q.alert or q.text in lines)
+	var dropped := false
+	for i in range(_toasts.size() - 1, -1, -1):
+		if not _toasts[i].get("alert", false) and not String(_text_of(_toasts[i].node).get_meta("words")) in lines:
+			_drop(i)
+			dropped = true
+	if dropped and _toasts.is_empty(): _next()
 
 func clear_showing() -> void:
 	while not _toasts.is_empty():
