@@ -273,6 +273,7 @@ func consume_long_press() -> bool:
 ## its words do not fit.
 const FACE_LINE := 142.0 # px at the native size: the hint at 16 px, the detail at 14 px
 const SHORT := {
+	"charm.requiem": {"hint": "Repeat first", "detail": "And the last down"}, # E18-C36
 	"charm.standing_order": {"detail": "Per Anchor standing"},
 	"charm.hot_streak": {"detail": "Strike streak 2+"},
 	"charm.split_specialist": {"detail": "Spare after 4+ left"},
@@ -420,6 +421,11 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 		qualifier = "if standing"
 	elif pick.trigger == "match_end":
 		qualifier = "after each match"
+	# E18-C36: a capped retrigger (the Spectre Ball), or a second one (Requiem's last pin).
+	if qualifier.is_empty() and pick.op == "retrigger" and pick.has("limit"):
+		qualifier = "at most %d" % int(pick.limit)
+	elif qualifier.is_empty() and pick.op == "retrigger" and effects.any(func(e): return e != pick and e.op == "retrigger" and String(e.get("target", "")) == "last_fallen"):
+		qualifier = "and the last down"
 	if qualifier.is_empty():
 		for effect in effects:
 			if effect != pick and effect.op in ["add_value", "add_mult", "payout"]:

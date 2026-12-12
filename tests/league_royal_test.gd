@@ -40,7 +40,7 @@ static func run() -> Array[String]:
 	_expect(royal.errors.is_empty() and royal.league_id == "league.royal" and royal.name == "Royal League" and royal.divisions.size() == 8
 		and royal.unlocks == ContentSet.UNLOCKS and royal.catalogue.items.size() == house.catalogue.items.size() and royal.opens == "",
 		"the Royal League (eight Divisions) loads on the production catalogue and registry, and opens nothing: %s" % str(royal.errors), failures)
-	_expect(ContentSet.PENDING.is_empty(), "no League's items are pending", failures)
+	_expect(not ContentSet.PENDING.has("league.royal") and ContentSet.PENDING.keys().all(func(l): return l == "league.spectral"), "no Royal item is pending; only Spectral's wait (E18-C36)", failures)
 	var targets := func(set_data): return set_data.divisions.map(func(d): return d.matches.map(func(m): return int(m.target)))
 	_expect(targets.call(royal) == targets.call(house), "its provisional targets follow the House League's", failures)
 	_expect(royal.divisions.all(func(d): return not d.matches[0].has("lane_condition")), "openers keep House Oil", failures)

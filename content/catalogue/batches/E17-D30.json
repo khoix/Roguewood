@@ -1,0 +1,137 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D30",
+ "status": "landed",
+ "note": "Spectral League items, batch 1 (DC-SP1): the unlock spine. The three rivals' rewards (the Hush: Revenant Ball; the Winter Widow: Frost Pin; Wisp: Phantom Pin), the champion's (Requiem) and the title's two (Spectre Ball, Bell Pin), written and landed together by E18-C36 on E18-C35's primitives (retrigger targets and limits, felled_roll, the phantom pin). They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until E22-L05 registers Spectral's gates, assigns them and sets their weights. Amounts and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "ball.revenant",
+   "landed_in": "E18-C36",
+   "design": {
+    "trigger": "Thrown with it, on a spare: the first three pins roll 1 knocked down (in the order they fell) score again, once each. Nothing on a strike or an open frame.",
+    "primitives": [
+     "rules.retrigger_first_roll",
+     "rules.retrigger_limit"
+    ],
+    "pool": "The Hush's first-clear reward (gate.hush_cleared; assigned by E22-L05). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "Three pale outlines of roll 1's pins rise as the spare falls, one after another, and fade.",
+    "asset_ids": {
+     "icon": "icon.ball.revenant",
+     "card": "card.ball.revenant",
+     "in_play": "in_play.ball.revenant",
+     "rarity_treatment": "rarity_treatment.ball.revenant",
+     "activation": "activation.ball.revenant",
+     "sound": "sound.ball.revenant",
+     "reduced_motion": "reduced_motion.ball.revenant"
+    }
+   }
+  },
+  {
+   "id": "pin.frost",
+   "landed_in": "E18-C36",
+   "design": {
+    "trigger": "When it falls: +10 Value, and +30 more when roll 2 knocks it down (a spare or a second-ball pickup).",
+    "primitives": [
+     "rules.felled_roll"
+    ],
+    "pool": "The Winter Widow's first-clear reward (gate.winter_widow_cleared; assigned by E22-L05). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A frosted pin; it thaws with a glint when the second ball takes it.",
+    "asset_ids": {
+     "icon": "icon.pin.frost",
+     "card": "card.pin.frost",
+     "in_play": "in_play.pin.frost",
+     "rarity_treatment": "rarity_treatment.pin.frost",
+     "activation": "activation.pin.frost",
+     "sound": "sound.pin.frost",
+     "reduced_motion": "reduced_motion.pin.frost"
+    }
+   }
+  },
+  {
+   "id": "pin.phantom",
+   "landed_in": "E18-C36",
+   "design": {
+    "trigger": "When it falls: +50 Value. The ball passes through it (no force either way), so only other pins can knock it down.",
+    "primitives": [
+     "physics.phantom_pin"
+    ],
+    "pool": "Wisp's first-clear reward (gate.wisp_cleared; assigned by E22-L05). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "Translucent in the rack, without relying on colour (a dashed outline); the ball shows a ripple as it passes through.",
+    "asset_ids": {
+     "icon": "icon.pin.phantom",
+     "card": "card.pin.phantom",
+     "in_play": "in_play.pin.phantom",
+     "rarity_treatment": "rarity_treatment.pin.phantom",
+     "activation": "activation.pin.phantom",
+     "sound": "sound.pin.phantom",
+     "reduced_motion": "reduced_motion.pin.phantom"
+    }
+   }
+  },
+  {
+   "id": "charm.requiem",
+   "landed_in": "E18-C36",
+   "design": {
+    "trigger": "The frame's first and last pins down score again, once each (the same pin twice when only one fell). A frozen Requiem repeats nothing.",
+    "primitives": [
+     "rules.retrigger_charm"
+    ],
+    "pool": "The Spectral champion's first-clear reward (gate.spectral_champion_cleared; assigned by E22-L05). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A music box opening; a bell tone on the first and last pins as they repeat.",
+    "asset_ids": {
+     "icon": "icon.charm.requiem",
+     "card": "card.charm.requiem",
+     "in_play": "in_play.charm.requiem",
+     "rarity_treatment": "rarity_treatment.charm.requiem",
+     "activation": "activation.charm.requiem",
+     "sound": "sound.charm.requiem",
+     "reduced_motion": "reduced_motion.charm.requiem"
+    }
+   }
+  },
+  {
+   "id": "ball.spectre",
+   "landed_in": "E18-C36",
+   "design": {
+    "trigger": "Thrown with it: each pin it knocks down itself scores again, the first three in the order they fell.",
+    "primitives": [
+     "rules.retrigger_direct",
+     "rules.retrigger_limit"
+    ],
+    "pool": "The Spectral title's reward (gate.spectral_champion; assigned by E22-L05). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A faint afterimage trails it; each pin it repeats flashes once, up to three.",
+    "asset_ids": {
+     "icon": "icon.ball.spectre",
+     "card": "card.ball.spectre",
+     "in_play": "in_play.ball.spectre",
+     "rarity_treatment": "rarity_treatment.ball.spectre",
+     "activation": "activation.ball.spectre",
+     "sound": "sound.ball.spectre",
+     "reduced_motion": "reduced_motion.ball.spectre"
+    }
+   }
+  },
+  {
+   "id": "pin.bell",
+   "landed_in": "E18-C36",
+   "design": {
+    "trigger": "When it falls: +10 Value, and the next pin down after it in the frame (either roll) scores again.",
+    "primitives": [
+     "rules.retrigger_next_fallen"
+    ],
+    "pool": "The Spectral title's reward (gate.spectral_champion; assigned by E22-L05). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A bell-shaped pin that chimes as it falls; the next pin down rings with it.",
+    "asset_ids": {
+     "icon": "icon.pin.bell",
+     "card": "card.pin.bell",
+     "in_play": "in_play.pin.bell",
+     "rarity_treatment": "rarity_treatment.pin.bell",
+     "activation": "activation.pin.bell",
+     "sound": "sound.pin.bell",
+     "reduced_motion": "reduced_motion.pin.bell"
+    }
+   }
+  }
+ ]
+}
