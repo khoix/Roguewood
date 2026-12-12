@@ -2325,3 +2325,56 @@ no donor recordings (mono 22050 Hz); manifest `assets/audio/royal_sources.json`:
 - pin.signet: glass, 1047 Hz, 0.45 s, layers at 0/0.06 s, peak -6.745 dBFS, RMS -24.943 dBFS. SHA256 `23e132e8e5e4a3672bcfdd52f38cbebed896ee672488f81678eaa9a8a385a8c2`.
 - charm.regalia: glass, 1175 Hz, 0.60 s, layers at 0/0.06/0.12/0.18 s, peak -6.745 dBFS, RMS -22.930 dBFS. SHA256 `988b04154a2d6584c6ea94a5a51174575dc6ca12e50ff09603ce5b430a217f1e`.
 - charm.royal_mint: metal, 1600 Hz, 0.45 s, layers at 0/0.07/0.14 s, peak -6.745 dBFS, RMS -21.337 dBFS. SHA256 `5d0245c6ceeb37b6c969575db7fe933c2bf97f985b01d108287245dbe94a8a0b`.
+
+## W19-10 — Spectral items' effects and sounds (AV-SP3, Claude, 2026-12-12)
+
+Spectral's 30 items have no art yet (pack 1 waits for W19-11, pack 2 for W19-13); each
+cue draws the item's icon slot once its art lands. Original code-drawn cues
+(`src/presentation/spectral_glyph.gd`, pale blue ink), each showing the resolver's count
+or fact, never the animation's: "PIN n" with a widening echo ring for a repeat (Revenant,
+Spectre and Wraith Balls, Echo Call, Requiem, Bell Pin; captioned "AGAIN"), two rings for
+Second Echo ("TWICE"), a frost star (Frost Pin), a dashed outline for a ball that passes
+through (Phantom Pin, Ghost Ball, Phase Coat, Ghost Step), "FROM n" (Echo Pin), "COPIES n"
+(Reflection), "1 LAST" (Last Rites), a mark per counted thing (Haunting, Choir, Bell
+Tower, Second Sight, Ember), a mark per pin standing or "FADING" (Vigil, Wick), "SILENCE"
+or "STRIKE" (Vow of Silence), a level line (Stillness), three still lines (Still Air),
+"n + m" (Changeling's swapped Charms), a ball lifting off a straight line (Apparition,
+"FLOATS"), a curve that bends (Ouija Ball, "HOOKS"), an eye (Clairvoyance) and "½ PRICE"
+(Wake the Dead). Static under reduced motion or flash. Counted spots are ringed on the
+score rack. The phasing items, Still Air, Apparition and the Ouija Ball cue on the lane
+while the ball rolls; Clairvoyance and Wake the Dead in the shop (`spectral_shop.gd`);
+Changeling when played. The first attempt's cues and sounds for the Séance Table and the
+Echo Stall were not kept (both items were replaced in W19-9a).
+
+Original deterministic foley from `tools/author_foley.py` and `tools/author_spectral_audio.py`,
+no donor recordings (mono 22050 Hz); manifest `assets/audio/spectral_sources.json`:
+- ball.revenant: glass, 440 Hz, 0.60 s, layers at 0/0.15/0.3 s, peak -6.745 dBFS, RMS -22.900 dBFS. SHA256 `26892298b55040d0a649a9d6d65de0e79243b01a5f0f299cf732c90cb0a954de`.
+- pin.frost: glass, 1560 Hz, 0.40 s, layers at 0/0.05 s, peak -6.745 dBFS, RMS -24.940 dBFS. SHA256 `7d46a0a7ccff509a20e60bf573a52277406625f32526852b79547d7e60a49713`.
+- pin.phantom: swish, 520 Hz, 0.50 s, layers at 0/0.1 s, peak -6.745 dBFS, RMS -20.234 dBFS. SHA256 `10b16fbb2341e7390f0d12d2cd72f33574f0c965475ecf6217b503017f4a19bd`.
+- charm.requiem: glass, 330 Hz, 0.70 s, layers at 0/0.25 s, peak -6.745 dBFS, RMS -23.788 dBFS. SHA256 `d3d16b2ac3b48fa33b33a380c365b3b202dba5fa2db54be3a13f4eca3e83816d`.
+- ball.spectre: glass, 620 Hz, 0.55 s, layers at 0/0.08/0.16 s, peak -6.745 dBFS, RMS -23.125 dBFS. SHA256 `6c70f72c37731e4a96345a1dc2c44b391493ea13dc001983ada0878fbc7d5125`.
+- pin.bell: metal, 880 Hz, 0.50 s, layers at 0/0.12 s, peak -6.745 dBFS, RMS -23.445 dBFS. SHA256 `dcc9a06c44a62734f5934f3f25dc6164f860df96452fe0dad50bc58fda26e947`.
+- ball.wraith: glass, 700 Hz, 0.50 s, layers at 0/0.2 s, peak -6.745 dBFS, RMS -24.329 dBFS. SHA256 `38752a7f6739b737adf586421e4bec4621095a589cd2a47822de453e162dbd9d`.
+- ball_mod.phase_coat: cloth, 900 Hz, 0.40 s, layers at 0/0.06 s, peak -6.745 dBFS, RMS -19.894 dBFS. SHA256 `14ab31fe0a042111460d97797d92446f6fabeb954388a6f484e8890c893f2ff4`.
+- charm.haunting: swish, 400 Hz, 0.55 s, layers at 0/0.12 s, peak -6.745 dBFS, RMS -21.541 dBFS. SHA256 `c4e850aeeaa8a26c03ad8fa23feb6c8585d1f103f89225dff2da294eb6ae9cf9`.
+- charm.reflection: glass, 1180 Hz, 0.45 s, layers at 0/0.07 s, peak -6.745 dBFS, RMS -23.635 dBFS. SHA256 `b1a528edeb56ffb4a5bfa955b0b358de9d77f6f5c138b5e6d9f93151ef023ec1`.
+- charm.last_rites: glass, 262 Hz, 0.70 s, layers at 0/0.18 s, peak -6.745 dBFS, RMS -25.325 dBFS. SHA256 `85fcb336f859b012deb2370f67149ed1e7ee11b35a1dffe8495e8782e868fd70`.
+- charm.second_sight: glass, 990 Hz, 0.45 s, layers at 0/0.1 s, peak -6.745 dBFS, RMS -24.567 dBFS. SHA256 `9aa9c2d58ccd10991e19874725e8565e27f5a213303e42e8b65351f2d1684480`.
+- charm.vigil: wood, 300 Hz, 0.45 s, layers at 0/0.2 s, peak -6.745 dBFS, RMS -25.736 dBFS. SHA256 `deb5ca96b5d1ddb5d3c7ac16a4561a0cba068d561757b5677a9b1beb6413dde0`.
+- consumable.ghost_step: swish, 640 Hz, 0.40 s, layers at 0 s, peak -6.745 dBFS, RMS -20.720 dBFS. SHA256 `09b728b28509bd46ff03856d9ab2e0b9936802ff9a7fda773ce4c5cb6936dfc5`.
+- consumable.echo_call: glass, 820 Hz, 0.50 s, layers at 0/0.14/0.28 s, peak -6.745 dBFS, RMS -23.005 dBFS. SHA256 `c257ef7bd5873094932d7e15202e34baca38ddcbc9384e97831e37ae925062d5`.
+- consumable.changeling: cloth, 700 Hz, 0.45 s, layers at 0/0.18 s, peak -6.745 dBFS, RMS -18.916 dBFS. SHA256 `17040f2810ef0f1ce07066f709734fc694ef4b4106d3b9eba4cde4e09467671a`.
+- consumable.still_air: cloth, 360 Hz, 0.60 s, layers at 0 s, peak -6.745 dBFS, RMS -19.907 dBFS. SHA256 `852b7bc0834cf0ef3dab52f89bd56c24c5a0a503dd64423a225a2bf3f54f6663`.
+- pin.echo: glass, 1320 Hz, 0.40 s, layers at 0/0.1 s, peak -6.745 dBFS, RMS -24.449 dBFS. SHA256 `ab67b3f0802a82bf0ca192cb4ad1b270d3284b68f8c1588fe6875a56df9a7aaa`.
+- charm.choir: glass, 523 Hz, 0.70 s, layers at 0/0.05/0.1/0.15 s, peak -6.745 dBFS, RMS -25.073 dBFS. SHA256 `b2b70d99ddf1ad6be7e62e842f7af045095de74b8351b7b7604e5ce350440f81`.
+- charm.bell_tower: metal, 1250 Hz, 0.50 s, layers at 0/0.12/0.24 s, peak -6.745 dBFS, RMS -21.594 dBFS. SHA256 `93ea9080a22517d1be4a1ca0d65fc7ebf562ec4149f93cecce7b455fc6ccefc3`.
+- ball_mod.second_echo: glass, 760 Hz, 0.55 s, layers at 0/0.14/0.28 s, peak -6.745 dBFS, RMS -22.292 dBFS. SHA256 `dcbd93fbc9260dca56a8ef6e93215b31c6f8cd5a358642902d5a1d25b79f2fd2`.
+- charm.vow_of_silence: cloth, 300 Hz, 0.55 s, layers at 0/0.2 s, peak -6.745 dBFS, RMS -19.427 dBFS. SHA256 `1f790ee439328459462a7cff977d67a08d1e7563cbc8f00d550863737292d3c6`.
+- charm.stillness: glass, 1760 Hz, 0.60 s, layers at 0 s, peak -6.745 dBFS, RMS -25.232 dBFS. SHA256 `4e40fc77771b2a8d1512fd9aca1e360fad6f60bdebc5145cd97c0f22f09e6d7f`.
+- ball.ghost: swish, 480 Hz, 0.55 s, layers at 0/0.12 s, peak -6.745 dBFS, RMS -21.644 dBFS. SHA256 `cf0535c2fe3a48b1da051c5bf5ac801f9eefeb88ddc93cfeaf6d9b6de836b541`.
+- charm.ember: wood, 900 Hz, 0.45 s, layers at 0/0.06/0.12 s, peak -6.745 dBFS, RMS -24.503 dBFS. SHA256 `203509af855b87820f7f2a8253de14be3adf654d006fcc9b54578b542a26dce4`.
+- charm.wick: wood, 640 Hz, 0.50 s, layers at 0/0.15 s, peak -6.745 dBFS, RMS -26.103 dBFS. SHA256 `6e55cf8baeaa9212aa5be3ad852d1aa0d34bd9ee7469068a98c522d48846e56c`.
+- consumable.apparition: swish, 300 Hz, 0.70 s, layers at 0/0.1/0.2 s, peak -6.745 dBFS, RMS -22.166 dBFS. SHA256 `13e5804ce18da5c6ab67223ab466a58fd3b263a37a168a0ce83903d662653631`.
+- charm.ouija_ball: wood, 420 Hz, 0.60 s, layers at 0/0.18/0.36 s, peak -6.745 dBFS, RMS -24.524 dBFS. SHA256 `820bb94864e256c7fbdb162844e8001bdf86481996d931f76df6fd00431063b6`.
+- shop_upgrade.clairvoyance: glass, 1400 Hz, 0.60 s, layers at 0/0.12 s, peak -6.745 dBFS, RMS -25.248 dBFS. SHA256 `aceca514b42b7b7552b5c84fb5060a0a8519d179f8867dfb497710035d1760ae`.
+- shop_upgrade.wake_the_dead: wood, 180 Hz, 0.70 s, layers at 0/0.25/0.5 s, peak -6.745 dBFS, RMS -23.249 dBFS. SHA256 `2f0d79f4cd265271847e932f65462874247daaab8ef644251089545679c903d1`.

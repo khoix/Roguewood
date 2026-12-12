@@ -29,7 +29,7 @@ func _played(action: Dictionary) -> void:
 	var id: String = action.item_id
 	played.append(id)
 	var target: Control = refit_glyph if id == "consumable.strip_and_refit" else glyph
-	target.show_cue(Assets.slot(id,"activation"), lab.settings.reduced_motion or lab.settings.reduced_flash, Assets.slot(id,"icon"), action if action.kind in ["move_mod", "decree", "second_roll"] else {})
+	target.show_cue(Assets.slot(id,"activation"), lab.settings.reduced_motion or lab.settings.reduced_flash, Assets.slot(id,"icon"), action if action.kind in ["move_mod", "decree", "second_roll", "swap_charms"] else {})
 	var before: int = lab.motion.sound.played
 	lab.motion.sound.cue(id, Assets.slot(id,"sound"), 2)
 	audio_events.append(lab.motion.sound.played > before)
@@ -47,6 +47,8 @@ func _process(_delta: float) -> void:
 			# W18-8 (AV-R4): Royal's two tacticals stay named for the frame they shape.
 			"second_roll": lines.append("Second Audience · a second roll · THIS FRAME ONLY")
 			"decree": lines.append("Royal Decree · pin %d's Value ×2 · THIS FRAME ONLY" % int(action.position))
+			# W19-10 (AV-SP3): Changeling names the two Charms it swapped.
+			"swap_charms": lines.append("Changeling · Charms %d and %d swap · THIS FRAME ONLY" % [int(action.slots[0]), int(action.slots[1])])
 	if lab.match_mended: # E18-C26: lasts the match, so it shows on every frame after
 		lines.append("Quick Fix · Rust lifted · THIS MATCH")
 	marker.text = "\n".join(lines)

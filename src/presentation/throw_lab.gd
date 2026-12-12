@@ -165,6 +165,9 @@ var _clock_usec := 0
 var _ring_start_usec := 0
 var _result_timer := 0.0
 var _launch_serial := 0
+## W19-10 (AV-SP3): what moved this launch's ball by itself, for its cue while it rolls:
+## "float" (Apparition), "ouija" (the Ouija Ball's hook) or "".
+var spirit_roll := ""
 var _last_input: Dictionary = {}
 var _handedness := ""
 var equipment: RefCounted # CardDeck or DirectLoadout
@@ -1212,6 +1215,7 @@ func _commit(launch: Dictionary, source: String) -> void:
 
 func _commit_launch(launch: Dictionary, source: String) -> void:
 	_arm_lane_rules()
+	spirit_roll = "float" if floating() else ("ouija" if not is_zero_approx(ouija_spin()) else "")
 	launch = spirit_launch(launch)
 	var errors := lane.commit(launch)
 	if not errors.is_empty():
