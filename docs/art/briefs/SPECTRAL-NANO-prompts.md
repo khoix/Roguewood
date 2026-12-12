@@ -196,3 +196,74 @@ The review above missed some defects. Each one is for the owner to retry or acce
   - Pose 5 shows two bells, one floating and one in her hand.
 - **The Winter Widow:** the staff's crystal touches the top edge in poses 1 and 2. This is minor, since cutting keeps the head.
 - **The prompts themselves:** these match the game. The rivals, their rules and the six moods follow `rival_art.gd`'s order (entrance, confident, impressed, threatened, defeated, victorious).
+
+---
+
+## Corrective prompts (2026-12-12)
+**The owner's rule (2026-12-12):** "For any errors in the artwork that you can't correct, yes, provide new corrective Nano prompts. Do this going forward as well."
+
+**What Claude corrects itself when cutting:**
+- the sparkle mark;
+- the champion's extra floating bell, if C3 is not run.
+
+**What the corrective prompts cover:** everything else in the reviews above.
+- **Run as above:** AI Studio, Nano Banana Pro, 2K, magenta background.
+- **Order:** C2 before C3, which edits it.
+- **The rest:** send every version you would consider.
+
+**Claude's own fault in Wisp's prompt.** The original asked for a lantern on the pole's end, but poses 2 and 5 then asked Wisp to blow on the lantern and to set it down. Nano split the lantern from the pole to do both. C1 rewrites the poses so the lantern never leaves the pole.
+
+### C1: Wisp, again → wisp.png (needed)
+Aspect ratio 3:2. Attach: ref-rival-sheet.png, then the received Wisp sheet (SPECTRAL-NANO-wisp, for the character's look).
+
+```
+The first attached image is a rival's portrait sheet from Roguewood, a pixel-art bowling roguelike: one character in six poses, in a grid of 3 columns by 2 rows, each pose in its own equal square cell, shown from the waist up. Match its art style exactly: premium painted pixel art with crisp square pixel clusters and visible pixel steps on the outlines, a dark ink outline, rim lighting from the upper left, rich dimensional shading, the same framing, scale and level of detail.
+
+The second attached image shows the character: WISP, a mischievous will-o'-the-wisp of a haunted manor's bowling hall. Keep exactly that face, copper hair, pointed ears, freckles, teal eyes, patched midnight-blue lamplighter's coat, indigo-and-teal striped scarf and fingerless gloves. Make a NEW sheet of Wisp in six new poses.
+
+The lantern: a small brass-and-glass lantern that hangs from a short brass hook at the very top end of a long wooden lamplighter's pole, in every pose. There is only ever one lantern, and it never leaves the pole's tip: never held in a hand, never on the ground. Its glass panes are completely filled with opaque, bright pale-teal flame light, so nothing behind the lantern shows through the glass.
+
+Six poses, left to right, top row then bottom row:
+1. Entrance: popping up with a grin, the pole raised so the lantern at its tip glows beside their face.
+2. Confident: the pole tipped so the lantern swings close to their face, blowing gently on the flame with a sly wink.
+3. Impressed: eyes wide, mouth an "o", hugging the pole upright against their chest, the lantern just above their head.
+4. Threatened: hiding behind the upright pole, peeking out, the lantern at its tip shrunk to a small dim flame.
+5. Defeated: sitting back, the pole laid on the floor across the front of the cell with the lantern resting at its tip, giving the viewer a small sheepish wave.
+6. Victorious: twirling the pole overhead, laughing, the lantern at its tip streaming a bright teal trail.
+
+Each pose is centred in its cell and fills about 75% of the cell height, with clear empty space on every side. No part touches a cell edge or crosses into another cell, the pole and the lantern included: shorten the pole or angle it to fit. Background: flat, solid pure magenta (#FF00FF) everywhere outside the figures, with no gradient, glow, mist, shadow, borders or dividers. No text, letters, numbers or labels.
+```
+
+### C2: the Winter Widow, poses 2 and 5 → winter_widow.png (recommended)
+Aspect ratio 3:2. Attach: the received Winter Widow sheet (SPECTRAL-NANO-winter_widow).
+
+```
+Edit the attached sheet. Keep the same woman, face, costume, framing, scale, pixel-art style and magenta background, and keep poses 1, 3, 4 and 6 exactly as they are. Change only these:
+- Pose 2 (top row, middle): remove the ice castle completely. She holds her open palm up in front of her and breathes a small puff of frost across it toward the viewer, eyes amused, her staff resting against her shoulder.
+- Pose 5 (bottom row, middle): she lowers her head and offers the viewer a single small snowflake balanced on the tip of one raised finger; the staff rests upright against her other shoulder instead of being held out.
+- In every pose, the staff's ice crystal sits fully inside its cell with clear magenta space above it.
+No part touches a cell edge or crosses into another cell. Background: flat, solid pure magenta (#FF00FF). No text, letters, numbers or labels.
+```
+
+### C3: the champion, again (an edit of C2's result) → winter_widow_champion.png (needed if C2 is run; recommended either way)
+Aspect ratio 3:2. Attach: your chosen sheet from C2 (only that).
+
+```
+Edit the attached sheet. Keep the same woman, the same face, the same six poses in the same cells, the same framing, pixel-art style and magenta background. Change only her costume, for her title night as the League's champion: replace the braided crown of frost with a tall crown of jagged clear ice crystals edged in silver; add a long cape of frost-white velvet embroidered with silver snowflakes, fastened at the throat with a silver clasp, over the black gown; let the ice crystal on her staff grow larger, with a small ivory bowling pin frozen inside it; and hang one small silver bell with its clapper wrapped in grey felt from her belt.
+
+There is exactly one bell in every pose, always hanging from her belt, never floating and never in her hand. The crown's tallest spike and the staff's crystal both sit fully inside each cell with clear magenta space above them: scale the whole figure down slightly if needed. No part touches a cell edge or crosses into another cell. Her silhouette should read as clearly grander and colder than before. No text, letters, numbers or labels.
+```
+
+### C4: the Hush's bell (optional; minor at 72 px) → hush.png
+Aspect ratio 3:2. Attach: the received Hush sheet (SPECTRAL-NANO-hush).
+
+```
+Edit the attached sheet. Keep everything exactly as it is: the man, his poses, the framing, the pixel-art style and the magenta background. Change only the small silver hand bell in each pose: its clapper is wrapped in a tight bundle of grey felt tied with thread, so the bell plainly cannot ring. No text, letters, numbers or labels.
+```
+
+### C5: room 8's bells (optional; minor) → rooms.png
+Aspect ratio 1:1. Attach: the received rooms sheet (SPECTRAL-NANO-rooms).
+
+```
+Edit the attached image. Keep all nine rooms, the black gutters, the layout and the style exactly as they are, and change nothing in rooms 1–7 or 9. In room 8 (bottom row, middle), the great bronze bells' clappers are each bound in a thick wrap of grey felt tied with rope, so the bells plainly cannot ring. No text, letters, numbers or labels.
+```

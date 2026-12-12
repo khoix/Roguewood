@@ -25,8 +25,8 @@ static func run() -> Array[String]:
 		and d01.all(func(d): return d.item.completeness.mechanics == false),
 		"D01: three authored; Glass Pin landed by E18-C02, Crown Pin by E18-C03, the three tactical cards by E18-C06, Gold Ball by E18-C24, Echo Pin and Ghost Ball by E18-C39", failures)
 	var counts := Authored.counts(catalogue, batches)
-	_expect(counts.ball == {"implemented": 15, "authored": 2, "target": 24} and counts.consumable == {"implemented": 16, "authored": 0, "target": 24}
-		and counts.shop_upgrade == {"implemented": 12, "authored": 0, "target": 16}, "counts per category against the targets", failures)
+	_expect(counts.ball == {"implemented": 15, "authored": 2, "target": 24} and counts.consumable == {"implemented": 16, "authored": 0, "target": 25}
+		and counts.shop_upgrade == {"implemented": 12, "authored": 0, "target": 16} and counts.charm.target == 101, "counts per category against the targets", failures)
 	_expect(Authored.primitives(batches).has("physics.split_ball") and not Authored.primitives(batches).has("condition.last_fallen"),
 		"the E18 primitive list holds only primitives still to build", failures)
 	var d02: Array = batches[1].data.definitions if batches.size() > 1 else []
