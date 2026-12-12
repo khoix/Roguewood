@@ -21,7 +21,8 @@ extends RefCounted
 ## Pure data: no scene, file writes or Career state.
 const METRICS := {"strikes": ["career", "attempt"], "spares": ["career", "attempt"], "curved_strikes": ["career", "attempt"], "controlled_curves": ["career", "attempt"], "pin_materials": ["attempt"],
 	"rescues": ["career", "attempt"], "two_tone_halves": ["attempt"], "modded_strikes": ["career", "attempt"], "rust_strikes": ["career", "attempt"],
-	"head_first": ["career", "attempt"], "one_and_done_strikes": ["career", "attempt"], "crown_strikes": ["career", "attempt"]} # E18-C33
+	"head_first": ["career", "attempt"], "one_and_done_strikes": ["career", "attempt"], "crown_strikes": ["career", "attempt"], # E18-C33
+	"retriggers": ["career", "attempt"], "silence_strikes": ["career", "attempt"], "fading_spares": ["career", "attempt"]} # E18-C39
 const KINDS := ["boss", "championship", "mastery"]
 const COSMETIC_MILESTONES := ["first_clears", "championships", "mastery"]
 

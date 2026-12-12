@@ -21,11 +21,11 @@ static func run() -> Array[String]:
 	var full: Dictionary = load("res://src/contracts/contracts.gd").read_json("res://content/catalogue.json")
 	_expect(_errors(batches, full).is_empty(), "the shipped batches validate: %s" % str(_errors(batches, full)), failures)
 	var d01: Array = batches[0].data.definitions
-	_expect(d01.size() == 5 and batches[0].data.landed.map(func(l): return l.id) == ["pin.glass", "pin.crown", "consumable.nudge", "consumable.reserve_call", "consumable.rule_waiver", "ball.gold"]
+	_expect(d01.size() == 3 and batches[0].data.landed.map(func(l): return l.id) == ["pin.glass", "pin.crown", "consumable.nudge", "consumable.reserve_call", "consumable.rule_waiver", "ball.gold", "pin.echo", "ball.ghost"]
 		and d01.all(func(d): return d.item.completeness.mechanics == false),
-		"D01: five authored; Glass Pin landed by E18-C02, Crown Pin by E18-C03, the three tactical cards by E18-C06, Gold Ball by E18-C24", failures)
+		"D01: three authored; Glass Pin landed by E18-C02, Crown Pin by E18-C03, the three tactical cards by E18-C06, Gold Ball by E18-C24, Echo Pin and Ghost Ball by E18-C39", failures)
 	var counts := Authored.counts(catalogue, batches)
-	_expect(counts.ball == {"implemented": 15, "authored": 3, "target": 24} and counts.consumable == {"implemented": 16, "authored": 0, "target": 24}
+	_expect(counts.ball == {"implemented": 15, "authored": 2, "target": 24} and counts.consumable == {"implemented": 16, "authored": 0, "target": 24}
 		and counts.shop_upgrade == {"implemented": 12, "authored": 0, "target": 16}, "counts per category against the targets", failures)
 	_expect(Authored.primitives(batches).has("physics.split_ball") and not Authored.primitives(batches).has("condition.last_fallen"),
 		"the E18 primitive list holds only primitives still to build", failures)
@@ -47,8 +47,8 @@ static func run() -> Array[String]:
 		catalogue, "a recolor is not a new type", "two balls with the same behaviour", failures)
 	_refuses(func(b): b[0].data.definitions[2].design.asset_ids.erase("in_play"), catalogue, "asset IDs for", "a missing asset slot", failures)
 	_refuses(func(b): b[0].data.definitions[2].item.completeness.mechanics = true, catalogue, "no mechanics or integration yet", "claiming mechanics before E18", failures)
-	_refuses(func(b): b[0].data.definitions[3].design.trigger = "Pays money.", catalogue, "needs an exact trigger", "a vague trigger", failures)
-	_refuses(func(b): b[0].data.definitions[4].item.downside = "", catalogue, "needs a real tradeoff", "a missing tradeoff", failures)
+	_refuses(func(b): b[0].data.definitions[0].design.trigger = "Pays money.", catalogue, "needs an exact trigger", "a vague trigger", failures)
+	_refuses(func(b): b[0].data.definitions[1].item.downside = "", catalogue, "needs a real tradeoff", "a missing tradeoff", failures)
 	_refuses(func(b):
 		var extra: Array = []
 		for i in 2:
