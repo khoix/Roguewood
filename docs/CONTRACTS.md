@@ -369,6 +369,15 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **The League theme manifest** may list `assets["trophy.<league>"]` (Royal's does).
 - **tools/slice_strategies.gd** takes `--content=royal` (ROYAL_STRATEGIES, ROYAL_MODEL, ROYAL_GATES); `qa.py balance` checks House, Neon, Salvage and Royal.
 
+**E22-L05 (the Spectral League live, W19-11):**
+- **Content set `spectral`:** content/leagues/spectral.json on the production catalogue and registry (`league.spectral`, fifth on the board; `access` the four earlier titles with `access_count` 3; its title is `gate.spectral_champion`). `ContentSet.LEAGUES` adds it; `ContentSet.PENDING` is empty; `Bootstrap.PENDING_LEAGUES` holds only the Foundry League.
+- **Gates:** `gate.hush_cleared`, `gate.winter_widow_cleared`, `gate.wisp_cleared`, `gate.spectral_champion_cleared`, `gate.spectral_champion`, and the three mastery gates (`gate.mastery_echo_chamber`, `gate.mastery_unbroken_silence`, `gate.mastery_last_light`) with their goals. Every fixture registry mirrors them (lab excepted).
+- **The Spectral and Séance Kits** landed from E17-D29 (`landed_in` E22-L05), interim loadouts until W19-12; `kit.seance` is a championship item on `gate.spectral_champion`.
+- **League sign style 4** (`spectral`) in assets/leagues/league_sign.gd and .gdshader.
+- **`LeagueTheme.FIXTURE_THEMES`** maps `league.spectral_c34` to `league.spectral`.
+- **assets/items/spectral/spectral_identity.gdshader:** `identity` 0 Frost Pin, 1 Phantom Pin, 2 Bell Pin, 3 Revenant Ball, 4 Spectre Ball.
+- **tools/slice_strategies.gd** takes `--content=spectral` (SPECTRAL_STRATEGIES, SPECTRAL_MODEL, SPECTRAL_GATES); `_pinfall` takes the Ghost Line's last first roll (`ghost`: 1, -1 or 0). `qa.py balance` checks all five live Leagues; content/balance/E24a.json's `leagues` lists `league.spectral`.
+
 **E24a (balance data):**
 - **content/balance/E24a.json:** the balance version.
   - `targets`: [[opener, feature, boss], …] for each of eight Divisions, the curve for every League it lists.

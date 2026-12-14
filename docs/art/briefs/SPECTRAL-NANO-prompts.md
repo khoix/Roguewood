@@ -295,3 +295,10 @@ Edit the attached sheet. Keep the same character, costume, framing, pixel-art st
 - In every pose, fill the lantern's glass completely with opaque, bright pale-teal flame light: no magenta or pink shows through the glass.
 No part touches a cell edge or crosses into another cell. Background: flat, solid pure magenta (#FF00FF). No text, letters, numbers or labels.
 ```
+
+### C6 result: Wisp from Codex instead (owner, 2026-12-14)
+The owner: "I couldn't get Nano to adhere to the requirements. Here's what Codex returned as a one-off." Codex's sheet replaces C1 and C6 (kept as `assets/leagues/spectral/sources/SPECTRAL-CODEX-wisp.webp`; the Nano Wisp source is removed). Claude's check (2026-12-14), all six poses:
+- **Pass:** the lantern is held by its ring in Wisp's hand in every pose and never hangs from the pole or floats; its glass is opaque teal light, so nothing keys out as a hole; no part touches a cell edge; the character, costume and palette match the Nano sheets and the other rivals.
+- **Accepted, not corrected:** the sheet is 1140 × 760, smaller than Nano's, so each cell is upscaled about 1.35× when cut, and Wisp stands a little smaller in her cell than the other rivals. Neither shows in J22L05ART's rival sheet or the HUD's portrait.
+
+`tools/author_spectral_art.py` cuts it as it cuts the Nano sheets (no pane fill is needed any more). G10 is closed.

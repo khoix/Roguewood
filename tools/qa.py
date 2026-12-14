@@ -853,12 +853,12 @@ def _dispatch(args):
                  "--out=" + str(report), *flags], "ROGUEWOOD_SLICE_SIM_OK", artifact_dir / ("slice-%s.log" % label), timeout=900)
     elif args.command in ("balance", "kits"):
         # E24a: the intended difficulty as budgets (content/balance/E24a.json), checked on
-        # fixed-seed simulations of House, Neon, Salvage and (E22-L04) Royal with three player profiles.
+        # fixed-seed simulations of House, Neon, Salvage, (E22-L04) Royal and (E22-L05) Spectral with three player profiles.
         # KIT-1 (W18-7): `kits` plays every live League's kit in every live League with the
         # same budgets and flags each pairing outside them. It reports; it does not fail.
         balance = json.loads((ROOT / "content/balance/E24a.json").read_text())
         budgets = balance["budgets"]
-        leagues = ("house", "neon", "salvage", "royal")
+        leagues = ("house", "neon", "salvage", "royal", "spectral")
         profiles = ("novice", "average", "accurate")
         if args.command == "balance":
             artifact_dir = ROOT / "artifacts/e24a"
