@@ -176,5 +176,29 @@
     "rule": "boss_rule.one_and_done",
     "reward": "",
     "lane": ""
+  },
+  "rival.hush": {
+    "source": "res://assets/rivals/hush.png",
+    "rule": "boss_rule.silence",
+    "reward": "",
+    "lane": ""
+  },
+  "rival.winter_widow": {
+    "source": "res://assets/rivals/winter_widow.png",
+    "rule": "boss_rule.charm_freeze",
+    "reward": "",
+    "lane": ""
+  },
+  "rival.wisp": {
+    "source": "res://assets/rivals/wisp.png",
+    "rule": "boss_rule.fading",
+    "reward": "",
+    "lane": ""
+  },
+  "rival.winter_widow_champion": {
+    "source": "res://assets/rivals/winter_widow_champion.png",
+    "rule": "boss_rule.charm_freeze",
+    "reward": "",
+    "lane": ""
   }
 }

@@ -6,8 +6,8 @@ extends RefCounted
 ## - Still Air (tactical): the throw plays the lane as House Oil.
 ## E18-C38's two shop upgrades, the Séance Table and the Echo Stall, were replaced by
 ## W19-9a's Clairvoyance and Wake the Dead (mechanics_c40_test).
-## They stay out of every League but Spectral's own sets and fixtures (ContentSet.PENDING)
-## until E22-L05.
+## They stayed out of every League but Spectral's own sets and fixtures (ContentSet.PENDING)
+## until Spectral went live (E22-L05).
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Builder = preload("res://src/rules/frame_builder.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
@@ -30,8 +30,8 @@ static func run() -> Array[String]:
 	var items := {}
 	for item in catalogue.items:
 		items[item.id] = item
-	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 0.0 and items[id].unlock.kind == "initial"),
-		"the four are in the Spectral fixture's catalogue, initial, implemented, not yet offered", failures)
+	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 1.0 and items[id].unlock.kind == "initial"),
+		"the four are in the Spectral fixture's catalogue, initial, implemented, offered (E22-L05)", failures)
 	_pending(failures)
 	if not IDS.all(func(id): return items.has(id)):
 		return failures
@@ -45,14 +45,14 @@ static func _expect(condition: bool, label: String, failures: Array[String]) -> 
 	if not condition:
 		failures.append("mechanics_c38: " + label)
 
+## E22-L05: Spectral is live, and its items are shared once unlocked (as Royal's).
 static func _pending(failures: Array[String]) -> void:
-	for set_id in ["house", "neon", "salvage", "royal", "slice"]:
+	for set_id in ["house", "neon", "salvage", "royal", "spectral", "slice"]:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(not IDS.any(func(id): return id in ids), "%s leaves the four out" % set_id, failures)
-	var spectral: Array = ContentSet.PENDING.get("league.spectral", [])
-	_expect(IDS.all(func(id): return id in spectral), "ContentSet.PENDING holds the four for Spectral", failures)
+		_expect(IDS.all(func(id): return id in ids), "%s: all four are in its catalogue" % set_id, failures)
+	_expect(not ContentSet.PENDING.has("league.spectral"), "ContentSet.PENDING no longer lists Spectral", failures)
 	var graph: Dictionary = ContentSet.career_graph()
-	_expect(graph.errors.is_empty() and not graph.catalogue.items.any(func(i): return i.id in IDS), "the production Career graph leaves them out", failures)
+	_expect(graph.errors.is_empty() and IDS.all(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph has them", failures)
 
 ## Ghost Step, Still Air and Echo Call are thrown with a ball (not instant tactics).
 static func _throws(catalogue: Dictionary, items: Dictionary, failures: Array[String]) -> void:

@@ -86,7 +86,8 @@ static func run() -> Array[String]:
 ## and sound; the two removed upgrades are in none.
 static func _lists(items: Dictionary, failures: Array[String]) -> void:
 	var listed: Array = Spectral.IDS + Spectral.PHYSICAL + Spectral.ELSEWHERE
-	var spectral: Array = ContentSet.PENDING.get("league.spectral", [])
+	# E22-L05: Spectral is live, so its 30 are the items whose activation is Spectral's.
+	var spectral: Array = items.keys().filter(func(id): return String(items[id].get("assets", {}).get("activation", "")).begins_with("res://assets/items/spectral/"))
 	_expect(listed.size() == 30 and spectral.size() == 30 and spectral.all(func(id): return listed.count(id) == 1), "each of Spectral's 30 items is cued from exactly one place", failures)
 	_expect(not listed.any(func(id): return id in ["shop_upgrade.seance_table", "shop_upgrade.echo_stall"]), "the Séance Table and the Echo Stall cue nowhere", failures)
 	for id in spectral:

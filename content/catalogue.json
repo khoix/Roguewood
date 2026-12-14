@@ -6220,6 +6220,98 @@
       }
     },
     {
+      "id": "kit.spectral",
+      "name": "Spectral Kit",
+      "category": "kit",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 0,
+      "resale_price": 0,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Two Echo Balls in the deck: Their repeats are silenced by the Hush and the Widow's champion, so the kit must find Value that pays once.",
+      "synergy_tags": [
+        "retrigger",
+        "echo",
+        "spectral"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "kit.seance",
+      "name": "Séance Kit",
+      "category": "kit",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "championship",
+        "prerequisites": [
+          "gate.spectral_champion"
+        ]
+      },
+      "earliest_division": 1,
+      "purchase_price": 0,
+      "resale_price": 0,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Four ball cards instead of six, and Anchor pins in the back corners that pay only if they stay standing.",
+      "synergy_tags": [
+        "retrigger",
+        "standing",
+        "spectral"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
       "id": "kit.afterglow",
       "name": "Afterglow Kit",
       "category": "kit",
@@ -10568,10 +10660,12 @@
       "name": "Revenant Ball",
       "category": "ball",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.hush_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 9,
@@ -10604,19 +10698,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
+        "icon": "res://assets/items/spectral/icon.ball.revenant.tres",
+        "card": "res://assets/items/spectral/card.ball.revenant.tres",
+        "in_play": "res://assets/items/spectral/in_play.ball.revenant.tres",
+        "rarity_treatment": "res://assets/items/spectral/rarity_treatment.ball.revenant.tres",
         "activation": "res://assets/items/spectral/activation.ball.revenant.tres",
         "sound": "res://assets/audio/sound.ball.revenant.wav",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/spectral/reduced_motion.ball.revenant.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
@@ -10627,10 +10721,12 @@
       "name": "Frost Pin",
       "category": "pin",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.winter_widow_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -10665,19 +10761,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
+        "icon": "res://assets/items/spectral/icon.pin.frost.tres",
+        "card": "res://assets/items/spectral/card.pin.frost.tres",
+        "in_play": "res://assets/items/spectral/in_play.pin.frost.tres",
+        "rarity_treatment": "res://assets/items/spectral/rarity_treatment.pin.frost.tres",
         "activation": "res://assets/items/spectral/activation.pin.frost.tres",
         "sound": "res://assets/audio/sound.pin.frost.wav",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/spectral/reduced_motion.pin.frost.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
@@ -10688,10 +10784,12 @@
       "name": "Phantom Pin",
       "category": "pin",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.wisp_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -10717,19 +10815,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
+        "icon": "res://assets/items/spectral/icon.pin.phantom.tres",
+        "card": "res://assets/items/spectral/card.pin.phantom.tres",
+        "in_play": "res://assets/items/spectral/in_play.pin.phantom.tres",
+        "rarity_treatment": "res://assets/items/spectral/rarity_treatment.pin.phantom.tres",
         "activation": "res://assets/items/spectral/activation.pin.phantom.tres",
         "sound": "res://assets/audio/sound.pin.phantom.wav",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/spectral/reduced_motion.pin.phantom.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
@@ -10743,10 +10841,12 @@
       "name": "Requiem",
       "category": "charm",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.spectral_champion_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 10,
@@ -10780,19 +10880,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/spectral/icon.charm.requiem.tres",
+        "card": "res://assets/items/spectral/card.charm.requiem.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/spectral/rarity_treatment.charm.requiem.tres",
         "activation": "res://assets/items/spectral/activation.charm.requiem.tres",
         "sound": "res://assets/audio/sound.charm.requiem.wav",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/spectral/reduced_motion.charm.requiem.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
@@ -10803,10 +10903,12 @@
       "name": "Spectre Ball",
       "category": "ball",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "championship",
+        "prerequisites": [
+          "gate.spectral_champion"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 10,
@@ -10834,19 +10936,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
+        "icon": "res://assets/items/spectral/icon.ball.spectre.tres",
+        "card": "res://assets/items/spectral/card.ball.spectre.tres",
+        "in_play": "res://assets/items/spectral/in_play.ball.spectre.tres",
+        "rarity_treatment": "res://assets/items/spectral/rarity_treatment.ball.spectre.tres",
         "activation": "res://assets/items/spectral/activation.ball.spectre.tres",
         "sound": "res://assets/audio/sound.ball.spectre.wav",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/spectral/reduced_motion.ball.spectre.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
@@ -10860,10 +10962,12 @@
       "name": "Bell Pin",
       "category": "pin",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "championship",
+        "prerequisites": [
+          "gate.spectral_champion"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -10896,19 +11000,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
+        "icon": "res://assets/items/spectral/icon.pin.bell.tres",
+        "card": "res://assets/items/spectral/card.pin.bell.tres",
+        "in_play": "res://assets/items/spectral/in_play.pin.bell.tres",
+        "rarity_treatment": "res://assets/items/spectral/rarity_treatment.pin.bell.tres",
         "activation": "res://assets/items/spectral/activation.pin.bell.tres",
         "sound": "res://assets/audio/sound.pin.bell.wav",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/spectral/reduced_motion.pin.bell.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
@@ -10919,7 +11023,7 @@
       "name": "Wraith Ball",
       "category": "ball",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -10972,7 +11076,7 @@
       "name": "Phase Coat",
       "category": "ball_mod",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -11021,7 +11125,7 @@
       "name": "Haunting",
       "category": "charm",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -11075,7 +11179,7 @@
       "name": "Reflection",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -11127,7 +11231,7 @@
       "name": "Last Rites",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -11182,7 +11286,7 @@
       "name": "Second Sight",
       "category": "charm",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -11235,7 +11339,7 @@
       "name": "Vigil",
       "category": "charm",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -11300,7 +11404,7 @@
       "name": "Ghost Step",
       "category": "consumable",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -11348,7 +11452,7 @@
       "name": "Echo Call",
       "category": "consumable",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -11401,7 +11505,7 @@
       "name": "Changeling",
       "category": "consumable",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -11446,7 +11550,7 @@
       "name": "Still Air",
       "category": "consumable",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -11494,7 +11598,7 @@
       "name": "Apparition",
       "category": "consumable",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -11542,7 +11646,7 @@
       "name": "Clairvoyance",
       "category": "shop_upgrade",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -11587,7 +11691,7 @@
       "name": "Wake the Dead",
       "category": "shop_upgrade",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -11632,10 +11736,12 @@
       "name": "Echo Pin",
       "category": "pin",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_echo_chamber"
+        ]
       },
       "earliest_division": 2,
       "purchase_price": 8,
@@ -11690,10 +11796,12 @@
       "name": "Choir",
       "category": "charm",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_echo_chamber"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -11743,10 +11851,12 @@
       "name": "Bell Tower",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_echo_chamber"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 6,
@@ -11797,10 +11907,12 @@
       "name": "Second Echo",
       "category": "ball_mod",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_unbroken_silence"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 9,
@@ -11849,10 +11961,12 @@
       "name": "Vow of Silence",
       "category": "charm",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_unbroken_silence"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 9,
@@ -11920,10 +12034,12 @@
       "name": "Stillness",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_unbroken_silence"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 7,
@@ -11978,10 +12094,12 @@
       "name": "Ghost Ball",
       "category": "ball",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_last_light"
+        ]
       },
       "earliest_division": 2,
       "purchase_price": 8,
@@ -12026,10 +12144,12 @@
       "name": "Ember",
       "category": "charm",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_last_light"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -12084,10 +12204,12 @@
       "name": "Wick",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_last_light"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 6,
@@ -12155,7 +12277,7 @@
       "name": "Ouija Ball",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []

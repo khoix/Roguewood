@@ -24,7 +24,7 @@ static func run() -> Array[String]:
 		"the five D10 items are in the catalogue with mechanics, in the initial pool", failures)
 	_expect(IDS.slice(0, 3).all(func(id): return Deck.kind(id) == "tactical" and Tactics.kind(id).is_empty() and items[id].limits.exhaustion == "consume"),
 		"the three cards are tactical cards played with a throw (not instant tactics), exhausted on use", failures)
-	_expect(catalogue.items.filter(func(i): return i.category == "consumable" and not String(i.id) in ["consumable.hook_shot", "consumable.line_call", "consumable.steady_hand", "consumable.quick_fix", "consumable.strip_and_refit", "consumable.elbow_grease", "consumable.rebuild", "consumable.heralds_call", "consumable.second_audience", "consumable.royal_decree"]).size() == 6, "House's six tactical cards (Neon's three, Salvage's four and Royal's three aside)", failures)
+	_expect(catalogue.items.filter(func(i): return i.category == "consumable" and not String(i.id) in ["consumable.hook_shot", "consumable.line_call", "consumable.steady_hand", "consumable.quick_fix", "consumable.strip_and_refit", "consumable.elbow_grease", "consumable.rebuild", "consumable.heralds_call", "consumable.second_audience", "consumable.royal_decree", "consumable.ghost_step", "consumable.echo_call", "consumable.changeling", "consumable.still_air", "consumable.apparition"]).size() == 6, "House's six tactical cards (Neon's three, Salvage's four, Royal's three and Spectral's five aside)", failures)
 	_cards(catalogue, failures)
 	_charms(catalogue, failures)
 	return failures
@@ -72,13 +72,16 @@ static func _cards(catalogue: Dictionary, failures: Array[String]) -> void:
 ## direct pin three repeats, and each repeat names its own cause (it named the
 ## first card for all of them before). Scores were already right.
 static func _stacked_repeats(catalogue: Dictionary, names: Dictionary, failures: Array[String]) -> void:
-	_expect(catalogue.items.all(func(item): return item.get("effects", []).all(func(e): return e.op != "retrigger" or not e.has("condition"))),
-		"no retrigger effect carries a condition (ScoreLog numbers each roll's repeats by effect order)", failures)
 	var built := Builder.build(SliceTest._loadout(), catalogue, SliceTest._strike("ball.echo"), {1: ["ball_mod.echo_charge", "consumable.double_take"]}, {})
 	var result := Rules.resolve(built.frame) if built.ok else {"ok": false}
 	_expect(result.ok and result.retriggers == 3, "three repeats from one throw: %s" % str(result.get("retriggers", result.get("errors", built.get("errors")))), failures)
 	if not result.ok:
 		return
+	# E18-C35: every granted repeat names the effect that granted it, so a retrigger with
+	# a condition (the Revenant Ball's, live from E22-L05) cannot shift the labels.
+	var repeats: Array = result.events.filter(func(e): return e.has("cause"))
+	_expect(repeats.size() == 3 and repeats.all(func(e): return int(e.get("cause_effect", -1)) >= 0),
+		"each repeat names the effect that granted it: %s" % str(repeats.map(func(e): return [e.cause, e.get("cause_effect", -1)])), failures)
 	var lines: Array = ScoreLog.steps(result, built.frame, names, built.owners).map(func(s): return s.text)
 	for label in ["(retrigger 1 · Roll 1 Echo Ball)", "(retrigger 2 · Roll 1 Echo Charge)", "(retrigger 3 · Roll 1 Double Take)"]:
 		_expect(lines.any(func(l): return l.contains(label)), "stacked repeats name their own cause, %s: %s" % [label, str(lines)], failures)

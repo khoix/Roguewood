@@ -8,8 +8,8 @@ extends RefCounted
 ## - Last Rites: ×2 Mult when the head pin is the frame's last pin down;
 ## - Second Sight: +10 Value per pin the second roll knocks down;
 ## - Vigil: +6 Value per pin standing, +6 more under Fading.
-## They stay out of every League but Spectral's own sets and fixtures (ContentSet.PENDING)
-## until E22-L05.
+## They stayed out of every League but Spectral's own sets and fixtures (ContentSet.PENDING)
+## until Spectral went live (E22-L05).
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Builder = preload("res://src/rules/frame_builder.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
@@ -29,8 +29,8 @@ static func run() -> Array[String]:
 	var items := {}
 	for item in catalogue.items:
 		items[item.id] = item
-	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 0.0 and items[id].unlock.kind == "initial"),
-		"the seven are in the Spectral fixture's catalogue, initial, implemented, not yet offered", failures)
+	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 1.0 and items[id].unlock.kind == "initial"),
+		"the seven are in the Spectral fixture's catalogue, initial, implemented, offered (E22-L05)", failures)
 	_pending(failures)
 	if not IDS.all(func(id): return items.has(id)):
 		return failures
@@ -52,13 +52,14 @@ static func _expect(condition: bool, label: String, failures: Array[String]) -> 
 static func _resolve(catalogue: Dictionary, pins: Dictionary, charms: Array, reports: Array, context: Dictionary = {}) -> Dictionary:
 	return C36._resolve(catalogue, C36._loadout(pins, charms), reports, context)
 
+## E22-L05: Spectral is live, and its items are shared once unlocked (as Royal's).
 static func _pending(failures: Array[String]) -> void:
-	for set_id in ["house", "neon", "salvage", "royal", "slice"]:
+	for set_id in ["house", "neon", "salvage", "royal", "spectral", "slice"]:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(not IDS.any(func(id): return id in ids), "%s leaves the seven out" % set_id, failures)
-	_expect(IDS.all(func(id): return id in ContentSet.PENDING.get("league.spectral", [])), "ContentSet.PENDING holds the seven for Spectral", failures)
+		_expect(IDS.all(func(id): return id in ids), "%s: all seven are in its catalogue" % set_id, failures)
+	_expect(not ContentSet.PENDING.has("league.spectral"), "ContentSet.PENDING no longer lists Spectral", failures)
 	var graph: Dictionary = ContentSet.career_graph()
-	_expect(graph.errors.is_empty() and not graph.catalogue.items.any(func(i): return i.id in IDS), "the production Career graph leaves them out", failures)
+	_expect(graph.errors.is_empty() and IDS.all(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph has them", failures)
 
 static func _wraith(catalogue: Dictionary, failures: Array[String]) -> void:
 	var r := _resolve(catalogue, {}, [], [C36._report(1, [3, 1, 2, 5, 4, 6, 8, 9, 7, 10], ALL, "ball.wraith")])

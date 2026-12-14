@@ -325,7 +325,7 @@ func _ready() -> void:
 	if not content.errors.is_empty():
 		push_error("Content set %s invalid: %s" % [content.id, str(content.errors)])
 	_catalogue = content.catalogue
-	if content.get("id", "") in ["house", "neon", "salvage", "royal", "tutorial", "practice"]: # UI-13: the tutorial (and UI-39 practice) wear the House theme
+	if content.get("id", "") in ["house", "neon", "salvage", "royal", "spectral", "tutorial", "practice"]: # UI-13: the tutorial (and UI-39 practice) wear the House theme
 		league_theme = LeagueTheme.for_league(content.get("theme", content.get("league_id", "")))
 		if league_theme != null:
 			_dressing.league_room = true # E22-L03: no fallback mural in front of the League's room
@@ -1816,7 +1816,7 @@ func _kept_awards() -> Dictionary:
 		for kit in content.get("kits", []):
 			if String(kit.get("unlock", "")) == String(gate):
 				opened.append({"kind": "kit", "name": String(kit.get("name", kit.id))})
-		# A roster League not yet in the game (the Spectral and Foundry Leagues) is
+		# A roster League not yet in the game (the Foundry League) is
 		# named by the title's "opens"; a League in the graph is counted above.
 		var opens := String(content.get("opens", ""))
 		if String(gate) in league_entry.get("championship", {}).get("gates", []) and not opens.is_empty() and not career_graph.get("leagues", {}).has(opens):
@@ -3140,7 +3140,7 @@ func dress_stage(number: int, at_championship: bool) -> void:
 			_stage_kept += old_materials
 			share_shaders(league_theme.environment)
 		var key := String(league_theme.manifest.get("league_id", "")).trim_prefix("league.")
-		if key in ["house", "neon", "salvage", "royal"]:
+		if key in ["house", "neon", "salvage", "royal", "spectral"]:
 			if alley == null:
 				alley = AlleyInterior.new()
 				alley.name = "AlleyInterior"

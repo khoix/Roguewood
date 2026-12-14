@@ -2,135 +2,8 @@
  "schema_version": 1,
  "batch": "E17-D29",
  "status": "authored",
- "note": "The definitions the Spectral League spec (E17-L05) needs: its two lane conditions, the Mirror Line (lane.spin_mirror) and the Ghost Line (lane.ghost_trail), owner 2026-12-11, and its two kits, the Spectral Kit (initial) and the Séance Kit (the Spectral title; owner 2026-12-11: two kits, twelve in all). The lanes' mechanics land with Spectral's rules and lanes (W19-3), as E18-C29 did for Royal; the kits land when the League goes live. Its three boss rules were written in E17-D03 (Charm Freeze) and E17-D05 (Silence, Fading). E18-C34 (W19-3, Spectral's rules and lanes) landed lane_condition.mirror, lane_condition.ghost_line.",
- "definitions": [
-  {
-   "item": {
-    "id": "kit.spectral",
-    "name": "Spectral Kit",
-    "category": "kit",
-    "rarity": "common",
-    "pool_weight": 0,
-    "unlock": {
-     "kind": "initial",
-     "prerequisites": []
-    },
-    "earliest_division": 1,
-    "purchase_price": 0,
-    "resale_price": 0,
-    "effects": [],
-    "limits": {
-     "max_owned": 1,
-     "charges": 0,
-     "exhaustion": "none"
-    },
-    "downside": "Two Echo Balls in the deck: Their repeats are silenced by the Hush and the Widow's champion, so the kit must find Value that pays once.",
-    "synergy_tags": [
-     "retrigger",
-     "echo",
-     "spectral"
-    ],
-    "incompatibilities": [],
-    "assets": {
-     "icon": "",
-     "card": "",
-     "in_play": "",
-     "rarity_treatment": "",
-     "activation": "",
-     "sound": "",
-     "reduced_motion": ""
-    },
-    "completeness": {
-     "authored": true,
-     "mechanics": false,
-     "automated_validation": false,
-     "artwork": false,
-     "effects_audio": false,
-     "unlock_assigned": true,
-     "integrated": false
-    }
-   },
-   "design": {
-    "trigger": "Start a Spectral League attempt with a Ruby Pin at the head and nine Wood pins, a deck of two Echo Balls, two Hook Balls and two Spare Balls (the House Ball is always available) and $6. Interim loadout: reworked from Spectral's initial items when they land (KIT-2's rule).",
-    "primitives": [
-     "kit.loadout"
-    ],
-    "pool": "Starting kit: chosen on the League Board for the Spectral League; available when the League opens (the Neon title).",
-    "presentation_needs": "A kit card of a pale rack with a ruby head pin and echo rings; the binder shows its loadout.",
-    "asset_ids": {
-     "icon": "icon.kit.spectral",
-     "card": "card.kit.spectral",
-     "rarity_treatment": "rarity_treatment.kit.spectral",
-     "activation": "activation.kit.spectral",
-     "sound": "sound.kit.spectral",
-     "reduced_motion": "reduced_motion.kit.spectral"
-    }
-   }
-  },
-  {
-   "item": {
-    "id": "kit.seance",
-    "name": "Séance Kit",
-    "category": "kit",
-    "rarity": "common",
-    "pool_weight": 0,
-    "unlock": {
-     "kind": "initial",
-     "prerequisites": []
-    },
-    "earliest_division": 1,
-    "purchase_price": 0,
-    "resale_price": 0,
-    "effects": [],
-    "limits": {
-     "max_owned": 1,
-     "charges": 0,
-     "exhaustion": "none"
-    },
-    "downside": "Four ball cards instead of six, and Anchor pins in the back corners that pay only if they stay standing.",
-    "synergy_tags": [
-     "retrigger",
-     "standing",
-     "spectral"
-    ],
-    "incompatibilities": [],
-    "assets": {
-     "icon": "",
-     "card": "",
-     "in_play": "",
-     "rarity_treatment": "",
-     "activation": "",
-     "sound": "",
-     "reduced_motion": ""
-    },
-    "completeness": {
-     "authored": true,
-     "mechanics": false,
-     "automated_validation": false,
-     "artwork": false,
-     "effects_audio": false,
-     "unlock_assigned": true,
-     "integrated": false
-    }
-   },
-   "design": {
-    "trigger": "Start a Spectral League attempt with a Ruby Pin at the head, Anchor Pins at 7 and 10 and seven Wood pins, a deck of two Echo Balls and two Hammer Balls and $10. Interim loadout: at E22-L05 it racks the rivals' unlocked pins (Frost and Phantom) and Revenant Balls, as KIT-2 did for the other title kits.",
-    "primitives": [
-     "kit.loadout"
-    ],
-    "pool": "Starting kit: unlocked by the Spectral League title (gate.spectral_champion). Marked initial here until E22-L05 registers the gate; the League spec names it.",
-    "presentation_needs": "A kit card of a séance table with candles and the corner Anchors; the binder shows its loadout.",
-    "asset_ids": {
-     "icon": "icon.kit.seance",
-     "card": "card.kit.seance",
-     "rarity_treatment": "rarity_treatment.kit.seance",
-     "activation": "activation.kit.seance",
-     "sound": "sound.kit.seance",
-     "reduced_motion": "reduced_motion.kit.seance"
-    }
-   }
-  }
- ],
+ "note": "The definitions the Spectral League spec (E17-L05) needs: its two lane conditions, the Mirror Line (lane.spin_mirror) and the Ghost Line (lane.ghost_trail), owner 2026-12-11, and its two kits, the Spectral Kit (initial) and the Séance Kit (the Spectral title; owner 2026-12-11: two kits, twelve in all). The lanes' mechanics land with Spectral's rules and lanes (W19-3), as E18-C29 did for Royal; the kits land when the League goes live. Its three boss rules were written in E17-D03 (Charm Freeze) and E17-D05 (Silence, Fading). E18-C34 (W19-3, Spectral's rules and lanes) landed lane_condition.mirror, lane_condition.ghost_line. E22-L05 (W19-11) landed the two kits when the League went live (the Séance Kit behind gate.spectral_champion), with their interim loadouts until W19-12.",
+ "definitions": [],
  "landed": [
   {
    "id": "lane_condition.mirror",
@@ -169,6 +42,46 @@
      "activation": "activation.lane_condition.ghost_line",
      "sound": "sound.lane_condition.ghost_line",
      "reduced_motion": "reduced_motion.lane_condition.ghost_line"
+    }
+   }
+  },
+  {
+   "id": "kit.spectral",
+   "landed_in": "E22-L05",
+   "design": {
+    "trigger": "Start a Spectral League attempt with a Ruby Pin at the head and nine Wood pins, a deck of two Echo Balls, two Hook Balls and two Spare Balls (the House Ball is always available) and $6. Interim loadout: reworked from Spectral's initial items when they land (KIT-2's rule).",
+    "primitives": [
+     "kit.loadout"
+    ],
+    "pool": "Starting kit: chosen on the League Board for the Spectral League; available when the League opens (any three of the House, Neon, Salvage and Royal titles).",
+    "presentation_needs": "A kit card of a pale rack with a ruby head pin and echo rings; the binder shows its loadout.",
+    "asset_ids": {
+     "icon": "icon.kit.spectral",
+     "card": "card.kit.spectral",
+     "rarity_treatment": "rarity_treatment.kit.spectral",
+     "activation": "activation.kit.spectral",
+     "sound": "sound.kit.spectral",
+     "reduced_motion": "reduced_motion.kit.spectral"
+    }
+   }
+  },
+  {
+   "id": "kit.seance",
+   "landed_in": "E22-L05",
+   "design": {
+    "trigger": "Start a Spectral League attempt with a Ruby Pin at the head, Anchor Pins at 7 and 10 and seven Wood pins, a deck of two Echo Balls and two Hammer Balls and $10. Interim loadout: at E22-L05 it racks the rivals' unlocked pins (Frost and Phantom) and Revenant Balls, as KIT-2 did for the other title kits.",
+    "primitives": [
+     "kit.loadout"
+    ],
+    "pool": "Starting kit: unlocked by the Spectral League title (gate.spectral_champion); E22-L05 registered the gate.",
+    "presentation_needs": "A kit card of a séance table with candles and the corner Anchors; the binder shows its loadout.",
+    "asset_ids": {
+     "icon": "icon.kit.seance",
+     "card": "card.kit.seance",
+     "rarity_treatment": "rarity_treatment.kit.seance",
+     "activation": "activation.kit.seance",
+     "sound": "sound.kit.seance",
+     "reduced_motion": "reduced_motion.kit.seance"
     }
    }
   }
