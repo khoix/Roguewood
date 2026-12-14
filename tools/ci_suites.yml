@@ -130,6 +130,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J22L03 --rendered
       python3 tools/qa.py e2e --journey J22L04
       xvfb-run -a python3 tools/qa.py e2e --journey J22L04 --rendered
+      python3 tools/qa.py e2e --journey J22L05
+      xvfb-run -a python3 tools/qa.py e2e --journey J22L05 --rendered
       python3 tools/qa.py e2e --journey J11
       xvfb-run -a python3 tools/qa.py e2e --journey J11 --rendered
       python3 tools/qa.py e2e --journey JTUT
@@ -478,6 +480,11 @@ suites:
     run: |
       python3 tools/qa.py e2e --journey J22L04ART
       xvfb-run -a python3 tools/qa.py e2e --journey J22L04ART --rendered
+  - name: Spectral art in the game (E22-L05, Nano and Codex)
+    shard: art
+    run: |
+      python3 tools/qa.py e2e --journey J22L05ART
+      xvfb-run -a python3 tools/qa.py e2e --journey J22L05ART --rendered
   - name: Royal items' effects and sounds (AV-R4)
     shard: art
     run: |
