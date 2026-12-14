@@ -6,7 +6,8 @@ extends RefCounted
 ##   Neon: a gridded board ringed by magenta and cyan tubes, tube-lit lettering;
 ##   Salvage: a torch-cut, riveted, rusting plate in hazard stripes, hung on chains,
 ##   the Division stamped on a bolted tag;
-##   Royal (E22-L04): plum velvet in a gilt frame under a crown, rubies at the corners.
+##   Royal (E22-L04): plum velvet in a gilt frame under a crown, rubies at the corners;
+##   Spectral (E22-L05): frosted indigo velvet in tarnished silver, a bell, icicles.
 ## Static, as the room's contract asks (no animated lighting). The lettering nodes
 ## keep their names and stay direct children of the room (`<title_name>`,
 ## "DivisionTitle"), as the League journeys read them.
@@ -35,6 +36,12 @@ const STYLES := {
 		"code": 3, "size": Vector2(3.2, 1.3), "grid": Vector2(192, 78), "tilt": 0.0,
 		"title": {"size": 160, "pixel": 0.0021, "color": "f4ead8", "outline": "8a6420", "outline_size": 10, "embolden": 0.0, "spacing": 4, "shadow": "1a0810"},
 		"subtitle": {"size": 104, "pixel": 0.0020, "color": "e6b84a", "outline": "2a0c1a", "outline_size": 6, "embolden": 0.0, "spacing": 3},
+	},
+	# E22-L05: frosted indigo velvet in tarnished silver; frost-white lettering, teal Division.
+	"spectral": {
+		"code": 4, "size": Vector2(3.3, 1.3), "grid": Vector2(198, 78), "tilt": 0.0,
+		"title": {"size": 150, "pixel": 0.0021, "color": "eef6fa", "outline": "2a3a5a", "outline_size": 10, "embolden": 0.0, "spacing": 4, "shadow": "05070f"},
+		"subtitle": {"size": 100, "pixel": 0.0020, "color": "8ff0dc", "outline": "0a1024", "outline_size": 6, "embolden": 0.0, "spacing": 3},
 	},
 }
 

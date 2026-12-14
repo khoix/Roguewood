@@ -25,9 +25,13 @@ extends SceneTree
 ## E13 model, unchanged); the `smart` strategy buys whatever a real frame says is worth
 ## most per dollar (the closest stand-in for a thinking player); every report records
 ## where runs end, the money each source paid and what was bought when.
+## E22-L05: `--content=spectral` plays the Spectral League with the Spectral Kit, its
+## specialist weights and two Spectral builds (echo; order); SPECTRAL_MODEL shifts curves
+## on the Mirror Line and repeats the last first roll on the Ghost Line. Every League's
+## shop now offers Spectral's items once unlocked, so the other Leagues' numbers move.
 ## KIT-1 (W18-7): `--kit=<kit id>` starts every attempt with that kit, from any live
 ## League (ContentSet.find_kit), for `qa.py kits`' kit and League pairings.
-## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon|salvage|royal] [--profile=average] [--kit=kit.neon]
+## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon|salvage|royal|spectral] [--profile=average] [--kit=kit.neon]
 const ContentSet = preload("res://src/rules/content_set.gd")
 const League = preload("res://src/rules/league_run.gd")
 const RunInventory = preload("res://src/rules/run_inventory.gd")
@@ -127,6 +131,23 @@ const ROYAL_SHARED := ["strike_chain", "house_only", "random_buyer"]
 const ROYAL_MODEL := {"inlay_curve_scale": 0.5, "crowned_strike": -0.06, "straight_balls": ["ball.scepter"]}
 const ROYAL_GATES := ["gate.lord_tally_cleared", "gate.herald_cleared", "gate.duchess_cleared", "gate.royal_champion_cleared", "gate.royal_champion"]
 
+## Spectral builds (E22-L05): an echo rack that pays for retriggers (Wraith and Echo
+## Balls, Haunting, Reflection) and an order rack of Marble Pins with Last Rites and
+## the Fading Charms (Second Sight, Vigil), which Silence cannot stop.
+const SPECTRAL_STRATEGIES := {
+	"spectral_echo": {"pins": {}, "charms": ["charm.haunting", "charm.reflection", "charm.last_rites", "charm.flat_bonus", "charm.finisher"],
+		"balls": ["ball.wraith", "ball.echo", "ball.house"], "spin": false, "plan": "strike"},
+	"spectral_order": {"pins": {"pin.marble": [1, 2, 3]}, "charms": ["charm.last_rites", "charm.second_sight", "charm.vigil", "charm.flat_bonus", "charm.finisher"],
+		"balls": ["ball.wraith", "ball.hammer", "ball.house"], "spin": false, "plan": "strike"},
+}
+const SPECTRAL_SHARED := ["strike_chain", "house_only", "random_buyer"]
+## How Spectral's lanes shift the ordinary-player model (synthetic, provisional): past
+## the Mirror Line the hook turns back (a curve adds nothing); the Ghost Line draws the
+## ball to the last line this match (a first roll after a strike strikes more often,
+## after a miss less often; the match's first roll has no line).
+const SPECTRAL_MODEL := {"mirror_curve_scale": 0.0, "ghost_follow": 0.05}
+const SPECTRAL_GATES := ["gate.hush_cleared", "gate.winter_widow_cleared", "gate.wisp_cleared", "gate.spectral_champion_cleared", "gate.spectral_champion"]
+
 func _init() -> void:
 	var runs := 400
 	var out := ""
@@ -158,14 +179,14 @@ func _init() -> void:
 	quit(0)
 
 static func strategies(set_id: String) -> Dictionary:
-	if set_id not in ["neon", "salvage", "royal"]:
+	if set_id not in ["neon", "salvage", "royal", "spectral"]:
 		var house: Dictionary = STRATEGIES.duplicate()
 		house["smart"] = SMART
 		house["saver"] = SAVER
 		return house
-	var own: Dictionary = {"neon": NEON_STRATEGIES, "salvage": SALVAGE_STRATEGIES, "royal": ROYAL_STRATEGIES}[set_id]
+	var own: Dictionary = {"neon": NEON_STRATEGIES, "salvage": SALVAGE_STRATEGIES, "royal": ROYAL_STRATEGIES, "spectral": SPECTRAL_STRATEGIES}[set_id]
 	var out: Dictionary = own.duplicate()
-	for name in {"neon": NEON_SHARED, "salvage": SALVAGE_SHARED, "royal": ROYAL_SHARED}[set_id]:
+	for name in {"neon": NEON_SHARED, "salvage": SALVAGE_SHARED, "royal": ROYAL_SHARED, "spectral": SPECTRAL_SHARED}[set_id]:
 		out[name] = STRATEGIES[name]
 	out["smart"] = SMART
 	out["saver"] = SAVER
@@ -201,6 +222,9 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 	if set_id == "royal":
 		summary["content"] = set_id
 		summary["royal_model"] = ROYAL_MODEL
+	if set_id == "spectral":
+		summary["content"] = set_id
+		summary["spectral_model"] = SPECTRAL_MODEL
 	var all: Dictionary = strategies(set_id)
 	if not only.is_empty():
 		for name in all.keys():
@@ -237,13 +261,14 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 	var shop = Shop.create(catalogue, hash([seed_value, "shop"]))
 	shop.specialists = content.get("specialists", {})
 	if unlocked:
-		shop.unlocked = {"neon": NEON_GATES, "salvage": SALVAGE_GATES, "royal": ROYAL_GATES}.get(content.id, ["gate.surveyor_cleared", "gate.custodian_cleared"]).duplicate()
+		shop.unlocked = {"neon": NEON_GATES, "salvage": SALVAGE_GATES, "royal": ROYAL_GATES, "spectral": SPECTRAL_GATES}.get(content.id, ["gate.surveyor_cleared", "gate.custodian_cleared"]).duplicate()
 	var deck = Deck.create_with(run.deck_cards(), seed_value)
 	var league = League.create(content.divisions)
 	var won_matches := 0
 	while true:
 		var match_frame := 0
 		var keep := ""
+		var ghost := 0 # the Ghost Line's last first roll this match: 1 a strike, -1 not, 0 none yet
 		while not league.match_over():
 			match_frame += 1
 			deck.start_frame(keep)
@@ -263,7 +288,9 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 					plan = "strike" # Clean Sweep: a leave banks nothing, so clear the rack
 				var lane := String(league.current_match().get("lane_condition", ""))
 				var card_mod: String = run.card_mod(ball.uid) if not ball.uid.is_empty() else ""
-				var fallen := _pinfall(rng, roll_index, rack, ball.item_id, spin, plan, run, league.rules(), lane, card_mod)
+				var fallen := _pinfall(rng, roll_index, rack, ball.item_id, spin, plan, run, league.rules(), lane, card_mod, ghost)
+				if roll_index == 1 and lane == Lane.GHOST_LINE:
+					ghost = 1 if fallen.size() == ALL.size() else -1
 				reports.append(_report(roll_index, fallen, rack, ball.item_id, spin, rng, league.rules()))
 				rack = rack.filter(func(p): return p not in fallen)
 				if rack.is_empty() or roll_index == 2 or RivalRules.single_roll(league.rules()): # E18-C29: One and Done
@@ -339,7 +366,7 @@ static func _pick_ball(strategy: Dictionary, deck, policy: RandomNumberGenerator
 	return {"uid": "", "item_id": "ball.house"}
 
 ## Seeded pinfall for one roll: which racked pins fall, first direct hit first.
-static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, ball: String, spin: float, plan: String, run, rules: Array = [], lane: String = "", card_mod: String = "") -> Array:
+static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, ball: String, spin: float, plan: String, run, rules: Array = [], lane: String = "", card_mod: String = "", ghost: int = 0) -> Array:
 	var order: Array = rack.duplicate()
 	for i in range(order.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
@@ -359,6 +386,8 @@ static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, b
 		var curve_scale: float = NEON_MODEL.oil_slick_curve_scale if "boss_rule.oil_slick" in rules else 1.0
 		if lane == Lane.INLAY:
 			curve_scale *= ROYAL_MODEL.inlay_curve_scale
+		if lane == Lane.MIRROR:
+			curve_scale *= SPECTRAL_MODEL.mirror_curve_scale
 		var hook_bonus: float = BALL_STRIKE.get(ball, 0.0) * (curve_scale if ball == "ball.hook" else 1.0)
 		var chance: float = float(profile.strike) + (hook_bonus if ball != "ball.hook" or curved else 0.0) + (CURVE_STRIKE * curve_scale if curved else 0.0) + ANCHOR_STRIKE * anchors
 		if "boss_rule.narrow_lane" in rules:
@@ -371,6 +400,8 @@ static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, b
 			chance += SALVAGE_MODEL.warped_strike
 		if lane == Lane.CROWNED:
 			chance += ROYAL_MODEL.crowned_strike * (0.5 if ball in ROYAL_MODEL.straight_balls and not curved else 1.0)
+		if lane == Lane.GHOST_LINE:
+			chance += SPECTRAL_MODEL.ghost_follow * ghost
 		if ball == "ball.hook" and curved and rng.randf() < HOOK_OVERCURVE:
 			return order.slice(0, rng.randi_range(3, 6))
 		if plan == "strike" and rng.randf() < chance:

@@ -221,13 +221,15 @@ static func _spectral(specs: Array, roster: Dictionary, ahead: Dictionary, catal
 	var seance: Dictionary = spectral.kits[1]
 	_expect(seance.id == "kit.seance" and seance.unlock == "gate.spectral_champion" and items.get("kit.seance", {}).get("category") == "kit"
 		and seance.pins.size() == 10 and (seance.pins + seance.deck).all(func(id): return catalogue.items.any(func(i): return i.id == id)),
-		"the Séance Kit waits for the Spectral title (interim loadout until E22-L05)", failures)
+		"the Séance Kit waits for the Spectral title (interim loadout until W19-12)", failures)
 	for lane in ["lane_condition.mirror", "lane_condition.ghost_line"]:
 		_expect(items.get(lane, {}).get("category") == "lane_condition", "%s is an authored lane condition" % lane, failures)
 	for rule in ["boss_rule.charm_freeze", "boss_rule.silence", "boss_rule.fading"]:
 		_expect(items.get(rule, {}).get("category") == "boss_rule", "%s is an authored boss rule" % rule, failures)
-	_expect(not ContentSet.SETS.has("spectral") and not ContentSet.career_graph().leagues.has("league.spectral"),
-		"Spectral is pending: no content set, not in the registry (E22-L05 registers it)", failures)
+	var graph: Dictionary = ContentSet.career_graph()
+	_expect(ContentSet.SETS.has("spectral") and "spectral" in ContentSet.LEAGUES and graph.leagues.has("league.spectral")
+		and graph.leagues["league.spectral"].get("access", []) == spectral.access and int(graph.leagues["league.spectral"].get("access_count", 0)) == 3,
+		"Spectral is live (E22-L05): its content set, a carried League for kits, and in the registry with its access", failures)
 	var copy: Dictionary = spectral.duplicate(true)
 	copy.divisions[7].rivals[0].extra_rules = ["boss_rule.court_order"]
 	_expect(not Leagues.validate_spec(copy, roster, ahead, "spectral.json").is_empty(), "a Spectral champion with another League's rule is refused", failures)

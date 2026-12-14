@@ -1,7 +1,7 @@
 extends "res://tests/spectral_c34_journey.gd"
 ## J03C36 (E18-C36, DC-SP1): Spectral's unlock spine in the real game, on the C34
 ## fixture League (--content=spectral_c34, whose catalogue keeps Spectral's pending
-## items). The six are not offered yet (shop weight 0 until E22-L05), so one logged
+## items). The six are offered only from E22-L05 (shop weight 0 before it), so one logged
 ## fixture step puts them in the run, as if bought: a Bell Pin at 2, a Frost Pin at 6
 ## and a Phantom Pin at 10; a Flat Bonus and Requiem in the Charm row; a deck of
 ## one Revenant Ball and one Spectre Ball. Then real input, Division 1:
@@ -36,7 +36,7 @@ func _run() -> void:
 	lab.trial_log_path = ""
 	_check(lab.content.id == "spectral_c34", "the C34 fixture League is loaded")
 	var items: Array = lab.content.catalogue.items.filter(func(i): return i.id in SPINE)
-	_check(items.size() == SPINE.size() and items.all(func(i): return float(i.pool_weight) == 0.0), "the fixture's catalogue keeps Spectral's six pending items, not offered yet")
+	_check(items.size() == SPINE.size() and items.all(func(i): return float(i.pool_weight) == 1.0), "the fixture's catalogue has Spectral's six spine items, offered since E22-L05")
 	await _focus_accept(scene.options)
 	await _focus_accept(lab.settings_panel.reduced_motion)
 	await _focus_accept(lab.settings_panel.assist)

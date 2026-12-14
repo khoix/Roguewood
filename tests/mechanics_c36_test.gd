@@ -7,8 +7,8 @@ extends RefCounted
 ## - Requiem (the champion's): the frame's first and last pins down again;
 ## - Spectre Ball (the title's): each pin it knocks down itself again, at most three; light;
 ## - Bell Pin (the title's): +10 Value, and the next pin down after it again.
-## They stay out of every League but Spectral's own sets and fixtures (ContentSet.PENDING)
-## until E22-L05.
+## They stayed out of every League but Spectral's own sets and fixtures (ContentSet.PENDING)
+## until Spectral went live (E22-L05).
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Builder = preload("res://src/rules/frame_builder.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
@@ -28,8 +28,8 @@ static func run() -> Array[String]:
 	var items := {}
 	for item in catalogue.items:
 		items[item.id] = item
-	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 0.0),
-		"the six are in the Spectral fixture's catalogue, implemented, not yet offered", failures)
+	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 1.0),
+		"the six are in the Spectral fixture's catalogue, implemented, offered (E22-L05)", failures)
 	_pending(failures)
 	if not IDS.all(func(id): return items.has(id)):
 		return failures
@@ -77,13 +77,14 @@ static func _report(index: int, order: Array, racked: Array, ball_id: String = "
 static func _repeated(result: Dictionary) -> Array:
 	return result.get("events", []).filter(func(e): return int(e.get("repeat", 0)) > 0).map(func(e): return int(String(e.source).trim_prefix("pin:")))
 
+## E22-L05: Spectral is live, and its items are shared once unlocked (as Royal's).
 static func _pending(failures: Array[String]) -> void:
-	for set_id in ["house", "neon", "salvage", "royal", "slice"]:
+	for set_id in ["house", "neon", "salvage", "royal", "spectral", "slice"]:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(not IDS.any(func(id): return id in ids), "%s leaves the six out" % set_id, failures)
-	_expect(IDS.all(func(id): return id in ContentSet.PENDING.get("league.spectral", [])), "ContentSet.PENDING holds the six for Spectral (among more)", failures)
+		_expect(IDS.all(func(id): return id in ids), "%s: all six are in its catalogue" % set_id, failures)
+	_expect(not ContentSet.PENDING.has("league.spectral"), "ContentSet.PENDING no longer lists Spectral", failures)
 	var graph: Dictionary = ContentSet.career_graph()
-	_expect(graph.errors.is_empty() and not graph.catalogue.items.any(func(i): return i.id in IDS), "the production Career graph leaves them out", failures)
+	_expect(graph.errors.is_empty() and IDS.all(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph has them", failures)
 
 static func _revenant(catalogue: Dictionary, failures: Array[String]) -> void:
 	var spare := [_report(1, [5, 2, 4, 8, 9, 1, 3], ALL), _report(2, [6, 10, 7], [6, 7, 10], "ball.revenant")]

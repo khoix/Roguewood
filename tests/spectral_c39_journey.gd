@@ -1,7 +1,7 @@
 extends "res://tests/spectral_c37_journey.gd"
 ## J03C39 (E18-C39, DC-SP4): Spectral's mastery items and its three goals' metrics in the
 ## real game, on the C34 fixture League (--content=spectral_c34, whose catalogue keeps
-## Spectral's pending items). The nine are not offered yet (shop weight 0 until E22-L05),
+## Spectral's pending items). The nine are offered only from E22-L05 (shop weight 0 before it),
 ## and the goals are bound then, so logged fixture steps put the items in the run, as if
 ## bought: an Echo Pin at 3; Choir, Bell Tower, Vow of Silence, Stillness and Ember in the
 ## Charm row; a deck of two Wraith Balls wearing Second Echo and a Ghost Ball. Then real
@@ -39,7 +39,7 @@ func _run() -> void:
 	lab.trial_log_path = ""
 	_check(lab.content.id == "spectral_c34", "the C34 fixture League is loaded")
 	var items: Array = lab.content.catalogue.items.filter(func(i): return i.id in MASTERY)
-	_check(items.size() == MASTERY.size() and items.all(func(i): return float(i.pool_weight) == 0.0), "the fixture's catalogue keeps Spectral's nine mastery items, not offered yet")
+	_check(items.size() == MASTERY.size() and items.all(func(i): return float(i.pool_weight) == 1.0), "the fixture's catalogue has Spectral's nine mastery items, offered since E22-L05")
 	await _focus_accept(scene.options)
 	await _focus_accept(lab.settings_panel.reduced_motion)
 	await _focus_accept(lab.settings_panel.assist)

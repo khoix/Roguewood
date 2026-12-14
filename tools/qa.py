@@ -108,6 +108,7 @@ JOURNEYS = {
     "J22L03": ("res://tests/salvage_league_journey.gd", "ROGUEWOOD_J22L03_OK", "artifacts/e22-l03", ("j22s_d2_grit", "j22s_d3_warped_boards", "j22s_champion", "j22s_title", "j22s_attempt2"), 1800, ["--fixed-fps", "60"]),
     # E22-L04: the full Royal League, opened by the House title (KIT-FIX on its board).
     "J22L04": ("res://tests/royal_league_journey.gd", "ROGUEWOOD_J22L04_OK", "artifacts/e22-l04", ("j22r_locked", "j22r_board", "j22r_lord_tally", "j22r_d2_inlay", "j22r_d3_crowned", "j22r_champion", "j22r_title", "j22r_attempt2"), 1800, ["--fixed-fps", "60"]),
+    "J22L05": ("res://tests/spectral_league_journey.gd", "ROGUEWOOD_J22L05_OK", "artifacts/e22-l05", ("j22s_locked", "j22s_board", "j22s_hush", "j22s_d2_mirror", "j22s_d3_ghost_line", "j22s_champion", "j22s_title", "j22s_attempt2"), 1800, ["--fixed-fps", "60"]),
     "J03C04": ("res://tests/mods_c04_journey.gd", "ROGUEWOOD_J03C04_OK", "artifacts/e18-c04", ("c04_shop", "c04_strike", "c04_open"), 900, ["--fixed-fps", "60"]),
     "J03C03": ("res://tests/crown_c03_journey.gd", "ROGUEWOOD_J03C03_OK", "artifacts/e18-c03", ("c03_split", "c03_strike"), 600, ["--fixed-fps", "60"]),
     "J03C01": ("res://tests/charm_c01_journey.gd", "ROGUEWOOD_J03C01_OK", "artifacts/e18-c01", ("c01_strike", "c01_streak", "c01_spare", "c01_open"), 600, ["--fixed-fps", "60"]),
@@ -188,7 +189,7 @@ JOURNEYS["J22L02LIVEART"] = _neon_live[:3] + (_neon_live[3] + ("live_pin_deck_no
 # Content set per journey (E13, ADR 008): mechanism journeys keep the lab fixtures;
 # the shell journey and J06 stage 1 play the production slice (the game's default).
 CONTENT = {"J03C18": "neon", "J03C05": "house_c05", "J09": "slice", "J02": "lab", "J03": "lab", "J04": "lab", "J05": "lab", "J07": "lab", "J08": "lab"}
-CONTENT.update({"J21R03": "house_c05", "J21R04": "house_c05", "J22L01": "house", "J22L02": "house", "J22L03": "house", "J22L04": "house"})
+CONTENT.update({"J21R03": "house_c05", "J21R04": "house_c05", "J22L01": "house", "J22L02": "house", "J22L03": "house", "J22L04": "house", "J22L05": "house"})
 CONTENT.update({"J03C13": "neon_c13"})
 CONTENT.update({"J03C20": "salvage_c20"})
 # E18-C23 (DC-S1): Salvage's unlock spine on the C20 fixture League.
@@ -259,6 +260,8 @@ CONTENT["J22L03PAINT"] = "house"
 # in play, items at game sizes, celebrations, rivals, plaques, trophy).
 JOURNEYS["J22L04ART"] = ("res://tests/royal_art_journey.gd", "ROGUEWOOD_ROYAL_ART_OK", "artifacts/e22-l04-art", tuple("royal_d%d%s_%s" % (d, "c" if c else "", view) for d,c in [(i,False) for i in range(1,9)]+[(8,True)] for view in ["portrait","landscape"]) + ("royal_lane_house_oil", "royal_lane_inlay", "royal_lane_crowned", "royal_in_play_pins", "royal_in_play_regent", "royal_in_play_scepter", "royal_in_play_orb", "royal_items_game_sizes", "royal_items_game_sizes_2", "kit2_kits_game_sizes", "royal_celebrations", "royal_rivals_plaques_trophy"), 300, ["--fixed-fps", "60"])
 CONTENT["J22L04ART"] = "royal"
+JOURNEYS["J22L05ART"] = ("res://tests/spectral_art_journey.gd", "ROGUEWOOD_SPECTRAL_ART_OK", "artifacts/e22-l05-art", tuple("spectral_d%d%s_%s" % (d, "c" if c else "", view) for d,c in [(i,False) for i in range(1,9)]+[(8,True)] for view in ["portrait","landscape"]) + ("spectral_lane_house_oil", "spectral_lane_mirror", "spectral_lane_ghost_line", "spectral_in_play_pins", "spectral_in_play_revenant", "spectral_in_play_spectre", "spectral_items_game_sizes", "spectral_celebrations", "spectral_rivals_plaques_trophy"), 300, ["--fixed-fps", "60"])
+CONTENT["J22L05ART"] = "spectral"
 JOURNEYS["J22L03TROPHY"] = ("res://tests/salvage_trophy_contact.gd", "ROGUEWOOD_SALVAGE_TROPHY_OK", "artifacts/e22-l03-art/trophy", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
 JOURNEYS["JAVS1"] = ("res://tests/salvage_s1_art_journey.gd", "ROGUEWOOD_J03C23_OK", "artifacts/av-s1/native", tuple("s1_%s_%s_%s" % (boss, view, motion) for boss in ["moll", "grimewell", "rust"] for view in ["portrait", "landscape"] for motion in ["normal", "reduced"]) + tuple("s1_%s_rack_detail" % boss for boss in ["moll", "grimewell", "rust"]) + tuple("s1_paid_" + id + "_" + op for id, op in [("pin_chain","add_value"),("pin_polished","add_value"),("pin_mod_copper_coating","add_value"),("pin_mod_copper_coating","payout"),("ball_rebuilt","add_mult"),("ball_mod_title_weld","add_mult"),("charm_carbon_copy","add_mult")]) + ("s1_paid_polished_dull", "s1_paid_title_rust") + tuple("s1_" + boss + "_effects_off" for boss in ["moll", "grimewell", "rust"]), 1200, ["--fixed-fps", "60"])
 CONTENT["JAVS1"] = "salvage_c20"
@@ -850,12 +853,12 @@ def _dispatch(args):
                  "--out=" + str(report), *flags], "ROGUEWOOD_SLICE_SIM_OK", artifact_dir / ("slice-%s.log" % label), timeout=900)
     elif args.command in ("balance", "kits"):
         # E24a: the intended difficulty as budgets (content/balance/E24a.json), checked on
-        # fixed-seed simulations of House, Neon, Salvage and (E22-L04) Royal with three player profiles.
+        # fixed-seed simulations of House, Neon, Salvage, (E22-L04) Royal and (E22-L05) Spectral with three player profiles.
         # KIT-1 (W18-7): `kits` plays every live League's kit in every live League with the
         # same budgets and flags each pairing outside them. It reports; it does not fail.
         balance = json.loads((ROOT / "content/balance/E24a.json").read_text())
         budgets = balance["budgets"]
-        leagues = ("house", "neon", "salvage", "royal")
+        leagues = ("house", "neon", "salvage", "royal", "spectral")
         profiles = ("novice", "average", "accurate")
         if args.command == "balance":
             artifact_dir = ROOT / "artifacts/e24a"

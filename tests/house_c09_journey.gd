@@ -1,8 +1,8 @@
 extends "res://tests/house_c08_journey.gd"
 ## J03C09 (E18-C09, DC-H2): the six D08 House Charms bought through the real Pro Shop
 ## and scored in real throws on the production slice (real targets, not Practice).
-## Fixture setup (logged, as J05 does): an $8000 wallet grant after the opener (rerolls
-## rise in price within a visit); offers,
+## Fixture setup (logged, as J05 does): an $8000 wallet grant after the opener and another
+## at the feature shop (rerolls rise in price within a visit); offers,
 ## rerolls, purchases and the sale are real taps.
 ##   opener shop:  Trophy Case, Corner Pockets, Late Rally, Clean Pickup, House Special;
 ##   feature f1:   an open frame: Late Rally stays silent in frame 1;
@@ -73,6 +73,17 @@ func _run() -> void:
 	await _tap(lab.shop_panel.sell_button("charm:%d" % (index + 1))) # UI-32: Charms are in the Inventory row
 	await process_frame
 	_check(not lab.run.charms.any(func(e): return e.item_id == "charm.late_rally"), "Late Rally sold to free a slot")
+	# The Inventory sheet closes (Done) before the shop is used again, as a player would:
+	# left open, a reroll tap lands on a Charm's sell button.
+	if lab.shop_panel.sell_sheet.visible:
+		await _tap(lab.shop_panel.sell_close)
+		await process_frame
+	_check(not lab.shop_panel.sell_sheet.visible and lab.run.charms.any(func(e): return e.item_id == "charm.clean_pickup"), "the Inventory closes with Clean Pickup kept")
+	# E22-L05: with Spectral's items in the pool the opener's five purchases can spend the
+	# whole first grant on rerolls, so the feature shop gets its own (logged).
+	lab.run.credit(8000, "fixture: C09 Front Line sampling")
+	lab._refresh_shop()
+	print("J03C09 fixture: $8000 granted at the feature shop; offers, rerolls and the purchase follow")
 	await _buy(["charm.front_line"])
 	await _leave_shop()
 	await _wait_for(func(): return lab.state == "intro" and lab.hud.intro.visible, "The Surveyor's introduction")

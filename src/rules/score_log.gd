@@ -184,8 +184,9 @@ static func _effect_owner(event: Dictionary, frame: Dictionary, owners: Dictiona
 ## ball modification (Echo Charge) or a tactical card played with it (Double Take,
 ## E18-C11). FrameRules grants a roll's repeats in effect order, `amount` each, so
 ## the nth repeat (from 0) that roll gave a pin comes from the effect that granted
-## it. No retrigger effect carries a condition, so every one of them grants.
-## E18-C35: a repeat that names its effect (`cause_effect`) is named from it directly.
+## it. E18-C35: every granted repeat names its effect (`cause_effect`) and is named
+## from it directly, so a retrigger with a condition (the Revenant Ball's) cannot shift
+## the count; the count remains for a repeat without one.
 static func _cause(cause: String, nth: int, frame: Dictionary, owners: Dictionary, names: Dictionary, fallback: String, effect: int = -1) -> String:
 	var listed_owner: Array = owners.get(cause, [])
 	if effect >= 0 and effect < listed_owner.size() and cause.get_slice(":", 0) in ["roll", "pin"]:

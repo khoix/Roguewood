@@ -1,7 +1,7 @@
 extends "res://tests/spectral_c37_journey.gd"
 ## J03C38 (E18-C38, DC-SP3): four of Spectral's initial items in the real game, on the
 ## C34 fixture League (--content=spectral_c34, whose catalogue keeps Spectral's pending
-## items). They are not offered yet (shop weight 0 until E22-L05), so logged fixture
+## items). They are offered only from E22-L05 (shop weight 0 before it), so logged fixture
 ## steps seat Flat Bonus and Reflection and deal each tactical card into the hand
 ## before the match that plays it. (E18-C38's two shop upgrades were replaced in W19-9a;
 ## J03C40 plays theirs.) Real input:
@@ -31,7 +31,7 @@ func _run() -> void:
 	lab.trial_log_path = ""
 	_check(lab.content.id == "spectral_c34", "the C34 fixture League is loaded")
 	var items: Array = lab.content.catalogue.items.filter(func(i): return i.id in BATCH)
-	_check(items.size() == BATCH.size() and items.all(func(i): return float(i.pool_weight) == 0.0), "the fixture's catalogue keeps the four, not offered yet")
+	_check(items.size() == BATCH.size() and items.all(func(i): return float(i.pool_weight) == 1.0), "the fixture's catalogue has the four, offered since E22-L05")
 	await _focus_accept(scene.options)
 	await _focus_accept(lab.settings_panel.reduced_motion)
 	await _focus_accept(lab.settings_panel.assist)

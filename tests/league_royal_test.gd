@@ -85,9 +85,9 @@ static func run() -> Array[String]:
 		_expect(UnlockGraph.league_access(graph, crowned, "league.royal").is_empty(), "%s open it" % " and ".join(pair), failures)
 	_expect(UnlockGraph.opened_by(graph, ["gate.house_champion", "gate.neon_champion"], ["gate.neon_champion"]) == ["league.royal"]
 		and UnlockGraph.opened_by(graph, ["gate.house_champion"], ["gate.house_champion"]).is_empty()
-		and UnlockGraph.opened_by(graph, ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion"], ["gate.salvage_champion"]).is_empty(),
+		and not UnlockGraph.opened_by(graph, ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion"], ["gate.salvage_champion"]).has("league.royal"),
 		"the award page names Royal for the run whose title is the second, not the first or third", failures)
-	_expect(Clubhouse.gate_rewards(graph, ["gate.neon_champion"]).ends_with("a step toward the Royal League.") and not Clubhouse.gate_rewards(graph, ["gate.neon_champion"]).contains("the Royal League and"), "the Neon title's sheet: %s" % Clubhouse.gate_rewards(graph, ["gate.neon_champion"]), failures)
+	_expect(Clubhouse.gate_rewards(graph, ["gate.neon_champion"]).ends_with("a step toward the Royal League and Spectral League."), "the Neon title's sheet (Spectral too from E22-L05): %s" % Clubhouse.gate_rewards(graph, ["gate.neon_champion"]), failures)
 	crowned.unlocked = ["gate.house_champion", "gate.house_champion_cleared", "gate.royal_champion"]
 	_expect(not UnlockGraph.league_access(graph, crowned, "league.royal").is_empty(), "other gates do not count toward it", failures)
 	for gate in REWARDS.values():

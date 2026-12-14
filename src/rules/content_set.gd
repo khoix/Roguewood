@@ -14,6 +14,10 @@ extends RefCounted
 ##   of content/leagues/royal.json: Lord Tally, the Herald and the Duchess, Brass Inlay
 ##   and the Crowned Lane, the Royal and Court Kits. Opened by the House title; fourth
 ##   on the League Board.
+## - "spectral" (E22-L05): the production catalogue and the eight-Division Spectral
+##   League of content/leagues/spectral.json: the Hush, the Winter Widow and Wisp, the
+##   Mirror and Ghost Lines, the Spectral and Séance Kits. Opened by any three of the
+##   House, Neon, Salvage and Royal titles; fifth on the League Board.
 ## - "slice": the production catalogue with E13's two-Division House League in
 ##   content/slice/league.json, the vertical slice its journeys play. It has its own
 ##   unlock registry (production's with the slice as the House League).
@@ -40,6 +44,8 @@ const SETS := {
 	"salvage": {"catalogue": "res://content/catalogue.json", "league": "res://content/leagues/salvage.json", "unlocks": UNLOCKS},
 	# E22-L04: the eight-Division Royal League of content/leagues/royal.json.
 	"royal": {"catalogue": "res://content/catalogue.json", "league": "res://content/leagues/royal.json", "unlocks": UNLOCKS},
+	# E22-L05: the eight-Division Spectral League of content/leagues/spectral.json.
+	"spectral": {"catalogue": "res://content/catalogue.json", "league": "res://content/leagues/spectral.json", "unlocks": UNLOCKS},
 	"slice": {"catalogue": "res://content/catalogue.json", "league": "res://content/slice/league.json", "unlocks": SLICE_UNLOCKS},
 	"lab": {"catalogue": "res://content/fixtures/lab_catalogue.json", "division": "res://content/fixtures/lab_division.json", "unlocks": LAB_UNLOCKS},
 	# E18-C05 test fixture: the House champion and Old Lou on the production catalogue (J03C05 only).
@@ -60,7 +66,7 @@ const SETS := {
 	"spectral_c34": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/spectral_c34_league.json", "unlocks": "res://content/fixtures/spectral_c34_unlocks.json"},
 }
 ## KIT-1 (W18-7): the live Leagues whose kits can carry into one another, in board order.
-const LEAGUES := ["house", "neon", "salvage", "royal"]
+const LEAGUES := ["house", "neon", "salvage", "royal", "spectral"]
 
 ## A League's kits as its spec lists them (the first is its starter), without loading
 ## the whole set. [] for a set that is not a League.
@@ -86,14 +92,10 @@ static func find_kit(kit_id: String, set_id: String) -> Dictionary:
 ## leaves them out (no shop offers them, the collection does not list them), so House
 ## and Neon stay as they are (owner, 2026-11-23); that League's own sets, and its test
 ## fixtures (League ids that begin with its id), keep them. E22-L03 removed Salvage's
-## entry when it bound the League, and E22-L04 Royal's (its 27 items, E18-C30 to
-## E18-C33); a later League lists its items here until it is live. Spectral's (E18-C36
-## on) wait for E22-L05.
-const PENDING := {"league.spectral": ["ball.revenant", "pin.frost", "pin.phantom", "charm.requiem", "ball.spectre", "pin.bell",
-		"ball.wraith", "ball_mod.phase_coat", "charm.haunting", "charm.reflection", "charm.last_rites", "charm.second_sight", "charm.vigil",
-		"consumable.ghost_step", "consumable.echo_call", "consumable.changeling", "consumable.still_air",
-		"pin.echo", "charm.choir", "charm.bell_tower", "ball_mod.second_echo", "charm.vow_of_silence", "charm.stillness", "ball.ghost", "charm.ember", "charm.wick",
-		"consumable.apparition", "charm.ouija_ball", "shop_upgrade.clairvoyance", "shop_upgrade.wake_the_dead"]} # W19-9a
+## entry when it bound the League, E22-L04 Royal's (its 27 items, E18-C30 to E18-C33)
+## and E22-L05 Spectral's (its 30, E18-C36 to E18-C40); a later League lists its items
+## here until it is live.
+const PENDING := {}
 
 ## The catalogue without the items of Leagues not yet live, unless `league_id` is one.
 static func without_pending(catalogue: Dictionary, league_id: String) -> Dictionary:

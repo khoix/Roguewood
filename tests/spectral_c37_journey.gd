@@ -1,7 +1,7 @@
 extends "res://tests/spectral_c36_journey.gd"
 ## J03C37 (E18-C37, DC-SP2): Spectral's opening pool in the real game, on the C34
 ## fixture League (--content=spectral_c34, whose catalogue keeps Spectral's pending
-## items). The seven are not offered yet (shop weight 0 until E22-L05), so one logged
+## items). The seven are offered only from E22-L05 (shop weight 0 before it), so one logged
 ## fixture step puts them in the run, as if bought: Flat Bonus, Reflection, Haunting,
 ## Second Sight and Vigil in the Charm row, and a deck of two Wraith Balls, one wearing
 ## Phase Coat. Then real input through three Divisions:
@@ -37,7 +37,7 @@ func _run() -> void:
 	lab.trial_log_path = ""
 	_check(lab.content.id == "spectral_c34", "the C34 fixture League is loaded")
 	var items: Array = lab.content.catalogue.items.filter(func(i): return i.id in POOL)
-	_check(items.size() == POOL.size() and items.all(func(i): return float(i.pool_weight) == 0.0), "the fixture's catalogue keeps Spectral's seven opening items, not offered yet")
+	_check(items.size() == POOL.size() and items.all(func(i): return float(i.pool_weight) == 1.0), "the fixture's catalogue has Spectral's seven opening items, offered since E22-L05")
 	await _focus_accept(scene.options)
 	await _focus_accept(lab.settings_panel.reduced_motion)
 	await _focus_accept(lab.settings_panel.assist)

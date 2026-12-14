@@ -267,3 +267,38 @@ Aspect ratio 1:1. Attach: the received rooms sheet (SPECTRAL-NANO-rooms).
 ```
 Edit the attached image. Keep all nine rooms, the black gutters, the layout and the style exactly as they are, and change nothing in rooms 1–7 or 9. In room 8 (bottom row, middle), the great bronze bells' clappers are each bound in a thick wrap of grey felt tied with rope, so the bells plainly cannot ring. No text, letters, numbers or labels.
 ```
+
+### Corrective results received (owner, 2026-12-12)
+All five came back. They replace the sources in `assets/leagues/spectral/sources/`, stored losslessly with a byte-checked round trip. Claude's check against each prompt:
+- **C5, rooms:** passes. Room 8's clappers are all bound in grey felt. The other eight rooms are unchanged; the measured differences are re-encoding noise, and a side-by-side shows no change.
+- **C4, the Hush:** passes. Every bell's clapper is bound in felt.
+- **C2, the Winter Widow:** passes. In pose 2 the castle is gone and she breathes frost across her palm; in pose 5 she offers a snowflake on her fingertip. The tips of pose 4's crystal and pose 6's frost lightning still reach the image edge. They were there before, are tiny at 72 px, and the cutter keeps them.
+- **C3, the champion:** passes. The crown and staff now sit inside every cell, and there is one bell per pose. The bell hangs from her wrist rather than her belt, and in poses 1–3 it is below the waist cut. This is accepted, not corrected.
+- **C1, Wisp:** half done. Pose 3 now hangs the lantern from the pole's top, and pose 5 sets it down by the pole's tip. Three defects remain:
+  - in poses 1, 2 and 4 the lantern is held by its ring in a fist beside the pole;
+  - in pose 6 it flies off the pole, and the pole runs off the right edge;
+  - the glass still shows pink, the generator's magenta seen through it.
+- **What Claude corrects when cutting:**
+  - Wisp's glass is filled with opaque teal light;
+  - the sparkle mark is removed from every sheet.
+- **C6 below** covers the rest. It does not block W19-11: the current Wisp is cut, and a C6 result is re-cut by the same script.
+
+### C6: Wisp's lantern, made consistent (an edit of C1's result) → wisp.png (recommended)
+Aspect ratio 3:2. Attach: the C1 Wisp sheet (SPECTRAL-NANO-wisp, received 2026-12-12).
+
+Nano twice drew the lantern held in a hand, so this edit makes that the design rather than fighting it.
+
+```
+Edit the attached sheet. Keep the same character, costume, framing, pixel-art style and magenta background, and keep poses 1, 2, 4 and 5 exactly as they are. In every pose Wisp holds the brass lantern by its ring in one hand, as in poses 1, 2 and 4, and carries the long pole in the other hand or lays it down; the lantern never hangs from the pole and never floats. Change only these:
+- Pose 3 (top row, right): eyes wide, mouth an "o" of surprise, holding the lantern by its ring close to their chest with one hand, the other hand gripping the upright pole; the lantern no longer hangs from the pole's top.
+- Pose 6 (bottom row, right): laughing, swinging the lantern overhead by its ring in one raised hand, its flame streaming a bright teal trail; the pole held short in the other hand, with every part of the pole inside the cell, clear of its right edge.
+- In every pose, fill the lantern's glass completely with opaque, bright pale-teal flame light: no magenta or pink shows through the glass.
+No part touches a cell edge or crosses into another cell. Background: flat, solid pure magenta (#FF00FF). No text, letters, numbers or labels.
+```
+
+### C6 result: Wisp from Codex instead (owner, 2026-12-14)
+The owner: "I couldn't get Nano to adhere to the requirements. Here's what Codex returned as a one-off." Codex's sheet replaces C1 and C6 (kept as `assets/leagues/spectral/sources/SPECTRAL-CODEX-wisp.webp`; the Nano Wisp source is removed). Claude's check (2026-12-14), all six poses:
+- **Pass:** the lantern is held by its ring in Wisp's hand in every pose and never hangs from the pole or floats; its glass is opaque teal light, so nothing keys out as a hole; no part touches a cell edge; the character, costume and palette match the Nano sheets and the other rivals.
+- **Accepted, not corrected:** the sheet is 1140 × 760, smaller than Nano's, so each cell is upscaled about 1.35× when cut, and Wisp stands a little smaller in her cell than the other rivals. Neither shows in J22L05ART's rival sheet or the HUD's portrait.
+
+`tools/author_spectral_art.py` cuts it as it cuts the Nano sheets (no pane fill is needed any more). G10 is closed.

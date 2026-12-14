@@ -537,6 +537,19 @@ func _palette() -> Dictionary:
 			"blossom_a": [Color("d0243c"), false], "blossom_b": [Color("f4ead8"), false],
 			"runner": [Color("8f1d2c"), false], "flag_a": [Color("2a4aa0"), false], "flag_b": [Color("8f1d2c"), false], "flag_c": [Color("e6b84a"), false],
 		}
+	if league == "spectral": # E22-L05: the House hall's shape in the manor's silver, indigo and frost
+		var silver := Color("e0ecf4") if championship else Color("9aa8b8")
+		return {
+			"floor": [Color("1c2438"), false], "fascia": [Color("0a0e1a"), false], "trim": [Color("10162a"), false], "edge": [silver, false], "cap": [Color("182034"), false],
+			"column": [Color("2a3248"), false], "base": [silver.darkened(0.3), false], "capital": [silver, false], "wall": [Color("161e36"), false],
+			"beam": [Color("121a30"), false], "ceiling": [Color("070a14"), false],
+			"bulb": [Color("c8f4ff"), true], "wire": [Color("0c1018"), true],
+			"rail": [silver, false], "brass": [silver, false], "post": [Color("10162a"), false], "planter": [Color("3a4458"), false],
+			"pine": [Color("2a4a50"), false], "fern": [Color("5a8a8a"), false],
+			"trunk": [Color("1a1a22"), false], "topiary": [Color("3a5a60"), false],
+			"blossom_a": [Color("e8f4fa"), false], "blossom_b": [Color("8ff0dc"), false],
+			"runner": [Color("3a2450"), false], "flag_a": [Color("5a3a7a"), false], "flag_b": [Color("2a4a6a"), false], "flag_c": [Color("8ff0dc"), false],
+		}
 	var brass := Color("e9b768") if championship else Color("b79050")
 	return {
 		"floor": [Color("5a3b22"), false], "fascia": [Color("24170d"), false], "trim": [Color("2e1d10"), false], "edge": [brass, false], "cap": [Color("3a281a"), false],
@@ -688,9 +701,10 @@ func _floor_material() -> ShaderMaterial:
 	var pair: Array = _neon_pair()
 	m.set_shader_parameter("style", 1 if neon else (2 if salvage else 0))
 	var royal := league == "royal" # E22-L04: plum boards with gilt seams
-	m.set_shader_parameter("tone_a", Color("1c1440") if neon else (Color("4c5153") if salvage else (Color("5a2a40") if royal else Color("664427"))))
-	m.set_shader_parameter("tone_b", Color("140e2e") if neon else (Color("3c4042") if salvage else (Color("44203a") if royal else Color("4d311c"))))
-	m.set_shader_parameter("seam", Color("0a0716") if neon else (Color("17191a") if salvage else (Color("8a6420") if royal else Color("2a190d"))))
+	var spectral := league == "spectral" # E22-L05: frosted indigo boards with silver seams
+	m.set_shader_parameter("tone_a", Color("1c1440") if neon else (Color("4c5153") if salvage else (Color("5a2a40") if royal else (Color("26304a") if spectral else Color("664427")))))
+	m.set_shader_parameter("tone_b", Color("140e2e") if neon else (Color("3c4042") if salvage else (Color("44203a") if royal else (Color("1c2438") if spectral else Color("4d311c")))))
+	m.set_shader_parameter("seam", Color("0a0716") if neon else (Color("17191a") if salvage else (Color("8a6420") if royal else (Color("6a7a8c") if spectral else Color("2a190d")))))
 	m.set_shader_parameter("grid_a", Color("6a3418") if salvage else pair[0])
 	m.set_shader_parameter("grid_b", Color("8a4a22") if salvage else pair[1])
 	m.set_shader_parameter("gutter_x", Lane.LANE_HALF_WIDTH + Lane.GUTTER_WIDTH + 0.22)

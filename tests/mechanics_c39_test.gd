@@ -7,8 +7,8 @@ extends RefCounted
 ## - Unbroken Silence (3 strikes under Silence in one run): Second Echo, Vow of
 ##   Silence, Stillness;
 ## - Last Light (5 spares under Fading in one run): Ghost Ball, Ember, Wick.
-## The items stay out of every League but Spectral's own sets and fixtures
-## (ContentSet.PENDING), and the goals out of the Career graph, until E22-L05.
+## The items stayed out of every League but Spectral's own sets and fixtures
+## (ContentSet.PENDING), and the goals out of the Career graph, until E22-L05 bound them.
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Builder = preload("res://src/rules/frame_builder.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
@@ -32,8 +32,8 @@ static func run() -> Array[String]:
 	var items := {}
 	for item in catalogue.items:
 		items[item.id] = item
-	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 0.0 and items[id].unlock.kind == "initial"),
-		"the nine are in the Spectral fixture's catalogue, initial, implemented, not yet offered", failures)
+	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 1.0 and items[id].unlock.kind == "mastery"),
+		"the nine are in the Spectral fixture's catalogue, behind their goals, implemented, offered (E22-L05)", failures)
 	_pending(failures)
 	_metrics(failures)
 	_goals(failures)
@@ -74,16 +74,16 @@ static func _payouts(result: Dictionary) -> int:
 		if e.op == "payout": n += int(e.amount)
 	return n
 
+## E22-L05: Spectral is live, and its items are shared once unlocked (as Royal's).
 static func _pending(failures: Array[String]) -> void:
-	for set_id in ["house", "neon", "salvage", "royal", "slice"]:
+	for set_id in ["house", "neon", "salvage", "royal", "spectral", "slice"]:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(not IDS.any(func(id): return id in ids), "%s leaves the nine out" % set_id, failures)
-	var spectral: Array = ContentSet.PENDING.get("league.spectral", [])
-	_expect(IDS.all(func(id): return id in spectral) and spectral.size() == 30, "ContentSet.PENDING holds all 30 of Spectral's items", failures)
+		_expect(IDS.all(func(id): return id in ids), "%s: all nine are in its catalogue" % set_id, failures)
+	_expect(not ContentSet.PENDING.has("league.spectral"), "ContentSet.PENDING no longer lists Spectral", failures)
 	var graph: Dictionary = ContentSet.career_graph()
-	_expect(graph.errors.is_empty() and not graph.catalogue.items.any(func(i): return i.id in IDS), "the production Career graph leaves them out", failures)
-	_expect(not graph.get("objectives", []).any(func(o): return String(o.id) in ["mastery.echo_chamber", "mastery.unbroken_silence", "mastery.last_light"]),
-		"and has none of the three goals yet (E22-L05 binds them)", failures)
+	_expect(graph.errors.is_empty() and IDS.all(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph has them", failures)
+	_expect(["mastery.echo_chamber", "mastery.unbroken_silence", "mastery.last_light"].all(func(g): return graph.get("objectives", []).any(func(o): return String(o.id) == g)),
+		"and has the three goals (E22-L05 bound them)", failures)
 
 ## frame_stats counts what ThrowLab passes it: the frame's retriggers, a strike with
 ## Silence in force, a spare with Fading in force.

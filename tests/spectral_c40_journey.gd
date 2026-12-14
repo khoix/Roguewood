@@ -1,7 +1,7 @@
 extends "res://tests/spectral_c38_journey.gd"
 ## J03C40 (W19-9a, E18-C40): Spectral's own ideas in the real game, on the C34 fixture
 ## League (--content=spectral_c34, whose catalogue keeps Spectral's pending items). The
-## four are not offered yet (shop weight 0 until E22-L05), so logged fixture steps seat
+## four are offered only from E22-L05 (shop weight 0 before it), so logged fixture steps seat
 ## Flat Bonus, Reflection and the Ouija Ball (rightmost), Clairvoyance and Wake the Dead,
 ## and deal Apparition into the hand before the Hush. Real input:
 ##   opener: the Ouija Ball rightmost: the aim guide is spirit teal and the status says
@@ -47,7 +47,7 @@ func _run() -> void:
 	lab.trial_log_path = ""
 	_check(lab.content.id == "spectral_c34", "the C34 fixture League is loaded")
 	var items: Array = lab.content.catalogue.items.filter(func(i): return i.id in NEW)
-	_check(items.size() == NEW.size() and items.all(func(i): return float(i.pool_weight) == 0.0), "the fixture's catalogue keeps the four, not offered yet")
+	_check(items.size() == NEW.size() and items.all(func(i): return float(i.pool_weight) == 1.0), "the fixture's catalogue has the four, offered since E22-L05")
 	await _focus_accept(scene.options)
 	await _focus_accept(lab.settings_panel.reduced_motion)
 	await _focus_accept(lab.settings_panel.assist)

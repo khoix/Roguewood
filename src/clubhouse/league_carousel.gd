@@ -34,10 +34,11 @@ const LOOKS := {
 	# E22-L04: Royal, live, in its plum and gold.
 	"royal": {"felt": Color("2a1622"), "felt_dark": Color("160b12"), "edge": Color("c9a24a"), "inner": Color("6d4a5e"),
 		"ink": Color("f2e6d8"), "accent": Color("8f2a44"), "plate": Color("241018"), "room": Color("1c0e18")},
+	# E22-L05: Spectral, live, in its midnight teal and moonlit silver.
+	"spectral": {"felt": Color("132a2e"), "felt_dark": Color("08171a"), "edge": Color("8fd8c8"), "inner": Color("4f7f86"),
+		"ink": Color("e0f4ef"), "accent": Color("a6b8ff"), "plate": Color("0c1d20"), "room": Color("0c1424")},
 	# Leagues still to come (owner, 2026-12-06): placeholder cards in a hint of their
 	# planned dress, under "Coming Soon". Their painted themes replace these.
-	"spectral": {"felt": Color("132a2e"), "felt_dark": Color("08171a"), "edge": Color("8fd8c8"), "inner": Color("4f7f86"),
-		"ink": Color("e0f4ef"), "accent": Color("a6b8ff"), "plate": Color("0c1d20"), "room": HOUSE_ROOM},
 	"foundry": {"felt": Color("2a1a14"), "felt_dark": Color("150c08"), "edge": Color("e0612a"), "inner": Color("6e4a36"),
 		"ink": Color("f4e2cf"), "accent": Color("ffb347"), "plate": Color("2a140b"), "room": HOUSE_ROOM},
 }

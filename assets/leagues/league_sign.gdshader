@@ -3,7 +3,8 @@ shader_type spatial;
 // thematically stylized to fit each league"). The Division sign's board, drawn in
 // code on a pixel grid so it reads as the game's pixel art. Static: the room's
 // contract is no animated lighting (J22L02ENV), so bulbs and tubes are simply lit.
-// style: 0 House marquee, 1 Neon tubes, 2 Salvage plate, 3 Royal velvet (E22-L04).
+// style: 0 House marquee, 1 Neon tubes, 2 Salvage plate, 3 Royal velvet (E22-L04),
+// 4 Spectral frost (E22-L05).
 render_mode unshaded, cull_disabled;
 
 uniform int style = 0;
@@ -203,9 +204,46 @@ vec4 royal(vec2 t, vec2 g) {
 	return vec4(col, 1.0);
 }
 
+// E22-L05: Spectral: a tarnished-silver frame over midnight-indigo velvet, frost creeping
+// in from the corners, a small silver bell hung from the top edge's centre; icicles hang
+// from the bottom edge. The Championship adds an inner rule of pale teal light.
+vec4 spectral(vec2 t, vec2 g) {
+	vec2 e = min(t, g - 1.0 - t);
+	float cx = abs(t.x - g.x * 0.5);
+	// icicles below the board's bottom edge (the board's own lowest 8 texels)
+	if (t.y > g.y - 9.0) {
+		float h = t.y - (g.y - 9.0);
+		float len = 2.0 + floor(hash(vec2(floor(t.x / 4.0), 5.0)) * 7.0);
+		if (h > len || mod(t.x, 4.0) > 2.0 || e.x < 6.0) return vec4(0.0);
+		return vec4(h > len - 1.0 ? hex(0xe8f6ff) : hex(0x9fd8f0), 1.0);
+	}
+	vec2 f = vec2(e.x, min(e.y, g.y - 9.0 - t.y));
+	float fe = min(f.x, f.y);
+	if (f.x + f.y < 3.0) return vec4(0.0);
+	vec3 col;
+	if (fe < 6.0) {
+		col = fe < 1.0 ? hex(0x1a1e26) : fe < 3.0 ? hex(0x9aa4b0) : fe < 4.0 ? hex(0xe0e8ee) : hex(0x5a6270);
+		if (fbm(t * 0.3) > 0.62) col = mix(col, hex(0x3a4048), 0.6); // tarnish
+	} else {
+		float nap = noise(t * vec2(0.35, 0.9)) * 0.25 + hash(t) * 0.06;
+		col = mix(hex(0x0c1230), hex(0x1a2450), nap);
+		// frost creeping in from the four corners
+		vec2 corner = vec2(min(t.x, g.x - 1.0 - t.x), min(t.y, g.y - 10.0 - t.y));
+		float reach = length(corner) - fbm(t * 0.25) * 10.0;
+		if (reach < 12.0) col = mix(col, hex(0xb8e4f0), reach < 7.0 ? 0.75 : 0.35);
+		if (championship && fe >= 8.0 && fe < 9.0) col = hex(0x8ff0dc);
+	}
+	// the bell, hung from the top edge on a short ribbon
+	vec2 b = vec2(t.x - g.x * 0.5, t.y - 7.0);
+	if (abs(b.x) < 0.6 && b.y < 0.0 && t.y > 1.0) col = hex(0x5a2a70);
+	if (b.y >= 0.0 && b.y < 6.0 && abs(b.x) < 1.5 + b.y * 0.5) col = b.x < 0.0 ? hex(0xe0e8ee) : hex(0x8a94a0);
+	if (b.y >= 6.0 && b.y < 7.0 && abs(b.x) < 1.0) col = hex(0x6a7480);
+	return vec4(col, 1.0);
+}
+
 void fragment() {
 	vec2 t = floor(UV * grid);
-	vec4 c = style == 1 ? neon(t, grid) : style == 2 ? salvage(t, grid) : style == 3 ? royal(t, grid) : house(t, grid);
+	vec4 c = style == 1 ? neon(t, grid) : style == 2 ? salvage(t, grid) : style == 3 ? royal(t, grid) : style == 4 ? spectral(t, grid) : house(t, grid);
 	ALBEDO = c.rgb;
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5; // cut, not blended: the lettering sorts cleanly in front

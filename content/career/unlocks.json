@@ -57,6 +57,24 @@
       }
     },
     {
+      "id": "league.spectral",
+      "name": "Spectral League",
+      "content_set": "spectral",
+      "access": [
+        "gate.house_champion",
+        "gate.neon_champion",
+        "gate.salvage_champion",
+        "gate.royal_champion"
+      ],
+      "access_count": 3,
+      "championship": {
+        "gates": [
+          "gate.spectral_champion"
+        ],
+        "text": "Spectral League champion trophy for the Clubhouse shelf."
+      }
+    },
+    {
       "id": "league.house_campaign",
       "name": "House Campaign",
       "content_set": "campaign",
@@ -182,6 +200,31 @@
       "name": "Royal League champion"
     },
     {
+      "id": "gate.hush_cleared",
+      "kind": "boss",
+      "name": "The Hush cleared"
+    },
+    {
+      "id": "gate.winter_widow_cleared",
+      "kind": "boss",
+      "name": "The Winter Widow cleared"
+    },
+    {
+      "id": "gate.wisp_cleared",
+      "kind": "boss",
+      "name": "Wisp cleared"
+    },
+    {
+      "id": "gate.spectral_champion_cleared",
+      "kind": "boss",
+      "name": "The Spectral champion cleared"
+    },
+    {
+      "id": "gate.spectral_champion",
+      "kind": "championship",
+      "name": "Spectral League champion"
+    },
+    {
       "id": "gate.mastery_spare_hand",
       "kind": "mastery",
       "name": "Spare Hand"
@@ -240,6 +283,21 @@
       "id": "gate.mastery_crown_jewels",
       "kind": "mastery",
       "name": "Crown Jewels"
+    },
+    {
+      "id": "gate.mastery_echo_chamber",
+      "kind": "mastery",
+      "name": "Echo Chamber"
+    },
+    {
+      "id": "gate.mastery_unbroken_silence",
+      "kind": "mastery",
+      "name": "Unbroken Silence"
+    },
+    {
+      "id": "gate.mastery_last_light",
+      "kind": "mastery",
+      "name": "Last Light"
     }
   ],
   "objectives": [
@@ -398,6 +456,45 @@
         "gate.mastery_crown_jewels"
       ],
       "reward": "Crown Jewels ribbon for the trophy shelf; the Signet Pin, Regalia and Royal Mint join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.echo_chamber",
+      "name": "Echo Chamber",
+      "text": "Retrigger pins 25 times across your Career.",
+      "metric": "retriggers",
+      "threshold": 25,
+      "scope": "career",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_echo_chamber"
+      ],
+      "reward": "Echo Chamber ribbon for the trophy shelf; the Echo Pin, Choir and Bell Tower join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.unbroken_silence",
+      "name": "Unbroken Silence",
+      "text": "Strike three times under Silence in one run.",
+      "metric": "silence_strikes",
+      "threshold": 3,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_unbroken_silence"
+      ],
+      "reward": "Unbroken Silence ribbon for the trophy shelf; Second Echo, Vow of Silence and Stillness join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.last_light",
+      "name": "Last Light",
+      "text": "Make five spares under Fading in one run.",
+      "metric": "fading_spares",
+      "threshold": 5,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_last_light"
+      ],
+      "reward": "Last Light ribbon for the trophy shelf; the Ghost Ball, Ember and Wick join the shop pool from your next run."
     }
   ],
   "counters": {

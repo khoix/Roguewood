@@ -22,6 +22,8 @@ const LINES := {
 		"One person's scrap is another's strike.", "Someone sold the pinsetter. Someone else bought it back.", "Mind the sparks. They bite."],
 	"royal": ["The Herald is practising your name.", "Lord Tally is counting the counters.", "Mind the carpet. It's older than the kingdom.",
 		"The Duchess will see you shortly.", "Bow to the head pin. It insists.", "The crown jewels are on loan to the pins."],
+	"spectral": ["The Hush asks that you knock quietly.", "Wisp has borrowed the lane lights again.", "Dusting the sheets off the pinsetter.",
+		"The Winter Widow keeps the thermostat at frost.", "The pins were here before you. Long before.", "If the ball rolls back on its own, let it."],
 }
 const LINE_TIME := 10.0 # owner, 2026-12-10: "give 10 seconds for each quote"
 
