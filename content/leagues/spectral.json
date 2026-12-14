@@ -34,7 +34,7 @@
       "name": "Spectral Kit",
       "unlock": "initial",
       "pins": [
-        "pin.ruby",
+        "pin.wood",
         "pin.wood",
         "pin.wood",
         "pin.wood",
@@ -54,7 +54,7 @@
         "ball.spare_ball"
       ],
       "money": 6,
-      "note": "Interim (E17-L05): shipped items only, until Spectral's initial ball lands; then reworked from the League's own items as KIT-2 did (owner, 2026-12-08). Its pins stay shipped ones: all four Spectral pins are locked (the 16-of-32 initial pin target)."
+      "note": "Interim until W19-12 reworks it from Spectral's own items, as KIT-2 did (owner, 2026-12-08). E22-L05's balance check (owner, 2026-12-14): ten Wood pins, the Ruby head pin removed; with the Ruby, accurate players who bought nothing cleared Division 2 in 58% of runs (budget 15% or less)."
     },
     {
       "id": "kit.seance",

@@ -58,9 +58,11 @@ static func run() -> Array[String]:
 		"rival.wisp", "rival.hush", "rival.winter_widow_champion"], "the Hush, the Winter Widow and Wisp recur; the champion is last", failures)
 	var seance: Dictionary = spectral.kits[1]
 	_expect(spectral.kits.size() == 2 and spectral.kit.id == "kit.spectral" and spectral.kit.unlock == "initial"
+		and spectral.kit.pins == ["pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood"]
+		and spectral.kit.deck.count("ball.echo") == 2 and spectral.kit.deck.count("ball.hook") == 2 and spectral.kit.deck.count("ball.spare_ball") == 2 and int(spectral.kit.money) == 6
 		and seance.id == "kit.seance" and seance.unlock == "gate.spectral_champion"
 		and spectral.kits.all(func(k): return ContentSet.validate_kit(k, spectral.catalogue).is_empty()),
-		"the Spectral Kit is initial and the Séance Kit waits for the title (interim loadouts until W19-12)", failures)
+		"the Spectral Kit (ten Wood pins after the balance check, owner 2026-12-14; two Echo, Hook and Spare Balls; $6) is initial and the Séance Kit waits for the title (interim loadouts until W19-12)", failures)
 	var items := {}
 	for item in spectral.catalogue.items:
 		items[item.id] = item

@@ -86,8 +86,8 @@ func _run() -> void:
 	deck.sort()
 	var rack: Array = range(1, 11).map(func(p): return lab.run.rack[p].item_id)
 	_check(scene.session.league_id == "league.spectral" and scene.session.kit_id == "kit.spectral" and lab.run.money == 6
-		and deck == ["ball.echo", "ball.echo", "ball.hook", "ball.hook", "ball.spare_ball", "ball.spare_ball"] and rack[0] == "pin.ruby" and rack.count("pin.wood") == 9,
-		"the attempt starts with the Spectral Kit (interim until W19-12): %s, %s and $%d" % [str(deck), str(rack), lab.run.money])
+		and deck == ["ball.echo", "ball.echo", "ball.hook", "ball.hook", "ball.spare_ball", "ball.spare_ball"] and rack.count("pin.wood") == 10,
+		"the attempt starts with the Spectral Kit (interim until W19-12; ten Wood pins, owner 2026-12-14): %s, %s and $%d" % [str(deck), str(rack), lab.run.money])
 	_check(SPECTRAL_REWARDS.all(func(id): return not _in_pool(id)), "the six rival and title rewards are not in a first attempt's pool")
 	_check(_in_pool("ball.wraith") and _in_pool("charm.haunting") and _in_pool("shop_upgrade.clairvoyance"), "Spectral's initial items are in the pool")
 	await _focus_accept(scene.options)
