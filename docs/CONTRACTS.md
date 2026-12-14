@@ -372,7 +372,7 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 **E22-L05 (the Spectral League live, W19-11):**
 - **Content set `spectral`:** content/leagues/spectral.json on the production catalogue and registry (`league.spectral`, fifth on the board; `access` the four earlier titles with `access_count` 3; its title is `gate.spectral_champion`). `ContentSet.LEAGUES` adds it; `ContentSet.PENDING` is empty; `Bootstrap.PENDING_LEAGUES` holds only the Foundry League.
 - **Gates:** `gate.hush_cleared`, `gate.winter_widow_cleared`, `gate.wisp_cleared`, `gate.spectral_champion_cleared`, `gate.spectral_champion`, and the three mastery gates (`gate.mastery_echo_chamber`, `gate.mastery_unbroken_silence`, `gate.mastery_last_light`) with their goals. Every fixture registry mirrors them (lab excepted).
-- **The Spectral and Séance Kits** landed from E17-D29 (`landed_in` E22-L05), interim loadouts until W19-12; `kit.seance` is a championship item on `gate.spectral_champion`.
+- **The Spectral and Séance Kits** landed from E17-D29 (`landed_in` E22-L05); `kit.seance` is a championship item on `gate.spectral_champion`. W19-12 (owner, 2026-12-14): the Spectral Kit is ten Wood pins, two Wraith, two Hook and two Spare Balls and $6; the Séance Kit is Frost Pins at 2 and 3, two Revenant and two Wraith Balls and $6.
 - **League sign style 4** (`spectral`) in assets/leagues/league_sign.gd and .gdshader.
 - **`LeagueTheme.FIXTURE_THEMES`** maps `league.spectral_c34` to `league.spectral`.
 - **assets/items/spectral/spectral_identity.gdshader:** `identity` 0 Frost Pin, 1 Phantom Pin, 2 Bell Pin, 3 Revenant Ball, 4 Spectre Ball.

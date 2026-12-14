@@ -215,13 +215,12 @@ static func _spectral(specs: Array, roster: Dictionary, ahead: Dictionary, catal
 		items[item.id] = item
 	var kit: Dictionary = spectral.kits[0]
 	_expect(spectral.kits.size() == 2 and kit.id == "kit.spectral" and kit.unlock == "initial" and items.get("kit.spectral", {}).get("category") == "kit"
-		and kit.pins.size() == 10 and kit.deck.count("ball.echo") == 2 and int(kit.money) == 6
+		and kit.pins.size() == 10 and kit.deck.count("ball.wraith") == 2 and int(kit.money) == 6
 		and (kit.pins + kit.deck).all(func(id): return catalogue.items.any(func(i): return i.id == id and i.unlock.kind == "initial")),
-		"the Spectral Kit is initial and racks only shipped items available from the start (interim until Spectral's initial ball)", failures)
+		"the Spectral Kit is initial and carries only items available from the start, Spectral's Wraith Ball among them (W19-12)", failures)
 	var seance: Dictionary = spectral.kits[1]
-	_expect(seance.id == "kit.seance" and seance.unlock == "gate.spectral_champion" and items.get("kit.seance", {}).get("category") == "kit"
-		and seance.pins.size() == 10 and (seance.pins + seance.deck).all(func(id): return catalogue.items.any(func(i): return i.id == id)),
-		"the Séance Kit waits for the Spectral title (interim loadout until W19-12)", failures)
+	_expect(_title_kit(seance, "kit.seance", "gate.spectral_champion", ["gate.hush_cleared", "gate.winter_widow_cleared", "gate.wisp_cleared"], catalogue, items),
+		"the Séance Kit waits for the Spectral title and carries only items its bosses unlock (W19-12: the Winter Widow's Frost Pins, the Hush's Revenant Balls)", failures)
 	for lane in ["lane_condition.mirror", "lane_condition.ghost_line"]:
 		_expect(items.get(lane, {}).get("category") == "lane_condition", "%s is an authored lane condition" % lane, failures)
 	for rule in ["boss_rule.charm_freeze", "boss_rule.silence", "boss_rule.fading"]:

@@ -49,12 +49,12 @@
    "id": "kit.spectral",
    "landed_in": "E22-L05",
    "design": {
-    "trigger": "Start a Spectral League attempt with a Ruby Pin at the head and nine Wood pins, a deck of two Echo Balls, two Hook Balls and two Spare Balls (the House Ball is always available) and $6. Interim loadout: reworked from Spectral's initial items when they land (KIT-2's rule).",
+    "trigger": "Start a Spectral League attempt with ten Wood pins, a deck of two Wraith Balls, two Hook Balls and two Spare Balls (the House Ball is always available) and $6. W19-12 (owner, 2026-12-14): Spectral's initial Wraith Ball (KIT-2's rule); the Ruby head pin went at E22-L05's balance check.",
     "primitives": [
      "kit.loadout"
     ],
     "pool": "Starting kit: chosen on the League Board for the Spectral League; available when the League opens (any three of the House, Neon, Salvage and Royal titles).",
-    "presentation_needs": "A kit card of a pale rack with a ruby head pin and echo rings; the binder shows its loadout.",
+    "presentation_needs": "A kit card of a pale rack with Wraith Balls and echo rings; the binder shows its loadout.",
     "asset_ids": {
      "icon": "icon.kit.spectral",
      "card": "card.kit.spectral",
@@ -69,12 +69,12 @@
    "id": "kit.seance",
    "landed_in": "E22-L05",
    "design": {
-    "trigger": "Start a Spectral League attempt with a Ruby Pin at the head, Anchor Pins at 7 and 10 and seven Wood pins, a deck of two Echo Balls and two Hammer Balls and $10. Interim loadout: at E22-L05 it racks the rivals' unlocked pins (Frost and Phantom) and Revenant Balls, as KIT-2 did for the other title kits.",
+    "trigger": "Start a Spectral League attempt with Frost Pins at 2 and 3 and eight Wood pins, a deck of two Revenant Balls and two Wraith Balls and $6. W19-12 (owner, 2026-12-14): the rivals' items (the Winter Widow's Frost Pin, the Hush's Revenant Ball), as KIT-2 did for the other title kits.",
     "primitives": [
      "kit.loadout"
     ],
     "pool": "Starting kit: unlocked by the Spectral League title (gate.spectral_champion); E22-L05 registered the gate.",
-    "presentation_needs": "A kit card of a séance table with candles and the corner Anchors; the binder shows its loadout.",
+    "presentation_needs": "A kit card of a séance table with candles, two Frost Pins and the Revenant Balls; the binder shows its loadout.",
     "asset_ids": {
      "icon": "icon.kit.seance",
      "card": "card.kit.seance",
