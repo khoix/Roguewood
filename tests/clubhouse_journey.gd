@@ -552,7 +552,7 @@ func _stage_one_clubhouse() -> void:
 	root.size = PORTRAIT
 	for i in 6: await process_frame
 	await _focus_accept(club.filter_button("charm"))
-	_check(club.category == "charm" and club.binder_grid.get_child_count() == 76, "the Charms filter shows the seventy-six Charms (Salvage's twelve and Royal's twelve included, E22-L04)")
+	_check(club.category == "charm" and club.binder_grid.get_child_count() == 89, "the Charms filter shows the eighty-nine Charms (Salvage's, Royal's and Spectral's included, E22-L05)")
 	# UI-90: the cards near the screen get their pictures a few a frame; those far
 	# down the page wait until they are scrolled near.
 	for i in 12: await process_frame
@@ -623,9 +623,13 @@ func _stage_one_clubhouse() -> void:
 	await _assist_on()
 	await _division_one()
 	await _division_two()
+	# E22-L05: the Charms the shop happened to offer (Spectral's items joined the pool),
+	# not a fixed one: whichever were owned in the win.
+	var owned: Array = lab.run.charms.map(func(e): return e.item_id)
 	await _back_to_clubhouse()
 	await _tab("binder")
-	_check(_state("pin.wood") == "mastered" and _state("ball.echo") == "mastered" and _state("charm.plumb_line") == "mastered", "cards owned in the win are Mastered")
+	_check(_state("pin.wood") == "mastered" and _state("ball.echo") == "mastered" and not owned.is_empty() and owned.all(func(id): return _state(id) == "mastered"),
+		"cards owned in the win are Mastered (Charms %s)" % str(owned))
 	_check(_state("charm.encore") == "available" and _state("charm.standing_order") == "available" and _state("charm.gold_rush") == "available",
 		"both unlocks and never-owned cards are Available")
 	await _focus_accept(club.filter_button(""))
