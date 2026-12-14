@@ -46,40 +46,40 @@
         "pin.wood"
       ],
       "deck": [
-        "ball.echo",
-        "ball.echo",
+        "ball.wraith",
+        "ball.wraith",
         "ball.hook",
         "ball.hook",
         "ball.spare_ball",
         "ball.spare_ball"
       ],
       "money": 6,
-      "note": "Interim until W19-12 reworks it from Spectral's own items, as KIT-2 did (owner, 2026-12-08). E22-L05's balance check (owner, 2026-12-14): ten Wood pins, the Ruby head pin removed; with the Ruby, accurate players who bought nothing cleared Division 2 in 58% of runs (budget 15% or less)."
+      "note": "W19-12 (owner, 2026-12-14, from Claude's probes): Spectral's only initial item of its own that a kit can carry is the Wraith Ball, so the rack stays ten Wood pins (E22-L05's balance check: with a Ruby head pin, accurate players who bought nothing cleared Division 2 in 58% of runs, budget 15% or less). Two Wraith, two Hook and two Spare Balls, $6: accurate title 17%, no-buy Division 2 10%, average Division 3 60%, novice Division 1 53%."
     },
     {
       "id": "kit.seance",
       "name": "Séance Kit",
       "unlock": "gate.spectral_champion",
       "pins": [
-        "pin.ruby",
+        "pin.wood",
+        "pin.frost",
+        "pin.frost",
         "pin.wood",
         "pin.wood",
         "pin.wood",
         "pin.wood",
         "pin.wood",
-        "pin.anchor",
         "pin.wood",
-        "pin.wood",
-        "pin.anchor"
+        "pin.wood"
       ],
       "deck": [
-        "ball.echo",
-        "ball.echo",
-        "ball.hammer",
-        "ball.hammer"
+        "ball.revenant",
+        "ball.revenant",
+        "ball.wraith",
+        "ball.wraith"
       ],
-      "money": 10,
-      "note": "Spectral's title kit (owner, 2026-12-11: two kits, twelve in all). Interim from shipped items; W19-12 (as KIT-2) racks the rivals' unlocked pins (Frost and Phantom) and Revenant Balls, as KIT-2 did for the other title kits."
+      "money": 6,
+      "note": "Spectral's title kit (owner, 2026-12-11: two kits, twelve in all). W19-12 (owner, 2026-12-14, from Claude's probes): Frost Pins at 2 and 3 (the Winter Widow's), two Revenant Balls (the Hush's) and two Wraith Balls, $6. Accurate players with the title: title 20%, no-buy Division 2 13% (the Tournament Kit 23%/10% and the Afterglow Kit 27%/13% in Spectral)."
     }
   ],
   "championship": {

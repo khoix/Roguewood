@@ -6238,10 +6238,10 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Two Echo Balls in the deck: Their repeats are silenced by the Hush and the Widow's champion, so the kit must find Value that pays once.",
+      "downside": "Ten plain Wood pins, and the Wraith Balls repeat only the last pin down: The Hush and the Widow's champion silence their repeats.",
       "synergy_tags": [
         "retrigger",
-        "echo",
+        "order",
         "spectral"
       ],
       "incompatibilities": [],
@@ -6285,10 +6285,10 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Four ball cards instead of six, and Anchor pins in the back corners that pay only if they stay standing.",
+      "downside": "Four ball cards instead of six, and the Frost Pins pay their bonus only to the second ball.",
       "synergy_tags": [
         "retrigger",
-        "standing",
+        "spare",
         "spectral"
       ],
       "incompatibilities": [],

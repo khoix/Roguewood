@@ -59,10 +59,12 @@ static func run() -> Array[String]:
 	var seance: Dictionary = spectral.kits[1]
 	_expect(spectral.kits.size() == 2 and spectral.kit.id == "kit.spectral" and spectral.kit.unlock == "initial"
 		and spectral.kit.pins == ["pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood"]
-		and spectral.kit.deck.count("ball.echo") == 2 and spectral.kit.deck.count("ball.hook") == 2 and spectral.kit.deck.count("ball.spare_ball") == 2 and int(spectral.kit.money) == 6
+		and spectral.kit.deck.count("ball.wraith") == 2 and spectral.kit.deck.count("ball.hook") == 2 and spectral.kit.deck.count("ball.spare_ball") == 2 and int(spectral.kit.money) == 6
 		and seance.id == "kit.seance" and seance.unlock == "gate.spectral_champion"
+		and seance.pins == ["pin.wood", "pin.frost", "pin.frost", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood"]
+		and seance.deck.count("ball.revenant") == 2 and seance.deck.count("ball.wraith") == 2 and seance.deck.size() == 4 and int(seance.money) == 6
 		and spectral.kits.all(func(k): return ContentSet.validate_kit(k, spectral.catalogue).is_empty()),
-		"the Spectral Kit (ten Wood pins after the balance check, owner 2026-12-14; two Echo, Hook and Spare Balls; $6) is initial and the Séance Kit waits for the title (interim loadouts until W19-12)", failures)
+		"W19-12 (owner, 2026-12-14): the Spectral Kit (ten Wood pins; two Wraith, Hook and Spare Balls; $6) is initial and the Séance Kit (Frost Pins at 2 and 3; two Revenant and two Wraith Balls; $6) waits for the title", failures)
 	var items := {}
 	for item in spectral.catalogue.items:
 		items[item.id] = item
