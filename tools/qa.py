@@ -610,7 +610,9 @@ def run(args, marker=None, log_path=None, timeout=120):
 # E22-L03-ART: reserve 5 MB for Salvage painted rooms/trophy; export measurement pending binding.
 # MUSIC-LOAD (W18-10): the League tracks left the pack (17.05 MB, fetched beside it,
 # tools/web_music.py); the budget comes down with them, from 60 MB.
-WEB_PCK_BUDGET_MB = 45
+# G12 (owner, 2026-12-14): a soft limit of 50 MB, never a failure. Over it, `web` still
+# passes; its PASS line, and a local run's own warning, say so (CI does not fail on size).
+WEB_PCK_BUDGET_MB = 40
 PASS_NOTE = "" # WEB-SIZE: what a command adds to its PASS line
 
 
@@ -634,7 +636,8 @@ def web_journey(exe, inject_failure):
     global PASS_NOTE
     PASS_NOTE = " · index.pck %.2f MB of %d MB (%s bytes)" % (pck_mb, WEB_PCK_BUDGET_MB, format(sizes.get("index.pck", 0), ","))
     if pck_mb > WEB_PCK_BUDGET_MB:
-        raise RuntimeError("index.pck is %.1f MB, over the %d MB Web budget (PACK-A): check tools/web_textures.py --check, or raise WEB_PCK_BUDGET_MB with the art that needs it" % (pck_mb, WEB_PCK_BUDGET_MB))
+        PASS_NOTE += " · OVER the %d MB soft limit" % WEB_PCK_BUDGET_MB
+        print("WARNING: index.pck is %.1f MB, over the %d MB soft limit (G12): check tools/web_textures.py --check, or raise WEB_PCK_BUDGET_MB with the art that needs it" % (pck_mb, WEB_PCK_BUDGET_MB))
 
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args):
