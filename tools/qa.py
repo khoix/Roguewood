@@ -612,7 +612,7 @@ def run(args, marker=None, log_path=None, timeout=120):
 # tools/web_music.py); the budget comes down with them, from 60 MB.
 # G12 (owner, 2026-12-14): a soft limit of 50 MB, never a failure. Over it, `web` still
 # passes; its PASS line, and a local run's own warning, say so (CI does not fail on size).
-WEB_PCK_BUDGET_MB = 40
+WEB_PCK_BUDGET_MB = 50
 PASS_NOTE = "" # WEB-SIZE: what a command adds to its PASS line
 
 
