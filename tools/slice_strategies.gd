@@ -131,14 +131,24 @@ const ROYAL_SHARED := ["strike_chain", "house_only", "random_buyer"]
 const ROYAL_MODEL := {"inlay_curve_scale": 0.5, "crowned_strike": -0.06, "straight_balls": ["ball.scepter"]}
 const ROYAL_GATES := ["gate.lord_tally_cleared", "gate.herald_cleared", "gate.duchess_cleared", "gate.royal_champion_cleared", "gate.royal_champion"]
 
-## Spectral builds (E22-L05): an echo rack that pays for retriggers (Wraith and Echo
-## Balls, Haunting, Reflection) and an order rack of Marble Pins with Last Rites and
-## the Fading Charms (Second Sight, Vigil), which Silence cannot stop.
+## Spectral builds (E22-L05; corrected in W19-12a, G14): an echo rack that pays for
+## repeats (Marble Pins at the front for the Wraith and Echo Balls to repeat, Haunting,
+## Reflection, Requiem) and a second-ball rack that pays when a frame is not a strike
+## (Second Sight, Vigil), both throwing the kit's Spare Ball on roll 2. The first
+## versions (W19-11) put Last Rites, which pays only when the head pin falls last, into
+## strike builds, and carried nothing for the repeats to pay on. Named builds buy only
+## their own Charms and pins and reroll for them, so they buy little; `spectral_first`
+## is the theme as a player follows it: any of Spectral's items it is offered and has
+## room for (SPECTRAL_THEME: its Charms, pins, balls and ball mods; the simulation plays
+## no consumable or shop upgrade), and otherwise what the random buyer would buy.
+const SPECTRAL_THEME := ["ball.revenant", "pin.frost", "pin.phantom", "charm.requiem", "ball.spectre", "pin.bell", "ball.wraith", "ball_mod.phase_coat", "charm.haunting", "charm.reflection", "charm.last_rites", "charm.second_sight", "charm.vigil", "pin.echo", "charm.choir", "charm.bell_tower", "ball_mod.second_echo", "charm.vow_of_silence", "charm.stillness", "ball.ghost", "charm.ember", "charm.wick", "charm.ouija_ball"]
 const SPECTRAL_STRATEGIES := {
-	"spectral_echo": {"pins": {}, "charms": ["charm.haunting", "charm.reflection", "charm.last_rites", "charm.flat_bonus", "charm.finisher"],
-		"balls": ["ball.wraith", "ball.echo", "ball.house"], "spin": false, "plan": "strike"},
-	"spectral_order": {"pins": {"pin.marble": [1, 2, 3]}, "charms": ["charm.last_rites", "charm.second_sight", "charm.vigil", "charm.flat_bonus", "charm.finisher"],
-		"balls": ["ball.wraith", "ball.hammer", "ball.house"], "spin": false, "plan": "strike"},
+	"spectral_echo": {"pins": {"pin.marble": [1, 2, 3]}, "charms": ["charm.haunting", "charm.reflection", "charm.requiem", "charm.flat_bonus", "charm.finisher"],
+		"balls": ["ball.wraith", "ball.echo", "ball.house"], "roll2_balls": ["ball.spare_ball"], "spin": false, "plan": "strike"},
+	"spectral_order": {"pins": {"pin.marble": [1, 2, 3]}, "charms": ["charm.second_sight", "charm.vigil", "charm.flat_bonus", "charm.finisher", "charm.reflection"],
+		"balls": ["ball.wraith", "ball.house"], "roll2_balls": ["ball.spare_ball"], "spin": false, "plan": "strike"},
+	"spectral_first": {"random": true, "theme": SPECTRAL_THEME, "pins": {}, "charms": [], "balls": ["ball.spectre", "ball.wraith", "ball.echo", "ball.house"],
+		"roll2_balls": ["ball.revenant", "ball.spare_ball"], "spin": false, "plan": "strike"},
 }
 const SPECTRAL_SHARED := ["strike_chain", "house_only", "random_buyer"]
 ## How Spectral's lanes shift the ordinary-player model (synthetic, provisional): past
@@ -276,7 +286,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 			var reports: Array = []
 			var rack: Array = ALL.duplicate()
 			for roll_index in [1, 2]:
-				var ball := _pick_ball(strategy, deck, policy, league.rules())
+				var ball := _pick_ball(strategy, deck, policy, league.rules(), roll_index)
 				var spin: float = 0.6 if (strategy.spin or ball.item_id == "ball.hook") else 0.0
 				spin = RivalRules.constrain_launch(league.rules(), {"spin": spin}).spin
 				if not ball.uid.is_empty():
@@ -347,14 +357,15 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 		bucket[row.kind] = int(bucket.get(row.kind, 0)) + absi(int(row.amount))
 
 ## The strategy's ball for this roll from the hand ({uid, item_id}); House if none.
-static func _pick_ball(strategy: Dictionary, deck, policy: RandomNumberGenerator, rules: Array) -> Dictionary:
+## W19-12a: a build may name `roll2_balls` for the second ball (a Spare Ball on a spare).
+static func _pick_ball(strategy: Dictionary, deck, policy: RandomNumberGenerator, rules: Array, roll_index: int = 1) -> Dictionary:
 	var balls: Array = deck.options().filter(func(o): return o.kind == "ball")
-	if strategy.get("random", false):
+	if strategy.get("random", false) and not strategy.has("theme"):
 		balls = balls.filter(func(o): return RivalRules.ball_allowed(rules, o.item_id))
 		if balls.is_empty() or policy.randf() < 0.3:
 			return {"uid": "", "item_id": "ball.house"}
 		return balls[policy.randi_range(0, balls.size() - 1)]
-	var order: Array = strategy.balls.duplicate().filter(func(b): return RivalRules.ball_allowed(rules, b))
+	var order: Array = (strategy.get("roll2_balls", []) + strategy.balls if roll_index == 2 else strategy.balls).duplicate().filter(func(b): return RivalRules.ball_allowed(rules, b))
 	if RivalRules.spin_disabled(rules):
 		order.erase("ball.hook") # a Hook Ball cannot hook under Dead Straight
 	for wanted in order:
@@ -441,7 +452,10 @@ static func _shop(name: String, strategy: Dictionary, run, shop, policy: RandomN
 		var progress := true
 		while progress:
 			progress = false
-			for index in shop.offers.size():
+			var indices: Array = range(shop.offers.size())
+			if strategy.has("theme"): # W19-12a: the League's own items first
+				indices.sort_custom(func(a, b): return int(shop.offers[a].item_id in strategy.theme) > int(shop.offers[b].item_id in strategy.theme))
+			for index in indices:
 				var offer: Dictionary = shop.offers[index]
 				if offer.item_id.is_empty() or offer.sold or offer.price > run.money:
 					continue
@@ -451,7 +465,7 @@ static func _shop(name: String, strategy: Dictionary, run, shop, policy: RandomN
 				stats.bought[offer.item_id] = int(stats.bought.get(offer.item_id, 0)) + 1
 				bought = true
 				progress = true
-		if strategy.get("random", false) or bought or run.money < shop.reroll_cost(run) + 4:
+		if strategy.get("random", false) or strategy.has("theme") or bought or run.money < shop.reroll_cost(run) + 4:
 			break
 		shop.reroll(run)
 	_order_charms(run)
@@ -460,10 +474,18 @@ static func _target(strategy: Dictionary, run, item_id: String, policy: RandomNu
 	var options: Array = run.placements(item_id)
 	if options.is_empty():
 		return ""
+	var category: String = run.item(item_id).category
+	if item_id in strategy.get("theme", []):
+		# W19-12a: a theme build takes any of its League's items it has room for
+		for o in options:
+			if category == "pin" and String(o.target).begins_with("rack:") and run.rack[int(String(o.target).trim_prefix("rack:"))].item_id == "pin.wood":
+				return o.target
+			if category != "pin" and o.replaces.is_empty():
+				return o.target
+		return ""
 	if strategy.get("random", false):
 		var free: Array = options.filter(func(o): return o.replaces.is_empty())
 		return "" if free.is_empty() or policy.randf() < 0.5 else free[policy.randi_range(0, free.size() - 1)].target
-	var category: String = run.item(item_id).category
 	if category == "charm":
 		return "charm:new" if item_id in strategy.charms and options.any(func(o): return o.target == "charm:new") else ""
 	if category == "pin_mod" and strategy.get("mods", {}).has(item_id):
