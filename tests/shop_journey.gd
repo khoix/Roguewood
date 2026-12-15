@@ -8,7 +8,7 @@ extends SceneTree
 ## - a pin placement that moves the displaced pin to a reserve, and a workshop
 ##   modification attached to a chosen host;
 ## - a full slot: Cancel changes nothing, then an explicit replacement sells the old item;
-## - the removal service (with a cancelled attempt) and selling;
+## - selling (W19-12b retired the removal service);
 ## - buying then selling never makes money; the balance never goes negative;
 ## - the shop reflows for landscape (UI-2's three-column shelf).
 ## The next match then scores with what was bought, checked against an independent
@@ -602,21 +602,13 @@ func _full_slot() -> void:
 func _removal_and_sale() -> void:
 	var shop = lab.shop
 	var run = lab.run
-	var cards: int = run.cards.size()
-	var snapshot: Dictionary = run.to_dict()
-	await _focus_accept(lab.shop_panel.remove_button)
-	_check(lab.shop_panel.choice_sheet.visible and lab.shop_panel.choice_count() == cards, "removal lists every deck card")
-	await _focus_accept(lab.shop_panel.cancel_choice)
-	_check(run.to_dict() == snapshot, "a cancelled removal changes nothing")
-	var money: int = run.money
-	await _focus_accept(lab.shop_panel.remove_button)
-	await _focus_accept(lab.shop_panel.choice_button(0))
-	_check(run.cards.size() == cards - 1 and run.money == money - Economy.REMOVAL_PRICE, "removal takes a card for $3")
-	await _capture("removed")
+	# W19-12b (G17): no paid removal; selling is how a card leaves the deck.
+	_check(lab.shop_panel._main.find_children("RemoveCard", "Button", true, false).is_empty() and lab.shop_panel.get("remove_button") == null,
+		"the shop offers no Remove a Card")
 	# Selling: a sold card pays its sale value; a bought-then-sold card never profits.
 	var card_ref: String = "card:" + run.cards.keys()[0]
 	var value: int = run.sale_value(card_ref)
-	money = run.money
+	var money: int = run.money
 	# UI-5b: one Sell control opens a sheet of rows; the shop itself lists no Sell buttons.
 	var sellable: int = run.entries().filter(func(e): return run.can_sell(e.ref)).size()
 	_check(not lab.shop_panel.sell_sheet.visible and lab.shop_panel.sell_open.text == "Inventory"

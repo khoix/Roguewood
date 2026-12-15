@@ -102,7 +102,7 @@ The lab's card row plays the experimental deck (default) or direct selection (Op
 
 After a match's second frame, Next Rack pays the match (interest on the held balance, then $3) and opens the Pro Shop:
 - Five offers: Charm, Charm, Equipment, Tactical and Workshop.
-- Reroll, the $3 removal service, Sell buttons, and a choice sheet for placements and replacements, with Cancel.
+- Reroll, Sell buttons (the $3 removal service was retired in W19-12b, G17: selling also removes a card, and pays), and a choice sheet for placements and replacements, with Cancel.
 - Next Match recombines the deck with the purchases.
 
 The lab's rack, Charms, deck and modifications come from the run inventory, so purchases score in the next match. The journeys from J02 to J04 now leave the shop with Next Match.

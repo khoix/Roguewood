@@ -391,7 +391,6 @@ func _ready() -> void:
 	shop_panel.offset_bottom = -12.0
 	shop_panel.offer_pressed.connect(_on_offer)
 	shop_panel.reroll_pressed.connect(_on_reroll)
-	shop_panel.remove_pressed.connect(_on_remove)
 	shop_panel.sell_pressed.connect(_on_sell)
 	shop_panel.continue_pressed.connect(func():
 		var at := Time.get_ticks_usec()
@@ -2133,14 +2132,6 @@ func _on_choice(index: int) -> void:
 			_checkpoint("shop")
 			_refresh_shop()
 			spot_mended.emit(spot)
-		"remove":
-			var uid: String = choice.targets[index]
-			var removed: String = _names.get(run.cards[uid].item_id, "")
-			var errors: Array[String] = shop.remove_card(uid, run)
-			shop_message = ("Removed %s from the deck." % removed) if errors.is_empty() else "Can't remove: %s." % Sentence.cap(", ".join(errors))
-			if errors.is_empty():
-				_checkpoint("shop")
-			_refresh_shop()
 
 func _on_choice_cancelled() -> void:
 	var cancelled := _choice
@@ -2170,23 +2161,6 @@ func _on_reroll() -> void:
 	shop_message = "New offers." if errors.is_empty() else "Can't reroll: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty():
 		_checkpoint("shop") # paid and drawn: reloading cannot undo or repeat a reroll
-	_refresh_shop()
-
-func _on_remove() -> void:
-	if state != "shop" or not _choice.is_empty():
-		return
-	if run.money < Economy.REMOVAL_PRICE:
-		shop_message = "Can't remove: Insufficient funds."
-		_refresh_shop()
-		return
-	var targets: Array = []
-	for owned in run.entries():
-		if owned.ref.begins_with("card:"):
-			targets.append(owned.ref.trim_prefix("card:"))
-	_choice = {"kind": "remove", "targets": targets}
-	shop_panel.show_choices("Retire a card · $%d, no refund" % Economy.REMOVAL_PRICE,
-		targets.map(func(uid): return _ref_label("card:" + uid)),
-		targets.map(func(uid): return _choice_visual({"target": "card:" + uid, "replaces": "", "moves_to": ""}, "", "Remove")))
 	_refresh_shop()
 
 func _on_sell(ref: String) -> void:
@@ -2484,7 +2458,6 @@ func _refresh_shop_view() -> void:
 		"rack_line": slip_line, "upgrades": Upgrades.summary(run, _names) if not run.upgrades.is_empty() else ""}
 	shop_panel.show_view({"title": "Pro Shop", "summary": summary, "preview": _next_match_preview(), "preview_short": _next_match_short(), "next": _next_match_parts(), "money": run.money, "offers": offers,
 		"reroll_cost": shop.reroll_cost(run), "can_reroll": run.money >= shop.reroll_cost(run),
-		"removal_price": Economy.REMOVAL_PRICE, "can_remove": run.money >= Economy.REMOVAL_PRICE and not run.cards.is_empty(),
 		"rack": rack_text, "sellables": sellables, "payout": payout, "holdings": holdings,
 		"message": shop_message, "message_serial": shop_message_serial, "columns": 3, "landscape": size.x > size.y, "vision": shop_vision()})
 	money_changed.emit(run.money)
