@@ -33,6 +33,10 @@ func _run() -> void:
 	root.add_child(scene)
 	await process_frame
 	await _wait_for(func(): return scene.enter.has_focus(), "menu focus")
+	print("J03C39 fixture: four Fading spares in earlier runs")
+	scene.career.totals["fading_spares"] = 4
+	scene._save_career()
+	scene._load_career()
 	await _action("ui_accept")
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "throw lab ready")
 	lab = scene.lab
@@ -139,8 +143,13 @@ func _fading_wick() -> void:
 	await _focus_accept(lab.hud.intro_button)
 	await _wait_for(func(): return lab.state == "aim", "the Wisp's match ready")
 	_check(lab.division.rules() == ["boss_rule.fading"], "the Wisp plays Fading")
+	_check(not lab.career.mastery.has("mastery.last_light"), "four Fading spares leave Last Light open")
 	var spares := await _play_match("the Wisp", false, "spare", "c39_wick")
 	_check(spares > 0, "the Wisp: at least one spare under Fading (%d)" % spares)
+	var saved: Dictionary = scene.store.read("career").payload
+	_check(saved.mastery.get("mastery.last_light", {}).get("career_attempt", -1) == lab.career_attempt
+		and saved.unlocked.count("gate.mastery_last_light") == 1 and "gate.mastery_last_light" not in lab.shop.unlocked,
+		"Wisp's spare banks Last Light for this run while its shop pool stays fixed")
 
 ## Plays the rival's match out, every frame checked: a Wraith Ball armed (`wraith`) for a
 ## strike, or a House Ball leave and its cleanup for a spare. Returns how many frames

@@ -106,6 +106,10 @@ func _stage_one() -> void:
 	await _wait_for(func(): return scene.screen == "menu" and scene.continue_button.visible, "back in the Clubhouse, run 1 saved")
 	lab = null # freed with the run
 	for i in 40: await process_frame # the settings save within half a second
+	# Old Careers recorded lifetime Fading spares without granting Last Light.
+	print("JDATA fixture: a pre-fix Career with six Fading spares and no Last Light")
+	scene.career.totals["fading_spares"] = 6
+	scene._save_career()
 	await _open_page()
 	await _capture("jdata_page")
 	if FileAccess.file_exists(_export_path()): DirAccess.remove_absolute(_export_path())
@@ -146,6 +150,9 @@ func _stage_two() -> void:
 	await _choose(_export_path())
 	await _tap(scene.data_import)
 	await _wait_for(func(): return not scene.club_menu.visible and scene.continue_button.visible, "the imported run is offered")
+	_check(scene.career.mastery.get("mastery.last_light", {}).get("career_attempt", -1) == 0
+		and scene.store.read("career").payload.unlocked.count("gate.mastery_last_light") == 1,
+		"import immediately credits and saves prior Fading spares without attributing the award to this run")
 	_check(int(scene.career.attempts) == 1 and scene.continue_button.text.contains("Run 1") and is_equal_approx(float(scene.throw_settings.sensitivity), 1.3)
 		and scene.notice.text.contains("imported"), "Replace My Data: the Career, run 1 and the setting are this game's (%s; %s)" % [scene.continue_button.text, scene.notice.text])
 	await _capture("jdata_imported")
@@ -156,6 +163,9 @@ func _stage_three() -> void:
 	await _focus_accept(scene.continue_button)
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "the imported run resumes", ROLL_FRAMES)
 	_check(int(scene.session.attempt) == 1, "Continue resumes the imported run 1")
+	_check(scene.career.unlocked.count("gate.mastery_last_light") == 1 and int(scene.career.totals.fading_spares) == 6
+		and "gate.mastery_last_light" not in scene.lab.shop.unlocked,
+		"after restarting, Last Light is held once and the resumed shop keeps its original pool")
 	await _focus_accept(scene.back)
 	await _wait_for(func(): return scene.screen == "menu", "back in the Clubhouse")
 	# Landscape: the menu with Player Data, and its page, fit the screen.

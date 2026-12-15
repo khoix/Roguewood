@@ -1057,6 +1057,8 @@ func _save_career() -> void:
 func _load_career() -> void:
 	var read: Dictionary = store.read("career")
 	career = CareerProfile.normalized(read.payload) if read.ok else CareerProfile.fresh()
+	if read.ok and career_graph.errors.is_empty() and CareerProfile.credit_prior_totals(career, career_graph.objectives):
+		_save_career()
 	if not read.notice.is_empty():
 		save_notice = read.notice
 	var unknown: Array = CareerProfile.unknown_ids(career, career_graph)

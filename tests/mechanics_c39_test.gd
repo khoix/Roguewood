@@ -19,6 +19,9 @@ const ScoreLog = preload("res://src/rules/score_log.gd")
 const CardView = preload("res://src/presentation/card_view.gd")
 const ItemPhysics = preload("res://src/simulation/item_physics.gd")
 const CareerProfile = preload("res://src/persistence/career_profile.gd")
+const DivisionRun = preload("res://src/rules/division_run.gd")
+const Inventory = preload("res://src/rules/run_inventory.gd")
+const Shop = preload("res://src/rules/shop.gd")
 const UnlockGraph = preload("res://src/career/unlock_graph.gd")
 const C36 = preload("res://tests/mechanics_c36_test.gd")
 const ALL := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -161,6 +164,18 @@ static func _goals(failures: Array[String]) -> void:
 	done = CareerProfile.bank_frame(career, 4, 1, stats.call({"fading": true}, "spare"), at.call("league.spectral"), [light]).completed
 	_expect(not done.is_empty(), "the fifth, in a later run, completes it", failures)
 	_expect("gate.mastery_last_light" in career.unlocked, "and opens its gate", failures)
+	_expect(not CareerProfile.credit_prior_totals(career, goals) and career.mastery[light.id].career_attempt == 4,
+		"loading an earned Last Light leaves the award with its original run", failures)
+	var league := ContentSet.load_set("spectral")
+	var run = Inventory.create(league.catalogue, league.kit.pins, league.kit.deck, int(league.kit.money))
+	var shop = Shop.create(league.catalogue, 5)
+	shop.unlocked = career.unlocked.duplicate()
+	for id in ["charm.ember", "charm.wick", "ball.ghost"]:
+		shop.division = 1
+		_expect(shop.ineligibility(run.item(id), run) == ("later Division" if id == "ball.ghost" else ""),
+			"%s respects its earliest Division on the next run" % id, failures)
+		shop.division = 2
+		_expect(shop.ineligibility(run.item(id), run).is_empty(), "%s is eligible by Division 2" % id, failures)
 
 ## W19-12b (G16): a goal counted within one run must fit the most frames that run can
 ## play under its rule or lane. A match ends when its target is met, so this is the
@@ -168,24 +183,25 @@ static func _goals(failures: Array[String]) -> void:
 ## where a Spectral run has four such frames.
 const RULE_METRICS := {"fading_spares": "boss_rule.fading", "silence_strikes": "boss_rule.silence",
 	"one_and_done_strikes": "boss_rule.one_and_done", "rust_strikes": "boss_rule.rust", "two_tone_halves": "lane_condition.two_tone"}
-const LIVE_LEAGUES := ["house", "neon", "salvage", "royal", "spectral"]
 
 static func _frames_under(league: Dictionary, rule: String) -> int:
 	var frames := 0
 	for division in league.divisions:
-		var rules_of := {}
-		for rival in division.get("rivals", []):
-			rules_of[rival.id] = [rival.get("rule", "")] + rival.get("extra_rules", [])
-		for m in division.matches:
-			if rule in rules_of.get(m.get("rival", ""), []) or rule in m.get("lanes", []):
-				frames += int(division.frames_per_match)
+		var run = DivisionRun.create(division)
+		for index in division.matches.size():
+			run.match_index = index
+			var rules: Array = run.rules()
+			if rule == "boss_rule.fading" and "boss_rule.one_and_done" in rules:
+				continue # A single roll cannot produce a spare.
+			if rule in rules or rule == run.current().get("lane_condition", ""):
+				frames += run.frames_per_match()
 	return frames
 
 static func _reachable(failures: Array[String]) -> void:
 	var registry: Dictionary = Contracts.read_json("res://content/career/unlocks.json")
 	var most := {}
-	for id in LIVE_LEAGUES:
-		var league: Dictionary = Contracts.read_json("res://content/leagues/%s.json" % id)
+	for id in ContentSet.LEAGUES:
+		var league := ContentSet.load_set(id)
 		for metric in RULE_METRICS:
 			most[metric] = maxi(int(most.get(metric, 0)), _frames_under(league, RULE_METRICS[metric]))
 	_expect(most == {"fading_spares": 4, "silence_strikes": 8, "one_and_done_strikes": 6, "rust_strikes": 6, "two_tone_halves": 14},
@@ -195,8 +211,11 @@ static func _reachable(failures: Array[String]) -> void:
 		if goal.get("scope", "") != "attempt" or not RULE_METRICS.has(goal.get("metric", "")):
 			continue
 		checked += 1
-		_expect(int(goal.threshold) <= int(most[goal.metric]),
-			"%s asks %d %s in one run; a run allows %d" % [goal.id, int(goal.threshold), goal.metric, int(most[goal.metric])], failures)
+		var limit := int(most[goal.metric])
+		if goal.metric == "two_tone_halves":
+			limit = mini(2, limit) # Only distinct sides count.
+		_expect(int(goal.threshold) <= limit,
+			"%s asks %d %s in one run; a run allows %d" % [goal.id, int(goal.threshold), goal.metric, limit], failures)
 	_expect(checked >= 4, "the per-run rule goals are checked (%d)" % checked, failures)
 
 static func _echo_pin(catalogue: Dictionary, failures: Array[String]) -> void:

@@ -187,6 +187,18 @@ static func bank_frame(career: Dictionary, uid: int, frame_number: int, stats: D
 	for half in stats.get("halves", []):
 		if half not in tally.get("halves", []):
 			tally["halves"] = tally.get("halves", []) + [half]
+	_check_mastery(career, uid, objectives, out)
+	return out
+
+## Earlier Careers already counted Fading spares, even while Last Light required
+## five in a single run. Check cumulative goals on load, before the next shop
+## pool is frozen. As with v1 awards, uid 0 keeps old credit out of a resumed run.
+static func credit_prior_totals(career: Dictionary, objectives: Array) -> bool:
+	var out := {"completed": [], "gates": []}
+	_check_mastery(career, 0, objectives.filter(func(o): return o.scope == "career"), out)
+	return not out.completed.is_empty()
+
+static func _check_mastery(career: Dictionary, uid: int, objectives: Array, out: Dictionary) -> void:
 	for objective in objectives:
 		if career.mastery.has(objective.id) or not objective.prerequisites.all(func(g): return g in career.unlocked):
 			continue
@@ -196,7 +208,6 @@ static func bank_frame(career: Dictionary, uid: int, frame_number: int, stats: D
 			for gate in objective.gates:
 				if _award(career, gate, "mastery:" + objective.id, uid):
 					out.gates.append(gate)
-	return out
 
 ## An objective's progress: Career totals, or this attempt's tally (0 for another uid).
 static func progress(career: Dictionary, objective: Dictionary, uid: int) -> int:
