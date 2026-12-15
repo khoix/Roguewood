@@ -871,13 +871,17 @@ def _dispatch(args):
             kits = [kit["id"] for league in leagues for kit in json.loads((ROOT / "content/leagues" / (league + ".json")).read_text())["kits"]]
             jobs = [(league, kit, profile) for kit in kits for league in leagues for profile in profiles]
         artifact_dir.mkdir(parents=True, exist_ok=True)
+        # W19-12b (G15): the committed builds, in `balance` only, for the builds budget's profile.
+        builds = budgets.get("builds", {})
+        def builds_for(league, kit, profile):
+            return builds.get("strategies", {}).get(league, []) if not kit and profile == builds.get("profile") else []
         def simulate(job):
             league, kit, profile = job
             stem = "-".join(filter(None, (league, kit, profile)))
             report = artifact_dir / (stem + ".json")
             report.unlink(missing_ok=True)
             run([exe, "--headless", "--path", str(ROOT), "--script", "res://tools/slice_strategies.gd", "--", "--runs=%d" % budgets["runs"],
-                 "--content=" + league, "--profile=" + profile, "--only=smart,house_only,random_buyer", "--out=" + str(report),
+                 "--content=" + league, "--profile=" + profile, "--only=" + ",".join(["smart", "house_only", "random_buyer"] + builds_for(league, kit, profile)), "--out=" + str(report),
                  *(["--kit=" + kit] if kit else [])],
                 "ROGUEWOOD_SLICE_SIM_OK", artifact_dir / (stem + ".log"), timeout=1800)
             return job, json.loads(report.read_text())["summary"]["strategies"]
@@ -897,6 +901,18 @@ def _dispatch(args):
                 ok = value >= check.get("min", 0.0) and value <= check.get("max", 1.0)
                 line = "%s %s%s %s %s = %.2f (budget %s..%s)" % (league, kit + " " if kit else "", profile, check["strategy"], check["measure"], value, check.get("min", 0), check.get("max", 1))
                 lines.append(("PASS " if ok else ("FLAG " if kit else "FAIL ")) + line)
+                if not ok:
+                    failures.append(line)
+        if args.command == "balance" and builds:
+            for (league, kit, profile), strategies in sorted(results.items()):
+                if profile != builds["profile"]:
+                    continue
+                inside = [name for name in builds["strategies"].get(league, [])
+                          if builds.get("min", 0.0) <= measure(strategies[name], builds["measure"]) <= builds.get("max", 1.0)]
+                ok = len(inside) >= builds["at_least"]
+                line = "%s %s committed builds with %s in %s..%s: %d of %d (%s; at least %d)" % (league, profile, builds["measure"], builds.get("min", 0), builds.get("max", 1),
+                    len(inside), len(builds["strategies"].get(league, [])), ", ".join("%s %.2f" % (n, measure(strategies[n], builds["measure"])) for n in builds["strategies"].get(league, [])), builds["at_least"])
+                lines.append(("PASS " if ok else "FAIL ") + line)
                 if not ok:
                     failures.append(line)
         (artifact_dir / ("budgets.txt" if args.command == "balance" else "pairings.txt")).write_text("\n".join(lines) + "\n")

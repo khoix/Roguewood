@@ -147,7 +147,7 @@ const SPECTRAL_STRATEGIES := {
 		"balls": ["ball.wraith", "ball.echo", "ball.house"], "roll2_balls": ["ball.spare_ball"], "spin": false, "plan": "strike"},
 	"spectral_order": {"pins": {"pin.marble": [1, 2, 3]}, "charms": ["charm.second_sight", "charm.vigil", "charm.flat_bonus", "charm.finisher", "charm.reflection"],
 		"balls": ["ball.wraith", "ball.house"], "roll2_balls": ["ball.spare_ball"], "spin": false, "plan": "strike"},
-	"spectral_first": {"random": true, "theme": SPECTRAL_THEME, "pins": {}, "charms": [], "balls": ["ball.spectre", "ball.wraith", "ball.echo", "ball.house"],
+	"spectral_first": {"theme": SPECTRAL_THEME, "pins": {}, "charms": [], "balls": ["ball.spectre", "ball.wraith", "ball.echo", "ball.house"],
 		"roll2_balls": ["ball.revenant", "ball.spare_ball"], "spin": false, "plan": "strike"},
 }
 const SPECTRAL_SHARED := ["strike_chain", "house_only", "random_buyer"]
@@ -176,6 +176,7 @@ func _init() -> void:
 		if arg.begins_with("--profile="): profile_name = arg.get_slice("=", 1)
 		if arg.begins_with("--only="): only = Array(arg.get_slice("=", 1).split(","))
 		if arg.begins_with("--targets="): targets_path = arg.get_slice("=", 1)
+		if arg.begins_with("--build-reroll-floor="): BUILD_REROLL_FLOOR = int(arg.get_slice("=", 1)) # probes
 	var report := simulate(runs, unlocked, set_id, profile_name, only, targets_path, kit_id)
 	if report.is_empty():
 		printerr("unknown kit: " + kit_id)
@@ -343,6 +344,8 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 			_smart_shop(run, shop, catalogue, stats, int(strategy.get("reserve", 0)))
 		else:
 			_shop(name, strategy, run, shop, policy, stats)
+			if committed(name, strategy): # W19-12b (G15): then the rest as a thinking player would
+				_smart_shop(run, shop, catalogue, stats, 0, build_items(strategy), 1)
 		var dk := "D%d" % league.division_number()
 		stats.bought_by_division[dk] = int(stats.bought_by_division.get(dk, 0)) + stats.bought.values().reduce(func(a, n): return a + n, 0) - before_buys
 		league.next_match()
@@ -465,7 +468,7 @@ static func _shop(name: String, strategy: Dictionary, run, shop, policy: RandomN
 				stats.bought[offer.item_id] = int(stats.bought.get(offer.item_id, 0)) + 1
 				bought = true
 				progress = true
-		if strategy.get("random", false) or strategy.has("theme") or bought or run.money < shop.reroll_cost(run) + 4:
+		if strategy.get("random", false) or strategy.has("theme") or bought or run.money < shop.reroll_cost(run) + (BUILD_REROLL_FLOOR if committed(name, strategy) else 4):
 			break
 		shop.reroll(run)
 	_order_charms(run)
@@ -487,7 +490,14 @@ static func _target(strategy: Dictionary, run, item_id: String, policy: RandomNu
 		var free: Array = options.filter(func(o): return o.replaces.is_empty())
 		return "" if free.is_empty() or policy.randf() < 0.5 else free[policy.randi_range(0, free.size() - 1)].target
 	if category == "charm":
-		return "charm:new" if item_id in strategy.charms and options.any(func(o): return o.target == "charm:new") else ""
+		if item_id not in strategy.charms:
+			return ""
+		if options.any(func(o): return o.target == "charm:new"):
+			return "charm:new"
+		for o in options: # W19-12b: a full row gives up a Charm that is not the build's
+			if not String(o.replaces).is_empty() and run.entry_at(o.replaces).item_id not in strategy.charms:
+				return o.target
+		return ""
 	if category == "pin_mod" and strategy.get("mods", {}).has(item_id):
 		for spot in strategy.mods[item_id]:
 			for o in options:
@@ -496,12 +506,27 @@ static func _target(strategy: Dictionary, run, item_id: String, policy: RandomNu
 		return ""
 	if category == "pin" and strategy.pins.has(item_id):
 		for spot in strategy.pins[item_id]:
-			if run.rack[spot].item_id != "pin.wood":
+			if strategy.pins.has(run.rack[spot].item_id): # W19-12b: any pin but the build's gives way
 				continue
 			for o in options:
 				if o.target == "rack:%d" % spot:
 					return o.target
 	return ""
+
+## W19-12b (G15): a named build is a committed player, not a purist. Until W19-12b it
+## bought only its own short list and rerolled for it ($7–15 of items a run against the
+## smart buyer's $65–89), so no build won a title in any League. Now it buys its own
+## items first (a build Charm or pin may displace one that is not the build's), then
+## spends what is left as the smart buyer would, never displacing the build's items and
+## without a further reroll. The shared house_only and random_buyer stay as they were.
+## A committed build rerolls for its items only with this much more than the reroll in hand.
+static var BUILD_REROLL_FLOOR := 15 # the interest cap: below it a reroll costs interest too
+
+static func committed(name: String, strategy: Dictionary) -> bool:
+	return name != "house_only" and not strategy.get("smart", false) and not strategy.get("random", false)
+
+static func build_items(strategy: Dictionary) -> Array:
+	return strategy.get("charms", []) + strategy.get("pins", {}).keys() + strategy.get("mods", {}).keys() + strategy.get("theme", [])
 
 ## Additions (+Value, +Mult) before multipliers, as the design's 3360 vs 2800 shows.
 static func _order_charms(run) -> void:
@@ -571,8 +596,9 @@ static func _with(run, item_id: String, target: String) -> Dictionary:
 			return {}
 	return loadout
 
-static func _smart_shop(run, shop, catalogue: Dictionary, stats: Dictionary, reserve: int = 0) -> void:
-	for attempt in 3:
+## protect (W19-12b): items it never displaces; attempts: 1 for no reroll.
+static func _smart_shop(run, shop, catalogue: Dictionary, stats: Dictionary, reserve: int = 0, protect: Array = [], attempts: int = 3) -> void:
+	for attempt in attempts:
 		var bought := false
 		var progress := true
 		var first := true # offers are counted once per visit
@@ -594,6 +620,8 @@ static func _smart_shop(run, shop, catalogue: Dictionary, stats: Dictionary, res
 					continue
 				var item_best := 0.0
 				for option in run.placements(offer.item_id):
+					if not protect.is_empty() and _displaces(run, offer.item_id, option, protect):
+						continue
 					var loadout := _with(run, offer.item_id, option.target)
 					if loadout.is_empty():
 						continue
@@ -612,10 +640,22 @@ static func _smart_shop(run, shop, catalogue: Dictionary, stats: Dictionary, res
 				bought = true
 				progress = true
 				_order_charms(run)
-		if bought or attempt == 2 or run.money - reserve < shop.reroll_cost(run) + 4:
+		if bought or attempt >= attempts - 1 or run.money - reserve < shop.reroll_cost(run) + 4:
 			break
 		shop.reroll(run)
 	_order_charms(run)
+
+## Whether placing item_id by option would sell, move or cover one of `protect`.
+static func _displaces(run, item_id: String, option: Dictionary, protect: Array) -> bool:
+	if not String(option.replaces).is_empty() and run.entry_at(option.replaces) != null and run.entry_at(option.replaces).item_id in protect:
+		return true
+	var target := String(option.target)
+	if target.begins_with("rack:"):
+		var spot: Dictionary = run.rack[int(target.get_slice(":", 1))]
+		if run.item(item_id).category == "pin_mod":
+			return String(spot.mod) in protect
+		return spot.item_id in protect or String(spot.mod) in protect
+	return false
 
 static func _offer_table(offers: Dictionary) -> Dictionary:
 	var out := {}
