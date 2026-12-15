@@ -1014,8 +1014,7 @@ func _new_roll(save: bool = true) -> void:
 func _apply_settings() -> void:
 	if settings.handedness != _handedness:
 		_handedness = settings.handedness
-		target_x = Ring.default_target(_handedness)
-		assist_panel.set_target(target_x)
+		_set_target(Ring.default_target(_handedness))
 	_flick.tuning = Held.DEFAULTS.duplicate()
 	_flick.tuning.merge(settings.get("throw_tuning", {}), true)
 	_flick.tuning.sensitivity = settings.sensitivity
@@ -1204,7 +1203,9 @@ func _assist_preview(controls: Dictionary) -> void:
 	if state != "aim":
 		return
 	start_x = controls.start_x
-	target_x = controls.target_x
+	if target_x != controls.target_x:
+		target_x = controls.target_x
+		_compose_status(false)
 	lane.place_ball(start_x)
 
 func _commit(launch: Dictionary, source: String) -> void:
@@ -1534,8 +1535,7 @@ func _advance_frame() -> void:
 	# UI-52 (owner, 2026-11-25: "Reset the circular reticle to center at the beginning of
 	# every frame"): each frame's first ball aims from the start position again; a spare
 	# ball keeps the aim of the frame's first.
-	target_x = Ring.default_target(_handedness)
-	assist_panel.set_target(target_x)
+	_set_target(Ring.default_target(_handedness))
 	frame_reports = []
 	frame_tactics = {}
 	frame_actions = []
@@ -2492,6 +2492,12 @@ func _screen(point: Vector3) -> Vector2:
 func screen_point(point: Vector3) -> Vector2:
 	return _screen(point)
 
+## Assist throws use the slider's stepped value. Show that same target before the
+## throw, while keeping the full precision of gestures when assist is off.
+func _set_target(x: float) -> void:
+	assist_panel.set_target(x)
+	target_x = assist_panel.target_slider.value if settings.assist else x
+
 ## Moves the target to the lane x under the finger on the ring's plane.
 func _set_target_from(position: Vector2) -> void:
 	var local := position * Vector2(_viewport.size) / size
@@ -2502,11 +2508,11 @@ func _set_target_from(position: Vector2) -> void:
 	var t := (-Lane.TARGET_PLANE_F - origin.z) / direction.z
 	if t <= 0.0:
 		return
-	target_x = Ring.clamp_target((origin.x + direction.x * t) / Lane.LANE_HALF_WIDTH)
-	assist_panel.set_target(target_x)
+	var before := target_x
+	_set_target(Ring.clamp_target((origin.x + direction.x * t) / Lane.LANE_HALF_WIDTH))
 	# W19-12b (G18): a drag changes only the target; the ring follows target_x, and the
 	# HUD, hand and layout stay as they are (each move re-laid out the bar before).
-	if status != null:
+	if status != null and target_x != before:
 		_compose_status(false)
 
 func _in_target_zone(position: Vector2) -> bool:
@@ -2714,7 +2720,7 @@ func _compose_status(relayout: bool = true) -> void:
 		at = Time.get_ticks_usec()
 		_refresh_hud()
 		_span("hud", at)
-	assist_panel.spin_slider.editable = not spin_disabled()
+		assist_panel.spin_slider.editable = not spin_disabled()
 	if state in ["shop", "intro", "division_over"]:
 		status.text = ""
 		return

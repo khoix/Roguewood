@@ -473,16 +473,19 @@ func layout_regions(bar_rect: Rect2, bubble: Rect2, portrait: bool, slim: bool =
 	# Landscape: one row.
 	var badges: Control = badge.get_parent()
 	var money_slot: Control = money.get_parent()
-	for node in [score_label, frames_label, badges, money_slot]:
-		node.get_parent().remove_child(node)
-	if menu_room.get_parent() != null:
-		menu_room.get_parent().remove_child(menu_room)
-	if portrait:
-		_top_row.add_child(money_slot)
-		for node in [score_label, frames_label, badges]: _bottom_row.add_child(node)
-	else:
-		for node in [score_label, frames_label, badges, money_slot]: _top_row.add_child(node)
-	_top_row.add_child(menu_room)
+	# Only the first layout and a change between one and two rows move controls.
+	# A hold, cancel or score update can still resize the same row in place.
+	if menu_room.get_parent() == null or portrait != _bar_portrait:
+		for node in [score_label, frames_label, badges, money_slot]:
+			node.get_parent().remove_child(node)
+		if menu_room.get_parent() != null:
+			menu_room.get_parent().remove_child(menu_room)
+		if portrait:
+			_top_row.add_child(money_slot)
+			for node in [score_label, frames_label, badges]: _bottom_row.add_child(node)
+		else:
+			for node in [score_label, frames_label, badges, money_slot]: _top_row.add_child(node)
+		_top_row.add_child(menu_room)
 	menu_room.custom_minimum_size = Vector2(menu_width, 0)
 	_bottom_row.visible = portrait
 	badge.custom_minimum_size = Vector2(0, 40)
