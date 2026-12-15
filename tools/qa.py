@@ -787,7 +787,7 @@ def main():
     parser.add_argument("command", choices=["doctor", "import", "smoke", "export", "unit", "integration", "content", "physics", "shell", "e2e", "experiment", "slice", "balance", "kits", "web", "batch", "matrix"])
     parser.add_argument("items", nargs="*", help="batch: suites and journeys to run, e.g. unit content J05 J06:rendered")
     parser.add_argument("--workers", type=int, default=3, help="batch and matrix: commands at once (3 suits 4 cores)")
-    parser.add_argument("--shard", choices=["game", "art"], help="matrix: one CI shard only (tools/ci_suites.yml)")
+    parser.add_argument("--shard", choices=["game", "art", "sim"], help="matrix: one CI shard only (tools/ci_suites.yml)")
     parser.add_argument("--part", default="1/1", help="matrix: k/n, this job's share of the shard (QA-10: CI splits art in two)")
     parser.add_argument("--list", action="store_true", help="batch and matrix: print the commands, run nothing")
     parser.add_argument("--runs", type=int, default=50,
