@@ -774,6 +774,8 @@ def _batch_commands(items):
             command = f"python3 tools/qa.py e2e --journey {name}"
             if mode == "rendered":
                 command = 'xvfb-run -a -s "-screen 0 1280x1024x24" ' + command + " --rendered" if sys.platform.startswith("linux") else command + " --rendered"
+        elif name in ("balance", "kits") and mode: # W19-12b: `balance:house`, one League
+            command = f"python3 tools/qa.py {name} --league {mode}"
         else:
             command = f"python3 tools/qa.py {name}"
         commands.append(command)
@@ -791,6 +793,8 @@ def main():
     parser.add_argument("--runs", type=int, default=50,
                         help="slice: seeded games per strategy. QA-7: 50 shows the simulation still runs; 400 regenerates ADR 008's balance report")
     parser.add_argument("--journey", choices=sorted(JOURNEYS), default="J01")
+    parser.add_argument("--league", choices=["house", "neon", "salvage", "royal", "spectral"],
+                        help="balance and kits: one League only (W19-12b: CI runs balance one League per command); batch: balance:house")
     parser.add_argument("--rendered", action="store_true", help="Use a real display; on Linux run via xvfb-run")
     parser.add_argument("--draw", choices=["all", "captures"],
                         help="rendered: draw every frame, or only the frames a capture waits for (QA-8, src/platform/qa_render.gd). "
@@ -862,6 +866,8 @@ def _dispatch(args):
         balance = json.loads((ROOT / "content/balance/E24a.json").read_text())
         budgets = balance["budgets"]
         leagues = ("house", "neon", "salvage", "royal", "spectral")
+        if args.league: # W19-12b: CI runs one League per command (each under _run_many's 1500 s)
+            leagues = (args.league,)
         profiles = ("novice", "average", "accurate")
         if args.command == "balance":
             artifact_dir = ROOT / "artifacts/e24a"
@@ -918,13 +924,14 @@ def _dispatch(args):
                     failures.append(line)
                 elif not ok:
                     print("FLAG (reported, not enforced): " + line)
-        (artifact_dir / ("budgets.txt" if args.command == "balance" else "pairings.txt")).write_text("\n".join(lines) + "\n")
+        suffix = ("-" + args.league) if args.league else ""
+        (artifact_dir / (("budgets%s.txt" if args.command == "balance" else "pairings%s.txt") % suffix)).write_text("\n".join(lines) + "\n")
         if VERBOSE or args.command == "kits":
             print("\n".join(lines))
         if failures and args.command == "balance":
             raise RuntimeError("balance budgets missed:\n" + "\n".join(failures))
         if failures:
-            print("%d pairing checks outside the budgets (artifacts/kit1/pairings.txt)" % len(failures))
+            print("%d pairing checks outside the budgets (artifacts/kit1/pairings%s.txt)" % (len(failures), suffix))
     elif args.command == "e2e":
         script, marker, artifacts, captures, timeout, engine_flags = JOURNEYS[args.journey]
         flags = ["--audio-driver", "Dummy", *engine_flags]

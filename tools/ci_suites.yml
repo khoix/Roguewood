@@ -148,7 +148,9 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J12 --rendered
       python3 tools/qa.py experiment
       python3 tools/qa.py slice
-      python3 tools/qa.py balance
+      for league in house neon salvage royal spectral; do
+      python3 tools/qa.py balance --league $league
+      done
   - name: Import the project for the art shard
     shard: art
     run: |
