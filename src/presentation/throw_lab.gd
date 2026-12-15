@@ -2504,7 +2504,10 @@ func _set_target_from(position: Vector2) -> void:
 		return
 	target_x = Ring.clamp_target((origin.x + direction.x * t) / Lane.LANE_HALF_WIDTH)
 	assist_panel.set_target(target_x)
-	_update_status()
+	# W19-12b (G18): a drag changes only the target; the ring follows target_x, and the
+	# HUD, hand and layout stay as they are (each move re-laid out the bar before).
+	if status != null:
+		_compose_status(false)
 
 func _in_target_zone(position: Vector2) -> bool:
 	return position.y < _screen(lane.ball_position()).y - ball_touch_radius() * 1.2
@@ -2699,16 +2702,18 @@ func _update_status() -> void:
 	_compose_status()
 	_place_prompt()
 
-func _compose_status() -> void:
-	var at := Time.get_ticks_usec()
-	_layout_resolution()
-	_span("layout", at)
-	at = Time.get_ticks_usec()
-	_refresh_hand()
-	_span("hand", at)
-	at = Time.get_ticks_usec()
-	_refresh_hud()
-	_span("hud", at)
+## `relayout` false (a target drag): the status text alone.
+func _compose_status(relayout: bool = true) -> void:
+	if relayout:
+		var at := Time.get_ticks_usec()
+		_layout_resolution()
+		_span("layout", at)
+		at = Time.get_ticks_usec()
+		_refresh_hand()
+		_span("hand", at)
+		at = Time.get_ticks_usec()
+		_refresh_hud()
+		_span("hud", at)
 	assist_panel.spin_slider.editable = not spin_disabled()
 	if state in ["shop", "intro", "division_over"]:
 		status.text = ""

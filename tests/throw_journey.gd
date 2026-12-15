@@ -448,10 +448,19 @@ func _magnifier(at: Vector2, capture := "magnifier") -> void:
 	var seen: Vector2 = mag.lane_position(mag.target_point())
 	_check(reticle.distance_to(seen) < 2.0, "%s: the zoomed ring sits where the zoomed lane shows the target (%s, %s)" % [capture, str(reticle), str(seen)])
 	var before: float = lab.target_x
+	# W19-12b (G18): moving the target re-lays out nothing: no control of the bar or
+	# the hand leaves and re-enters the tree (each move reattached five before).
+	var entered := [0]
+	var count := func(node: Node) -> void:
+		if lab.hud.is_ancestor_of(node) or (lab.card_hand != null and lab.card_hand.is_ancestor_of(node)):
+			entered[0] += 1
+	node_added.connect(count)
 	for i in 6:
 		at += Vector2(-8, 0) * _px()
 		await _drag(at, Vector2(-8, 0) * _px())
 	await process_frame
+	node_added.disconnect(count)
+	_check(entered[0] == 0, "%s: six target moves reattach no control of the bar or the hand (%d)" % [capture, entered[0]])
 	var moved: Vector2 = mag.reticle_position()
 	_check(lab.target_x < before and moved.x < reticle.x - 4.0 and local.has_point(moved),
 		"%s: the reticle moves across the magnifier with the target (%.0f to %.0f px)" % [capture, reticle.x, moved.x])
