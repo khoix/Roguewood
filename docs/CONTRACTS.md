@@ -343,7 +343,7 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 
 **E18-C39 (DC-SP4, Spectral's mastery goals and items, batch E17-D33):**
 - **Career metrics:** `retriggers` (the resolved frame's `retriggers`; a repeat Silence stops does not count), `silence_strikes` (a strike while Silence is in force) and `fading_spares` (a spare while Fading is in force), each after any tactic, counted per frame in Career and attempt scope. `frame_stats`' sixth argument adds `retriggers`, `silence` and `fading`.
-- **Goals** (batch E17-D33's `mastery_goals`, owner 2026-12-11; bound by E22-L05): `mastery.echo_chamber` (25 `retriggers`, Career), `mastery.unbroken_silence` (3 `silence_strikes`, one run) and `mastery.last_light` (5 `fading_spares`, one run), each opening `gate.mastery_<goal>`.
+- **Goals** (batch E17-D33's `mastery_goals`, owner 2026-12-11; bound by E22-L05): `mastery.echo_chamber` (25 `retriggers`, Career), `mastery.unbroken_silence` (3 `silence_strikes`, one run) and `mastery.last_light` (5 `fading_spares`, Career; one run until W19-12b, owner 2026-12-15: a run allows only four), each opening `gate.mastery_<goal>`.
 - **Nine items** (initial, weight 0 until E22-L05): `pin.echo` and `ball.ghost` (authored in E17-D01, landed in that batch's list), `charm.choir`, `charm.bell_tower`, `ball_mod.second_echo`, `charm.vow_of_silence`, `charm.stillness`, `charm.ember` and `charm.wick`. The Ghost Ball is physics `phase_first` on every roll. `ContentSet.PENDING["league.spectral"]` now holds all 28 of Spectral's items.
 
 **E18-C40 (W19-9a, Spectral's own ideas, batch E17-D34; owner 2026-12-12):**
