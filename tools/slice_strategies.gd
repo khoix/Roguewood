@@ -177,6 +177,7 @@ func _init() -> void:
 		if arg.begins_with("--only="): only = Array(arg.get_slice("=", 1).split(","))
 		if arg.begins_with("--targets="): targets_path = arg.get_slice("=", 1)
 		if arg.begins_with("--build-reroll-floor="): BUILD_REROLL_FLOOR = int(arg.get_slice("=", 1)) # probes
+		if arg.begins_with("--boss-prep="): PREP_WEIGHT = float(arg.get_slice("=", 1)) # probes: 0 is no preparation
 	var report := simulate(runs, unlocked, set_id, profile_name, only, targets_path, kit_id)
 	if report.is_empty():
 		printerr("unknown kit: " + kit_id)
@@ -242,7 +243,7 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 			if name not in only: all.erase(name)
 	for name in all:
 		var stats := {"won": 0, "d1": 0, "matches": [], "frames": 0, "frame_scores": [], "non_strike_scores": [], "strike_scores": [],
-			"money_end": [], "bought": {}, "reached": [], "ended": {}, "offers": {}, "income": {}, "spend": {}, "bought_by_division": {}, "best_frame_by_division": {}}
+			"money_end": [], "bought": {}, "reached": [], "ended": {}, "offers": {}, "income": {}, "spend": {}, "bought_by_division": {}, "best_frame_by_division": {}, "bosses": {}}
 		stats.reached.resize(match_count + 1)
 		stats.reached.fill(0)
 		for seed_value in range(1, runs + 1):
@@ -257,6 +258,8 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 			"ended_at": _sorted_counts(stats.ended, runs), "income_per_run": _per_run(stats.income, runs), "spend_per_run": _per_run(stats.spend, runs),
 			"items_bought_by_division": _per_run(stats.bought_by_division, runs),
 			"best_frame_mean_by_division": _means(stats.best_frame_by_division),
+			# W19-12b: each Division's boss: [runs that reached it, share of those that cleared it, mean score / target]
+			"boss_by_division": _boss_table(stats.bosses),
 			# item -> [offered, bought, mean gain per dollar as a share of the frame, unaffordable]
 			"offers": _offer_table(stats.offers)}
 	return {"summary": summary}
@@ -325,6 +328,13 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 			var hand: Array = deck.options()
 			if not hand.is_empty():
 				keep = _pick_ball(strategy, deck, policy, league.rules()).uid
+		if String(league.current_match().get("kind", "")) == "boss": # W19-12b: survival at each boss
+			var bk := "D%d" % league.division_number()
+			var row: Array = stats.bosses.get(bk, [0, 0, 0.0])
+			row[0] += 1
+			row[1] += 0 if league.outcome == "lost" else 1
+			row[2] += float(league.match_score) / maxf(1.0, float(league.target()))
+			stats.bosses[bk] = row
 		if league.outcome == "lost":
 			var where := "D%d %s" % [league.division_number(), String(league.current_match().get("kind", "?"))]
 			stats.ended[where] = int(stats.ended.get(where, 0)) + 1
@@ -340,12 +350,13 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 		run.settle_match(int(league.results[-1].frames), RivalRules.frozen(league.rules())) # E18-C34: Charm Freeze
 		shop.open_visit(run, league.division_number() + (1 if cleared else 0))
 		var before_buys: int = stats.bought.values().reduce(func(a, n): return a + n, 0)
+		var prep := boss_rules(league.upcoming())
 		if strategy.get("smart", false):
-			_smart_shop(run, shop, catalogue, stats, int(strategy.get("reserve", 0)))
+			_smart_shop(run, shop, catalogue, stats, int(strategy.get("reserve", 0)), [], 3, prep)
 		else:
 			_shop(name, strategy, run, shop, policy, stats)
 			if committed(name, strategy): # W19-12b (G15): then the rest as a thinking player would
-				_smart_shop(run, shop, catalogue, stats, 0, build_items(strategy), 1)
+				_smart_shop(run, shop, catalogue, stats, 0, build_items(strategy), 1, prep)
 		var dk := "D%d" % league.division_number()
 		stats.bought_by_division[dk] = int(stats.bought_by_division.get(dk, 0)) + stats.bought.values().reduce(func(a, n): return a + n, 0) - before_buys
 		league.next_match()
@@ -555,9 +566,39 @@ const SMART := {"smart": true, "pins": {}, "charms": [], "balls": ["ball.hammer"
 ## "does capped interest make saving dominant?" check.
 const SAVER := {"smart": true, "reserve": 15, "pins": {}, "charms": [], "balls": ["ball.hammer", "ball.house"], "spin": false, "plan": "strike"}
 
-static func _frame_value(run, loadout: Dictionary, catalogue: Dictionary) -> float:
+## W19-12b (owner, 2026-12-15: "Go ahead with boss preparation first"): the game shows
+## the Division's boss and its rule before every shop (`upcoming()`), and a thinking
+## player buys for it. Until W19-12b no simulated player did, and the bosses that
+## counter a style (Royal's Mult Cap, House's House Pins, Spectral's Fading) were walls
+## for every player. An offer is now valued PREP_WEIGHT under the boss's rules and the
+## rest under ordinary play, through the real rule code (RivalRules: the plain rack,
+## the Mult cap, Fading's first roll, Clean Sweep's open frame, Frugal House's
+## payouts). Only the shop prepares: how a player throws under a rule (say, a lighter
+## first roll under Fading) would need pinfall the model does not have.
+static var PREP_WEIGHT := 0.5
+
+## The previewed boss's rules ([] when nothing follows).
+static func boss_rules(coming: Dictionary) -> Array:
+	var rival: Dictionary = coming.get("boss_rival", {})
+	if rival.is_empty():
+		return []
+	return [String(rival.get("rule", ""))] + rival.get("extra_rules", [])
+
+static func _prepared_value(run, loadout: Dictionary, catalogue: Dictionary, prep: Array) -> float:
+	if prep.is_empty() or PREP_WEIGHT <= 0.0:
+		return _frame_value(run, loadout, catalogue)
+	return (1.0 - PREP_WEIGHT) * _frame_value(run, loadout, catalogue) + PREP_WEIGHT * _frame_value(run, loadout, catalogue, prep)
+
+static func _frame_value(run, loadout: Dictionary, catalogue: Dictionary, rules: Array = []) -> float:
 	var total := 0.0
 	var plays := [[ALL, []], [[1, 2, 3, 4, 5, 6, 7, 8], [9]]]
+	if RivalRules.single_roll(rules): # One and Done: no second ball
+		plays = [[ALL, []], [[1, 2, 3, 4, 5, 6, 7, 8], []]]
+	var ball := "ball.hammer" if RivalRules.ball_allowed(rules, "ball.hammer") else "ball.house"
+	var context := {"match_frame": 1}
+	if not rules.is_empty():
+		loadout = RivalRules.frame_loadout(rules, loadout, run.item)
+		context = RivalRules.frame_context(rules, {"match_frame": 1, "rival_rules": rules.duplicate()})
 	var weights := [float(profile.strike), 1.0 - float(profile.strike)]
 	# CI #805 (2026-12-10): each valuation drew its accuracy grade from a new, randomly
 	# seeded generator, so the same seed bought differently from one run to the next
@@ -565,17 +606,22 @@ static func _frame_value(run, loadout: Dictionary, catalogue: Dictionary) -> flo
 	for i in plays.size():
 		var valuing := RandomNumberGenerator.new()
 		valuing.seed = hash(["valuation", i])
-		var reports: Array = [_report(1, plays[i][0], ALL, "ball.hammer", 0.0, valuing)]
+		var reports: Array = [_report(1, plays[i][0], ALL, ball, 0.0, valuing, rules)]
 		if not plays[i][1].is_empty():
-			reports.append(_report(2, plays[i][1], ALL.filter(func(p): return p not in plays[i][0]), "ball.hammer", 0.0, valuing))
-		var built := Builder.build(loadout, catalogue, reports, {}, {"match_frame": 1})
+			reports.append(_report(2, plays[i][1], ALL.filter(func(p): return p not in plays[i][0]), ball, 0.0, valuing, rules))
+		var built := Builder.build(loadout, catalogue, reports, {}, context)
 		if not built.ok:
 			return -1.0
 		var result := Rules.resolve(built.frame)
+		var score := float(result.score)
 		var money := 0
-		for e in result.get("future_effects", []):
+		var effects: Array = result.get("future_effects", [])
+		if not rules.is_empty():
+			score = float(RivalRules.bank(rules, result).score)
+			effects = RivalRules.paid(rules, result).result.get("future_effects", [])
+		for e in effects:
 			if e.op == "payout": money += int(e.amount)
-		total += weights[i] * (float(result.score) + money * SMART_DOLLAR)
+		total += weights[i] * (score + money * SMART_DOLLAR)
 	return total
 
 const SMART_DOLLAR := 40.0
@@ -596,15 +642,16 @@ static func _with(run, item_id: String, target: String) -> Dictionary:
 			return {}
 	return loadout
 
-## protect (W19-12b): items it never displaces; attempts: 1 for no reroll.
-static func _smart_shop(run, shop, catalogue: Dictionary, stats: Dictionary, reserve: int = 0, protect: Array = [], attempts: int = 3) -> void:
+## protect (W19-12b): items it never displaces; attempts: 1 for no reroll; prep: the
+## previewed boss's rules, which it prepares for (`_prepared_value`).
+static func _smart_shop(run, shop, catalogue: Dictionary, stats: Dictionary, reserve: int = 0, protect: Array = [], attempts: int = 3, prep: Array = []) -> void:
 	for attempt in attempts:
 		var bought := false
 		var progress := true
 		var first := true # offers are counted once per visit
 		while progress:
 			progress = false
-			var base := _frame_value(run, run.loadout(), catalogue)
+			var base := _prepared_value(run, run.loadout(), catalogue, prep)
 			var best := {}
 			for index in shop.offers.size():
 				var offer: Dictionary = shop.offers[index]
@@ -625,7 +672,7 @@ static func _smart_shop(run, shop, catalogue: Dictionary, stats: Dictionary, res
 					var loadout := _with(run, offer.item_id, option.target)
 					if loadout.is_empty():
 						continue
-					var gain := _frame_value(run, loadout, catalogue) - base
+					var gain := _prepared_value(run, loadout, catalogue, prep) - base
 					var per_dollar := gain / maxf(1.0, float(offer.price) - float(option.get("sale", 0)))
 					item_best = maxf(item_best, per_dollar / maxf(base, 1.0))
 					if gain > base * 0.03 and (best.is_empty() or per_dollar > best.per_dollar):
@@ -656,6 +703,13 @@ static func _displaces(run, item_id: String, option: Dictionary, protect: Array)
 			return String(spot.mod) in protect
 		return spot.item_id in protect or String(spot.mod) in protect
 	return false
+
+static func _boss_table(bosses: Dictionary) -> Dictionary:
+	var out := {}
+	for key in bosses:
+		var row: Array = bosses[key]
+		out[key] = [int(row[0]), snappedf(float(row[1]) / maxf(1.0, float(row[0])), 0.001), snappedf(float(row[2]) / maxf(1.0, float(row[0])), 0.001)]
+	return out
 
 static func _offer_table(offers: Dictionary) -> Dictionary:
 	var out := {}
