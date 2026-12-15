@@ -8,12 +8,18 @@ static func read_json(path: String) -> Variant:
 		return null
 	return parser.data
 
+## W19-12b: each schema parsed once (a frame built validates its reports against
+## three; the balance simulations build millions), read only, never changed.
+static var _schemas := {}
+
 static func validate(kind: String, record: Variant) -> Array[String]:
 	var errors: Array[String] = []
 	if kind not in ["catalogue", "launch", "roll_result", "knockdown_log"]:
 		errors.append("Unknown contract: " + kind)
 		return errors
-	var schema = read_json(SCHEMA_ROOT + kind + ".schema.json")
+	if not _schemas.has(kind):
+		_schemas[kind] = read_json(SCHEMA_ROOT + kind + ".schema.json")
+	var schema = _schemas[kind]
 	if not schema is Dictionary:
 		errors.append("Missing or invalid schema: " + kind)
 		return errors

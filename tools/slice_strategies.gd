@@ -599,6 +599,12 @@ static func _frame_value(run, loadout: Dictionary, catalogue: Dictionary, rules:
 	if not rules.is_empty():
 		loadout = RivalRules.frame_loadout(rules, loadout, run.item)
 		context = RivalRules.frame_context(rules, {"match_frame": 1, "rival_rules": rules.duplicate()})
+	# W19-12b: FrameBuilder finds each item by scanning the catalogue; valuing offers
+	# builds thousands of frames a run, so it gets a catalogue of just this frame's items.
+	var ids := {ball: true}
+	for id in loadout.pins.values() + loadout.get("pin_mods", {}).values() + loadout.charms:
+		ids[id] = true
+	catalogue = {"items": ids.keys().map(func(id): return run.item(id)).filter(func(entry): return not entry.is_empty())}
 	var weights := [float(profile.strike), 1.0 - float(profile.strike)]
 	# CI #805 (2026-12-10): each valuation drew its accuracy grade from a new, randomly
 	# seeded generator, so the same seed bought differently from one run to the next
@@ -609,10 +615,13 @@ static func _frame_value(run, loadout: Dictionary, catalogue: Dictionary, rules:
 		var reports: Array = [_report(1, plays[i][0], ALL, ball, 0.0, valuing, rules)]
 		if not plays[i][1].is_empty():
 			reports.append(_report(2, plays[i][1], ALL.filter(func(p): return p not in plays[i][0]), ball, 0.0, valuing, rules))
+		Rules.trusted = true # these reports are the ones every played frame checks
 		var built := Builder.build(loadout, catalogue, reports, {}, context)
 		if not built.ok:
+			Rules.trusted = false
 			return -1.0
 		var result := Rules.resolve(built.frame)
+		Rules.trusted = false
 		var score := float(result.score)
 		var money := 0
 		var effects: Array = result.get("future_effects", [])

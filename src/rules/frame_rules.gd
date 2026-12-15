@@ -191,8 +191,16 @@ const NEIGHBOURS := {1: [2, 3], 2: [1, 3, 4, 5], 3: [1, 2, 5, 6], 4: [2, 5, 7, 8
 const ROWS := [[1], [2, 3], [4, 5, 6], [7, 8, 9, 10]]
 const DEFERRED := ["payout", "grow_value", "transform"]
 
+## W19-12b: the balance simulations value every shop offer by building and resolving
+## frames from the same synthetic reports their played frames check. While `trusted`,
+## FrameBuilder.build and resolve check neither those reports nor the frame: the
+## simulations set it around a valuation only; the game never does.
+static var trusted := false
+
 static func resolve(frame: Dictionary) -> Dictionary:
-	var errors: Array[String] = validate(frame)
+	var errors: Array[String] = []
+	if not trusted:
+		errors = validate(frame)
 	if not errors.is_empty():
 		return {"ok": false, "errors": errors}
 	var pins: Array = frame.pins.duplicate(true)

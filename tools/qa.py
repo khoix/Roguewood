@@ -881,18 +881,23 @@ def _dispatch(args):
         builds = budgets.get("builds", {})
         def builds_for(league, kit, profile):
             return builds.get("strategies", {}).get(league, []) if not kit and profile == builds.get("profile") else []
-        def simulate(job):
-            league, kit, profile = job
-            stem = "-".join(filter(None, (league, kit, profile)))
+        # W19-12b: each committed build plays in a Godot process of its own, beside the
+        # budgets' three strategies, so a League's accurate job is not one long process.
+        parts = [(job, only) for job in jobs for only in [["smart", "house_only", "random_buyer"]] + [[name] for name in builds_for(*job)]]
+        def simulate(part):
+            (league, kit, profile), only = part
+            stem = "-".join(filter(None, (league, kit, profile, only[0] if len(only) == 1 else "")))
             report = artifact_dir / (stem + ".json")
             report.unlink(missing_ok=True)
             run([exe, "--headless", "--path", str(ROOT), "--script", "res://tools/slice_strategies.gd", "--", "--runs=%d" % budgets["runs"],
-                 "--content=" + league, "--profile=" + profile, "--only=" + ",".join(["smart", "house_only", "random_buyer"] + builds_for(league, kit, profile)), "--out=" + str(report),
+                 "--content=" + league, "--profile=" + profile, "--only=" + ",".join(only), "--out=" + str(report),
                  *(["--kit=" + kit] if kit else [])],
                 "ROGUEWOOD_SLICE_SIM_OK", artifact_dir / (stem + ".log"), timeout=1800)
-            return job, json.loads(report.read_text())["summary"]["strategies"]
+            return (league, kit, profile), json.loads(report.read_text())["summary"]["strategies"]
+        results = {}
         with concurrent.futures.ThreadPoolExecutor(max(1, min(4, os.cpu_count() or 2))) as pool:
-            results = dict(pool.map(simulate, jobs))
+            for job, strategies in pool.map(simulate, parts):
+                results.setdefault(job, {}).update(strategies)
         def measure(strategy, name):
             if name == "title":
                 return strategy["win_rate"]
