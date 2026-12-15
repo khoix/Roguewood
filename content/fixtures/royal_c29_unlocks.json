@@ -496,10 +496,10 @@
     {
       "id": "mastery.last_light",
       "name": "Last Light",
-      "text": "Make five spares under Fading in one run.",
+      "text": "Make five spares under Fading across your Career.",
       "metric": "fading_spares",
       "threshold": 5,
-      "scope": "attempt",
+      "scope": "career",
       "prerequisites": [],
       "gates": [
         "gate.mastery_last_light"
