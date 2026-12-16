@@ -2,6 +2,8 @@
 
 Reviewed [main at 01ad3e4](https://github.com/khoix/Roguewood/tree/01ad3e45c19aa4eeaab785d9b13bc2f62b56d3b7) using Godot 4.5.2 and the matching GitHub Pages beta.
 
+**Implementation update.** [Last Light and aiming](docs/handoffs/ASTRA-P0.md) are implemented on `astra53/roguewood`. The music proposal was excluded. The observations below describe the reviewed build.
+
 **The design opportunity is to make the player reconsider which pins to knock down.** Give that decision a visible payoff on the second roll, then let players explore it in short challenges and longer League runs.
 
 These are proposals for consideration. Priorities and numerical changes are provisional. Check the current code and roadmap before adopting them. The review used a headless Chromium playthrough of the opening frame, targeted native physics and scoring tests, and selected seeded simulations. The full balance matrix and physical phone tests remain outstanding. The experiments below used temporary scripts outside the game repository.
