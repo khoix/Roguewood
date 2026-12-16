@@ -98,8 +98,8 @@ func _echo_opener() -> void:
 	var first: Dictionary = frame.reports[0]
 	var order := Builder.knockdown_order(first.knockdown_log, first.roll_result.fallen_positions)
 	var repeats: Array = frame.result.events.filter(func(e): return int(e.get("repeat", 0)) > 0 and e.get("cause", "") == "roll:1")
-	_check(not order.is_empty() and repeats.size() == 2 and _sorted(repeats) == [int(order[-1]), int(order[-1])],
-		"Second Echo: the Wraith Ball repeats roll 1's last pin down (%s) twice: %s" % [str(order.back() if not order.is_empty() else 0), str(_sorted(repeats))])
+	_check(not order.is_empty() and repeats.size() == 3 and _sorted(repeats) == [int(order[-1]), int(order[-1]), int(order[-1])],
+		"Second Echo: the Wraith Ball repeats roll 1's last pin down (%s) three times (twice, W19-12b, and once more): %s" % [str(order.back() if not order.is_empty() else 0), str(_sorted(repeats))])
 	await _capture("c39_echo")
 	await _finish_match("the opener", frame)
 

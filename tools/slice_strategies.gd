@@ -86,11 +86,13 @@ const NEON_THEME := ["ball.oilskin", "ball.laser", "pin.tempo", "charm.neon_sign
 const ROYAL_THEME := ["pin.page", "pin.throne", "ball.regent", "pin_mod.sash", "charm.bookends", "pin.marble", "pin.coffer", "ball.scepter", "charm.precedence", "charm.heirloom", "charm.coronation", "charm.rear_guard", "charm.sentries", "charm.rank_and_file", "ball.orb", "charm.chamberlain", "charm.single_combat", "charm.grace", "pin.signet", "charm.regalia", "charm.royal_mint"]
 
 ## Neon builds, played with the House builds that still apply in the Neon League.
+## neon_straight's own ball, the Laser Ball, is a boss reward, so in a fresh Career it buys
+## Hammers rather than play the Neon Kit's curving Hook and Glow Balls (W19-12b).
 const NEON_STRATEGIES := {
 	"neon_curve": {"pins": {"pin.prism": [1, 2, 3, 5, 4, 6]}, "charms": ["charm.afterimage", "charm.flat_bonus", "charm.neon_sign", "charm.hook_artist", "charm.finisher"],
 		"balls": ["ball.glow", "ball.hook", "ball.house"], "spin": true, "plan": "strike"},
 	"neon_straight": {"pins": {"pin.ruby": [1, 2, 3, 5, 4, 6], "pin.tempo": [4, 6]}, "charms": ["charm.laser_level", "charm.flat_bonus", "charm.finisher", "charm.turkey_club", "charm.last_chance"],
-		"balls": ["ball.laser", "ball.house"], "spin": false, "plan": "strike"},
+		"balls": ["ball.laser", "ball.hammer", "ball.house"], "spin": false, "plan": "strike"},
 	"neon_first": {"theme": NEON_THEME, "pins": {}, "charms": [], "balls": ["ball.comet", "ball.glow", "ball.hook", "ball.house"], "spin": true, "plan": "strike"},
 }
 const NEON_SHARED := ["strike_chain", "house_only", "random_buyer"]
@@ -516,6 +518,19 @@ static func _target(strategy: Dictionary, run, item_id: String, policy: RandomNu
 	if strategy.get("random", false):
 		var free: Array = options.filter(func(o): return o.replaces.is_empty())
 		return "" if free.is_empty() or policy.randf() < 0.5 else free[policy.randi_range(0, free.size() - 1)].target
+	if category == "ball": # W19-12b (owner, 2026-12-16): a build buys its own balls too, to the copy limit,
+		# but only one it prefers to every ball its deck holds: a lesser ball would only crowd its
+		# best out of the hand (a 4-card hand; buying the kit's second choices cost spectral_echo a match).
+		for order in [strategy.balls, strategy.get("roll2_balls", [])]:
+			var rank: int = order.find(item_id)
+			if item_id == "ball.house" or rank < 0:
+				continue
+			if run.cards.values().any(func(entry): return order.find(entry.item_id) in range(0, rank)):
+				continue
+			for o in options:
+				if o.replaces.is_empty():
+					return o.target
+		return ""
 	if category == "charm":
 		if item_id not in strategy.charms:
 			return ""

@@ -52,12 +52,12 @@ func _run() -> void:
 	else:
 		await _throw(STRIKE)
 	var scored := await _scored()
-	if batch == "E20-V05":
-		_check(scored.banked == _bal1(2240, scored) and not lab.motion.abilities.history.any(func(e): return e.id == "charm.last_chance"),"third strike activates Turkey and Finisher, not Last Chance in frame one")
+	if batch == "E20-V05": # 140 Value × 4 Mult × Turkey Club 2 × Finisher 3 (W19-12b); then × Last Chance 2
+		_check(scored.banked == _bal1(3360, scored) and not lab.motion.abilities.history.any(func(e): return e.id == "charm.last_chance"),"third strike activates Turkey and Finisher, not Last Chance in frame one")
 		await _focus_accept(lab.next_rack)
 		await _throw(STRIKE)
 		scored = await _scored()
-		_check(scored.banked == _bal1(4480, scored) and lab.match_frame == 2,"real second frame activates Last Chance")
+		_check(scored.banked == _bal1(6720, scored) and lab.match_frame == 2,"real second frame activates Last Chance")
 	if batch == "E20-V07":
 		_check(lab.motion.abilities.history.any(func(e): return e.id == "ball.hook" and e.event == "committed_curve"),"actual committed Hook curve")
 		await _focus_accept(lab.next_rack)
@@ -74,7 +74,7 @@ func _run() -> void:
 		scored = await _scored()
 		_check(lab.motion.abilities.history.any(func(e): return e.id == "ball.hammer" and e.event == "physical_impact"),"actual Hammer contact cue")
 		_check(lab.motion.abilities.history.any(func(e): return e.id == "pin.rubber" and e.event == "physical_contact"),"actual Rubber contact cue")
-	if batch == "E20-V06": _check(scored.result.category == "spare" and scored.banked == _bal1(2160, scored),"real all-House spare: 180 Value (190 inside the ring) times 12 Mult")
+	if batch == "E20-V06": _check(scored.result.category == "spare" and scored.banked == _bal1(3240, scored),"real all-House spare: 180 Value (190 inside the ring) times 18 Mult (Spare Change +12, W19-12b)")
 	if batch == "E20-V04": _check(scored.result.category == "open" and scored.banked == scored.result.score,"one real standing Anchor frame banks unchanged")
 	if batch == "E20-V01": _check(scored.result.retriggers == 1 and scored.banked == _bal1(1050, scored),"real Echo and Encore bank 1050 (+10 Value inside the ring)")
 	if batch == "E20-V03": _check(scored.banked == _bal1(1120, scored) and scored.income == 2 and lab.run.money == 8,"two real Gold payouts and Gold Rush bank")
