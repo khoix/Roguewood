@@ -1,6 +1,6 @@
 extends PanelContainer
-## Between-match Pro Shop (E08): the match settlement, five offers, reroll, the
-## card-removal service, selling, and a choice sheet for placements (including
+## Between-match Pro Shop (E08): the match settlement, five offers, reroll
+## (W19-12b, G17: the card-removal service retired; selling removes a card), selling, and a choice sheet for placements (including
 ## explicit replacements) with Cancel. A view only: the lab and the pure Shop and
 ## RunInventory own every rule and number. Touch, mouse and keyboard/gamepad focus
 ## all work. Developmental look; card art and foil are E12/E19.
@@ -21,7 +21,6 @@ const ThrowToasts = preload("res://src/presentation/throw_toasts.gd")
 const RACK_ROWS := [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]]
 signal offer_pressed(index: int)
 signal reroll_pressed
-signal remove_pressed
 signal sell_pressed(ref: String)
 signal continue_pressed
 signal choice_made(index: int)
@@ -45,7 +44,6 @@ var toast_over: Control # while it shows (the Pins view's rack), toasts stand ju
 var offers_grid: GridContainer
 var reroll_button: Button
 var vision: Label # W19-9a: Clairvoyance's view of the next reroll
-var remove_button: Button
 var continue_button: Button
 var rack_label: Label
 var owned_list: Container # UI-12: the Sell tiles (HFlowContainer "Owned")
@@ -186,7 +184,6 @@ func _ready() -> void:
 	_main.add_child(actions)
 	_actions = actions
 	reroll_button = _button(actions, "Reroll", func(): reroll_pressed.emit())
-	remove_button = _button(actions, "RemoveCard", func(): remove_pressed.emit())
 	continue_button = _button(actions, "ContinueShop", func(): continue_pressed.emit())
 	continue_button.text = "Next Match"
 	message = _label(_main, "ShopMessage", 22)
@@ -683,12 +680,12 @@ func _show_details() -> void:
 			_main.add_child(_actions)
 			_main.move_child(_actions, message.get_index())
 	_pin.visible = pinned
-	for button in [reroll_button, remove_button, continue_button]:
-		# Owner's play notes (2026-12-06): the three actions span their section's width.
+	for button in [reroll_button, continue_button]:
+		# Owner's play notes (2026-12-06): the actions span their section's width (two since W19-12b).
 		button.custom_minimum_size = Vector2(0, 64) if _landscape else Vector2(0, 60)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.clip_text = false
-		# A phone's three pinned actions fit the panel's width (at the default size
+		# A phone's pinned actions fit the panel's width (at the default size
 		# their words pushed the panel, and the money, past the screen's edge).
 		if _landscape: button.remove_theme_font_size_override("font_size")
 		else: button.add_theme_font_size_override("font_size", 19)
@@ -727,7 +724,7 @@ func _button(parent: Control, node_name: String, action: Callable, flags: int = 
 	return button
 
 ## view: {title, summary, money, offers: [{text, state}], reroll_cost, can_reroll,
-## removal_price, can_remove, rack, sellables: [{ref, label, item_id, mod, name, value,
+## rack, sellables: [{ref, label, item_id, mod, name, value,
 ## detail}] (Charms by their `charm:N` refs, in the Inventory's Charm row), payout and
 ## holdings (UI-32's slip, see _build_ledger), message, columns, vision (W19-9a:
 ## Clairvoyance's line, "" for none)}.
@@ -802,8 +799,6 @@ func show_view(view: Dictionary) -> void:
 	reroll_button.disabled = not view.can_reroll or choice_sheet.visible
 	vision.text = String(view.get("vision", ""))
 	vision.visible = not vision.text.is_empty()
-	remove_button.text = "Remove a Card $%d" % view.removal_price
-	remove_button.disabled = not view.can_remove or choice_sheet.visible
 	continue_button.disabled = choice_sheet.visible
 	message.text = view.get("message", "")
 	message.visible = false

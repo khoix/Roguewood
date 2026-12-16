@@ -332,7 +332,7 @@ This is the current design proposal, not a confirmed requirement to randomize al
 - When the draw pile empties, shuffle the discard pile using a dedicated seeded RNG stream. Installed equipment and exhausted consumables never enter this shuffle.
 - At the start of each match, recombine remaining hand, draw pile, and discard pile, then shuffle. Mid-match deck order persists across frames.
 - Initial deck cap: 16 cards. Buying a card adds one copy; cap of two copies per reusable card identity initially. A full deck requires an explicit replacement or cancellation.
-- Removal is a deliberate shop service with an initial prototype price of $3; selling a card removes it. Basic throws remain possible even if all deck cards are removed or exhausted.
+- Selling a card removes it. (A $3 removal service was retired by the owner, 2026-12-15, W19-12b: selling dominated it.) Basic throws remain possible even if all deck cards are removed or exhausted.
 - Persist deck order, hand, discard, exhausted cards, and RNG state in saves. Interrupted committed plays cannot be rerolled through reload.
 
 If drawing creates frustration without useful decisions, retain the persistent equipment model and use drawing only for tactical cards. Make this decision through the vertical-slice playtest, not after producing the entire catalogue.
@@ -357,7 +357,7 @@ Every catalogue entry must define stable ID, category, rarity, pool weight, unlo
 
 Provisional purchase bands: Common $3–5, Uncommon $5–7, Rare $7–10, Epic $10–14, Legendary reward-only. Individual pricing depends on category and expected benefit, not rarity alone. Retain the existing $3 match payout, interest cap, and increasing reroll costs only as initial simulation inputs.
 
-Normal sales return half the actual paid price, rounded down. Free reward items have an explicit base sale value. Prevent buy/sell discounts from creating unlimited profit. Removal, modifications, consumables, and upgrades provide competing money sinks. Test whether capped interest makes saving too dominant over active investment.
+Normal sales return half the actual paid price, rounded down. Free reward items have an explicit base sale value. Prevent buy/sell discounts from creating unlimited profit. Modifications, consumables, and upgrades provide competing money sinks. Test whether capped interest makes saving too dominant over active investment.
 
 Currency effects do not automatically participate in score retriggers. An effect must explicitly allow an economic retrigger and define a limit. Track gross income, net income, spend, savings, rerolls, and time to recover an investment. Especially test Gold pins: a full Gold rack could otherwise overwhelm the original $3 baseline payout.
 

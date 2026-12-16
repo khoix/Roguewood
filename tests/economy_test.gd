@@ -260,11 +260,8 @@ static func _shop(cat: Dictionary, failures: Array[String]) -> void:
 		var cost: int = mall.offers[other].price
 		var m: int = rich.money
 		_expect(mall.buy(other, "charm:3", rich).is_empty() and rich.money == m - cost + sale and rich.charms[2].item_id == mall.offers[other].item_id, "replacement sells the replaced Charm", failures)
-	# Removal service.
-	var remover = fresh(cat, 3)
-	var service = Shop.create(cat, 1)
-	_expect(service.remove_card("card-2", remover).is_empty() and remover.money == 0 and not remover.cards.has("card-2"), "removal costs $3", failures)
-	_expect(not service.remove_card("card-3", remover).is_empty() and remover.cards.has("card-3"), "removal needs $3", failures)
+	# W19-12b (G17): the removal service is retired; selling is how a card leaves the deck.
+	_expect(not Shop.create(cat, 1).has_method("remove_card"), "the shop sells no card removal", failures)
 	# A modification offer always has a host, and its purchase targets one.
 	var workshop = fresh(cat, 30)
 	var w = Shop.create(cat, 4)
@@ -360,7 +357,7 @@ static func _fuzz(cat: Dictionary, failures: Array[String]) -> void:
 					shop.reroll(inv)
 				4:
 					if not inv.cards.is_empty():
-						shop.remove_card(inv.cards.keys()[0], inv)
+						inv.sell("card:" + inv.cards.keys()[0])
 				5:
 					var income: Dictionary = inv.settle_match(rng.randi_range(1, 2))
 					earned += income.interest + income.payout

@@ -280,6 +280,23 @@ static func _frame_refusals(catalogue: Dictionary, failures: Array[String]) -> v
 	bad = built.frame.duplicate(true)
 	bad.charms.append({"item_id": "charm.x", "effects": [{"op": "add_mult", "amount": 1, "trigger": "charm", "scope": "frame", "condition": {"category": ["gutter"]}}]})
 	_expect(not Rules.validate(bad).is_empty(), "unknown categories in conditions are refused", failures)
+	# W19-12b: Rules.trusted, which only the balance simulations set around an offer's
+	# valuation, skips the checks without changing a score; checks run unless it is set,
+	# and the parsed schemas, now kept, still refuse on every call.
+	_expect(not Rules.trusted, "frames are checked unless a simulation trusts them", failures)
+	bad = built.frame.duplicate(true)
+	bad.context.match_frame = 0
+	var mismatched: Array = _strike()
+	mismatched[0].roll_result.launch_id = "another-roll"
+	var refused: bool = not Rules.resolve(bad).ok and not Builder.build(_loadout(), catalogue, mismatched).ok
+	var plain := Rules.resolve(Builder.build(_loadout({1: "pin.ruby"}), catalogue, _strike()).frame)
+	Rules.trusted = true
+	var trusted := Rules.resolve(Builder.build(_loadout({1: "pin.ruby"}), catalogue, _strike()).frame)
+	Rules.trusted = false
+	_expect(refused and not Rules.resolve(bad).ok and not Builder.build(_loadout(), catalogue, mismatched).ok, "a malformed frame or report is refused, before and after a trusted valuation", failures)
+	_expect(plain.ok and trusted.ok and trusted.score == plain.score, "a trusted valuation scores as a checked one (%s, %s)" % [plain.get("score"), trusted.get("score")], failures)
+	for attempt in 2:
+		_expect(Contracts.validate("roll_result", {"schema_version": 1}).size() > 0, "a kept schema still refuses (call %d)" % (attempt + 1), failures)
 
 ## Two Divisions chained: a non-final boss win continues; the last boss wins.
 static func _league(content: Dictionary, failures: Array[String]) -> void:

@@ -76,7 +76,7 @@ After the second frame of a match, Next Rack opens the Pro Shop:
 
 ## Open questions
 
-- **Removal against selling:** selling also removes a card and pays money, so the $3 removal service is currently dominated. It only makes sense if starting-kit or reward cards sell for $0, or if removal gains another role (for example removing an unsellable curse). Decide during E17/E24.
+- **Removal against selling:** selling also removes a card and pays money, so the $3 removal service is currently dominated. It only makes sense if starting-kit or reward cards sell for $0, or if removal gains another role (for example removing an unsellable curse). Decide during E17/E24. **Decided (owner, 2026-12-15, W19-12b):** the removal service is retired; selling is how a card leaves the deck.
 - **Starting-kit sale values:** the lab's starter cards sell for $2 each and Wood pins for $1. Selling the kit early may be too strong. This needs E24 measurement.
 - **Interest timing:** interest is on the balance before payout (Balatro-like). Paying it after payout would make saving more dominant. E24 should measure saving against investing.
 - **Placement funding:** a purchase cannot be funded by the replacement's own sale proceeds. This is conservative; reconsider if players find it confusing.

@@ -8,7 +8,6 @@ const INTEREST_STEP := 5 # $1 per $5 held…
 const INTEREST_CAP := 3 # …up to $3
 const REROLL_BASE := 2 # first reroll in a shop visit
 const REROLL_STEP := 1 # each further reroll in the same visit
-const REMOVAL_PRICE := 3
 const FRAMES_PER_MATCH := 2
 
 ## Interest is paid on the balance held when the match ends, before its payout.

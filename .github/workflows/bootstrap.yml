@@ -37,10 +37,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/ci_already_passed.py
   linux-bootstrap:
-    # Three jobs in parallel, each under the 90-minute limit: `game` verifies the
+    # Four jobs in parallel, each under the 90-minute limit: `game` verifies the
     # project and runs the gameplay journeys; `art` (two parts) runs the art, effects
     # and rival journeys (Codex's E19/E20/E21/AV batches and the League theme
-    # inspectors). Each runs its share of tools/ci_suites.yml three at a time.
+    # inspectors); `sim` (W19-12b) runs the seeded simulations, `slice` and `balance`
+    # one League per command. Each runs its share of tools/ci_suites.yml three at a time.
     needs: already-tested
     if: needs.already-tested.outputs.run == 'true'
     name: linux-bootstrap (${{ matrix.shard }}${{ matrix.part != '1/1' && format(' {0}', matrix.part) || '' }})
@@ -54,6 +55,8 @@ jobs:
             part: "1/2"
           - shard: art
             part: "2/2"
+          - shard: sim
+            part: "1/1"
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
