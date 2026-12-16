@@ -516,6 +516,12 @@ static func _target(strategy: Dictionary, run, item_id: String, policy: RandomNu
 	if strategy.get("random", false):
 		var free: Array = options.filter(func(o): return o.replaces.is_empty())
 		return "" if free.is_empty() or policy.randf() < 0.5 else free[policy.randi_range(0, free.size() - 1)].target
+	if category == "ball": # W19-12b (owner, 2026-12-16): a build buys its own balls too, to the copy limit
+		if item_id != "ball.house" and (item_id in strategy.balls or item_id in strategy.get("roll2_balls", [])):
+			for o in options:
+				if o.replaces.is_empty():
+					return o.target
+		return ""
 	if category == "charm":
 		if item_id not in strategy.charms:
 			return ""

@@ -287,7 +287,7 @@
                 },
                 "per": {
                   "type": "string",
-                  "pattern": "^((growth|retriggers|accurate|fallen_roll|modified|fallen_neighbours|standing_neighbours|modified_neighbours|materials|mended|sold|money|rows_cleared|second_roll)|(fallen|standing)(:[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*)?|fallen_at:([1-9]|10)(,([1-9]|10))*)$"
+                  "pattern": "^((growth|retriggers|accurate|fallen_roll|modified|fallen_neighbours|standing_neighbours|modified_neighbours|materials|mended|sold|money|rows_cleared|second_roll|granted_retriggers)|(fallen|standing)(:[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*)?|fallen_at:([1-9]|10)(,([1-9]|10))*)$"
                 },
                 "into": {
                   "type": "string",

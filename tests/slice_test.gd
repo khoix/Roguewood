@@ -158,7 +158,7 @@ static func _frame_scores(catalogue: Dictionary, failures: Array[String]) -> voi
 	_expect(spare.score == 120 * 10 and not spare.lines.any(func(l): return l.contains("Finisher")), "Finisher stays silent on a spare (1200)", failures)
 	var finisher := _score(catalogue, _loadout({}, ["charm.finisher"]), _strike())
 	_expect(finisher.score == 1120 and finisher.lines.any(func(l): return l.contains("Finisher ×2 Mult (strike)")), "the log says why Finisher applied", failures)
-	_expect(_score(catalogue, _loadout({}, ["charm.spare_change"]), _spare([1, 2, 3])).score == 120 * 8, "Spare Change: +6 Mult on a spare", failures)
+	_expect(_score(catalogue, _loadout({}, ["charm.spare_change"]), _spare([1, 2, 3])).score == 120 * 14, "Spare Change: +12 Mult on a spare (W19-12b, review 5a)", failures)
 	_expect(_score(catalogue, _loadout({}, ["charm.spare_change"]), _strike()).score == 560, "Spare Change ignores strikes", failures)
 	# Lone Survivor: an open frame with exactly one pin standing.
 	_expect(_score(catalogue, _loadout({}, ["charm.lone_survivor"]), _open([1, 2, 3, 4, 5, 6, 7, 8], [9])).score == 90 * 3, "Lone Survivor ×3 with one pin standing (270)", failures)

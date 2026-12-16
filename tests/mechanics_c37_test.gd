@@ -63,11 +63,11 @@ static func _pending(failures: Array[String]) -> void:
 
 static func _wraith(catalogue: Dictionary, failures: Array[String]) -> void:
 	var r := _resolve(catalogue, {}, [], [C36._report(1, [3, 1, 2, 5, 4, 6, 8, 9, 7, 10], ALL, "ball.wraith")])
-	_expect(r.ok and C36._repeated(r) == [10], "a strike: the last pin down (10) again (%s)" % str(C36._repeated(r)), failures)
+	_expect(r.ok and C36._repeated(r) == [10, 10], "a strike: the last pin down (10) twice more (W19-12b) (%s)" % str(C36._repeated(r)), failures)
 	r = _resolve(catalogue, {}, [], [C36._report(1, [1, 2, 4], ALL, "ball.wraith"), C36._report(2, [3, 6], [3, 5, 6, 7, 8, 9, 10], "ball.wraith")])
-	_expect(r.ok and C36._repeated(r) == [4, 6], "each roll its own last pin (4, then 6) (%s)" % str(C36._repeated(r)), failures)
+	_expect(r.ok and C36._repeated(r) == [4, 4, 6, 6], "each roll its own last pin (4, then 6), twice each (%s)" % str(C36._repeated(r)), failures)
 	r = _resolve(catalogue, {}, [], [C36._report(1, [1, 2, 4], ALL), C36._report(2, [3, 6], [3, 5, 6, 7, 8, 9, 10], "ball.wraith")])
-	_expect(r.ok and C36._repeated(r) == [6], "thrown on roll 2 alone: roll 2's last pin (6)", failures)
+	_expect(r.ok and C36._repeated(r) == [6, 6], "thrown on roll 2 alone: roll 2's last pin (6), twice", failures)
 	var hushed := _resolve(catalogue, {}, [], [C36._report(1, ALL, ALL, "ball.wraith")], RivalRules.frame_context(["boss_rule.silence"], {}))
 	_expect(hushed.ok and C36._repeated(hushed).is_empty(), "Silence stops it", failures)
 
@@ -81,17 +81,24 @@ static func _haunting(catalogue: Dictionary, failures: Array[String]) -> void:
 	var echo := [C36._report(1, ALL, ALL, "ball.echo")]
 	var plain := _resolve(catalogue, {}, [], echo)
 	var r := _resolve(catalogue, {}, ["charm.haunting"], echo)
-	_expect(r.ok and r.retriggers == 1 and r.mult == plain.mult + 2.0, "one retrigger: +2 Mult (%s over %s)" % [str(r.get("mult")), str(plain.get("mult"))], failures)
+	_expect(r.ok and r.retriggers == 1 and r.mult == plain.mult + 4.0, "one retrigger: +4 Mult (W19-12b) (%s over %s)" % [str(r.get("mult")), str(plain.get("mult"))], failures)
 	var many := [C36._report(1, [1, 3, 2, 5, 6, 4, 9, 8, 10, 7], ALL, "ball.spectre", [2, 4, 7, 8, 10])]
 	plain = _resolve(catalogue, {}, ["charm.requiem"], many)
 	r = _resolve(catalogue, {}, ["charm.requiem", "charm.haunting"], many)
-	_expect(r.ok and r.retriggers == 5 and r.mult == plain.mult + 10.0, "five retriggers: +10 Mult", failures)
+	_expect(r.ok and r.retriggers == 5 and r.mult == plain.mult + 20.0, "five retriggers: +20 Mult", failures)
 	plain = _resolve(catalogue, {3: "pin.bell"}, ["charm.requiem"], many)
 	r = _resolve(catalogue, {3: "pin.bell"}, ["charm.requiem", "charm.haunting"], many)
-	_expect(r.ok and r.retriggers == 6 and r.mult == plain.mult + 10.0, "six retriggers: still +10 Mult (at most five count)", failures)
+	_expect(r.ok and r.retriggers == 6 and r.mult == plain.mult + 20.0, "six retriggers: still +20 Mult (at most five count)", failures)
 	var hushed := RivalRules.frame_context(["boss_rule.silence"], {})
 	r = _resolve(catalogue, {}, ["charm.haunting"], echo, hushed)
-	_expect(r.ok and r.mult == _resolve(catalogue, {}, [], echo, hushed).mult, "under Silence nothing repeats, so nothing", failures)
+	# W19-12b (owner, 2026-12-16: "Strengthen their theme items"): what Silence stops still haunts.
+	_expect(r.ok and r.retriggers == 0 and r.mult == _resolve(catalogue, {}, [], echo, hushed).mult + 4.0, "under Silence nothing repeats, yet the stopped repeat counts: +4 Mult", failures)
+	var wraith := [C36._report(1, ALL, ALL, "ball.wraith")]
+	r = _resolve(catalogue, {}, ["charm.haunting"], wraith, hushed)
+	_expect(r.ok and r.retriggers == 0 and r.mult == _resolve(catalogue, {}, [], wraith, hushed).mult + 8.0, "the Wraith Ball's two stopped repeats: +8 Mult", failures)
+	_expect(r.ok and r.events.any(func(e): return e.get("source") == "charm:1" and int(e.get("count", -1)) == 2), "its event counts the two stopped repeats", failures)
+	r = _resolve(catalogue, {}, ["charm.haunting"], [C36._report(1, ALL, ALL)], hushed)
+	_expect(r.ok and r.mult == _resolve(catalogue, {}, [], [C36._report(1, ALL, ALL)], hushed).mult, "nothing granted, nothing stopped: nothing", failures)
 
 static func _reflection(catalogue: Dictionary, failures: Array[String]) -> void:
 	var strike := [C36._report(1, ALL, ALL)]
@@ -146,7 +153,7 @@ static func _words(items: Dictionary, failures: Array[String]) -> void:
 	var texts := {
 		"ball.wraith": "Retriggers the last pin it knocks down",
 		"ball_mod.phase_coat": "passes through the first pin it meets on roll 2",
-		"charm.haunting": "+2 Mult per retrigger, at most 10",
+		"charm.haunting": "+4 Mult per retrigger, even one Silence stops, at most 20",
 		"charm.reflection": "Copies the Charm to its left, even a frozen one",
 		"charm.last_rites": "×2 Mult (the head pin fell last)",
 		"charm.second_sight": "+10 Value per pin the second roll knocks down",
@@ -155,8 +162,8 @@ static func _words(items: Dictionary, failures: Array[String]) -> void:
 	for id in texts:
 		var text := ScoreLog.item_text(items[id])
 		_expect(text.contains(texts[id]), "%s reads \"%s\": %s" % [id, texts[id], text], failures)
-	var faces := {"ball.wraith": ["Repeat last down", "Once a roll"], "ball_mod.phase_coat": ["Phases", "Roll 2 · first pin"],
-		"charm.haunting": ["+2 Mult", "Per retrigger, max 5"], "charm.reflection": ["Copies a Charm", "The one to its left"],
+	var faces := {"ball.wraith": ["Repeat last down", "Twice a roll"], "ball_mod.phase_coat": ["Phases", "Roll 2 · first pin"],
+		"charm.haunting": ["+4 Mult", "Per retrigger, max 5"], "charm.reflection": ["Copies a Charm", "The one to its left"],
 		"charm.last_rites": ["×2 Mult", "The head pin fell last"], "charm.second_sight": ["+10 Value", "Per pin, roll 2"],
 		"charm.vigil": ["+6 Value", "Pins left, ×2 Fading"]}
 	for id in faces:

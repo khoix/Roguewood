@@ -656,7 +656,7 @@
       "effects": [
         {
           "op": "add_mult",
-          "amount": 6,
+          "amount": 12,
           "trigger": "charm",
           "scope": "frame",
           "condition": {
@@ -11034,7 +11034,7 @@
       "effects": [
         {
           "op": "retrigger",
-          "amount": 1,
+          "amount": 2,
           "trigger": "ball",
           "scope": "roll",
           "target": "last_fallen"
@@ -11136,10 +11136,10 @@
       "effects": [
         {
           "op": "add_mult",
-          "amount": 2,
+          "amount": 4,
           "trigger": "charm",
           "scope": "frame",
-          "per": "retriggers",
+          "per": "granted_retriggers",
           "per_max": 5
         }
       ],

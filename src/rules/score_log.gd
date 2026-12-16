@@ -373,6 +373,7 @@ static func _per_text(per: String, names: Dictionary) -> String:
 	match kind:
 		"growth": return " per growth"
 		"retriggers": return " per retrigger"
+		"granted_retriggers": return " per retrigger, even one Silence stops" # W19-12b
 		"fallen": return " per %s down" % what
 		"standing": return " per %s standing" % what
 		"accurate": return " per sweet or perfect roll"

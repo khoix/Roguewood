@@ -13,7 +13,7 @@ extends "res://tests/spectral_c36_journey.gd"
 ##            Flat Bonus;
 ##   feature (House Oil): a Wraith strike repeats its last pin down (Phase Coat never
 ##            phases roll 1), and Haunting pays for it;
-##   the Hush (Silence): the Wraith strike repeats nothing, and Haunting pays nothing;
+##   the Hush (Silence): the Wraith strike repeats nothing, and Haunting still counts its two stopped repeats (W19-12b);
 ##   the Winter Widow (Charm Freeze): the leftmost Flat Bonus does nothing, and
 ##            Reflection still applies it;
 ##   the Wisp (Fading): an open frame; Vigil pays double for every pin left.
@@ -126,7 +126,7 @@ func _hushed_wraith() -> void:
 	var frame := await _banked("the Hush, a Wraith strike", before)
 	_check(not frame.result.events.any(func(e): return int(e.get("repeat", 0)) > 0) and frame.lines.any(func(l): return l.begins_with("Silence: ")),
 		"under Silence the Wraith Ball repeats nothing, and the log says so")
-	_check(_charm_sum(frame.result, 3, "add_mult") == 0.0, "Haunting pays nothing: nothing repeated")
+	_check(_charm_sum(frame.result, 3, "add_mult") == 8.0, "Haunting counts the Wraith Ball's two stopped repeats: +8 Mult (W19-12b)")
 	await _spectral_win("the Hush", {"match_over": frame.match_over})
 
 func _frozen_reflection() -> void:
@@ -189,7 +189,7 @@ func _banked(label: String, before: int) -> Dictionary:
 func _wraith(frame: Dictionary, roll: int, report: Dictionary) -> void:
 	var order := Builder.knockdown_order(report.knockdown_log, report.roll_result.fallen_positions)
 	var repeats: Array = frame.result.events.filter(func(e): return int(e.get("repeat", 0)) > 0 and e.get("cause", "") == "roll:%d" % roll)
-	var want: Array = [] if order.is_empty() else [int(order[-1])]
+	var want: Array = [] if order.is_empty() else [int(order[-1]), int(order[-1])] # W19-12b: twice
 	_check(_sorted(repeats) == want and frame.lines.filter(func(l): return l.contains("· Roll %d Wraith Ball)" % roll)).size() == want.size(),
 		"the Wraith Ball repeats roll %d's last pin down %s (order %s), the line naming it" % [roll, str(want), str(order)])
 
@@ -199,10 +199,10 @@ func _reflected(frame: Dictionary, frozen: bool) -> void:
 	_check(copied.size() == 1 and float(copied[0].amount) == 4.0 and _charm_sum(frame.result, 1, "add_mult") == (0.0 if frozen else 4.0),
 		"Reflection copies Flat Bonus's +4 Mult (%s)" % ("which is frozen itself" if frozen else "which pays too"))
 
-## Haunting (slot 3): +2 Mult per retrigger this frame, at most five.
+## Haunting (slot 3): +4 Mult per retrigger this frame, at most five (W19-12b: +4, from +2).
 func _haunted(frame: Dictionary) -> void:
 	var retriggers := int(frame.result.get("retriggers", 0))
-	_check(retriggers > 0 and _charm_sum(frame.result, 3, "add_mult") == 2.0 * mini(retriggers, 5), "Haunting pays +2 Mult for each of %d retriggers" % retriggers)
+	_check(retriggers > 0 and _charm_sum(frame.result, 3, "add_mult") == 4.0 * mini(retriggers, 5), "Haunting pays +4 Mult for each of %d retriggers" % retriggers)
 
 static func _charm_sum(result: Dictionary, slot: int, op: String) -> float:
 	var total := 0.0

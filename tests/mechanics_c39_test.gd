@@ -254,7 +254,7 @@ static func _second_echo(catalogue: Dictionary, failures: Array[String]) -> void
 		"on the Echo Ball: its repeat happens twice (%s)" % str(C36._repeated(r)), failures)
 	var spare := [C36._report(1, [1, 2, 4], ALL, "ball.wraith"), C36._report(2, [3, 6], [3, 5, 6, 7, 8, 9, 10], "ball.wraith")]
 	r = _resolve(catalogue, {}, [], spare, {}, {1: ["ball_mod.second_echo"], 2: ["ball_mod.second_echo"]})
-	_expect(r.ok and C36._repeated(r) == [4, 4, 6, 6], "on the Wraith Ball, each roll's first repeat twice (%s)" % str(C36._repeated(r)), failures)
+	_expect(r.ok and C36._repeated(r) == [4, 4, 4, 6, 6, 6], "on the Wraith Ball (two repeats a roll since W19-12b), each roll's first repeat twice: three (%s)" % str(C36._repeated(r)), failures)
 	r = _resolve(catalogue, {}, [], [C36._report(1, ALL, ALL)], {}, {1: ["ball_mod.second_echo"]})
 	_expect(r.ok and r.retriggers == 0, "on a ball that repeats nothing: nothing", failures)
 	r = _resolve(catalogue, {}, [], echo, _under(SILENCE), {1: ["ball_mod.second_echo"]})
