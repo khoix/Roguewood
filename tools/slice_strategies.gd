@@ -86,11 +86,13 @@ const NEON_THEME := ["ball.oilskin", "ball.laser", "pin.tempo", "charm.neon_sign
 const ROYAL_THEME := ["pin.page", "pin.throne", "ball.regent", "pin_mod.sash", "charm.bookends", "pin.marble", "pin.coffer", "ball.scepter", "charm.precedence", "charm.heirloom", "charm.coronation", "charm.rear_guard", "charm.sentries", "charm.rank_and_file", "ball.orb", "charm.chamberlain", "charm.single_combat", "charm.grace", "pin.signet", "charm.regalia", "charm.royal_mint"]
 
 ## Neon builds, played with the House builds that still apply in the Neon League.
+## neon_straight's own ball, the Laser Ball, is a boss reward, so in a fresh Career it buys
+## Hammers rather than play the Neon Kit's curving Hook and Glow Balls (W19-12b).
 const NEON_STRATEGIES := {
 	"neon_curve": {"pins": {"pin.prism": [1, 2, 3, 5, 4, 6]}, "charms": ["charm.afterimage", "charm.flat_bonus", "charm.neon_sign", "charm.hook_artist", "charm.finisher"],
 		"balls": ["ball.glow", "ball.hook", "ball.house"], "spin": true, "plan": "strike"},
 	"neon_straight": {"pins": {"pin.ruby": [1, 2, 3, 5, 4, 6], "pin.tempo": [4, 6]}, "charms": ["charm.laser_level", "charm.flat_bonus", "charm.finisher", "charm.turkey_club", "charm.last_chance"],
-		"balls": ["ball.laser", "ball.house"], "spin": false, "plan": "strike"},
+		"balls": ["ball.laser", "ball.hammer", "ball.house"], "spin": false, "plan": "strike"},
 	"neon_first": {"theme": NEON_THEME, "pins": {}, "charms": [], "balls": ["ball.comet", "ball.glow", "ball.hook", "ball.house"], "spin": true, "plan": "strike"},
 }
 const NEON_SHARED := ["strike_chain", "house_only", "random_buyer"]

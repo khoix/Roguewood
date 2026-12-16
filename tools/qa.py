@@ -926,7 +926,9 @@ def _dispatch(args):
                 ok = len(inside) >= builds["at_least"]
                 line = "%s %s committed builds with %s in %s..%s: %d of %d (%s; at least %d)" % (league, profile, builds["measure"], builds.get("min", 0), builds.get("max", 1),
                     len(inside), len(builds["strategies"].get(league, [])), ", ".join("%s %.2f" % (n, measure(strategies[n], builds["measure"])) for n in builds["strategies"].get(league, [])), builds["at_least"])
-                enforced = builds.get("enforce", True)
+                enforced = builds.get("enforce", True) # W19-12b: true, false, or the Leagues it holds for
+                if isinstance(enforced, list):
+                    enforced = league in enforced
                 lines.append(("PASS " if ok else ("FAIL " if enforced else "FLAG ")) + line)
                 if not ok and enforced:
                     failures.append(line)

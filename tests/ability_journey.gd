@@ -52,12 +52,12 @@ func _run() -> void:
 	else:
 		await _throw(STRIKE)
 	var scored := await _scored()
-	if batch == "E20-V05":
-		_check(scored.banked == _bal1(2240, scored) and not lab.motion.abilities.history.any(func(e): return e.id == "charm.last_chance"),"third strike activates Turkey and Finisher, not Last Chance in frame one")
+	if batch == "E20-V05": # 140 Value × 4 Mult × Turkey Club 2 × Finisher 3 (W19-12b); then × Last Chance 2
+		_check(scored.banked == _bal1(3360, scored) and not lab.motion.abilities.history.any(func(e): return e.id == "charm.last_chance"),"third strike activates Turkey and Finisher, not Last Chance in frame one")
 		await _focus_accept(lab.next_rack)
 		await _throw(STRIKE)
 		scored = await _scored()
-		_check(scored.banked == _bal1(4480, scored) and lab.match_frame == 2,"real second frame activates Last Chance")
+		_check(scored.banked == _bal1(6720, scored) and lab.match_frame == 2,"real second frame activates Last Chance")
 	if batch == "E20-V07":
 		_check(lab.motion.abilities.history.any(func(e): return e.id == "ball.hook" and e.event == "committed_curve"),"actual committed Hook curve")
 		await _focus_accept(lab.next_rack)

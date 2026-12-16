@@ -167,7 +167,7 @@
       }
     ],
     "builds": {
-      "note": "W19-12b (owner, 2026-12-15; G15, spec §13 and Phase 3, \"at least three distinct viable builds\"): in every League at least three committed builds (tools/slice_strategies.gd's named builds, which buy their own items first; Neon and Royal add a League-theme buyer, `neon_first` and `royal_first`, owner 2026-12-16) win titles for an accurate player inside the smart buyer's band. Reported, not enforced, until W19-12b's boss preparation and tuning land (CI #863 failed on it, 2026-12-15); then `enforce` turns true.",
+      "note": "W19-12b (owner, 2026-12-15; G15, spec §13 and Phase 3, \"at least three distinct viable builds\"): in every League at least three committed builds (tools/slice_strategies.gd's named builds, which buy their own items first; Neon and Royal add a League-theme buyer, `neon_first` and `royal_first`, owner 2026-12-16) win titles for an accurate player inside the smart buyer's band. Enforced where W19-12b's tuning reaches it on seeds 1-200 and the held-out 201-400 alike, House, Salvage and Royal (`enforce` lists them); Neon and Spectral have two each and are reported (G20).",
       "profile": "accurate",
       "measure": "title",
       "min": 0.06,
@@ -207,7 +207,7 @@
           "strike_chain"
         ]
       },
-      "enforce": false
+      "enforce": ["house", "salvage", "royal"]
     }
   }
 }

@@ -600,7 +600,7 @@
       "effects": [
         {
           "op": "multiply_mult",
-          "amount": 2,
+          "amount": 3,
           "trigger": "charm",
           "scope": "frame",
           "condition": {
@@ -11045,7 +11045,7 @@
         "charges": 0,
         "exhaustion": "cycle"
       },
-      "downside": "Only the last pin down in its roll, once per roll; income and growth are not repeated.",
+      "downside": "Only the last pin down in its roll; income and growth are not repeated.",
       "synergy_tags": [
         "retrigger",
         "echo",
@@ -11148,7 +11148,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Nothing without retriggers, and at most +10 Mult; Silence stops it.",
+      "downside": "Nothing without a retrigger, and at most +20 Mult.",
       "synergy_tags": [
         "retrigger",
         "echo",

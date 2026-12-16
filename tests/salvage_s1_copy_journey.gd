@@ -1,7 +1,7 @@
 extends "res://tests/salvage_c23_journey.gd"
 ## Logged Charm pairs; real input and independent score/pay resolution.
 const CASES := [
-	{"key":"multiplier", "target":"charm.finisher", "op":"multiply_mult", "amount":2},
+	{"key":"multiplier", "target":"charm.finisher", "op":"multiply_mult", "amount":3}, # Finisher ×3 since W19-12b
 	{"key":"payout", "target":"charm.tip_jar", "op":"payout", "amount":1},
 	{"key":"zero", "target":"charm.last_stand", "op":"", "amount":0},
 	{"key":"missing", "target":"", "op":"", "amount":0},
