@@ -171,6 +171,7 @@ func _init() -> void:
 	var runs := 400
 	var out := ""
 	var unlocked := "--unlocked" in OS.get_cmdline_user_args()
+	RETURNING = "--returning" in OS.get_cmdline_user_args()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--runs="): runs = int(arg.get_slice("=", 1))
 		if arg.begins_with("--out="): out = arg.get_slice("=", 1)
@@ -187,6 +188,7 @@ func _init() -> void:
 		if arg.begins_with("--targets="): targets_path = arg.get_slice("=", 1)
 		if arg.begins_with("--build-reroll-floor="): BUILD_REROLL_FLOOR = int(arg.get_slice("=", 1)) # probes
 		if arg.begins_with("--boss-prep="): PREP_WEIGHT = float(arg.get_slice("=", 1)) # probes: 0 is no preparation
+		if arg.begins_with("--first-seed="): FIRST_SEED = int(arg.get_slice("=", 1)) # W19-12b probes: held-out seeds
 	var report := simulate(runs, unlocked, set_id, profile_name, only, targets_path, kit_id)
 	if report.is_empty():
 		printerr("unknown kit: " + kit_id)
@@ -252,10 +254,10 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 			if name not in only: all.erase(name)
 	for name in all:
 		var stats := {"won": 0, "d1": 0, "matches": [], "frames": 0, "frame_scores": [], "non_strike_scores": [], "strike_scores": [],
-			"money_end": [], "bought": {}, "reached": [], "ended": {}, "offers": {}, "income": {}, "spend": {}, "bought_by_division": {}, "best_frame_by_division": {}, "bosses": {}}
+			"money_end": [], "bought": {}, "reached": [], "ended": {}, "offers": {}, "income": {}, "spend": {}, "bought_by_division": {}, "best_frame_by_division": {}, "bosses": {}, "by_seed": []}
 		stats.reached.resize(match_count + 1)
 		stats.reached.fill(0)
-		for seed_value in range(1, runs + 1):
+		for seed_value in range(FIRST_SEED, FIRST_SEED + runs):
 			_attempt(name, all[name], seed_value, content, unlocked, stats)
 		var bought: Array = stats.bought.keys()
 		bought.sort_custom(func(a, b): return stats.bought[a] > stats.bought[b])
@@ -270,7 +272,9 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 			# W19-12b: each Division's boss: [runs that reached it, share of those that cleared it, mean score / target]
 			"boss_by_division": _boss_table(stats.bosses),
 			# item -> [offered, bought, mean gain per dollar as a share of the frame, unaffordable]
-			"offers": _offer_table(stats.offers)}
+			"offers": _offer_table(stats.offers),
+			# W19-12b: matches won on each seed, in order, for paired comparisons in tuning
+			"matches_won_by_seed": stats.by_seed}
 	return {"summary": summary}
 
 ## One attempt: shop between matches, deck frames, synthetic pinfall, real scoring.
@@ -283,6 +287,8 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 	var run = RunInventory.create(catalogue, content.kit.pins, content.kit.deck, int(content.kit.money))
 	var shop = Shop.create(catalogue, hash([seed_value, "shop"]))
 	shop.specialists = content.get("specialists", {})
+	if RETURNING:
+		shop.unlocked = returning_gates(content.divisions)
 	if unlocked:
 		shop.unlocked = {"neon": NEON_GATES, "salvage": SALVAGE_GATES, "royal": ROYAL_GATES, "spectral": SPECTRAL_GATES}.get(content.id, ["gate.surveyor_cleared", "gate.custodian_cleared"]).duplicate()
 	var deck = Deck.create_with(run.deck_cards(), seed_value)
@@ -372,6 +378,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 		deck.sync(run.deck_cards())
 		deck.start_match()
 	stats.reached[won_matches] += 1
+	stats.by_seed.append(won_matches)
 	stats.money_end.append(run.money)
 	if league.outcome == "won":
 		stats.ended["title"] = int(stats.ended.get("title", 0)) + 1
@@ -584,6 +591,24 @@ const SAVER := {"smart": true, "reserve": 15, "pins": {}, "charms": [], "balls":
 ## the Mult cap, Fading's first roll, Clean Sweep's open frame, Frugal House's
 ## payouts). Only the shop prepares: how a player throws under a rule (say, a lighter
 ## first roll under Fading) would need pinfall the model does not have.
+## W19-12b: a returning player (`--returning`): a Career that has cleared the League's
+## rivals before, its champion aside, so their rewards are in the shop; no title's
+## rewards and no mastery items. Royal and Spectral open only to a Career with two and
+## three titles, and every attempt clears the first rivals, so no one plays them fresh.
+static var RETURNING := false
+
+static func returning_gates(divisions: Array) -> Array:
+	var gates := []
+	for division in divisions:
+		for rival in division.get("rivals", []):
+			var id := String(rival.id)
+			if not id.ends_with("_champion") and "gate.%s_cleared" % id.trim_prefix("rival.") not in gates:
+				gates.append("gate.%s_cleared" % id.trim_prefix("rival."))
+	return gates
+
+## W19-12b: the first seed played (`--first-seed=`); tuning probes confirm on seeds the
+## tuning did not see. `balance` and `slice` always start at 1.
+static var FIRST_SEED := 1
 static var PREP_WEIGHT := 0.5
 
 ## The previewed boss's rules ([] when nothing follows).
