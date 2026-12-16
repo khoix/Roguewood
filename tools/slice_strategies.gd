@@ -78,12 +78,20 @@ const STRATEGIES := {
 	"random_buyer": {"pins": {}, "charms": [], "balls": [], "spin": false, "plan": "strike", "random": true},
 }
 
+## W19-12b (owner, 2026-12-16): Neon's and Royal's own items (Charms, pins, balls and
+## modifications; the simulation plays no consumable or shop upgrade), for `neon_first`
+## and `royal_first`, which follow the League's theme as `spectral_first` does. Their
+## named lane and crown builds would need mastery items a fresh Career has not unlocked.
+const NEON_THEME := ["ball.oilskin", "ball.laser", "pin.tempo", "charm.neon_sign", "ball_mod.blacklight", "ball.glow", "pin.prism", "ball_mod.grip_tape", "pin_mod.spotlight", "charm.afterimage", "charm.laser_level", "charm.dry_side", "charm.lane_reader", "charm.bounce_back", "charm.straight_money", "ball.comet", "charm.metronome", "pin.compass", "charm.split_pattern", "charm.dry_run", "charm.long_game", "charm.second_chance"]
+const ROYAL_THEME := ["pin.page", "pin.throne", "ball.regent", "pin_mod.sash", "charm.bookends", "pin.marble", "pin.coffer", "ball.scepter", "charm.precedence", "charm.heirloom", "charm.coronation", "charm.rear_guard", "charm.sentries", "charm.rank_and_file", "ball.orb", "charm.chamberlain", "charm.single_combat", "charm.grace", "pin.signet", "charm.regalia", "charm.royal_mint"]
+
 ## Neon builds, played with the House builds that still apply in the Neon League.
 const NEON_STRATEGIES := {
 	"neon_curve": {"pins": {"pin.prism": [1, 2, 3, 5, 4, 6]}, "charms": ["charm.afterimage", "charm.flat_bonus", "charm.neon_sign", "charm.hook_artist", "charm.finisher"],
 		"balls": ["ball.glow", "ball.hook", "ball.house"], "spin": true, "plan": "strike"},
 	"neon_straight": {"pins": {"pin.ruby": [1, 2, 3, 5, 4, 6], "pin.tempo": [4, 6]}, "charms": ["charm.laser_level", "charm.flat_bonus", "charm.finisher", "charm.turkey_club", "charm.last_chance"],
 		"balls": ["ball.laser", "ball.house"], "spin": false, "plan": "strike"},
+	"neon_first": {"theme": NEON_THEME, "pins": {}, "charms": [], "balls": ["ball.comet", "ball.glow", "ball.hook", "ball.house"], "spin": true, "plan": "strike"},
 }
 const NEON_SHARED := ["strike_chain", "house_only", "random_buyer"]
 ## How Neon's rules shift the ordinary-player model (synthetic, provisional): Oil
@@ -122,6 +130,7 @@ const ROYAL_STRATEGIES := {
 	"royal_value": {"pins": {"pin.marble": [1, 2, 3], "pin.coffer": [4, 5, 6], "pin.page": [8, 9]},
 		"charms": ["charm.heirloom", "charm.rear_guard", "charm.sentries", "charm.rank_and_file", "charm.flat_bonus"],
 		"balls": ["ball.scepter", "ball.hammer", "ball.house"], "spin": false, "plan": "strike"},
+	"royal_first": {"theme": ROYAL_THEME, "pins": {}, "charms": [], "balls": ["ball.regent", "ball.scepter", "ball.hammer", "ball.house"], "spin": false, "plan": "strike"},
 }
 const ROYAL_SHARED := ["strike_chain", "house_only", "random_buyer"]
 ## How Royal's lanes shift the ordinary-player model (synthetic, provisional): Brass
