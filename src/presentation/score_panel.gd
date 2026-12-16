@@ -140,16 +140,7 @@ func _ready() -> void:
 	_tally.add_child(_tally_rule)
 	_total_plate = PanelContainer.new()
 	_total_plate.name = "TotalPlate"
-	var plate := StyleBoxFlat.new()
-	plate.bg_color = Color("d8b873")
-	plate.border_color = Color("8a6a32")
-	plate.border_width_bottom = 4
-	plate.set_corner_radius_all(6)
-	plate.content_margin_left = 10
-	plate.content_margin_right = 10
-	plate.content_margin_top = 0
-	plate.content_margin_bottom = 2
-	_total_plate.add_theme_stylebox_override("panel", plate)
+	_total_plate.add_theme_stylebox_override("panel", plate_style())
 	_total_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tally.add_child(_total_plate)
 	_total_number = Label.new()
@@ -163,13 +154,7 @@ func _ready() -> void:
 	log_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	# UI-79 (owner, 2026-12-05: "darkened the background of the pin tally log and give
 	# it a very thin border"): a darker inset with a hairline edge.
-	var inset := StyleBoxFlat.new()
-	inset.bg_color = Color(0.03, 0.05, 0.07, 0.7)
-	inset.border_color = Color(0.957, 0.902, 0.804, 0.18) # ivory, faint
-	inset.set_border_width_all(1)
-	inset.set_corner_radius_all(6)
-	inset.set_content_margin_all(LOG_PAD)
-	log_scroll.add_theme_stylebox_override("panel", inset)
+	log_scroll.add_theme_stylebox_override("panel", inset_style())
 	box.add_child(log_scroll)
 	log_list = VBoxContainer.new()
 	log_list.name = "CalculationLog"
@@ -290,6 +275,13 @@ func _reveal() -> void:
 ## UI-2: one link of the ordered score chain: the step's icon (pin, Value, Mult or
 ## $) then its text. A flat, untouchable Button so `text` stays the step's words.
 func _chain_line(step: Dictionary) -> Button:
+	var line := chain_button(step)
+	_style_line(line)
+	return line
+
+## A chain line's look, shared with the second roll's details (W19-12b style rule):
+## the icon, the step's words and its colour, untouchable.
+static func chain_button(step: Dictionary) -> Button:
 	var line := Button.new()
 	line.text = "%s  %s" % [step.symbol, step.text] if not step.symbol.is_empty() else step.text
 	line.flat = true
@@ -299,7 +291,6 @@ func _chain_line(step: Dictionary) -> Button:
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.icon = load(ICONS + _chain_icon(step) + ".svg")
-	_style_line(line)
 	for key in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
 		line.add_theme_stylebox_override(key, StyleBoxEmpty.new())
 	var color := Color("f4e6cd")
@@ -314,9 +305,12 @@ func _chain_line(step: Dictionary) -> Button:
 	return line
 
 func _style_line(line: Button) -> void:
-	line.add_theme_constant_override("icon_max_width", int(round(log_font * ICON_SCALE)))
+	style_chain(line, log_font)
+
+static func style_chain(line: Button, font_size: int) -> void:
+	line.add_theme_constant_override("icon_max_width", int(round(font_size * ICON_SCALE)))
 	line.add_theme_constant_override("h_separation", int(LOG_SEPARATION))
-	line.add_theme_font_size_override("font_size", log_font)
+	line.add_theme_font_size_override("font_size", font_size)
 
 ## UI-9 (owner's play notes, 2026-11-15): the icon grows with the font (ICON_SCALE).
 const ICON_SCALE := 1.15
@@ -601,7 +595,7 @@ func _show_title(title: String) -> void:
 
 ## One half of the joined title pill: the left half has the outer left
 ## corners and the shared border; the right half has the outer right corners.
-func _title_pill(pill_name: String, fill: Color, left: bool) -> PanelContainer:
+static func _title_pill(pill_name: String, fill: Color, left: bool) -> PanelContainer:
 	var pill := PanelContainer.new()
 	pill.name = pill_name
 	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -620,3 +614,26 @@ func _title_pill(pill_name: String, fill: Color, left: bool) -> PanelContainer:
 	style.content_margin_bottom = 2
 	pill.add_theme_stylebox_override("panel", style)
 	return pill
+
+## The brass plate under the tally (UI-80), shared with the second roll's details.
+static func plate_style() -> StyleBoxFlat:
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = Color("d8b873")
+	plate.border_color = Color("8a6a32")
+	plate.border_width_bottom = 4
+	plate.set_corner_radius_all(6)
+	plate.content_margin_left = 10
+	plate.content_margin_right = 10
+	plate.content_margin_top = 0
+	plate.content_margin_bottom = 2
+	return plate
+
+## The log's dark inset with a hairline edge (UI-79), shared the same way.
+static func inset_style(pad: float = LOG_PAD) -> StyleBoxFlat:
+	var inset := StyleBoxFlat.new()
+	inset.bg_color = Color(0.03, 0.05, 0.07, 0.7)
+	inset.border_color = Color(0.957, 0.902, 0.804, 0.18) # ivory, faint
+	inset.set_border_width_all(1)
+	inset.set_corner_radius_all(6)
+	inset.set_content_margin_all(pad)
+	return inset
