@@ -24,10 +24,14 @@ func show_preview(data: Dictionary) -> void:
 		queue_redraw()
 
 func summary() -> String:
-	var left: Array = preview.standing
+	return summary_of(preview)
+
+## The details sheet titles itself the same way.
+static func summary_of(data: Dictionary) -> String:
+	var left: Array = data.standing
 	if left.size() == 1:
-		if not preview.nudge.is_empty():
-			return "9 down · %d at spot %d" % [left[0], preview.nudge.spot]
+		if not data.nudge.is_empty():
+			return "9 down · %d at spot %d" % [left[0], data.nudge.spot]
 		return "9 down · %d-pin left" % left[0]
 	return "%d down · %d left" % [10 - left.size(), left.size()]
 
@@ -42,11 +46,14 @@ func stakes() -> String:
 
 ## Nudge moves the dot, but bonuses and scoring keep the pin's original number.
 func pin_at_spot(spot: int) -> int:
-	var moved: Dictionary = preview.nudge
+	return pin_at(preview, spot)
+
+static func pin_at(data: Dictionary, spot: int) -> int:
+	var moved: Dictionary = data.nudge
 	if not moved.is_empty():
 		if spot == moved.spot: return moved.pin
 		if spot == moved.pin: return 0
-	return spot if spot in preview.standing else 0
+	return spot if spot in data.standing else 0
 
 func _draw() -> void:
 	if preview.is_empty(): return

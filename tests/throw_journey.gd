@@ -253,7 +253,16 @@ func _two_roll_frame() -> Array:
 		_check(lab._target_touch == -1, "reticle release is still received")
 		var before := [lab.target_x, lab.history.size(), lab.total_score]
 		await _focus_accept(slip)
-		_check(lab.roll_details.visible and lab.roll_details.body.get_parsed_text().contains("Value × Mult"), "the slip opens score details")
+		var details = lab.roll_details
+		var bright: Array = []
+		for row in details.rack_map.get_children():
+			for spot in row.get_children():
+				if spot.modulate.a > 0.9: bright.append(int(String(spot.name).get_slice("_", 1)))
+		bright.sort()
+		_check(details.visible and details.miss_total.text == "%d" % int(slip.preview.leave.score)
+			and (slip.preview.spare.is_empty() or details.spare_total.text == "%d" % int(slip.preview.spare.score))
+			and bright == racked and details.title_box.get_child_count() == 2,
+			"the slip opens score details: the ROLL 2 plaque, the standing rack's tiles and the Miss and Spare tallies")
 		await _capture("roll2_details")
 		await _ui("ui_focus_next", 1)
 		_check(lab.roll_details.body.has_focus(), "Tab stays inside the breakdown")
@@ -302,8 +311,11 @@ func _gutter_frame() -> void:
 	_check(report.rack_after.standing.size() == 10, "gutter respots the full rack")
 	await _wait_for(func(): return lab.state == "aim" and lab.roll_index == 2 and lab.lane.pins.size() == 10, "roll 2 after gutter keeps ten pins")
 	await _focus_accept(lab.panels.second_roll)
-	_check(lab.roll_details.body.get_parsed_text().contains("Last frame · %d banked" % lab.scored_frames[-1].banked),
-		"the prior frame breakdown remains accessible from the ten-pin leave")
+	var details = lab.roll_details
+	_check(details.banked != null and details.banked.text == "%d BANKED" % int(lab.scored_frames[-1].banked)
+		and details.last_log.get_child_count() == lab.scored_frames[-1].steps.size(),
+		"the prior frame breakdown remains accessible from the ten-pin leave: its banked plate and score chain")
+	await _capture("roll2_details_last")
 	await _focus_accept(lab.roll_details.close_button)
 
 ## Committed records replay to identical outcomes in fresh worlds (E10 basis).
