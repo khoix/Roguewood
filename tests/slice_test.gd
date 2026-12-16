@@ -150,8 +150,8 @@ static func _art_flags_backed(entry: Dictionary) -> bool:
 static func _frame_scores(catalogue: Dictionary, failures: Array[String]) -> void:
 	var r := _score(catalogue, _loadout(), _strike())
 	_expect(r.score == 560 and r.frame.schema_version == 2, "a base Wood strike is 560 in a v2 frame", failures)
-	# Design §6 worked build, and Finisher's condition. Finisher is ×3 since W19-12b (the design's
-	# prototype ×2 gives 140 × 12 × 2 = 3,360 and 140 × (8 × 2 + 4) = 2,800).
+	# Design §6 worked build, and Finisher's condition. Finisher is ×3 since W19-12b, and the
+	# design's worked build reads 5,040 and 3,920 with it (its prototype ×2 gave 3,360 and 2,800).
 	var rubies := {4: "pin.ruby", 9: "pin.ruby"}
 	_expect(_score(catalogue, _loadout(rubies, ["charm.flat_bonus", "charm.finisher"]), _strike()).score == 5040, "strike, two Ruby, Flat Bonus then Finisher: 140 × 12 × 3 = 5040", failures)
 	_expect(_score(catalogue, _loadout(rubies, ["charm.finisher", "charm.flat_bonus"]), _strike()).score == 3920, "reversed Charm order: 140 × (8 × 3 + 4) = 3920", failures)
