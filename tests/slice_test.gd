@@ -41,7 +41,7 @@ static func _texts(catalogue: Dictionary, failures: Array[String]) -> void:
 	var names := {}
 	for entry in catalogue.items:
 		names[entry.id] = entry.name
-	var expected := {"charm.finisher": "×2 Mult (strike)", "charm.lone_survivor": "×3 Mult (open, 1 standing)", "charm.gold_rush": "+2 Mult per Gold Pin down",
+	var expected := {"charm.finisher": "×3 Mult (strike)", "charm.lone_survivor": "×3 Mult (open, 1 standing)", "charm.gold_rush": "+2 Mult per Gold Pin down",
 		"charm.patient_investor": "+1 Mult per growth · grows +1 after each match", "ball.echo": "Retriggers the first pin it hits directly",
 		"ball.hammer": "hook ×0.6 · mass ×1.35", "pin.anchor": "+10 Value when down · +3 Mult if standing · mass ×1.6",
 		"pin.grower": "+10 Value when down · +5 Value per growth when down · grows +1 when down", "charm.turkey_club": "×2 Mult (strike streak 3+)"}
@@ -150,15 +150,16 @@ static func _art_flags_backed(entry: Dictionary) -> bool:
 static func _frame_scores(catalogue: Dictionary, failures: Array[String]) -> void:
 	var r := _score(catalogue, _loadout(), _strike())
 	_expect(r.score == 560 and r.frame.schema_version == 2, "a base Wood strike is 560 in a v2 frame", failures)
-	# Design §6 worked build, and Finisher's condition.
+	# Design §6 worked build, and Finisher's condition. Finisher is ×3 since W19-12b (the design's
+	# prototype ×2 gives 140 × 12 × 2 = 3,360 and 140 × (8 × 2 + 4) = 2,800).
 	var rubies := {4: "pin.ruby", 9: "pin.ruby"}
-	_expect(_score(catalogue, _loadout(rubies, ["charm.flat_bonus", "charm.finisher"]), _strike()).score == 3360, "strike, two Ruby, Flat Bonus then Finisher: 3360", failures)
-	_expect(_score(catalogue, _loadout(rubies, ["charm.finisher", "charm.flat_bonus"]), _strike()).score == 2800, "reversed Charm order: 2800", failures)
+	_expect(_score(catalogue, _loadout(rubies, ["charm.flat_bonus", "charm.finisher"]), _strike()).score == 5040, "strike, two Ruby, Flat Bonus then Finisher: 140 × 12 × 3 = 5040", failures)
+	_expect(_score(catalogue, _loadout(rubies, ["charm.finisher", "charm.flat_bonus"]), _strike()).score == 3920, "reversed Charm order: 140 × (8 × 3 + 4) = 3920", failures)
 	var spare := _score(catalogue, _loadout(rubies, ["charm.flat_bonus", "charm.finisher"]), _spare([1, 2, 3, 4, 5, 6, 7]))
 	_expect(spare.score == 120 * 10 and not spare.lines.any(func(l): return l.contains("Finisher")), "Finisher stays silent on a spare (1200)", failures)
 	var finisher := _score(catalogue, _loadout({}, ["charm.finisher"]), _strike())
-	_expect(finisher.score == 1120 and finisher.lines.any(func(l): return l.contains("Finisher ×2 Mult (strike)")), "the log says why Finisher applied", failures)
-	_expect(_score(catalogue, _loadout({}, ["charm.spare_change"]), _spare([1, 2, 3])).score == 120 * 8, "Spare Change: +6 Mult on a spare", failures)
+	_expect(finisher.score == 1680 and finisher.lines.any(func(l): return l.contains("Finisher ×3 Mult (strike)")), "the log says why Finisher applied (140 × 4 × 3)", failures)
+	_expect(_score(catalogue, _loadout({}, ["charm.spare_change"]), _spare([1, 2, 3])).score == 120 * 14, "Spare Change: +12 Mult on a spare (W19-12b, review 5a)", failures)
 	_expect(_score(catalogue, _loadout({}, ["charm.spare_change"]), _strike()).score == 560, "Spare Change ignores strikes", failures)
 	# Lone Survivor: an open frame with exactly one pin standing.
 	_expect(_score(catalogue, _loadout({}, ["charm.lone_survivor"]), _open([1, 2, 3, 4, 5, 6, 7, 8], [9])).score == 90 * 3, "Lone Survivor ×3 with one pin standing (270)", failures)
@@ -280,6 +281,23 @@ static func _frame_refusals(catalogue: Dictionary, failures: Array[String]) -> v
 	bad = built.frame.duplicate(true)
 	bad.charms.append({"item_id": "charm.x", "effects": [{"op": "add_mult", "amount": 1, "trigger": "charm", "scope": "frame", "condition": {"category": ["gutter"]}}]})
 	_expect(not Rules.validate(bad).is_empty(), "unknown categories in conditions are refused", failures)
+	# W19-12b: Rules.trusted, which only the balance simulations set around an offer's
+	# valuation, skips the checks without changing a score; checks run unless it is set,
+	# and the parsed schemas, now kept, still refuse on every call.
+	_expect(not Rules.trusted, "frames are checked unless a simulation trusts them", failures)
+	bad = built.frame.duplicate(true)
+	bad.context.match_frame = 0
+	var mismatched: Array = _strike()
+	mismatched[0].roll_result.launch_id = "another-roll"
+	var refused: bool = not Rules.resolve(bad).ok and not Builder.build(_loadout(), catalogue, mismatched).ok
+	var plain := Rules.resolve(Builder.build(_loadout({1: "pin.ruby"}), catalogue, _strike()).frame)
+	Rules.trusted = true
+	var trusted := Rules.resolve(Builder.build(_loadout({1: "pin.ruby"}), catalogue, _strike()).frame)
+	Rules.trusted = false
+	_expect(refused and not Rules.resolve(bad).ok and not Builder.build(_loadout(), catalogue, mismatched).ok, "a malformed frame or report is refused, before and after a trusted valuation", failures)
+	_expect(plain.ok and trusted.ok and trusted.score == plain.score, "a trusted valuation scores as a checked one (%s, %s)" % [plain.get("score"), trusted.get("score")], failures)
+	for attempt in 2:
+		_expect(Contracts.validate("roll_result", {"schema_version": 1}).size() > 0, "a kept schema still refuses (call %d)" % (attempt + 1), failures)
 
 ## Two Divisions chained: a non-final boss win continues; the last boss wins.
 static func _league(content: Dictionary, failures: Array[String]) -> void:

@@ -250,7 +250,21 @@ try {
   log.push(`INFO MUSIC-LOAD: the screen lifted after ${lift.seconds.toFixed(2)} s, ${lift.drawn} frames drawn`);
   await page.screenshot({ path: path.join(outDir, "web_aim.png") });
 
-  // A real drag on the ball: hold, then flick straight up fast.
+  // Move the reticle before the first throw. Hold until the game reports the
+  // magnified target, then release back at the starting spot.
+  const initial = s.reticle;
+  const [tx, ty] = initial.at;
+  await page.mouse.move(tx, ty);
+  await page.mouse.down();
+  await page.mouse.move(tx - 18, ty, { steps: 6 });
+  await waitFor((s) => s.reticle?.magnified && s.reticle.x < initial.x - 0.1, "magnifier follows the reticle", 15000);
+  await page.mouse.move(tx, ty);
+  await page.mouse.up();
+  s = await waitFor((s) => s.reticle && !s.reticle.magnified, "magnifier closes after release", 15000);
+  check(s.history === 0 && s.cancels === 0 && Math.abs(s.reticle.x - initial.x) < 0.05,
+    `reticle drag returns to the starting spot without throwing or cancelling (${initial.x} to ${s.reticle.x})`);
+
+  // Flick off-center to exercise a second roll even when a centered throw would strike.
   const [bx, by] = s.ball;
   await page.mouse.move(bx, by);
   await page.mouse.down();
@@ -268,7 +282,7 @@ try {
     const opts = { clientX: x, clientY: y, bubbles: true, cancelable: true, view: window };
     canvas.dispatchEvent(new MouseEvent("mousemove", { ...opts, buttons: 1 }));
     canvas.dispatchEvent(new MouseEvent("mouseup", { ...opts, button: 0, buttons: 0 }));
-  }, [bx, Math.max(8, by - 480)]);
+  }, [bx + 84, Math.max(8, by - 480)]);
   s = await waitFor((s) => s.state === "rolling" || s.history >= 1, "the flick commits a throw", 10000);
   check(true, "a mouse flick on the ball commits a throw");
   const fps = [];
@@ -280,6 +294,23 @@ try {
   await page.screenshot({ path: path.join(outDir, "web_rolled.png") });
   s = await waitFor((s) => s.saved, "the attempt save exists", 15000);
   check(true, `roll 1 settled (state ${s.state}) and the attempt is saved`);
+  // Check the roll-two decision at the phone size from the original review.
+  await waitFor((s) => s.state === "aim" && s.slip, "roll two is ready", 30000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  s = await waitFor((s) => s.slip && s.window[1] > 2 * s.window[0], "phone layout for roll two", 15000);
+  const leave = s.slip;
+  check(leave.visible && leave.standing.length === leave.pins && leave.pins > 0 && Number.isFinite(leave.leave.score),
+    `the second-roll slip shows the standing rack and estimates the open frame (${JSON.stringify(leave)})`);
+  await page.screenshot({ path: path.join(outDir, "web_leave.png") });
+  const beforeReview = [s.history, s.score, s.reticle.x];
+  await click(leave.at);
+  s = await waitFor((s) => s.slip?.open, "the second-roll breakdown opens", 15000);
+  await page.screenshot({ path: path.join(outDir, "web_leave_details.png") });
+  await click(s.slip.back);
+  s = await waitFor((s) => s.slip && !s.slip.open, "return from the breakdown", 15000);
+  check(beforeReview[0] === s.history && beforeReview[1] === s.score && beforeReview[2] === s.reticle.x,
+    "reviewing roll two keeps the throw, score and target intact");
+  await page.setViewportSize({ width: 540, height: 960 });
   await page.waitForTimeout(1500); // let the browser flush user:// to IndexedDB
 
   // PERF-1: a saved Low resolution caps the density while the engine loads (the
@@ -348,6 +379,8 @@ try {
   await click(s.continue.at);
   const askedBefore = musicAsked.length;
   s = await waitFor((s) => s.screen === "session" && s.history >= 1 && s.loading && !s.loading.shown && s.loading.log.revealed, "the attempt resumes with its roll", 60000);
+  check(s.slip?.visible && !s.slip.open && JSON.stringify(s.slip.standing) === JSON.stringify(leave.standing)
+    && s.slip.leave.score === leave.leave.score, "the restored attempt reconstructs the leave and its score");
   check(s.history >= 1, `the resumed attempt keeps its committed roll (history ${s.history}, state ${s.state})`);
   check(s.loading.log.revealed === "ready" && s.loading.log.music_at_reveal && s.music && s.music.playing,
     `MUSIC-LOAD: Continue opens the League's screen too, and the stored track plays at once (${JSON.stringify(s.loading.log)}; ${musicAsked.length - askedBefore} asked)`);

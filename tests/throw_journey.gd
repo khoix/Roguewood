@@ -168,6 +168,8 @@ func _cancellations(lane_before: Node, ball_home: Vector3) -> void:
 		and pill.get_global_rect().end.y <= lab.card_hand.get_global_rect().position.y and pill.get_global_rect().position.y >= lab.toasts.top_limit - 1.0,
 		"UI-43: the aim hint is one line just above the cards, below the ball (%s, pill %s, ball y %.0f)" % [lab.prompt.text, str(pill.get_global_rect()), lab.ball_screen_position().y])
 	# Sideways placement released without a flick.
+	var entered := [0]
+	var count := _watch_aim_controls(entered)
 	var lifted := await _gesture(Vector2(90, 0), 6, Vector2.ZERO, 0, false)
 	_check(lab.state == "holding", "touch on ball starts hold")
 	_check(not lab.prompt.visible and lab.toasts.texts().is_empty(), "UI-43: touching the ball clears the hint; nothing shows over the swirl")
@@ -181,6 +183,8 @@ func _cancellations(lane_before: Node, ball_home: Vector3) -> void:
 	_check(lab.state == "holding" and lab.lane.aim_ball.position.z > ball_home.z + 0.05 and lab.ball_screen_position().y > resting_y + 20.0,
 		"below its start the held ball follows the finger down (z %.2f -> %.2f)" % [ball_home.z, lab.lane.aim_ball.position.z])
 	await _touch(lifted, false) # the finger lifts where it is (the held ball floats above it)
+	node_added.disconnect(count)
+	_check(entered[0] == 0, "holding and cancelling preserve the bar and hand controls (%d)" % entered[0])
 	_check(lab.state == "aim" and lab.cancels == 1 and lab.last_cancel == "short", "sideways-only release cancels")
 	_check(not lab.prompt.visible and not lab.toasts.texts().is_empty() and String(lab.toasts.texts()[0]).begins_with("No throw (short)"),
 		"UI-43: a cancel is a brief toast; the hint stays away once the ball was touched (%s)" % str(lab.toasts.texts()))
@@ -236,12 +240,32 @@ func _two_roll_frame() -> Array:
 		_check(racked == first.knockdown_log.standing, "only survivors respotted for roll 2")
 		_check(not lab.status.text.contains("No throw"), "committed throw clears the cancel note")
 		_check(lab.prompt.visible and lab.prompt.text.begins_with("Hold the ball"), "UI-43: the next aim shows the hint again")
+		var slip: Button = lab.panels.second_roll
+		_check(slip.is_visible_in_tree() and not lab.panels.slip_text.visible and slip.preview.get("standing") == racked,
+			"roll two replaces the prior bank with the exact survivors")
+		_check(not slip.preview.get("leave", {}).is_empty(), "the slip estimates leaving this rack")
 		await _capture("roll2_aim")
+		var point: Vector2 = lab.get_global_transform() * lab.screen_point(lab.aim_magnifier.target_point())
+		await _touch(point, true)
+		await _focus_accept(slip)
+		_check(lab._target_touch != -1 and not lab.roll_details.visible, "review cannot capture a target drag")
+		await _touch(point, false)
+		_check(lab._target_touch == -1, "reticle release is still received")
+		var before := [lab.target_x, lab.history.size(), lab.total_score]
+		await _focus_accept(slip)
+		_check(lab.roll_details.visible and lab.roll_details.body.get_parsed_text().contains("Value × Mult"), "the slip opens score details")
+		await _capture("roll2_details")
+		await _ui("ui_focus_next", 1)
+		_check(lab.roll_details.body.has_focus(), "Tab stays inside the breakdown")
+		await _focus_accept(lab.roll_details.close_button)
+		_check(not lab.roll_details.visible and slip.has_focus() and lab.state == "aim" and before == [lab.target_x, lab.history.size(), lab.total_score],
+			"checking the leave does not change the target, spend a throw or bank points")
 		# Line up on the lowest standing pin using the lab's own camera projection.
 		var target: int = first.knockdown_log.standing[0]
 		var aim: Vector2 = lab.get_global_transform() * lab._screen(Lane.world(Lane.spot(target).x, Lane.BALL_START_F, Lane.BALL_RADIUS))
 		await _gesture(Vector2(aim.x - lab.ball_screen_position().x, 0), 4, Vector2(0, -32), 8)
 		_check(lab.state == "rolling" and lab.lane.launch.roll_index == 2, "second roll commits")
+		_check(not slip.visible and lab.panels.slip_text.visible, "committing roll two restores the normal slip")
 		if not await _wait_for(func(): return lab.state == "result", "roll 2 settles", ROLL_FRAMES): return []
 		var second: Dictionary = lab.history[-1]
 		_check_report(second, first.rack_after)
@@ -277,6 +301,10 @@ func _gutter_frame() -> void:
 	_check(report.knockdown_log.gutter and report.roll_result.fallen_positions.is_empty(), "gutter ball credits no pinfall")
 	_check(report.rack_after.standing.size() == 10, "gutter respots the full rack")
 	await _wait_for(func(): return lab.state == "aim" and lab.roll_index == 2 and lab.lane.pins.size() == 10, "roll 2 after gutter keeps ten pins")
+	await _focus_accept(lab.panels.second_roll)
+	_check(lab.roll_details.body.get_parsed_text().contains("Last frame · %d banked" % lab.scored_frames[-1].banked),
+		"the prior frame breakdown remains accessible from the ten-pin leave")
+	await _focus_accept(lab.roll_details.close_button)
 
 ## Committed records replay to identical outcomes in fresh worlds (E10 basis).
 func _replays(frame: Array) -> void:
@@ -403,6 +431,13 @@ func _curves_and_target() -> void:
 		_check(not is_nan(hook) and signf(hook) == signf(sweep) and absf(hook) > 0.05, "%s hooks %+.3f m the matching way" % [label, hook])
 		print("J02 %s spin=%+.3f hook_m=%+.3f ring=%.3f accuracy=%s fallen=%s" % [label, launch.spin, hook, launch.ring_radius, report.roll_result.accuracy, str(report.roll_result.fallen_positions)])
 
+func _watch_aim_controls(entered: Array) -> Callable:
+	var count := func(node: Node) -> void:
+		if lab.hud.is_ancestor_of(node) or lab.card_hand.is_ancestor_of(node):
+			entered[0] += 1
+	node_added.connect(count)
+	return count
+
 ## UI-14 (owner, 2026-11-18): dragging the reticle turns the top bar into a magnifier
 ## of the pin deck around the target; it follows the drag and is gone on release.
 func _magnifier(at: Vector2, capture := "magnifier") -> void:
@@ -448,10 +483,21 @@ func _magnifier(at: Vector2, capture := "magnifier") -> void:
 	var seen: Vector2 = mag.lane_position(mag.target_point())
 	_check(reticle.distance_to(seen) < 2.0, "%s: the zoomed ring sits where the zoomed lane shows the target (%s, %s)" % [capture, str(reticle), str(seen)])
 	var before: float = lab.target_x
-	for i in 6:
-		at += Vector2(-8, 0) * _px()
-		await _drag(at, Vector2(-8, 0) * _px())
+	# W19-12b (G18): moving the target re-lays out nothing: no control of the bar or
+	# the hand leaves and re-enters the tree (each move reattached five before).
+	var entered := [0]
+	var count := _watch_aim_controls(entered)
+	# A hand refresh replaces the card descriptions even when the buttons are reused.
+	var descriptions: Dictionary = lab.card_hand.card_data.duplicate()
+	var step := Vector2(-0.8, 0) * _px()
+	for i in 60:
+		at += step
+		await _drag(at, step)
 	await process_frame
+	node_added.disconnect(count)
+	_check(entered[0] == 0, "%s: 60 target moves reattach no control of the bar or the hand (%d)" % [capture, entered[0]])
+	_check(not descriptions.is_empty() and descriptions.keys().all(func(uid): return is_same(descriptions[uid], lab.card_hand.card_data.get(uid))),
+		"%s: the drag keeps the same card descriptions" % capture)
 	var moved: Vector2 = mag.reticle_position()
 	_check(lab.target_x < before and moved.x < reticle.x - 4.0 and local.has_point(moved),
 		"%s: the reticle moves across the magnifier with the target (%.0f to %.0f px)" % [capture, reticle.x, moved.x])
@@ -786,10 +832,28 @@ func _assist_throw() -> void:
 	_check(lab.settings_panel.visible, "Options opens throw settings")
 	await _focus_accept(lab.settings_panel.reduced_motion)
 	await _focus_accept(lab.settings_panel.assist)
+	lab.settings_panel.handedness.select(1)
+	lab.settings_panel.handedness.item_selected.emit(1)
 	_check(lab.settings.reduced_motion and lab.settings.assist and lab.assist_panel.visible, "settings toggle reduced motion and assist controls")
 	await _focus_accept(lab.settings_panel.close);await _focus_accept(scene.resume)
 	_check(not lab.settings_panel.visible, "settings close")
 	var panel: Control = lab.assist_panel
+	_check(lab.target_x < 0 and is_equal_approx(lab.target_x, panel.target_slider.value), "left-handed assist starts at the displayed target")
+	var entered := [0]
+	var count := _watch_aim_controls(entered)
+	panel.target_slider.grab_focus()
+	await _ui("ui_right", 4)
+	_check(lab.target_x > 0 and is_equal_approx(lab.target_x, panel.target_slider.value)
+		and lab.status.text.contains("Target %+.2f" % lab.target_x), "assist slider updates the ring and status together")
+	# Tap between slider steps. The ring must already show the target Throw will use.
+	var tap: Vector2 = lab.get_global_transform() * lab.screen_point(Lane.world(0.32 * Lane.LANE_HALF_WIDTH, Lane.TARGET_PLANE_F, 0.0))
+	await _touch(tap, true)
+	await _touch(tap, false)
+	node_added.disconnect(count)
+	var displayed: float = lab.target_x
+	_check(displayed > 0.2 and is_equal_approx(displayed, panel.target_slider.value)
+		and lab.status.text.contains("Target %+.2f" % displayed), "assist lane tap shows the same target as the slider")
+	_check(entered[0] == 0, "assist targeting reattaches no HUD or hand control (%d)" % entered[0])
 	panel.spin_slider.grab_focus()
 	await _ui("ui_right", 2)
 	panel.position_slider.grab_focus()
@@ -802,6 +866,7 @@ func _assist_throw() -> void:
 	await _capture("assist")
 	await _focus_accept(panel.throw_button)
 	_check(lab.state == "rolling" and lab.last_source == "assist", "assist Throw commits")
+	_check(lab._compact and is_equal_approx(lab.lane.launch.target_x, displayed), "the compact roll uses the target shown before Throw")
 	var expected := Mapper.from_controls(controls, lab.lane.launch.launch_id, lab.lane.launch.roll_index, controls.target_x, Ring.RING_MAX)
 	_check(lab.lane.launch == expected, "assist launch equals the gesture-equivalent record (steady ring under reduced motion)")
 	var report := await _await_result("assist")
@@ -811,6 +876,8 @@ func _assist_throw() -> void:
 	await _ready_to_throw()
 	await _focus_accept(scene.options)
 	await _focus_accept(lab.settings_panel.assist)
+	lab.settings_panel.handedness.select(0)
+	lab.settings_panel.handedness.item_selected.emit(0)
 	await _focus_accept(lab.settings_panel.reduced_motion)
 	await _focus_accept(lab.settings_panel.close);await _focus_accept(scene.resume)
 	_check(not lab.settings.assist and not lab.assist_panel.visible, "assist controls turn off")

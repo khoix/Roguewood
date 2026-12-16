@@ -32,6 +32,13 @@ extends SceneTree
 ## KIT-1 (W18-7): `--kit=<kit id>` starts every attempt with that kit, from any live
 ## League (ContentSet.find_kit), for `qa.py kits`' kit and League pairings.
 ## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon|salvage|royal|spectral] [--profile=average] [--kit=kit.neon]
+## --compare runs matched-seed kit probes outside E24a (House by default). Example:
+## --content=neon --compare --only=house_only,curve_score,curve_house --runs=500
+## The first --only policy is the reference. Per-boss success is conditional
+## on reaching that boss. Outcomes may diverge after a strategy changes play.
+## spare_kit and curve_kit buy for both rolls, leave_kit aims for one survivor,
+## echo_kit seeks retriggers, and order_kit and head_last target Last Rites.
+## --career=<player-data export> uses that Career's shop gates and checks kit access.
 const ContentSet = preload("res://src/rules/content_set.gd")
 const League = preload("res://src/rules/league_run.gd")
 const RunInventory = preload("res://src/rules/run_inventory.gd")
@@ -78,12 +85,22 @@ const STRATEGIES := {
 	"random_buyer": {"pins": {}, "charms": [], "balls": [], "spin": false, "plan": "strike", "random": true},
 }
 
+## W19-12b (owner, 2026-12-16): Neon's and Royal's own items (Charms, pins, balls and
+## modifications; the simulation plays no consumable or shop upgrade), for `neon_first`
+## and `royal_first`, which follow the League's theme as `spectral_first` does. Their
+## named lane and crown builds would need mastery items a fresh Career has not unlocked.
+const NEON_THEME := ["ball.oilskin", "ball.laser", "pin.tempo", "charm.neon_sign", "ball_mod.blacklight", "ball.glow", "pin.prism", "ball_mod.grip_tape", "pin_mod.spotlight", "charm.afterimage", "charm.laser_level", "charm.dry_side", "charm.lane_reader", "charm.bounce_back", "charm.straight_money", "ball.comet", "charm.metronome", "pin.compass", "charm.split_pattern", "charm.dry_run", "charm.long_game", "charm.second_chance"]
+const ROYAL_THEME := ["pin.page", "pin.throne", "ball.regent", "pin_mod.sash", "charm.bookends", "pin.marble", "pin.coffer", "ball.scepter", "charm.precedence", "charm.heirloom", "charm.coronation", "charm.rear_guard", "charm.sentries", "charm.rank_and_file", "ball.orb", "charm.chamberlain", "charm.single_combat", "charm.grace", "pin.signet", "charm.regalia", "charm.royal_mint"]
+
 ## Neon builds, played with the House builds that still apply in the Neon League.
+## neon_straight's own ball, the Laser Ball, is a boss reward, so in a fresh Career it buys
+## Hammers rather than play the Neon Kit's curving Hook and Glow Balls (W19-12b).
 const NEON_STRATEGIES := {
 	"neon_curve": {"pins": {"pin.prism": [1, 2, 3, 5, 4, 6]}, "charms": ["charm.afterimage", "charm.flat_bonus", "charm.neon_sign", "charm.hook_artist", "charm.finisher"],
 		"balls": ["ball.glow", "ball.hook", "ball.house"], "spin": true, "plan": "strike"},
 	"neon_straight": {"pins": {"pin.ruby": [1, 2, 3, 5, 4, 6], "pin.tempo": [4, 6]}, "charms": ["charm.laser_level", "charm.flat_bonus", "charm.finisher", "charm.turkey_club", "charm.last_chance"],
-		"balls": ["ball.laser", "ball.house"], "spin": false, "plan": "strike"},
+		"balls": ["ball.laser", "ball.hammer", "ball.house"], "spin": false, "plan": "strike"},
+	"neon_first": {"theme": NEON_THEME, "pins": {}, "charms": [], "balls": ["ball.comet", "ball.glow", "ball.hook", "ball.house"], "spin": true, "plan": "strike"},
 }
 const NEON_SHARED := ["strike_chain", "house_only", "random_buyer"]
 ## How Neon's rules shift the ordinary-player model (synthetic, provisional): Oil
@@ -122,6 +139,7 @@ const ROYAL_STRATEGIES := {
 	"royal_value": {"pins": {"pin.marble": [1, 2, 3], "pin.coffer": [4, 5, 6], "pin.page": [8, 9]},
 		"charms": ["charm.heirloom", "charm.rear_guard", "charm.sentries", "charm.rank_and_file", "charm.flat_bonus"],
 		"balls": ["ball.scepter", "ball.hammer", "ball.house"], "spin": false, "plan": "strike"},
+	"royal_first": {"theme": ROYAL_THEME, "pins": {}, "charms": [], "balls": ["ball.regent", "ball.scepter", "ball.hammer", "ball.house"], "spin": false, "plan": "strike"},
 }
 const ROYAL_SHARED := ["strike_chain", "house_only", "random_buyer"]
 ## How Royal's lanes shift the ordinary-player model (synthetic, provisional): Brass
@@ -147,7 +165,7 @@ const SPECTRAL_STRATEGIES := {
 		"balls": ["ball.wraith", "ball.echo", "ball.house"], "roll2_balls": ["ball.spare_ball"], "spin": false, "plan": "strike"},
 	"spectral_order": {"pins": {"pin.marble": [1, 2, 3]}, "charms": ["charm.second_sight", "charm.vigil", "charm.flat_bonus", "charm.finisher", "charm.reflection"],
 		"balls": ["ball.wraith", "ball.house"], "roll2_balls": ["ball.spare_ball"], "spin": false, "plan": "strike"},
-	"spectral_first": {"random": true, "theme": SPECTRAL_THEME, "pins": {}, "charms": [], "balls": ["ball.spectre", "ball.wraith", "ball.echo", "ball.house"],
+	"spectral_first": {"theme": SPECTRAL_THEME, "pins": {}, "charms": [], "balls": ["ball.spectre", "ball.wraith", "ball.echo", "ball.house"],
 		"roll2_balls": ["ball.revenant", "ball.spare_ball"], "spin": false, "plan": "strike"},
 }
 const SPECTRAL_SHARED := ["strike_chain", "house_only", "random_buyer"]
@@ -158,32 +176,93 @@ const SPECTRAL_SHARED := ["strike_chain", "house_only", "random_buyer"]
 const SPECTRAL_MODEL := {"mirror_curve_scale": 0.0, "ghost_follow": 0.05}
 const SPECTRAL_GATES := ["gate.hush_cleared", "gate.winter_widow_cleared", "gate.wisp_cleared", "gate.spectral_champion_cleared", "gate.spectral_champion"]
 
+## P1. A probe buys its specified cards and build pieces, then fills from the
+## actual deck's possibilities. House controls buy nothing. None are shipped
+## balance policies. head_last is a sensitivity bound on order control, not a
+## prediction that a human can force an order. No boss changes its accuracy.
+static func comparison_strategies() -> Dictionary:
+	var spare := STRATEGIES.house_only.merged({"forecast": true, "balls": SMART.balls,
+		"roll2_balls": ["ball.spare_ball", "ball.revenant"]}, true)
+	var curve := spare.merged({"spin": true, "balls": ["ball.hook", "ball.house"]}, true)
+	var leave := STRATEGIES.anchor_survivor.merged({"forecast": true})
+	var echo := SPECTRAL_STRATEGIES.spectral_echo.merged({"forecast": true})
+	var order := SPECTRAL_STRATEGIES.spectral_order.merged({"forecast": true,
+		"charms": ["charm.last_rites", "charm.second_sight", "charm.vigil"]}, true)
+	var house := STRATEGIES.house_only.merged({"spin": true, "no_shop": true}, true)
+	return {"curve_house": house, "curve_score": house.merged({"fixed_pinfall": true}),
+		"spare_kit": spare, "curve_kit": curve, "leave_kit": leave, "echo_kit": echo,
+		"order_kit": order, "head_last": order.merged({"head_last": true})}
+
+## An optional real Career. Only read the export. Never import a run, settings
+## or a player's personal data into the report.
+static func career_gates(text: String, set_id: String, kit_id: String) -> Dictionary:
+	var data := preload("res://src/persistence/player_data.gd").parse(text,
+		preload("res://src/persistence/save_store.gd").create("user://"))
+	if not data.ok: return {"error": data.error}
+	var graph := ContentSet.career_graph()
+	var career: Dictionary = data.career
+	preload("res://src/persistence/career_profile.gd").credit_prior_totals(career, graph.objectives)
+	var access := preload("res://src/career/unlock_graph.gd").league_access(graph, career, graph.league_of_set.get(set_id, ""))
+	if not access.is_empty(): return {"error": access}
+	var kits := preload("res://src/career/kit_carry.gd").picker(set_id, ContentSet.league_kits(set_id), career, graph)
+	if not kit_id.is_empty() and not kits.any(func(k): return k.open and k.kit.id == kit_id):
+		return {"error": "Kit unavailable to this Career: " + kit_id}
+	return {"gates": career.unlocked}
+
 func _init() -> void:
+	var compare := "--compare" in OS.get_cmdline_user_args()
+	var career_path := ""
 	var runs := 400
 	var out := ""
 	var unlocked := "--unlocked" in OS.get_cmdline_user_args()
+	RETURNING = "--returning" in OS.get_cmdline_user_args()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--runs="): runs = int(arg.get_slice("=", 1))
 		if arg.begins_with("--out="): out = arg.get_slice("=", 1)
-	var set_id := "slice"
+	var set_id := "house" if compare else "slice"
 	var profile_name := "average"
 	var only: Array = []
 	var targets_path := ""
 	var kit_id := ""
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--career="):
+			career_path = arg.trim_prefix("--career=")
+			if not compare or unlocked or RETURNING or not FileAccess.file_exists(career_path):
+				printerr("Use --career with --compare, an existing export and no other unlock flags.")
+				quit(1)
+				return
 		if arg.begins_with("--kit="): kit_id = arg.get_slice("=", 1)
 		if arg.begins_with("--content="): set_id = arg.get_slice("=", 1)
 		if arg.begins_with("--profile="): profile_name = arg.get_slice("=", 1)
 		if arg.begins_with("--only="): only = Array(arg.get_slice("=", 1).split(","))
 		if arg.begins_with("--targets="): targets_path = arg.get_slice("=", 1)
-	var report := simulate(runs, unlocked, set_id, profile_name, only, targets_path, kit_id)
+		if arg.begins_with("--build-reroll-floor="): BUILD_REROLL_FLOOR = int(arg.get_slice("=", 1)) # probes
+		if arg.begins_with("--boss-prep="): PREP_WEIGHT = float(arg.get_slice("=", 1)) # probes: 0 is no preparation
+		if arg.begins_with("--first-seed="): FIRST_SEED = int(arg.get_slice("=", 1)) # W19-12b probes: held-out seeds
+	if compare and (runs < 1 or FIRST_SEED < 1 or (RETURNING and unlocked) or set_id not in ContentSet.LEAGUES or not PROFILES.has(profile_name)
+			or not only.all(func(n): return strategies(set_id).has(n) or comparison_strategies().has(n))):
+		printerr("--compare requires a live League, known profile and policies, positive runs and seed, and at most one unlock option.")
+		quit(1)
+		return
+	var career := {}
+	if not career_path.is_empty():
+		career = career_gates(FileAccess.get_file_as_string(career_path), set_id, kit_id)
+		if career.has("error"):
+			printerr(career.error)
+			quit(1)
+			return
+	var report := simulate(runs, unlocked, set_id, profile_name, only, targets_path, kit_id, compare, career)
 	if report.is_empty():
-		printerr("unknown kit: " + kit_id)
+		printerr("Simulation incomplete or unknown kit: " + kit_id)
 		quit(1)
 		return
 	print(JSON.stringify(report.summary, "  "))
 	if not out.is_empty():
 		var file := FileAccess.open(out, FileAccess.WRITE)
+		if file == null:
+			printerr("Cannot write report to " + out)
+			quit(1)
+			return
 		file.store_string(JSON.stringify(report, "  "))
 	print("ROGUEWOOD_SLICE_SIM_OK")
 	quit(0)
@@ -204,7 +283,7 @@ static func strategies(set_id: String) -> Dictionary:
 
 ## only: run just these strategies. targets_path: a JSON [[opener, feature, boss], …]
 ## per Division that replaces the content's targets (E24a's curve search).
-static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice", profile_name: String = "average", only: Array = [], targets_path: String = "", kit_id: String = "") -> Dictionary:
+static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice", profile_name: String = "average", only: Array = [], targets_path: String = "", kit_id: String = "", compare: bool = false, career: Dictionary = {}) -> Dictionary:
 	profile = PROFILES.get(profile_name, PROFILES.average)
 	var content := ContentSet.load_set(set_id)
 	if not kit_id.is_empty():
@@ -236,16 +315,29 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 		summary["content"] = set_id
 		summary["spectral_model"] = SPECTRAL_MODEL
 	var all: Dictionary = strategies(set_id)
+	if compare:
+		var probes := comparison_strategies()
+		all.merge(probes)
+		if only.is_empty(): only = ["house_only", "smart"] + probes.keys()
+		summary["content"] = set_id
+		summary["career_unlocks"] = unlocked or RETURNING or career.has("gates")
+		summary["comparison"] = {"first_seed": FIRST_SEED, "last_seed": FIRST_SEED + runs - 1,
+			"pool": "export" if career.has("gates") else ("returning" if RETURNING else ("league rewards" if unlocked else "initial")),
+			"pinfall": "Synthetic. Strategies share initial seeds. Choices can consume different draws.",
+			"curve_score": "Curved scoring with straight House pinfall.",
+			"head_last": "Optimistic order control. The head pin goes last in the rack with no change to knockdown counts."}
 	if not only.is_empty():
 		for name in all.keys():
 			if name not in only: all.erase(name)
 	for name in all:
-		var stats := {"won": 0, "d1": 0, "matches": [], "frames": 0, "frame_scores": [], "non_strike_scores": [], "strike_scores": [],
-			"money_end": [], "bought": {}, "reached": [], "ended": {}, "offers": {}, "income": {}, "spend": {}, "bought_by_division": {}, "best_frame_by_division": {}}
-		stats.reached.resize(match_count + 1)
-		stats.reached.fill(0)
-		for seed_value in range(1, runs + 1):
+		var stats := new_stats(match_count)
+		if compare:
+			stats["play"] = {"strike": 0, "spare": 0, "open": 0, "left_one": 0, "head_last": 0,
+				"retriggers": 0, "freeze_moves": 0, "balls": {}}
+			if career.has("gates"): stats["gates"] = career.gates
+		for seed_value in range(FIRST_SEED, FIRST_SEED + runs):
 			_attempt(name, all[name], seed_value, content, unlocked, stats)
+		if stats.by_seed.size() != runs: return {}
 		var bought: Array = stats.bought.keys()
 		bought.sort_custom(func(a, b): return stats.bought[a] > stats.bought[b])
 		summary.strategies[name] = {"win_rate": snappedf(float(stats.won) / runs, 0.001), "division1_clear_rate": snappedf(float(stats.d1) / runs, 0.001),
@@ -256,9 +348,36 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 			"ended_at": _sorted_counts(stats.ended, runs), "income_per_run": _per_run(stats.income, runs), "spend_per_run": _per_run(stats.spend, runs),
 			"items_bought_by_division": _per_run(stats.bought_by_division, runs),
 			"best_frame_mean_by_division": _means(stats.best_frame_by_division),
+			# W19-12b: each Division's boss: [runs that reached it, share of those that cleared it, mean score / target]
+			"boss_by_division": _boss_table(stats.bosses),
 			# item -> [offered, bought, mean gain per dollar as a share of the frame, unaffordable]
-			"offers": _offer_table(stats.offers)}
+			"offers": _offer_table(stats.offers),
+			# W19-12b: matches won on each seed, in order, for paired comparisons in tuning
+			"matches_won_by_seed": stats.by_seed}
+		if compare:
+			summary.strategies[name]["play"] = stats.play
+	if compare:
+		var ref: String = only[0]
+		summary.comparison["reference"] = ref
+		var baseline: Array = summary.strategies[ref].matches_won_by_seed
+		for result in summary.strategies.values():
+			var matches: Array = result.matches_won_by_seed
+			var paired := {"more": 0, "same": 0, "fewer": 0, "delta_mean": 0.0}
+			for i in runs:
+				var delta := int(matches[i]) - int(baseline[i])
+				paired["more" if delta > 0 else ("same" if delta == 0 else "fewer")] += 1
+				paired.delta_mean += float(delta) / runs
+			paired.delta_mean = snappedf(paired.delta_mean, 0.001)
+			result["paired_matches_won"] = paired
+			result["opener_clears"] = runs - matches.count(0)
 	return {"summary": summary}
+
+static func new_stats(match_count: int) -> Dictionary:
+	var stats := {"won": 0, "d1": 0, "matches": [], "frames": 0, "frame_scores": [], "non_strike_scores": [], "strike_scores": [],
+		"money_end": [], "bought": {}, "reached": [], "ended": {}, "offers": {}, "income": {}, "spend": {}, "bought_by_division": {}, "best_frame_by_division": {}, "bosses": {}, "by_seed": []}
+	stats.reached.resize(match_count + 1)
+	stats.reached.fill(0)
+	return stats
 
 ## One attempt: shop between matches, deck frames, synthetic pinfall, real scoring.
 static func _attempt(name: String, strategy: Dictionary, seed_value: int, content: Dictionary, unlocked: bool, stats: Dictionary) -> void:
@@ -270,8 +389,11 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 	var run = RunInventory.create(catalogue, content.kit.pins, content.kit.deck, int(content.kit.money))
 	var shop = Shop.create(catalogue, hash([seed_value, "shop"]))
 	shop.specialists = content.get("specialists", {})
+	if RETURNING:
+		shop.unlocked = returning_gates(content.divisions)
 	if unlocked:
 		shop.unlocked = {"neon": NEON_GATES, "salvage": SALVAGE_GATES, "royal": ROYAL_GATES, "spectral": SPECTRAL_GATES}.get(content.id, ["gate.surveyor_cleared", "gate.custodian_cleared"]).duplicate()
+	if stats.has("gates"): shop.unlocked = stats.gates.duplicate()
 	var deck = Deck.create_with(run.deck_cards(), seed_value)
 	var league = League.create(content.divisions)
 	var won_matches := 0
@@ -298,7 +420,10 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 					plan = "strike" # Clean Sweep: a leave banks nothing, so clear the rack
 				var lane := String(league.current_match().get("lane_condition", ""))
 				var card_mod: String = run.card_mod(ball.uid) if not ball.uid.is_empty() else ""
-				var fallen := _pinfall(rng, roll_index, rack, ball.item_id, spin, plan, run, league.rules(), lane, card_mod, ghost)
+				var model_spin := 0.0 if strategy.get("fixed_pinfall", false) else spin
+				var fallen := _pinfall(rng, roll_index, rack, ball.item_id, model_spin, plan, run, league.rules(), lane, card_mod, ghost, strategy.get("head_last", false))
+				if stats.has("play"):
+					stats.play.balls[ball.item_id] = int(stats.play.balls.get(ball.item_id, 0)) + 1
 				if roll_index == 1 and lane == Lane.GHOST_LINE:
 					ghost = 1 if fallen.size() == ALL.size() else -1
 				reports.append(_report(roll_index, fallen, rack, ball.item_id, spin, rng, league.rules()))
@@ -318,12 +443,24 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 			var dkey := "D%d" % league.division_number()
 			stats.best_frame_by_division[dkey] = stats.best_frame_by_division.get(dkey, []) + [banked]
 			league.record_frame(banked)
+			if stats.has("play"):
+				stats.play[result.category] += 1
+				stats.play.retriggers += int(result.retriggers)
+				if rack.size() == 1: stats.play.left_one += 1
+				if result.facts.last_fallen == 1: stats.play.head_last += 1
 			stats.frames += 1
 			stats.frame_scores.append(banked)
 			(stats.strike_scores if result.category == "strike" else stats.non_strike_scores).append(banked)
 			var hand: Array = deck.options()
 			if not hand.is_empty():
 				keep = _pick_ball(strategy, deck, policy, league.rules()).uid
+		if String(league.current_match().get("kind", "")) == "boss": # W19-12b: survival at each boss
+			var bk := "D%d" % league.division_number()
+			var row: Array = stats.bosses.get(bk, [0, 0, 0.0])
+			row[0] += 1
+			row[1] += 0 if league.outcome == "lost" else 1
+			row[2] += float(league.match_score) / maxf(1.0, float(league.target()))
+			stats.bosses[bk] = row
 		if league.outcome == "lost":
 			var where := "D%d %s" % [league.division_number(), String(league.current_match().get("kind", "?"))]
 			stats.ended[where] = int(stats.ended.get(where, 0)) + 1
@@ -338,17 +475,30 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 		run.drop_consumed(deck.exhausted.duplicate())
 		run.settle_match(int(league.results[-1].frames), RivalRules.frozen(league.rules())) # E18-C34: Charm Freeze
 		shop.open_visit(run, league.division_number() + (1 if cleared else 0))
+		if stats.has("on_shop"):
+			stats.on_shop.call(run, shop)
 		var before_buys: int = stats.bought.values().reduce(func(a, n): return a + n, 0)
+		var coming: Dictionary = league.upcoming()
+		var prep := boss_rules(coming)
+		var forecast: Dictionary = strategy if strategy.get("forecast", false) else {}
 		if strategy.get("smart", false):
-			_smart_shop(run, shop, catalogue, stats, int(strategy.get("reserve", 0)))
-		else:
+			_smart_shop(run, shop, catalogue, stats, int(strategy.get("reserve", 0)), [], 3, prep, forecast)
+		elif not strategy.get("no_shop", false):
 			_shop(name, strategy, run, shop, policy, stats)
+			if committed(name, strategy): # W19-12b (G15): then the rest as a thinking player would
+				_smart_shop(run, shop, catalogue, stats, 0, build_items(strategy), 1, prep, forecast)
+		if not forecast.is_empty() and coming.match.kind == "boss" and RivalRules.frozen(prep):
+			if _shield_charms(run, catalogue, forecast, prep) and stats.has("play"):
+				stats.play.freeze_moves += 1
 		var dk := "D%d" % league.division_number()
 		stats.bought_by_division[dk] = int(stats.bought_by_division.get(dk, 0)) + stats.bought.values().reduce(func(a, n): return a + n, 0) - before_buys
 		league.next_match()
 		deck.sync(run.deck_cards())
 		deck.start_match()
+	if stats.has("on_attempt_end"):
+		stats.on_attempt_end.call(run, league)
 	stats.reached[won_matches] += 1
+	stats.by_seed.append(won_matches)
 	stats.money_end.append(run.money)
 	if league.outcome == "won":
 		stats.ended["title"] = int(stats.ended.get("title", 0)) + 1
@@ -377,7 +527,7 @@ static func _pick_ball(strategy: Dictionary, deck, policy: RandomNumberGenerator
 	return {"uid": "", "item_id": "ball.house"}
 
 ## Seeded pinfall for one roll: which racked pins fall, first direct hit first.
-static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, ball: String, spin: float, plan: String, run, rules: Array = [], lane: String = "", card_mod: String = "", ghost: int = 0) -> Array:
+static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, ball: String, spin: float, plan: String, run, rules: Array = [], lane: String = "", card_mod: String = "", ghost: int = 0, head_last: bool = false) -> Array:
 	var order: Array = rack.duplicate()
 	for i in range(order.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
@@ -386,8 +536,11 @@ static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, b
 		order[j] = swap
 	# Anchor pins are heavier: they are the last to go.
 	order.sort_custom(func(a, b): return _anchor(run, a) < _anchor(run, b))
+	if head_last and 1 in order:
+		order.erase(1)
+		order.append(1)
 	if roll_index == 1:
-		if rng.randf() < float(profile.pocket):
+		if rng.randf() < float(profile.pocket) and not head_last:
 			order.erase(1)
 			order.push_front(1)
 		var anchors := 0
@@ -465,7 +618,7 @@ static func _shop(name: String, strategy: Dictionary, run, shop, policy: RandomN
 				stats.bought[offer.item_id] = int(stats.bought.get(offer.item_id, 0)) + 1
 				bought = true
 				progress = true
-		if strategy.get("random", false) or strategy.has("theme") or bought or run.money < shop.reroll_cost(run) + 4:
+		if strategy.get("random", false) or strategy.has("theme") or bought or run.money < shop.reroll_cost(run) + (BUILD_REROLL_FLOOR if committed(name, strategy) else 4):
 			break
 		shop.reroll(run)
 	_order_charms(run)
@@ -486,8 +639,28 @@ static func _target(strategy: Dictionary, run, item_id: String, policy: RandomNu
 	if strategy.get("random", false):
 		var free: Array = options.filter(func(o): return o.replaces.is_empty())
 		return "" if free.is_empty() or policy.randf() < 0.5 else free[policy.randi_range(0, free.size() - 1)].target
+	if category == "ball": # W19-12b (owner, 2026-12-16): a build buys its own balls too, to the copy limit,
+		# but only one it prefers to every ball its deck holds: a lesser ball would only crowd its
+		# best out of the hand (a 4-card hand; buying the kit's second choices cost spectral_echo a match).
+		for order in [strategy.balls, strategy.get("roll2_balls", [])]:
+			var rank: int = order.find(item_id)
+			if item_id == "ball.house" or rank < 0:
+				continue
+			if run.cards.values().any(func(entry): return order.find(entry.item_id) in range(0, rank)):
+				continue
+			for o in options:
+				if o.replaces.is_empty():
+					return o.target
+		return ""
 	if category == "charm":
-		return "charm:new" if item_id in strategy.charms and options.any(func(o): return o.target == "charm:new") else ""
+		if item_id not in strategy.charms:
+			return ""
+		if options.any(func(o): return o.target == "charm:new"):
+			return "charm:new"
+		for o in options: # W19-12b: a full row gives up a Charm that is not the build's
+			if not String(o.replaces).is_empty() and run.entry_at(o.replaces).item_id not in strategy.charms:
+				return o.target
+		return ""
 	if category == "pin_mod" and strategy.get("mods", {}).has(item_id):
 		for spot in strategy.mods[item_id]:
 			for o in options:
@@ -496,12 +669,27 @@ static func _target(strategy: Dictionary, run, item_id: String, policy: RandomNu
 		return ""
 	if category == "pin" and strategy.pins.has(item_id):
 		for spot in strategy.pins[item_id]:
-			if run.rack[spot].item_id != "pin.wood":
+			if strategy.pins.has(run.rack[spot].item_id): # W19-12b: any pin but the build's gives way
 				continue
 			for o in options:
 				if o.target == "rack:%d" % spot:
 					return o.target
 	return ""
+
+## W19-12b (G15): a named build is a committed player, not a purist. Until W19-12b it
+## bought only its own short list and rerolled for it ($7–15 of items a run against the
+## smart buyer's $65–89), so no build won a title in any League. Now it buys its own
+## items first (a build Charm or pin may displace one that is not the build's), then
+## spends what is left as the smart buyer would, never displacing the build's items and
+## without a further reroll. The shared house_only and random_buyer stay as they were.
+## A committed build rerolls for its items only with this much more than the reroll in hand.
+static var BUILD_REROLL_FLOOR := 15 # the interest cap: below it a reroll costs interest too
+
+static func committed(name: String, strategy: Dictionary) -> bool:
+	return name != "house_only" and not strategy.get("smart", false) and not strategy.get("random", false)
+
+static func build_items(strategy: Dictionary) -> Array:
+	return strategy.get("charms", []) + strategy.get("pins", {}).keys() + strategy.get("mods", {}).keys() + strategy.get("theme", [])
 
 ## Additions (+Value, +Mult) before multipliers, as the design's 3360 vs 2800 shows.
 static func _order_charms(run) -> void:
@@ -530,27 +718,138 @@ const SMART := {"smart": true, "pins": {}, "charms": [], "balls": ["ball.hammer"
 ## "does capped interest make saving dominant?" check.
 const SAVER := {"smart": true, "reserve": 15, "pins": {}, "charms": [], "balls": ["ball.hammer", "ball.house"], "spin": false, "plan": "strike"}
 
-static func _frame_value(run, loadout: Dictionary, catalogue: Dictionary) -> float:
+## W19-12b (owner, 2026-12-15: "Go ahead with boss preparation first"): the game shows
+## the Division's boss and its rule before every shop (`upcoming()`), and a thinking
+## player buys for it. Until W19-12b no simulated player did, and the bosses that
+## counter a style (Royal's Mult Cap, House's House Pins, Spectral's Fading) were walls
+## for every player. An offer is now valued PREP_WEIGHT under the boss's rules and the
+## rest under ordinary play, through the real rule code (RivalRules: the plain rack,
+## the Mult cap, Fading's first roll, Clean Sweep's open frame, Frugal House's
+## payouts). Only the shop prepares: how a player throws under a rule (say, a lighter
+## first roll under Fading) would need pinfall the model does not have.
+## W19-12b: a returning player (`--returning`): a Career that has cleared the League's
+## rivals before, its champion aside, so their rewards are in the shop; no title's
+## rewards and no mastery items. Royal and Spectral open only to a Career with two and
+## three titles, and every attempt clears the first rivals, so no one plays them fresh.
+static var RETURNING := false
+
+static func returning_gates(divisions: Array) -> Array:
+	var gates := []
+	for division in divisions:
+		for rival in division.get("rivals", []):
+			var id := String(rival.id)
+			if not id.ends_with("_champion") and "gate.%s_cleared" % id.trim_prefix("rival.") not in gates:
+				gates.append("gate.%s_cleared" % id.trim_prefix("rival."))
+	return gates
+
+## W19-12b: the first seed played (`--first-seed=`); tuning probes confirm on seeds the
+## tuning did not see. `balance` and `slice` always start at 1.
+static var FIRST_SEED := 1
+static var PREP_WEIGHT := 0.5
+
+## The previewed boss's rules ([] when nothing follows).
+static func boss_rules(coming: Dictionary) -> Array:
+	var rival: Dictionary = coming.get("boss_rival", {})
+	if rival.is_empty():
+		return []
+	return [String(rival.get("rule", ""))] + rival.get("extra_rules", [])
+
+## A fixed illustrative deal per collection. The offer and the current build
+## see the same four cards, without reading the actual player's next draw.
+## Playing the opener discards its copy before the cleanup ball is picked.
+static func _deal(run, strategy: Dictionary, rules: Array) -> Dictionary:
+	if strategy.is_empty(): return {}
+	var deck = Deck.create_with(run.deck_cards(), 1)
+	deck.start_frame()
+	var chooser := RandomNumberGenerator.new()
+	var opener := _pick_ball(strategy, deck, chooser, rules)
+	if not opener.uid.is_empty(): deck.play(opener.uid, 1)
+	var cleanup := _pick_ball(strategy, deck, chooser, rules, 2)
+	return {"first": opener.item_id, "second": cleanup.item_id, "head_last": strategy.get("head_last", false),
+		"spin": strategy.spin and not RivalRules.spin_disabled(rules), "leave": strategy.plan == "leave_one"}
+
+## Before a frozen match, try each Charm as the leftmost. Score the full row
+## (including copies and growth) under the exact rules. Only move on a gain.
+static func _shield_charms(run, catalogue: Dictionary, strategy: Dictionary, rules: Array) -> bool:
+	if not RivalRules.frozen(rules) or run.charms.size() < 2: return false
+	var deal := _deal(run, strategy, rules)
+	var best := -INF
+	var winner := 0
+	for i in run.charms.size():
+		var trial: Dictionary = run.loadout()
+		trial.charms.push_front(trial.charms.pop_at(i))
+		trial.charm_growth.push_front(trial.charm_growth.pop_at(i))
+		var value := _frame_value(run, trial, catalogue, rules, deal)
+		if value > best:
+			best = value
+			winner = i
+	return winner > 0 and run.move_charm(winner + 1, 1).is_empty()
+
+static func _prepared_value(run, loadout: Dictionary, catalogue: Dictionary, prep: Array, normal: Dictionary = {}, boss: Dictionary = {}) -> float:
+	if prep.is_empty() or PREP_WEIGHT <= 0.0:
+		return _frame_value(run, loadout, catalogue, [], normal)
+	return (1.0 - PREP_WEIGHT) * _frame_value(run, loadout, catalogue, [], normal) + PREP_WEIGHT * _frame_value(run, loadout, catalogue, prep, boss)
+
+static func _frame_value(run, loadout: Dictionary, catalogue: Dictionary, rules: Array = [], deal: Dictionary = {}) -> float:
 	var total := 0.0
 	var plays := [[ALL, []], [[1, 2, 3, 4, 5, 6, 7, 8], [9]]]
 	var weights := [float(profile.strike), 1.0 - float(profile.strike)]
+	var ball := "ball.hammer" if RivalRules.ball_allowed(rules, "ball.hammer") else "ball.house"
+	var cleanup := ball
+	var spin := 0.0
+	if not deal.is_empty():
+		ball = deal.first
+		cleanup = deal.second
+		spin = 0.6 if deal.spin else 0.0
+		# Value representative strikes, opens and spares. As in _attempt,
+		# only plan a leave when Lone Survivor can pay. These weights are
+		# shopping heuristics, not changes to the sampled pinfall distribution.
+		var leave: bool = deal.leave and "charm.lone_survivor" in loadout.charms and RivalRules.bank(rules, {"score": 1, "category": "open"}).score > 0
+		var strike := 0.0 if leave else float(profile.strike)
+		var spare := (1.0 - strike) * float(profile.spare) * ((1.0 - LEAVE_ONE) if leave else 1.0)
+		plays.append([plays[1][0], [9, 10]])
+		weights = [strike, 1.0 - strike - spare, spare]
+		if deal.head_last:
+			plays = [[[2, 3, 4, 5, 6, 7, 8, 9, 10, 1], []], [[2, 3, 4, 5, 6, 7, 8, 9], [10]], [[2, 3, 4, 5, 6, 7, 8, 9], [10, 1]]]
+	if RivalRules.single_roll(rules):
+		plays = [plays[0], [plays[1][0], []]]
+		weights = [float(profile.strike), 1.0 - float(profile.strike)]
+	var context := {"match_frame": 1}
+	if not rules.is_empty():
+		loadout = RivalRules.frame_loadout(rules, loadout, run.item)
+		context = RivalRules.frame_context(rules, {"match_frame": 1, "rival_rules": rules.duplicate()})
+	# W19-12b: FrameBuilder finds each item by scanning the catalogue; valuing offers
+	# builds thousands of frames a run, so it gets a catalogue of just this frame's items.
+	var ids := {ball: true}
+	ids[cleanup] = true
+	for id in loadout.pins.values() + loadout.get("pin_mods", {}).values() + loadout.charms:
+		ids[id] = true
+	catalogue = {"items": ids.keys().map(func(id): return run.item(id)).filter(func(entry): return not entry.is_empty())}
 	# CI #805 (2026-12-10): each valuation drew its accuracy grade from a new, randomly
 	# seeded generator, so the same seed bought differently from one run to the next
 	# (Neon novice smart D1: 0.50, then 0.435, on one commit). A fixed seed per play.
 	for i in plays.size():
 		var valuing := RandomNumberGenerator.new()
 		valuing.seed = hash(["valuation", i])
-		var reports: Array = [_report(1, plays[i][0], ALL, "ball.hammer", 0.0, valuing)]
+		var reports: Array = [_report(1, plays[i][0], ALL, ball, spin, valuing, rules)]
 		if not plays[i][1].is_empty():
-			reports.append(_report(2, plays[i][1], ALL.filter(func(p): return p not in plays[i][0]), "ball.hammer", 0.0, valuing))
-		var built := Builder.build(loadout, catalogue, reports, {}, {"match_frame": 1})
+			reports.append(_report(2, plays[i][1], ALL.filter(func(p): return p not in plays[i][0]), cleanup, spin, valuing, rules))
+		Rules.trusted = true # these reports are the ones every played frame checks
+		var built := Builder.build(loadout, catalogue, reports, {}, context)
 		if not built.ok:
+			Rules.trusted = false
 			return -1.0
 		var result := Rules.resolve(built.frame)
+		Rules.trusted = false
+		var score := float(result.score)
 		var money := 0
-		for e in result.get("future_effects", []):
+		var effects: Array = result.get("future_effects", [])
+		if not rules.is_empty():
+			score = float(RivalRules.bank(rules, result).score)
+			effects = RivalRules.paid(rules, result).result.get("future_effects", [])
+		for e in effects:
 			if e.op == "payout": money += int(e.amount)
-		total += weights[i] * (float(result.score) + money * SMART_DOLLAR)
+		total += weights[i] * (score + money * SMART_DOLLAR)
 	return total
 
 const SMART_DOLLAR := 40.0
@@ -571,14 +870,18 @@ static func _with(run, item_id: String, target: String) -> Dictionary:
 			return {}
 	return loadout
 
-static func _smart_shop(run, shop, catalogue: Dictionary, stats: Dictionary, reserve: int = 0) -> void:
-	for attempt in 3:
+## protect (W19-12b): items it never displaces; attempts: 1 for no reroll; prep: the
+## previewed boss's rules, which it prepares for (`_prepared_value`).
+static func _smart_shop(run, shop, catalogue: Dictionary, stats: Dictionary, reserve: int = 0, protect: Array = [], attempts: int = 3, prep: Array = [], forecast: Dictionary = {}) -> void:
+	var normal := _deal(run, forecast, [])
+	var boss := _deal(run, forecast, prep)
+	for attempt in attempts:
 		var bought := false
 		var progress := true
 		var first := true # offers are counted once per visit
 		while progress:
 			progress = false
-			var base := _frame_value(run, run.loadout(), catalogue)
+			var base := _prepared_value(run, run.loadout(), catalogue, prep, normal, boss)
 			var best := {}
 			for index in shop.offers.size():
 				var offer: Dictionary = shop.offers[index]
@@ -594,10 +897,12 @@ static func _smart_shop(run, shop, catalogue: Dictionary, stats: Dictionary, res
 					continue
 				var item_best := 0.0
 				for option in run.placements(offer.item_id):
+					if not protect.is_empty() and _displaces(run, offer.item_id, option, protect):
+						continue
 					var loadout := _with(run, offer.item_id, option.target)
 					if loadout.is_empty():
 						continue
-					var gain := _frame_value(run, loadout, catalogue) - base
+					var gain := _prepared_value(run, loadout, catalogue, prep, normal, boss) - base
 					var per_dollar := gain / maxf(1.0, float(offer.price) - float(option.get("sale", 0)))
 					item_best = maxf(item_best, per_dollar / maxf(base, 1.0))
 					if gain > base * 0.03 and (best.is_empty() or per_dollar > best.per_dollar):
@@ -612,10 +917,29 @@ static func _smart_shop(run, shop, catalogue: Dictionary, stats: Dictionary, res
 				bought = true
 				progress = true
 				_order_charms(run)
-		if bought or attempt == 2 or run.money - reserve < shop.reroll_cost(run) + 4:
+		if bought or attempt >= attempts - 1 or run.money - reserve < shop.reroll_cost(run) + 4:
 			break
 		shop.reroll(run)
 	_order_charms(run)
+
+## Whether placing item_id by option would sell, move or cover one of `protect`.
+static func _displaces(run, item_id: String, option: Dictionary, protect: Array) -> bool:
+	if not String(option.replaces).is_empty() and run.entry_at(option.replaces) != null and run.entry_at(option.replaces).item_id in protect:
+		return true
+	var target := String(option.target)
+	if target.begins_with("rack:"):
+		var spot: Dictionary = run.rack[int(target.get_slice(":", 1))]
+		if run.item(item_id).category == "pin_mod":
+			return String(spot.mod) in protect
+		return spot.item_id in protect or String(spot.mod) in protect
+	return false
+
+static func _boss_table(bosses: Dictionary) -> Dictionary:
+	var out := {}
+	for key in bosses:
+		var row: Array = bosses[key]
+		out[key] = [int(row[0]), snappedf(float(row[1]) / maxf(1.0, float(row[0])), 0.001), snappedf(float(row[2]) / maxf(1.0, float(row[0])), 0.001)]
+	return out
 
 static func _offer_table(offers: Dictionary) -> Dictionary:
 	var out := {}

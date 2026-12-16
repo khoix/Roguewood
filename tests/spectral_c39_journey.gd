@@ -33,6 +33,10 @@ func _run() -> void:
 	root.add_child(scene)
 	await process_frame
 	await _wait_for(func(): return scene.enter.has_focus(), "menu focus")
+	print("J03C39 fixture: four Fading spares in earlier runs")
+	scene.career.totals["fading_spares"] = 4
+	scene._save_career()
+	scene._load_career()
 	await _action("ui_accept")
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "throw lab ready")
 	lab = scene.lab
@@ -94,8 +98,8 @@ func _echo_opener() -> void:
 	var first: Dictionary = frame.reports[0]
 	var order := Builder.knockdown_order(first.knockdown_log, first.roll_result.fallen_positions)
 	var repeats: Array = frame.result.events.filter(func(e): return int(e.get("repeat", 0)) > 0 and e.get("cause", "") == "roll:1")
-	_check(not order.is_empty() and repeats.size() == 2 and _sorted(repeats) == [int(order[-1]), int(order[-1])],
-		"Second Echo: the Wraith Ball repeats roll 1's last pin down (%s) twice: %s" % [str(order.back() if not order.is_empty() else 0), str(_sorted(repeats))])
+	_check(not order.is_empty() and repeats.size() == 3 and _sorted(repeats) == [int(order[-1]), int(order[-1]), int(order[-1])],
+		"Second Echo: the Wraith Ball repeats roll 1's last pin down (%s) three times (twice, W19-12b, and once more): %s" % [str(order.back() if not order.is_empty() else 0), str(_sorted(repeats))])
 	await _capture("c39_echo")
 	await _finish_match("the opener", frame)
 
@@ -139,8 +143,13 @@ func _fading_wick() -> void:
 	await _focus_accept(lab.hud.intro_button)
 	await _wait_for(func(): return lab.state == "aim", "the Wisp's match ready")
 	_check(lab.division.rules() == ["boss_rule.fading"], "the Wisp plays Fading")
+	_check(not lab.career.mastery.has("mastery.last_light"), "four Fading spares leave Last Light open")
 	var spares := await _play_match("the Wisp", false, "spare", "c39_wick")
 	_check(spares > 0, "the Wisp: at least one spare under Fading (%d)" % spares)
+	var saved: Dictionary = scene.store.read("career").payload
+	_check(saved.mastery.get("mastery.last_light", {}).get("career_attempt", -1) == lab.career_attempt
+		and saved.unlocked.count("gate.mastery_last_light") == 1 and "gate.mastery_last_light" not in lab.shop.unlocked,
+		"Wisp's spare banks Last Light for this run while its shop pool stays fixed")
 
 ## Plays the rival's match out, every frame checked: a Wraith Ball armed (`wraith`) for a
 ## strike, or a House Ball leave and its cleanup for a spare. Returns how many frames

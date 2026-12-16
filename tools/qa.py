@@ -133,7 +133,7 @@ JOURNEYS = {
     "J04": ("res://tests/deck_journey.gd", "ROGUEWOOD_J04_OK", "artifacts/e07",
             ("hand", "keep", "match_over", "exhausted", "direct"), 900, ["--fixed-fps", "60"]),
     "J05": ("res://tests/shop_journey.gd", "ROGUEWOOD_J05_OK", "artifacts/e08",
-            ("offer", "shop", "ledger", "bought", "funds", "place_pin", "carried_mod", "full_slot", "removed", "landscape", "match2"), 900, ["--fixed-fps", "60"]),
+            ("offer", "shop", "ledger", "bought", "funds", "place_pin", "carried_mod", "full_slot", "landscape", "match2"), 900, ["--fixed-fps", "60"]),
     "J06": ("res://tests/division_journey.gd", "ROGUEWOOD_J06_OK", "artifacts/e13",
             ("slice_preview", "slice_echo", "slice_inventory", "slice_inventory_lift", "slice_shop", "slice_dead_straight", "celebration_boss", "slice_cleared", "awards_trophy", "awards_summary", "slice_clean_sweep", "slice_won",
              "slice_lost_again", "preview", "shop_preview", "intro", "boss", "lost", "won", "lost_again"), 1500, ["--fixed-fps", "60"]),
@@ -774,6 +774,8 @@ def _batch_commands(items):
             command = f"python3 tools/qa.py e2e --journey {name}"
             if mode == "rendered":
                 command = 'xvfb-run -a -s "-screen 0 1280x1024x24" ' + command + " --rendered" if sys.platform.startswith("linux") else command + " --rendered"
+        elif name in ("balance", "kits") and mode: # W19-12b: `balance:house`, one League
+            command = f"python3 tools/qa.py {name} --league {mode}"
         else:
             command = f"python3 tools/qa.py {name}"
         commands.append(command)
@@ -785,12 +787,14 @@ def main():
     parser.add_argument("command", choices=["doctor", "import", "smoke", "export", "unit", "integration", "content", "physics", "shell", "e2e", "experiment", "slice", "balance", "kits", "web", "batch", "matrix"])
     parser.add_argument("items", nargs="*", help="batch: suites and journeys to run, e.g. unit content J05 J06:rendered")
     parser.add_argument("--workers", type=int, default=3, help="batch and matrix: commands at once (3 suits 4 cores)")
-    parser.add_argument("--shard", choices=["game", "art"], help="matrix: one CI shard only (tools/ci_suites.yml)")
+    parser.add_argument("--shard", choices=["game", "art", "sim"], help="matrix: one CI shard only (tools/ci_suites.yml)")
     parser.add_argument("--part", default="1/1", help="matrix: k/n, this job's share of the shard (QA-10: CI splits art in two)")
     parser.add_argument("--list", action="store_true", help="batch and matrix: print the commands, run nothing")
     parser.add_argument("--runs", type=int, default=50,
                         help="slice: seeded games per strategy. QA-7: 50 shows the simulation still runs; 400 regenerates ADR 008's balance report")
     parser.add_argument("--journey", choices=sorted(JOURNEYS), default="J01")
+    parser.add_argument("--league", choices=["house", "neon", "salvage", "royal", "spectral"],
+                        help="balance and kits: one League only (W19-12b: CI runs balance one League per command); batch: balance:house")
     parser.add_argument("--rendered", action="store_true", help="Use a real display; on Linux run via xvfb-run")
     parser.add_argument("--draw", choices=["all", "captures"],
                         help="rendered: draw every frame, or only the frames a capture waits for (QA-8, src/platform/qa_render.gd). "
@@ -810,7 +814,8 @@ def main():
             print("\n".join(commands))
             sys.exit(0)
         out_dir = ROOT / "artifacts/qa" / args.command
-        sys.exit(1 if _run_many(commands, args.workers, out_dir) else 0)
+        # W19-12b: a League's `balance` (its builds at 200 seeds) takes CI about 30 minutes, so the sim shard's commands may run an hour.
+        sys.exit(1 if _run_many(commands, args.workers, out_dir, 3600 if args.shard == "sim" else 1500) else 0)
     started = time.monotonic()
     _dispatch(args)
     what = args.command + (" " + args.journey + (" rendered" if args.rendered else " headless") if args.command == "e2e" else "")
@@ -862,6 +867,8 @@ def _dispatch(args):
         balance = json.loads((ROOT / "content/balance/E24a.json").read_text())
         budgets = balance["budgets"]
         leagues = ("house", "neon", "salvage", "royal", "spectral")
+        if args.league: # W19-12b: CI runs one League per command (the sim shard allows each an hour)
+            leagues = (args.league,)
         profiles = ("novice", "average", "accurate")
         if args.command == "balance":
             artifact_dir = ROOT / "artifacts/e24a"
@@ -871,18 +878,29 @@ def _dispatch(args):
             kits = [kit["id"] for league in leagues for kit in json.loads((ROOT / "content/leagues" / (league + ".json")).read_text())["kits"]]
             jobs = [(league, kit, profile) for kit in kits for league in leagues for profile in profiles]
         artifact_dir.mkdir(parents=True, exist_ok=True)
-        def simulate(job):
-            league, kit, profile = job
-            stem = "-".join(filter(None, (league, kit, profile)))
+        # W19-12b (G15): the committed builds, in `balance` only, for the builds budget's profile.
+        builds = budgets.get("builds", {})
+        def builds_for(league, kit, profile):
+            return builds.get("strategies", {}).get(league, []) if not kit and profile == builds.get("profile") else []
+        # W19-12b: each committed build plays in a Godot process of its own, beside the
+        # budgets' three strategies, so a League's accurate job is not one long process.
+        parts = [(job, only) for job in jobs for only in [["smart", "house_only", "random_buyer"]] + [[name] for name in builds_for(*job)]]
+        def simulate(part):
+            (league, kit, profile), only = part
+            stem = "-".join(filter(None, (league, kit, profile, only[0] if len(only) == 1 else "")))
             report = artifact_dir / (stem + ".json")
             report.unlink(missing_ok=True)
-            run([exe, "--headless", "--path", str(ROOT), "--script", "res://tools/slice_strategies.gd", "--", "--runs=%d" % budgets["runs"],
-                 "--content=" + league, "--profile=" + profile, "--only=smart,house_only,random_buyer", "--out=" + str(report),
+            # W19-12b: a committed build plays builds.runs seeds (60 cannot tell 0.02 from 0.075).
+            runs = builds.get("runs", budgets["runs"]) if len(only) == 1 and only[0] in builds_for(league, kit, profile) else budgets["runs"]
+            run([exe, "--headless", "--path", str(ROOT), "--script", "res://tools/slice_strategies.gd", "--", "--runs=%d" % runs,
+                 "--content=" + league, "--profile=" + profile, "--only=" + ",".join(only), "--out=" + str(report),
                  *(["--kit=" + kit] if kit else [])],
-                "ROGUEWOOD_SLICE_SIM_OK", artifact_dir / (stem + ".log"), timeout=1800)
-            return job, json.loads(report.read_text())["summary"]["strategies"]
+                "ROGUEWOOD_SLICE_SIM_OK", artifact_dir / (stem + ".log"), timeout=3600)
+            return (league, kit, profile), json.loads(report.read_text())["summary"]["strategies"]
+        results = {}
         with concurrent.futures.ThreadPoolExecutor(max(1, min(4, os.cpu_count() or 2))) as pool:
-            results = dict(pool.map(simulate, jobs))
+            for job, strategies in pool.map(simulate, parts):
+                results.setdefault(job, {}).update(strategies)
         def measure(strategy, name):
             if name == "title":
                 return strategy["win_rate"]
@@ -899,13 +917,31 @@ def _dispatch(args):
                 lines.append(("PASS " if ok else ("FLAG " if kit else "FAIL ")) + line)
                 if not ok:
                     failures.append(line)
-        (artifact_dir / ("budgets.txt" if args.command == "balance" else "pairings.txt")).write_text("\n".join(lines) + "\n")
+        if args.command == "balance" and builds:
+            for (league, kit, profile), strategies in sorted(results.items()):
+                if profile != builds["profile"]:
+                    continue
+                inside = [name for name in builds["strategies"].get(league, [])
+                          if builds.get("min", 0.0) <= measure(strategies[name], builds["measure"]) <= builds.get("max", 1.0)]
+                ok = len(inside) >= builds["at_least"]
+                line = "%s %s committed builds with %s in %s..%s: %d of %d (%s; at least %d)" % (league, profile, builds["measure"], builds.get("min", 0), builds.get("max", 1),
+                    len(inside), len(builds["strategies"].get(league, [])), ", ".join("%s %.2f" % (n, measure(strategies[n], builds["measure"])) for n in builds["strategies"].get(league, [])), builds["at_least"])
+                enforced = builds.get("enforce", True) # W19-12b: true, false, or the Leagues it holds for
+                if isinstance(enforced, list):
+                    enforced = league in enforced
+                lines.append(("PASS " if ok else ("FAIL " if enforced else "FLAG ")) + line)
+                if not ok and enforced:
+                    failures.append(line)
+                elif not ok:
+                    print("FLAG (reported, not enforced): " + line)
+        suffix = ("-" + args.league) if args.league else ""
+        (artifact_dir / (("budgets%s.txt" if args.command == "balance" else "pairings%s.txt") % suffix)).write_text("\n".join(lines) + "\n")
         if VERBOSE or args.command == "kits":
             print("\n".join(lines))
         if failures and args.command == "balance":
             raise RuntimeError("balance budgets missed:\n" + "\n".join(failures))
         if failures:
-            print("%d pairing checks outside the budgets (artifacts/kit1/pairings.txt)" % len(failures))
+            print("%d pairing checks outside the budgets (artifacts/kit1/pairings%s.txt)" % (len(failures), suffix))
     elif args.command == "e2e":
         script, marker, artifacts, captures, timeout, engine_flags = JOURNEYS[args.journey]
         flags = ["--audio-driver", "Dummy", *engine_flags]

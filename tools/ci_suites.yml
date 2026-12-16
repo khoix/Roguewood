@@ -1,14 +1,16 @@
 # QA-10 (owner, 2026-12-05): CI's test list, read by `python3 tools/qa.py matrix`.
 # CI runs each shard with `qa.py matrix --shard <shard> --part <k/n> --workers 3`: three
-# commands at a time, the art shard split across two jobs. Locally, `qa.py matrix`
+# commands at a time, the art shard split across two jobs, the simulations (sim, W19-12b)
+# in two jobs of their own, each command allowed an hour (a League's `balance` plays its
+# committed builds 200 seeds each). Locally, `qa.py matrix`
 # runs the same list (for a wave close or a CI outage); day to day, `qa.py batch`.
 #
-# Add a journey to the suite it belongs to, or a new suite: a name, its shard (game or
-# art) and its commands, one per line (a `for x in ...; do` ... `done` loop is expanded).
+# Add a journey to the suite it belongs to, or a new suite: a name, its shard (game, art
+# or sim) and its commands, one per line (a `for x in ...; do` ... `done` loop is expanded).
 # Every command must stand alone: commands run in any order, three at a time, and an
 # art suite's commands are dealt across both art jobs. Lines that are not `python3
 # tools/...` or a Godot `--script` run are ignored. doctor, import, export and web run
-# alone, first; import runs in every art job.
+# alone, first; import runs in every art and sim job.
 suites:
   - name: Verify editor import, startup, and exported build
     shard: game
@@ -147,8 +149,15 @@ suites:
       python3 tools/qa.py e2e --journey J12
       xvfb-run -a python3 tools/qa.py e2e --journey J12 --rendered
       python3 tools/qa.py experiment
+  - name: Seeded strategy simulations and balance budgets (E13, E24a; W19-12b, their own job)
+    shard: sim
+    run: |
+      python3 tools/qa.py import
       python3 tools/qa.py slice
-      python3 tools/qa.py balance
+      # W19-12b: in this order, each sim part gets about half the committed builds
+      for league in spectral house neon salvage royal; do
+      python3 tools/qa.py balance --league $league
+      done
   - name: Import the project for the art shard
     shard: art
     run: |

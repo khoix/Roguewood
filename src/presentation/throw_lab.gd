@@ -46,6 +46,8 @@ const Lane = preload("res://src/simulation/lane_spec.gd")
 const LaneWorld = preload("res://src/simulation/lane_world.gd")
 const Dressing = preload("res://src/presentation/live_dressing.gd")
 const AimOverlay = preload("res://src/presentation/aim_overlay.gd")
+const RollPreview = preload("res://src/rules/roll_preview.gd")
+const SecondRollDetails = preload("res://src/presentation/second_roll_details.gd")
 const MatchPanels = preload("res://src/presentation/match_panels.gd")
 const SettingsPanel = preload("res://src/presentation/throw_settings_panel.gd")
 const AssistPanel = preload("res://src/presentation/assist_panel.gd")
@@ -138,6 +140,9 @@ var _spin_angle := 0.0
 var _spin_turns := 0 # E05-R5: full turns of the held flywheel, for the optional tick
 var backdrop: Control
 var alley: Node3D # UI-A8: the alley's structure around the lane (alley_interior.gd)
+var roll_details: SecondRollDetails
+var _preview_key: Array = []
+var _preview: Dictionary = {}
 var panels: Control # UI-2 match panels: slip, rival, Charms, fold toggles
 var regions: Dictionary = {} # UI-2 screen regions (MatchPanels.compute)
 var _ball_line := 0.0 # the aim layout's ball line (the roll view never moves the camera)
@@ -391,7 +396,6 @@ func _ready() -> void:
 	shop_panel.offset_bottom = -12.0
 	shop_panel.offer_pressed.connect(_on_offer)
 	shop_panel.reroll_pressed.connect(_on_reroll)
-	shop_panel.remove_pressed.connect(_on_remove)
 	shop_panel.sell_pressed.connect(_on_sell)
 	shop_panel.continue_pressed.connect(func():
 		var at := Time.get_ticks_usec()
@@ -458,6 +462,11 @@ func _ready() -> void:
 	add_child(charm_view)
 	panels.charms_tapped.connect(_on_charm_tapped)
 	charm_view.dismissed.connect(_on_charm_view_dismissed)
+	roll_details = SecondRollDetails.new()
+	add_child(roll_details)
+	panels.second_roll.pressed.connect(_show_roll_details)
+	roll_details.hidden.connect(func():
+		if panels.second_roll.is_visible_in_tree(): panels.second_roll.grab_focus())
 	if not restore_from.is_empty():
 		_restore(restore_from)
 		return
@@ -962,6 +971,8 @@ static func kept_shader_count() -> int:
 ## A fresh lane for the next roll; saves the aim checkpoint unless a restore is
 ## rebuilding a lane for a state that is already saved.
 func _new_roll(save: bool = true) -> void:
+	_preview_key = []
+	_preview = {}
 	var started := Time.get_ticks_usec()
 	# PERF-8 (the owner's phone log, 2026-12-06: a 0.7–0.9 s hitch at every new aim):
 	# the old lane is freed only once the new one is built and dressed. Godot frees a
@@ -1015,8 +1026,7 @@ func _new_roll(save: bool = true) -> void:
 func _apply_settings() -> void:
 	if settings.handedness != _handedness:
 		_handedness = settings.handedness
-		target_x = Ring.default_target(_handedness)
-		assist_panel.set_target(target_x)
+		_set_target(Ring.default_target(_handedness))
 	_flick.tuning = Held.DEFAULTS.duplicate()
 	_flick.tuning.merge(settings.get("throw_tuning", {}), true)
 	_flick.tuning.sensitivity = settings.sensitivity
@@ -1121,6 +1131,7 @@ func hook_scale() -> float:
 
 func _input(event: InputEvent) -> void:
 	if input_paused: return
+	if roll_details != null and roll_details.visible: return
 	if inspector and inspector.visible: return
 	if charm_view != null and charm_view.visible: return # UI-47: the next tap only closes it
 	if pins_view != null and pins_view.visible: return # UI-53: the Pins view is over the lane
@@ -1205,7 +1216,9 @@ func _assist_preview(controls: Dictionary) -> void:
 	if state != "aim":
 		return
 	start_x = controls.start_x
-	target_x = controls.target_x
+	if target_x != controls.target_x:
+		target_x = controls.target_x
+		_compose_status(false)
 	lane.place_ball(start_x)
 
 func _commit(launch: Dictionary, source: String) -> void:
@@ -1354,13 +1367,19 @@ func frame_context() -> Dictionary:
 		"money": run.money, # E18-C31: money held before this frame (the Coffer Pin)
 		"decree": Tactics.decree(frame_actions)} # E18-C32: Royal Decree's spot this frame (0: none)
 
-## Scores the completed frame from its roll reports and plays the explanation.
-func _score_frame() -> void:
+## Use the same modifiers, tactics and rival rules for estimates and the actual bank.
+## While aiming, roll two's cards are selected but have not been spent yet.
+func _frame_inputs(preview: bool = false) -> Dictionary:
+	var pending: bool = preview and not armed_ball.is_empty() and equipment.MODEL == "deck"
 	var extras := {}
 	for roll in [1, 2]:
 		# Rust switches the ball modification off (RivalRules.mods_off); the card still plays.
 		var mod_id: String = String(frame_mods.get(roll, frame_mods.get(str(roll), "")))
+		if pending and roll == 2:
+			mod_id = run.card_mod(armed_ball)
 		var played: Array = ([mod_id] if not mod_id.is_empty() and RivalRules.mod_plays(active_rules(), run.item(mod_id)) else []) + frame_tactics.get(roll, [])
+		if preview and roll == 2 and not armed_tactical.is_empty():
+			played.append(_item_of(armed_tactical))
 		if not played.is_empty():
 			extras[roll] = played
 	# House Pins scores every racked pin as plain Wood and Rust drops the pin
@@ -1369,7 +1388,14 @@ func _score_frame() -> void:
 	var loadout: Dictionary = Tactics.swap_charms(RivalRules.frame_loadout(active_rules(), run.loadout(), run.item), frame_actions) # E18-C38: Changeling
 	if not frame_growth.is_empty():
 		loadout["roll_growth"] = frame_growth.duplicate()
-	var built := FrameBuilder.build(loadout, _catalogue, frame_reports, extras, RivalRules.frame_context(active_rules(), frame_context()))
+	if pending and run.cards.has(armed_ball) and int(run.cards[armed_ball].get("growth", 0)) > 0:
+		loadout.get_or_add("roll_growth", {})[2] = int(run.cards[armed_ball].growth)
+	return {"loadout": loadout, "extras": extras, "context": RivalRules.frame_context(active_rules(), frame_context())}
+
+## Scores the completed frame from its roll reports and plays the explanation.
+func _score_frame() -> void:
+	var inputs := _frame_inputs()
+	var built := FrameBuilder.build(inputs.loadout, _catalogue, frame_reports, inputs.extras, inputs.context)
 	var result := Rules.resolve(built.frame) if built.ok else {"ok": false, "errors": built.errors}
 	if not result.ok:
 		push_error("Frame could not be scored: " + str(result.errors))
@@ -1535,8 +1561,7 @@ func _advance_frame() -> void:
 	# UI-52 (owner, 2026-11-25: "Reset the circular reticle to center at the beginning of
 	# every frame"): each frame's first ball aims from the start position again; a spare
 	# ball keeps the aim of the frame's first.
-	target_x = Ring.default_target(_handedness)
-	assist_panel.set_target(target_x)
+	_set_target(Ring.default_target(_handedness))
 	frame_reports = []
 	frame_tactics = {}
 	frame_actions = []
@@ -2133,14 +2158,6 @@ func _on_choice(index: int) -> void:
 			_checkpoint("shop")
 			_refresh_shop()
 			spot_mended.emit(spot)
-		"remove":
-			var uid: String = choice.targets[index]
-			var removed: String = _names.get(run.cards[uid].item_id, "")
-			var errors: Array[String] = shop.remove_card(uid, run)
-			shop_message = ("Removed %s from the deck." % removed) if errors.is_empty() else "Can't remove: %s." % Sentence.cap(", ".join(errors))
-			if errors.is_empty():
-				_checkpoint("shop")
-			_refresh_shop()
 
 func _on_choice_cancelled() -> void:
 	var cancelled := _choice
@@ -2170,23 +2187,6 @@ func _on_reroll() -> void:
 	shop_message = "New offers." if errors.is_empty() else "Can't reroll: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty():
 		_checkpoint("shop") # paid and drawn: reloading cannot undo or repeat a reroll
-	_refresh_shop()
-
-func _on_remove() -> void:
-	if state != "shop" or not _choice.is_empty():
-		return
-	if run.money < Economy.REMOVAL_PRICE:
-		shop_message = "Can't remove: Insufficient funds."
-		_refresh_shop()
-		return
-	var targets: Array = []
-	for owned in run.entries():
-		if owned.ref.begins_with("card:"):
-			targets.append(owned.ref.trim_prefix("card:"))
-	_choice = {"kind": "remove", "targets": targets}
-	shop_panel.show_choices("Retire a card · $%d, no refund" % Economy.REMOVAL_PRICE,
-		targets.map(func(uid): return _ref_label("card:" + uid)),
-		targets.map(func(uid): return _choice_visual({"target": "card:" + uid, "replaces": "", "moves_to": ""}, "", "Remove")))
 	_refresh_shop()
 
 func _on_sell(ref: String) -> void:
@@ -2484,7 +2484,6 @@ func _refresh_shop_view() -> void:
 		"rack_line": slip_line, "upgrades": Upgrades.summary(run, _names) if not run.upgrades.is_empty() else ""}
 	shop_panel.show_view({"title": "Pro Shop", "summary": summary, "preview": _next_match_preview(), "preview_short": _next_match_short(), "next": _next_match_parts(), "money": run.money, "offers": offers,
 		"reroll_cost": shop.reroll_cost(run), "can_reroll": run.money >= shop.reroll_cost(run),
-		"removal_price": Economy.REMOVAL_PRICE, "can_remove": run.money >= Economy.REMOVAL_PRICE and not run.cards.is_empty(),
 		"rack": rack_text, "sellables": sellables, "payout": payout, "holdings": holdings,
 		"message": shop_message, "message_serial": shop_message_serial, "columns": 3, "landscape": size.x > size.y, "vision": shop_vision()})
 	money_changed.emit(run.money)
@@ -2519,6 +2518,12 @@ func _screen(point: Vector3) -> Vector2:
 func screen_point(point: Vector3) -> Vector2:
 	return _screen(point)
 
+## Assist throws use the slider's stepped value. Show that same target before the
+## throw, while keeping the full precision of gestures when assist is off.
+func _set_target(x: float) -> void:
+	assist_panel.set_target(x)
+	target_x = assist_panel.target_slider.value if settings.assist else x
+
 ## Moves the target to the lane x under the finger on the ring's plane.
 func _set_target_from(position: Vector2) -> void:
 	var local := position * Vector2(_viewport.size) / size
@@ -2529,9 +2534,12 @@ func _set_target_from(position: Vector2) -> void:
 	var t := (-Lane.TARGET_PLANE_F - origin.z) / direction.z
 	if t <= 0.0:
 		return
-	target_x = Ring.clamp_target((origin.x + direction.x * t) / Lane.LANE_HALF_WIDTH)
-	assist_panel.set_target(target_x)
-	_update_status()
+	var before := target_x
+	_set_target(Ring.clamp_target((origin.x + direction.x * t) / Lane.LANE_HALF_WIDTH))
+	# W19-12b (G18): a drag changes only the target; the ring follows target_x, and the
+	# HUD, hand and layout stay as they are (each move re-laid out the bar before).
+	if status != null and target_x != before:
+		_compose_status(false)
 
 func _in_target_zone(position: Vector2) -> bool:
 	return position.y < _screen(lane.ball_position()).y - ball_touch_radius() * 1.2
@@ -2726,17 +2734,19 @@ func _update_status() -> void:
 	_compose_status()
 	_place_prompt()
 
-func _compose_status() -> void:
-	var at := Time.get_ticks_usec()
-	_layout_resolution()
-	_span("layout", at)
-	at = Time.get_ticks_usec()
-	_refresh_hand()
-	_span("hand", at)
-	at = Time.get_ticks_usec()
-	_refresh_hud()
-	_span("hud", at)
-	assist_panel.spin_slider.editable = not spin_disabled()
+## `relayout` false (a target drag): the status text alone.
+func _compose_status(relayout: bool = true) -> void:
+	if relayout:
+		var at := Time.get_ticks_usec()
+		_layout_resolution()
+		_span("layout", at)
+		at = Time.get_ticks_usec()
+		_refresh_hand()
+		_span("hand", at)
+		at = Time.get_ticks_usec()
+		_refresh_hud()
+		_span("hud", at)
+		assist_panel.spin_slider.editable = not spin_disabled()
 	if state in ["shop", "intro", "division_over"]:
 		status.text = ""
 		return
@@ -3193,11 +3203,37 @@ func _aim_camera() -> void:
 	_camera.look_at(Lane.world(0.0, 11.0, 0.0))
 	_camera.rotate_object_local(Vector3.RIGHT, _pitch)
 
+## Recompute only on entering roll two or changing its cards or tactics.
+## Moving the reticle or charging spin never needs another scoring pass.
+func _second_roll_preview() -> Dictionary:
+	if state not in ["aim", "holding"] or roll_index != 2 or frame_reports.size() != 1:
+		return {}
+	var key := [armed_ball, armed_tactical, frame_actions.size(), match_mended]
+	if key == _preview_key: return _preview
+	_preview_key = key
+	var inputs := _frame_inputs(true)
+	_preview = RollPreview.compare(frame_reports[0], _catalogue, inputs.loadout, inputs.extras,
+		inputs.context, armed_ball_id(), active_rules(), ouija_spin())
+	if _preview.is_empty(): return {}
+	if card_rules().get("phase_first", false):
+		_preview.spare = {}
+	for action in frame_actions:
+		if action.kind == "relocate_pin":
+			_preview.nudge = {"pin": int(action.position), "spot": int(action.to)}
+	_preview.ball_name = _names.get(armed_ball_id(), armed_ball_id())
+	for bonus in _preview.bonuses:
+		bonus.label = _names.get(bonus.id, bonus.id)
+	return _preview
+
+func _show_roll_details() -> void:
+	if state == "aim" and _target_touch == -1 and not input_paused and roll_index == 2 and not _preview.is_empty():
+		roll_details.open(_preview, scored_frames[-1] if not scored_frames.is_empty() else {})
+
 ## The slip, rival and Charms panels (UI-2).
 func _refresh_panels() -> void:
 	if panels == null: return
 	var last: Dictionary = scored_frames[-1].result if not scored_frames.is_empty() else {}
-	panels.show_slip(last, total_score)
+	panels.show_slip(last, total_score, _second_roll_preview())
 	panels.practice = practice_lane() # UI-39: no rival or Charms panel
 	if practice_lane() and not hud.money_hidden:
 		hud.money_hidden = true

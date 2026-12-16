@@ -6,7 +6,8 @@ extends RefCounted
 ## - Echo Chamber (25 retriggers across the Career): Echo Pin, Choir, Bell Tower;
 ## - Unbroken Silence (3 strikes under Silence in one run): Second Echo, Vow of
 ##   Silence, Stillness;
-## - Last Light (5 spares under Fading in one run): Ghost Ball, Ember, Wick.
+## - Last Light (5 spares under Fading across the Career; one run until W19-12b, G16:
+##   Fading is only Wisp's, two matches of two frames a run): Ghost Ball, Ember, Wick.
 ## The items stayed out of every League but Spectral's own sets and fixtures
 ## (ContentSet.PENDING), and the goals out of the Career graph, until E22-L05 bound them.
 const Rules = preload("res://src/rules/frame_rules.gd")
@@ -18,6 +19,9 @@ const ScoreLog = preload("res://src/rules/score_log.gd")
 const CardView = preload("res://src/presentation/card_view.gd")
 const ItemPhysics = preload("res://src/simulation/item_physics.gd")
 const CareerProfile = preload("res://src/persistence/career_profile.gd")
+const DivisionRun = preload("res://src/rules/division_run.gd")
+const Inventory = preload("res://src/rules/run_inventory.gd")
+const Shop = preload("res://src/rules/shop.gd")
 const UnlockGraph = preload("res://src/career/unlock_graph.gd")
 const C36 = preload("res://tests/mechanics_c36_test.gd")
 const ALL := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -37,6 +41,7 @@ static func run() -> Array[String]:
 	_pending(failures)
 	_metrics(failures)
 	_goals(failures)
+	_reachable(failures)
 	if not IDS.all(func(id): return items.has(id)):
 		return failures
 	_echo_pin(catalogue, failures)
@@ -114,7 +119,7 @@ static func _goals(failures: Array[String]) -> void:
 			"%s uses a known metric and opens its own gate" % g.id, failures)
 	var shape := {}
 	for g in goals: shape[g.id] = [g.metric, int(g.threshold), g.scope]
-	_expect(shape == {"mastery.echo_chamber": ["retriggers", 25, "career"], "mastery.unbroken_silence": ["silence_strikes", 3, "attempt"], "mastery.last_light": ["fading_spares", 5, "attempt"]},
+	_expect(shape == {"mastery.echo_chamber": ["retriggers", 25, "career"], "mastery.unbroken_silence": ["silence_strikes", 3, "attempt"], "mastery.last_light": ["fading_spares", 5, "career"]},
 		"the owner's three goals: %s" % str(shape), failures)
 	_expect(batch.landed.map(func(l): return l.id) == ["charm.choir", "charm.bell_tower", "ball_mod.second_echo", "charm.vow_of_silence", "charm.stillness", "charm.ember", "charm.wick"],
 		"the batch lands the seven new items (the Echo Pin and Ghost Ball land in E17-D01's list)", failures)
@@ -145,16 +150,73 @@ static func _goals(failures: Array[String]) -> void:
 		done = CareerProfile.bank_frame(career, 2, frame, stats.call({"silence": true}), at.call("league.spectral"), [silence]).completed
 		_expect(done.is_empty() == (frame < 3), "a new run starts again: complete on its third strike under Silence (frame %d)" % frame, failures)
 	_expect("gate.mastery_unbroken_silence" in career.unlocked, "and opens its gate", failures)
-	# Last Light: five spares under Fading in one run; practice never counts.
+	# Last Light: five spares under Fading across the Career (W19-12b, G16); practice
+	# never counts, a spare without Fading never counts, and a new run keeps the count.
 	career = CareerProfile.fresh()
 	var light: Dictionary = by_id["mastery.last_light"]
 	for frame in range(1, 6):
 		CareerProfile.bank_frame(career, 1, frame, stats.call({"fading": true}, "spare"), at.call("league.spectral", true), [light])
 	_expect(not career.mastery.has(light.id), "practice frames never count", failures)
-	for frame in range(1, 6):
-		done = CareerProfile.bank_frame(career, 2, frame, stats.call({"fading": true}, "spare"), at.call("league.spectral"), [light]).completed
-		_expect(done.is_empty() == (frame < 5), "complete on the fifth spare under Fading (frame %d)" % frame, failures)
+	CareerProfile.bank_frame(career, 2, 1, stats.call({}, "spare"), at.call("league.spectral"), [light])
+	for frame in range(1, 5):
+		done = CareerProfile.bank_frame(career, 3, frame, stats.call({"fading": true}, "spare"), at.call("league.spectral"), [light]).completed
+		_expect(done.is_empty(), "four spares under Fading in one run: not yet (frame %d)" % frame, failures)
+	done = CareerProfile.bank_frame(career, 4, 1, stats.call({"fading": true}, "spare"), at.call("league.spectral"), [light]).completed
+	_expect(not done.is_empty(), "the fifth, in a later run, completes it", failures)
 	_expect("gate.mastery_last_light" in career.unlocked, "and opens its gate", failures)
+	_expect(not CareerProfile.credit_prior_totals(career, goals) and career.mastery[light.id].career_attempt == 4,
+		"loading an earned Last Light leaves the award with its original run", failures)
+	var league := ContentSet.load_set("spectral")
+	var run = Inventory.create(league.catalogue, league.kit.pins, league.kit.deck, int(league.kit.money))
+	var shop = Shop.create(league.catalogue, 5)
+	shop.unlocked = career.unlocked.duplicate()
+	for id in ["charm.ember", "charm.wick", "ball.ghost"]:
+		shop.division = 1
+		_expect(shop.ineligibility(run.item(id), run) == ("later Division" if id == "ball.ghost" else ""),
+			"%s respects its earliest Division on the next run" % id, failures)
+		shop.division = 2
+		_expect(shop.ineligibility(run.item(id), run).is_empty(), "%s is eligible by Division 2" % id, failures)
+
+## W19-12b (G16): a goal counted within one run must fit the most frames that run can
+## play under its rule or lane. A match ends when its target is met, so this is the
+## upper bound, not what a player will see. Last Light asked five spares under Fading
+## where a Spectral run has four such frames.
+const RULE_METRICS := {"fading_spares": "boss_rule.fading", "silence_strikes": "boss_rule.silence",
+	"one_and_done_strikes": "boss_rule.one_and_done", "rust_strikes": "boss_rule.rust", "two_tone_halves": "lane_condition.two_tone"}
+
+static func _frames_under(league: Dictionary, rule: String) -> int:
+	var frames := 0
+	for division in league.divisions:
+		var run = DivisionRun.create(division)
+		for index in division.matches.size():
+			run.match_index = index
+			var rules: Array = run.rules()
+			if rule == "boss_rule.fading" and "boss_rule.one_and_done" in rules:
+				continue # A single roll cannot produce a spare.
+			if rule in rules or rule == run.current().get("lane_condition", ""):
+				frames += run.frames_per_match()
+	return frames
+
+static func _reachable(failures: Array[String]) -> void:
+	var registry: Dictionary = Contracts.read_json("res://content/career/unlocks.json")
+	var most := {}
+	for id in ContentSet.LEAGUES:
+		var league := ContentSet.load_set(id)
+		for metric in RULE_METRICS:
+			most[metric] = maxi(int(most.get(metric, 0)), _frames_under(league, RULE_METRICS[metric]))
+	_expect(most == {"fading_spares": 4, "silence_strikes": 8, "one_and_done_strikes": 6, "rust_strikes": 6, "two_tone_halves": 14},
+		"the most frames a run plays under each rule: %s" % str(most), failures)
+	var checked := 0
+	for goal in registry.get("objectives", []):
+		if goal.get("scope", "") != "attempt" or not RULE_METRICS.has(goal.get("metric", "")):
+			continue
+		checked += 1
+		var limit := int(most[goal.metric])
+		if goal.metric == "two_tone_halves":
+			limit = mini(2, limit) # Only distinct sides count.
+		_expect(int(goal.threshold) <= limit,
+			"%s asks %d %s in one run; a run allows %d" % [goal.id, int(goal.threshold), goal.metric, limit], failures)
+	_expect(checked >= 4, "the per-run rule goals are checked (%d)" % checked, failures)
 
 static func _echo_pin(catalogue: Dictionary, failures: Array[String]) -> void:
 	var strike := [C36._report(1, ALL, ALL)]
@@ -192,7 +254,7 @@ static func _second_echo(catalogue: Dictionary, failures: Array[String]) -> void
 		"on the Echo Ball: its repeat happens twice (%s)" % str(C36._repeated(r)), failures)
 	var spare := [C36._report(1, [1, 2, 4], ALL, "ball.wraith"), C36._report(2, [3, 6], [3, 5, 6, 7, 8, 9, 10], "ball.wraith")]
 	r = _resolve(catalogue, {}, [], spare, {}, {1: ["ball_mod.second_echo"], 2: ["ball_mod.second_echo"]})
-	_expect(r.ok and C36._repeated(r) == [4, 4, 6, 6], "on the Wraith Ball, each roll's first repeat twice (%s)" % str(C36._repeated(r)), failures)
+	_expect(r.ok and C36._repeated(r) == [4, 4, 4, 6, 6, 6], "on the Wraith Ball (two repeats a roll since W19-12b), each roll's first repeat twice: three (%s)" % str(C36._repeated(r)), failures)
 	r = _resolve(catalogue, {}, [], [C36._report(1, ALL, ALL)], {}, {1: ["ball_mod.second_echo"]})
 	_expect(r.ok and r.retriggers == 0, "on a ball that repeats nothing: nothing", failures)
 	r = _resolve(catalogue, {}, [], echo, _under(SILENCE), {1: ["ball_mod.second_echo"]})

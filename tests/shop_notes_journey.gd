@@ -4,7 +4,8 @@ extends "res://tests/slice_journey.gd"
 ##   half filled in the mark's colour with dark lettering, sharing a border;
 ##   the shop's notices are brief toasts over the shop (a cancelled choice), gone after
 ##   a few seconds; the hidden message keeps the words;
-##   Reroll, Remove and Next Match span their row, in portrait and landscape;
+##   Reroll and Next Match span their row, in portrait and landscape (W19-12b retired
+##   Remove a Card);
 ##   the rack's pins show only on the Payout & Rack slip (no row under Inventory), its
 ##   line naming positions in parentheses, "(1) Grower Pin";
 ##   a tap on the slip's pins opens the Pins view to manage them, the pin tapped
@@ -12,7 +13,8 @@ extends "res://tests/slice_journey.gd"
 ##   modification goes with its pin), a refused move says why in an alert toast, and
 ##   Sell opens the pin's sale.
 ## A logged fixture step puts a Grower Pin on the 1-pin (its Wood goes to Reserve 1)
-## and a Brass Cap on the 3-pin.
+## and a Brass Cap on the 3-pin; another sets a Ruby Pin in the first offer, whose
+## placement sheet the toast's Cancel closes (Remove a Card's sheet until W19-12b).
 
 func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -73,10 +75,10 @@ func _spans(label: String) -> void:
 	var row: Control = lab.shop_panel._actions
 	var parent: Control = row.get_parent()
 	var used := 0.0
-	for button in [lab.shop_panel.reroll_button, lab.shop_panel.remove_button, lab.shop_panel.continue_button]:
+	for button in [lab.shop_panel.reroll_button, lab.shop_panel.continue_button]:
 		used += (button as Control).size.x
-	used += 2.0 * row.get_theme_constant("separation")
-	_check(absf(used - row.size.x) <= 2.0 and row.size.x >= parent.size.x - 2.0, "%s: Reroll, Remove and Next Match span their row (%.0f of %.0f, parent %.0f)" % [label, used, row.size.x, parent.size.x])
+	used += row.get_theme_constant("separation")
+	_check(absf(used - row.size.x) <= 2.0 and row.size.x >= parent.size.x - 2.0, "%s: Reroll and Next Match span their row (%.0f of %.0f, parent %.0f)" % [label, used, row.size.x, parent.size.x])
 
 func _shop() -> void:
 	var shop = lab.shop_panel
@@ -85,11 +87,12 @@ func _shop() -> void:
 	_check(shop._main.find_child("ModifiedRackArt", true, false) == null, "no rack row under Inventory")
 	_check(not shop.message.visible, "the shop's message line is not shown")
 	# A cancelled choice is a toast that goes.
-	lab.run.credit(20, "fixture: Remove a Card")
+	lab.run.credit(20, "fixture: a Ruby Pin's placement")
+	lab.shop.offers[0] = {"slot": lab.shop.offers[0].slot, "item_id": "pin.ruby", "price": 5, "sold": false}
 	lab._refresh_shop()
-	print("JUI86 fixture: $20 for Remove a Card")
-	await _tap(shop.remove_button)
-	await _wait_for(func(): return shop.choice_sheet.visible, "the card removal sheet")
+	print("JUI86 fixture: $20 and a Ruby Pin in the first offer")
+	await _tap(shop.offer_buttons[0])
+	await _wait_for(func(): return shop.choice_sheet.visible, "the Ruby Pin's placement sheet")
 	for i in 4: await process_frame # the sheet settles in place before a player taps it
 	await _tap(shop.cancel_choice)
 	await _wait_for(func(): return shop.toasts.texts().has("Cancelled — nothing changed."), "the Cancel toast")

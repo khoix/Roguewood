@@ -2,7 +2,7 @@
  "schema_version": 1,
  "batch": "E17-D33",
  "status": "landed",
- "note": "Spectral League items, batch 4 (DC-SP4): the mastery items and goals. The owner's three goals (2026-12-11): Echo Chamber (25 retriggers across the Career) unlocks the Echo Pin, Choir and Bell Tower; Unbroken Silence (3 strikes under Silence in one run) unlocks Second Echo, Vow of Silence and Stillness; Last Light (5 spares under Fading in one run) unlocks the Ghost Ball, Ember and Wick. The Ghost Ball and Echo Pin, authored in E17-D01, land in that batch's landed list (E18-C39); this batch lands the other seven. Written and landed by E18-C39 with the metrics retriggers, silence_strikes and fading_spares. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until E22-L05 binds the goals and gates. Item designs, amounts and prices are provisional (E24).",
+ "note": "Spectral League items, batch 4 (DC-SP4): the mastery items and goals. The owner's three goals (2026-12-11): Echo Chamber (25 retriggers across the Career) unlocks the Echo Pin, Choir and Bell Tower; Unbroken Silence (3 strikes under Silence in one run) unlocks Second Echo, Vow of Silence and Stillness; Last Light (5 spares under Fading across the Career as of W19-12b) unlocks the Ghost Ball, Ember and Wick. The Ghost Ball and Echo Pin, authored in E17-D01, land in that batch's landed list (E18-C39); this batch lands the other seven. Written and landed by E18-C39 with the metrics retriggers, silence_strikes and fading_spares. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until E22-L05 binds the goals and gates. Item designs, amounts and prices are provisional (E24).",
  "definitions": [],
  "landed": [
   {
@@ -184,10 +184,10 @@
   {
    "id": "mastery.last_light",
    "name": "Last Light",
-   "text": "Make five spares under Fading in one run.",
+   "text": "Make five spares under Fading across your Career.",
    "metric": "fading_spares",
    "threshold": 5,
-   "scope": "attempt",
+   "scope": "career",
    "prerequisites": [],
    "gates": [
     "gate.mastery_last_light"

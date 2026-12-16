@@ -45,8 +45,10 @@ func _ready() -> void:
 func set_target(x: float) -> void:
 	_initial_target = x
 	if target_slider:
+		var previous := target_slider.value
 		target_slider.set_value_no_signal(x)
-		_refresh()
+		if target_slider.value != previous:
+			_refresh_target()
 
 func _slider(box: Container, node_name: String, low: float, high: float, step: float, value: float) -> HSlider:
 	var label := Label.new()
@@ -61,7 +63,10 @@ func _slider(box: Container, node_name: String, low: float, high: float, step: f
 	slider.value = value
 	slider.custom_minimum_size = Vector2(100, 32)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slider.value_changed.connect(func(_value): _refresh(); preview_changed.emit(values()))
+	slider.value_changed.connect(func(_value):
+		if slider == target_slider: _refresh_target()
+		else: _refresh()
+		preview_changed.emit(values()))
 	box.add_child(slider)
 	_labels[node_name] = label
 	return slider
@@ -79,4 +84,7 @@ func _refresh() -> void:
 	_labels.AssistAim.text = "Aim %+.2f°" % aim_slider.value
 	_labels.AssistPower.text = "Power %d%%" % roundi(power_slider.value * 100.0)
 	_labels.AssistSpin.text = "Straight" if spin == 0.0 else "Spin %s %d%%" % ["↻ right" if spin > 0.0 else "↺ left", roundi(absf(spin) * 100.0)]
+	_refresh_target()
+
+func _refresh_target() -> void:
 	_labels.AssistTarget.text = "Target %+.2f" % target_slider.value

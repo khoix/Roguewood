@@ -24,7 +24,7 @@ const DECK_CAP := 16
 const CARD_COPIES := 2 # per reusable card identity, initially (design §15)
 ## Ledger kinds that count as earned income, and as spending.
 const INCOME := ["payout", "interest", "item_income"]
-const SPEND := ["purchase", "reroll", "removal"]
+const SPEND := ["purchase", "reroll", "removal"] # "removal": saves from before W19-12b retired the service (G17)
 
 var money := 0
 var match_number := 1

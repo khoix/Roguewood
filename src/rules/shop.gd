@@ -337,17 +337,6 @@ func buy(index: int, target: String, inventory) -> Array[String]:
 	reprice(inventory)
 	return errors
 
-## Removal service: pay to take a deck card out of the run.
-func remove_card(uid: String, inventory) -> Array[String]:
-	var errors: Array[String] = []
-	if not inventory.cards.has(uid):
-		errors.append("not a deck card: " + uid)
-		return errors
-	errors = inventory.pay(Economy.REMOVAL_PRICE, "removal", inventory.cards[uid].item_id)
-	if errors.is_empty():
-		inventory.remove_card(uid)
-	return errors
-
 func to_dict() -> Dictionary:
 	return {"schema_version": SCHEMA_VERSION, "offers": offers.duplicate(true), "visit": visit, "rerolls": rerolls, "division": division,
 		"unlocked": unlocked.duplicate(), "risen": risen.duplicate(), "selection_log": selection_log.duplicate(true), "seed": str(rng_seed), "rng_state": str(_rng.state)}

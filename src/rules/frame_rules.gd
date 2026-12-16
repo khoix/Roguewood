@@ -147,6 +147,11 @@ extends RefCounted
 ## (Reflection); `copy_previous` (the Echo Pin); condition `felled_roll`, `last_fallen`
 ## as a rack spot, and per `second_roll`. A repeat's event names its `cause_effect`.
 ##
+## W19-12b (owner, 2026-12-16: "Strengthen their theme items") adds per
+## `granted_retriggers` (Haunting): the frame's retriggers and the repeats Silence
+## stopped, so what is hushed still counts. The result's `retriggers` and the Career's
+## count are unchanged: a stopped repeat is still not a retrigger.
+##
 ## E18-C20 adds context `pin_value_scale` (Dull Pins, 0 < scale <= 1): every Value a
 ## pin adds (its own effects, its modification's, and copies or retriggers of them)
 ## is scaled and rounded down per effect; the event keeps the full amount as
@@ -181,7 +186,7 @@ const SILENCE := "boss_rule.silence"
 const CHARM_FREEZE := "boss_rule.charm_freeze"
 const FADING_SCALE := 0.5 # Fading: a first-roll pin's Value
 const LANE_ALIASES := {"lane.house": "lane_condition.house_oil", "lane.dry": "lane_condition.dry_backend"}
-const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified", "materials", "mended", "sold", "money", "rows_cleared", "second_roll"]
+const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified", "materials", "mended", "sold", "money", "rows_cleared", "second_roll", "granted_retriggers"]
 const PIN_ONLY_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
 ## Each rack spot's neighbours: the spots one pin-spacing apart (E18-C21; the same
 ## adjacency as Nudge, checked against the lane's geometry in rules_test).
@@ -191,8 +196,16 @@ const NEIGHBOURS := {1: [2, 3], 2: [1, 3, 4, 5], 3: [1, 2, 5, 6], 4: [2, 5, 7, 8
 const ROWS := [[1], [2, 3], [4, 5, 6], [7, 8, 9, 10]]
 const DEFERRED := ["payout", "grow_value", "transform"]
 
+## W19-12b: the balance simulations value every shop offer by building and resolving
+## frames from the same synthetic reports their played frames check. While `trusted`,
+## FrameBuilder.build and resolve check neither those reports nor the frame: the
+## simulations set it around a valuation only; the game never does.
+static var trusted := false
+
 static func resolve(frame: Dictionary) -> Dictionary:
-	var errors: Array[String] = validate(frame)
+	var errors: Array[String] = []
+	if not trusted:
+		errors = validate(frame)
 	if not errors.is_empty():
 		return {"ok": false, "errors": errors}
 	var pins: Array = frame.pins.duplicate(true)
@@ -275,6 +288,7 @@ static func resolve(frame: Dictionary) -> Dictionary:
 	for pin in pins:
 		if fallen.has(int(pin.position)):
 			_copy_previous(state, pin, pins, order)
+	facts["silenced"] = silenced # W19-12b: per granted_retriggers counts these too
 	if silenced > 0:
 		state.events.append({"phase": "rule", "rule": SILENCE, "silenced": silenced, "pin_value": state.value, "mult": state.mult})
 	for pin in pins:
@@ -563,6 +577,7 @@ static func _count(per: String, owner: Dictionary, facts: Dictionary) -> int:
 	match kind:
 		"growth": return int(owner.get("growth", 0))
 		"retriggers": return int(facts.retriggers)
+		"granted_retriggers": return int(facts.retriggers) + int(facts.get("silenced", 0)) # W19-12b
 		"accurate": return int(facts.accurate)
 		"fallen_at":
 			return Array(per.get_slice(":", 1).split(",")).filter(func(p): return facts.fallen_at.has(int(p))).size()
