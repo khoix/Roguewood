@@ -250,6 +250,20 @@ try {
   log.push(`INFO MUSIC-LOAD: the screen lifted after ${lift.seconds.toFixed(2)} s, ${lift.drawn} frames drawn`);
   await page.screenshot({ path: path.join(outDir, "web_aim.png") });
 
+  // Move the reticle before the first throw. Hold until the game reports the
+  // magnified target, then release back at the starting spot.
+  const initial = s.reticle;
+  const [tx, ty] = initial.at;
+  await page.mouse.move(tx, ty);
+  await page.mouse.down();
+  await page.mouse.move(tx - 18, ty, { steps: 6 });
+  await waitFor((s) => s.reticle?.magnified && s.reticle.x < initial.x - 0.1, "magnifier follows the reticle", 15000);
+  await page.mouse.move(tx, ty);
+  await page.mouse.up();
+  s = await waitFor((s) => s.reticle && !s.reticle.magnified, "magnifier closes after release", 15000);
+  check(s.history === 0 && s.cancels === 0 && Math.abs(s.reticle.x - initial.x) < 0.05,
+    `reticle drag returns to the starting spot without throwing or cancelling (${initial.x} to ${s.reticle.x})`);
+
   // A real drag on the ball: hold, then flick straight up fast.
   const [bx, by] = s.ball;
   await page.mouse.move(bx, by);

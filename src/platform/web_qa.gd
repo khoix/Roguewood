@@ -1,7 +1,7 @@
 extends Node
 ## E26-W01: browser QA status for the web journey (tests/web/web_journey.mjs).
 ## Present only in a Web build opened with `?qa=1`; players never get it. Once a
-## second, and whenever the screen or lab state changes, it prints one console
+## second, and whenever the screen, lab state or magnifier changes, it prints one console
 ## line `ROGUEWOOD_WEB {json}` that the browser test reads: where the ball and
 ## buttons are in window pixels, the lab's state and history, whether a saved
 ## attempt exists, and the frame rate. It only reads; it never drives the game.
@@ -21,6 +21,8 @@ func _process(delta: float) -> void:
 	_clock += delta
 	var status := snapshot()
 	var key := "%s|%s|%d|%s|%s" % [status.screen, status.get("state", ""), int(status.get("history", 0)), JSON.stringify(status.get("data", {})) + JSON.stringify(status.get("about", {})), str(status.get("loading", {}).get("shown", false))]
+	# On a software renderer the periodic snapshot can be many wall-clock seconds apart.
+	key += "|" + str(status.get("reticle", {}).get("magnified", false))
 	if key != _last or _clock >= 1.0:
 		_last = key
 		_clock = 0.0
@@ -88,6 +90,9 @@ func snapshot() -> Dictionary:
 		out.match = int(lab.match_number)
 		out.ball = _point(to_window * lab.ball_screen_position())
 		out.ball_radius = lab.ball_touch_radius() * to_window.get_scale().x
+		if lab.state == "aim":
+			var target: Vector2 = lab.get_global_transform() * lab.screen_point(lab.aim_magnifier.target_point())
+			out.reticle = {"at": _point(to_window * target), "x": lab.target_x, "magnified": lab.aim_magnifier.visible}
 		# MUSIC-LOAD (W18-10): the League's loading screen and its fetched music.
 		var theme = lab.get("league_theme")
 		var player: AudioStreamPlayer = theme.music if theme != null else null
