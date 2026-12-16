@@ -197,6 +197,9 @@ func _feature() -> void:
 	var body: Vector3 = lab.lane.pins[pin].global_position
 	_check(lab.state == "aim" and is_equal_approx(moved.x, LaneSpec.spot(spot).x) and absf(body.x - LaneSpec.spot(spot).x) < 0.01 and absf(-body.z - LaneSpec.spot(spot).y) < 0.01,
 		"Nudge moves pin %d onto spot %d, on the lane before the throw" % [pin, spot])
+	var slip = lab.panels.second_roll
+	_check(slip.pin_at_spot(spot) == pin and slip.pin_at_spot(pin) == 0 and pin in slip.preview.standing,
+		"the roll-two rack follows Nudge and keeps the scoring pin number")
 	await _capture("c06_nudge")
 	await _throw(STRIKE)
 	var scored := await _scored()

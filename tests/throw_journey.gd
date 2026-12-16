@@ -240,12 +240,32 @@ func _two_roll_frame() -> Array:
 		_check(racked == first.knockdown_log.standing, "only survivors respotted for roll 2")
 		_check(not lab.status.text.contains("No throw"), "committed throw clears the cancel note")
 		_check(lab.prompt.visible and lab.prompt.text.begins_with("Hold the ball"), "UI-43: the next aim shows the hint again")
+		var slip: Button = lab.panels.second_roll
+		_check(slip.is_visible_in_tree() and not lab.panels.slip_text.visible and slip.preview.get("standing") == racked,
+			"roll two replaces the prior bank with the exact survivors")
+		_check(not slip.preview.get("leave", {}).is_empty(), "the slip estimates leaving this rack")
 		await _capture("roll2_aim")
+		var point: Vector2 = lab.get_global_transform() * lab.screen_point(lab.aim_magnifier.target_point())
+		await _touch(point, true)
+		await _focus_accept(slip)
+		_check(lab._target_touch != -1 and not lab.roll_details.visible, "review cannot capture a target drag")
+		await _touch(point, false)
+		_check(lab._target_touch == -1, "reticle release is still received")
+		var before := [lab.target_x, lab.history.size(), lab.total_score]
+		await _focus_accept(slip)
+		_check(lab.roll_details.visible and lab.roll_details.body.get_parsed_text().contains("Value × Mult"), "the slip opens score details")
+		await _capture("roll2_details")
+		await _ui("ui_focus_next", 1)
+		_check(lab.roll_details.body.has_focus(), "Tab stays inside the breakdown")
+		await _focus_accept(lab.roll_details.close_button)
+		_check(not lab.roll_details.visible and slip.has_focus() and lab.state == "aim" and before == [lab.target_x, lab.history.size(), lab.total_score],
+			"checking the leave does not change the target, spend a throw or bank points")
 		# Line up on the lowest standing pin using the lab's own camera projection.
 		var target: int = first.knockdown_log.standing[0]
 		var aim: Vector2 = lab.get_global_transform() * lab._screen(Lane.world(Lane.spot(target).x, Lane.BALL_START_F, Lane.BALL_RADIUS))
 		await _gesture(Vector2(aim.x - lab.ball_screen_position().x, 0), 4, Vector2(0, -32), 8)
 		_check(lab.state == "rolling" and lab.lane.launch.roll_index == 2, "second roll commits")
+		_check(not slip.visible and lab.panels.slip_text.visible, "committing roll two restores the normal slip")
 		if not await _wait_for(func(): return lab.state == "result", "roll 2 settles", ROLL_FRAMES): return []
 		var second: Dictionary = lab.history[-1]
 		_check_report(second, first.rack_after)
@@ -281,6 +301,10 @@ func _gutter_frame() -> void:
 	_check(report.knockdown_log.gutter and report.roll_result.fallen_positions.is_empty(), "gutter ball credits no pinfall")
 	_check(report.rack_after.standing.size() == 10, "gutter respots the full rack")
 	await _wait_for(func(): return lab.state == "aim" and lab.roll_index == 2 and lab.lane.pins.size() == 10, "roll 2 after gutter keeps ten pins")
+	await _focus_accept(lab.panels.second_roll)
+	_check(lab.roll_details.body.get_parsed_text().contains("Last frame · %d banked" % lab.scored_frames[-1].banked),
+		"the prior frame breakdown remains accessible from the ten-pin leave")
+	await _focus_accept(lab.roll_details.close_button)
 
 ## Committed records replay to identical outcomes in fresh worlds (E10 basis).
 func _replays(frame: Array) -> void:

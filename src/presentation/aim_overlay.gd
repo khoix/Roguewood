@@ -27,6 +27,7 @@ var trail_colors := PackedColorArray()
 var trail_sizes := PackedFloat32Array()
 var guide_points := PackedVector2Array()
 var guide_color := GUIDE_COLOR # W19-9a: the colour last drawn, for the journey
+var _prisms: Array[int] = []
 var _cursor := 0
 var _emission := 0.0
 var _previous := Vector2.ZERO
@@ -114,7 +115,11 @@ func _draw() -> void:
 	var edge: float = lab.lane.gutter_edge()
 	if edge < Lane.LANE_HALF_WIDTH:
 		NeonArt.rails(self, lab.screen_point, edge, maxf(1.0, minf(size.x, size.y) / 720.0))
-	var spin: float = lab.charged_spin() * lab.hook_scale()
+	var spin: float = lab.charged_spin()
+	for position in prism_targets(spin):
+		var pin: Vector3 = lab.lane.pins[position].global_position
+		_draw_prism(lab.screen_point(pin + Vector3.UP * Lane.PIN_HEIGHT))
+	spin *= lab.hook_scale()
 	var ball: Vector3 = lab.lane.ball_position()
 	var spirit: bool = not is_zero_approx(lab.ouija_spin())
 	guide_color = SPIRIT_COLOR if spirit else GUIDE_COLOR
@@ -127,6 +132,28 @@ func _draw() -> void:
 	if lab.state != "holding":
 		return
 	_draw_charge()
+
+## A Prism Pin scores for a curved launch, even if Oil Slick weakens the hook.
+## The roll's lane contains only pins still standing, including any moved pins.
+func prism_targets(spin: float) -> Array[int]:
+	_prisms.clear()
+	if not Lane.is_curved(spin) or "boss_rule.house_pins" in lab.active_rules():
+		return _prisms
+	for position in lab.lane.pins:
+		if lab.run.rack[position].item_id == "pin.prism":
+			_prisms.append(position)
+	return _prisms
+
+## A still, split-colour jewel above each eligible pin. Keep its size on screen
+## when the magnifier enlarges this overlay, leaving the pin itself visible.
+func _draw_prism(top: Vector2) -> void:
+	var unit := maxf(0.85, minf(size.x, size.y) / 600.0) / scale.x
+	draw_set_transform(top - Vector2(0, 10 * unit), PI / 4, Vector2.ONE * unit)
+	draw_rect(Rect2(-6, -6, 12, 12), Color("0c1323"))
+	draw_rect(Rect2(-4, -4, 8, 8), Color("72faf4"))
+	draw_rect(Rect2(0, -4, 4, 8), Color("d997ff"))
+	draw_rect(Rect2(-4, -4, 3, 3), Color("fff6dc"))
+	draw_set_transform(Vector2.ZERO)
 
 ## The target reticle as the lane shows it, centred at `at` on `canvas`, sized for a
 ## screen whose shorter side is `short_side`. The aim magnifier (UI-14) draws this
