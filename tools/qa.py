@@ -814,7 +814,8 @@ def main():
             print("\n".join(commands))
             sys.exit(0)
         out_dir = ROOT / "artifacts/qa" / args.command
-        sys.exit(1 if _run_many(commands, args.workers, out_dir) else 0)
+        # W19-12b: a League's `balance` (its builds at 200 seeds) takes CI about 30 minutes, so the sim shard's commands may run an hour.
+        sys.exit(1 if _run_many(commands, args.workers, out_dir, 3600 if args.shard == "sim" else 1500) else 0)
     started = time.monotonic()
     _dispatch(args)
     what = args.command + (" " + args.journey + (" rendered" if args.rendered else " headless") if args.command == "e2e" else "")
@@ -866,7 +867,7 @@ def _dispatch(args):
         balance = json.loads((ROOT / "content/balance/E24a.json").read_text())
         budgets = balance["budgets"]
         leagues = ("house", "neon", "salvage", "royal", "spectral")
-        if args.league: # W19-12b: CI runs one League per command (each under _run_many's 1500 s)
+        if args.league: # W19-12b: CI runs one League per command (the sim shard allows each an hour)
             leagues = (args.league,)
         profiles = ("novice", "average", "accurate")
         if args.command == "balance":
@@ -889,10 +890,12 @@ def _dispatch(args):
             stem = "-".join(filter(None, (league, kit, profile, only[0] if len(only) == 1 else "")))
             report = artifact_dir / (stem + ".json")
             report.unlink(missing_ok=True)
-            run([exe, "--headless", "--path", str(ROOT), "--script", "res://tools/slice_strategies.gd", "--", "--runs=%d" % budgets["runs"],
+            # W19-12b: a committed build plays builds.runs seeds (60 cannot tell 0.02 from 0.075).
+            runs = builds.get("runs", budgets["runs"]) if len(only) == 1 and only[0] in builds_for(league, kit, profile) else budgets["runs"]
+            run([exe, "--headless", "--path", str(ROOT), "--script", "res://tools/slice_strategies.gd", "--", "--runs=%d" % runs,
                  "--content=" + league, "--profile=" + profile, "--only=" + ",".join(only), "--out=" + str(report),
                  *(["--kit=" + kit] if kit else [])],
-                "ROGUEWOOD_SLICE_SIM_OK", artifact_dir / (stem + ".log"), timeout=1800)
+                "ROGUEWOOD_SLICE_SIM_OK", artifact_dir / (stem + ".log"), timeout=3600)
             return (league, kit, profile), json.loads(report.read_text())["summary"]["strategies"]
         results = {}
         with concurrent.futures.ThreadPoolExecutor(max(1, min(4, os.cpu_count() or 2))) as pool:

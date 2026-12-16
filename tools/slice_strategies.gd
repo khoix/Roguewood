@@ -516,8 +516,15 @@ static func _target(strategy: Dictionary, run, item_id: String, policy: RandomNu
 	if strategy.get("random", false):
 		var free: Array = options.filter(func(o): return o.replaces.is_empty())
 		return "" if free.is_empty() or policy.randf() < 0.5 else free[policy.randi_range(0, free.size() - 1)].target
-	if category == "ball": # W19-12b (owner, 2026-12-16): a build buys its own balls too, to the copy limit
-		if item_id != "ball.house" and (item_id in strategy.balls or item_id in strategy.get("roll2_balls", [])):
+	if category == "ball": # W19-12b (owner, 2026-12-16): a build buys its own balls too, to the copy limit,
+		# but only one it prefers to every ball its deck holds: a lesser ball would only crowd its
+		# best out of the hand (a 4-card hand; buying the kit's second choices cost spectral_echo a match).
+		for order in [strategy.balls, strategy.get("roll2_balls", [])]:
+			var rank: int = order.find(item_id)
+			if item_id == "ball.house" or rank < 0:
+				continue
+			if run.cards.values().any(func(entry): return order.find(entry.item_id) in range(0, rank)):
+				continue
 			for o in options:
 				if o.replaces.is_empty():
 					return o.target

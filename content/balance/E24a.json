@@ -173,6 +173,7 @@
       "min": 0.06,
       "max": 0.45,
       "at_least": 3,
+      "runs": 200,
       "strategies": {
         "house": [
           "anchor_survivor",
