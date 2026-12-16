@@ -23,6 +23,7 @@ func _process(delta: float) -> void:
 	var key := "%s|%s|%d|%s|%s" % [status.screen, status.get("state", ""), int(status.get("history", 0)), JSON.stringify(status.get("data", {})) + JSON.stringify(status.get("about", {})), str(status.get("loading", {}).get("shown", false))]
 	# On a software renderer the periodic snapshot can be many wall-clock seconds apart.
 	key += "|" + str(status.get("reticle", {}).get("magnified", false))
+	key += "|" + str(status.get("slip", {}).get("open", false)) + "|" + str(status.window)
 	if key != _last or _clock >= 1.0:
 		_last = key
 		_clock = 0.0
@@ -93,6 +94,12 @@ func snapshot() -> Dictionary:
 		if lab.state == "aim":
 			var target: Vector2 = lab.get_global_transform() * lab.screen_point(lab.aim_magnifier.target_point())
 			out.reticle = {"at": _point(to_window * target), "x": lab.target_x, "magnified": lab.aim_magnifier.visible}
+			if lab.roll_index == 2:
+				var slip: Button = lab.panels.second_roll
+				out.slip = {"at": _point(to_window * slip.get_global_rect().get_center()),
+					"visible": slip.is_visible_in_tree(), "pins": lab.lane.pins.size(),
+					"standing": slip.preview.get("standing", []), "leave": slip.preview.get("leave", {}),
+					"open": lab.roll_details.visible, "back": _point(to_window * lab.roll_details.close_button.get_global_rect().get_center())}
 		# MUSIC-LOAD (W18-10): the League's loading screen and its fetched music.
 		var theme = lab.get("league_theme")
 		var player: AudioStreamPlayer = theme.music if theme != null else null

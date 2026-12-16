@@ -4,6 +4,7 @@ extends Control
 ## panels that only show information: the last-frame slip, the rival panel and the
 ## Charms row, plus the two fold toggles that narrow landscape screens use.
 ## A view only: the lab supplies every value.
+const SecondRollSlip = preload("res://src/presentation/second_roll_slip.gd")
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const ItemAssets = preload("res://src/presentation/item_assets.gd")
 const RivalArt = preload("res://src/presentation/rival_art.gd")
@@ -28,6 +29,7 @@ signal fold_changed
 
 var slip: PanelContainer
 var slip_text: Label
+var second_roll: SecondRollSlip
 var rival: PanelContainer
 var rival_portrait: TextureRect
 var rival_text: Label
@@ -56,6 +58,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slip = _panel("LastFrameSlip", "slip")
 	slip_text = _text(slip, "SlipText", INK)
+	second_roll = SecondRollSlip.new()
+	slip.add_child(second_roll)
 	rival = _panel("RivalPanel", "panel")
 	var rival_row := HBoxContainer.new()
 	rival_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -268,7 +272,10 @@ func _place(control: Control, rect: Rect2) -> void:
 	control.custom_minimum_size = rect.size
 
 ## The last banked frame, or a note that none is banked yet.
-func show_slip(result: Dictionary, total: int) -> void:
+func show_slip(result: Dictionary, total: int, preview: Dictionary = {}) -> void:
+	second_roll.show_preview(preview)
+	slip_text.visible = preview.is_empty()
+	if not preview.is_empty(): return
 	if result.is_empty():
 		slip_text.text = "No frame yet" if regions.get("portrait", true) else "LAST FRAME\nNone banked yet"
 		return
@@ -365,7 +372,7 @@ func _process(_delta: float) -> void:
 
 ## Controls that take touches (the lab never starts a throw over them).
 func blocking_controls() -> Array:
-	return [fold_bar, charms]
+	return [fold_bar, charms, slip] if second_roll.visible else [fold_bar, charms]
 
 ## UI-47 (owner, 2026-11-24): a tap (not a drag) on the Charm rail, in global
 ## coordinates; ThrowLab finds the Charm under it and opens its quick view.

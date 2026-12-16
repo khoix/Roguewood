@@ -64,6 +64,13 @@ func _run() -> void:
 	await _focus_accept(lab.settings_panel.reduced_motion)
 	await _focus_accept(lab.settings_panel.assist)
 	await _focus_accept(lab.settings_panel.close);await _focus_accept(scene.resume)
+	# In reduced motion the static diamonds still mark the kit's two Prisms.
+	var overlay = lab.get_node("AimOverlay")
+	await _slide(lab.assist_panel.spin_slider, -0.25)
+	_check(overlay.prism_targets(lab.charged_spin()) == [7, 10], "a left curve at the threshold lights both Prism Pins")
+	await _capture("neon_prism_ready")
+	await _slide(lab.assist_panel.spin_slider, 0.0)
+	_check(overlay.prism_targets(lab.charged_spin()).is_empty(), "returning to straight aim clears the highlights")
 	# The Neon theme (E22-L02-ART) is live: music, the flank backdrop behind the lane
 	# (still, since reduced motion is on) and the Neon frame kit on the attempt's screens.
 	_check(lab.league_theme != null and lab.league_theme.music != null and lab.league_theme.music.playing
