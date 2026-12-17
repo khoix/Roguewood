@@ -163,6 +163,8 @@ Owner, 2026-12-11: "the point of this wave is to complete the Spectral League â€
 
 The wave's close follows as its last item.
 
+**Foundry is planned this way for Wave 20** (owner, 2026-12-17: "a clear league build plan â€¦ There should be no need for a gap checklist due to gaps in the planning"): docs/AI-HANDOFF.md, "Wave 20 claims", W20-2 to W20-18, with the owner's decisions asked before the wave opens, a coverage table for every LEAGUE-CHECKLIST section, and Wave 19's gaps built into the steps that caused them. Foundry has four rivals, as the House League has; its 36 items fill every remaining release target exactly.
+
 **One item, one PR** (owner, 2026-12-11, after Wave 19's first attempt stacked six items in one PR): each step above is a top-level numbered item (W<wave>-<n>), never lettered under another. Each item is its own PR to main, opened once its CI passes and merged by the owner before the next item starts, so the newest item can always be reverted alone. After each item Claude stops and reports: what was done and verified, the open items in order, and the next item's proposed effort (the owner sets the effort level). Letters are only for small additions found mid-wave (play notes, fixes), placed after the item they follow.
 
 ## Decisions only the owner can make
