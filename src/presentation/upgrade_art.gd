@@ -45,7 +45,7 @@ func _ready() -> void:
 	spotlight.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spotlight.add_child(_identity("shop_upgrade.spotlight_sign",48))
 	var sign := Label.new()
-	sign.text = "Spotlight Sign · rarer stock"
+	sign.text = "Spotlight Sign · Rarer stock"
 	sign.add_theme_color_override("font_color",Color("ffe2a5"))
 	spotlight.add_child(sign)
 	lab.shop_panel._main.add_child(spotlight)

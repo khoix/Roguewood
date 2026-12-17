@@ -197,7 +197,7 @@ func _draw_v08(c: Vector2, t: float, ink: Color) -> bool:
 				var x: float = side*24.0
 				var rise := 3.0 if still else 6.0*sin(t*PI)
 				draw_polyline(PackedVector2Array([c+Vector2(x,13),c+Vector2(x-4,5),c+Vector2(x+1,-9-rise),c+Vector2(x+5,5),c+Vector2(x,13)]),ink,2)
-			caption = "streak %d" % int(details.get("streak",0))
+			caption = "Streak %d" % int(details.get("streak",0))
 		"standing":
 			for j in count:
 				var x := -24.0+j*48.0/maxi(1,count-1)
@@ -268,7 +268,7 @@ func _draw_c03(c: Vector2, t: float, ink: Color) -> bool:
 			var close := 0.0 if still else 3.0*(1-ease(t,0.5))
 			draw_polyline(PackedVector2Array([c+Vector2(-25-close,-12),c+Vector2(-25-close,19),c+Vector2(-16,19)]),ink,2)
 			draw_polyline(PackedVector2Array([c+Vector2(25+close,-12),c+Vector2(25+close,19),c+Vector2(16,19)]),ink,2)
-			caption = "leave %d · ×3" % leave
+			caption = "Leave %d · ×3" % leave
 		"grade_pair":
 			var grades: Array = details.get("grades",[])
 			for j in grades.size():
@@ -313,7 +313,7 @@ func _draw_c04(c:Vector2,t:float,ink:Color) -> bool:
 				var spread:=0.0 if still else 4.0*t
 				draw_arc(c+Vector2(0,-5),float(radius)+spread,PI*.35,TAU,32,ink,2)
 			draw_line(c+Vector2(20,16),c+Vector2(27,22),ink,2)
-			caption="pin %d · repeat"%int(details.get("position",0))
+			caption="Pin %d · Repeat"%int(details.get("position",0))
 		"lantern_count":
 			draw_rect(Rect2(c+Vector2(-25,-24),Vector2(50,46)),ink,false,2)
 			draw_arc(c+Vector2(0,-24),7,PI,TAU,12,ink,2)
@@ -324,16 +324,16 @@ func _draw_c04(c:Vector2,t:float,ink:Color) -> bool:
 			for i in 5:
 				var drift:=0.0 if still else 4.0*sin(t*PI)
 				draw_rect(Rect2(c+Vector2(-24+i*11,-25-drift*(i%2)),Vector2(3,3)),ink)
-			caption="+%d · spare"%int(details.get("amount",0))
+			caption="+%d · Spare"%int(details.get("amount",0))
 		"wax_curve":
 			for offset in [-5,3]:draw_arc(c+Vector2(offset,-2),27,PI*1.08,PI*1.82,16,ink,2)
-			caption="+%d · curved"%int(details.get("amount",0))
+			caption="+%d · Curved"%int(details.get("amount",0))
 		"slot_coin":
 			draw_rect(Rect2(c+Vector2(-26,-25),Vector2(52,6)),ink,false,2)
 			var fall:=10.0 if still else 3.0+12.0*ease(t,.5)
 			draw_circle(c+Vector2(23,-19+fall),6,ink)
 			draw_line(c+Vector2(23,-23+fall),c+Vector2(23,-15+fall),Color("614526"),2)
-			caption="$%d · bank"%int(details.get("amount",0))
+			caption="$%d · Bank"%int(details.get("amount",0))
 		"cap_tick":
 			draw_arc(c+Vector2(0,-15),24,PI,TAU,24,ink,2)
 			draw_line(c+Vector2(-25,-15),c+Vector2(25,-15),ink,3)
@@ -346,7 +346,7 @@ func _draw_c04(c:Vector2,t:float,ink:Color) -> bool:
 			draw_circle(c+Vector2(x,-22),7,ink)
 			draw_line(c+Vector2(x,-27),c+Vector2(x,-17),Color("614526"),2)
 			draw_polyline(PackedVector2Array([c+Vector2(-26,-20),c+Vector2(-22,-9),c+Vector2(-28,0),c+Vector2(-20,13)]),ink,2)
-			caption = "$%d · bank" % int(details.get("amount",0))
+			caption = "$%d · Bank" % int(details.get("amount",0))
 		"key_count":
 			draw_polyline(PackedVector2Array([c+Vector2(-27,-24),c+Vector2(27,-24),c+Vector2(19,21),c+Vector2(-19,21),c+Vector2(-27,-24)]),ink,2)
 			for j in mini(10,int(details.get("count",0))):

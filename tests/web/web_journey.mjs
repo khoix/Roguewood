@@ -464,7 +464,7 @@ try {
   await click(s.about.entry.at);
   s = await waitFor((s) => s.about.shown && s.about.action.text === "Update Now", "About finds the newer build", 15000);
   await page.screenshot({ path: path.join(outDir, "web_about_update.png") });
-  check(s.about.version === short(next) && s.about.built === "31 Dec 2099, 23:59 UTC" && s.about.last === "" && s.about.platform === "Web · browser tab",
+  check(s.about.version === short(next) && s.about.built === "31 Dec 2099, 23:59 UTC" && s.about.last === "" && s.about.platform === "Web · Browser tab",
     `ABOUT-1: About gives this build, when it was built, and the platform; the lagging server's reload, which did not land, is no update (${JSON.stringify([s.about.version, s.about.built, s.about.last, s.about.platform])})`);
   check(s.about.status === "A newer version is ready (abc1234).", `ABOUT-1: opening About checks the server and names its newer build (${s.about.status})`);
   // The server catches up; Update Now reloads once into its build, keeping the data.

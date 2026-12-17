@@ -10,7 +10,7 @@ extends "res://tests/royal_league_journey.gd"
 ##              Spectral is locked for a new Career and names the four titles (G4: any
 ##              three, owner 2026-12-12); two titles are not enough; with three it opens;
 ##              choosing it offers the Spectral Kit and the Séance Kit, the latter locked
-##              as "win the Spectral League title", then the three titles' carried kits;
+##              as "Win the Spectral League title", then the three titles' carried kits;
 ##   Divisions: the HUD "Dn/8"; every match on its lane (openers on House Oil, features
 ##              and bosses on the Mirror Line or the Ghost Line as spectral.json lists,
 ##              with their finishes); each rival's introduction and rule in force
@@ -70,7 +70,7 @@ func _run() -> void:
 	_check(not scene.enter.disabled and scene.content.id == "spectral" and scene.details.text == "The lanes are waiting." and carousel.entries[SPECTRAL_INDEX].subtitle == "New League",
 		"with the House, Neon and Royal titles the Spectral League opens (%s)" % scene.details.text)
 	_check(scene.content.divisions.size() == 8 and scene.kit.item_count == 8 and scene.kit.get_item_text(0) == "Spectral Kit" and not scene.kit.is_item_disabled(0)
-		and scene.kit.get_item_text(1) == "Séance Kit · win the Spectral League title" and scene.kit.is_item_disabled(1),
+		and scene.kit.get_item_text(1) == "Séance Kit · Win the Spectral League title" and scene.kit.is_item_disabled(1),
 		"KIT-FIX: the Spectral Kit is open; the Séance Kit names its own gate (%s)" % scene.kit.get_item_text(1))
 	# KIT-1: the three titles that opened Spectral carry their Leagues' kits, after its own.
 	var carried: Array = range(2, 8).map(func(i): return scene.kit.get_item_text(i))

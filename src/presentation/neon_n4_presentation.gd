@@ -85,8 +85,8 @@ func _process(delta: float) -> void:
  for picture in [trade_icon, shelf_icon]:
   if picture.visible and picture.texture == null: picture.texture = Assets.small_icon(String(picture.get_meta("item_id")))
  row.visible = lab.state == "shop" and lab.motion.sound.enabled and (trade_icon.visible or shelf_icon.visible)
- notice.text = "Trade-In · sale values include the bonus" if trade_icon.visible else ""
- if shelf_icon.visible: notice.text += ("\n" if trade_icon.visible else "") + "Specialist · cyan-edged offer"
+ notice.text = "Trade-In · Sale values include the bonus" if trade_icon.visible else ""
+ if shelf_icon.visible: notice.text += ("\n" if trade_icon.visible else "") + "Specialist · Cyan-edged offer"
  if lab.state == "shop" and lab.shop != null:
   for i in lab.shop.offers.size():
    var button: Control = lab.shop_panel.button_for_offer(i)

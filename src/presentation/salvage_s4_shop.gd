@@ -29,10 +29,10 @@ func _ready() -> void:
 	caption.add_theme_font_size_override("font_size", 20)
 	row.add_child(caption)
 	row.hide()
-	lab.spot_mended.connect(func(spot: int): _show(BENCH, {"position": spot}, "Repair Bench · the %d-pin's modification works through Rust" % spot))
+	lab.spot_mended.connect(func(spot: int): _show(BENCH, {"position": spot}, "Repair Bench · The %d-pin's modification works through Rust" % spot))
 	lab.mod_sold.connect(func(_ref: String, mod_id: String, amount: int):
 		if Assets.slot(STALL, "activation") == null: return
-		_show(STALL, {"mod": mod_id, "amount": amount}, "Scrap Stall · sold the %s on its own for $%d" % [lab._names.get(mod_id, mod_id), amount]))
+		_show(STALL, {"mod": mod_id, "amount": amount}, "Scrap Stall · Sold the %s on its own for $%d" % [lab._names.get(mod_id, mod_id), amount]))
 
 func _show(id: String, details: Dictionary, text: String) -> void:
 	if lab.state != "shop": return

@@ -36,7 +36,7 @@ func _run() -> void:
 	await process_frame
 	await _wait_for(func(): return scene.enter.has_focus(), "menu focus")
 	_check(scene.content.id == "house" and scene.content.divisions.size() == 8 and scene.league.get_item_text(0) == "House League", "the menu offers the eight-Division House League")
-	_check(scene.kit.item_count == 2 and scene.kit.get_item_text(0) == "House Kit" and scene.kit.is_item_disabled(1) and scene.kit.get_item_text(1).contains("win the House League title"),
+	_check(scene.kit.item_count == 2 and scene.kit.get_item_text(0) == "House Kit" and scene.kit.is_item_disabled(1) and scene.kit.get_item_text(1).contains("Win the House League title"),
 		"the Tournament Kit is listed but locked until the title")
 	await _action("ui_accept")
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "throw lab ready")

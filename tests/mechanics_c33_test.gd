@@ -223,7 +223,7 @@ static func _words(items: Dictionary, failures: Array[String]) -> void:
 	var names := {}
 	for id in items: names[id] = items[id].name
 	var texts := {
-		"ball.orb": "+3 Mult (the head pin fell first) · hook ×0.7",
+		"ball.orb": "+3 Mult (the head pin fell first) · Hook ×0.7",
 		"charm.chamberlain": "×1.50 Mult (strike, the head pin fell first)",
 		"charm.single_combat": "+100 Value (strike, under One and Done)",
 		"charm.grace": "+8 Value per pin down (open, under One and Done)",

@@ -210,7 +210,7 @@ func _stage_three() -> void:
 	if not lab.settings_panel.assist.button_pressed: await _focus_accept(lab.settings_panel.assist)
 	if not lab.settings_panel.reduced_motion.button_pressed: await _focus_accept(lab.settings_panel.reduced_motion)
 	await _focus_accept(lab.settings_panel.close);await _focus_accept(scene.resume)
-	_check(lab.division.practice and lab.hud.info.text.contains("no unlocks"), "practice is on; the match bar says no unlocks")
+	_check(lab.division.practice and lab.hud.info.text.contains("No unlocks"), "practice is on; the match bar says no unlocks")
 	await _capture("career_practice")
 	await _throw(LEAVE)
 	await _aim()

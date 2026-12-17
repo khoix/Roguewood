@@ -69,7 +69,7 @@ func _leave_shop() -> void:
 	var first: Array = lab.shop.offers.filter(func(o): return o.slot == 0)
 	var warrant: Array = shop.history.filter(func(h): return h.id == "shop_upgrade.royal_warrant" and int(h.details.visit) == visit)
 	if not warrant.is_empty():
-		_check(not first.is_empty() and warrant[0].details.item == first[0].item_id and warrant[0].audio and warrant[0].text == "Royal Warrant · the first offer is positional: " + lab._names.get(first[0].item_id, first[0].item_id),
+		_check(not first.is_empty() and warrant[0].details.item == first[0].item_id and warrant[0].audio and warrant[0].text == "Royal Warrant · The first offer is positional: " + lab._names.get(first[0].item_id, first[0].item_id),
 			"shop visit %d: the Warrant's cue names its offer and sounds (%s)" % [visit, str(warrant[0])])
 		fx_ids["shop_upgrade.royal_warrant"] = true
 		if visit == 1: await _capture("r4_shop_upgrade_royal_warrant")

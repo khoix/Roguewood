@@ -15,6 +15,7 @@ var match_index := 0
 var match_score := 0
 var frames_played := 0
 var match_marks: Array = [] # the current match's frame marks so far (UI-64)
+var match_points: Array = [] # and each marked frame's banked points (W19-13: the slip's frame boxes)
 var results: Array = [] # {id, kind, target, score, frames, won, marks}
 var outcome := "" # "", "won" (boss defeated) or "lost"
 var started := 1 # matches started so far
@@ -122,6 +123,7 @@ func record_frame(banked: int, mark: String = "") -> Dictionary:
 	frames_played += 1
 	if not mark.is_empty():
 		match_marks.append(mark)
+		match_points.append(maxi(banked, 0))
 	var won: bool = not practice and match_score >= target()
 	var over: bool = won or frames_played >= frames_per_match()
 	if over:
@@ -152,11 +154,12 @@ func next_match() -> Array[String]:
 	match_score = 0
 	frames_played = 0
 	match_marks = []
+	match_points = []
 	return errors
 
 func to_dict() -> Dictionary:
 	return {"schema_version": SCHEMA_VERSION, "practice": practice, "match_index": match_index, "match_score": match_score,
-		"frames_played": frames_played, "match_marks": match_marks.duplicate(), "results": results.duplicate(true), "outcome": outcome, "started": started}
+		"frames_played": frames_played, "match_marks": match_marks.duplicate(), "match_points": match_points.duplicate(), "results": results.duplicate(true), "outcome": outcome, "started": started}
 
 static func from_dict(data: Dictionary, division_spec: Dictionary) -> RefCounted:
 	var run = create(division_spec, bool(data.practice))
@@ -164,6 +167,7 @@ static func from_dict(data: Dictionary, division_spec: Dictionary) -> RefCounted
 	run.match_score = int(data.match_score)
 	run.frames_played = int(data.frames_played)
 	run.match_marks = Array(data.get("match_marks", [])).map(func(m): return String(m))
+	run.match_points = Array(data.get("match_points", [])).map(func(p): return int(p)) # absent before W19-13
 	run.results = data.results.map(func(r): return {"id": r.id, "kind": r.kind, "target": int(r.target), "score": int(r.score), "frames": int(r.frames), "won": bool(r.won),
 		"marks": Array(r.get("marks", [])).map(func(m): return String(m))})
 	run.outcome = data.outcome

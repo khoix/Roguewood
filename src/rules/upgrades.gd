@@ -50,20 +50,20 @@ static func kind(item_id: String) -> String:
 ## What the upgrade does, for cards and shop offers ("" for other items).
 static func describe(item_id: String) -> String:
 	match kind(item_id):
-		"free_reroll": return "First reroll each visit is free · kept"
-		"reserve_slot": return "+%d reserve slot · kept" % RESERVE_BONUS
-		"discount": return "Offers cost $%d less (min $%d) · kept" % [DISCOUNT, MIN_PRICE]
-		"interest_cap": return "Interest cap $%d → $%d · kept" % [Economy.INTEREST_CAP, Economy.INTEREST_CAP + INTEREST_BONUS]
-		"extra_offer": return "+1 shop offer, any category · kept"
-		"rarity_shift": return "Rarer offers: Uncommon %d%%, rare %d%% · kept" % [SPOTLIGHT_WEIGHTS.uncommon, SPOTLIGHT_WEIGHTS.rare]
-		"sell_bonus": return "Sales return $%d more · kept" % SELL_BONUS
-		"specialist_offer": return "+1 offer from the League's specialists · kept"
-		"mend_spot": return "One rack spot's modification works through Rust · kept"
-		"sell_mods": return "Sell a modification on its own · kept"
-		"positional_offer": return "The first offer is always a positional item · kept"
-		"rack_savings": return "Interest counts each non-Wood rack pin as $%d held · kept" % RACK_SAVINGS
-		"reroll_vision": return "See the first reroll's offers before you pay · kept"
-		"sold_return": return "+1 offer: An item you sold, at half price · kept"
+		"free_reroll": return "First reroll each visit is free · Kept"
+		"reserve_slot": return "+%d reserve slot · Kept" % RESERVE_BONUS
+		"discount": return "Offers cost $%d less (min $%d) · Kept" % [DISCOUNT, MIN_PRICE]
+		"interest_cap": return "Interest cap $%d → $%d · Kept" % [Economy.INTEREST_CAP, Economy.INTEREST_CAP + INTEREST_BONUS]
+		"extra_offer": return "+1 shop offer, any category · Kept"
+		"rarity_shift": return "Rarer offers: Uncommon %d%%, rare %d%% · Kept" % [SPOTLIGHT_WEIGHTS.uncommon, SPOTLIGHT_WEIGHTS.rare]
+		"sell_bonus": return "Sales return $%d more · Kept" % SELL_BONUS
+		"specialist_offer": return "+1 offer from the League's specialists · Kept"
+		"mend_spot": return "One rack spot's modification works through Rust · Kept"
+		"sell_mods": return "Sell a modification on its own · Kept"
+		"positional_offer": return "The first offer is always a positional item · Kept"
+		"rack_savings": return "Interest counts each non-Wood rack pin as $%d held · Kept" % RACK_SAVINGS
+		"reroll_vision": return "See the first reroll's offers before you pay · Kept"
+		"sold_return": return "+1 offer: An item you sold, at half price · Kept"
 	return ""
 
 ## True when the run owns an upgrade of this kind. inventory: a RunInventory (or null).

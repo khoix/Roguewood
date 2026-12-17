@@ -137,7 +137,7 @@ func _process(_delta: float) -> void:
 		marquee.visible = lab.run.charms.any(func(e): return e.item_id == "charm.opening_act")
 		marquee_lit = int(lab.frame_context().get("match_frame",0)) == 1
 		marquee.modulate = Color.WHITE if marquee_lit else Color(0.3,0.3,0.3,1)
-		marquee.tooltip_text = "Opening Act · frame 1 active" if marquee_lit else "Opening Act · inactive after frame 1"
+		marquee.tooltip_text = "Opening Act · Frame 1 active" if marquee_lit else "Opening Act · Inactive after frame 1"
 	_physical()
 	glyph.enabled = lab.motion.sound.enabled
 	var counted: bool = not counted_rack_positions().is_empty() or (glyph.style != null and glyph.style.item_id == "consumable.called_shot" and glyph.age < glyph.style.duration)
@@ -158,7 +158,7 @@ func _process(_delta: float) -> void:
 		for growth in lab.settlement.get("grown",[]):
 			if growth.item_id != "charm.patient_investor": continue
 			cue(growth.item_id,"match_growth",false)
-			var line := "Patient Investor · growth +%d after match %d" % [int(growth.amount),_settlement]
+			var line := "Patient Investor · Growth +%d after match %d" % [int(growth.amount),_settlement]
 			growth_label.text += line
 			# The Charm's own icon beside the words, for as long as the toast shows (the
 			# activation glyph finished early and left an empty square in the pill).

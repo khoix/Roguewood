@@ -112,7 +112,7 @@ static func _registry(failures: Array[String]) -> void:
 		_expect(graph.gates.has(gate), "%s is registered" % gate, failures)
 	var goals: Array = graph.objectives.filter(func(o): return o.id in ["mastery.echo_chamber", "mastery.unbroken_silence", "mastery.last_light"])
 	_expect(goals.size() == 3 and goals.filter(func(o): return o.scope == "career").size() == 2, "its three mastery goals are registered (Echo Chamber and Last Light across the Career, Unbroken Silence within a run)", failures)
-	_expect(Bootstrap.kit_lock(graph, "gate.spectral_champion") == "win the Spectral League title", "KIT-FIX: the Séance Kit reads 'win the Spectral League title'", failures)
+	_expect(Bootstrap.kit_lock(graph, "gate.spectral_champion") == "Win the Spectral League title", "KIT-FIX: the Séance Kit reads 'win the Spectral League title'", failures)
 
 static func _specialists(spectral: Dictionary, failures: Array[String]) -> void:
 	_expect(spectral.specialists.tags == ["retrigger", "echo", "phase", "order"] and int(spectral.specialists.weight) == 2, "Spectral names its specialist tags", failures)

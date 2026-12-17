@@ -60,7 +60,7 @@ func _process(_delta: float) -> void:
 		_vision_visit = _shop.visit
 		# The vision line itself names the offers; the cue says what it is.
 		_pending.append({"id": VISION, "details": {"visit": _shop.visit, "count": _shop.vision(lab.run).size()},
-			"text": "%s · you see what the reroll would bring before you pay" % lab._names.get(VISION, "Clairvoyance")})
+			"text": "%s · You see what the reroll would bring before you pay" % lab._names.get(VISION, "Clairvoyance")})
 	# One at a time: the next waits for the one showing to finish (and for the Royal
 	# row, which shares the shop's top line).
 	var royal: Node = director.royal_shop if director != null else null

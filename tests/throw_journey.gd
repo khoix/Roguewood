@@ -241,7 +241,7 @@ func _two_roll_frame() -> Array:
 		_check(not lab.status.text.contains("No throw"), "committed throw clears the cancel note")
 		_check(lab.prompt.visible and lab.prompt.text.begins_with("Hold the ball"), "UI-43: the next aim shows the hint again")
 		var slip: Button = lab.panels.second_roll
-		_check(slip.is_visible_in_tree() and not lab.panels.slip_text.visible and slip.preview.get("standing") == racked,
+		_check(slip.is_visible_in_tree() and not lab.panels.slip_card.visible and slip.preview.get("standing") == racked,
 			"roll two replaces the prior bank with the exact survivors")
 		_check(not slip.preview.get("leave", {}).is_empty(), "the slip estimates leaving this rack")
 		await _capture("roll2_aim")
@@ -274,7 +274,7 @@ func _two_roll_frame() -> Array:
 		var aim: Vector2 = lab.get_global_transform() * lab._screen(Lane.world(Lane.spot(target).x, Lane.BALL_START_F, Lane.BALL_RADIUS))
 		await _gesture(Vector2(aim.x - lab.ball_screen_position().x, 0), 4, Vector2(0, -32), 8)
 		_check(lab.state == "rolling" and lab.lane.launch.roll_index == 2, "second roll commits")
-		_check(not slip.visible and lab.panels.slip_text.visible, "committing roll two restores the normal slip")
+		_check(not slip.visible and lab.panels.slip_card.visible, "committing roll two restores the normal slip")
 		if not await _wait_for(func(): return lab.state == "result", "roll 2 settles", ROLL_FRAMES): return []
 		var second: Dictionary = lab.history[-1]
 		_check_report(second, first.rack_after)
@@ -301,6 +301,7 @@ func _gutter_frame() -> void:
 	if lab.state == "frame_done":
 		await _accept()
 	await _wait_for(func(): return lab.state == "aim" and lab.roll_index == 1 and lab.lane.pins.size() == 10, "fresh rack after Next Rack")
+	_check_slip("after a banked frame", false)
 	await _gesture(Vector2(260, 0), 6, Vector2(10, -30), 8)
 	_check(lab.state == "rolling" and lab.lane.launch.direction_x > 0.0, "angled flick commits")
 	if not await _wait_for(func(): return lab.state == "result", "gutter roll settles", ROLL_FRAMES): return
@@ -900,6 +901,7 @@ func _landscape_throw() -> void:
 	root.size = LANDSCAPE
 	for i in 4: await process_frame
 	_check(lab.size.x > lab.size.y, "lab fills a landscape viewport")
+	_check_slip("landscape", true)
 	var at: Vector2 = lab.ball_screen_position()
 	_check(Rect2(Vector2.ZERO, lab.size).has_point(at - lab.get_global_transform().origin), "ball visible after resize")
 	var aim: Vector2 = lab.get_global_transform() * lab.screen_point(Lane.world(lab.target_x * Lane.LANE_HALF_WIDTH, Lane.TARGET_PLANE_F, 0.0))
@@ -912,6 +914,31 @@ func _landscape_throw() -> void:
 	root.size = PORTRAIT
 	for i in 4: await process_frame
 	_check(lab.size.y > lab.size.x, "back to portrait")
+	_check_slip("back in portrait", false)
+
+## W19-13 (owner's phone check, 2026-12-17): the slip shows the run score so far and
+## the current match's frame boxes (each banked frame's mark and points, the rest
+## numbered), inside its frame, laid out for the orientation it is drawn in.
+func _check_slip(where: String, landscape: bool) -> void:
+	var panels = lab.panels
+	if panels.second_roll.visible:
+		_check(not panels.slip_card.visible, "%s: a second roll's preview takes the slip's place" % where)
+		return
+	var boxes: Array = panels.slip_frames.get_children().filter(func(b): return b.visible)
+	var marks: Array = lab.division.match_marks
+	var points: Array = lab.division.match_points
+	var shown: Array = []
+	var expected: Array = []
+	for i in boxes.size():
+		shown.append([boxes[i].get_node("Column/Mark").text, boxes[i].get_node("Column/Points").text])
+		expected.append([String(marks[i]), str(points[i])] if i < marks.size() else [str(i + 1), ""])
+	var card: Rect2 = panels.slip_card.get_global_rect()
+	var frame: Rect2 = panels.slip.get_global_rect().grow(0.5)
+	# A hidden slip (the roll view) is laid out again when it shows; its fit is checked then.
+	var fits: bool = not panels.slip.is_visible_in_tree() or (frame.encloses(card) and is_equal_approx(panels.slip.size.y, lab.regions.slip.size.y))
+	_check(panels.slip_card.visible and panels.slip_total.text == str(lab.total_score) and boxes.size() == lab.division.frames_per_match()
+		and shown == expected and panels.slip_card.vertical == landscape and fits,
+		"%s: the slip shows the run score %s and this match's frames %s inside its frame (%s in %s, %s)" % [where, panels.slip_total.text, str(shown), str(card), str(frame), "stacked" if landscape else "side by side"])
 
 func _check_trial_log() -> void:
 	_check(lab.trials.size() == lab.history.size(), "one trial entry per committed roll")
