@@ -25,6 +25,13 @@ Scrapyard Kits (K2, split at 1376) and the revised Salvage Kit (K3). All are key
 distance to the backdrop, as the Neon Kit is (Afterglow's violet and pink trim). The
 Salvage Kit keeps its slot files in assets/items/salvage/, repointed to the new art.
 
+W19-13 (AV-SP2, G8; docs/art/briefs/SPECTRAL-NANO-pack2-prompts.md, images 13 and 14)
+adds the Spectral Kit (a carpetbag) and the Séance Kit (a spirit cabinet), Nano's, kept
+in assets/items/kits/sources/SPECTRAL-NANO-*.webp. Nano drew the cabinet on a wooden
+floor; `floor_cut` takes the floor out (it is flooded in from the image's sides and
+foot through its brown boards, their shadows and its top edge's blend with the backdrop,
+stopped by the pieces' near-black outlines and their own colours).
+
     python3 tools/author_kit_art.py      # needs numpy, Pillow and scipy
 """
 import json
@@ -48,7 +55,11 @@ KIT_ART = {  # id -> (raw sheet, bounds of the piece, rarity treatment, close ke
     "kit.afterglow": ("KIT-2-K2.webp", (0, 0, 1376, 1536), "res://assets/items/neon/rarity_treatment.ball.glow.tres", True),
     "kit.scrapyard": ("KIT-2-K2.webp", (1376, 0, 2752, 1536), "res://assets/items/salvage/rarity_treatment.kit.salvage.tres", True),
     "kit.salvage": ("KIT-2-K3.webp", (0, 0, 2048, 2048), "res://assets/items/salvage/rarity_treatment.kit.salvage.tres", True),
+    # W19-13 (AV-SP2, G8): Spectral's two kits, in Spectral's card frame
+    "kit.spectral": ("SPECTRAL-NANO-kit_spectral.webp", (0, 0, 2048, 2048), "res://assets/items/spectral/rarity_treatment.ball.revenant.tres", True),
+    "kit.seance": ("SPECTRAL-NANO-kit_seance.webp", (0, 0, 2048, 2048), "res://assets/items/spectral/rarity_treatment.ball.revenant.tres", True),
 }
+FLOORS = {"kit.seance": 1534}  # the first row of a floor Nano drew under the kit (its blended top edge)
 SLOT_DIR = {"kit.salvage": ROOT / "assets/items/salvage"}  # existing slot files, repointed
 BACKDROP = np.array([252.0, 0.0, 251.0])  # the generations' flat magenta, as sampled
 
@@ -64,6 +75,29 @@ def close_keyed(path):
     return np.dstack([colour, alpha * 255])
 
 
+def floor_cut(rgba, top):
+    """The wooden floor below row `top` made transparent: flooded from the sides and the
+    foot through brown (boards, seams, cast shadows), never through a near-black outline
+    or a piece's own colours."""
+    from scipy import ndimage
+    r, g, b = rgba[..., 0], rgba[..., 1], rgba[..., 2]
+    brown = (r > b + 15) & (r >= g) & (r + g + b > 100)
+    brown[:top] = False
+    edge = (r + g + b > 100) & (g < 60)  # the floor's top edge, blended with the backdrop
+    edge[:top] = False
+    edge[top + 2:] = False
+    brown |= edge
+    seeds = np.zeros_like(brown)
+    seeds[top:, :4] = True
+    seeds[top:, -4:] = True
+    seeds[-4:, :] = True
+    labels, _ = ndimage.label(brown)
+    floor = np.isin(labels, np.unique(labels[seeds & brown]))
+    out = rgba.copy()
+    out[..., 3] = np.where(floor, 0, out[..., 3])
+    return out
+
+
 def main():
     catalogue_path = ROOT / "content/catalogue.json"
     text = catalogue_path.read_text()
@@ -71,6 +105,8 @@ def main():
     for item_id, (sheet, box, frame, close) in KIT_ART.items():
         name = item_id.split(".")[1]
         rgba = close_keyed(SOURCES / sheet) if close else keyed(SOURCES / sheet)
+        if item_id in FLOORS:
+            rgba = floor_cut(rgba, FLOORS[item_id])
         framed(piece(rgba, box, closing=3), SIDE, 0.04).save(KITS / f"kit.{name}.png", optimize=True)
         item = next(i for i in data["items"] if i["id"] == item_id)
         for slot in ("icon", "card", "reduced_motion"):  # reduced motion: the still card

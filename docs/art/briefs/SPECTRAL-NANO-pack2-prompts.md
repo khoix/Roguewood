@@ -148,3 +148,18 @@ The kit is centred and fills about 75% of the image, with clear empty space on e
 - Wires every item's icon, card, frame and reduced-motion slot (G9), and draws the Wraith Ball's in-play look in code (spectral_identity.gdshader).
 - Runs `tools/web_textures.py` (Web pack under 50 MB), sets the `artwork` flags, and extends J22L05ART. Re-runs JAVSP3A to E with the final art (G9), and records the source as Nano in docs/art/ASSET-LEDGER.md.
 - Shows you the pieces in the real game before anything is committed.
+
+## Received (2026-12-17) and reviewed
+One try of each image, all used (sources in assets/leagues/spectral/sources/ and
+assets/items/kits/sources/, SPECTRAL-NANO-*.webp).
+- **Image 9 (items_b):** all eight as asked. Still Air's bell jar is drawn see-through, so the
+  magenta shows inside it; keyed, the glass reads as clear glass on light and dark, with a
+  faint lavender sheen on its highlights.
+- **Image 10 (items_c)** and **image 11 (items_d):** all as asked.
+- **Image 12 (ribbons):** as asked.
+- **Image 13 (kit_spectral):** as asked; the Wood Pins match the game's (ivory, red stripes,
+  brown foot).
+- **Image 14 (kit_seance):** as asked, but drawn standing on a wooden floor across the image's
+  foot. The cutter takes the floor and its cast shadows out (`floor_cut`); no corrective
+  image was needed.
+
