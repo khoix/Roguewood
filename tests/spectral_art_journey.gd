@@ -5,13 +5,15 @@ extends "res://tests/backdrop_journey.gd"
 ##   back wall, Spectral's own sign, the silver-and-indigo alley around the lane, the
 ##   manor flank following the room; no collision in the dressing; portrait and landscape;
 ## - the lane finishes for House Oil, the Mirror Line and the Ghost Line;
-## - pack 1's pins and balls in play: the Frost, Phantom and Bell Pins racked on the
-##   lane (a close capture) and the Revenant and Spectre Balls armed from the hand (each
+## - the pins and balls in play: the Frost, Phantom and Bell Pins racked on the lane (a
+##   close capture) and the Revenant, Spectre and Wraith Balls armed from the hand (each
 ##   takes its own material);
-## - pack 1's six items' icons and cards at game sizes (the shop's 64 px tile, the
-##   inspector's 160 px card) in their frames (the other 24 come with pack 2, W19-13);
+## - the items' icons and cards at game sizes (the shop's 64 px tile, the inspector's
+##   160 px card) in their frames: pack 1's six, pack 2's other 22 (W19-13) and the
+##   Spectral and Séance Kits (G8);
 ## - the eighteen celebrations (their final tableaux), the four rivals in six poses
-##   (Wisp from Codex's one-off sheet, owner 2026-12-14), the plaques and the trophy.
+##   (Wisp from Codex's one-off sheet, owner 2026-12-14), the plaques, the trophy and
+##   the three mastery ribbons (W19-13).
 ## Captures are for the owner and are never committed.
 const LeagueTheme = preload("res://src/presentation/league_theme.gd")
 const PinIdentity = preload("res://src/presentation/pin_identity.gd")
@@ -19,6 +21,14 @@ const Assets = preload("res://src/presentation/item_assets.gd")
 const RivalArt = preload("res://src/presentation/rival_art.gd")
 const Deck = preload("res://src/rules/card_deck.gd")
 const ITEMS := ["ball.revenant", "ball.spectre", "charm.requiem", "pin.frost", "pin.phantom", "pin.bell"]
+# W19-13 (AV-SP2): pack 2, the mastery ribbons and the kits (G8).
+const ITEMS_2 := ["ball.wraith", "ball_mod.phase_coat", "ball_mod.second_echo", "consumable.ghost_step",
+	"consumable.echo_call", "consumable.changeling", "consumable.still_air", "consumable.apparition",
+	"charm.haunting", "charm.reflection", "charm.last_rites", "charm.second_sight",
+	"charm.vigil", "charm.ouija_ball", "shop_upgrade.clairvoyance", "shop_upgrade.wake_the_dead",
+	"charm.choir", "charm.bell_tower", "charm.vow_of_silence", "charm.stillness", "charm.ember", "charm.wick"]
+const RIBBONS := ["echo_chamber", "unbroken_silence", "last_light"]
+const KITS := ["kit.spectral", "kit.seance"]
 const RIVALS := ["rival.hush", "rival.winter_widow", "rival.wisp", "rival.winter_widow_champion"]
 const MOODS := ["entrance", "confident", "impressed", "threatened", "defeated", "victorious"]
 var lab: Node
@@ -98,7 +108,7 @@ func _in_play() -> void:
 		lab._camera.transform = camera
 	# Each ball arms from the hand (its card's own button), as a player arms it, and the
 	# aim ball takes its in-play look. Fixture (logged): the deck is that one ball card.
-	for ball_id in ["ball.revenant", "ball.spectre"]:
+	for ball_id in ["ball.revenant", "ball.spectre", "ball.wraith"]:
 		for key in lab.run.cards.keys(): lab.run.cards.erase(key)
 		_check(lab.run.place(ball_id, 0, "card:new").is_empty(), "spectral: a %s card joins the deck" % ball_id)
 		var uid: String = lab.run.cards.keys()[0]
@@ -131,6 +141,8 @@ func _sheets() -> void:
 	# The items at game sizes: the shop tile (64) and the inspector card (160), framed;
 	# one sheet per art pack.
 	await _item_sheet(sheet, ITEMS, "spectral_items_game_sizes")
+	await _item_sheet(sheet, ITEMS_2.slice(0, 12), "spectral_items_game_sizes_2")
+	await _item_sheet(sheet, ITEMS_2.slice(12) + KITS, "spectral_items_game_sizes_3")
 	await _sheet_rest(sheet, layer)
 
 func _item_sheet(sheet: Control, items: Array, capture: String) -> void:
@@ -201,6 +213,16 @@ func _sheet_rest(sheet: Control, layer: CanvasLayer) -> void:
 	trophy.size = Vector2(200, 200)
 	sheet.add_child(trophy)
 	_check(trophy.texture != null, "spectral: the trophy")
+	# The mastery ribbons, as the Clubhouse loads them (ribbon.<goal>).
+	for i in RIBBONS.size():
+		var ribbon := TextureRect.new()
+		ribbon.texture = load("res://assets/clubhouse/ribbon.%s.png" % RIBBONS[i])
+		ribbon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ribbon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ribbon.position = Vector2(20 + i * 176, 750)
+		ribbon.size = Vector2(160, 160)
+		sheet.add_child(ribbon)
+		_check(ribbon.texture != null, "spectral: the %s ribbon" % RIBBONS[i])
 	await _capture("spectral_rivals_plaques_trophy")
 	layer.queue_free()
 

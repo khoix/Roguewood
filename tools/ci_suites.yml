@@ -494,6 +494,8 @@ suites:
     run: |
       python3 tools/qa.py e2e --journey J22L05ART
       xvfb-run -a python3 tools/qa.py e2e --journey J22L05ART --rendered
+      python3 tools/qa.py e2e --journey JAVSP2B
+      xvfb-run -a python3 tools/qa.py e2e --journey JAVSP2B --rendered
   - name: Royal items' effects and sounds (AV-R4)
     shard: art
     run: |
