@@ -1,6 +1,8 @@
 # Roguewood P2 implementation and verification
 
-Branch `astra53/roguewood` includes [the phone fixes from W19-13a](W19-13a.md) through `22d3cd0`. This covers [review items 7–9](../../astra35-REVIEW.md) with the requested Top 10 in place of a practice rematch. Music loading is unchanged.
+**DONE** on `astra53/roguewood`. All six jobs in [GitHub Actions #888](https://github.com/khoix/Roguewood/actions/runs/50080148198) passed on [dcb68f6](https://github.com/khoix/Roguewood/commit/dcb68f6e7032bac03e3b73ad7d0323b508baf4f0).
+
+The branch includes [the phone fixes from W19-13a](W19-13a.md) through `22d3cd0`. This covers [review items 7–9](../../astra35-REVIEW.md) with the requested Top 10 in place of a practice rematch. Music loading is unchanged.
 
 ## 7. Leave One Standing
 
@@ -35,7 +37,7 @@ Chromium with SwiftShader on loopback reported the following decimal MB through 
 | Stock Godot 4.5.2 | 38.05 | 9.37 | 50.60 | 51.51 |
 | Same binary after Binaryen 123 `wasm-opt -Oz --all-features` | 34.80 | 9.14 | 50.37 | 51.28 |
 
-The first throw is a checkpoint after scripted title and input checks. The elapsed time includes the script. Both builds reached the second roll, but the off-center test shot left all ten pins standing. This is a smoke test of Jolt and rendering, insufficient to establish physics equivalence. The experiment saved 0.23 MB in transit. Keep the standard template. A smaller source-built engine and physical iOS Safari and Android Chrome tests remain unverified. The stock cached Clubhouse transferred 0.12 MB, its offline launch transferred zero, and neither transferred the pack or engine again. The under-40 MB goal for the full cold start remains open.
+Time to title was 6.6 seconds for stock and 6.2 seconds for the experiment, one run each. The first throw is a checkpoint after scripted title and input checks. The elapsed time includes the script. Both builds reached the second roll, but the off-center test shot left all ten pins standing. This is a smoke test of Jolt and rendering, insufficient to establish physics equivalence. The experiment saved 0.23 MB in transit. Keep the standard template. A smaller source-built engine and physical iOS Safari and Android Chrome tests remain unverified. The stock cached Clubhouse transferred 0.12 MB, its offline launch transferred zero, and neither transferred the pack or engine again. The under-40 MB goal for the full cold start remains open.
 
 ## 9. Route, scoring breakdown and shared Top 10
 
@@ -50,7 +52,7 @@ The first throw is a checkpoint after scripted title and input checks. The elaps
 
 The playable implementation is [cf2450d](https://github.com/khoix/Roguewood/commit/cf2450d3ee5d2274fb86b01436c6e50f85c4e1b3). The follow-up fixes browser test isolation and leaves gameplay unchanged. See [branch checks](https://github.com/khoix/Roguewood/actions/workflows/bootstrap.yml?query=branch%3Aastra53%2Froguewood) for the current CI result.
 
-- Godot 4.5.2 passed the 12-command batch below. The rendered puzzle was rerun after adapting its slip to W19-13a.
+- Godot 4.5.2 passed the 12-command batch below. The rendered puzzle was rerun after adapting its slip to W19-13a. Rendered J22L01 also passed with the Division 3 route, save, target and payout in portrait and landscape.
 - `scores --rendered` passed four Node service tests and JTOP10. With a saved House attempt, the test copies Neon seed 123, restarts it with the same hand, verifies the original saves, continues House, posts 70 points in seventh place and restarts the server. No fixture scores ship.
 - The 390 × 844 Chromium test posts from one client, restarts the service with its temporary file and loads the board in a second client. Copying the code and playing seed 123 both worked. The unlabelled server package also passed these checks.
 - JW01 passed the real flick, second roll, save and reload, player data, offline launch and update tests. The browser test now restores the original HTML and version JSON after simulating an update. The files matched their pretest SHA-256 hashes. The optional Neon test rejects a deliberately altered pack, retries, then continues the saved League offline from the verified cache. It removes Playwright request interception before the online reload because interception disables normal caching.
