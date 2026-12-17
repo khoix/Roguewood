@@ -7,7 +7,7 @@ The detail behind docs/ROADMAP.md, "Building a League, step by step" (its number
 ## 0. Before the spec [Owner]
 - [ ] **The League's look**, in one line (Royal: plum and gilt court; Spectral: a haunted winter manor at midnight).
 - [ ] **Who makes the art:** Nano (Claude prompts and integrates) or Codex (from a brief).
-- [ ] **The lanes:** two lane conditions plus House Oil.
+- [ ] **The lanes:** two lane conditions plus House Oil. At least one changes a straight throw, not only a curve, by a mechanism no League has (owner, 2026-12-17: "we need more lane conditions that impact straight"; 5 of the first 10 change only curves).
 - [ ] **The three mastery goals**, and whether each is one run or Career.
 - [ ] **The kit count:** two per League from Spectral on.
 - [ ] **The champion:** which rival, and its compatible two-rule set (Foundry's was asked before its wave, W19-13g).
@@ -42,7 +42,7 @@ The detail behind docs/ROADMAP.md, "Building a League, step by step" (its number
 - [ ] **Three boss rules** in the frame calculation (frame_rules / frame_builder / rival_rules). Each has its own score-log line and status line, and rule badge text.
 - [ ] **Two lane conditions** in physics (`lane_spec.gd`), with the physics digest unchanged.
   - Each is code-drawn as a lane finish (`assets/leagues/<id>/lane_visual.lane_condition.*.tres` and `assets/leagues/<id>/lane.gdshader`, listed in `CODE_FINISHES` in `src/presentation/league_theme.gd` until the theme lands) and shown in the **Lane view** (`src/presentation/lane_view.gd`, `lane_view_test`).
-  - Tune by measurement, not by the spec's number (Spectral's Mirror Line moved from 30 ft to 42 ft).
+  - Tune by measurement, not by the spec's number (Spectral's Mirror Line moved from 30 ft to 42 ft). Measure with the straight and the curved House ball, and model each in `tools/slice_strategies.gd`, so the balance check shows its cost to straight and curved builds.
   - Each finish reads from the bowler's view, checked in its captures, not only in the Lane view (Wave 19's G13: the Mirror Line's mark was two faint specks).
 - [ ] **Fixture League** (`--content=<id>_cNN`: `content/fixtures/<id>_cNN_league.json` and `_unlocks.json`, registered in `ContentSet`), `mechanics_cNN_test`, mutation checks, and a journey (J03Cnn). Its theme mapping (`FIXTURE_THEMES`) waits for the League's manifest (step 8).
 
