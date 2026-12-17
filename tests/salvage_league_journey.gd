@@ -49,16 +49,26 @@ func _run() -> void:
 	var carousel: Control = scene.carousel
 	await _show_carousel()
 	var last: int = carousel.entries.size() - 1
-	_check(carousel.selected == 0 and carousel.entries.size() == 7 and carousel.offset(last) < -0.9
-		and carousel.entries.slice(3).map(func(e): return e.name) == ["Royal League", "Spectral League", "Foundry League", "Nature League"]
-		and carousel.entries.slice(3, 5).all(func(e): return e.locked and not e.get("pending", false)) and carousel.entries.slice(5).all(func(e): return e.get("pending", false)),
-		"UI-75: after House, Neon and Salvage come Royal and Spectral (live, locked: E22-L04, E22-L05), then Foundry and Nature as Coming Soon cards, Nature waiting on the House's left")
+	_check(carousel.selected == 0 and carousel.entries.size() == 8 and carousel.offset(last) < -0.9
+		and carousel.entries.slice(3).map(func(e): return e.name) == ["Royal League", "Spectral League", "Foundry League", "Nature League", "Puzzle Challenge"]
+		and carousel.entries.slice(3, 5).all(func(e): return e.locked and not e.get("pending", false)) and carousel.entries.slice(5, 7).all(func(e): return e.get("pending", false))
+		and carousel.entries[last].look == "puzzle",
+		"UI-75: after House, Neon and Salvage come Royal and Spectral (live, locked: E22-L04, E22-L05), Foundry and Nature as Coming Soon cards, then Puzzle Challenge (W19-13h), waiting on the House's left")
 	var side: Rect2 = carousel.card_rect(last)
 	var middle: Rect2 = carousel.card_rect(0)
 	var at := carousel.get_global_rect().position + Vector2((maxf(side.position.x, carousel.ARROW.x + 4.0) + middle.position.x) * 0.5, side.position.y + side.size.y * 0.25)
 	await _touch(at, true)
 	await _touch(at, false)
-	await _wait_for(func(): return carousel.selected == last and not carousel.sliding(), "the Nature card in the middle")
+	await _wait_for(func(): return carousel.selected == last and not carousel.sliding(), "the Puzzle Challenge card in the middle")
+	await _wait_for(func(): return scene.clubhouse.room_color.is_equal_approx(carousel.LOOKS.puzzle.room), "the Clubhouse in the puzzle's crimson")
+	_check(scene.on_puzzle_card() and not scene.enter.disabled and scene.enter.text == "Play Puzzle" and not scene.kit.visible and scene.clubhouse.grade.visible
+		and scene.league.selected == 0, "W19-13h: the puzzle's card offers Play Puzzle, no Kit, in its own colours")
+	await _board_capture("jui85_puzzle_card")
+	var arrow_at: Vector2 = carousel.prev_button.get_global_rect().get_center()
+	await _touch(arrow_at, true)
+	await _touch(arrow_at, false)
+	await _wait_for(func(): return carousel.selected == last - 1 and not carousel.sliding(), "the Nature card in the middle")
+	await _wait_for(func(): return not scene.clubhouse.grade.visible, "the House's colours again, after the puzzle's")
 	for i in 30: await process_frame
 	_check(scene.enter.disabled and scene.kit.disabled and scene.details.text == "The Nature League is coming soon."
 		and scene.league.selected == 0 and scene.content.id == "house" and not scene.clubhouse.grade.visible,

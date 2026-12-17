@@ -32,6 +32,9 @@ const AboutPage = preload("res://src/bootstrap/about_page.gd")
 const TUTORIAL_SEED := 7
 ## W19-13e (Astra's P2 puzzle): Leave One Standing's daily best, beside the saves.
 const PUZZLE_RECORD := "anchor_puzzle.cfg"
+const AnchorPuzzle = preload("res://src/presentation/anchor_puzzle.gd")
+const ScoreLog = preload("res://src/rules/score_log.gd")
+const PUZZLE_LINE := "One frame · Leave only the Anchor standing." # W19-13h: the board's line on its card
 ## Every new run in the real game gets its own random seed and the next run number
 ## from the Career (owner, 2026-11-19: before, every run entered from the board was
 ## run 1 with seed 1, so every player saw the same shops and draws). The seed is
@@ -93,6 +96,7 @@ var club_options: ClubOptions
 ## UI-24 (owner, 2026-11-19): How to Play offers a choice, the tutorial or Talk the
 ## Talk (the words the game uses, with pictures), on a second page of the menu sheet.
 var club_how_list: VBoxContainer
+var club_settings_list: VBoxContainer # W19-13h: the menu's Game Settings page
 ## DATA-1: the menu's Player Data page, its file layer and an import waiting to be confirmed.
 var club_data_list: VBoxContainer
 ## ABOUT-1: the menu's About page (version details and the update check).
@@ -134,7 +138,8 @@ var league_sets: Array = [] # content set behind each League choice
 ## live moves from here to `league_sets`.
 const PENDING_LEAGUES := [["foundry", "Foundry League"], ["nature", "Nature League"]] # Nature: owner, 2026-12-17
 var pending_cards: Array = [] # [look, name] shown after the live Leagues
-var _pending_card := -1 # the carousel's index while a pending card is in the middle
+var _pending_card := -1 # the carousel's index while a pending card (or Puzzle Challenge) is in the middle
+var puzzle_card := false # W19-13h: Puzzle Challenge's card follows the Leagues on the carousel
 ## The Clubhouse (E16): the home screen; its League Board holds the panel below.
 var clubhouse: Clubhouse
 ## UI-7: the title screen over the Clubhouse when the game starts (null when the
@@ -282,6 +287,7 @@ func _ready() -> void:
 	league.hide()
 	carousel = LeagueCarousel.new()
 	play_box.add_child(carousel)
+	puzzle_card = content.id in ContentSet.LEAGUES
 	clubhouse.keep_cards = carousel # the grade leaves the cards in their own colours
 	carousel.room_changed.connect(func(color): clubhouse.set_room(color))
 	carousel.chosen.connect(func(index):
@@ -437,6 +443,9 @@ func _start_session() -> void:
 		return
 	if content.id == "practice": # UI-39: Restart in practice starts practice again
 		_begin_attempt(1)
+		return
+	if on_puzzle_card():
+		start_puzzle()
 		return
 	if _offer_tutorial():
 		start_tutorial(true)
@@ -675,28 +684,16 @@ func _build_club_menu() -> void:
 	# UI-13: the tutorial, any time; UI-24: beside Talk the Talk, on How to Play's page.
 	var how := _button(club_menu_list, "How to Play", "ClubHowToPlay", 320)
 	how.pressed.connect(show_how_to_play)
-	for entry in [["Throw Settings", "ClubOptions", "throw"], ["Sound & Effects", "ClubSound", "sound"], ["Graphics", "ClubGraphics", "graphics"]]:
-		var page: String = entry[2]
-		var button := _button(club_menu_list, entry[0], entry[1], 320)
-		button.pressed.connect(func():
-			club_menu.hide()
-			if page == "graphics":
-				graphics().open(func():
-					if screen != "menu": return
-					club_menu.show()
-					club_menu_list.get_node("ClubGraphics").grab_focus())
-			else: club_options.open(page))
-	if content.id in ContentSet.LEAGUES:
-		_button(club_menu_list, "Puzzle", "ClubPuzzle", 320).pressed.connect(func():
-			close_club_menu()
-			start_puzzle())
-	var data_button := _button(club_menu_list, "Player Data", "ClubPlayerData", 320)
-	data_button.pressed.connect(show_player_data)
-	var about_button := _button(club_menu_list, "About", "ClubAbout", 320)
-	about_button.pressed.connect(show_about)
+	_button(club_menu_list, "Sound & Effects", "ClubSound", 320).pressed.connect(func():
+		club_menu.hide()
+		club_options.open("sound"))
+	# W19-13h (owner, 2026-12-17): "Throw Settings, Graphics, Player Data, and About
+	# should go under a new "Game Settings" menu option."
+	_button(club_menu_list, "Game Settings", "ClubGameSettings", 320).pressed.connect(func(): show_game_settings())
 	var close_button := _button(club_menu_list, "Close", "CloseClubMenu", 320)
 	close_button.pressed.connect(close_club_menu)
 	_build_how_to_play(sheet)
+	_build_game_settings(sheet)
 	_build_player_data(sheet)
 	club_about = AboutPage.new()
 	club_about.make_button = _button
@@ -705,8 +702,7 @@ func _build_club_menu() -> void:
 	club_about.hide()
 	sheet.add_child(club_about)
 	club_about.back_pressed.connect(func():
-		_show_club_entries()
-		club_menu_list.get_node("ClubAbout").grab_focus())
+		show_game_settings("ClubAbout"))
 	club_about.updating.connect(save_settings)
 	club_options = ClubOptions.new()
 	club_options.settings = throw_settings
@@ -714,7 +710,43 @@ func _build_club_menu() -> void:
 	club_options.closed.connect(func(page: String):
 		if screen != "menu": return
 		club_menu.show()
-		club_menu_list.get_node("ClubSound" if page == "sound" else "ClubOptions").grab_focus())
+		if page == "sound": club_menu_list.get_node("ClubSound").grab_focus()
+		else: show_game_settings("ClubOptions"))
+
+## W19-13h: the menu's Game Settings page: Throw Settings, Graphics, Manage Data
+## (DATA-1's page) and About (ABOUT-1's); each returns here, and Back to the menu.
+func _build_game_settings(sheet: Control) -> void:
+	club_settings_list = VBoxContainer.new()
+	club_settings_list.name = "GameSettings"
+	club_settings_list.add_theme_constant_override("separation", 10)
+	club_settings_list.hide()
+	sheet.add_child(club_settings_list)
+	var heading := Label.new()
+	heading.text = "Game Settings"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 30)
+	club_settings_list.add_child(heading)
+	_button(club_settings_list, "Throw Settings", "ClubOptions", 320).pressed.connect(func():
+		club_menu.hide()
+		club_options.open("throw"))
+	_button(club_settings_list, "Graphics", "ClubGraphics", 320).pressed.connect(func():
+		club_menu.hide()
+		graphics().open(func():
+			if screen != "menu": return
+			club_menu.show()
+			show_game_settings("ClubGraphics")))
+	_button(club_settings_list, "Manage Data", "ClubPlayerData", 320).pressed.connect(show_player_data)
+	_button(club_settings_list, "About", "ClubAbout", 320).pressed.connect(show_about)
+	_button(club_settings_list, "Back", "GameSettingsBack", 320).pressed.connect(func():
+		_show_club_entries()
+		club_menu_list.get_node("ClubGameSettings").grab_focus())
+
+## The Game Settings page, its focus on `focus` (Throw Settings by default).
+func show_game_settings(focus: String = "ClubOptions") -> void:
+	_show_club_entries()
+	club_menu_list.hide()
+	club_settings_list.show()
+	club_settings_list.get_node(focus).grab_focus()
 
 ## UI-24: How to Play's page in the menu sheet: Play Tutorial (the practice lane,
 ## UI-13) or Talk the Talk (GlossaryPage); Back returns to the menu's entries.
@@ -765,7 +797,7 @@ func _build_player_data(sheet: Control) -> void:
 	club_data_list.hide()
 	sheet.add_child(club_data_list)
 	var heading := Label.new()
-	heading.text = "Player Data"
+	heading.text = "Manage Data"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size", 30)
 	club_data_list.add_child(heading)
@@ -795,8 +827,7 @@ func _build_player_data(sheet: Control) -> void:
 	club_data_list.move_child(data_status, about.get_index() + 1) # what happened, read before the buttons
 	var back_button := _button(club_data_list, "Back", "PlayerDataBack", 320)
 	back_button.pressed.connect(func():
-		_show_club_entries()
-		club_menu_list.get_node("ClubPlayerData").grab_focus())
+		show_game_settings("ClubPlayerData"))
 	data_files = DataFiles.new()
 	data_files.name = "DataFiles"
 	add_child(data_files)
@@ -817,7 +848,7 @@ func _data_caption(text: String) -> Label:
 	return caption
 
 func show_player_data() -> void:
-	club_menu_list.hide()
+	club_settings_list.hide()
 	_data_reset()
 	club_data_list.show()
 	club_data_list.get_node("ExportPlayerData").grab_focus()
@@ -922,11 +953,12 @@ func how_to_play_back() -> void:
 
 ## ABOUT-1: the About page, which checks for a newer build as it opens.
 func show_about() -> void:
-	club_menu_list.hide()
+	club_settings_list.hide()
 	club_about.open()
 
 func _show_club_entries() -> void:
 	club_how_list.hide()
+	if club_settings_list != null: club_settings_list.hide()
 	if club_about != null: club_about.close()
 	if club_data_list != null:
 		club_data_list.hide()
@@ -1022,6 +1054,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif club_menu != null and club_menu.visible and club_how_list.visible and event.is_action_pressed("ui_cancel"):
 		how_to_play_back() # UI-24: How to Play's page goes back to the menu's entries
+		get_viewport().set_input_as_handled()
+	elif club_menu != null and club_menu.visible and club_settings_list.visible and event.is_action_pressed("ui_cancel"):
+		_show_club_entries() # W19-13h: Game Settings goes back to the menu's entries
+		club_menu_list.get_node("ClubGameSettings").grab_focus()
+		get_viewport().set_input_as_handled()
+	elif club_menu != null and club_menu.visible and (club_data_list.visible or club_about.visible) and event.is_action_pressed("ui_cancel"):
+		show_game_settings("ClubPlayerData" if club_data_list.visible else "ClubAbout") # and its pages to Game Settings
 		get_viewport().set_input_as_handled()
 	elif club_menu != null and club_menu.visible and event.is_action_pressed("ui_cancel"):
 		close_club_menu()
@@ -1223,8 +1262,8 @@ func _start_run_music() -> void:
 	if not key.is_empty(): music_fetch.want(key, true)
 	if theme != null and content.id in LOADING_SETS:
 		for later in ["championship", "awards"]: music_fetch.want(later)
-	if content.id in LOADING_SETS and (OS.has_feature("web") or loading_always):
-		_show_loading(key)
+	if (content.id in LOADING_SETS or content.has("puzzle_record")) and (OS.has_feature("web") or loading_always):
+		_show_loading(key) # W19-13h: Puzzle Challenge behind its own, in its card's crimson
 
 ## The run's tracks are fetched on the Web: one arriving starts or swaps the music.
 func _on_track_arrived(_key: String) -> void:
@@ -1244,10 +1283,15 @@ func _show_loading(key: String) -> void:
 		loading_layer.layer = 40 # over the run's views, under the exit curtain
 		add_child(loading_layer)
 	loading = LeagueLoading.new()
-	loading.look = look
-	loading.league_name = String(content.get("name", "House League"))
-	loading.room = _card_art("res://assets/leagues/%s/backdrop.league.%s.division_01.tres" % [look, look], ROOM_SIDE)
-	loading.trophy = _card_art("res://assets/clubhouse/trophy.%s.png" % look, TROPHY_SIDE)
+	if content.has("puzzle_record"):
+		loading.look = "puzzle"
+		loading.league_name = "Puzzle Challenge"
+		loading.trophy = load("res://assets/items/pins/anchor-card.tres") # the Anchor in its place; the crimson felt for a room
+	else:
+		loading.look = look
+		loading.league_name = String(content.get("name", "House League"))
+		loading.room = _card_art("res://assets/leagues/%s/backdrop.league.%s.division_01.tres" % [look, look], ROOM_SIDE)
+		loading.trophy = _card_art("res://assets/clubhouse/trophy.%s.png" % look, TROPHY_SIDE)
 	loading.reduced = bool(throw_settings.get("reduced_motion", false))
 	loading_layer.add_child(loading)
 	loading.play_now.connect(func(): _reveal("play_now"))
@@ -1413,12 +1457,20 @@ func _show_menu(turned: bool = false) -> void:
 			enter.disabled = true
 	_refresh_kits()
 	kit.disabled = _pending_card >= 0
-	if _pending_card >= 0:
+	var puzzle := on_puzzle_card()
+	if puzzle:
+		# W19-13h (owner, 2026-12-17: "Not sure if I want a game mode buried in the
+		# hamburger menu"): Puzzle Challenge is a card of its own, played from the board.
+		details.text = PUZZLE_LINE
+		enter.disabled = false
+	elif _pending_card >= 0:
 		details.text = "The %s is coming soon." % pending_cards[_pending_card - league_sets.size()][1]
 		enter.disabled = true
+	kit.visible = not puzzle # the puzzle racks its own pins
+	kit.get_parent().get_node("KitCaption").visible = not puzzle
 	var saved := _saved_attempt()
-	continue_button.visible = saved.ok
-	enter.text = "New Run" if saved.ok else "Start Run" # UI-75 (owner) in place of design §16's Enter League
+	continue_button.visible = saved.ok and not puzzle
+	enter.text = "Play Puzzle" if puzzle else "New Run" if saved.ok else "Start Run" # UI-75 (owner) in place of design §16's Enter League
 	if saved.ok:
 		continue_button.text = "Continue Run %d\nmatch %d" % [int(saved.payload.attempt), int(saved.payload.lab.match_number)]
 	_refresh_carousel()
@@ -1438,14 +1490,16 @@ func _show_menu(turned: bool = false) -> void:
 	# manipulating the carousel"): each style takes its final font size at once. A
 	# passing 26 grew Continue's two lines past the row, and a Control keeps the size
 	# it grew to when its minimum shrinks back, so it stayed taller than New Run.
-	Clubhouse.primary_style(continue_button if saved.ok else enter, 20 if saved.ok else 26)
-	Clubhouse.secondary_style(enter if saved.ok else continue_button)
+	if puzzle: Clubhouse.primary_style(enter, 26, Clubhouse.PUZZLE_ACTION) # its own colour, as its card
+	else:
+		Clubhouse.primary_style(continue_button if saved.ok else enter, 20 if saved.ok else 26)
+		Clubhouse.secondary_style(enter if saved.ok else continue_button)
 	for action in [continue_button, enter]:
 		action.custom_minimum_size.y = 68
 	run_actions.queue_sort() # the row sets both heights again
-	details.add_theme_color_override("font_color", Color("9aa8a6") if details.text == "The lanes are waiting." else Color(1.0, 0.75, 0.5))
+	details.add_theme_color_override("font_color", Color("9aa8a6") if details.text in ["The lanes are waiting.", PUZZLE_LINE] else Color(1.0, 0.75, 0.5))
 	if not carousel.has_focus(): # turning the cards with the keys keeps them in hand
-		(continue_button if saved.ok else enter).grab_focus()
+		(continue_button if continue_button.visible else enter).grab_focus()
 
 ## UI-75: one title card per League on the board, in its look, with its trophy and
 ## first room, and a line from its record.
@@ -1469,7 +1523,16 @@ func _refresh_carousel() -> void:
 	for card in pending_cards:
 		list.append({"name": card[1], "look": card[0], "subtitle": "", "locked": false, "pending": true,
 			"trophy": _card_art("res://assets/clubhouse/trophy.house.png", TROPHY_SIDE), "room": null})
+	if puzzle_card:
+		var best: int = AnchorPuzzle.best_today(store.directory.path_join(PUZZLE_RECORD))
+		list.append({"name": "Puzzle Challenge", "look": "puzzle", "numeral": "", "locked": false, "room": null,
+			"subtitle": "Best today %s" % ScoreLog._n(best) if best > 0 else "Goal %s" % ScoreLog._n(AnchorPuzzle.GOAL),
+			"trophy": load("res://assets/items/pins/anchor-card.tres")})
 	carousel.set_leagues(list, _pending_card if _pending_card >= 0 else league.selected)
+
+## W19-13h: Puzzle Challenge's card is in the carousel's middle.
+func on_puzzle_card() -> bool:
+	return puzzle_card and _pending_card == league_sets.size() + pending_cards.size()
 
 ## PERF-8 (the owner's phone log, 2026-12-06: the browser lost the game's graphics
 ## three times in one run): the cards draw each League's trophy and room a few

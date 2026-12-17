@@ -85,8 +85,23 @@ func _ui12_menu() -> void:
 	# UI-15 (owner, 2026-11-18): the same menu as a match's, with Throw Settings and
 	# Sound & Effects as sibling pages whose Back returns here.
 	var entries: Array = scene.club_menu_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
-	_check(entries == ["How to Play", "Throw Settings", "Sound & Effects", "Graphics", "Player Data", "About", "Close"], "UI-15: the Clubhouse menu's entries (%s)" % str(entries))
-	await _tap(scene.club_menu_list.get_node("ClubOptions"))
+	_check(entries == ["How to Play", "Sound & Effects", "Game Settings", "Close"], "W19-13h: the Clubhouse menu's entries (%s)" % str(entries))
+	# W19-13h (owner, 2026-12-17): Throw Settings, Graphics, Manage Data and About on
+	# their own Game Settings page; each comes back to it, and its Back to the menu.
+	var settings: VBoxContainer = scene.club_settings_list
+	await _tap(scene.club_menu_list.get_node("ClubGameSettings"))
+	var choices: Array = settings.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
+	_check(scene.club_menu.visible and settings.visible and not scene.club_menu_list.visible and choices == ["Throw Settings", "Graphics", "Manage Data", "About", "Back"]
+		and settings.get_node("ClubOptions").has_focus(), "W19-13h: Game Settings offers Throw Settings, Graphics, Manage Data and About (%s)" % str(choices))
+	await _capture("game_settings")
+	await _action("ui_cancel")
+	_check(scene.club_menu_list.visible and not settings.visible and scene.club_menu_list.get_node("ClubGameSettings").has_focus(), "W19-13h: Escape on Game Settings returns to the menu's entries")
+	await _tap(scene.club_menu_list.get_node("ClubGameSettings"))
+	await _tap(settings.get_node("GameSettingsBack"))
+	_check(scene.club_menu_list.visible and not settings.visible and scene.club_menu_list.get_node("ClubGameSettings").has_focus() and scene.ui_sounds.last_kind == "back",
+		"W19-13h: Back on Game Settings returns to the menu, with the back sound")
+	await _tap(scene.club_menu_list.get_node("ClubGameSettings"))
+	await _tap(settings.get_node("ClubOptions"))
 	var options = scene.club_options
 	await process_frame
 	_check(not scene.club_menu.visible and options.is_open() and options.settings_panel.visible and not options.sound.panel.visible
@@ -98,8 +113,9 @@ func _ui12_menu() -> void:
 	options.settings_panel.sensitivity.value = 0.6
 	_check(is_equal_approx(float(scene.throw_settings.sensitivity), 0.6), "a setting changed in the Clubhouse is the session's")
 	await _tap(options.settings_panel.close)
-	_check(not options.is_open() and scene.club_menu.visible and scene.club_menu_list.get_node("ClubOptions").has_focus() and scene.ui_sounds.last_kind == "back",
-		"Back from Throw Settings returns to the Clubhouse menu, with the back sound")
+	_check(not options.is_open() and scene.club_menu.visible and settings.visible and settings.get_node("ClubOptions").has_focus() and scene.ui_sounds.last_kind == "back",
+		"Back from Throw Settings returns to Game Settings, with the back sound")
+	await _tap(settings.get_node("GameSettingsBack"))
 	await _tap(scene.club_menu_list.get_node("ClubSound"))
 	_check(not scene.club_menu.visible and options.sound.panel.visible and not options.settings_panel.visible, "Sound & Effects opens from the Clubhouse menu, on its own")
 	await _wait_for(func(): return is_equal_approx(scene.music_duck, 0.5), "the Clubhouse music eases down under Sound & Effects")
@@ -135,7 +151,8 @@ func _perf1_graphics() -> void:
 	_check(gfx.level("resolution") == "normal" and gfx.level("textures") == "normal" and not gfx.settings.perf_log and gfx.swapped == 0,
 		"PERF-1: Graphics starts at Normal, Normal, log off, and changes nothing")
 	await _tap(scene.club_menu_button)
-	await _tap(scene.club_menu_list.get_node("ClubGraphics"))
+	await _tap(scene.club_menu_list.get_node("ClubGameSettings"))
+	await _tap(scene.club_settings_list.get_node("ClubGraphics"))
 	await process_frame
 	_check(gfx.is_open() and not scene.club_menu.visible and gfx.resolution_choice.has_focus() and gfx.resolution_choice.selected == 1 and gfx.texture_choice.selected == 1,
 		"PERF-1: Graphics opens from the Clubhouse menu at Normal and Normal")
@@ -245,7 +262,8 @@ func _perf1_graphics() -> void:
 	await _tap(gfx.log_toggle)
 	_check(not gfx.settings.perf_log and not gfx.readout.visible and gfx.log_entries.is_empty(), "PERF-1: Clear empties the log; it turns off")
 	await _action("ui_cancel")
-	_check(not gfx.is_open() and scene.club_menu.visible and scene.club_menu_list.get_node("ClubGraphics").has_focus(), "PERF-1: Escape on Graphics goes back to the Clubhouse menu")
+	_check(not gfx.is_open() and scene.club_menu.visible and scene.club_settings_list.get_node("ClubGraphics").has_focus(), "PERF-1: Escape on Graphics goes back to Game Settings")
+	await _tap(scene.club_settings_list.get_node("GameSettingsBack"))
 	await _tap(scene.club_menu_list.get_node("CloseClubMenu"))
 
 ## UI-39 (owner, 2026-11-21): How to Play's Practice: the House Ball and ten Wood
@@ -300,7 +318,7 @@ func _ui24_how_to_play() -> void:
 	_check(Glossary.validate(Glossary.data()).is_empty(), "the glossary is valid: %s" % str(Glossary.validate(Glossary.data())))
 	await _tap(scene.club_menu_button)
 	var entries: Array = scene.club_menu_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
-	_check(entries == ["How to Play", "Throw Settings", "Sound & Effects", "Graphics", "Player Data", "About", "Close"] and scene.club_menu_list.get_node("ClubHowToPlay").has_focus(),
+	_check(entries == ["How to Play", "Sound & Effects", "Game Settings", "Close"] and scene.club_menu_list.get_node("ClubHowToPlay").has_focus(),
 		"the Clubhouse menu still leads with How to Play")
 	await _tap(scene.club_menu_list.get_node("ClubHowToPlay"))
 	var how: VBoxContainer = scene.club_how_list
