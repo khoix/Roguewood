@@ -3227,7 +3227,8 @@ func _second_roll_preview() -> Dictionary:
 
 func _show_roll_details() -> void:
 	if state == "aim" and _target_touch == -1 and not input_paused and roll_index == 2 and not _preview.is_empty():
-		roll_details.open(_preview, scored_frames[-1] if not scored_frames.is_empty() else {})
+		roll_details.make_tile = shop_panel._tile # the rack in the shop's tiles, as the Pins view
+		roll_details.open(_preview, scored_frames[-1] if not scored_frames.is_empty() else {}, _rack_entries(false) if run != null else [])
 
 ## The slip, rival and Charms panels (UI-2).
 func _refresh_panels() -> void:
