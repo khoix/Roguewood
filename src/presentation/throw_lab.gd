@@ -48,6 +48,7 @@ const Dressing = preload("res://src/presentation/live_dressing.gd")
 const AimOverlay = preload("res://src/presentation/aim_overlay.gd")
 const RollPreview = preload("res://src/rules/roll_preview.gd")
 const SecondRollDetails = preload("res://src/presentation/second_roll_details.gd")
+const AnchorPuzzle = preload("res://src/presentation/anchor_puzzle.gd")
 const MatchPanels = preload("res://src/presentation/match_panels.gd")
 const SettingsPanel = preload("res://src/presentation/throw_settings_panel.gd")
 const AssistPanel = preload("res://src/presentation/assist_panel.gd")
@@ -146,6 +147,7 @@ var alley: Node3D # UI-A8: the alley's structure around the lane (alley_interior
 var roll_details: SecondRollDetails
 var _preview_key: Array = []
 var _preview: Dictionary = {}
+var puzzle: AnchorPuzzle # W19-13e: Leave One Standing's panel, on Practice's lane
 var panels: Control # UI-2 match panels: slip, rival, Charms, fold toggles
 var regions: Dictionary = {} # UI-2 screen regions (MatchPanels.compute)
 var _ball_line := 0.0 # the aim layout's ball line (the roll view never moves the camera)
@@ -392,6 +394,15 @@ func _ready() -> void:
 	assist_panel.throw_requested.connect(_assist_throw)
 	assist_panel.preview_changed.connect(_assist_preview)
 	add_child(assist_panel)
+	if content.has("puzzle_record"):
+		var errors: Array[String] = run.place("charm.lone_survivor", 0, "charm:new")
+		if not errors.is_empty(): push_error("Puzzle setup: " + str(errors))
+		puzzle = AnchorPuzzle.new()
+		add_child(puzzle)
+		puzzle.load_record(content.puzzle_record)
+		# Reach the verified +0.11 line with keyboard controls.
+		assist_panel.position_slider.step = 0.01
+		assist_panel.target_slider.step = 0.01
 	shop_panel = ShopPanel.new()
 	shop_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shop_panel.offset_top = TOP_UI_HEIGHT + 84.0 # below the Division match bar
@@ -860,6 +871,7 @@ func _refresh_hand() -> void:
 	card_hand.position = rect.position
 	card_hand.custom_minimum_size = rect.size
 	card_hand.size = rect.size
+	if puzzle != null: puzzle.present(rect, state)
 
 func _effect_text(item: Dictionary) -> String:
 	return ScoreLog.item_text(item, _names)
@@ -1449,7 +1461,7 @@ func _score_frame() -> void:
 		career_graph.get("objectives", []))
 	if counted.counted:
 		_save_career()
-	var title := "Frame %d — %s" % [frame_number, String(result.category).capitalize()]
+	var title := "Frame %d — %s" % [1 if puzzle != null else frame_number, String(result.category).capitalize()]
 	scored_frames.append({"frame_number": frame_number, "match_number": match_number, "frame": built.frame, "result": result, "steps": steps,
 		"income": income, "grown": grown, "money": run.money, "banked": banked.score, "match_score": division.match_score, "match_over": outcome.over, "match_won": outcome.won,
 		"title": title})
@@ -1503,8 +1515,12 @@ func _frame_done() -> void:
 	state = "frame_done"
 	next_rack.text = "Next Rack"
 	if division.match_over() and practice_lane():
-		_practice_games.append(int(division.match_score))
-		next_rack.text = "Next Game"
+		if puzzle != null:
+			puzzle.finish(int(division.match_score))
+			next_rack.text = "Try Again"
+		else:
+			_practice_games.append(int(division.match_score))
+			next_rack.text = "Next Game"
 	elif division.match_over():
 		if division.outcome == "lost":
 			next_rack.text = "See Result"
@@ -2560,6 +2576,8 @@ func _over_ui(position: Vector2) -> bool:
 	if position.y < TOP_UI_HEIGHT:
 		return true
 	var global := get_global_transform() * position
+	if puzzle != null and puzzle.visible and puzzle.get_global_rect().has_point(global):
+		return true
 	for control in [settings_panel, assist_panel, next_rack, card_hand, shop_panel, inspector] + chrome + (hud.blocking_controls() if hud else []) + (panels.blocking_controls() if panels else []):
 		if control.visible and control.get_global_rect().has_point(global):
 			return true
@@ -2833,7 +2851,13 @@ func _refresh_hud() -> void:
 	var left: int = division.frames_left()
 	var frames := "%d frame%s left" % [left, "" if left == 1 else "s"]
 	var view := {"text": "", "badge": "", "rule_text": "", "frames": frames}
-	if practice_lane():
+	if puzzle != null:
+		view.title = "Leave One Standing"
+		view.short_title = view.title
+		view.score = "%s / %s" % [ScoreLog._n(shown), ScoreLog._n(AnchorPuzzle.GOAL)]
+		view.frames = "Try %d · Roll %d" % [match_number, roll_index]
+		view.text = "%s · %s · %s" % [view.title, view.score, view.frames]
+	elif practice_lane():
 		var best := practice_best()
 		view.text = "Practice · Game %d · Score %d · %s%s" % [match_number, shown, frames, (" · Best %d" % best) if best > 0 else ""]
 		view.title = "Practice · Game %d" % match_number
@@ -3245,7 +3269,9 @@ func _show_roll_details() -> void:
 ## The slip, rival and Charms panels (UI-2).
 func _refresh_panels() -> void:
 	if panels == null: return
-	panels.show_slip(total_score, division.match_marks, division.match_points, division.frames_per_match(), _second_roll_preview())
+	# W19-13e: the puzzle's slip shows this try's frame, not every try's total.
+	var slip_score: int = division.match_score if puzzle != null else total_score
+	panels.show_slip(slip_score, division.match_marks, division.match_points, division.frames_per_match(), _second_roll_preview())
 	panels.practice = practice_lane() # UI-39: no rival or Charms panel
 	if practice_lane() and not hud.money_hidden:
 		hud.money_hidden = true

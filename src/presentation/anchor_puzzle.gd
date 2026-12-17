@@ -1,0 +1,217 @@
+extends PanelContainer
+## Leave One Standing uses Practice's lane, physical rack and frame resolver.
+## The only durable state is today's local best, separate from the League saves.
+const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
+const Items = preload("res://src/presentation/item_assets.gd")
+const ScoreLog = preload("res://src/rules/score_log.gd")
+const ScorePanel = preload("res://src/presentation/score_panel.gd")
+const GOAL := 1000
+const DARK := Color(0.03, 0.05, 0.07, 0.7)
+const PLATE_INK := Color("1c140a")
+## W19-13e style check: the medal's plate colour (gold is the brass plate itself).
+const MEDALS := {"Gold": Color("e7bc70"), "Silver": Color("c9ced6"), "Bronze": Color("c98d5c")}
+
+var best := 0
+var hint_button: Button
+var hint: Control
+var _header: BoxContainer
+var _bonuses: BoxContainer
+var _status: Label # the status pill's left half: GOAL, SHORT or SOLVED
+var _headline: Label # its right half: the goal, the points short or the medal
+var _headline_pill: PanelContainer
+var _record: Label # the number on today's best plate
+var _hint_icon: TextureRect
+var _target := Vector2.ZERO # the size present() last asked for
+var _path := ""
+var _date := ""
+
+func _ready() -> void:
+	name = "AnchorPuzzle"
+	add_theme_stylebox_override("panel", UiTheme.frame("menu", 14, 12))
+	# A wrapped hint first measures itself narrow and tall; once it has its width the
+	# panel shrinks back to the size present() asked for instead of keeping that height.
+	minimum_size_changed.connect(func():
+		if _target != Vector2.ZERO: set_deferred("size", _target))
+	var body := VBoxContainer.new()
+	body.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(body)
+	body.add_theme_constant_override("separation", 8)
+	_header = BoxContainer.new()
+	_header.alignment = BoxContainer.ALIGNMENT_CENTER
+	_header.add_theme_constant_override("separation", 14)
+	body.add_child(_header)
+	_status_pill()
+	_best_plate()
+	_bonuses = BoxContainer.new()
+	_bonuses.add_theme_constant_override("separation", 10)
+	body.add_child(_bonuses)
+	_bonus("pin.anchor", "Anchor Pin · 10", "+3 Mult if standing")
+	_bonus("charm.lone_survivor", "Lone Survivor", "×3 Mult for 1 left")
+	_hint()
+	body.add_child(hint)
+	hint_button = Button.new()
+	hint_button.text = "Show Hint"
+	hint_button.custom_minimum_size.y = 50
+	hint_button.pressed.connect(func():
+		hint.visible = not hint.visible
+		_bonuses.visible = not hint.visible
+		hint_button.text = "Show Bonuses" if hint.visible else "Show Hint")
+	hint_button.hide()
+	body.add_child(hint_button)
+
+## GOAL | 1000, SHORT | 400 or SOLVED | SILVER, joined like the slip's frame pill.
+func _status_pill() -> void:
+	var joined := HBoxContainer.new()
+	joined.name = "PuzzleStatus"
+	joined.alignment = BoxContainer.ALIGNMENT_CENTER
+	joined.add_theme_constant_override("separation", 0)
+	_header.add_child(joined)
+	var plaque := ScorePanel._title_pill("StatusPlaque", DARK, true)
+	_status = _text("GOAL", 20, UiTheme.BRASS)
+	plaque.add_child(_status)
+	joined.add_child(plaque)
+	_headline_pill = ScorePanel._title_pill("StatusPill", UiTheme.IVORY, false)
+	_headline = _text("", 20, PLATE_INK)
+	_headline.name = "StatusValue"
+	_headline_pill.add_child(_headline)
+	joined.add_child(_headline_pill)
+
+## Today's best on the brass plate, its caption beside the number.
+func _best_plate() -> void:
+	var plate := PanelContainer.new()
+	plate.name = "BestPlate"
+	plate.size_flags_horizontal = SIZE_SHRINK_CENTER
+	plate.size_flags_vertical = SIZE_SHRINK_CENTER
+	plate.add_theme_stylebox_override("panel", ScorePanel.plate_style())
+	_header.add_child(plate)
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 6)
+	plate.add_child(line)
+	var caption := _text("BEST TODAY", 14, Color(PLATE_INK, 0.75))
+	caption.size_flags_vertical = SIZE_SHRINK_END
+	line.add_child(caption)
+	_record = _text("0", 24, PLATE_INK)
+	_record.name = "BestValue"
+	line.add_child(_record)
+
+## The hint sits in the log's inset beside the Anchor's art, in place of the bonuses.
+func _hint() -> void:
+	var inset := PanelContainer.new()
+	inset.name = "PuzzleHint"
+	inset.add_theme_stylebox_override("panel", ScorePanel.inset_style(10))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	inset.add_child(row)
+	var icon := TextureRect.new()
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(44, 66)
+	icon.texture = Items.small_icon("pin.anchor")
+	row.add_child(icon)
+	_hint_icon = icon
+	var lines := VBoxContainer.new()
+	lines.size_flags_horizontal = SIZE_EXPAND_FILL
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines.add_theme_constant_override("separation", 2)
+	row.add_child(lines)
+	for text in ["A Perfect strike scores 900.", "Start on the left · Leave only the Anchor, back right."]:
+		var line := _line(lines, text, UiTheme.IVORY, 19)
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	inset.hide()
+	hint = inset
+
+func _set_status(word: String, value: String, fill: Color) -> void:
+	_status.text = word
+	_headline.text = value
+	(_headline_pill.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = fill
+
+func _text(value: String, pixels: int, ink: Color) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", pixels)
+	label.add_theme_color_override("font_color", ink)
+	return label
+
+func _line(parent: Container, value: String, color: Color, pixels: int) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.size_flags_horizontal = SIZE_EXPAND_FILL
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_font_size_override("font_size", pixels)
+	parent.add_child(label)
+	return label
+
+func _bonus(id: String, title: String, rule: String) -> void:
+	var tile := PanelContainer.new()
+	tile.size_flags_horizontal = SIZE_EXPAND_FILL
+	tile.add_theme_stylebox_override("panel", UiTheme.frame("hud", 8, 8))
+	_bonuses.add_child(tile)
+	var row := VBoxContainer.new()
+	row.add_theme_constant_override("separation", 0)
+	tile.add_child(row)
+	var icon := TextureRect.new()
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(66, 66)
+	icon.texture = Items.small_icon(id)
+	row.add_child(icon)
+	_line(row, title, UiTheme.BRASS, 20)
+	_line(row, rule, UiTheme.IVORY, 18)
+
+func load_record(path: String) -> void:
+	_path = path
+	_date = Time.get_date_string_from_system()
+	var saved := ConfigFile.new()
+	if saved.load(_path) == OK and saved.get_value("best", "date", "") == _date:
+		best = int(saved.get_value("best", "score", 0))
+
+func finish(score: int) -> void:
+	_today()
+	if score < GOAL:
+		_set_status("SHORT", ScoreLog._n(GOAL - score), ScorePanel.MULT_INK)
+		hint_button.show()
+	else:
+		var medal := _medal(score)
+		_set_status("SOLVED", medal.to_upper(), MEDALS[medal])
+		hint_button.hide()
+		hint_button.text = "Show Hint"
+		hint.hide()
+		_bonuses.show()
+	if score > best:
+		best = score
+		var saved := ConfigFile.new()
+		saved.set_value("best", "date", _date)
+		saved.set_value("best", "score", best)
+		if saved.save(_path) != OK:
+			push_warning("Could not store today's puzzle score")
+
+func _medal(score: int) -> String:
+	if score >= 1500: return "Gold"
+	if score >= 1200: return "Silver"
+	return "Bronze"
+
+func _today() -> void:
+	var today := Time.get_date_string_from_system()
+	if today != _date:
+		_date = today
+		best = 0
+
+func present(rect: Rect2, state: String) -> void:
+	visible = state in ["aim", "frame_done"]
+	if not visible: return
+	_today()
+	if state == "aim":
+		_set_status("GOAL", "%s IN ONE FRAME" % ScoreLog._n(GOAL), UiTheme.IVORY)
+	_record.text = ScoreLog._n(best)
+	var stack := rect.size.x < 448.0
+	_header.vertical = stack
+	_bonuses.vertical = stack
+	_hint_icon.visible = not stack # the side column keeps its width for the words
+	_target = Vector2(rect.size.x, minf(rect.size.y, 428.0 if stack else 300.0))
+	size = _target
+	position = rect.position
