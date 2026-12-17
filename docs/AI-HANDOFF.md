@@ -344,7 +344,7 @@ Base: main after the "Wave 19 closed" merge; branch `claude/roguewood-wave20` (D
 ## Wave 19 close
 - **Wave 19 closed** (Claude, 2026-12-17), on `claude/roguewood-wave19` after PR #152:
   - **Codex's branch:** nothing new to merge (`codex/roguewood-build` at `251ef3f`, 2026-12-05, already in).
-  - **PR "Wave 19 closed"** (docs only; the last code commit `4445768`, W19-13h, passed CI #899): **open**, awaiting the owner's merge. No Wave 20 work is pushed until it merges.
+  - **PR #153, "Wave 19 closed"** (docs only; the last code commit `4445768`, W19-13h, passed CI #899): **open**, awaiting the owner's merge. No Wave 20 work is pushed until it merges.
   - **Full local matrix: 509 of 509 PASS** (2026-12-17; 284 test-minutes; on `6fe4528`, W19-13f). `export` passed here too: this container now has the Linux export template that Wave 18's matrix lacked. W19-13h, the one code change after it (the Clubhouse menu and Puzzle Challenge's card), was checked by the journeys it touches and CI's full run.
   - **Done in Wave 19:**
     - the Spectral League live and complete, one PR per item (W19-2 to W19-13): the spec; Charm Freeze, Silence and Fading with the Mirror Line and the Ghost Line; the item primitives; 30 items in the unlock spine, three batches and Spectral's own ideas (W19-9a); effects and sound; 18 celebrations and 3 stings; go-live with J22L05 and J22L05ART; the Spectral and Séance Kits; Nano art packs 1 and 2;
