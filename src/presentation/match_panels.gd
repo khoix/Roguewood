@@ -1,7 +1,7 @@
 extends Control
 ## UI-2: the approved match screen (docs/art/ui/UI-A1.md, "Wave 10 layout revision —
 ## UI-A1-C"). Computes the screen regions for both orientations and owns the
-## panels that only show information: the last-frame slip, the rival panel and the
+## panels that only show information: the score slip, the rival panel and the
 ## Charms row, plus the two fold toggles that narrow landscape screens use.
 ## A view only: the lab supplies every value.
 const SecondRollSlip = preload("res://src/presentation/second_roll_slip.gd")
@@ -16,6 +16,12 @@ const PORTRAIT_MARGIN := 12.0
 const BALL_AT := 0.667 # of the lane region's height
 const BALL_AT_PORTRAIT := 0.76
 const INK := Color("101820")
+## W19-13 (owner's phone check, 2026-12-17: "show the run score so far"; look E without
+## the pill colours): the slip is a scoresheet: the run score, then this match's frame
+## boxes, each with its mark (X, /, the pins down) and its banked points.
+const SLIP_BROWN := Color("6b4f2a")
+const SLIP_PAPER := Color("fbf1dc")
+const SLIP_RUST := Color("993d12")
 ## UI-5: the session menu button. UI-8 (owner's play notes, 2026-11-15): it sits
 ## inside the top bar's top-right corner, so the bar spans the screen; the bar's top
 ## row keeps MENU_ROOM clear for it (DivisionHud.menu_room).
@@ -28,7 +34,12 @@ const LANDSCAPE_TOP := 16.0
 signal fold_changed
 
 var slip: PanelContainer
-var slip_text: Label
+var slip_card: BoxContainer # the run score, then the frame boxes (W19-13)
+var slip_heading: Label
+var slip_total: Label
+var slip_frames: HBoxContainer
+var _slip_args: Dictionary = {} # the last show_slip, redrawn when the layout changes
+var _slip_drawn := ""
 var second_roll: SecondRollSlip
 var rival: PanelContainer
 var rival_portrait: TextureRect
@@ -56,8 +67,8 @@ func _ready() -> void:
 	name = "MatchPanels"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slip = _panel("LastFrameSlip", "slip")
-	slip_text = _text(slip, "SlipText", INK)
+	slip = _panel("ScoreSlip", "slip")
+	_build_slip_card()
 	second_roll = SecondRollSlip.new()
 	slip.add_child(second_roll)
 	rival = _panel("RivalPanel", "panel")
@@ -259,11 +270,9 @@ func apply(layout: Dictionary, playing: bool) -> void:
 	if _strip is FlowContainer:
 		_strip.alignment = FlowContainer.ALIGNMENT_CENTER if portrait else FlowContainer.ALIGNMENT_BEGIN
 	rival_portrait.custom_minimum_size = Vector2(34, 34) if portrait else Vector2(64, 64)
-	slip_text.add_theme_font_size_override("font_size", 18 if portrait else 20)
 	rival_text.add_theme_font_size_override("font_size", 15 if portrait else 18)
-	slip_text.max_lines_visible = 2 if portrait else 4
 	rival_text.max_lines_visible = 2 if portrait else 4
-	slip_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if portrait else HORIZONTAL_ALIGNMENT_LEFT
+	_draw_slip() # a rotation redraws the slip for its new room
 
 func _place(control: Control, rect: Rect2) -> void:
 	control.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -271,20 +280,123 @@ func _place(control: Control, rect: Rect2) -> void:
 	control.size = rect.size
 	control.custom_minimum_size = rect.size
 
-## The last banked frame, or a note that none is banked yet.
-func show_slip(result: Dictionary, total: int, preview: Dictionary = {}) -> void:
+## The run score so far and the current match's frames: `marks` and `points` are the
+## banked frames' marks and points (DivisionRun.match_marks, match_points), `per` the
+## match's frames. A second roll's preview takes the slip's place while it is aimed.
+func show_slip(total: int, marks: Array, points: Array, per: int, preview: Dictionary = {}) -> void:
 	second_roll.show_preview(preview)
-	slip_text.visible = preview.is_empty()
-	if not preview.is_empty(): return
-	if result.is_empty():
-		slip_text.text = "No frame yet" if regions.get("portrait", true) else "LAST FRAME\nNone banked yet"
-		return
-	# A restored frame keeps only its banked score and category, not the chain.
-	var chain := "%s × %s = %s" % [_n(result.pin_value), _n(result.mult), _n(result.score)] if result.has("pin_value") and result.has("mult") else "Banked %s" % _n(result.get("score", 0))
-	if regions.get("portrait", true):
-		slip_text.text = chain
-	else:
-		slip_text.text = "LAST FRAME · %s\n%s\nTotal %s" % [String(result.get("category", "")).to_upper(), chain, _n(total)]
+	slip_card.visible = preview.is_empty()
+	_slip_args = {"total": total, "marks": marks.duplicate(), "points": points.duplicate(), "per": maxi(per, 1)}
+	_draw_slip()
+
+func _build_slip_card() -> void:
+	slip_card = BoxContainer.new()
+	slip_card.name = "SlipCard"
+	slip_card.alignment = BoxContainer.ALIGNMENT_CENTER
+	slip_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slip_card.add_theme_constant_override("separation", 8)
+	slip.add_child(slip_card)
+	var score := VBoxContainer.new()
+	score.name = "RunScore"
+	score.alignment = BoxContainer.ALIGNMENT_CENTER
+	score.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	score.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	score.add_theme_constant_override("separation", -4)
+	slip_card.add_child(score)
+	slip_heading = _slip_label("RunScoreHeading", SLIP_BROWN)
+	slip_heading.text = "RUN SCORE"
+	score.add_child(slip_heading)
+	slip_total = _slip_label("RunScoreTotal", INK)
+	score.add_child(slip_total)
+	slip_frames = HBoxContainer.new()
+	slip_frames.name = "FrameBoxes"
+	slip_frames.alignment = BoxContainer.ALIGNMENT_CENTER
+	slip_frames.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slip_frames.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slip_card.add_child(slip_frames)
+
+func _slip_label(node_name: String, color: Color) -> Label:
+	var label := Label.new()
+	label.name = node_name
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_constant_override("outline_size", 0)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+## One frame's box: paper with a brown rule, the mark at its top right, the points below.
+func _frame_box() -> PanelContainer:
+	var box := PanelContainer.new()
+	box.name = "Frame%d" % (slip_frames.get_child_count() + 1)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var style := StyleBoxFlat.new()
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(3)
+	style.set_content_margin_all(1)
+	box.add_theme_stylebox_override("panel", style)
+	var column := VBoxContainer.new()
+	column.name = "Column"
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(column)
+	column.add_child(_slip_label("Mark", SLIP_BROWN))
+	column.add_child(_slip_label("Points", INK))
+	slip_frames.add_child(box)
+	return box
+
+## Draws the slip for its room: portrait puts the run score left of the boxes,
+## landscape above them; numbers shrink to fit (a long run total, a big frame).
+func _draw_slip() -> void:
+	if _slip_args.is_empty() or not regions.has("slip"): return
+	var portrait: bool = regions.get("portrait", true)
+	var room: Vector2 = regions.slip.size - slip.get_theme_stylebox("panel").get_minimum_size()
+	var key := str([_slip_args, portrait, room])
+	if key == _slip_drawn: return
+	_slip_drawn = key
+	var per: int = _slip_args.per
+	var marks: Array = _slip_args.marks
+	var points: Array = _slip_args.points
+	var gap := 2.0 if portrait else 8.0
+	var box := Vector2(42, 42) if portrait else Vector2(64, 64)
+	# Portrait keeps at least 90 px for the run score beside the boxes.
+	var box_room := (room.x - 8.0 - 90.0) if portrait else room.x
+	box.x = minf(box.x, floorf((box_room - gap * (per - 1)) / per))
+	slip_card.vertical = not portrait
+	slip_frames.add_theme_constant_override("separation", int(gap))
+	slip_heading.add_theme_font_size_override("font_size", 12 if portrait else 16)
+	slip_total.text = _n(_slip_args.total)
+	var score_room := (room.x - 8.0 - (box.x * per + gap * (per - 1))) if portrait else room.x
+	_fit(slip_total, 26 if portrait else 38, score_room)
+	while slip_frames.get_child_count() < per:
+		_frame_box()
+	for i in slip_frames.get_child_count():
+		var cell: PanelContainer = slip_frames.get_child(i)
+		cell.visible = i < per
+		if i >= per: continue
+		var played := i < marks.size()
+		var style: StyleBoxFlat = cell.get_theme_stylebox("panel")
+		style.bg_color = SLIP_PAPER if played else Color(SLIP_PAPER, 0.0)
+		style.border_color = Color(SLIP_BROWN, 1.0 if played else 0.45)
+		cell.custom_minimum_size = box
+		var column: VBoxContainer = cell.get_node("Column")
+		column.add_theme_constant_override("separation", -4)
+		var mark: Label = column.get_node("Mark")
+		var pts: Label = column.get_node("Points")
+		mark.text = String(marks[i]) if played else str(i + 1)
+		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if played else HORIZONTAL_ALIGNMENT_CENTER
+		mark.add_theme_color_override("font_color", (SLIP_RUST if mark.text in ["X", "/"] else SLIP_BROWN) if played else Color(SLIP_BROWN, 0.5))
+		mark.add_theme_font_size_override("font_size", 13 if portrait else 18)
+		pts.text = _n(points[i]) if played and i < points.size() else "" # a save from before W19-13 kept only marks
+		_fit(pts, 20 if portrait else 28, box.x - 4.0)
+
+## Sets `label`'s font size to `size`, or smaller until its text fits `width`.
+func _fit(label: Label, size: int, width: float) -> void:
+	var font := label.get_theme_font("font")
+	while size > 9 and font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width:
+		size -= 1
+	label.add_theme_font_size_override("font_size", size)
 
 ## The match's rival and rule; practice and early matches name the boss to come.
 ## The rival's latest line (show_quote) follows in landscape.

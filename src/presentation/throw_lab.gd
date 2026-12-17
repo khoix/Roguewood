@@ -3238,8 +3238,7 @@ func _show_roll_details() -> void:
 ## The slip, rival and Charms panels (UI-2).
 func _refresh_panels() -> void:
 	if panels == null: return
-	var last: Dictionary = scored_frames[-1].result if not scored_frames.is_empty() else {}
-	panels.show_slip(last, total_score, _second_roll_preview())
+	panels.show_slip(total_score, division.match_marks, division.match_points, division.frames_per_match(), _second_roll_preview())
 	panels.practice = practice_lane() # UI-39: no rival or Charms panel
 	if practice_lane() and not hud.money_hidden:
 		hud.money_hidden = true

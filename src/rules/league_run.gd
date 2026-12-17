@@ -24,6 +24,10 @@ var match_score: int:
 	get: return active.match_score
 var frames_played: int:
 	get: return active.frames_played
+var match_marks: Array:
+	get: return active.match_marks
+var match_points: Array:
+	get: return active.match_points
 var started: int:
 	get: return active.started
 var match_index: int:
