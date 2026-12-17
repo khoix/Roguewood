@@ -378,8 +378,11 @@ try {
   // DATA-1 (owner, 2026-12-04): Menu > Player Data. Export is a browser download;
   // Import opens the browser's file picker, says what the file holds, and Replace
   // My Data makes it this game's (here a copy with its run count changed to 7).
+  // W19-13h: Manage Data (was Player Data) is on the menu's Game Settings page.
   await click(second.s.menu.at);
-  s = await waitFor((s) => s.data && s.data.entry.visible, "the Clubhouse menu lists Player Data", 15000);
+  s = await waitFor((s) => s.data && s.data.settings.visible, "the Clubhouse menu lists Game Settings", 15000);
+  await click(s.data.settings.at);
+  s = await waitFor((s) => s.data.entry.visible && s.data.entry.text === "Manage Data", "Game Settings lists Manage Data", 15000);
   await click(s.data.entry.at);
   s = await waitFor((s) => s.data.export.visible, "the Player Data page", 15000);
   await page.screenshot({ path: path.join(outDir, "web_player_data.png") });
@@ -489,7 +492,9 @@ try {
   // build and checks the server as it opens; Update Now reloads into the server's build.
   const short = (stamp) => stamp.split("-").slice(0, -1).join("-");
   await click(steady.s.menu.at);
-  s = await waitFor((s) => s.about && s.about.entry.visible, "the Clubhouse menu lists About", 15000);
+  s = await waitFor((s) => s.about && s.about.settings.visible, "the Clubhouse menu lists Game Settings", 15000);
+  await click(s.about.settings.at);
+  s = await waitFor((s) => s.about.entry.visible, "Game Settings lists About", 15000);
   await click(s.about.entry.at);
   s = await waitFor((s) => s.about.shown && s.about.action.text === "Update Now", "About finds the newer build", 15000);
   await page.screenshot({ path: path.join(outDir, "web_about_update.png") });
@@ -509,7 +514,9 @@ try {
   check(updatedTo.build === ahead && updatedTo.stale === `${next} -> ${ahead}` && navigations === 1 && s.runs === 7,
     `ABOUT-1: Update Now reloads once into the server's build, keeping the player's data (${JSON.stringify(updatedTo)}, ${navigations} loads, ${s.runs} runs)`);
   await click(s.menu.at);
-  s = await waitFor((s) => s.about && s.about.entry.visible, "the menu again", 15000);
+  s = await waitFor((s) => s.about && s.about.settings.visible, "the menu again", 15000);
+  await click(s.about.settings.at);
+  s = await waitFor((s) => s.about.entry.visible, "Game Settings again", 15000);
   await click(s.about.entry.at);
   s = await waitFor((s) => s.about.shown && s.about.status === "You have the latest version.", "About after the update", 15000);
   check(s.about.version === "abc1234" && s.about.action.text === "Check Again" && s.about.last === `${short(next)} → abc1234`,

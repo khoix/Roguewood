@@ -93,6 +93,7 @@ var club_options: ClubOptions
 ## UI-24 (owner, 2026-11-19): How to Play offers a choice, the tutorial or Talk the
 ## Talk (the words the game uses, with pictures), on a second page of the menu sheet.
 var club_how_list: VBoxContainer
+var club_settings_list: VBoxContainer # W19-13h: the menu's Game Settings page
 ## DATA-1: the menu's Player Data page, its file layer and an import waiting to be confirmed.
 var club_data_list: VBoxContainer
 ## ABOUT-1: the menu's About page (version details and the update check).
@@ -675,28 +676,20 @@ func _build_club_menu() -> void:
 	# UI-13: the tutorial, any time; UI-24: beside Talk the Talk, on How to Play's page.
 	var how := _button(club_menu_list, "How to Play", "ClubHowToPlay", 320)
 	how.pressed.connect(show_how_to_play)
-	for entry in [["Throw Settings", "ClubOptions", "throw"], ["Sound & Effects", "ClubSound", "sound"], ["Graphics", "ClubGraphics", "graphics"]]:
-		var page: String = entry[2]
-		var button := _button(club_menu_list, entry[0], entry[1], 320)
-		button.pressed.connect(func():
-			club_menu.hide()
-			if page == "graphics":
-				graphics().open(func():
-					if screen != "menu": return
-					club_menu.show()
-					club_menu_list.get_node("ClubGraphics").grab_focus())
-			else: club_options.open(page))
+	_button(club_menu_list, "Sound & Effects", "ClubSound", 320).pressed.connect(func():
+		club_menu.hide()
+		club_options.open("sound"))
 	if content.id in ContentSet.LEAGUES:
-		_button(club_menu_list, "Puzzle", "ClubPuzzle", 320).pressed.connect(func():
+		_button(club_menu_list, "Puzzle Challenge", "ClubPuzzle", 320).pressed.connect(func():
 			close_club_menu()
 			start_puzzle())
-	var data_button := _button(club_menu_list, "Player Data", "ClubPlayerData", 320)
-	data_button.pressed.connect(show_player_data)
-	var about_button := _button(club_menu_list, "About", "ClubAbout", 320)
-	about_button.pressed.connect(show_about)
+	# W19-13h (owner, 2026-12-17): "Throw Settings, Graphics, Player Data, and About
+	# should go under a new "Game Settings" menu option."
+	_button(club_menu_list, "Game Settings", "ClubGameSettings", 320).pressed.connect(func(): show_game_settings())
 	var close_button := _button(club_menu_list, "Close", "CloseClubMenu", 320)
 	close_button.pressed.connect(close_club_menu)
 	_build_how_to_play(sheet)
+	_build_game_settings(sheet)
 	_build_player_data(sheet)
 	club_about = AboutPage.new()
 	club_about.make_button = _button
@@ -705,8 +698,7 @@ func _build_club_menu() -> void:
 	club_about.hide()
 	sheet.add_child(club_about)
 	club_about.back_pressed.connect(func():
-		_show_club_entries()
-		club_menu_list.get_node("ClubAbout").grab_focus())
+		show_game_settings("ClubAbout"))
 	club_about.updating.connect(save_settings)
 	club_options = ClubOptions.new()
 	club_options.settings = throw_settings
@@ -714,7 +706,43 @@ func _build_club_menu() -> void:
 	club_options.closed.connect(func(page: String):
 		if screen != "menu": return
 		club_menu.show()
-		club_menu_list.get_node("ClubSound" if page == "sound" else "ClubOptions").grab_focus())
+		if page == "sound": club_menu_list.get_node("ClubSound").grab_focus()
+		else: show_game_settings("ClubOptions"))
+
+## W19-13h: the menu's Game Settings page: Throw Settings, Graphics, Manage Data
+## (DATA-1's page) and About (ABOUT-1's); each returns here, and Back to the menu.
+func _build_game_settings(sheet: Control) -> void:
+	club_settings_list = VBoxContainer.new()
+	club_settings_list.name = "GameSettings"
+	club_settings_list.add_theme_constant_override("separation", 10)
+	club_settings_list.hide()
+	sheet.add_child(club_settings_list)
+	var heading := Label.new()
+	heading.text = "Game Settings"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 30)
+	club_settings_list.add_child(heading)
+	_button(club_settings_list, "Throw Settings", "ClubOptions", 320).pressed.connect(func():
+		club_menu.hide()
+		club_options.open("throw"))
+	_button(club_settings_list, "Graphics", "ClubGraphics", 320).pressed.connect(func():
+		club_menu.hide()
+		graphics().open(func():
+			if screen != "menu": return
+			club_menu.show()
+			show_game_settings("ClubGraphics")))
+	_button(club_settings_list, "Manage Data", "ClubPlayerData", 320).pressed.connect(show_player_data)
+	_button(club_settings_list, "About", "ClubAbout", 320).pressed.connect(show_about)
+	_button(club_settings_list, "Back", "GameSettingsBack", 320).pressed.connect(func():
+		_show_club_entries()
+		club_menu_list.get_node("ClubGameSettings").grab_focus())
+
+## The Game Settings page, its focus on `focus` (Throw Settings by default).
+func show_game_settings(focus: String = "ClubOptions") -> void:
+	_show_club_entries()
+	club_menu_list.hide()
+	club_settings_list.show()
+	club_settings_list.get_node(focus).grab_focus()
 
 ## UI-24: How to Play's page in the menu sheet: Play Tutorial (the practice lane,
 ## UI-13) or Talk the Talk (GlossaryPage); Back returns to the menu's entries.
@@ -765,7 +793,7 @@ func _build_player_data(sheet: Control) -> void:
 	club_data_list.hide()
 	sheet.add_child(club_data_list)
 	var heading := Label.new()
-	heading.text = "Player Data"
+	heading.text = "Manage Data"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size", 30)
 	club_data_list.add_child(heading)
@@ -795,8 +823,7 @@ func _build_player_data(sheet: Control) -> void:
 	club_data_list.move_child(data_status, about.get_index() + 1) # what happened, read before the buttons
 	var back_button := _button(club_data_list, "Back", "PlayerDataBack", 320)
 	back_button.pressed.connect(func():
-		_show_club_entries()
-		club_menu_list.get_node("ClubPlayerData").grab_focus())
+		show_game_settings("ClubPlayerData"))
 	data_files = DataFiles.new()
 	data_files.name = "DataFiles"
 	add_child(data_files)
@@ -817,7 +844,7 @@ func _data_caption(text: String) -> Label:
 	return caption
 
 func show_player_data() -> void:
-	club_menu_list.hide()
+	club_settings_list.hide()
 	_data_reset()
 	club_data_list.show()
 	club_data_list.get_node("ExportPlayerData").grab_focus()
@@ -922,11 +949,12 @@ func how_to_play_back() -> void:
 
 ## ABOUT-1: the About page, which checks for a newer build as it opens.
 func show_about() -> void:
-	club_menu_list.hide()
+	club_settings_list.hide()
 	club_about.open()
 
 func _show_club_entries() -> void:
 	club_how_list.hide()
+	if club_settings_list != null: club_settings_list.hide()
 	if club_about != null: club_about.close()
 	if club_data_list != null:
 		club_data_list.hide()
@@ -1022,6 +1050,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif club_menu != null and club_menu.visible and club_how_list.visible and event.is_action_pressed("ui_cancel"):
 		how_to_play_back() # UI-24: How to Play's page goes back to the menu's entries
+		get_viewport().set_input_as_handled()
+	elif club_menu != null and club_menu.visible and club_settings_list.visible and event.is_action_pressed("ui_cancel"):
+		_show_club_entries() # W19-13h: Game Settings goes back to the menu's entries
+		club_menu_list.get_node("ClubGameSettings").grab_focus()
+		get_viewport().set_input_as_handled()
+	elif club_menu != null and club_menu.visible and (club_data_list.visible or club_about.visible) and event.is_action_pressed("ui_cancel"):
+		show_game_settings("ClubPlayerData" if club_data_list.visible else "ClubAbout") # and its pages to Game Settings
 		get_viewport().set_input_as_handled()
 	elif club_menu != null and club_menu.visible and event.is_action_pressed("ui_cancel"):
 		close_club_menu()

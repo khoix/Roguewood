@@ -138,7 +138,8 @@ func _run() -> void:
 	await _settle()
 	await _capture("club_menu")
 	for page in ["throw", "sound"]:
-		await _press(scene.club_menu_list.get_node("ClubSound" if page == "sound" else "ClubOptions"))
+		if page == "throw": await _press(scene.club_menu_list.get_node("ClubGameSettings")) # W19-13h
+		await _press(scene.club_menu_list.get_node("ClubSound") if page == "sound" else scene.club_settings_list.get_node("ClubOptions"))
 		await _settle()
 		await _capture("club_" + page)
 		scene.club_options.go_back()

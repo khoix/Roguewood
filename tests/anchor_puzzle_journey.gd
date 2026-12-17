@@ -8,8 +8,16 @@ func _leave() -> void:
 	await _focus_accept(scene.confirm.confirm_button)
 	await _wait_for(func(): return scene.screen == "menu", "return to Clubhouse")
 
+var _menu_seen := false
+
 func _puzzle() -> void:
 	await _focus_accept(scene.club_menu_button)
+	if not _menu_seen: # W19-13h (owner, 2026-12-17): "Change "Puzzle" to "Puzzle Challenge"."
+		_menu_seen = true
+		var entries: Array = scene.club_menu_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
+		_check(entries == ["How to Play", "Sound & Effects", "Puzzle Challenge", "Game Settings", "Close"], "W19-13h: the League Clubhouse's menu (%s)" % str(entries))
+		for i in 3: await process_frame
+		await _capture("club_menu")
 	await _focus_accept(scene.club_menu_list.get_node("ClubPuzzle"))
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "puzzle ready")
 	lab = scene.lab

@@ -74,7 +74,9 @@ func _badge_check(logo: TextureRect, badge: Label, where: String) -> void:
 func _open_about() -> void:
 	await _tap(scene.club_menu_button)
 	await _wait_for(func(): return scene.club_menu.visible, "the Clubhouse menu")
-	var entry: Button = scene.club_menu_list.get_node("ClubAbout")
+	await _tap(scene.club_menu_list.get_node("ClubGameSettings")) # W19-13h: under Game Settings
+	await _wait_for(func(): return scene.club_settings_list.visible, "the Game Settings page")
+	var entry: Button = scene.club_settings_list.get_node("ClubAbout")
 	# The menu's entries are laid out a frame after it shows; a player taps what is drawn.
 	var last := [Rect2()]
 	await _wait_for(func():
@@ -108,8 +110,8 @@ func _unstamped() -> void:
 	_check(_on_screen(page), "the page fits in portrait")
 	await _capture("about_native")
 	await _action("ui_accept")
-	await _wait_for(func(): return scene.club_menu_list.visible and not page.visible, "Back to the menu")
-	_check(scene.club_menu_list.get_node("ClubAbout").has_focus(), "Back returns to the menu with About focused")
+	await _wait_for(func(): return scene.club_settings_list.visible and not page.visible, "Back to Game Settings")
+	_check(scene.club_settings_list.get_node("ClubAbout").has_focus(), "Back returns to Game Settings with About focused")
 	scene.close_club_menu()
 
 func _stamped() -> void:
@@ -151,10 +153,16 @@ func _stamped() -> void:
 	await _capture("about_landscape")
 	page.back.grab_focus()
 	await _action("ui_accept")
-	await _wait_for(func(): return scene.club_menu_list.visible, "Back to the menu, in landscape")
+	await _wait_for(func(): return scene.club_settings_list.visible, "Back to Game Settings, in landscape")
 	var view: Rect2 = scene.get_viewport_rect()
+	var back: Button = scene.club_settings_list.get_node("GameSettingsBack")
+	_check(view.encloses(scene.club_settings_list.get_node("ClubOptions").get_global_rect()) and view.encloses(back.get_global_rect()),
+		"Game Settings, About included, fits in landscape (Back at %s)" % str(back.get_global_rect()))
+	await _capture("game_settings_landscape")
+	await _action("ui_cancel")
+	await _wait_for(func(): return scene.club_menu_list.visible, "Back to the menu, in landscape")
 	var close: Button = scene.club_menu_list.get_node("CloseClubMenu")
 	_check(view.encloses(scene.club_menu_list.get_node("ClubHowToPlay").get_global_rect()) and view.encloses(close.get_global_rect()),
-		"the menu, About included, fits in landscape (Close at %s)" % str(close.get_global_rect()))
+		"the menu fits in landscape (Close at %s)" % str(close.get_global_rect()))
 	scene.close_club_menu()
 	root.size = PORTRAIT
