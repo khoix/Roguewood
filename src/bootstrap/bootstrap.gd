@@ -4,6 +4,7 @@ const ThrowLab = preload("res://src/presentation/throw_lab.gd")
 const SaveStore = preload("res://src/persistence/save_store.gd")
 const Snapshot = preload("res://src/persistence/attempt_snapshot.gd")
 const WebQA = preload("res://src/platform/web_qa.gd")
+const LeaguePacks = preload("res://src/platform/league_packs.gd")
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const CareerProfile = preload("res://src/persistence/career_profile.gd")
 const Contracts = preload("res://src/contracts/contracts.gd")
@@ -1126,6 +1127,20 @@ func new_run_seed() -> int:
 ## attempt 1 again; Retry and New Attempt begin the next one.
 ## A saved payload resumes that attempt instead of starting fresh.
 func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
+	# W19-13f (Astra's PACK-B pilot): a Web export built with ROGUEWOOD_NEON_PACK=1 keeps
+	# Neon's room and rivals in their own pack, fetched, checked and mounted here.
+	if LeaguePacks.needed(content.id):
+		if has_node("GettingLeague"): return
+		clubhouse.hide()
+		club_menu_button.hide()
+		var pack := LeaguePacks.new()
+		pack.name = "GettingLeague"
+		add_child(pack)
+		var available: bool = await pack.prepare()
+		pack.queue_free()
+		if not available:
+			_show_menu()
+			return
 	_stop_clubhouse_music()
 	var run_seed := attempt
 	if saved.is_empty() and random_runs and content.id not in ["campaign", "tutorial", "practice"]:
@@ -1466,6 +1481,11 @@ const ROOM_SIDE := 768
 static var _card_copies := {}
 static func _card_art(path: String, side: int) -> Texture2D:
 	if _card_copies.has(path): return _card_copies[path]
+	# W19-13f: a Web export carries the carousel's room and trophy baked small.
+	var preview := preload("res://src/platform/web_art.gd").preview(path)
+	if preview != null:
+		_card_copies[path] = preview
+		return preview
 	if not ResourceLoader.exists(path): return null
 	var made: Texture2D = preload("res://src/presentation/item_assets.gd").shrink(load(path) as Texture2D, side)
 	_card_copies[path] = made

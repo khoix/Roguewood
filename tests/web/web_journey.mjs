@@ -63,6 +63,27 @@ async function waitFor(pred, label, ms = 60000) {
 }
 const click = async (at) => { await page.mouse.click(at[0], at[1]); };
 
+// W19-13f (Astra): browser-reported bytes of completed page requests. Cached responses
+// can carry a nonzero body size but transfer no bytes, so both are kept.
+const transfers = {};
+async function measure(stage) {
+  const result = await page.evaluate(() => {
+    const entries = [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")];
+    const files = entries.filter(e => e.name.startsWith(location.origin + "/")).map(e => ({
+      path: new URL(e.name).pathname, transfer: e.transferSize,
+      encoded: e.encodedBodySize, decoded: e.decodedBodySize, endMs: Math.round(e.responseEnd),
+    }));
+    return { elapsedMs: Math.round(performance.now()), files };
+  });
+  const total = filter => result.files.filter(filter).reduce((n, file) => n + file.transfer, 0);
+  result.transfer = total(() => true);
+  result.excludingMusic = total(file => !file.path.includes("/music/"));
+  result.engineAndPack = total(file => /\/index\.(wasm|pck)$/.test(file.path));
+  transfers[stage] = result;
+  fs.writeFileSync(path.join(outDir, "transfers.json"), JSON.stringify(transfers, null, 2));
+  log.push(`INFO ${stage} transfer (bytes): ${result.transfer} total, ${result.excludingMusic} excluding music, ${result.engineAndPack} engine and pack`);
+}
+
 // Width and height of a PNG served at `href` (from its IHDR chunk).
 async function pngSize(href) {
   const response = await page.request.get(new URL(href, page.url()).href);
@@ -225,6 +246,11 @@ try {
   await click(titled.s.title.at);
   const first = { s: await waitFor((s) => s.screen === "menu", "first load: the tap opens the Clubhouse", 15000) };
   check(first.s.enter.visible && !first.s.saved, "first load: a tap on the title opens a fresh menu with Enter League and no saved attempt");
+  // W19-13f (Astra's Web trims): the export bakes each live League's room and trophy for the
+  // carousel, and the rival sheets at 320-pixel cells, read at the source's size.
+  const baked = first.s.art && first.s.art.baked;
+  check(baked && baked.previews === 2 * first.s.art.previews && baked.previews >= 10 && baked.rival[0] === 1536 && baked.rival[1] === 960,
+    `W19-13f: the Web build uses the baked carousel previews and the 960-pixel rival sheets (${JSON.stringify(first.s.art)})`);
   log.push(`INFO downloaded ${(bytes / 1048576).toFixed(1)} MB (uncompressed transfer as served)`);
   const touchAction = await page.$eval("canvas", (c) => getComputedStyle(c).touchAction);
   check(touchAction === "none", `the canvas blocks browser scrolling and zooming (touch-action ${touchAction})`);
@@ -285,6 +311,7 @@ try {
   }, [bx + 84, Math.max(8, by - 480)]);
   s = await waitFor((s) => s.state === "rolling" || s.history >= 1, "the flick commits a throw", 10000);
   check(true, "a mouse flick on the ball commits a throw");
+  await measure("firstThrow");
   const fps = [];
   const rollStart = Date.now();
   while (Date.now() - rollStart < 20000 && !(status.history >= 1)) { fps.push(status.fps); await page.waitForTimeout(500); }
@@ -317,6 +344,7 @@ try {
   // game's own saved setting, Normal here, then takes over once it starts).
   await page.evaluate(() => localStorage.setItem("rw.resolution", "low"));
   const second = await load("reload");
+  await measure("cachedClubhouse");
   const cap = await page.evaluate(() => window.rwDensity && window.rwDensity.cap);
   check(second.head.cap === 2 && cap === 0 && second.s.graphics.resolution === "normal",
     `PERF-1: a saved Low resolution caps the density at 2x while the engine loads; the game's setting then rules (${second.head.cap} → ${cap})`);
@@ -412,6 +440,7 @@ try {
   const started = await page.waitForFunction(() => !document.getElementById("status") && document.querySelector("canvas")?.width > 0, null, { timeout: 120000 })
     .then(() => true, () => false);
   const offlineTitle = await page.title();
+  await measure("offlineLaunch");
   await page.screenshot({ path: path.join(outDir, "web_offline.png") });
   await page.context().setOffline(false);
   check(started && offlineTitle === "Roguewood", `PWA: offline, the game starts from the service worker's cache (started ${started}, page "${offlineTitle}")`);
