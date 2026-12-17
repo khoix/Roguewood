@@ -48,8 +48,8 @@ func _run() -> void:
 	await _show_carousel()
 	_check(carousel.entries[SPECTRAL_INDEX].name == "Spectral League" and carousel.entries[SPECTRAL_INDEX].locked and carousel.entries[SPECTRAL_INDEX].subtitle == "Locked"
 		and not carousel.entries[SPECTRAL_INDEX].get("pending", false) and carousel.entries[SPECTRAL_INDEX].room != null
-		and carousel.entries.size() == 7 and carousel.entries.slice(5).all(func(e): return e.get("pending", false))
-		and carousel.entries.slice(5).map(func(e): return e.name) == ["Foundry League", "Nature League"],
+		and carousel.entries.size() == 8 and carousel.entries.slice(5, 7).all(func(e): return e.get("pending", false))
+		and carousel.entries.slice(5).map(func(e): return e.name) == ["Foundry League", "Nature League", "Puzzle Challenge"],
 		"its card is live (its first room) and barred, not a Coming Soon card; the Foundry and Nature Leagues are still to come")
 	await _to_spectral_card()
 	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 3 of: " + ALL_TITLES,

@@ -32,6 +32,9 @@ const AboutPage = preload("res://src/bootstrap/about_page.gd")
 const TUTORIAL_SEED := 7
 ## W19-13e (Astra's P2 puzzle): Leave One Standing's daily best, beside the saves.
 const PUZZLE_RECORD := "anchor_puzzle.cfg"
+const AnchorPuzzle = preload("res://src/presentation/anchor_puzzle.gd")
+const ScoreLog = preload("res://src/rules/score_log.gd")
+const PUZZLE_LINE := "One frame · Leave only the Anchor standing." # W19-13h: the board's line on its card
 ## Every new run in the real game gets its own random seed and the next run number
 ## from the Career (owner, 2026-11-19: before, every run entered from the board was
 ## run 1 with seed 1, so every player saw the same shops and draws). The seed is
@@ -135,7 +138,8 @@ var league_sets: Array = [] # content set behind each League choice
 ## live moves from here to `league_sets`.
 const PENDING_LEAGUES := [["foundry", "Foundry League"], ["nature", "Nature League"]] # Nature: owner, 2026-12-17
 var pending_cards: Array = [] # [look, name] shown after the live Leagues
-var _pending_card := -1 # the carousel's index while a pending card is in the middle
+var _pending_card := -1 # the carousel's index while a pending card (or Puzzle Challenge) is in the middle
+var puzzle_card := false # W19-13h: Puzzle Challenge's card follows the Leagues on the carousel
 ## The Clubhouse (E16): the home screen; its League Board holds the panel below.
 var clubhouse: Clubhouse
 ## UI-7: the title screen over the Clubhouse when the game starts (null when the
@@ -283,6 +287,7 @@ func _ready() -> void:
 	league.hide()
 	carousel = LeagueCarousel.new()
 	play_box.add_child(carousel)
+	puzzle_card = content.id in ContentSet.LEAGUES
 	clubhouse.keep_cards = carousel # the grade leaves the cards in their own colours
 	carousel.room_changed.connect(func(color): clubhouse.set_room(color))
 	carousel.chosen.connect(func(index):
@@ -438,6 +443,9 @@ func _start_session() -> void:
 		return
 	if content.id == "practice": # UI-39: Restart in practice starts practice again
 		_begin_attempt(1)
+		return
+	if on_puzzle_card():
+		start_puzzle()
 		return
 	if _offer_tutorial():
 		start_tutorial(true)
@@ -679,10 +687,6 @@ func _build_club_menu() -> void:
 	_button(club_menu_list, "Sound & Effects", "ClubSound", 320).pressed.connect(func():
 		club_menu.hide()
 		club_options.open("sound"))
-	if content.id in ContentSet.LEAGUES:
-		_button(club_menu_list, "Puzzle Challenge", "ClubPuzzle", 320).pressed.connect(func():
-			close_club_menu()
-			start_puzzle())
 	# W19-13h (owner, 2026-12-17): "Throw Settings, Graphics, Player Data, and About
 	# should go under a new "Game Settings" menu option."
 	_button(club_menu_list, "Game Settings", "ClubGameSettings", 320).pressed.connect(func(): show_game_settings())
@@ -1258,8 +1262,8 @@ func _start_run_music() -> void:
 	if not key.is_empty(): music_fetch.want(key, true)
 	if theme != null and content.id in LOADING_SETS:
 		for later in ["championship", "awards"]: music_fetch.want(later)
-	if content.id in LOADING_SETS and (OS.has_feature("web") or loading_always):
-		_show_loading(key)
+	if (content.id in LOADING_SETS or content.has("puzzle_record")) and (OS.has_feature("web") or loading_always):
+		_show_loading(key) # W19-13h: Puzzle Challenge behind its own, in its card's crimson
 
 ## The run's tracks are fetched on the Web: one arriving starts or swaps the music.
 func _on_track_arrived(_key: String) -> void:
@@ -1279,10 +1283,15 @@ func _show_loading(key: String) -> void:
 		loading_layer.layer = 40 # over the run's views, under the exit curtain
 		add_child(loading_layer)
 	loading = LeagueLoading.new()
-	loading.look = look
-	loading.league_name = String(content.get("name", "House League"))
-	loading.room = _card_art("res://assets/leagues/%s/backdrop.league.%s.division_01.tres" % [look, look], ROOM_SIDE)
-	loading.trophy = _card_art("res://assets/clubhouse/trophy.%s.png" % look, TROPHY_SIDE)
+	if content.has("puzzle_record"):
+		loading.look = "puzzle"
+		loading.league_name = "Puzzle Challenge"
+		loading.trophy = load("res://assets/items/pins/anchor-card.tres") # the Anchor in its place; the crimson felt for a room
+	else:
+		loading.look = look
+		loading.league_name = String(content.get("name", "House League"))
+		loading.room = _card_art("res://assets/leagues/%s/backdrop.league.%s.division_01.tres" % [look, look], ROOM_SIDE)
+		loading.trophy = _card_art("res://assets/clubhouse/trophy.%s.png" % look, TROPHY_SIDE)
 	loading.reduced = bool(throw_settings.get("reduced_motion", false))
 	loading_layer.add_child(loading)
 	loading.play_now.connect(func(): _reveal("play_now"))
@@ -1448,12 +1457,20 @@ func _show_menu(turned: bool = false) -> void:
 			enter.disabled = true
 	_refresh_kits()
 	kit.disabled = _pending_card >= 0
-	if _pending_card >= 0:
+	var puzzle := on_puzzle_card()
+	if puzzle:
+		# W19-13h (owner, 2026-12-17: "Not sure if I want a game mode buried in the
+		# hamburger menu"): Puzzle Challenge is a card of its own, played from the board.
+		details.text = PUZZLE_LINE
+		enter.disabled = false
+	elif _pending_card >= 0:
 		details.text = "The %s is coming soon." % pending_cards[_pending_card - league_sets.size()][1]
 		enter.disabled = true
+	kit.visible = not puzzle # the puzzle racks its own pins
+	kit.get_parent().get_node("KitCaption").visible = not puzzle
 	var saved := _saved_attempt()
-	continue_button.visible = saved.ok
-	enter.text = "New Run" if saved.ok else "Start Run" # UI-75 (owner) in place of design §16's Enter League
+	continue_button.visible = saved.ok and not puzzle
+	enter.text = "Play Puzzle" if puzzle else "New Run" if saved.ok else "Start Run" # UI-75 (owner) in place of design §16's Enter League
 	if saved.ok:
 		continue_button.text = "Continue Run %d\nmatch %d" % [int(saved.payload.attempt), int(saved.payload.lab.match_number)]
 	_refresh_carousel()
@@ -1473,14 +1490,16 @@ func _show_menu(turned: bool = false) -> void:
 	# manipulating the carousel"): each style takes its final font size at once. A
 	# passing 26 grew Continue's two lines past the row, and a Control keeps the size
 	# it grew to when its minimum shrinks back, so it stayed taller than New Run.
-	Clubhouse.primary_style(continue_button if saved.ok else enter, 20 if saved.ok else 26)
-	Clubhouse.secondary_style(enter if saved.ok else continue_button)
+	if puzzle: Clubhouse.primary_style(enter, 26, Clubhouse.PUZZLE_ACTION) # its own colour, as its card
+	else:
+		Clubhouse.primary_style(continue_button if saved.ok else enter, 20 if saved.ok else 26)
+		Clubhouse.secondary_style(enter if saved.ok else continue_button)
 	for action in [continue_button, enter]:
 		action.custom_minimum_size.y = 68
 	run_actions.queue_sort() # the row sets both heights again
-	details.add_theme_color_override("font_color", Color("9aa8a6") if details.text == "The lanes are waiting." else Color(1.0, 0.75, 0.5))
+	details.add_theme_color_override("font_color", Color("9aa8a6") if details.text in ["The lanes are waiting.", PUZZLE_LINE] else Color(1.0, 0.75, 0.5))
 	if not carousel.has_focus(): # turning the cards with the keys keeps them in hand
-		(continue_button if saved.ok else enter).grab_focus()
+		(continue_button if continue_button.visible else enter).grab_focus()
 
 ## UI-75: one title card per League on the board, in its look, with its trophy and
 ## first room, and a line from its record.
@@ -1504,7 +1523,16 @@ func _refresh_carousel() -> void:
 	for card in pending_cards:
 		list.append({"name": card[1], "look": card[0], "subtitle": "", "locked": false, "pending": true,
 			"trophy": _card_art("res://assets/clubhouse/trophy.house.png", TROPHY_SIDE), "room": null})
+	if puzzle_card:
+		var best: int = AnchorPuzzle.best_today(store.directory.path_join(PUZZLE_RECORD))
+		list.append({"name": "Puzzle Challenge", "look": "puzzle", "numeral": "", "locked": false, "room": null,
+			"subtitle": "Best today %s" % ScoreLog._n(best) if best > 0 else "Goal %s" % ScoreLog._n(AnchorPuzzle.GOAL),
+			"trophy": load("res://assets/items/pins/anchor-card.tres")})
 	carousel.set_leagues(list, _pending_card if _pending_card >= 0 else league.selected)
+
+## W19-13h: Puzzle Challenge's card is in the carousel's middle.
+func on_puzzle_card() -> bool:
+	return puzzle_card and _pending_card == league_sets.size() + pending_cards.size()
 
 ## PERF-8 (the owner's phone log, 2026-12-06: the browser lost the game's graphics
 ## three times in one run): the cards draw each League's trophy and room a few

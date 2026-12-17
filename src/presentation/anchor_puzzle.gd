@@ -163,6 +163,13 @@ func _bonus(id: String, title: String, rule: String) -> void:
 	_line(row, title, UiTheme.BRASS, 20)
 	_line(row, rule, UiTheme.IVORY, 18)
 
+## W19-13h: today's best in the record at `path` (0 when none today), for the
+## Board's Puzzle Challenge card.
+static func best_today(path: String) -> int:
+	var saved := ConfigFile.new()
+	if saved.load(path) != OK or saved.get_value("best", "date", "") != Time.get_date_string_from_system(): return 0
+	return int(saved.get_value("best", "score", 0))
+
 func load_record(path: String) -> void:
 	_path = path
 	_date = Time.get_date_string_from_system()

@@ -334,11 +334,17 @@ static func segment_style(button: Button) -> void:
 	button.add_theme_color_override("font_hover_color", Color("e6dcc4"))
 	for key in ["font_pressed_color", "font_hover_pressed_color"]: button.add_theme_color_override(key, Color("f0d99b"))
 
-## The board's action: a brass plate with dark words and a pressed lip.
-static func primary_style(button: Button, font_size := 26) -> void:
+## W19-13h (owner, 2026-12-17: "Color theme should be significantly different,
+## also. Including a start button color change."): Puzzle Challenge's action, crimson
+## with ivory words, in place of the brass.
+const PUZZLE_ACTION := {"fill": Color("c23a45"), "lip": Color("6e1820"), "hover": Color("d44e58"), "pressed": Color("a52f39"), "ink": Color("fff4e6")}
+
+## The board's action: a brass plate with dark words and a pressed lip (or, given
+## `palette`, the same plate in its colours: fill, lip, hover, pressed, ink).
+static func primary_style(button: Button, font_size := 26, palette: Dictionary = {}) -> void:
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("d8b873")
-	normal.border_color = Color("8a6a32")
+	normal.bg_color = palette.get("fill", Color("d8b873"))
+	normal.border_color = palette.get("lip", Color("8a6a32"))
 	normal.border_width_bottom = 5
 	normal.border_width_top = 1
 	normal.border_width_left = 1
@@ -349,9 +355,9 @@ static func primary_style(button: Button, font_size := 26) -> void:
 	normal.shadow_size = 4
 	normal.shadow_offset = Vector2(0, 3)
 	var hover := normal.duplicate()
-	hover.bg_color = Color("e7c985")
+	hover.bg_color = palette.get("hover", Color("e7c985"))
 	var pressed := normal.duplicate()
-	pressed.bg_color = Color("c3a15e")
+	pressed.bg_color = palette.get("pressed", Color("c3a15e"))
 	pressed.border_width_bottom = 2
 	pressed.content_margin_top = 15
 	var disabled := normal.duplicate()
@@ -366,7 +372,7 @@ static func primary_style(button: Button, font_size := 26) -> void:
 	for pair in [["normal", normal], ["hover", hover], ["pressed", pressed], ["hover_pressed", pressed], ["disabled", disabled], ["focus", focus]]:
 		button.add_theme_stylebox_override(pair[0], pair[1])
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		button.add_theme_color_override(key, Color("1c140a"))
+		button.add_theme_color_override(key, palette.get("ink", Color("1c140a")))
 	button.add_theme_color_override("font_disabled_color", Color("9a968a"))
 	button.add_theme_font_size_override("font_size", font_size)
 

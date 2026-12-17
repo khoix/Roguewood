@@ -9,16 +9,56 @@ func _leave() -> void:
 	await _wait_for(func(): return scene.screen == "menu", "return to Clubhouse")
 
 var _menu_seen := false
+var _menu_seen_loading := false
 
+## W19-13h (owner, 2026-12-17): Puzzle Challenge is the carousel's last card, one
+## turn left of the House League, in its own crimson; Play Puzzle starts it.
 func _puzzle() -> void:
-	await _focus_accept(scene.club_menu_button)
-	if not _menu_seen: # W19-13h (owner, 2026-12-17): "Change "Puzzle" to "Puzzle Challenge"."
-		_menu_seen = true
-		var entries: Array = scene.club_menu_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
-		_check(entries == ["How to Play", "Sound & Effects", "Puzzle Challenge", "Game Settings", "Close"], "W19-13h: the League Clubhouse's menu (%s)" % str(entries))
+	var c = scene.carousel
+	var index: int = c.entries.size() - 1
+	if c.selected != index:
+		c.grab_focus() # the cards turn with Left and Right, as a keyboard player turns them
+		await _action("ui_left")
+		await _wait_for(func(): return not c.sliding() and c.selected == index, "the Puzzle Challenge card")
 		for i in 3: await process_frame
-		await _capture("club_menu")
-	await _focus_accept(scene.club_menu_list.get_node("ClubPuzzle"))
+	var card: Dictionary = c.entries[index]
+	_check(card.name == "Puzzle Challenge" and card.look == "puzzle" and card.numeral == "" and scene.on_puzzle_card(), "W19-13h: the last card is Puzzle Challenge (%s)" % card.name)
+	_check(scene.enter.text == "Play Puzzle" and not scene.enter.disabled and not scene.continue_button.visible and not scene.kit.visible
+		and scene.details.text == scene.PUZZLE_LINE, "W19-13h: on its card the action is Play Puzzle, with no Kit or Continue (%s)" % scene.enter.text)
+	var plate: StyleBoxFlat = scene.enter.get_theme_stylebox("normal")
+	_check(plate.bg_color == scene.Clubhouse.PUZZLE_ACTION.fill, "W19-13h: Play Puzzle is crimson, not brass (%s)" % str(plate.bg_color))
+	if not _menu_seen:
+		_menu_seen = true
+		_check(card.subtitle == "Goal 1000", "W19-13h: an unsolved day's card shows its goal (%s)" % card.subtitle)
+		await _capture("puzzle_card")
+		root.size = LANDSCAPE
+		for i in 6: await process_frame
+		await _capture("puzzle_card_wide")
+		root.size = PORTRAIT
+		for i in 6: await process_frame
+		await _focus_accept(scene.club_menu_button) # and the hamburger menu no longer holds it
+		var entries: Array = scene.club_menu_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
+		_check(entries == ["How to Play", "Sound & Effects", "Game Settings", "Close"], "W19-13h: the menu holds no game mode (%s)" % str(entries))
+		scene.close_club_menu()
+	else:
+		_check(card.subtitle == "Best today 1200", "W19-13h: the card gives today's best (%s)" % card.subtitle)
+	scene.loading_always = true # as on the Web, where every run starts behind its loading screen
+	await _focus_accept(scene.enter)
+	# W19-13h (owner, 2026-12-17: "It also needs a load screen as well."): its own,
+	# in the card's crimson, the Anchor in the trophy's place, with its own lines.
+	_check(scene.loading_shown() and scene.loading.look == "puzzle" and scene.loading.league_name == "Puzzle Challenge" and scene.loading.trophy != null
+		and scene.loading.room == null and scene.loading.line in scene.LeagueLoading.LINES.puzzle and scene.lab.input_paused,
+		"W19-13h: Play Puzzle opens Puzzle Challenge's loading screen (%s)" % scene.loading.line)
+	if not _menu_seen_loading:
+		_menu_seen_loading = true
+		for i in 2: await process_frame
+		await _capture("puzzle_loading")
+		root.size = LANDSCAPE
+		for i in 3: await process_frame
+		await _capture("puzzle_loading_wide")
+		root.size = PORTRAIT
+	await _wait_for(func(): return not scene.loading_shown(), "the loading screen lifts", 600)
+	_check(scene.loading_log.revealed == "ready", "W19-13h: it lifts by itself once the lane is drawn (%s)" % str(scene.loading_log))
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "puzzle ready")
 	lab = scene.lab
 	lab.trial_log_path = ""
@@ -100,6 +140,11 @@ func _run() -> void:
 	_check(lab.puzzle == null and lab.run.loadout().pins.values().count("pin.wood") == 10
 		and lab.run.charms.is_empty() and lab.division.frames_left() == 10, "ordinary Practice stays unchanged")
 	await _leave()
+	_check(scene.on_puzzle_card() and not scene.continue_button.visible, "W19-13h: back on the board, the puzzle's card is still in the middle")
+	scene.carousel.grab_focus()
+	await _action("ui_right") # one turn right: the House League again
+	await _wait_for(func(): return not scene.carousel.sliding() and scene.carousel.selected == 0, "the House League's card")
+	_check(scene.enter.text == "New Run" and scene.kit.visible, "W19-13h: the House card brings back Kit and New Run")
 	_check(scene.content.id == "house" and scene.career == career and scene.continue_button.visible
 		and files == [FileAccess.get_sha256(scene.store.path("attempt")), FileAccess.get_sha256(scene.store.path("career"))],
 		"House and Career saves unchanged")
