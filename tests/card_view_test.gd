@@ -18,14 +18,14 @@ static func run() -> Array[String]:
 		"charm.wood_grain": ["value", "+3 Value", "Per Wood Pin down"],
 		"ball.house": ["ball", "Reliable roll", "Standard weight"],
 		"ball.hook": ["ball", "Hook ×1.6", "Spin response"],
-		"ball.gold": ["money", "+$1", "Per 3 pins · max $3"], # Wave 16 close (Codex's AV-S2 notes)
+		"ball.gold": ["money", "+$1", "Per 3 pins · Max $3"], # Wave 16 close (Codex's AV-S2 notes)
 		"ball_mod.true_rail": ["ball", "Holds the line", "On Warped Boards"],
 		"pin_mod.spread": ["value", "+10 Value", "Both down, same roll"],
-		"consumable.nudge": ["consumable", "", "Before roll 2 · once"],
+		"consumable.nudge": ["consumable", "", "Before roll 2 · Once"],
 		"shop_upgrade.punch_card": ["shop_upgrade", "Free first reroll", "Kept for the run"], # UI-81 shorthand
 		"consumable.strip_and_refit": ["consumable", "Move a mod", "Once"], # UI-81: not "Once · once"
 		"charm.sweet_spot": ["mult", "+3 Mult", "Per Sweet+ roll"],
-		"pin.frost": ["value", "+30 Value", "Roll 2 · else +10"], # W19-9b: its signature, not its first effect
+		"pin.frost": ["value", "+30 Value", "Roll 2 · Else +10"], # W19-9b: its signature, not its first effect
 		"pin.phantom": ["value", "+50 Value", "Ball passes through"],
 	}
 	for id in cases:

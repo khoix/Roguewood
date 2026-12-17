@@ -53,10 +53,10 @@ func _win(label: String) -> void:
 		var denied := await _rule_frame([GUTTER,GUTTER],[0.0,0.0],"AV-S2 Frugal standing Strongbox")
 		_check(10 in denied.reports[-1].knockdown_log.standing, "Frugal test really leaves Strongbox standing")
 		_check(lab.run.money == before and lab.scored_frames[-1].income == 0, "Frugal standing Strongbox pays no money")
-		_check(lab.scored_frames[-1].steps.any(func(step): return String(step.text).contains("Strongbox") and String(step.text).contains("kept by the house")), "native log explains unpaid Strongbox")
+		_check(lab.scored_frames[-1].steps.any(func(step): return String(step.text).contains("Strongbox") and String(step.text).contains("Kept by the house")), "native log explains unpaid Strongbox")
 		_check(not lab.motion.abilities.history.slice(history_start).any(func(e): return e.id == "pin_mod.strongbox"), "Frugal standing Strongbox has no success cue or audio")
 		# W17-3: the Tin Pins at 7 and 10 stand too; the house keeps their dollar, so no coin cue or sound.
-		_check(lab.scored_frames[-1].steps.any(func(step): return String(step.text).contains("Tin Pin") and String(step.text).contains("kept by the house")), "native log explains the unpaid Tin Pins")
+		_check(lab.scored_frames[-1].steps.any(func(step): return String(step.text).contains("Tin Pin") and String(step.text).contains("Kept by the house")), "native log explains the unpaid Tin Pins")
 		_check(not lab.motion.abilities.history.slice(history_start).any(func(e): return e.id == "pin.tin" and e.event == "after_bank"), "Frugal standing Tin Pins play no payout cue or sound")
 		await _capture("s2_moll_strongbox_denied")
 	await super._win(label)

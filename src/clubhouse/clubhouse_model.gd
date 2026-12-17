@@ -101,11 +101,11 @@ static func _access(career: Dictionary, graph: Dictionary, league_id: String) ->
 ## One line per League for the board.
 static func record_line(row: Dictionary) -> String:
 	if row.attempts == 0 and row.practice_best_frame == 0:
-		return "%s · not played yet" % row.name
-	var text := "%s · %d run%s · best Division %d · best total %d · best frame %d · %d title%s" % [row.name, row.attempts,
+		return "%s · Not played yet" % row.name
+	var text := "%s · %d run%s · Best Division %d · Best total %d · Best frame %d · %d title%s" % [row.name, row.attempts,
 		"" if row.attempts == 1 else "s", row.best_division, row.best_total, row.best_frame, row.titles, "" if row.titles == 1 else "s"]
 	if row.practice_best_frame > 0:
-		text += " · practice best frame %d" % row.practice_best_frame
+		text += " · Practice best frame %d" % row.practice_best_frame
 	return text
 
 ## Binder entries in catalogue order. category "" lists every collectible category.
@@ -249,7 +249,7 @@ static func story(slot: Dictionary, career: Dictionary, graph: Dictionary) -> Di
 				else:
 					add_box.call("SheetStory", "To earn", objective.text)
 					out.progress = {"now": mini(Career.progress(career, objective, 0), int(objective.threshold)), "of": int(objective.threshold),
-						"note": "in one run" if objective.scope == "attempt" else "across your Career"}
+						"note": "In one run" if objective.scope == "attempt" else "Across your Career"}
 				add_box.call("SheetReward", "Opened" if earned else "Opens", gate_rewards(graph, objective.gates))
 		"decoration":
 			out.meta = "Clubhouse decoration"

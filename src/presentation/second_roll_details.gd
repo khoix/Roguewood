@@ -230,7 +230,7 @@ func _estimates(parent: Control) -> void:
 	else:
 		miss_total = _outcome(row, "Miss", _data.leave, "", "", false)
 	spare_total = _outcome(row, "Spare", _data.spare, "Depends on how the pins fall.", "?", false)
-	var line := "automatic hook" if _data.auto_hook else "straight"
+	var line := "Automatic hook" if _data.auto_hook else "Straight"
 	var said := "%s · %s, no rebound. A miss leaves the rack." % [_data.ball_name, line]
 	if not _data.spare.is_empty():
 		said += " The spare assumes a Clean hit."

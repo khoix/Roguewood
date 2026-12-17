@@ -59,7 +59,7 @@ func open() -> void:
 	if parsed.has("built"): _row("Built", parsed.built)
 	_row("Platform", BuildInfo.platform())
 	_row("Engine", BuildInfo.engine())
-	_row("Graphics", BuildInfo.graphics())
+	_row("Graphics", BuildInfo.graphics(), true) # the device's own name ("llvmpipe (LLVM …)")
 	if not save_versions.is_empty():
 		_row("Saves", "Career v%d · Run v%d" % [int(save_versions.get("career", 0)), int(save_versions.get("attempt", 0))])
 	var last := BuildInfo.last_update()
@@ -75,7 +75,8 @@ func close() -> void:
 	set_process(false)
 	hide()
 
-func _row(label: String, value: String) -> void:
+## `device`: the value is the device's own text, shown as it reports it (no initial capital).
+func _row(label: String, value: String, device: bool = false) -> void:
 	var key := Label.new()
 	key.name = label.replace(" ", "") + "Label"
 	key.text = label
@@ -86,6 +87,7 @@ func _row(label: String, value: String) -> void:
 	var shown := Label.new()
 	shown.name = label.replace(" ", "")
 	shown.text = value
+	if device: shown.set_meta("text_case_exempt", true)
 	shown.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	shown.custom_minimum_size.x = 250
 	shown.add_theme_font_size_override("font_size", 16)

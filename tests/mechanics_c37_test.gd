@@ -152,7 +152,7 @@ static func _vigil(catalogue: Dictionary, failures: Array[String]) -> void:
 static func _words(items: Dictionary, failures: Array[String]) -> void:
 	var texts := {
 		"ball.wraith": "Retriggers the last pin it knocks down",
-		"ball_mod.phase_coat": "passes through the first pin it meets on roll 2",
+		"ball_mod.phase_coat": "Passes through the first pin it meets on roll 2",
 		"charm.haunting": "+4 Mult per retrigger, even one Silence stops, at most 20",
 		"charm.reflection": "Copies the Charm to its left, even a frozen one",
 		"charm.last_rites": "×2 Mult (the head pin fell last)",
@@ -162,7 +162,7 @@ static func _words(items: Dictionary, failures: Array[String]) -> void:
 	for id in texts:
 		var text := ScoreLog.item_text(items[id])
 		_expect(text.contains(texts[id]), "%s reads \"%s\": %s" % [id, texts[id], text], failures)
-	var faces := {"ball.wraith": ["Repeat last down", "Twice a roll"], "ball_mod.phase_coat": ["Phases", "Roll 2 · first pin"],
+	var faces := {"ball.wraith": ["Repeat last down", "Twice a roll"], "ball_mod.phase_coat": ["Phases", "Roll 2 · First pin"],
 		"charm.haunting": ["+4 Mult", "Per retrigger, max 5"], "charm.reflection": ["Copies a Charm", "The one to its left"],
 		"charm.last_rites": ["×2 Mult", "The head pin fell last"], "charm.second_sight": ["+10 Value", "Per pin, roll 2"],
 		"charm.vigil": ["+6 Value", "Pins left, ×2 Fading"]}

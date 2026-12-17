@@ -41,7 +41,7 @@ static func describe(item_id: String) -> String:
 		"reserve_swap": return "Before roll 1: A reserve pin plays at a rack position this frame"
 		"waive_rule": return "Boss match: The rival's rules are off for this frame"
 		"mend_match": return "Rust match: Rust is lifted for the rest of the match"
-		"move_mod": return "Move a pin's modification to a pin without one · kept"
+		"move_mod": return "Move a pin's modification to a pin without one · Kept"
 		"second_roll": return "One and Done: This frame gets its second roll"
 		"decree": return "Before roll 1: One rack pin's Value counts double this frame"
 		"swap_charms": return "Before a roll: Two Charms change places for this frame"

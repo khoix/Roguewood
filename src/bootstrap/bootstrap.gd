@@ -160,6 +160,8 @@ const LOADING_SETS := ["house", "neon", "salvage", "royal", "spectral"]
 
 func _ready() -> void:
 	_load_settings()
+	if "--text-case-guard" in OS.get_cmdline_user_args():
+		add_child(preload("res://src/presentation/text_case_guard.gd").new())
 	ui_sounds = UiSounds.new()
 	ui_sounds.settings = throw_settings
 	add_child(ui_sounds)
@@ -1488,8 +1490,8 @@ static func kit_lock(graph: Dictionary, gate: String) -> String:
 	for league_id in graph.get("leagues", {}):
 		var league: Dictionary = graph.leagues[league_id]
 		if gate in league.get("championship", {}).get("gates", []):
-			return "win the %s title" % league.get("name", league_id)
-	return "needs " + String(graph.get("gates", {}).get(gate, {}).get("name", gate))
+			return "Win the %s title" % league.get("name", league_id)
+	return "Needs " + String(graph.get("gates", {}).get(gate, {}).get("name", gate))
 
 func _chosen_kit() -> Dictionary:
 	var kits: Array = content.get("kits", [content.kit])

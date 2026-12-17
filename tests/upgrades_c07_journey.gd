@@ -148,7 +148,7 @@ func _feature_shop() -> void:
 	_check(lab.motion.upgrades.history.is_empty(), "restored upgrades do not replay purchase sound")
 	var settlement: Dictionary = lab.settlement
 	var expected := mini(floori(int(settlement.balance_before) / float(Economy.INTEREST_STEP)), Economy.INTEREST_CAP + Upgrades.INTEREST_BONUS)
-	_check(int(settlement.balance_before) >= 25 and int(settlement.interest) == 5 and expected == 5 and lab.shop_panel.summary.text.contains("interest $5")
+	_check(int(settlement.balance_before) >= 25 and int(settlement.interest) == 5 and expected == 5 and lab.shop_panel.summary.text.contains("Interest $5")
 		and lab.shop_panel.summary.text.contains("Savings Book"), "Savings Book: $%d held pays $5 interest" % int(settlement.balance_before))
 	_check(lab.shop_panel.reroll_button.text == "Reroll free", "Punch Card: the first reroll of the visit is free")
 	await _capture("c07_free_reroll")

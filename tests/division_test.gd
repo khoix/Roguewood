@@ -87,8 +87,12 @@ static func _marks(spec: Dictionary, failures: Array[String]) -> void:
 	var saved = Division.from_dict(JSON.parse_string(JSON.stringify(d.to_dict())), spec)
 	saved.record_frame(400, "X")
 	_expect(saved.results[-1].marks == ["7", "X"], "a match keeps its frames' marks across a save (%s)" % str(saved.results[-1].get("marks")), failures)
+	_expect(saved.match_points == [120, 400], "W19-13: and each marked frame's banked points, for the slip (%s)" % str(saved.match_points), failures)
 	saved.next_match()
-	_expect(saved.match_marks.is_empty(), "the next match starts without marks", failures)
+	_expect(saved.match_marks.is_empty() and saved.match_points.is_empty(), "the next match starts without marks or points", failures)
+	var old: Dictionary = d.to_dict()
+	old.erase("match_points") # a save from before W19-13
+	_expect(Division.from_dict(old, spec).match_points.is_empty(), "a save without points reads with none", failures)
 
 static func _practice(spec: Dictionary, failures: Array[String]) -> void:
 	var p = Division.create(spec, true)

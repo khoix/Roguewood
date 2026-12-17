@@ -825,11 +825,11 @@ func _refresh_hand() -> void:
 		# hand section so there's room for another button"): no pile counts.
 		header = ""
 		if state == "frame_done":
-			header = "Keep a card? (optional) · hold or double-tap to inspect" if not division.match_over() else "Match over — the deck recombines and reshuffles"
+			header = "Keep a card? (optional) · Hold or double-tap to inspect" if not division.match_over() else "Match over — the deck recombines and reshuffles"
 		elif cycling:
 			header = "Select discard:" # UI-72 (owner, 2026-12-04), one line
 	else:
-		header = "Bag · House always ready · specials %d uses left this match" % counts.special_uses
+		header = "Bag · House always ready · Specials %d uses left this match" % counts.special_uses
 	var choosing: bool = state == "aim" or (state == "frame_done" and equipment.can_retain() and not division.match_over())
 	card_hand.reduced_motion = settings.reduced_motion
 	# UI-2: portrait fans the hand at the thumbs (above the score once a frame is
@@ -1420,7 +1420,7 @@ func _score_frame() -> void:
 	if int(paid.kept) > 0:
 		for step in steps:
 			if step.phase == "after_bank" and String(step.text).contains("+$"):
-				step.text += " · kept by the house (Frugal House)"
+				step.text += " · Kept by the house (Frugal House)"
 				step["struck"] = true
 	var income := run.credit_frame(paid.result, built.frame)
 	var grown: Array = run.apply_frame(Tactics.run_slots(result, frame_actions), built.frame) # growth and the strike streak, banked with the frame (E18-C38: to the run's own Charm slots)
@@ -1693,7 +1693,7 @@ func _show_result() -> void:
 	score_panel.hide()
 	var last: Dictionary = division.results[-1]
 	var lines: Array = []
-	if content.id == "campaign": lines.append("Campaign seed %d · provisional targets" % equipment_seed)
+	if content.id == "campaign": lines.append("Campaign seed %d · Provisional targets" % equipment_seed)
 	for r in division.results:
 		var where := "D%d " % int(r.division) if division.division_count() > 1 else ""
 		lines.append("%s%s: %d / %d %s" % [where, String(r.kind).capitalize(), r.score, r.target, "✓" if r.won else "✗"])
@@ -1726,7 +1726,7 @@ func _show_result() -> void:
 			_save_career()
 	var career_lines := _career_lines()
 	lines.append_array(career_lines)
-	lines.append("Run %d · total %d · $%d left" % [attempt, total_score, run.money])
+	lines.append("Run %d · Total %d · $%d left" % [attempt, total_score, run.money])
 	_result_view = {"title": title, "body": "\n".join(lines), "won": division.outcome == "won", "sections": _result_sections(lines, career_lines, last)}
 	_checkpoint("division_over")
 	hud.show_result(title, _result_view.body, _result_view.won, _retry_label(), _result_view.sections)
@@ -2254,7 +2254,7 @@ func _next_match_short() -> String:
 		return "Next: A practice match"
 	var next: Dictionary = division.upcoming()
 	var where := "Division %d " % int(next.division) if division.division_count() > 1 else ""
-	var text := "Next: %s%s · target %d" % [where, next.match.name, int(next.match.target)]
+	var text := "Next: %s%s · Target %d" % [where, next.match.name, int(next.match.target)]
 	if not next.rival.is_empty():
 		text += " · " + String(next.rival.name)
 	var lane_id := String(next.match.get("lane_condition", ""))
@@ -2368,7 +2368,7 @@ func _placement_label(option: Dictionary) -> String:
 	if not String(option.get("moves_to", "")).is_empty():
 		return "%s · %s to %s%s" % [spot, old, _spot_name(option.moves_to), tail]
 	if not String(option.get("replaces", "")).is_empty():
-		return "%s · sell %s (+$%d)%s" % [spot, old, int(option.get("sale", 0)), tail]
+		return "%s · Sell %s (+$%d)%s" % [spot, old, int(option.get("sale", 0)), tail]
 	return "%s · %s" % [spot, old]
 
 func _refresh_shop() -> void:
@@ -2388,7 +2388,7 @@ func _refresh_shop_view() -> void:
 			offers.append({"text": "%s\nNothing available" % slot_name, "state": "empty", "item_id": ""})
 			continue
 		var item: Dictionary = run.item(offer.item_id)
-		var text := "%s · %s\n%s\n%s\n$%d" % [slot_name, item.rarity, item.name, _effect_text(item), offer.price]
+		var text := "%s · %s\n%s\n%s\n$%d" % [slot_name, String(item.rarity).capitalize(), item.name, _effect_text(item), offer.price]
 		var offer_state := "buy"
 		if offer.sold:
 			offer_state = "sold"
@@ -2470,8 +2470,8 @@ func _refresh_shop_view() -> void:
 			sellables.append({"ref": mod_ref, "label": "%s off %s  +$%d" % [mod_name, from, run.sale_value(mod_ref)],
 				"item_id": host.mod, "mod": "", "name": mod_name, "value": run.sale_value(mod_ref),
 				"place": "Off " + from, "text": _effect_text(mod_item), "rules": _owned_rules(mod_item, ""),
-				"detail": "%s · off %s (it stays)" % [mod_name, from]})
-	var summary := "Match %d paid: Payout $%d · interest $%d (on $%d held) · item income $%d" % [settlement.match, settlement.payout,
+				"detail": "%s · Off %s (it stays)" % [mod_name, from]})
+	var summary := "Match %d paid: Payout $%d · Interest $%d (on $%d held) · Item income $%d" % [settlement.match, settlement.payout,
 		settlement.interest, settlement.balance_before, settlement.item_income]
 	var notes: Array = []
 	if Upgrades.owned(run, "interest_cap"):
@@ -2767,7 +2767,7 @@ func _compose_status(relayout: bool = true) -> void:
 			if settings.assist:
 				status.text = lead + "\nSet position, aim, power and spin, then Throw."
 			else:
-				status.text = lead + "\nHold the ball, swirl to curve, flick up · tap the lane to aim"
+				status.text = lead + "\nHold the ball, swirl to curve, flick up · Tap the lane to aim"
 			if spin_disabled():
 				status.text += "\nDead Straight: Spin is disabled — every throw rolls straight."
 			elif floating(): # W19-9a
@@ -2833,8 +2833,8 @@ func _refresh_hud() -> void:
 		view.short_title = view.title
 		view.score = ScoreLog._n(shown)
 	elif division.practice:
-		view.text = "Practice · no target · score %d · %s · no unlocks" % [shown, frames]
-		view.title = "Practice · no unlocks"
+		view.text = "Practice · No target · Score %d · %s · No unlocks" % [shown, frames]
+		view.title = "Practice · No unlocks"
 		view.score = ScoreLog._n(shown)
 	else:
 		var index: int = division.spec.matches.find(m) + 1
@@ -2877,7 +2877,7 @@ func _describe(report: Dictionary) -> String:
 	var fallen: Array = report.roll_result.fallen_positions
 	var text := "%d down %s · %s" % [fallen.size(), str(fallen), report.roll_result.accuracy]
 	if not knockdowns.standing.is_empty():
-		text += " · standing %s" % str(knockdowns.standing)
+		text += " · Standing %s" % str(knockdowns.standing)
 	return text
 
 ## UI-61 (owner, 2026-12-03): the hand's Lane button. The lane from above, as the
@@ -3238,8 +3238,7 @@ func _show_roll_details() -> void:
 ## The slip, rival and Charms panels (UI-2).
 func _refresh_panels() -> void:
 	if panels == null: return
-	var last: Dictionary = scored_frames[-1].result if not scored_frames.is_empty() else {}
-	panels.show_slip(last, total_score, _second_roll_preview())
+	panels.show_slip(total_score, division.match_marks, division.match_points, division.frames_per_match(), _second_roll_preview())
 	panels.practice = practice_lane() # UI-39: no rival or Charms panel
 	if practice_lane() and not hud.money_hidden:
 		hud.money_hidden = true

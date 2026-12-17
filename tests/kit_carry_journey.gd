@@ -77,12 +77,12 @@ func _play_frame(label: String) -> void:
 	_check(scored.has("banked"), "%s: a frame is scored with the carried kit" % label)
 
 func _stage_one() -> void:
-	_check(scene.content.id == "house" and _kits() == ["House Kit", "Tournament Kit · win the House League title (locked)"],
+	_check(scene.content.id == "house" and _kits() == ["House Kit", "Tournament Kit · Win the House League title (locked)"],
 		"a fresh Career: the House picker lists only the House kits (%s)" % str(_kits()))
 	scene.career.unlocked.append("gate.neon_champion")
 	print("JKIT1 fixture: granted gate.neon_champion through the Career API (J22L02 earns it in play)")
 	await _salvage_deep_runs(9)
-	var expected := ["House Kit", "Tournament Kit · win the House League title (locked)", "Neon Kit · Neon League", "Afterglow Kit · Neon League"]
+	var expected := ["House Kit", "Tournament Kit · Win the House League title (locked)", "Neon Kit · Neon League", "Afterglow Kit · Neon League"]
 	_check(_kits() == expected, "the Neon title carries both Neon kits after the House kits; nine deep Salvage runs carry nothing (%s)" % str(_kits()))
 	await _capture("jkit1_house_picker")
 	await _choose_kit(3)

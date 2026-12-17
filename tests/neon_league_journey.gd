@@ -45,7 +45,7 @@ func _run() -> void:
 		"the board lists the Neon League after the House League, open from the start (Salvage third, E22-L03; Royal and Spectral after), and no test Campaign")
 	await _choose_neon()
 	_check(scene.content.id == "neon" and scene.content.divisions.size() == 8 and scene.kit.item_count == 2 and scene.kit.get_item_text(0) == "Neon Kit"
-		and not scene.kit.is_item_disabled(0) and scene.kit.get_item_text(1) == "Afterglow Kit · win the Neon League title" and scene.kit.is_item_disabled(1)
+		and not scene.kit.is_item_disabled(0) and scene.kit.get_item_text(1) == "Afterglow Kit · Win the Neon League title" and scene.kit.is_item_disabled(1)
 		and scene.enter.text == "Start Run", "choosing it offers the eight-Division League, the Neon Kit, and the Afterglow Kit behind the Neon title (%s)" % scene.kit.get_item_text(1))
 	_check(not scene.continue_button.visible and is_equal_approx(scene.enter.size.x, scene.run_actions.size.x),
 		"UI-75: with no saved run, Start Run takes the whole row")
@@ -211,9 +211,11 @@ func _check_rail(division: int) -> void:
 			slots.size(), str(lab.motion.equipment_art.visible), str(lab.hud.reaction.visible), str(lab.score_panel.visible), str(lab.settings_panel.visible), lab.state])
 	_check(rail.global_position.y >= lab.panels.rival.get_global_rect().end.y and rail.get_global_rect().end.y <= lab.card_hand.global_position.y and rail.get_global_rect().end.x <= lab.size.x,
 		"Division %d: the rail sits between the info row and the hand (%s; hand at %s)" % [division, str(rail.get_global_rect()), str(lab.card_hand.global_position.y)])
-	var slip: Label = lab.panels.slip_text
-	var chain_width := slip.get_theme_font("font").get_string_size(slip.text, HORIZONTAL_ALIGNMENT_LEFT, -1, slip.get_theme_font_size("font_size")).x
-	_check(slip.text.contains("=") and chain_width <= slip.size.x, "Division %d: the slip shows its whole chain: %s (%s of %s px)" % [division, slip.text, str(chain_width), str(slip.size.x)])
+	# W19-13: the slip shows the run score and this match's frame boxes, inside its frame.
+	var slip: Control = lab.panels.slip_card
+	_check(slip.visible and lab.panels.slip_total.text == str(lab.total_score) and lab.panels.slip.get_global_rect().grow(0.5).encloses(slip.get_global_rect())
+		and is_equal_approx(lab.panels.slip.size.y, lab.regions.slip.size.y),
+		"Division %d: the slip shows the run score %s inside its frame (%s in %s)" % [division, lab.panels.slip_total.text, str(slip.get_global_rect()), str(lab.panels.slip.get_global_rect())])
 
 func _resumed_ok() -> bool:
 	return scene.content.id == "neon" and scene.league.selected == 1 and scene.session.league_id == "league.neon" and lab.league_theme != null and UiTheme.kit_id() == "neon"

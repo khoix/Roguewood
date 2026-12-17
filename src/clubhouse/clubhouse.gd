@@ -959,7 +959,7 @@ func _unlock_row(entry: Dictionary) -> Control:
 	what.add_theme_color_override("font_color", Color("f0d99b"))
 	var how := _label(text, "How", 16)
 	how.custom_minimum_size.x = 100
-	how.text = String(entry.get("how", "")) + (" · in the shop from your next run" if not names.is_empty() else "")
+	how.text = String(entry.get("how", "")) + (" · In the shop from your next run" if not names.is_empty() else "")
 	how.add_theme_color_override("font_color", Color("9aa8a6"))
 	return row
 
@@ -1584,7 +1584,7 @@ func _refresh_goals() -> void:
 			reward.text = "Complete: " + goal.reward
 			reward.add_theme_color_override("font_color", Color("a8e0b0"))
 		else:
-			box.add_child(progress_row(goal.progress, goal.threshold, "in one run" if goal.scope == "attempt" else "across your Career"))
+			box.add_child(progress_row(goal.progress, goal.threshold, "In one run" if goal.scope == "attempt" else "Across your Career"))
 		var track := Button.new()
 		track.name = "Track"
 		track.custom_minimum_size = Vector2(132, 48)

@@ -102,9 +102,9 @@ static func run() -> Array[String]:
 
 ## KIT-FIX: the locked kit's label names its own gate.
 static func _kit_lock(graph: Dictionary, failures: Array[String]) -> void:
-	_expect(Bootstrap.kit_lock(graph, "gate.royal_champion") == "win the Royal League title", "the Court Kit reads 'win the Royal League title'", failures)
-	_expect(Bootstrap.kit_lock(graph, "gate.house_champion") == "win the House League title", "the Tournament Kit still reads 'win the House League title'", failures)
-	_expect(Bootstrap.kit_lock(graph, "gate.lord_tally_cleared") == "needs Lord Tally cleared", "a gate that is no title is named", failures)
+	_expect(Bootstrap.kit_lock(graph, "gate.royal_champion") == "Win the Royal League title", "the Court Kit reads 'win the Royal League title'", failures)
+	_expect(Bootstrap.kit_lock(graph, "gate.house_champion") == "Win the House League title", "the Tournament Kit still reads 'win the House League title'", failures)
+	_expect(Bootstrap.kit_lock(graph, "gate.lord_tally_cleared") == "Needs Lord Tally cleared", "a gate that is no title is named", failures)
 
 static func _specialists(royal: Dictionary, failures: Array[String]) -> void:
 	_expect(royal.specialists.tags == ["positional", "value", "strike", "crown"] and int(royal.specialists.weight) == 2, "Royal names its specialist tags", failures)
