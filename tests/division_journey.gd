@@ -218,6 +218,16 @@ func _win_early(kind: String, target: int, preview_contains: Array) -> void:
 	_check(shop_rect.position.x >= 0.0 and shop_rect.end.x <= lab.size.x + 0.5 and lab.shop_panel.continue_button.get_global_rect().end.x <= shop_rect.end.x,
 		"the shop and its pinned actions fit the phone's width (%s in %s)" % [str(shop_rect), str(lab.size)])
 
+## W19-13d: the Breakdown's parts sit inside the sheet, none clipped or cut short.
+func _breakdown_fits(page: Control, mode: String) -> void:
+	var sheet: Rect2 = lab.hud.result.get_global_rect()
+	var parts: Array = [page.find_child("BreakdownHead", true, false), page.find_child("Gains", true, false), page.find_child("BackToResults", true, false)]
+	_check(parts.all(func(c): return c != null and sheet.encloses(c.get_global_rect())),
+		"W19-13d: the Breakdown's head, gains and Back fit the sheet in " + mode)
+	var names: Array = page.find_children("Source", "Label", true, false)
+	_check(not names.is_empty() and names.all(func(l): return l.get_visible_line_count() == 1 and l.size.x >= l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x - 0.5),
+		"W19-13d: every gain's name shows whole in " + mode)
+
 func _first_attempt() -> void:
 	# The boss, its rule and its reward are inspectable from the first frame.
 	_check(lab.hud.badge.visible and lab.hud.badge.text.contains("The Custodian") and not lab.hud.rule_panel.visible, "the boss badge shows from the start")
@@ -323,6 +333,30 @@ func _first_attempt() -> void:
 		and absf(first_kind.get_global_rect().get_center().y - first_chip.get_global_rect().get_center().y) <= 2.0,
 		"UI-74: the kinds' column is lighter, with a right line, its names level with the chips")
 	await _capture("lost")
+	# W19-13d (Astra's P2 recap): the Total tile opens the Breakdown. The three strikes
+	# count, the Clean Sweep open frame contributes nothing.
+	var breakdown: Button = view.find_child("Breakdown", true, false)
+	var stats: Control = view.find_child("ResultStats", true, false)
+	_check(breakdown != null and stats.get_child(0) == breakdown and breakdown.find_child("Value", true, false).text == "1800"
+		and stats.get_children().all(func(t): return absf(t.size.y - breakdown.size.y) < 0.5 and absf(t.size.x - breakdown.size.x) < 1.0),
+		"W19-13d: the Total tile opens the Breakdown, as tall as the other tiles")
+	await _focus_accept(breakdown)
+	var page: Control = lab.hud.result.get_node("RunBreakdown")
+	_check(page.is_visible_in_tree() and not view.is_visible_in_tree()
+		and page.find_child("BreakdownTotal", true, false).text == "1800" and page.find_child("TotalUnit", true, false).text == "PTS"
+		and page.find_child("Gain1", true, false).find_child("Gain", true, false).text == "+1200"
+		and page.find_child("Gain1", true, false).find_child("Source", true, false).text == "Wood",
+		"Result details attribute the three strikes' Wood gains and exclude the voided open frame")
+	_breakdown_fits(page, "portrait")
+	await _capture("breakdown")
+	root.size = Vector2i(800, 450)
+	for i in 6: await process_frame
+	_breakdown_fits(page, "landscape")
+	await _capture("breakdown_landscape")
+	await _focus_accept(page.find_child("BackToResults", true, false))
+	_check(view.is_visible_in_tree() and breakdown.has_focus(), "Back restores the League result")
+	root.size = PORTRAIT
+	for i in 6: await process_frame
 	var old_id: int = lab.get_instance_id() # never capture the freed lab itself
 	await _new_run_from_result()
 	await _wait_for(func(): return scene.lab != null and scene.lab.get_instance_id() != old_id and scene.lab.state == "aim", "retry starts a new attempt")

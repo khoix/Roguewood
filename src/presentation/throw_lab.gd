@@ -81,6 +81,7 @@ const ItemPhysics = preload("res://src/simulation/item_physics.gd")
 const Tactics = preload("res://src/rules/tactics.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
 const LeagueTheme = preload("res://src/presentation/league_theme.gd")
+const RunHighlights = preload("res://src/rules/run_highlights.gd")
 const RunAwards = preload("res://src/clubhouse/run_awards.gd")
 const TacticSheet = preload("res://src/presentation/tactic_sheet.gd")
 const NEAR_VICTORY := 0.75 # share of the target that makes a rival nervous
@@ -240,6 +241,7 @@ var restore_warnings: Array = []
 var checkpoints := 0
 var pending_launch: Dictionary = {} # committed launch not yet resolved: {launch, input}
 var _result_view: Dictionary = {}
+var _run_highlights: Dictionary = {} # W19-13d: the result sheet's Breakdown (RunHighlights)
 var _replay_only := false # showing a restored, already banked frame
 var _content: Dictionary = {}
 var aim_magnifier: Control # UI-14
@@ -1433,6 +1435,8 @@ func _score_frame() -> void:
 		for position in roll.fallen_positions: down[int(position)] = true
 	var outcome: Dictionary = division.record_frame(banked.score, Division.frame_mark(String(result.category), down.size()))
 	total_score += int(banked.score)
+	if not division.practice:
+		RunHighlights.record(_run_highlights, frame_number, built, result, int(banked.score))
 	# E15: the frame counts toward Career records and mastery once, saved before the
 	# attempt's frame_done checkpoint (a crash between them cannot count it twice).
 	var stats := CareerProfile.frame_stats(result.category, frame_reports, run.loadout().pins, func(spin): return Lane.is_curved(spin), lane.lane_condition,
@@ -1815,6 +1819,7 @@ func _result_sections(lines: Array, career_lines: Array, last: Dictionary) -> Di
 		"headline": headline,
 		"quip": not quip.is_empty(),
 		"subtitle": ("%s defeated." % division.rival().name) if won else lost,
+		"recap": RunHighlights.summary(_run_highlights, _names),
 		"stats": [[str(total_score), "Total"], [reached, "Reached"], ["$%d" % run.money, "Left"], [str(attempt), "Run"]],
 		"matches": division.results.map(func(r): return {"division": int(r.get("division", 1)), "kind": String(r.kind), "score": int(r.score), "target": int(r.target), "won": bool(r.won), "marks": r.get("marks", [])}),
 		# UI-40 (owner, 2026-11-23): the sheet no longer lists what was kept or the
@@ -1937,6 +1942,7 @@ func _checkpoint(phase: String) -> void:
 		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "match_mended": match_mended, "ghost_path": ghost_path, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
 		"settlement": settlement, "last_scored": last_scored, "pending": pending_launch if phase == "committed" else null,
 		"result": _result_view if phase == "division_over" else null}
+	lab["run_highlights"] = _run_highlights
 	var saving := Time.get_ticks_usec()
 	var payload := Snapshot.build({"attempt": attempt, "seed": equipment_seed, "phase": phase, "lab": lab, "run": run, "shop": shop,
 		"division": division, "equipment": equipment, "career_attempt": career_attempt, "kit_id": String(content.get("kit", {}).get("id", ""))}, _content, content.id)
@@ -1975,6 +1981,7 @@ func _restore(payload: Dictionary) -> void:
 	match_number = lab.match_number
 	match_frame = lab.match_frame
 	total_score = lab.total_score
+	_run_highlights = lab.get("run_highlights", {})
 	_launch_serial = lab.launch_serial
 	rack = lab.rack
 	frame_reports = lab.frame_reports

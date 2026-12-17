@@ -168,6 +168,8 @@ static func _snapshots(catalogue: Dictionary, spec: Dictionary, failures: Array[
 	var content := Snapshot.content_hashes(Builder.LAB_CATALOGUE, DIVISION)
 	for model in ["deck", "direct"]:
 		var parts := _parts(catalogue, spec, model)
+		if model == "deck":
+			parts.lab["run_highlights"] = {"first": 1, "points": {"pin.wood": 100}, "total": 100, "order": {}}
 		var payload: Dictionary = JSON.parse_string(JSON.stringify(Snapshot.build(parts, content), "", true, true))
 		_expect(Snapshot.validate(payload, catalogue).is_empty(), "%s snapshot validates" % model, failures)
 		var back := Snapshot.restore(payload, catalogue, spec, content)
@@ -177,6 +179,8 @@ static func _snapshots(catalogue: Dictionary, spec: Dictionary, failures: Array[
 				before = Snapshot.league_dict(before)
 			_expect(JSON.stringify(back[key].to_dict(), "", true) == JSON.stringify(before, "", true), "%s %s survives a save" % [model, key], failures)
 		_expect(back.lab.frame_tactics.has(2) and back.lab.roll_index == 2 and back.warnings.is_empty(), "%s lab state comes back typed" % model, failures)
+		_expect(back.lab.get("run_highlights", {}) == JSON.parse_string(JSON.stringify(parts.lab.get("run_highlights", {}))),
+			"%s preserves the optional scoring recap without adding it to older saves" % model, failures)
 		# Restored randomness continues exactly: the shop rerolls and the deck draws as before.
 		parts.shop.reroll(parts.run)
 		back.shop.reroll(back.run)
