@@ -129,7 +129,7 @@ var league_sets: Array = [] # content set behind each League choice
 ## Owner, 2026-12-06: Leagues still to come show on the board's carousel as
 ## "Coming Soon" cards after the live ones; none can be entered. A League that goes
 ## live moves from here to `league_sets`.
-const PENDING_LEAGUES := [["foundry", "Foundry League"]]
+const PENDING_LEAGUES := [["foundry", "Foundry League"], ["nature", "Nature League"]] # Nature: owner, 2026-12-17
 var pending_cards: Array = [] # [look, name] shown after the live Leagues
 var _pending_card := -1 # the carousel's index while a pending card is in the middle
 ## The Clubhouse (E16): the home screen; its League Board holds the panel below.
