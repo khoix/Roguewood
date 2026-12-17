@@ -97,7 +97,7 @@ func _leave_shop() -> void:
 	var visit: int = lab.shop.visit
 	await _wait_for(func(): return shop.history.any(func(h): return h.id == "shop_upgrade.clairvoyance" and int(h.details.visit) == visit), "shop visit %d: Clairvoyance cues" % visit, 240)
 	var seen: Array = shop.history.filter(func(h): return h.id == "shop_upgrade.clairvoyance" and int(h.details.visit) == visit)
-	_check(seen.size() == 1 and seen[0].audio and seen[0].text == "Clairvoyance · you see what the reroll would bring before you pay" and lab.shop_panel.vision.visible and int(seen[0].details.count) >= 1,
+	_check(seen.size() == 1 and seen[0].audio and seen[0].text == "Clairvoyance · You see what the reroll would bring before you pay" and lab.shop_panel.vision.visible and int(seen[0].details.count) >= 1,
 		"shop visit %d: one Clairvoyance cue, the vision's words, with its sound (%s)" % [visit, str(seen)])
 	if seen.size() == 1:
 		vision_cues += 1

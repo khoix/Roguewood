@@ -54,7 +54,7 @@ func _moll() -> void:
 	var standing: Array = gutters.reports[-1].knockdown_log.standing
 	_check(7 in standing and 10 in standing, "both Tin pins stood (standing %s)" % str(standing))
 	var scored: Dictionary = lab.scored_frames[-1]
-	var kept: Array = scored.steps.filter(func(s): return s.phase == "after_bank" and String(s.text).contains("kept by the house"))
+	var kept: Array = scored.steps.filter(func(s): return s.phase == "after_bank" and String(s.text).contains("Kept by the house"))
 	_check(kept.size() == 2 and scored.steps.any(func(s): return String(s.text).contains("Frugal House: Item payouts paid nothing ($2 kept by the house)")),
 		"the log marks both Tin payouts as kept by the house, and names the $2")
 	_check(int(scored.income) == 0 and lab.run.money == money, "the run is paid nothing for the frame ($%d before and after)" % money)

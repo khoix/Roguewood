@@ -74,7 +74,7 @@ static func slot(asset: String, side: float, earned: bool = true) -> Control:
 	style.set_corner_radius_all(6)
 	box.add_theme_stylebox_override("panel", style)
 	var label := Label.new()
-	label.text = "placeholder\n" + asset
+	label.text = "Placeholder\n" + asset
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY

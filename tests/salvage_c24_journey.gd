@@ -125,7 +125,7 @@ func _moll_batch() -> void:
 	lines_seen.clear()
 	_check(bool(lab.card_rules({"ball_id": "ball.gold", "mod": "ball_mod.true_rail"}).get("drift_hold", false)), "the True Rail card's roll holds the line")
 	await _win("Miser Moll")
-	_check(lines_seen.any(func(l): return l.contains("Gold Ball") and l.contains("kept by the house")), "the Gold Ball's payout is kept by the house under Frugal House")
+	_check(lines_seen.any(func(l): return l.contains("Gold Ball") and l.contains("Kept by the house")), "the Gold Ball's payout is kept by the house under Frugal House")
 	_check(lines_seen.any(func(l): return l.begins_with("Pin 1 Iron Pin +12 Value")), "the Iron Pin, hit first, adds its +12")
 	_check(lines_seen.any(func(l): return l.begins_with("Pin 5 Spread +10 Value")) and lines_seen.any(func(l): return l.begins_with("Pin 9 Spread +10 Value")), "Spread adds +10 on 5 and on 9")
 
@@ -137,7 +137,7 @@ func _grimewell_batch() -> void:
 	_check(is_equal_approx(float(lab.card_rules({"ball_id": "ball.gold", "mod": "ball_mod.ballast"}).get("mass_scale", 0.0)), 1.3), "the Ballast card's roll carries the weight")
 	lines_seen.clear()
 	await _win("Grimewell")
-	_check(lines_seen.any(func(l): return l.contains("Gold Ball +$") and not l.contains("kept by the house")), "the Gold Ball pays when no rule keeps it")
+	_check(lines_seen.any(func(l): return l.contains("Gold Ball +$") and not l.contains("Kept by the house")), "the Gold Ball pays when no rule keeps it")
 
 func _champion_batch() -> void:
 	await _to_boss("Division 3")
