@@ -71,6 +71,12 @@ try {
   await tap(state.board.first);
   await waitFor(s => s.board.code === "RW1-NEON-NEON-123-0000000000-NATIVE");
   await page.screenshot({ path: path.join(output, "top10.png") });
+  // Copy and Try seed occupy equal halves of this action row.
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: url });
+  const [x, y] = state.board.play;
+  await tap([page.viewportSize().width - x, y]);
+  await page.waitForFunction(async code => (await navigator.clipboard.readText()) === code,
+    state.board.code, { timeout: 10000, polling: 250 });
   await tap(state.board.play);
   await waitFor(s => s.screen === "session" && s.state === "aim" && !s.loading.shown);
   assert.ok(state.shared && !state.saved);

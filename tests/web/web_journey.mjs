@@ -17,6 +17,9 @@ const { chromium } = require("playwright");
 const [url, outDir] = process.argv.slice(2);
 const injectFailure = process.argv.includes("--inject-failure");
 fs.mkdirSync(outDir, { recursive: true });
+// JW01 briefly simulates newer deployments. The same directory is published
+// as the Web artifact, and shared seeds must keep the actual build identity.
+const originals = new Map();
 const failures = [];
 const log = [];
 const check = (ok, label) => { log.push(`${ok ? "PASS" : "FAIL"} ${label}`); if (!ok) failures.push(label); };
@@ -462,7 +465,8 @@ try {
   // Later builds keep the stamp's shape ("<commit>-<UTC time>"), as the About page reads it.
   const next = built.replace(/\d{14}$/, "20991231235959");
   const indexFile = path.join(root, "index.html");
-  fs.writeFileSync(indexFile, fs.readFileSync(indexFile, "utf8").replace(built, next));
+  for (const file of [indexFile, path.join(root, "version.json")]) originals.set(file, fs.readFileSync(file));
+  fs.writeFileSync(indexFile, originals.get(indexFile).toString("utf8").replace(built, next));
   fs.writeFileSync(path.join(root, "version.json"), JSON.stringify({ build: next }));
   let navigations = 0;
   page.on("framenavigated", (f) => { if (f === page.mainFrame()) navigations++; });
@@ -520,6 +524,8 @@ try {
 } catch (e) {
   if (!failures.length) check(false, String(e));
   await page.screenshot({ path: path.join(outDir, "web_failure.png") }).catch(() => {});
+} finally {
+  for (const [file, contents] of originals) fs.writeFileSync(file, contents);
 }
 await browser.close();
 fs.writeFileSync(path.join(outDir, "journey.log"), log.join("\n") + "\n" + errors.map((e) => "CONSOLE " + e).join("\n") + "\n");

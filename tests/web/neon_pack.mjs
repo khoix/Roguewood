@@ -18,9 +18,10 @@ page.on("console", (msg) => {
 page.on("pageerror", (error) => errors.push(String(error)));
 
 const packs = [];
+page.on("request", request => {
+  if (/\/packs\/neon\..+\.pck$/.test(request.url())) packs.push(request.url());
+});
 await page.route("**/packs/neon.*.pck", async (route) => {
-  packs.push(route.request().url());
-  if (packs.length > 1) return route.continue();
   // Keep the length intact to test SHA verification specifically.
   const response = await route.fetch();
   const body = await response.body();
@@ -60,6 +61,9 @@ try {
   await page.mouse.click(...neon.enter.at);
   const failed = await waitFor(s => s.art.retry, "altered pack rejected");
   assert.equal(failed.saved, false);
+  // Routing disables Chromium's cache. Release the interception before the
+  // online reload that stores the engine and base pack for offline use.
+  await page.unrouteAll({ behavior: "wait" });
   await page.waitForTimeout(500);
   await page.screenshot({ path: dir + "/neon_retry.png" });
   await page.mouse.click(...snapshot.art.retry);
@@ -74,6 +78,9 @@ try {
   await page.waitForTimeout(2000);
   const reloaded = await openBoard();
   assert.ok(reloaded.saved && reloaded.continue.visible);
+  await page.waitForFunction(async () => !!navigator.serviceWorker.controller &&
+    (await Promise.all(["index.html", "index.js", "index.pck", "index.wasm"].map(file => caches.match(file)))).every(Boolean));
+  console.log("PASS game cached for offline launch");
   await page.context().setOffline(true);
   const offline = await openBoard();
   await page.mouse.click(...offline.continue.at);

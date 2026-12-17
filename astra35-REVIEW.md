@@ -2,7 +2,7 @@
 
 Reviewed [main at 01ad3e4](https://github.com/khoix/Roguewood/tree/01ad3e45c19aa4eeaab785d9b13bc2f62b56d3b7) using Godot 4.5.2 and the matching GitHub Pages beta.
 
-**Implementation update.** [Last Light and aiming](docs/handoffs/ASTRA-P0.md) are implemented on `astra53/roguewood`. See [P1 implementation and experiments](docs/handoffs/ASTRA-P1.md) for items 4–6. The music proposal was excluded. The observations below describe the reviewed build.
+**Implementation update.** [Last Light and aiming](docs/handoffs/ASTRA-P0.md) are implemented on `astra53/roguewood`. See [P1 implementation and experiments](docs/handoffs/ASTRA-P1.md) for items 4–6. See [the P2 implementation and measurements](docs/handoffs/ASTRA-P2.md) for items 7–9, including the server-backed Top 10 requested in place of the practice rematch. The music proposal was excluded. The observations below describe the reviewed build.
 
 **The design opportunity is to make the player reconsider which pins to knock down.** Give that decision a visible payoff on the second roll, then let players explore it in short challenges and longer League runs.
 
@@ -20,7 +20,7 @@ These are proposals for consideration. Priorities and numerical changes are prov
 | P1 | 6. Second-roll feedback | Medium | Show the remaining rack and scoring stakes |
 | P2 | 7. One-frame challenges | Medium | Playtest the verified Anchor puzzle |
 | P2 | 8. League downloads | High | Measure a small pack on real phones |
-| P2 | 9. Routes and retries | Medium–high | Test one route choice and one practice rematch |
+| P2 | 9. Routes and shared scores | Medium–high | Test one route choice and a seeded Top 10 |
 
 ## 1. Make Last Light achievable
 
@@ -141,7 +141,7 @@ The five live Leagues share a 24-match target curve. The [lane assignment](src/r
 
 Offer two compatible routes at a time. Save the choice and reward before play. Compare pick rates, survival in the following Division and whether bonus income makes one route dominant.
 
-Add **Practice This Match** after a loss. Restore the pre-match rack, cards, equipment, seed and rules in an isolated Practice session. Keep Career and the original result unchanged. A shareable seed should include the game version, League, kit and unlock context. Show the biggest scoring contributions in the run summary and explain order-dependent Charm combinations.
+**Revised scope.** Add a shared **Top 10** backed by a persistent score file on the game server. Let players post their result, copy the run code for any entry or try the seed directly. Include the game version, League, kit and unlock context. Each try begins at the start of the League and leaves Career and any existing save untouched. Show the biggest scoring contributions in the run summary and explain order-dependent Charm combinations.
 
 ## How to evaluate the next iteration
 
