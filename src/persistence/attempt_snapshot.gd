@@ -44,6 +44,9 @@ static func build(parts: Dictionary, content: Dictionary, content_set: String = 
 	# when none were played), so it is not one of the required LAB_KEYS.
 	if not parts.lab.get("frame_actions", []).is_empty():
 		lab["frame_actions"] = parts.lab.frame_actions.duplicate(true)
+	# Older runs begin their scoring recap with the first new frame banked.
+	if not parts.lab.get("run_highlights", {}).is_empty():
+		lab["run_highlights"] = parts.lab.run_highlights.duplicate(true)
 	# E18-C22: each thrown ball card's growth this frame (roll -> growth), and E18-C26:
 	# a Quick Fix lifting Rust for the rest of the match. Optional, like frame_actions.
 	if not parts.lab.get("frame_growth", {}).is_empty():
