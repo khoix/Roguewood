@@ -42,9 +42,9 @@ static func _texts(catalogue: Dictionary, failures: Array[String]) -> void:
 	for entry in catalogue.items:
 		names[entry.id] = entry.name
 	var expected := {"charm.finisher": "×3 Mult (strike)", "charm.lone_survivor": "×3 Mult (open, 1 standing)", "charm.gold_rush": "+2 Mult per Gold Pin down",
-		"charm.patient_investor": "+1 Mult per growth · grows +1 after each match", "ball.echo": "Retriggers the first pin it hits directly",
-		"ball.hammer": "hook ×0.6 · mass ×1.35", "pin.anchor": "+10 Value when down · +3 Mult if standing · mass ×1.6",
-		"pin.grower": "+10 Value when down · +5 Value per growth when down · grows +1 when down", "charm.turkey_club": "×2 Mult (strike streak 3+)"}
+		"charm.patient_investor": "+1 Mult per growth · Grows +1 after each match", "ball.echo": "Retriggers the first pin it hits directly",
+		"ball.hammer": "Hook ×0.6 · Mass ×1.35", "pin.anchor": "+10 Value when down · +3 Mult if standing · Mass ×1.6",
+		"pin.grower": "+10 Value when down · +5 Value per growth when down · Grows +1 when down", "charm.turkey_club": "×2 Mult (strike streak 3+)"}
 	for id in expected:
 		var text := ScoreLog.item_text(_find(catalogue, id), names)
 		_expect(text == expected[id], "%s reads \"%s\" (got \"%s\")" % [id, expected[id], text], failures)

@@ -39,14 +39,14 @@ func _process(_delta: float) -> void:
 	for action in lab.frame_actions:
 		match action.kind:
 			"reserve_swap":
-				if not action.get("restored", false): lines.append("Reserve Call · pin %d · THIS FRAME ONLY" % action.position)
-			"relocate_pin": lines.append("Nudge · pin %d → spot %d" % [action.position, action.to])
+				if not action.get("restored", false): lines.append("Reserve Call · Pin %d · THIS FRAME ONLY" % action.position)
+			"relocate_pin": lines.append("Nudge · Pin %d → spot %d" % [action.position, action.to])
 			"waive_rule":
 				waived = true
 				lines.append("Rule Waiver · THIS FRAME ONLY")
 			# W18-8 (AV-R4): Royal's two tacticals stay named for the frame they shape.
-			"second_roll": lines.append("Second Audience · a second roll · THIS FRAME ONLY")
-			"decree": lines.append("Royal Decree · pin %d's Value ×2 · THIS FRAME ONLY" % int(action.position))
+			"second_roll": lines.append("Second Audience · A second roll · THIS FRAME ONLY")
+			"decree": lines.append("Royal Decree · Pin %d's Value ×2 · THIS FRAME ONLY" % int(action.position))
 			# W19-10 (AV-SP3): Changeling names the two Charms it swapped.
 			"swap_charms": lines.append("Changeling · Charms %d and %d swap · THIS FRAME ONLY" % [int(action.slots[0]), int(action.slots[1])])
 	if lab.match_mended: # E18-C26: lasts the match, so it shows on every frame after

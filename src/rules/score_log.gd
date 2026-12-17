@@ -304,7 +304,7 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 		parts.append("while it is your rightmost Charm, the ball hooks by itself toward your pocket, whatever spin you give it; it adds no Value or Mult")
 	if item.get("category", "") == "consumable":
 		parts.append("once")
-	return " · ".join(parts) if not parts.is_empty() else "—"
+	return preload("res://src/rules/text_case.gd").initial(" · ".join(parts)) if not parts.is_empty() else "—"
 
 ## E18-C35: what a retrigger repeats, by its target.
 static func _retrigger_text(effect: Dictionary) -> String:

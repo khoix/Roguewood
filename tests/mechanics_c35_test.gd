@@ -212,15 +212,15 @@ static func _text(failures: Array[String]) -> void:
 		"Retriggers up to 3 pins the first roll knocked down": {"effects": [_effect("retrigger", 1, "ball", {"target": "first_roll", "limit": 3})]},
 		"Retriggers the next pin down after it": {"effects": [_effect("retrigger", 1, "fallen", {"target": "next_fallen"})]},
 		"Retriggers the frame's first pin down": {"effects": [_effect("retrigger", 1, "charm", {"target": "first_fallen"})]},
-		"its first retrigger each frame repeats 1 more time": {"effects": [_effect("retrigger_bonus", 1, "ball")]},
+		"Its first retrigger each frame repeats 1 more time": {"effects": [_effect("retrigger_bonus", 1, "ball")]},
 		"Copies the Charm to its left, even a frozen one": {"effects": [_effect("copy_left", 1, "charm")]},
 		"Repeats the Value and Mult of the pin down just before it": {"effects": [_effect("copy_previous", 1, "fallen")]},
 		"the head pin fell last": {"effects": [_effect("multiply_mult", 2, "charm", {"condition": {"last_fallen": 1}})]},
 		"knocked down by roll 2": {"effects": [_effect("add_value", 30, "fallen", {"condition": {"felled_roll": 2}})]},
 		"per pin the second roll knocks down": {"effects": [_effect("add_value", 5, "charm", {"per": "second_roll"})]},
-		"passes through the first pin it meets on roll 2": {"effects": [], "physics": {"phase_first": true, "phase_roll": 2}},
-		"the ball passes through it": {"effects": [], "physics": {"phantom": true}},
-		"the throw plays on House Oil": {"category": "consumable", "effects": [], "physics": {"oil_hold": true}},
+		"Passes through the first pin it meets on roll 2": {"effects": [], "physics": {"phase_first": true, "phase_roll": 2}},
+		"The ball passes through it": {"effects": [], "physics": {"phantom": true}},
+		"The throw plays on House Oil": {"category": "consumable", "effects": [], "physics": {"oil_hold": true}},
 	}
 	for wanted in texts:
 		var said := ScoreLog.item_text(texts[wanted])

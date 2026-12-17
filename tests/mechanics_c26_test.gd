@@ -105,9 +105,9 @@ static func _quick_fix(failures: Array[String]) -> void:
 	_expect(Tactics.text({"kind": "mend_match"}, {}) == "Quick Fix: Rust lifted for the rest of this match.", "the log line", failures)
 
 static func _text(items: Dictionary, failures: Array[String]) -> void:
-	_expect(ScoreLog.item_text(items["pin.patched"]).contains("its modification works through Rust"), "the Patched Pin's card says so", failures)
+	_expect(ScoreLog.item_text(items["pin.patched"]).contains("Its modification works through Rust"), "the Patched Pin's card says so", failures)
 	var patch := ScoreLog.item_text(items["pin_mod.patch"])
-	_expect(patch.contains("Rust cannot switch it off") and patch.contains("its neighbours' modifications work through Rust"), "the Patch's card says so: " + patch, failures)
+	_expect(patch.contains("Rust cannot switch it off") and patch.contains("Its neighbours' modifications work through Rust"), "the Patch's card says so: " + patch, failures)
 	_expect(Tactics.describe("consumable.quick_fix") == "Rust match: Rust is lifted for the rest of the match", "Quick Fix's card says so", failures)
 
 static func _contract(catalogue: Dictionary, failures: Array[String]) -> void:

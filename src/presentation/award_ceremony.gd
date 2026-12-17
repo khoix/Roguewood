@@ -730,7 +730,7 @@ func _count_text(goal: Dictionary, value: int) -> void:
 	if goal.completed and value >= int(goal.threshold):
 		label.text = "%d / %d · Goal complete%s" % [value, goal.threshold, (": " + reward) if not reward.is_empty() else ""]
 	elif goal.scope != "career":
-		label.text = "This run: %d / %d · starts over next run" % [value, goal.threshold]
+		label.text = "This run: %d / %d · Starts over next run" % [value, goal.threshold]
 	else:
 		label.text = "%d → %d / %d" % [int(goal.before), value, goal.threshold]
 

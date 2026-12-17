@@ -291,7 +291,7 @@ func show_slip(result: Dictionary, total: int, preview: Dictionary = {}) -> void
 var _portrait_for := "" # PERF-8: the rival whose portrait is shown
 func show_rival(rival_entry: Dictionary, rule_line: String, boss_now: bool) -> void:
 	if rival_entry.is_empty():
-		rival_text.text = "Practice · no rival"
+		rival_text.text = "Practice · No rival"
 		rival_portrait.texture = null
 		rival_portrait.visible = false
 		_portrait_for = ""

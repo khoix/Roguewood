@@ -51,7 +51,7 @@ static func _grease(items: Dictionary, failures: Array[String]) -> void:
 	_expect(is_equal_approx(float(ItemPhysics.roll_rules(ball, {}, false, items["consumable.elbow_grease"]).get("mass_scale", 0.0)), 1.5), "Elbow Grease: the throw weighs ×1.5", failures)
 	_expect(is_equal_approx(float(ItemPhysics.roll_rules(ball, items["ball_mod.ballast"], false, items["consumable.elbow_grease"]).get("mass_scale", 0.0)), 1.3 * 1.5), "on a Ballast card, ×1.3 × 1.5", failures)
 	_expect(not ItemPhysics.roll_rules(ball, {}, false, {}).has("mass_scale"), "without it, nothing", failures)
-	_expect(ScoreLog.item_text(items["consumable.elbow_grease"]).contains("mass ×1.5"), "its card says so", failures)
+	_expect(ScoreLog.item_text(items["consumable.elbow_grease"]).contains("Mass ×1.5"), "its card says so", failures)
 
 static func _refit(catalogue: Dictionary, failures: Array[String]) -> void:
 	var run = _run(catalogue)
@@ -70,7 +70,7 @@ static func _refit(catalogue: Dictionary, failures: Array[String]) -> void:
 	_expect(not run.refit(1, 2).is_empty() and run.rack[1].mod == "pin_mod.spread", "never onto a pin that has one", failures)
 	_expect(not run.refit(3, 4).is_empty(), "nor from a pin with none", failures)
 	_expect(Tactics.text({"kind": "move_mod", "mod": "pin_mod.spread", "position": 5, "to": 6}, {"pin_mod.spread": "Spread"}) == "Strip and Refit: Spread moved from pin 5 to pin 6.", "the log line", failures)
-	_expect(Tactics.describe("consumable.strip_and_refit") == "Move a pin's modification to a pin without one · kept", "the card text", failures)
+	_expect(Tactics.describe("consumable.strip_and_refit") == "Move a pin's modification to a pin without one · Kept", "the card text", failures)
 
 static func _bench(catalogue: Dictionary, items: Dictionary, failures: Array[String]) -> void:
 	var run = _run(catalogue)
@@ -86,7 +86,7 @@ static func _bench(catalogue: Dictionary, items: Dictionary, failures: Array[Str
 	var Inventory = load("res://src/rules/run_inventory.gd")
 	var back = Inventory.from_dict(JSON.parse_string(JSON.stringify(run.to_dict())), catalogue)
 	_expect(back.mended_spot == 4, "the spot is saved", failures)
-	_expect(Upgrades.kind("shop_upgrade.repair_bench") == "mend_spot" and Upgrades.describe("shop_upgrade.repair_bench") == "One rack spot's modification works through Rust · kept", "the bench's card", failures)
+	_expect(Upgrades.kind("shop_upgrade.repair_bench") == "mend_spot" and Upgrades.describe("shop_upgrade.repair_bench") == "One rack spot's modification works through Rust · Kept", "the bench's card", failures)
 
 static func _stall(catalogue: Dictionary, failures: Array[String]) -> void:
 	var run = _run(catalogue)

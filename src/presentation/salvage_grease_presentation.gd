@@ -21,7 +21,7 @@ func _ready() -> void:
 	armed_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	armed_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	armed_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	armed_icon.tooltip_text = "Elbow Grease · Mass ×1.5 · next throw"
+	armed_icon.tooltip_text = "Elbow Grease · Mass ×1.5 · Next throw"
 	armed_icon.hide()
 	lab.card_hand.status_row.add_child(armed_icon)
 	lab.checkpoint_written.connect(_checkpoint)

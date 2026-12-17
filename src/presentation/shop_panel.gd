@@ -257,7 +257,7 @@ func _ready() -> void:
 	charm_box.add_theme_constant_override("separation", 6)
 	sell_column.add_child(charm_box)
 	var charm_heading := _label(charm_box, "CharmHeading", 20)
-	charm_heading.text = "Charms · scored left to right"
+	charm_heading.text = "Charms · Scored left to right"
 	charm_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	charm_heading.add_theme_color_override("font_color", UiTheme.BRASS)
 	charm_row = HBoxContainer.new()
@@ -1249,8 +1249,8 @@ func _build_ledger(view: Dictionary) -> void:
 		rows.add_theme_constant_override("h_separation", 12)
 		rows.add_theme_constant_override("v_separation", 2)
 		column.add_child(rows)
-		var lines := [["Match payout", int(pay.get("payout", 0))], ["Interest · on $%d held" % int(pay.get("held", 0)), int(pay.get("interest", 0))],
-			["Item income · during the match", int(pay.get("item_income", 0))]]
+		var lines := [["Match payout", int(pay.get("payout", 0))], ["Interest · On $%d held" % int(pay.get("held", 0)), int(pay.get("interest", 0))],
+			["Item income · During the match", int(pay.get("item_income", 0))]]
 		for i in lines.size():
 			var line: Array = lines[i]
 			_ink(rows, "Line_%d" % i, line[0], 18, INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

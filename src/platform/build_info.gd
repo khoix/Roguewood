@@ -47,7 +47,7 @@ static func short(value: String) -> String:
 static func platform() -> String:
 	if not web(): return OS.get_name()
 	var installed = _eval("!!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true)", false)
-	return "Web · installed app" if installed else "Web · browser tab"
+	return "Web · Installed app" if installed else "Web · Browser tab"
 
 ## BETA-1 (owner, 2026-12-10): the build's label ("Beta" on the GitHub preview, written
 ## by `web_post.py --label=Beta`), shown at the logo's bottom right; "" elsewhere.

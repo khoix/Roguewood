@@ -276,7 +276,7 @@ const SHORT := {
 	"charm.requiem": {"hint": "Repeat first", "detail": "And the last down"}, # E18-C36
 	# W19-9b (the League checklist, steps 5–7): the face names the signature effect,
 	# not only the first one: the Frost Pin's roll-2 bonus, the Phantom Pin's pass-through.
-	"pin.frost": {"hint": "+30 Value", "detail": "Roll 2 · else +10"}, "pin.phantom": {"detail": "Ball passes through"},
+	"pin.frost": {"hint": "+30 Value", "detail": "Roll 2 · Else +10"}, "pin.phantom": {"detail": "Ball passes through"},
 	# E18-C37 (DC-SP2)
 	"ball.wraith": {"detail": "Twice a roll"}, "charm.haunting": {"detail": "Per retrigger, max 5"},
 	"charm.second_sight": {"detail": "Per pin, roll 2"}, "charm.vigil": {"detail": "Pins left, ×2 Fading"},
@@ -364,7 +364,7 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 	if not tactic.is_empty():
 		var when := tactic.get_slice(":", 0) if tactic.contains(":") else "Once"
 		var what := tactic.get_slice(":", 1).strip_edges() if tactic.contains(":") else tactic
-		return {"icon": "consumable", "hint": what.capitalize() if what.length() < 3 else what[0].to_upper() + what.substr(1), "detail": when + ("" if when == "Once" else " · once")}
+		return {"icon": "consumable", "hint": what.capitalize() if what.length() < 3 else what[0].to_upper() + what.substr(1), "detail": when + ("" if when == "Once" else " · Once")}
 	var upgrade: String = Upgrades.describe(id)
 	if not upgrade.is_empty():
 		return {"icon": "shop_upgrade", "hint": upgrade, "detail": "Kept for the run"}
@@ -381,7 +381,7 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 			return {"icon": category_icon(id), "hint": "Gutter rebound", "detail": "Once a frame"}
 		# E18-C35: phasing, a phantom pin and a throw on House Oil.
 		if physics.get("phase_first", false):
-			return {"icon": category_icon(id), "hint": "Phases", "detail": ("Roll %d · first pin" % int(physics.phase_roll)) if physics.has("phase_roll") else "Through the first pin"}
+			return {"icon": category_icon(id), "hint": "Phases", "detail": ("Roll %d · First pin" % int(physics.phase_roll)) if physics.has("phase_roll") else "Through the first pin"}
 		if physics.get("phantom", false):
 			return {"icon": category_icon(id), "hint": "Phantom", "detail": "Only pins fell it"}
 		if physics.get("float", false): # W19-9a: Apparition
@@ -424,7 +424,7 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 		qualifier = ("per $%d held" if String(pick.per) == "money" else "per %d pins") % int(pick.per_every)
 		if pick.has("per_max"):
 			var most := String.num(float(pick.amount) * int(pick.per_max), 2).trim_suffix(".00").trim_suffix(".0")
-			qualifier += " · max " + ("$" + most if pick.op == "payout" else "%d×" % int(pick.per_max))
+			qualifier += " · Max " + ("$" + most if pick.op == "payout" else "%d×" % int(pick.per_max))
 	elif pick.has("per"):
 		qualifier = ScoreLog._per_text(String(pick.per), names).strip_edges()
 	elif String(item.get("reach", "")) == "chosen_neighbour":

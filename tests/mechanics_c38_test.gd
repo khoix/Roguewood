@@ -104,11 +104,11 @@ static func _changeling(catalogue: Dictionary, failures: Array[String]) -> void:
 
 static func _words(items: Dictionary, failures: Array[String]) -> void:
 	var faces := {"consumable.ghost_step": ["Phases", "First pin it meets"], "consumable.echo_call": ["Repeat last down", "Once"],
-		"consumable.changeling": ["Swap two Charms", "Before a roll · once"], "consumable.still_air": ["House Oil", "For one throw"]}
+		"consumable.changeling": ["Swap two Charms", "Before a roll · Once"], "consumable.still_air": ["House Oil", "For one throw"]}
 	for id in faces:
 		var face := CardView.summary(items[id])
 		_expect(face.hint == faces[id][0] and face.detail == faces[id][1], "%s's face reads %s: %s" % [id, str(faces[id]), str(face)], failures)
-	var texts := {"consumable.ghost_step": "passes through the first pin it meets", "consumable.echo_call": "Retriggers the last pin it knocks down",
+	var texts := {"consumable.ghost_step": "Passes through the first pin it meets", "consumable.echo_call": "Retriggers the last pin it knocks down",
 		"consumable.changeling": "Two Charms change places for this frame", "consumable.still_air": "House Oil"}
 	for id in texts:
 		_expect(ScoreLog.item_text(items[id]).contains(texts[id]), "%s reads \"%s\": %s" % [id, texts[id], ScoreLog.item_text(items[id])], failures)

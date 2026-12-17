@@ -72,7 +72,7 @@ func _run() -> void:
 	_check(not scene.enter.disabled and scene.content.id == "royal" and scene.details.text == "The lanes are waiting." and carousel.entries[ROYAL_INDEX].subtitle == "New League",
 		"with the House and Neon titles the Royal League opens (%s)" % scene.details.text)
 	_check(scene.content.divisions.size() == 8 and scene.kit.item_count == 6 and scene.kit.get_item_text(0) == "Royal Kit" and not scene.kit.is_item_disabled(0)
-		and scene.kit.get_item_text(1) == "Court Kit · win the Royal League title" and scene.kit.is_item_disabled(1),
+		and scene.kit.get_item_text(1) == "Court Kit · Win the Royal League title" and scene.kit.is_item_disabled(1),
 		"KIT-FIX: the Royal Kit is open; the Court Kit names its own gate (%s)" % scene.kit.get_item_text(1))
 	# KIT-1: the two titles that opened Royal carry their Leagues' kits, after Royal's own.
 	var carried: Array = range(2, 6).map(func(i): return scene.kit.get_item_text(i))

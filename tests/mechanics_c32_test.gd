@@ -225,8 +225,8 @@ static func _words(items: Dictionary, failures: Array[String]) -> void:
 		"charm.rank_and_file": "+2 Mult per row of the rack cleared",
 		"consumable.second_audience": "One and Done: This frame gets its second roll",
 		"consumable.royal_decree": "Before roll 1: One rack pin's Value counts double this frame",
-		"shop_upgrade.royal_warrant": "The first offer is always a positional item · kept",
-		"shop_upgrade.treasury": "Interest counts each non-Wood rack pin as $3 held · kept",
+		"shop_upgrade.royal_warrant": "The first offer is always a positional item · Kept",
+		"shop_upgrade.treasury": "Interest counts each non-Wood rack pin as $3 held · Kept",
 	}
 	for id in texts:
 		var text := ScoreLog.item_text(items[id], names)

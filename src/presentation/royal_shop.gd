@@ -74,7 +74,7 @@ func _warrant() -> void:
 		if int(entry.visit) == _shop.visit and int(entry.reroll) == _shop.rerolls and int(entry.slot) == 0 and entry.get("warrant", false) and not String(entry.item_id).is_empty():
 			var name: String = lab._names.get(entry.item_id, entry.item_id)
 			_pending.append({"id": WARRANT, "details": {"item": entry.item_id, "visit": _shop.visit, "reroll": _shop.rerolls},
-				"text": "Royal Warrant · the first offer is positional: %s" % name})
+				"text": "Royal Warrant · The first offer is positional: %s" % name})
 			return
 
 ## The interest the Treasury's counted pins added at this settlement, if any.

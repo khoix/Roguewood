@@ -960,8 +960,10 @@ def _dispatch(args):
         save_dir = artifact_dir / "saves"
         shutil.rmtree(save_dir, ignore_errors=True)
         save_dir.mkdir(parents=True)
+        # W19-13 (owner, 2026-12-17: "Always use initial capitalization"): the game's
+        # TextCaseGuard fails a journey that shows text starting lowercase.
         extra = ["--artifact-dir=" + str(artifact_dir), "--save-dir=" + str(save_dir),
-                 "--content=" + CONTENT.get(args.journey, "slice")]
+                 "--content=" + CONTENT.get(args.journey, "slice"), "--text-case-guard"]
         # QA-8 (owner, 2026-11-20): a rendered journey at a fixed frame rate draws only
         # the frames its captures wait for; its logic and timing are unchanged, and its
         # captures match drawing every frame (handoffs/QA.md). Others draw every frame.
@@ -982,7 +984,7 @@ def _dispatch(args):
                     stage_script, content = STAGE_RUNS[args.journey][stage - 1]
                     stage_dir = save_dir / ("stage%d" % stage)
                     stage_dir.mkdir()
-                    stage_extra = ["--artifact-dir=" + str(artifact_dir), "--save-dir=" + str(stage_dir), "--content=" + content, "--stage=%d" % stage] + draw
+                    stage_extra = ["--artifact-dir=" + str(artifact_dir), "--save-dir=" + str(stage_dir), "--content=" + content, "--stage=%d" % stage, "--text-case-guard"] + draw
                 if args.inject_failure and stage == stages:
                     stage_extra.append("--inject-failure")
                 stage_marker = marker if stage == stages else marker.replace("_OK", "_STAGE%d_OK" % stage)

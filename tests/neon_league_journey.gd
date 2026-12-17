@@ -45,7 +45,7 @@ func _run() -> void:
 		"the board lists the Neon League after the House League, open from the start (Salvage third, E22-L03; Royal and Spectral after), and no test Campaign")
 	await _choose_neon()
 	_check(scene.content.id == "neon" and scene.content.divisions.size() == 8 and scene.kit.item_count == 2 and scene.kit.get_item_text(0) == "Neon Kit"
-		and not scene.kit.is_item_disabled(0) and scene.kit.get_item_text(1) == "Afterglow Kit · win the Neon League title" and scene.kit.is_item_disabled(1)
+		and not scene.kit.is_item_disabled(0) and scene.kit.get_item_text(1) == "Afterglow Kit · Win the Neon League title" and scene.kit.is_item_disabled(1)
 		and scene.enter.text == "Start Run", "choosing it offers the eight-Division League, the Neon Kit, and the Afterglow Kit behind the Neon title (%s)" % scene.kit.get_item_text(1))
 	_check(not scene.continue_button.visible and is_equal_approx(scene.enter.size.x, scene.run_actions.size.x),
 		"UI-75: with no saved run, Start Run takes the whole row")

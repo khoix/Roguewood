@@ -119,4 +119,4 @@ func _update_modifications() -> void:
 		if badge != null:
 			var active: bool = Rules.mod_plays(rules, lab.run.item(mod))
 			badge.self_modulate = Color.WHITE if active else Color("686d72")
-			badge.tooltip_text = "Title Weld · active through Rust" if Rules.mods_off(rules) and active else "Title Weld"
+			badge.tooltip_text = "Title Weld · Active through Rust" if Rules.mods_off(rules) and active else "Title Weld"

@@ -76,7 +76,7 @@ func _run() -> void:
 		"owner, 2026-12-06: on the Salvage card the Clubhouse takes Salvage's colours, and the run can start")
 	await _board_capture("jui85_salvage_colours")
 	_check(scene.content.divisions.size() == 8 and scene.kit.item_count == 2 and scene.kit.get_item_text(0) == "Salvage Kit" and not scene.kit.is_item_disabled(0)
-		and scene.kit.get_item_text(1) == "Scrapyard Kit · win the Salvage League title" and scene.kit.is_item_disabled(1),
+		and scene.kit.get_item_text(1) == "Scrapyard Kit · Win the Salvage League title" and scene.kit.is_item_disabled(1),
 		"choosing it offers the eight-Division League, the Salvage Kit, and the Scrapyard Kit behind the Salvage title (%s)" % scene.kit.get_item_text(1))
 	await _focus_accept(scene.enter)
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "throw lab ready")

@@ -23,7 +23,7 @@ static func run() -> Array[String]:
 	_expect(IDS.all(func(id): return items.has(id) and items[id].category == "shop_upgrade" and items[id].completeness.mechanics and int(items[id].limits.max_owned) == 1),
 		"the six House upgrades are in the catalogue, one of each", failures)
 	_expect(IDS.map(func(id): return Upgrades.kind(id)) == ["free_reroll", "reserve_slot", "discount", "interest_cap", "extra_offer", "rarity_shift"], "each upgrade names its effect", failures)
-	_expect(ScoreLog.item_text(items["shop_upgrade.savings_book"]) == "Interest cap $3 → $5 · kept" and ScoreLog.item_text(items["consumable.nudge"]).begins_with("Before roll 2"),
+	_expect(ScoreLog.item_text(items["shop_upgrade.savings_book"]) == "Interest cap $3 → $5 · Kept" and ScoreLog.item_text(items["consumable.nudge"]).begins_with("Before roll 2"),
 		"upgrades and instant tactics describe themselves on cards and offers", failures)
 	_owning(content, failures)
 	_license(content, failures)
