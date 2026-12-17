@@ -29,6 +29,8 @@ const LeagueLoading = preload("res://src/presentation/league_loading.gd")
 const AboutPage = preload("res://src/bootstrap/about_page.gd")
 ## UI-13: the tutorial's practice lane always deals the same cards.
 const TUTORIAL_SEED := 7
+## W19-13e (Astra's P2 puzzle): Leave One Standing's daily best, beside the saves.
+const PUZZLE_RECORD := "anchor_puzzle.cfg"
 ## Every new run in the real game gets its own random seed and the next run number
 ## from the Career (owner, 2026-11-19: before, every run entered from the board was
 ## run 1 with seed 1, so every player saw the same shops and draws). The seed is
@@ -454,6 +456,16 @@ func start_practice() -> void:
 	content = ContentSet.load_set("practice")
 	_begin_attempt(1)
 
+## W19-13e (Astra's P2, review item 7): Leave One Standing, on a fresh copy of
+## Practice, so the puzzle never touches the League's save or the Career.
+func start_puzzle() -> void:
+	if content.id not in ["tutorial", "practice"]: _tutorial_return = content.id
+	content = ContentSet.load_set("practice")
+	content.puzzle_record = store.directory.path_join(PUZZLE_RECORD)
+	content.kits[0].pins[9] = "pin.anchor"
+	content.divisions[0].frames_per_match = 1
+	_begin_attempt(1)
+
 ## Plays the tutorial on its practice lane. first_run: it was the player's first
 ## Enter League, so its last step (and Skip) go on to the chosen League.
 func start_tutorial(first_run: bool = false) -> void:
@@ -567,7 +579,8 @@ func _build_session_menu() -> void:
 ## UI-67: "Leave the run?" Its run is saved, so Continue picks it up.
 func ask_leave_run() -> void:
 	var saved: bool = content.id not in ["tutorial", "practice"]
-	_ask("Leave This Run?" if saved else "Leave Practice?",
+	var title := "Leave Puzzle?" if content.has("puzzle_record") else "Leave Practice?"
+	_ask("Leave This Run?" if saved else title,
 		"Your run is saved. Continue it from the Clubhouse." if saved else "Head back to the Clubhouse.",
 		"Leave", func():
 			close_menu()
@@ -575,7 +588,9 @@ func ask_leave_run() -> void:
 
 ## UI-67: "Restart the run?" The run in progress is discarded.
 func ask_restart_run() -> void:
-	_ask("Restart Run?", "This run ends here and a new one begins. Its progress is lost.", "Restart", func():
+	var puzzle := content.has("puzzle_record")
+	_ask("Restart Puzzle?" if puzzle else "Restart Run?",
+		"Start the frame again. Your best score stays." if puzzle else "This run ends here and a new one begins. Its progress is lost.", "Restart", func():
 		close_menu()
 		_start_session(), true)
 
@@ -670,6 +685,10 @@ func _build_club_menu() -> void:
 					club_menu.show()
 					club_menu_list.get_node("ClubGraphics").grab_focus())
 			else: club_options.open(page))
+	if content.id in ContentSet.LEAGUES:
+		_button(club_menu_list, "Puzzle", "ClubPuzzle", 320).pressed.connect(func():
+			close_club_menu()
+			start_puzzle())
 	var data_button := _button(club_menu_list, "Player Data", "ClubPlayerData", 320)
 	data_button.pressed.connect(show_player_data)
 	var about_button := _button(club_menu_list, "About", "ClubAbout", 320)
@@ -853,6 +872,8 @@ func ask_reset_player_data() -> void:
 
 ## UI-67: a fresh start on this device. Graphics stay, as they do on import.
 func reset_player_data() -> void:
+	var record: String = store.directory.path_join(PUZZLE_RECORD)
+	if FileAccess.file_exists(record): DirAccess.remove_absolute(record)
 	store.clear("career")
 	store.clear("attempt")
 	var kept := {}
@@ -977,6 +998,7 @@ func add_menu_entry(label: String, node_name: String, action: Callable, closes: 
 
 func open_menu() -> void:
 	if screen != "session": return
+	reset.text = "Restart Puzzle" if content.has("puzzle_record") else "Restart Run"
 	session_menu.show()
 	if lab: lab.input_paused = true
 	resume.grab_focus()
