@@ -271,8 +271,15 @@ class LaneMap extends Control:
 					draw_line(Vector2(strip.end.x, y0), Vector2(strip.end.x, y1), BRASS.darkened(0.35), 1.5)
 					draw_line(Vector2(r.position.x, y0), Vector2(r.end.x, y0), Color(BRASS, 0.95), 2.5)
 				"mirror":
-					# A silvered line across the lane with a pair of arrows turning back.
+					# A silvered line across the lane with a pair of arrows turning back, and
+					# the back lane silvered past it to the deck, as the lane wears it (G13).
 					var y := at(0.0, float(zone.get("at", Lane.MIRROR_F))).y
+					var deck := at(0.0, Lane.DECK_ZONE_F).y
+					var back := Rect2(r.position.x, deck, r.size.x, y - deck)
+					draw_rect(back, Color(MIRROR, 0.55))
+					for i in 3: # a mirror's sheen, three pale strokes across the silver
+						var sx := back.position.x + back.size.x * (0.2 + 0.28 * i)
+						draw_line(Vector2(sx, back.end.y - 6), Vector2(sx + back.size.x * 0.12, back.position.y + 6), Color(1, 1, 1, 0.45), 3.0)
 					draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color(MIRROR, 0.95), 4.0)
 					draw_line(Vector2(r.position.x, y - 3), Vector2(r.end.x, y - 3), Color(0.35, 0.4, 0.5, 0.9), 1.0)
 					for sign in [-1.0, 1.0]:

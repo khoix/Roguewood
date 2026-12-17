@@ -141,6 +141,32 @@ static func show_ghost_path(lane_world: Node3D, path: Array) -> bool:
 			shown = true
 	return shown
 
+## G13: the Mirror Line's crossing flash, a silver light from the line that fades in
+## half a second, on a copy of the finish for this lane (sharing its shader). Reduced
+## (Reduced Motion or Reduced Flash): a soft glow that rises and fades over a second.
+## The copy is returned (null when the lane wears no Mirror Line finish).
+static func flash_mirror(lane_world: Node3D, reduced: bool = false) -> ShaderMaterial:
+	var body := lane_world.get_node_or_null("Lane")
+	if body == null:
+		return null
+	var material: ShaderMaterial
+	for child in body.get_children():
+		if child is MeshInstance3D and child.material_override is ShaderMaterial and String(child.get_meta("lane_visual", "")) == "lane_visual.lane_condition.mirror":
+			if material == null:
+				material = child.material_override.duplicate()
+			child.material_override = material
+	if material == null:
+		return null
+	var set_flash := func(v: float) -> void: material.set_shader_parameter("mirror_flash", v)
+	var tween := lane_world.create_tween()
+	if reduced:
+		tween.tween_method(set_flash, 0.0, 0.3, 0.25)
+		tween.tween_method(set_flash, 0.3, 0.0, 0.9)
+	else:
+		set_flash.call(1.0)
+		tween.tween_method(set_flash, 1.0, 0.0, 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	return material
+
 static func _apply(lane_world: Node3D, material: Material, visual: String) -> String:
 	var body := lane_world.get_node_or_null("Lane")
 	if material == null or body == null:

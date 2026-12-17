@@ -110,6 +110,8 @@ var cancels := 0
 var last_cancel := ""
 var last_source := ""
 var settings: Dictionary = {}
+## G13: Mirror Line crossings flashed this session (journeys read it).
+var mirror_flashes := 0
 var trial_log_path := "user://throw_trials.jsonl"
 var lane: LaneWorld
 var status: Label
@@ -1013,6 +1015,9 @@ func _new_roll(save: bool = true) -> void:
 		var at := Time.get_ticks_usec()
 		_on_roll_finished(report)
 		_span("roll end", at))
+	lane.mirror_crossed.connect(func(): # G13: the Mirror Line's crossing flash
+		mirror_flashes += 1
+		LeagueTheme.flash_mirror(lane, settings.reduced_motion or settings.reduced_flash))
 	start_x = assist_panel.values().start_x if settings.assist else 0.0
 	lane.place_ball(start_x)
 	state = "aim"

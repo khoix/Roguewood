@@ -124,18 +124,26 @@ static func _specialists(spectral: Dictionary, failures: Array[String]) -> void:
 	var tagged: Array = SPECTRAL.filter(func(id): return spectral.specialists.tags.any(func(t): return t in items[id].synergy_tags))
 	_expect(tagged.size() >= 10 and tagged.all(func(id): return biased.pool_weight(items[id]) == 2.0), "a specialist counts twice in Spectral: %s" % str(tagged), failures)
 
-## Pack 1's art: the six spine items have every art slot (pins and balls their in-play
-## look) and the flag; the rest wait for pack 2 (W19-13) without the flag; the rivals
-## have sheets and plaques.
+## The art: pack 1's six spine items and pack 2's other 22 (W19-13) have every art
+## slot (pins and balls their in-play look) and the flag; the Ghost Ball and the Echo
+## Pin keep E17-D01's art; the three ribbons and both kits have theirs; the rivals have
+## sheets and plaques.
 static func _art(items: Dictionary, failures: Array[String]) -> void:
-	for id in DRAWN:
+	var drawn: Array = SPECTRAL.filter(func(id): return id not in ["ball.ghost", "pin.echo"])
+	_expect(drawn.size() == 28, "28 Spectral items have Spectral's Nano art (%d)" % drawn.size(), failures)
+	for id in drawn:
 		var a: Dictionary = items[id].assets
 		var slots := ["icon", "card", "rarity_treatment", "reduced_motion"] + (["in_play"] if items[id].category in ["pin", "ball"] else [])
-		_expect(items[id].completeness.artwork and slots.all(func(s): return ResourceLoader.exists(a[s])), "%s: its Nano art resolves" % id, failures)
-	var to_come: Array = SPECTRAL.filter(func(id): return id not in DRAWN and id not in ["ball.ghost", "pin.echo"])
-	_expect(to_come.size() == 22 and to_come.all(func(id): return not items[id].completeness.artwork and String(items[id].assets.card).is_empty()),
-		"the other 22 show the 'art to come' mark until pack 2 (W19-13); the Ghost Ball and the Echo Pin keep E17-D01's art", failures)
-	for look in [["pin.frost", 0], ["pin.phantom", 1], ["pin.bell", 2], ["ball.revenant", 3], ["ball.spectre", 4]]:
+		var sheet := "source.spectral_items.png" if id in DRAWN else "source.spectral_items_2.png"
+		_expect(items[id].completeness.artwork and slots.all(func(s): return ResourceLoader.exists(a[s]))
+			and (load(a.card) as AtlasTexture).atlas.resource_path.ends_with(sheet), "%s: its Nano art resolves (%s)" % [id, sheet], failures)
+	for goal in ["echo_chamber", "unbroken_silence", "last_light"]:
+		_expect(ResourceLoader.exists("res://assets/clubhouse/ribbon.%s.png" % goal), "the %s ribbon is drawn" % goal, failures)
+	for kit in ["kit.spectral", "kit.seance"]:
+		var a: Dictionary = items[kit].assets
+		_expect(items[kit].completeness.artwork and ["icon", "card", "rarity_treatment", "reduced_motion"].all(func(s): return ResourceLoader.exists(a[s]))
+			and (load(a.card) as AtlasTexture).atlas.resource_path == "res://assets/items/kits/%s.png" % kit, "%s: its Nano art resolves (G8)" % kit, failures)
+	for look in [["pin.frost", 0], ["pin.phantom", 1], ["pin.bell", 2], ["ball.revenant", 3], ["ball.spectre", 4], ["ball.wraith", 5]]:
 		var material: Material = load(items[look[0]].assets.in_play)
 		_expect(material is ShaderMaterial and int(material.get_shader_parameter("identity")) == look[1] and not "TIME" in material.shader.code, "%s's in-play look is its own, and static" % look[0], failures)
 	for rival in RIVALS:

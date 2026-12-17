@@ -123,7 +123,7 @@ Frame category is exclusive. Tags such as curved shot, split conversion, or cons
 
 Physical effects happen during the roll; score effects happen after classification. A retrigger repeats a pin’s permitted scoring effect, not its explosion or an entire collision chain. All effects declare their scope: roll, frame, match, or run.
 
-**Worked build:** strike with eight Wood pins and two Ruby pins; Ruby contributes 10 Value and +2 Mult each. Base becomes 140 Value and 8 Mult. A Flat Bonus Charm gives +4 Mult, then a Finisher gives ×2 Mult: 140 × (8 + 4) × 2 = **3,360**. Reverse the Charms and it becomes 140 × (8 × 2 + 4) = **2,800**. The interface previews this ordering consequence.
+**Worked build:** strike with eight Wood pins and two Ruby pins; Ruby contributes 10 Value and +2 Mult each. Base becomes 140 Value and 8 Mult. A Flat Bonus Charm gives +4 Mult, then a Finisher gives ×3 Mult: 140 × (8 + 4) × 3 = **5,040**. Reverse the Charms and it becomes 140 × (8 × 3 + 4) = **3,920**. The interface previews this ordering consequence.
 
 Round targets start at a proposed 160 / 260 / 400 for Division 1. Later targets come from measured build performance, not blindly extrapolating those numbers.
 
@@ -170,8 +170,8 @@ Five Charm slots impose opportunity cost. These ten examples begin a full-releas
 | Charm | Prototype effect |
 |---|---|
 | Flat Bonus | +4 Mult every frame. |
-| Finisher | ×2 Mult on strikes. |
-| Spare Change | +6 Mult on spares. |
+| Finisher | ×3 Mult on strikes. |
+| Spare Change | +12 Mult on spares. |
 | Lone Survivor | ×3 Mult on open frames ending with exactly one standing pin. |
 | Hook Artist | +4 Mult if either roll had qualifying charged spin. |
 | House Favorite | +60 Value if every roll used the House Ball. |
@@ -179,6 +179,8 @@ Five Charm slots impose opportunity cost. These ten examples begin a full-releas
 | Turkey Club | ×2 Mult from the third consecutive strike onward; non-strike resets streak. |
 | Patient Investor | +1 permanent Mult after each completed match; starts +0. |
 | Last Chance | ×2 Mult on the second frame of a match. |
+
+Finisher and Spare Change carry the values the committed-build tuning set (W19-12b, 2026-12-16; prototyped as ×2 and +6): at +6 Spare Change paid less on a spare than Pin Counter's +1 Mult a fallen pin, and at ×2 strike builds were the weakest family in every League.
 
 Desired build families: strike chains, spare conversions, standing Anchor/Lone Survivor, Gold economy, Echo retriggers, and Grower investment.
 

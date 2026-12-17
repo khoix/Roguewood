@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 // W19-11 (E22-L05): Spectral's in-play looks, drawn from the Nano item art. Only the
 // surface changes; object coordinates turn with the body. Pins stand 0 to 0.38 m.
-uniform int identity = 0; // 0 Frost Pin, 1 Phantom Pin, 2 Bell Pin, 3 Revenant Ball, 4 Spectre Ball
+uniform int identity = 0; // 0 Frost Pin, 1 Phantom Pin, 2 Bell Pin, 3 Revenant Ball, 4 Spectre Ball, 5 Wraith Ball (W19-13)
 varying vec3 local;
 void vertex() { local = VERTEX; }
 float band(float y, float a, float b) { return step(a,y) * (1.0-step(b,y)); }
@@ -19,6 +19,7 @@ void fragment() {
 	vec3 color = ivory;
 	float metal = 0.05;
 	float rough = 0.30;
+	vec3 glow = vec3(0.0);
 	float front = step(0.0, p.z);
 	float angle = atan(p.z, p.x);
 	if (identity == 0) { // Frost: rimed white, icicles from the neck stripe, crystals at the foot
@@ -49,6 +50,14 @@ void fragment() {
 			float spiral = abs(sin(atan(n.y, n.x) * 1.0 + length(n.xy) * 9.0));
 			if (n.z > 0.3 && spiral < 0.12) { color = silver; metal = 0.5; }
 			if (abs(n.y + 0.15 * sin(atan(n.z, n.x) * 2.0)) < 0.14) { color = teal; rough = 0.5; }
+		} else if (identity == 5) { // Wraith: midnight indigo, a faint violet swirl, its outline lit frost white
+			color = mix(vec3(0.10,0.11,0.24), vec3(0.16,0.15,0.32), grain * 0.5);
+			rough = 0.22;
+			float swirl = abs(sin(atan(n.y, n.x) * 2.0 + length(n.xy) * 6.0));
+			if (n.z > 0.2 && swirl < 0.1) color = vec3(0.30,0.24,0.46);
+			float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+			color = mix(color, vec3(0.86,0.94,1.0), rim * 0.8);
+			glow = vec3(0.55,0.68,0.9) * rim * 0.35;
 		} else { // Spectre: frosted pale teal, a white swirl inside, a tarnished-silver band
 			color = mix(teal, vec3(0.70,0.92,0.90), grain * 0.3);
 			rough = 0.15;
@@ -60,4 +69,5 @@ void fragment() {
 	ALBEDO = color;
 	METALLIC = metal;
 	ROUGHNESS = rough;
+	EMISSION = glow;
 }

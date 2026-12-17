@@ -15,8 +15,17 @@ extends "res://tests/royal_c29_journey.gd"
 ##            and does not grow at match end, while the second grows.
 ##   Division 3, the Wisp (Fading) on the Mirror Line: a strike's pins, all down on
 ##            roll 1, add half their Value, and the log says so.
+## G13: the Mirror Line's back lane is silvered, and the crossing flashes the lane: a
+## soft glow under Reduced Motion (the Hush), a bright flash gone in half a second with
+## it off (the Wisp, after the real settings turn it off), each on this lane's own copy
+## of the finish.
 ## Every bank equals an independent resolution. Run with --fixed-fps 60.
 var crossed := false # the rolling lane's Mirror Line turned the ball (seen during the roll)
+## G13: the crossing flash as the watcher saw it: flashes counted by the game, the
+## first frame's value, the brightest, and the value 80 frames on (-1: not seen).
+var flash := {}
+var flash_capture := "" # a capture taken in the flash (rendered runs)
+var watching := false
 
 func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -57,6 +66,9 @@ func _hush() -> void:
 	var frame := await _spectral_frame(STRIKE, "Hush, an Echo strike")
 	var steps: Array = lab.scored_frames[-1].steps
 	_check(crossed, "the ball crossed the Mirror Line at 42 ft, which turned its spin")
+	await _wait_for(func(): return not watching, "the flash watched")
+	_check(_silvered() and flash.count == 1 and flash.first < 0.1 and flash.peak > 0.2 and flash.peak < 0.32 and flash.end == 0.0 and _shared_flash() == 0.0,
+		"under Reduced Motion the crossing glows softly on this lane's copy of the silvered finish: %s" % str(flash))
 	var loud: Dictionary = _unruled(frame.reports)
 	_check(frame.result.category == "strike" and frame.reports[0].roll_result.ball_id == "ball.echo" and steps.any(func(s): return String(s.text) == "Silence: 1 retrigger did nothing")
 		and float(loud.get("pin_value", 0)) - float(frame.result.pin_value) == 10.0,
@@ -102,7 +114,15 @@ func _wisp() -> void:
 	_check(lab.division.rules() == ["boss_rule.fading"] and lab.lane.lane_condition == Lane.MIRROR, "the Wisp: Fading on the Mirror Line")
 	_check(lab.status.text.contains("Fading") and lab.status.text.contains("Lane: Mirror Line"), "the status names the rule and the lane: %s" % lab.status.text)
 	await _capture("c34_fading")
+	await _focus_accept(scene.options) # Reduced Motion off, through the real settings
+	await _focus_accept(lab.settings_panel.reduced_motion)
+	await _focus_accept(lab.settings_panel.close);await _focus_accept(scene.resume)
+	_check(not lab.settings.reduced_motion and not lab.settings.reduced_flash, "Reduced Motion is off for the Wisp")
+	flash_capture = "c34_mirror_flash"
 	var frame := await _spectral_frame(STRIKE, "the Wisp strike")
+	await _wait_for(func(): return not watching, "the flash watched")
+	_check(crossed and flash.count == 1 and flash.first > 0.8 and flash.end == 0.0 and _shared_flash() == 0.0,
+		"the crossing flashes the lane silver and the flash is gone in half a second: %s" % str(flash))
 	var steps: Array = lab.scored_frames[-1].steps
 	var bright: Dictionary = _unruled(frame.reports)
 	_check(frame.result.category == "strike" and float(bright.get("pin_value", 0)) - float(frame.result.pin_value) == 50.0
@@ -120,9 +140,42 @@ func _spectral_frame(shot: Array, label: String) -> Dictionary:
 	return await _royal_frame([shot], label)
 
 func _watch_mirror(world: Node) -> void:
+	watching = true
+	var flashes: int = lab.mirror_flashes
+	flash = {"count": 0, "first": -1.0, "peak": -1.0, "end": -1.0}
 	while is_instance_valid(world) and not bool(world.get("_mirrored")) and world.get("state") != "finished":
 		await physics_frame
 	crossed = crossed or (is_instance_valid(world) and bool(world.get("_mirrored")))
+	if crossed and is_instance_valid(world):
+		flash.count = lab.mirror_flashes - flashes
+		for i in 80:
+			await process_frame
+			if not is_instance_valid(world): break
+			var now := _mirror_flash(world)
+			if i == 0: flash.first = now
+			flash.peak = maxf(flash.peak, now)
+			flash.end = now
+			if i == 1 and not flash_capture.is_empty():
+				await _capture(flash_capture)
+				flash_capture = ""
+	watching = false
+
+## G13: the crossing flash on the lane's Mirror Line finish now (-1 with none).
+func _mirror_flash(world: Node) -> float:
+	for child in world.get_node("Lane").get_children():
+		if child is MeshInstance3D and child.material_override is ShaderMaterial and String(child.get_meta("lane_visual", "")) == "lane_visual.lane_condition.mirror":
+			var v = child.material_override.get_shader_parameter("mirror_flash")
+			return float(v) if v != null else 0.0
+	return -1.0
+
+## The shared Mirror Line finish never flashes (each lane flashes its own copy).
+func _shared_flash() -> float:
+	var v = load("res://assets/leagues/spectral/lane_visual.lane_condition.mirror.tres").get_shader_parameter("mirror_flash")
+	return float(v) if v != null else 0.0
+
+## The lane wears the Mirror Line's finish (its silvered back lane is in the captures).
+func _silvered() -> bool:
+	return _lane_visual() == "lane_visual.lane_condition.mirror" and _mirror_flash(lab.lane) >= 0.0
 
 ## Plays the match out with strikes, then (`growth`) checks at the shop that the frozen
 ## Patient Investor did not grow and the second did, and leaves.
