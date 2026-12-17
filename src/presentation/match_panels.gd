@@ -35,7 +35,9 @@ signal fold_changed
 
 var slip: PanelContainer
 var slip_card: BoxContainer # the run score, then the frame boxes (W19-13)
-var slip_heading: Label
+var slip_heading: Label # "SCORE" above the total (landscape, three frames)
+var slip_word: VBoxContainer # SCORE, left of the total (portrait, two frames)
+var slip_score: BoxContainer
 var slip_total: Label
 var slip_frames: HBoxContainer
 var _slip_args: Dictionary = {} # the last show_slip, redrawn when the layout changes
@@ -296,16 +298,25 @@ func _build_slip_card() -> void:
 	slip_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slip_card.add_theme_constant_override("separation", 8)
 	slip.add_child(slip_card)
-	var score := VBoxContainer.new()
+	var score := BoxContainer.new()
 	score.name = "RunScore"
 	score.alignment = BoxContainer.ALIGNMENT_CENTER
 	score.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	score.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	score.add_theme_constant_override("separation", -4)
 	slip_card.add_child(score)
+	slip_score = score
 	slip_heading = _slip_label("RunScoreHeading", SLIP_BROWN)
-	slip_heading.text = "RUN SCORE"
+	slip_heading.text = "SCORE"
 	score.add_child(slip_heading)
+	# Owner's play notes (2026-12-17): SCORE alone, centred beside the total.
+	slip_word = VBoxContainer.new()
+	slip_word.name = "RunScoreWord"
+	slip_word.alignment = BoxContainer.ALIGNMENT_CENTER
+	slip_word.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slip_word.add_theme_constant_override("separation", -4)
+	score.add_child(slip_word)
+	var word := _slip_label("Score", SLIP_BROWN)
+	word.text = "SCORE"
+	slip_word.add_child(word)
 	slip_total = _slip_label("RunScoreTotal", INK)
 	score.add_child(slip_total)
 	slip_frames = HBoxContainer.new()
@@ -358,17 +369,32 @@ func _draw_slip() -> void:
 	var per: int = _slip_args.per
 	var marks: Array = _slip_args.marks
 	var points: Array = _slip_args.points
-	var gap := 2.0 if portrait else 8.0
-	var box := Vector2(42, 42) if portrait else Vector2(64, 64)
+	# Portrait with two frames: SCORE, vertically centred left of the total, then the boxes, all
+	# centred and bigger (owner's play note, 2026-12-17). Three frames need the room:
+	# SCORE goes back above the total. Landscape stacks the score above the boxes.
+	var side := portrait and per <= 2
+	var gap := 4.0 if side else (2.0 if portrait else 8.0)
+	var box := Vector2(50, 42) if side else (Vector2(42, 42) if portrait else Vector2(64, 64))
+	var word_size := 14
+	var word_w := 0.0
+	if side:
+		word_w = slip_heading.get_theme_font("font").get_string_size("SCORE", HORIZONTAL_ALIGNMENT_LEFT, -1, word_size).x
+	var card_gap := 10.0 if side else 8.0
 	# Portrait keeps at least 90 px for the run score beside the boxes.
-	var box_room := (room.x - 8.0 - 90.0) if portrait else room.x
+	var box_room := (room.x - card_gap - maxf(90.0, word_w + 60.0)) if portrait else room.x
 	box.x = minf(box.x, floorf((box_room - gap * (per - 1)) / per))
 	slip_card.vertical = not portrait
+	slip_card.add_theme_constant_override("separation", int(card_gap))
 	slip_frames.add_theme_constant_override("separation", int(gap))
+	slip_score.vertical = not side
+	slip_score.add_theme_constant_override("separation", 8 if side else -4)
+	slip_heading.visible = not side
+	slip_word.visible = side
 	slip_heading.add_theme_font_size_override("font_size", 12 if portrait else 16)
+	slip_word.get_node("Score").add_theme_font_size_override("font_size", word_size)
 	slip_total.text = _n(_slip_args.total)
-	var score_room := (room.x - 8.0 - (box.x * per + gap * (per - 1))) if portrait else room.x
-	_fit(slip_total, 26 if portrait else 38, score_room)
+	var score_room := (room.x - card_gap - (box.x * per + gap * (per - 1)) - (word_w + 8.0 if side else 0.0)) if portrait else room.x
+	_fit(slip_total, 32 if side else (26 if portrait else 38), score_room)
 	while slip_frames.get_child_count() < per:
 		_frame_box()
 	for i in slip_frames.get_child_count():
@@ -387,9 +413,9 @@ func _draw_slip() -> void:
 		mark.text = String(marks[i]) if played else str(i + 1)
 		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if played else HORIZONTAL_ALIGNMENT_CENTER
 		mark.add_theme_color_override("font_color", (SLIP_RUST if mark.text in ["X", "/"] else SLIP_BROWN) if played else Color(SLIP_BROWN, 0.5))
-		mark.add_theme_font_size_override("font_size", 13 if portrait else 18)
 		pts.text = _n(points[i]) if played and i < points.size() else "" # a save from before W19-13 kept only marks
-		_fit(pts, 20 if portrait else 28, box.x - 4.0)
+		mark.add_theme_font_size_override("font_size", 14 if side else (13 if portrait else 18))
+		_fit(pts, 22 if side else (20 if portrait else 28), box.x - 4.0)
 
 ## Sets `label`'s font size to `size`, or smaller until its text fits `width`.
 func _fit(label: Label, size: int, width: float) -> void:
