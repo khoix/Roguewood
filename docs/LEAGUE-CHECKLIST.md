@@ -10,6 +10,7 @@ The detail behind docs/ROADMAP.md, "Building a League, step by step" (its number
 - [ ] **The lanes:** two lane conditions plus House Oil.
 - [ ] **The three mastery goals**, and whether each is one run or Career.
 - [ ] **The kit count:** two per League from Spectral on.
+- [ ] **The champion:** which rival, and its compatible two-rule set (Foundry's was asked before its wave, W19-13g).
 - [ ] **The music track** in `assets/audio/music/source/`. Missed before: Royal played the House track until W18-8. Spectral wired it in its spec step (E17-L05); it can land there or at go-live (step 8, "Music").
 - [ ] **What opens it** (`access` and `access_count` in `content/leagues/<id>.json`; the earlier title's `opens` must agree), and **what its title opens**. Owner, 2026-12-12: each League from Royal on needs one more title than the last: Royal any two of the first three titles, Spectral any three of the first four, Foundry any four of the first five.
 - [ ] **New ideas, not reused patterns** (owner, 2026-12-12, W19-9a). Shop upgrades and Charms should be new and fit the theme, not a reskin of an earlier League's (Royal Warrant's forced offer, Salvage's copy).
@@ -33,6 +34,8 @@ The detail behind docs/ROADMAP.md, "Building a League, step by step" (its number
   - which primitives each item needs.
 - [ ] **Definitions batch** (E17-Dnn): lanes, kits and any definitions the spec needs.
 - [ ] **Registered as pending:** `ContentSet.PENDING` (`src/rules/content_set.gd`), the "coming soon" entry (`PENDING_LEAGUES`, `src/bootstrap/bootstrap.gd`) and its carousel colours (`src/clubhouse/league_carousel.gd`).
+- [ ] **Three committed builds** the item plan supports, named for the balance check (owner, 2026-12-15; Wave 19's G15 and G20: builds that could not win).
+- [ ] **Mastery counts set against the League's schedule**, and each per-run goal proven reachable (`mechanics_c39_test._reachable`; Wave 19's G16).
 - [ ] **Handoff** with the spec, the open owner questions and the pieces E18 must build.
 
 ## 2. Rules and lanes (E18-Cnn; High)
@@ -40,6 +43,7 @@ The detail behind docs/ROADMAP.md, "Building a League, step by step" (its number
 - [ ] **Two lane conditions** in physics (`lane_spec.gd`), with the physics digest unchanged.
   - Each is code-drawn as a lane finish (`assets/leagues/<id>/lane_visual.lane_condition.*.tres` and `assets/leagues/<id>/lane.gdshader`, listed in `CODE_FINISHES` in `src/presentation/league_theme.gd` until the theme lands) and shown in the **Lane view** (`src/presentation/lane_view.gd`, `lane_view_test`).
   - Tune by measurement, not by the spec's number (Spectral's Mirror Line moved from 30 ft to 42 ft).
+  - Each finish reads from the bowler's view, checked in its captures, not only in the Lane view (Wave 19's G13: the Mirror Line's mark was two faint specks).
 - [ ] **Fixture League** (`--content=<id>_cNN`: `content/fixtures/<id>_cNN_league.json` and `_unlocks.json`, registered in `ContentSet`), `mechanics_cNN_test`, mutation checks, and a journey (J03Cnn). Its theme mapping (`FIXTURE_THEMES`) waits for the League's manifest (step 8).
 
 ## 3. Art prompts, pack 1 (Medium; early, so the owner can generate while the code goes on)
@@ -47,7 +51,7 @@ The detail behind docs/ROADMAP.md, "Building a League, step by step" (its number
 - [ ] **Four plaques**, the **nine rooms** (eight Divisions and the Championship), and the **trophy**.
 - [ ] **The unlock spine's items.**
 - [ ] Reference images cut from the previous League's originals, sent to the owner and not committed.
-- [ ] Prompts file: `docs/art/briefs/<LEAGUE>-NANO-prompts.md`, with a "Received" review when the images arrive.
+- [ ] Prompts file: `docs/art/briefs/<LEAGUE>-NANO-prompts.md`, with a "Received" review when the images arrive. The review looks at every pose and item at full size: edges that cut a figure off, keyed-out holes (magenta), duplicated parts (Wave 19's G10).
 - [ ] **Corrective prompts** (owner, 2026-12-12): every defect the review finds that Claude cannot correct when cutting gets a corrective prompt (an edit of the received image where possible) under "Corrective prompts" in the same file, before the art is cut.
 - [ ] **Sending prompts to the owner** (owner, 2026-12-12): every request to run Nano prompts sends the prompts' .md file and a preview of every image to attach, full size and named by prompt.
 
@@ -62,7 +66,8 @@ Each batch needs:
 - [ ] the items held pending at shop weight 0 until the League goes live;
 - [ ] card hints (`src/presentation/card_view.gd`): each item's hint names its signature effect, not just its first (missed before: the Frost Pin and the Phantom Pin show only their +Value); tactical labels (`tactical_art.gd`) and status lines; any pick UI on the **Pins view** (owner rule: never a list of pin buttons);
 - [ ] **count updates** in the shared tests (authored, career, clubhouse, slice, mechanics_c11), and the earlier batches' tests when an item is replaced (W19-9a: mechanics_c38, J03C38);
-- [ ] a mastery goal's metric in `src/persistence/career_profile.gd` and its scopes in `src/career/unlock_graph.gd` (batch 4).
+- [ ] a mastery goal's metric in `src/persistence/career_profile.gd` and its scopes in `src/career/unlock_graph.gd` (batch 4);
+- [ ] each shop upgrade worth its price, measured in the simulator (Wave 19's G17: Remove a Card never was).
 
 The batches, in order:
 1. **The unlock spine:** each rival's first-clear item, the champion's and the title's.
@@ -86,7 +91,7 @@ The batches, in order:
 - [ ] Flank backdrop, normal and reduced (`assets/ui/backdrops/<id>_*.tscn`).
 - [ ] Pin deck shader.
 - [ ] Trophy.
-- [ ] **Celebrations:** 18 (5 strikes, 5 spares, 2 per rival; the UI-A9 contract, 252 × 90, `src/presentation/alley_screen.gd`), scenes in `assets/ui/alley_screen/<id>/` with its `<id>_kit.gd`, the reduced-motion final tableau, and three stings (`tools/author_<id>_celebration_stings.py`). Drawn in code, so they need not wait for the art; missed before: no Wave 19 item named Spectral's until the owner asked.
+- [ ] **Celebrations:** 18 for three rivals and a champion, 20 for four (5 strikes, 5 spares, 2 per rival and champion; the UI-A9 contract, 252 × 90, `src/presentation/alley_screen.gd`), an item of their own before go-live (Wave 19's G5), scenes in `assets/ui/alley_screen/<id>/` with its `<id>_kit.gd`, the reduced-motion final tableau, and three stings (`tools/author_<id>_celebration_stings.py`). Drawn in code, so they need not wait for the art; missed before: no Wave 19 item named Spectral's until the owner asked.
 - [ ] `celebrations_complete`, `delivery_status`.
 
 **Code-drawn theme pieces** (each League adds its own branch)
@@ -111,6 +116,7 @@ The batches, in order:
 **Balance**
 - [ ] `qa.py balance` against the E24a budgets (novice, average and accurate players, 60 seeds each).
 - [ ] `tools/slice_strategies.gd` gets the League's builds and a model of its lane conditions.
+- [ ] The committed builds' budget: at least three of the League's builds in the accurate player's 0.06–0.45 title band (E24a.json `budgets.builds`; W19-12b).
 - [ ] Fix walls such as Royal's Mult Cap; owner sign-off on changes.
 
 **Tests**
@@ -122,7 +128,7 @@ The batches, in order:
 
 **Web**
 - [ ] `qa.py web` (JW01); a League that adds fetched files also updates `tools/web_sw.py`, `src/platform/web_qa.gd` and `tests/web/web_journey.mjs` (MUSIC-LOAD did for the tracks).
-- [ ] `index.pck` under budget (45 MB); record the size (WEB-SIZE).
+- [ ] `index.pck` under the 50 MB soft limit (owner, 2026-12-14; Wave 19's G12); record the size (WEB-SIZE).
 
 ## 9. Kits from the League's own items (as KIT-2; High)
 - [ ] Claude probes loadouts; **[Owner]** picks them.
