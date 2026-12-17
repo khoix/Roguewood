@@ -5,6 +5,8 @@ extends Node3D
 ## Aiming moves a visual-only ball; the physical ball enters the world at the launch
 ## tick, so how long or where the player aimed never touches the physics history.
 signal roll_finished(report: Dictionary)
+## G13: the ball crossed the Mirror Line and its spin was turned (once a roll).
+signal mirror_crossed
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const Tracker = preload("res://src/simulation/knockdown_tracker.gd")
 const Contracts = preload("res://src/contracts/contracts.gd")
@@ -342,6 +344,7 @@ func _mirror() -> void:
 	if _mirrored or lane_condition != Lane.MIRROR or bool(rules.get("oil_hold", false)) or -ball.global_position.z < Lane.MIRROR_F:
 		return
 	_mirrored = true
+	mirror_crossed.emit()
 	var travel := Vector3(ball.linear_velocity.x, 0.0, ball.linear_velocity.z)
 	if travel.length() < 0.01:
 		return

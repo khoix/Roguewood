@@ -110,11 +110,12 @@ func _still_air() -> void:
 	var uid := await _deal("consumable.still_air")
 	_check(await _arm_thrown(uid) and lab.card_rules().get("oil_hold", false), "Still Air arms: the next throw plays on House Oil")
 	var before: int = lab.history.size()
+	var flashes: int = lab.mirror_flashes
 	crossed = false
 	_watch_mirror(lab.lane)
 	await _throw(STRIKE)
 	var frame := await _bank_with("the Hush, a Still Air throw", before, {1: ["consumable.still_air"]})
-	_check(not crossed, "the Mirror Line never turned the ball")
+	_check(not crossed and lab.mirror_flashes == flashes, "the Mirror Line never turned the ball, and nothing flashed (G13)")
 	await _spectral_win("the Hush", {"match_over": frame.match_over})
 
 func _changeling() -> void:

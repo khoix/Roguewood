@@ -2447,7 +2447,8 @@ alpha, cut out, scaled; each has a provenance .txt beside it), SHA-256:
 
 Drawn in code by Claude (original, no generated pixels): the five pins' and balls' in-play
 looks (`assets/items/spectral/spectral_identity.gdshader`, static), the House Oil finish
-on Spectral's boards (the Mirror Line and Ghost Line finishes are W19-3's), the pin deck
+on Spectral's boards (the Mirror Line and Ghost Line finishes are W19-3's; W19-13 adds
+the Mirror Line's silvered back lane and its crossing flash, `mirror_flash`, G13), the pin deck
 (`assets/leagues/spectral/pin_deck.gdshader`), the manor flank backdrop
 (`assets/ui/backdrops/spectral_manor.gd`), the Division sign style (4) and the alley's
 silver-and-indigo palette. The celebrations and stings are W19-10a's, above; the music is

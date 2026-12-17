@@ -221,7 +221,7 @@ CONTENT["J03C28"] = "salvage_c20"
 # E18-C29: Royal's rules and lanes on the C29 fixture League.
 JOURNEYS["J03C29"] = ("res://tests/royal_c29_journey.gd", "ROGUEWOOD_J03C29_OK", "artifacts/e18-c29", ("c29_mult_cap", "c29_court_order", "c29_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C29"] = "royal_c29"
-JOURNEYS["J03C34"] = ("res://tests/spectral_c34_journey.gd", "ROGUEWOOD_J03C34_OK", "artifacts/e18-c34", ("c34_silence", "c34_charm_freeze", "c34_fading"), 900, ["--fixed-fps", "60"])
+JOURNEYS["J03C34"] = ("res://tests/spectral_c34_journey.gd", "ROGUEWOOD_J03C34_OK", "artifacts/e18-c34", ("c34_silence", "c34_charm_freeze", "c34_fading", "c34_mirror_flash"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C34"] = "spectral_c34"
 JOURNEYS["J03C36"] = ("res://tests/spectral_c36_journey.gd", "ROGUEWOOD_J03C36_OK", "artifacts/e18-c36", ("c36_revenant", "c36_spectre", "c36_hush"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C36"] = "spectral_c34"
