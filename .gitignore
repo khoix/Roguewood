@@ -6,3 +6,8 @@ __pycache__/
 *.pyc
 export_credentials.cfg
 tests/web/node_modules/
+# Local Top 10 database and SQLite transaction files
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm

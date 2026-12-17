@@ -16,7 +16,13 @@ static func portrait(id: String, state: String) -> Texture2D:
 	var kept: Texture2D = _textures[key].get_ref() if _textures.has(key) else null
 	if kept == null:
 		var atlas := AtlasTexture.new()
-		atlas.atlas = load(data.source)
+		var web_sheet := preload("res://src/platform/web_art.gd").preview(data.source)
+		if web_sheet != null:
+			# Preserve cell coordinates, including the hand-trimmed regions.
+			web_sheet.set_size_override(Vector2i(1536, 1024))
+			atlas.atlas = web_sheet
+		else:
+			atlas.atlas = load(data.source)
 		var cell := Vector2(atlas.atlas.get_width() / 3.0, atlas.atlas.get_height() / 2.0)
 		var index := STATES.find(state)
 		atlas.region = Rect2(Vector2(index % 3, index / 3) * cell, cell)

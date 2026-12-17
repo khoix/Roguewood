@@ -19,6 +19,7 @@ static func run() -> Array[String]:
 	_expect(Division.validate_spec(spec, catalogue).is_empty(), "lab Division spec validates: %s" % str(Division.validate_spec(spec, catalogue)), failures)
 	_spec_refusals(spec, catalogue, failures)
 	_flow(spec, failures)
+	_routes(failures)
 	_practice(spec, failures)
 	_marks(spec, failures)
 	_clean_sweep(catalogue, failures)
@@ -38,6 +39,49 @@ static func _spec_refusals(spec: Dictionary, catalogue: Dictionary, failures: Ar
 	bad = spec.duplicate(true)
 	bad.matches.reverse()
 	_expect(not Division.validate_spec(bad, catalogue).is_empty(), "opener, feature, boss order", failures)
+
+static func _routes(failures: Array[String]) -> void:
+	var spec: Dictionary = Contracts.read_json("res://content/leagues/house.json").divisions[2]
+	var d = Division.create(spec)
+	d.offer_feature_route()
+	_expect(d.route_preview().is_empty(), "no route before the opener win", failures)
+	d.record_frame(d.target())
+	var old_save: Dictionary = d.to_dict()
+	d.offer_feature_route()
+	var pending: Dictionary = JSON.parse_string(JSON.stringify(d.to_dict()))
+	var restored = Division.from_dict(pending, spec)
+	_expect(restored.route_preview().normal == 2200 and restored.route_preview().high == 2750, "the pending choice survives a save", failures)
+	_expect(restored.choose_feature_route(true) and not restored.choose_feature_route(false), "the first selection sticks", failures)
+	_expect(restored.route_bonus() == 0 and spec.matches[1].target == 2200, "no early bonus or change to another attempt", failures)
+	restored.next_match()
+	var locked: Dictionary = JSON.parse_string(JSON.stringify(restored.to_dict()))
+	var high = Division.from_dict(locked, spec)
+	_expect(high.target() == 2750 and high.route_preview().is_empty(), "the harder target survives a mid-match save", failures)
+	high.record_frame(2200)
+	_expect(not high.match_over() and high.route_bonus() == 0, "a normal clear is short on High Stakes", failures)
+	high.record_frame(550)
+	_expect(high.route_bonus() == 3 and high.results[-1].target == 2750, "the harder win earns the bonus and records its target", failures)
+	high.next_match()
+	high.record_frame(high.target())
+	_expect(high.route_bonus() == 0 and high.current() == spec.matches[2], "no bonus or change to the boss", failures)
+	locked.feature_route.bonus = 900
+	locked.feature_route.target = 1
+	var loss = Division.from_dict(locked, spec)
+	loss.record_frame(2200)
+	loss.record_frame(0)
+	_expect(loss.outcome == "lost" and loss.route_bonus() == 0, "no bonus on a loss or imported target override", failures)
+	for option in ["safe", "default", "legacy"]:
+		var safe = Division.from_dict(old_save if option == "legacy" else pending, spec)
+		if option == "safe":
+			_expect(safe.choose_feature_route(false) and not safe.choose_feature_route(true), "Safe Lane locks too", failures)
+		safe.next_match()
+		safe.record_frame(2200)
+		_expect(safe.results[-1].won and safe.target() == 2200 and safe.route_bonus() == 0, "%s keeps the original rules" % option, failures)
+	var practice = Division.create(spec, true)
+	practice.record_frame(4000)
+	practice.record_frame(4000)
+	practice.offer_feature_route()
+	_expect(practice.route_preview().is_empty(), "practice has no route", failures)
 
 static func _flow(spec: Dictionary, failures: Array[String]) -> void:
 	var d = Division.create(spec)

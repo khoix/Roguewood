@@ -1,0 +1,100 @@
+extends "res://tests/scoring_journey.gd"
+## JPUZZLE. Real Clubhouse, keyboard Throw controls, Jolt and frame banking.
+## Keep the verified leave playable and a separate League run resumable.
+const LANDSCAPE := Vector2i(800, 450)
+
+func _leave() -> void:
+	await _focus_accept(scene.back)
+	await _focus_accept(scene.confirm.confirm_button)
+	await _wait_for(func(): return scene.screen == "menu", "return to Clubhouse")
+
+func _puzzle() -> void:
+	await _focus_accept(scene.club_menu_button)
+	await _focus_accept(scene.club_menu_list.get_node("Challenges/ClubPuzzle"))
+	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "puzzle ready")
+	lab = scene.lab
+	lab.trial_log_path = ""
+
+func _show(label: String, dimensions: Vector2i) -> void:
+	root.size = dimensions
+	for i in 6: await process_frame
+	await _capture(label)
+	var box: Rect2 = lab.puzzle.get_global_rect()
+	_check(lab.puzzle.is_visible_in_tree() and scene.get_global_rect().encloses(box), label + " fits")
+	if lab.state == "frame_done":
+		_check(not box.intersects(lab.score_panel.get_global_rect()), label + " leaves the tally clear")
+
+func _run() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--artifact-dir="): artifact_dir = arg.trim_prefix("--artifact-dir=")
+	root.size = PORTRAIT
+	scene = load("res://src/bootstrap/bootstrap.tscn").instantiate()
+	root.add_child(scene)
+	await _wait_for(func(): return scene.enter.has_focus(), "menu focus")
+	await _focus_accept(scene.enter)
+	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "open House run")
+	await _leave()
+	var career: Dictionary = scene.career.duplicate(true)
+	var files := [FileAccess.get_sha256(scene.store.path("attempt")), FileAccess.get_sha256(scene.store.path("career"))]
+	_check(scene.continue_button.visible and not files.has(""), "saved League run before puzzle")
+	var previous := ConfigFile.new()
+	previous.set_value("best", "date", "2001-01-01")
+	previous.set_value("best", "score", 1500)
+	_check(previous.save(scene.store.directory.path_join(scene.PUZZLE_RECORD)) == OK, "seed an older daily record")
+	await _puzzle()
+	var loadout: Dictionary = lab.run.loadout()
+	_check(lab.save_store == null and lab.division.practice and lab.puzzle.best == 0, "isolated fresh puzzle")
+	_check(lab.content.kit.deck.is_empty() and lab.armed_ball_id() == "ball.house" and lab.lane.lane_condition == "lane.house"
+		and loadout.pins[10] == "pin.anchor" and loadout.pins.values().count("pin.wood") == 9
+		and loadout.charms == ["charm.lone_survivor"], "fixed House loadout")
+	await _show("puzzle", PORTRAIT)
+	await _show("puzzle_wide", LANDSCAPE)
+	await _focus_accept(scene.options)
+	await _focus_accept(lab.settings_panel.reduced_motion)
+	await _focus_accept(lab.settings_panel.assist)
+	await _focus_accept(lab.settings_panel.close)
+	await _focus_accept(scene.resume)
+	_check(lab.settings.assist and lab.settings.reduced_motion, "assist and steady ring")
+	await _throw(0.10, 0.0, 0.7)
+	if not await _wait_for(func(): return lab.state == "frame_done", "strike finishes", ROLL_FRAMES):
+		quit(1)
+		return
+	_check(lab.puzzle.best == 600 and lab.next_rack.text == "Try Again" and lab.puzzle.hint_button.visible
+		and not lab.puzzle.hint.visible, "a Clean strike falls short and offers a hint")
+	await _show("short_wide", LANDSCAPE)
+	await _show("short", PORTRAIT)
+	await _focus_accept(lab.puzzle.hint_button)
+	_check(lab.puzzle.hint.visible, "hint revealed")
+	await _show("hint_wide", LANDSCAPE)
+	await _show("hint", PORTRAIT)
+	await _focus_accept(lab.next_rack)
+	_check(lab.match_number == 2 and lab.division.match_score == 0 and lab.roll_index == 1, "fresh frame on retry")
+	var first := await _throw(-0.60, 0.0, 0.7)
+	_check(first.roll_result.fallen_positions == [2, 3, 4, 5, 6, 7, 8], "first roll leaves 1, 9 and 10")
+	await _wait_for(func(): return lab.state == "aim" and lab.roll_index == 2, "second roll", ROLL_FRAMES)
+	await _show("leave", PORTRAIT)
+	var second := await _throw(0.11, 0.0, 0.7)
+	_check(second.roll_result.fallen_positions == [1, 9], "only the Anchor stands")
+	await _wait_for(func(): return lab.state == "frame_done", "puzzle finishes", ROLL_FRAMES)
+	_check(lab.division.match_score == 1200 and lab.puzzle.best == 1200 and not lab.puzzle.hint_button.visible, "verified solution banks 1200")
+	await _show("solved", PORTRAIT)
+	_check(lab.panels.slip_total.text == "1200" and lab.panels.slip_heading.text == "FRAME SCORE",
+		"the slip excludes points from the previous try")
+	await _show("solved_wide", LANDSCAPE)
+	await _leave()
+	await _puzzle()
+	_check(lab.puzzle.best == 1200 and lab.division.match_score == 0, "today's best survives leaving and re-entering")
+	await _leave()
+	await _focus_accept(scene.club_menu_button)
+	await _focus_accept(scene.club_menu_list.get_node("ClubHowToPlay"))
+	await _focus_accept(scene.club_how_list.get_node("ClubPractice"))
+	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "Practice ready")
+	lab = scene.lab
+	_check(lab.puzzle == null and lab.run.loadout().pins.values().count("pin.wood") == 10
+		and lab.run.charms.is_empty() and lab.division.frames_left() == 10, "ordinary Practice stays unchanged")
+	await _leave()
+	_check(scene.content.id == "house" and scene.career == career and scene.continue_button.visible
+		and files == [FileAccess.get_sha256(scene.store.path("attempt")), FileAccess.get_sha256(scene.store.path("career"))],
+		"House and Career saves unchanged")
+	if failures.is_empty(): print("ROGUEWOOD_JPUZZLE_OK")
+	quit(0 if failures.is_empty() else 1)

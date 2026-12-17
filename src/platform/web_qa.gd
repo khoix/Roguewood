@@ -22,6 +22,7 @@ func _process(delta: float) -> void:
 	var status := snapshot()
 	var key := "%s|%s|%d|%s|%s" % [status.screen, status.get("state", ""), int(status.get("history", 0)), JSON.stringify(status.get("data", {})) + JSON.stringify(status.get("about", {})), str(status.get("loading", {}).get("shown", false))]
 	# On a software renderer the periodic snapshot can be many wall-clock seconds apart.
+	key += "|" + str(status.art) + "|" + str(status.get("board", {}))
 	key += "|" + str(status.get("reticle", {}).get("magnified", false))
 	key += "|" + str(status.get("slip", {}).get("open", false)) + "|" + str(status.window)
 	if key != _last or _clock >= 1.0:
@@ -46,6 +47,13 @@ func snapshot() -> Dictionary:
 		"tex": snappedf(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, 0.1),
 		"buf": snappedf(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, 0.1),
 		"mem": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1)}
+	var packs = preload("res://src/platform/league_packs.gd")
+	out.art = {"league": shell.content.id, "source": packs.source,
+		"next": _point(to_window * shell.carousel.next_button.get_global_rect().get_center()),
+		"previews": shell.carousel.entries.filter(func(e): return e.room != null and e.trophy != null).size()}
+	var pack := shell.get_node_or_null("GettingLeague")
+	if pack != null and pack._retry.visible:
+		out.art.retry = _point(to_window * pack._retry.get_global_rect().get_center())
 	var gfx := get_node_or_null("/root/Graphics")
 	if gfx != null:
 		out.graphics = {"resolution": gfx.level("resolution"), "textures": gfx.level("textures"), "log": gfx.log_entries.size(),
@@ -82,7 +90,18 @@ func snapshot() -> Dictionary:
 			about[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center()), "text": button.text, "disabled": button.disabled}
 		out.about = about
 	var lab = shell.lab
+	if shell.scores != null:
+		var board = shell.scores
+		var entry: Button = shell.club_menu_list.get_node("Challenges/ClubScores")
+		out.board = {"entry": _point(to_window * entry.get_global_rect().get_center()), "offered": entry.is_visible_in_tree(),
+			"open": board.visible, "count": board.rows.get_child_count(), "code": board.code.text,
+			"play": _point(to_window * board.play_button.get_global_rect().get_center())}
+		if board.visible and board.rows.get_child_count() > 0:
+			out.board.first = _point(to_window * board.rows.get_child(0).get_global_rect().get_center())
 	if lab != null and is_instance_valid(lab) and lab.lane != null:
+		out.shared = lab.shared_seed
+		out.seed = lab.equipment_seed
+		out.kit = lab.content.kit.id
 		out.state = lab.state
 		out.history = lab.history.size()
 		out.cancels = int(lab.cancels)

@@ -26,6 +26,7 @@ suites:
     shard: game
     run: |
       python3 tools/qa.py web
+      xvfb-run -a python3 tools/qa.py scores --rendered
   - name: Native gameplay journeys headless and rendered
     shard: game
     run: |
@@ -138,6 +139,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J11 --rendered
       python3 tools/qa.py e2e --journey JTUT
       xvfb-run -a python3 tools/qa.py e2e --journey JTUT --rendered
+      python3 tools/qa.py e2e --journey JPUZZLE
+      xvfb-run -a python3 tools/qa.py e2e --journey JPUZZLE --rendered
       python3 tools/qa.py e2e --journey JSEED
       python3 tools/qa.py e2e --journey JDATA
       xvfb-run -a python3 tools/qa.py e2e --journey JDATA --rendered

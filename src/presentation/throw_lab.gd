@@ -48,6 +48,7 @@ const Dressing = preload("res://src/presentation/live_dressing.gd")
 const AimOverlay = preload("res://src/presentation/aim_overlay.gd")
 const RollPreview = preload("res://src/rules/roll_preview.gd")
 const SecondRollDetails = preload("res://src/presentation/second_roll_details.gd")
+const AnchorPuzzle = preload("res://src/presentation/anchor_puzzle.gd")
 const MatchPanels = preload("res://src/presentation/match_panels.gd")
 const SettingsPanel = preload("res://src/presentation/throw_settings_panel.gd")
 const AssistPanel = preload("res://src/presentation/assist_panel.gd")
@@ -81,6 +82,7 @@ const ItemPhysics = preload("res://src/simulation/item_physics.gd")
 const Tactics = preload("res://src/rules/tactics.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
 const LeagueTheme = preload("res://src/presentation/league_theme.gd")
+const RunHighlights = preload("res://src/rules/run_highlights.gd")
 const RunAwards = preload("res://src/clubhouse/run_awards.gd")
 const TacticSheet = preload("res://src/presentation/tactic_sheet.gd")
 const NEAR_VICTORY := 0.75 # share of the target that makes a rival nervous
@@ -145,6 +147,7 @@ var alley: Node3D # UI-A8: the alley's structure around the lane (alley_interior
 var roll_details: SecondRollDetails
 var _preview_key: Array = []
 var _preview: Dictionary = {}
+var puzzle: AnchorPuzzle
 var panels: Control # UI-2 match panels: slip, rival, Charms, fold toggles
 var regions: Dictionary = {} # UI-2 screen regions (MatchPanels.compute)
 var _ball_line := 0.0 # the aim layout's ball line (the roll view never moves the camera)
@@ -234,12 +237,14 @@ var league_entry: Dictionary = {} # the registry's League for this content set
 ## E10 saves: the shell hands in its store (null = no saving) and, to resume, the
 ## loaded snapshot payload before the lab enters the tree.
 var save_store: RefCounted
+var shared_seed := false
 var restore_from: Dictionary = {}
 var restored_phase := "" # the phase a resume started from ("" for a new attempt)
 var restore_warnings: Array = []
 var checkpoints := 0
 var pending_launch: Dictionary = {} # committed launch not yet resolved: {launch, input}
 var _result_view: Dictionary = {}
+var _run_highlights: Dictionary = {}
 var _replay_only := false # showing a restored, already banked frame
 var _content: Dictionary = {}
 var aim_magnifier: Control # UI-14
@@ -390,6 +395,15 @@ func _ready() -> void:
 	assist_panel.throw_requested.connect(_assist_throw)
 	assist_panel.preview_changed.connect(_assist_preview)
 	add_child(assist_panel)
+	if content.has("puzzle_record"):
+		var errors: Array[String] = run.place("charm.lone_survivor", 0, "charm:new")
+		if not errors.is_empty(): push_error("Puzzle setup: " + str(errors))
+		puzzle = AnchorPuzzle.new()
+		add_child(puzzle)
+		puzzle.load_record(content.puzzle_record)
+		# Reach the verified +0.11 line with keyboard controls.
+		assist_panel.position_slider.step = 0.01
+		assist_panel.target_slider.step = 0.01
 	shop_panel = ShopPanel.new()
 	shop_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shop_panel.offset_top = TOP_UI_HEIGHT + 84.0 # below the Division match bar
@@ -398,6 +412,7 @@ func _ready() -> void:
 	shop_panel.offset_bottom = -12.0
 	shop_panel.offer_pressed.connect(_on_offer)
 	shop_panel.reroll_pressed.connect(_on_reroll)
+	shop_panel.route_pressed.connect(_on_route)
 	shop_panel.sell_pressed.connect(_on_sell)
 	shop_panel.continue_pressed.connect(func():
 		var at := Time.get_ticks_usec()
@@ -858,6 +873,7 @@ func _refresh_hand() -> void:
 	card_hand.position = rect.position
 	card_hand.custom_minimum_size = rect.size
 	card_hand.size = rect.size
+	if puzzle != null: puzzle.present(rect, state)
 
 func _effect_text(item: Dictionary) -> String:
 	return ScoreLog.item_text(item, _names)
@@ -1433,6 +1449,8 @@ func _score_frame() -> void:
 		for position in roll.fallen_positions: down[int(position)] = true
 	var outcome: Dictionary = division.record_frame(banked.score, Division.frame_mark(String(result.category), down.size()))
 	total_score += int(banked.score)
+	if not division.practice:
+		RunHighlights.record(_run_highlights, frame_number, built, result, int(banked.score))
 	# E15: the frame counts toward Career records and mastery once, saved before the
 	# attempt's frame_done checkpoint (a crash between them cannot count it twice).
 	var stats := CareerProfile.frame_stats(result.category, frame_reports, run.loadout().pins, func(spin): return Lane.is_curved(spin), lane.lane_condition,
@@ -1445,7 +1463,7 @@ func _score_frame() -> void:
 		career_graph.get("objectives", []))
 	if counted.counted:
 		_save_career()
-	var title := "Frame %d — %s" % [frame_number, String(result.category).capitalize()]
+	var title := "Frame %d — %s" % [1 if puzzle != null else frame_number, String(result.category).capitalize()]
 	scored_frames.append({"frame_number": frame_number, "match_number": match_number, "frame": built.frame, "result": result, "steps": steps,
 		"income": income, "grown": grown, "money": run.money, "banked": banked.score, "match_score": division.match_score, "match_over": outcome.over, "match_won": outcome.won,
 		"title": title})
@@ -1499,8 +1517,12 @@ func _frame_done() -> void:
 	state = "frame_done"
 	next_rack.text = "Next Rack"
 	if division.match_over() and practice_lane():
-		_practice_games.append(int(division.match_score))
-		next_rack.text = "Next Game"
+		if puzzle != null:
+			puzzle.finish(int(division.match_score))
+			next_rack.text = "Try Again"
+		else:
+			_practice_games.append(int(division.match_score))
+			next_rack.text = "Next Game"
 	elif division.match_over():
 		if division.outcome == "lost":
 			next_rack.text = "See Result"
@@ -1590,7 +1612,9 @@ func _open_shop() -> void:
 			_save_career()
 			shop_message += " First clear: " + rival.first_clear.text
 	run.drop_consumed(equipment.exhausted.duplicate())
-	settlement = run.settle_match(int(division.results[-1].frames), RivalRules.frozen(division.rules())) # E18-C34: Charm Freeze
+	settlement = run.settle_match(int(division.results[-1].frames), RivalRules.frozen(division.rules()), division.active.route_bonus())
+	if content.id in ContentSet.LEAGUES:
+		division.active.offer_feature_route()
 	shop.open_visit(run, division.division_number() + (1 if division.division_cleared() else 0))
 	if shop.visit == 1 and content.has("tutorial_offers"):
 		_fix_offers(content.tutorial_offers)
@@ -1724,7 +1748,7 @@ func _show_result() -> void:
 			lines.append("Career progress kept: %d rival(s) cleared." % career.first_clears.size())
 		if CareerProfile.record_items(career, _owned_ids(), career_attempt):
 			_save_career()
-	var career_lines := _career_lines()
+	var career_lines := _career_lines() if not shared_seed else []
 	lines.append_array(career_lines)
 	lines.append("Run %d · Total %d · $%d left" % [attempt, total_score, run.money])
 	_result_view = {"title": title, "body": "\n".join(lines), "won": division.outcome == "won", "sections": _result_sections(lines, career_lines, last)}
@@ -1740,7 +1764,7 @@ func _show_result() -> void:
 ## it follows the result sheet ("League's End"), playing when the player leaves it.
 func _queue_awards() -> void:
 	_pending_awards = {}
-	if award_ceremony == null or content.get("id", "") == "tutorial":
+	if shared_seed or award_ceremony == null or content.get("id", "") == "tutorial":
 		return
 	var awards: Dictionary = RunAwards.for_run(career, career_graph, career_attempt)
 	# UI-40 (owner, 2026-11-23): what the run kept (first clears, titles, unlocks)
@@ -1814,13 +1838,14 @@ func _result_sections(lines: Array, career_lines: Array, last: Dictionary) -> Di
 	return {
 		"headline": headline,
 		"quip": not quip.is_empty(),
-		"subtitle": ("%s defeated." % division.rival().name) if won else lost,
+		"subtitle": ("Seed %d · " % equipment_seed if shared_seed else "") + (("%s defeated." % division.rival().name) if won else lost),
+		"recap": RunHighlights.summary(_run_highlights, _names),
 		"stats": [[str(total_score), "Total"], [reached, "Reached"], ["$%d" % run.money, "Left"], [str(attempt), "Run"]],
 		"matches": division.results.map(func(r): return {"division": int(r.get("division", 1)), "kind": String(r.kind), "score": int(r.score), "target": int(r.target), "won": bool(r.won), "marks": r.get("marks", [])}),
 		# UI-40 (owner, 2026-11-23): the sheet no longer lists what was kept or the
 		# goals; the award page does (_kept_awards). The Career's progress is a bar of
 		# rivals defeated: the shelf's plaques earned.
-		"rivals": _rivals_defeated(),
+		"rivals": {} if shared_seed else _rivals_defeated(),
 		"notes": notes}
 
 ## UI-44 (owner, 2026-11-23: "Make the kept and goal sections thematically
@@ -1937,6 +1962,7 @@ func _checkpoint(phase: String) -> void:
 		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "match_mended": match_mended, "ghost_path": ghost_path, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
 		"settlement": settlement, "last_scored": last_scored, "pending": pending_launch if phase == "committed" else null,
 		"result": _result_view if phase == "division_over" else null}
+	lab["run_highlights"] = _run_highlights
 	var saving := Time.get_ticks_usec()
 	var payload := Snapshot.build({"attempt": attempt, "seed": equipment_seed, "phase": phase, "lab": lab, "run": run, "shop": shop,
 		"division": division, "equipment": equipment, "career_attempt": career_attempt, "kit_id": String(content.get("kit", {}).get("id", ""))}, _content, content.id)
@@ -1975,6 +2001,7 @@ func _restore(payload: Dictionary) -> void:
 	match_number = lab.match_number
 	match_frame = lab.match_frame
 	total_score = lab.total_score
+	_run_highlights = lab.get("run_highlights", {})
 	_launch_serial = lab.launch_serial
 	rack = lab.rack
 	frame_reports = lab.frame_reports
@@ -2061,7 +2088,7 @@ func _finish_buy(index: int, target: String, link_to: int = 0) -> void:
 		if run.link_mod(position, link_to).is_empty():
 			shop_message = "Bought %s: it reaches from the %d-pin to the %d-pin." % [_names.get(item_id, item_id), position, link_to]
 	if errors.is_empty():
-		_checkpoint("shop") # payment, the item, its link and the sold offer: one transaction
+		_commit_trade() # payment, the item, its link and the sold offer: one transaction
 	_refresh_shop()
 	# PROX-1 (owner, 2026-11-23): Spread fitted to a rack pin asks which neighbour it reaches.
 	# (PLAY-SPREAD: one bought from the shop has its neighbour already, link_to.)
@@ -2185,13 +2212,24 @@ func _on_choice_cancelled() -> void:
 	_refresh_shop()
 	shop_panel.continue_button.grab_focus()
 
+func _on_route(high: bool) -> void:
+	if state != "shop" or not _choice.is_empty() or not division.active.choose_feature_route(high):
+		return
+	_checkpoint("shop")
+	_refresh_shop()
+	shop_panel.continue_button.grab_focus()
+
+func _commit_trade() -> void:
+	division.active.choose_feature_route(false)
+	_checkpoint("shop")
+
 func _on_reroll() -> void:
 	if state != "shop" or not _choice.is_empty():
 		return
 	var errors: Array[String] = shop.reroll(run)
 	shop_message = "New offers." if errors.is_empty() else "Can't reroll: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty():
-		_checkpoint("shop") # paid and drawn: reloading cannot undo or repeat a reroll
+		_commit_trade() # paid and drawn: reloading cannot undo or repeat a reroll
 	_refresh_shop()
 
 func _on_sell(ref: String) -> void:
@@ -2204,7 +2242,7 @@ func _on_sell(ref: String) -> void:
 	var errors: Array[String] = run.sell(ref)
 	shop_message = ("Sold %s for $%d." % [label, value]) if errors.is_empty() else "Can't sell: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty():
-		_checkpoint("shop")
+		_commit_trade()
 	_refresh_shop()
 	if errors.is_empty() and not sold_mod.is_empty():
 		mod_sold.emit(ref, sold_mod, value)
@@ -2246,7 +2284,7 @@ func _next_match_parts() -> Dictionary:
 	var next: Dictionary = division.upcoming()
 	var lane_id := String(next.match.get("lane_condition", ""))
 	return {"heading": ("Division %d " % int(next.division) if division.division_count() > 1 else "") + String(next.match.name),
-		"target": int(next.match.target), "rival": String(next.rival.get("name", "")) if not next.rival.is_empty() else "",
+		"route": division.active.route_preview(), "target": int(next.match.target), "rival": String(next.rival.get("name", "")) if not next.rival.is_empty() else "",
 		"lane": _lane_text(lane_id) if lane_id.begins_with("lane_condition.") and lane_id != "lane_condition.house_oil" else ""}
 
 func _next_match_short() -> String:
@@ -2474,6 +2512,8 @@ func _refresh_shop_view() -> void:
 	var summary := "Match %d paid: Payout $%d · Interest $%d (on $%d held) · Item income $%d" % [settlement.match, settlement.payout,
 		settlement.interest, settlement.balance_before, settlement.item_income]
 	var notes: Array = []
+	if int(settlement.get("route_bonus", 0)) > 0:
+		notes.append("High Stakes · $%d extra included in payout" % int(settlement.route_bonus))
 	if Upgrades.owned(run, "interest_cap"):
 		summary += " · Savings Book: Interest cap $%d" % (Economy.INTEREST_CAP + Upgrades.INTEREST_BONUS)
 		notes.append("Savings Book: Interest cap $%d" % (Economy.INTEREST_CAP + Upgrades.INTEREST_BONUS))
@@ -2553,6 +2593,8 @@ func _over_ui(position: Vector2) -> bool:
 	if position.y < TOP_UI_HEIGHT:
 		return true
 	var global := get_global_transform() * position
+	if puzzle != null and puzzle.visible and puzzle.get_global_rect().has_point(global):
+		return true
 	for control in [settings_panel, assist_panel, next_rack, card_hand, shop_panel, inspector] + chrome + (hud.blocking_controls() if hud else []) + (panels.blocking_controls() if panels else []):
 		if control.visible and control.get_global_rect().has_point(global):
 			return true
@@ -2826,7 +2868,13 @@ func _refresh_hud() -> void:
 	var left: int = division.frames_left()
 	var frames := "%d frame%s left" % [left, "" if left == 1 else "s"]
 	var view := {"text": "", "badge": "", "rule_text": "", "frames": frames}
-	if practice_lane():
+	if puzzle != null:
+		view.title = "Leave One Standing"
+		view.short_title = view.title
+		view.score = "%s / %s" % [ScoreLog._n(shown), ScoreLog._n(AnchorPuzzle.GOAL)]
+		view.frames = "Try %d · Roll %d" % [match_number, roll_index]
+		view.text = "%s · %s · %s" % [view.title, view.score, view.frames]
+	elif practice_lane():
 		var best := practice_best()
 		view.text = "Practice · Game %d · Score %d · %s%s" % [match_number, shown, frames, (" · Best %d" % best) if best > 0 else ""]
 		view.title = "Practice · Game %d" % match_number
@@ -3238,7 +3286,10 @@ func _show_roll_details() -> void:
 ## The slip, rival and Charms panels (UI-2).
 func _refresh_panels() -> void:
 	if panels == null: return
-	panels.show_slip(total_score, division.match_marks, division.match_points, division.frames_per_match(), _second_roll_preview())
+	var slip_score: int = division.match_score if puzzle != null else total_score
+	panels.show_slip(slip_score, division.match_marks, division.match_points, division.frames_per_match(), _second_roll_preview())
+	if puzzle != null:
+		panels.slip_heading.text = "FRAME SCORE"
 	panels.practice = practice_lane() # UI-39: no rival or Charms panel
 	if practice_lane() and not hud.money_hidden:
 		hud.money_hidden = true

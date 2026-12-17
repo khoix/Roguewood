@@ -132,8 +132,10 @@ func _initialize() -> void:
 		failures.append_array(load("res://tests/ability_c03_test.gd").run())
 		failures.append_array(load("res://tests/modification_art_test.gd").run())
 		failures.append_array(load("res://tests/roll_preview_test.gd").run())
+		failures.append_array(load("res://tests/run_code_test.gd").run())
 		failures.append_array(load("res://tests/strategy_comparison_test.gd").run())
 		failures.append_array(load("res://tests/charm_comparison_test.gd").run())
+		failures.append_array(load("res://tests/run_highlights_test.gd").run())
 		failures.append_array(load("res://tests/salvage_s2_events_test.gd").run())
 	elif mode == "integration":
 		var suite = load("res://tests/contract_rules_test.gd")

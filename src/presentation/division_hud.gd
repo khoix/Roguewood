@@ -12,6 +12,7 @@ signal intro_done
 signal endless_pressed
 signal retry_pressed
 signal menu_pressed
+signal scores_pressed
 
 
 const RivalLines = preload("res://src/presentation/rival_lines.gd")
@@ -37,6 +38,8 @@ var result_body: Label
 var endless_button: Button
 var retry_button: Button
 var menu_button: Button
+var scores_label := "" # The bootstrap sets this for Leagues with a shared board.
+var scores_button: Button
 var result_portrait: Portrait
 var intro_reward: TextureRect
 var result_reward: TextureRect
@@ -810,8 +813,18 @@ func _build_sections(sections: Dictionary, won: bool) -> void:
 	tiles.name = "ResultStats"
 	tiles.add_theme_constant_override("separation", 8)
 	result_view.add_child(tiles)
-	for stat in sections.get("stats", []):
-		tiles.add_child(_tile(String(stat[0]), String(stat[1])))
+	var recap: Dictionary = sections.get("recap", {})
+	var stats: Array = sections.get("stats", [])
+	for stat in stats:
+		if stat[1] == "Total" and not recap.is_empty():
+			var details := _stat_button(tiles, "Breakdown", "%s\nBreakdown" % stat[0])
+			details.accessibility_name = "Total %s. Score breakdown" % stat[0]
+			details.pressed.connect(_show_breakdown.bind(recap, details))
+		elif stat[1] == "Run" and not scores_label.is_empty():
+			scores_button = _stat_button(tiles, "ResultScores", scores_label)
+			scores_button.pressed.connect(func(): scores_pressed.emit())
+		else:
+			tiles.add_child(_tile(String(stat[0]), String(stat[1])))
 	# UI-40 (owner, 2026-11-23): what was kept and the goals are on the award page.
 	var matches: Array = sections.get("matches", [])
 	if not matches.is_empty():
@@ -972,6 +985,82 @@ func _tile(value: String, caption: String) -> Control:
 	label.add_theme_color_override("font_color", NOTE)
 	box.add_child(label)
 	return tile
+
+func _stat_button(parent: Control, node_name: String, title: String) -> Button:
+	var button := Button.new()
+	button.name = node_name
+	button.text = title
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", 18)
+	parent.add_child(button)
+	return button
+
+## A second side of the result sheet keeps the main sheet and its matches the
+## same height. Return to the same position, even after scrolling across a League.
+func _show_breakdown(recap: Dictionary, trigger: Button) -> void:
+	var overview: Control = result.get_child(0)
+	overview.hide()
+	var page := VBoxContainer.new()
+	page.name = "RunBreakdown"
+	page.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	page.custom_minimum_size.x = 450
+	page.alignment = BoxContainer.ALIGNMENT_CENTER
+	page.add_theme_constant_override("separation", 8)
+	result.add_child(page)
+	var title := _label(page, "BreakdownTitle", 28)
+	title.text = "Biggest gains"
+	title.add_theme_color_override("font_color", UiTheme.BRASS)
+	var tally := _label(page, "BreakdownTotal", 20)
+	tally.text = "%d points this run" % recap.total if int(recap.first) == 1 else "%d points since frame %d" % [recap.total, recap.first]
+	for gain in recap.gains:
+		_gain_row(page, gain, "+%d" % gain.points)
+	if recap.gains.is_empty():
+		_label(page, "Empty", 18).text = "No points banked."
+	else:
+		_label(page, "Credit", 16).text = "Each repeat counts toward the item that scored."
+	var order: Dictionary = recap.order
+	if not order.is_empty():
+		var heading := _label(page, "CharmOrder", 22)
+		heading.text = "Frame %d  ·  Charm order" % order.frame
+		heading.add_theme_color_override("font_color", UiTheme.BRASS)
+		for entry in order.slots:
+			_gain_row(page, entry, "%s%s Mult" % [entry.op, String.num(entry.amount, 2).trim_suffix(".0")], "Slot %d" % entry.slot)
+		var comparison := HBoxContainer.new()
+		comparison.add_theme_constant_override("separation", 8)
+		page.add_child(comparison)
+		comparison.add_child(_fact("%d" % order.banked, "Played"))
+		comparison.add_child(_fact("%d" % order.swapped, "Swapped"))
+		comparison.add_child(_fact("%+d" % (order.swapped - order.banked), "If swapped"))
+	_label(page, "OrderTip", 17).text = "×Mult also multiplies earlier +Mult bonuses."
+	var back := _button(page, "BackToResults", "Back to Results", func():
+		page.queue_free()
+		overview.show()
+		trigger.grab_focus()
+		_fit_result())
+	back.custom_minimum_size.y = 52
+	back.grab_focus()
+
+func _gain_row(parent: Control, entry: Dictionary, amount: String, slot: String = "") -> void:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _flat(Color("16242b"), Color("2f474f")))
+	parent.add_child(card)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	card.add_child(row)
+	if not slot.is_empty():
+		var badge := _bar_label(row, "Slot", 16, UiTheme.BRASS)
+		badge.text = slot
+	var icon := _reward(row)
+	icon.texture = ItemArt.slot(entry.id, "icon")
+	icon.visible = icon.texture != null
+	var item := _bar_label(row, "Source", 20, UiTheme.IVORY)
+	item.text = entry.name
+	item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	item.clip_text = true
+	item.resized.connect(_fit_value.bind(item, 20))
+	var score := _bar_label(row, "Gain", 22, UiTheme.SEA_GLASS)
+	score.text = amount
+	score.custom_minimum_size.y = 40
 
 func _match_chip(m: Dictionary) -> Control:
 	var won: bool = bool(m.get("won", false))

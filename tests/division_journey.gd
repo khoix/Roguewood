@@ -323,6 +323,22 @@ func _first_attempt() -> void:
 		and absf(first_kind.get_global_rect().get_center().y - first_chip.get_global_rect().get_center().y) <= 2.0,
 		"UI-74: the kinds' column is lighter, with a right line, its names level with the chips")
 	await _capture("lost")
+	# The three strikes count, the Clean Sweep open frame contributes nothing.
+	var breakdown: Button = view.find_child("Breakdown", true, false)
+	await _focus_accept(breakdown)
+	var page: Control = lab.hud.result.get_node("RunBreakdown")
+	_check(page.is_visible_in_tree() and not view.is_visible_in_tree()
+		and page.get_node("BreakdownTotal").text == "1800 points this run"
+		and page.find_child("Gain", true, false).text == "+1200",
+		"Result details attribute the three strikes' Wood gains and exclude the voided open frame")
+	await _capture("breakdown")
+	root.size = Vector2i(800, 450)
+	for i in 6: await process_frame
+	await _capture("breakdown_landscape")
+	await _focus_accept(page.get_node("BackToResults"))
+	_check(view.is_visible_in_tree() and breakdown.has_focus(), "Back restores the League result")
+	root.size = PORTRAIT
+	for i in 6: await process_frame
 	var old_id: int = lab.get_instance_id() # never capture the freed lab itself
 	await _new_run_from_result()
 	await _wait_for(func(): return scene.lab != null and scene.lab.get_instance_id() != old_id and scene.lab.state == "aim", "retry starts a new attempt")

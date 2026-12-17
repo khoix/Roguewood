@@ -6,6 +6,7 @@ extends RefCounted
 ## runs out first. Winning the boss wins the Division; losing any match ends the
 ## attempt. Practice mode has no targets: every match plays its whole budget and
 ## the schedule never ends. Pure and JSON-serializable for saves (E10).
+const Economy = preload("res://src/rules/economy.gd")
 const SCHEMA_VERSION := 1
 const KINDS := ["opener", "feature", "boss"]
 
@@ -18,6 +19,7 @@ var match_marks: Array = [] # the current match's frame marks so far (UI-64)
 var match_points: Array = [] # and each marked frame's banked points (W19-13: the slip's frame boxes)
 var results: Array = [] # {id, kind, target, score, frames, won, marks}
 var outcome := "" # "", "won" (boss defeated) or "lost"
+var feature_route: Dictionary = {} # optional Division 3 shop offer or committed choice
 var started := 1 # matches started so far
 
 static func create(division_spec: Dictionary, practice_mode: bool = false) -> RefCounted:
@@ -139,6 +141,45 @@ func record_frame(banked: int, mark: String = "") -> Dictionary:
 func is_finished() -> bool:
 	return outcome != ""
 
+## Only live Leagues offer this after winning the Division 3 opener. Old saves
+## without an offer remain on the standard schedule, including mid-shop saves.
+func offer_feature_route() -> void:
+	if practice or int(spec.get("division", 0)) != 3 or match_index != 0 or not match_over() or is_finished() or not feature_route.is_empty():
+		return
+	feature_route = {"choice": "pending"}
+
+func route_preview() -> Dictionary:
+	if feature_route.is_empty() or match_index != 0:
+		return {}
+	if feature_route.choice != "pending":
+		return feature_route.merged({"base_pay": Economy.MATCH_PAYOUT})
+	var target_base := int(spec.matches[1].target)
+	return {"choice": "pending", "normal": target_base, "high": _high_target(), "base_pay": Economy.MATCH_PAYOUT}
+
+## Picking, trading or leaving the shop locks the choice for this attempt.
+func choose_feature_route(high: bool) -> bool:
+	if match_index != 0 or feature_route.get("choice", "") != "pending":
+		return false
+	_apply_feature_route(high)
+	return true
+
+func _high_target() -> int:
+	return ceili(int(spec.matches[1].target) * 1.25)
+
+func _apply_feature_route(high: bool) -> void:
+	# Rebuild from the canonical schedule, never a user-imported target or payout.
+	feature_route = {"choice": "high" if high else "safe", "target": _high_target() if high else int(spec.matches[1].target),
+		"bonus": Economy.MATCH_PAYOUT if high else 0}
+	# Keep the canonical content shared by other attempts untouched.
+	if high:
+		spec = spec.duplicate(true)
+		spec.matches[1].target = int(feature_route.target)
+
+func route_bonus() -> int:
+	if match_index == 1 and match_over() and results[-1].won:
+		return int(feature_route.get("bonus", 0))
+	return 0
+
 ## Moves to the next match after a won (or practice) match. Refused otherwise.
 func next_match() -> Array[String]:
 	var errors: Array[String] = []
@@ -149,6 +190,7 @@ func next_match() -> Array[String]:
 	if not errors.is_empty():
 		return errors
 	if not practice:
+		choose_feature_route(false)
 		match_index += 1
 	started += 1
 	match_score = 0
@@ -158,8 +200,11 @@ func next_match() -> Array[String]:
 	return errors
 
 func to_dict() -> Dictionary:
-	return {"schema_version": SCHEMA_VERSION, "practice": practice, "match_index": match_index, "match_score": match_score,
+	var data := {"schema_version": SCHEMA_VERSION, "practice": practice, "match_index": match_index, "match_score": match_score,
 		"frames_played": frames_played, "match_marks": match_marks.duplicate(), "match_points": match_points.duplicate(), "results": results.duplicate(true), "outcome": outcome, "started": started}
+	if not feature_route.is_empty():
+		data.feature_route = feature_route.duplicate()
+	return data
 
 static func from_dict(data: Dictionary, division_spec: Dictionary) -> RefCounted:
 	var run = create(division_spec, bool(data.practice))
@@ -172,4 +217,10 @@ static func from_dict(data: Dictionary, division_spec: Dictionary) -> RefCounted
 		"marks": Array(r.get("marks", [])).map(func(m): return String(m))})
 	run.outcome = data.outcome
 	run.started = int(data.started)
+	var route: Variant = data.get("feature_route")
+	if route is Dictionary and route.get("choice") is String and not run.practice and int(division_spec.get("division", 0)) == 3:
+		if route.get("choice") == "pending":
+			run.offer_feature_route()
+		elif route.get("choice") in ["safe", "high"] and not run.results.is_empty() and run.results[0].won:
+			run._apply_feature_route(route.choice == "high")
 	return run

@@ -23,7 +23,9 @@ soundtrack and its tracks from it). git is optional: it names the build's commit
 $GITHUB_SHA, else "local"). The export folder must be fresh: the stamp step refuses a page that is
 already stamped.
 """
+import hashlib
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -68,6 +70,18 @@ def check(build: pathlib.Path) -> list:
         copy = build / "music" / source.name
         if not copy.exists() or copy.stat().st_size != source.stat().st_size:
             problems.append("music/%s is missing or not the repository's" % source.name)
+    # PACK-B: the Godot exporter generates the optional pack and embeds its
+    # expected SHA in the base. Refuse to publish a partial or corrupt pilot.
+    packs = list((build / "packs").glob("neon.*.pck"))
+    if packs or os.environ.get("ROGUEWOOD_NEON_PACK") == "1":
+        base = build / "index.pck"
+        contents = base.read_bytes() if base.exists() else b""
+        for pack in packs:
+            digest = hashlib.sha256(pack.read_bytes()).hexdigest()
+            if pack.name == f"neon.{digest}.pck" and digest.encode() in contents:
+                break
+        else:
+            problems.append("Neon pack missing or out of sync with index.pck")
     return problems
 
 

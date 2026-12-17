@@ -38,6 +38,12 @@ The menu is the Clubhouse. Choose a League and press **Enter**. **Options** hold
 
 Useful launch flags (after `--`): `--content=lab` loads the test fixtures, and `--content=campaign` starts the eight-Division campaign.
 
+### Challenges and shared scores
+
+Choose **Puzzle** in the Clubhouse menu to try Leave One Standing. Choose **Top 10** to select a score and **Copy code** or **Try seed**. Shared runs use the original kit and shop pool and leave your save and Career alone. After a normal League run, open **Top 10** on the result sheet to post three initials, your score and the run setup.
+
+For the Web game and its persistent leaderboard, place the Web export in `build/web/` and run `node server/serve.mjs` with Node 24. See [the game server guide](server/README.md) for storage, proxy and hosting details. A static build still lets players exchange codes.
+
 ## Testing
 
 Every check goes through one entry point, `tools/qa.py`:
@@ -47,6 +53,7 @@ Every check goes through one entry point, `tools/qa.py`:
 | `unit` | Rules, scoring, economy, saves, Career, catalogue and batch validation |
 | `content` | Catalogue, unlock graph and authored batches against their contracts |
 | `integration` | Contract-level rule integration |
+| `scores` | Shared Top 10, seeded play, posting and restart persistence using Node 24 and a temporary SQLite file |
 | `physics` | Fixture throws through real Jolt worlds; prints a repeatability digest |
 | `smoke` / `export` | Boots the project; builds and starts a Linux debug export |
 | `slice` | Seeded build-strategy simulation of the vertical slice |

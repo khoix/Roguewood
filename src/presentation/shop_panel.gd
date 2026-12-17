@@ -21,6 +21,7 @@ const ThrowToasts = preload("res://src/presentation/throw_toasts.gd")
 const RACK_ROWS := [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]]
 signal offer_pressed(index: int)
 signal reroll_pressed
+signal route_pressed(high: bool)
 signal sell_pressed(ref: String)
 signal continue_pressed
 signal choice_made(index: int)
@@ -1386,6 +1387,9 @@ func _chip(parent: Control, text: String) -> void:
 ## under the name. With only a target, its pill ends the one line.
 func _show_next(next: Dictionary) -> void:
 	for child in next_box.get_children(): child.free()
+	# A pending route means nothing has sold yet. Give that tab's room to the choice.
+	var route: Dictionary = next.get("route", {})
+	_main.get_node("TabRoom").visible = route.get("choice", "") != "pending"
 	next_box.visible = not next.is_empty()
 	preview_short.visible = next.is_empty()
 	if next.is_empty(): return
@@ -1414,6 +1418,13 @@ func _show_next(next: Dictionary) -> void:
 	if not rival.is_empty():
 		_ink(head, "Dot", "·", 21, Color(UiTheme.IVORY, 0.4))
 		_ink(head, "NextRival", rival, 21, UiTheme.SEA_GLASS)
+	if not route.is_empty():
+		if route.choice == "pending":
+			if not lane.is_empty(): _next_chip(head, lane, UiTheme.SEA_GLASS)
+			_route_choices(lines, route)
+			return
+		var chosen := "High Stakes" if route.choice == "high" else "Safe Lane"
+		_next_chip(head, "%s · $%d base" % [chosen, int(route.base_pay) + int(route.bonus)], UiTheme.SEA_GLASS)
 	if rival.is_empty() and lane.is_empty():
 		if not target.is_empty(): _next_chip(head, target, TARGET_INK)
 		return
@@ -1429,6 +1440,21 @@ func _show_next(next: Dictionary) -> void:
 	indent.add_child(chips)
 	if not target.is_empty(): _next_chip(chips, target, TARGET_INK)
 	if not lane.is_empty(): _next_chip(chips, lane, UiTheme.SEA_GLASS)
+
+func _route_choices(parent: Control, route: Dictionary) -> void:
+	var hint := _ink(parent, "RouteHint", "Shop or play to lock in Safe Lane.", 17, UiTheme.SEA_GLASS)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	parent.add_child(row)
+	for high in [false, true]:
+		# The choice rebuilds this panel, including the button just pressed.
+		var button := _button(row, "HighRoute" if high else "SafeRoute", route_pressed.emit.bind(high), CONNECT_DEFERRED)
+		button.custom_minimum_size = Vector2(0, 68)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 18)
+		button.text = "%s\n%d pts · $%d base" % ["High Stakes" if high else "Safe Lane",
+			route.high if high else route.normal, route.base_pay * (2 if high else 1)]
 
 const TARGET_INK := Color(1.0, 0.85, 0.35)
 
