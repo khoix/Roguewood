@@ -26,8 +26,6 @@ var _tokens: Dictionary = {}
 var _pending := false
 var _dressing: Object
 var _rack_in: Array = []
-var _ball_material: PhysicsMaterial
-var _zone_friction := 0.0
 ## Item physics (ItemPhysics.profiles): balls by id, pins by position. Empty keeps
 ## the House ball and Wood pins exactly.
 var physics: Dictionary = {}
@@ -44,6 +42,13 @@ var physics: Dictionary = {}
 ## pin_mass_scale (Heavy Set: every pin's mass, times its own), mill_hold (a ball
 ## that hops the Rolling Mill's grooves whatever its spin) and slag_hold (a ball that
 ## rolls over the Slag Heap's lumps): the hooks Foundry's lane items use.
+## W20-6 (E18-C43) adds blasts: gutter_burst (a ball modification's blast beside the
+## gutter when its ball drops into one; the Shrapnel Coat), burst_spots (rack spot ->
+## a blast at that pin when it falls, as a Fuse Pin's; the Powder Keg's named pin),
+## fall_burst_used (the frame has had its falling-pin blast: once a frame across them
+## all) and chain_blast (Chain Reaction: a blast that fells `min` or more pins sets off
+## one more at the farthest of them; ItemPhysics.charm_rules leaves it out once the
+## frame has had it). Each blast is {radius (m), impulse (N·s)}.
 var rules: Dictionary = {}
 ## The rebound mirrors the ball's sideways speed, as a bumper does; this is the least
 ## it comes back with (m/s), so a ball creeping over the edge still returns.
@@ -54,7 +59,8 @@ const RAIL_SPEED := 1.2
 var _railed := false
 ## E18-C34: the Ghost Line's previous line (LaneSpec.ghost_target), set by the caller
 ## before the launch; this roll's own line (`path`, in the report on the Ghost Line),
-## and whether the Mirror Line has turned this roll's spin.
+## and whether the Mirror Line has turned this roll's spin (W20-6: a ball's own is its
+## rider's `mirrored`; this is the first one's, for the signal).
 var ghost_path: Array = []
 var _path: Array = []
 var _mirrored := false
@@ -63,8 +69,29 @@ var _mirrored := false
 ## Whether this roll rides the Rolling Mill's grooves is decided at the launch.
 var slag: Array = []
 var _slag_hit: Array = []
-var _last_f := 0.0
 var _rides := false
+## Each ball on the lane and what the lane has done to it: the ball, and (W20-6) the
+## second half once a split ball splits. {body, material (its friction), zone (the
+## friction it has), mirrored, last_f (its distance last tick), slag_hit (lumps crossed)}.
+var _riders: Array = []
+## W20-6 (E18-C43): the thrown ball's profile and its mass against the House ball's
+## (the report's `mass`); the second half once it splits (null until then).
+var _profile: Dictionary = {}
+var thrown_mass := 1.0
+var half: RigidBody3D
+var _split_done := false
+## W20-6: the roll's blasts in order ({kind, source_position, moved, x, f}), the pins each
+## has felled so far (by its 1-based index), and which once-a-roll blasts are spent.
+var blasts: Array = []
+var _felled_by: Dictionary = {}
+var _falls_seen := 0
+var _blasting := false
+var _contact_burst_done := false
+var _fall_burst_done := false
+var _gutter_burst_done := false
+var _chain_done := false
+## Where the Splitter Ball splits unless its profile says: the arrows, 15 ft (E17-D01).
+const SPLIT_F := 4.572
 ## E18-C35: the pin a phasing ball passed through (0: none yet). The ball is never
 ## solid to that pin, or to a phantom pin, for the rest of the roll.
 var phased := 0
@@ -207,9 +234,10 @@ func _add_ball() -> void:
 	ball = RigidBody3D.new()
 	ball.name = "Ball"
 	ball.mass = Lane.BALL_MASS
-	_zone_friction = Lane.ball_friction(Lane.BALL_START_F)
-	_ball_material = _material(_zone_friction, Lane.BALL_BOUNCE)
-	ball.physics_material_override = _ball_material
+	var zone := Lane.ball_friction(Lane.BALL_START_F)
+	var material := _material(zone, Lane.BALL_BOUNCE)
+	ball.physics_material_override = material
+	_riders = [{"body": ball, "material": material, "zone": zone, "mirrored": false, "last_f": Lane.BALL_START_F, "slag_hit": []}]
 	ball.continuous_cd = true
 	ball.contact_monitor = true
 	ball.max_contacts_reported = 8
@@ -268,8 +296,16 @@ func _apply_launch() -> void:
 	remove_child(aim_ball)
 	aim_ball.free()
 	var profile: Dictionary = physics.get("balls", {}).get(launch.ball_id, {})
+	_profile = profile
+	if profile.has("speed_scale"):
+		velocity *= float(profile.speed_scale) # W20-6: a slower (or faster) roll, the Cannonball's
 	# E18-C24: a modification's weight multiplies the ball's own.
 	ball.mass = Lane.BALL_MASS * float(profile.get("mass_scale", 1.0)) * float(rules.get("mass_scale", 1.0))
+	thrown_mass = float(profile.get("mass_scale", 1.0)) * float(rules.get("mass_scale", 1.0))
+	if profile.has("rack_mass"): # W20-6: the Counterweight's mass follows the rack
+		var follow := _rack_mass(profile.rack_mass)
+		ball.mass *= follow
+		thrown_mass *= follow
 	ball.position = Lane.world(launch.start_x * Lane.LANE_HALF_WIDTH, Lane.BALL_START_F, Lane.BALL_RADIUS)
 	add_child(ball, true)
 	ball.linear_velocity = velocity
@@ -282,14 +318,32 @@ func _apply_launch() -> void:
 	ball.angular_velocity = Vector3.UP.cross(velocity) / Lane.BALL_RADIUS + direction * Lane.side_spin(launch.spin) * hook
 	# E18-C41: a roll with too little side spin to hop them rides the Rolling Mill's grooves.
 	_rides = Lane.rides_grooves(float(launch.spin) * hook) and not bool(rules.get("mill_hold", false))
-	_last_f = Lane.BALL_START_F
+	_riders[0].last_f = Lane.BALL_START_F
 	for position in pins:
 		pins[position].mass = _pin_mass(position) # E18-C41: the rules at the launch (a Rule Waiver lifts Heavy Set)
 		pins[position].freeze = false
 		if bool(physics.get("pins", {}).get(position, {}).get("phantom", false)):
 			ball.add_collision_exception_with(pins[position]) # E18-C35: a phantom pin
 	tracker = Tracker.new(pins.keys(), gutter_edge(), 1 if bool(rules.get("gutter_rebound", false)) else 0)
+	# W20-6: whether anything in this roll can blast (otherwise no blast is looked for).
+	_fall_burst_done = bool(rules.get("fall_burst_used", false))
+	_blasting = profile.has("contact_burst") or rules.has("gutter_burst") or rules.has("chain_blast") or not Dictionary(rules.get("burst_spots", {})).is_empty() \
+		or pins.keys().any(func(p): return physics.get("pins", {}).get(p, {}).has("burst"))
 	state = "rolling"
+
+## W20-6 (E18-C43): the Counterweight's mass at the launch (`rack_mass`): ×(1 + per_heavy)
+## for each standing pin heavier than Wood (its material, its modification and Heavy Set),
+## or all_wood when every standing pin weighs what Wood does.
+func _rack_mass(params: Dictionary) -> float:
+	var heavy := 0
+	var wood := not pins.is_empty()
+	for position in pins:
+		var scale := float(physics.get("pins", {}).get(position, {}).get("mass_scale", 1.0)) * float(rules.get("pin_mass_scale", 1.0))
+		if scale > 1.0 + 1e-6:
+			heavy += 1
+		if absf(scale - 1.0) > 1e-6:
+			wood = false
+	return float(params.get("all_wood", 1.0)) if wood else 1.0 + float(params.get("per_heavy", 0.0)) * heavy
 
 ## A pin's mass: its material's (ItemPhysics' mass_scale) times Heavy Set's
 ## pin_mass_scale when that is in force (E18-C41).
@@ -309,13 +363,18 @@ func _physics_process(_delta: float) -> void:
 		_phase(_delta)
 		_rebound()
 		_rail()
-		_oil_pattern()
-		_lane_push()
-		_inlay(_delta)
-		_mirror()
-		_ghost()
-		_mill()
-		_slag()
+		for rider in _riders:
+			_oil_pattern(rider)
+			_lane_push(rider)
+			_inlay(rider, _delta)
+			_mirror(rider)
+			_ghost(rider)
+			_mill(rider)
+			_slag(rider)
+		if _profile.has("split") and not _split_done:
+			_split()
+		if _blasting:
+			_blasts()
 
 ## Bumper Guard: the tracker ruled a rebound at the gutter edge. The ball keeps its
 ## speed down the lane and its sideways speed is mirrored (at least REBOUND_SPEED),
@@ -341,81 +400,224 @@ func _rail() -> void:
 ## Sets the ball's friction for the zone it is in before the next step.
 var lane_condition := "lane.house"
 
-func _oil_pattern() -> void:
-	var friction := Lane.ball_friction(-ball.global_position.z, "lane.house" if bool(rules.get("oil_hold", false)) else lane_condition, ball.global_position.x)
-	if friction != _zone_friction:
-		_zone_friction = friction
-		_ball_material.friction = friction
+func _oil_pattern(rider: Dictionary) -> void:
+	var body: RigidBody3D = rider.body
+	var friction := Lane.ball_friction(-body.global_position.z, "lane.house" if bool(rules.get("oil_hold", false)) else lane_condition, body.global_position.x)
+	if friction != rider.zone:
+		rider.zone = friction
+		rider.material.friction = friction
 
 ## Grit and Warped Boards (E18-C20): the lane's push for this step (none on House
 ## Oil, or for a ball that meets every lane as House Oil).
-func _lane_push() -> void:
+func _lane_push(rider: Dictionary) -> void:
 	if bool(rules.get("oil_hold", false)):
 		return
 	if bool(rules.get("drift_hold", false)) and lane_condition == Lane.WARPED_BOARDS:
 		return # E18-C24: True Rail holds the line
-	var force := Lane.lane_force(lane_condition, -ball.global_position.z, ball.global_position.x, ball.linear_velocity, ball.mass)
+	var body: RigidBody3D = rider.body
+	var force := Lane.lane_force(lane_condition, -body.global_position.z, body.global_position.x, body.linear_velocity, body.mass)
 	if force != Vector3.ZERO:
-		ball.apply_central_force(force)
+		body.apply_central_force(force)
 
 ## The Mirror Line (E18-C34): crossing it reverses the ball's side spin (about its line
 ## of travel), keeping its size and its forward roll; once a roll. A ball that meets
 ## every lane as House Oil is untouched.
-func _mirror() -> void:
-	if _mirrored or lane_condition != Lane.MIRROR or bool(rules.get("oil_hold", false)) or -ball.global_position.z < Lane.MIRROR_F:
+func _mirror(rider: Dictionary) -> void:
+	var body: RigidBody3D = rider.body
+	if rider.mirrored or lane_condition != Lane.MIRROR or bool(rules.get("oil_hold", false)) or -body.global_position.z < Lane.MIRROR_F:
 		return
-	_mirrored = true
-	mirror_crossed.emit()
-	var travel := Vector3(ball.linear_velocity.x, 0.0, ball.linear_velocity.z)
+	rider.mirrored = true
+	if not _mirrored:
+		_mirrored = true
+		mirror_crossed.emit() # once a roll, for the first ball across
+	var travel := Vector3(body.linear_velocity.x, 0.0, body.linear_velocity.z)
 	if travel.length() < 0.01:
 		return
 	var axis := travel.normalized()
-	ball.angular_velocity -= axis * 2.0 * ball.angular_velocity.dot(axis)
+	body.angular_velocity -= axis * 2.0 * body.angular_velocity.dot(axis)
 
 ## The Ghost Line (E18-C34): records this roll's line (a sample a foot from 20 to 45 ft)
 ## and pulls the ball toward the previous roll's. A ball that meets every lane as House
 ## Oil records its line but feels no pull.
-func _ghost() -> void:
+func _ghost(rider: Dictionary) -> void:
 	if lane_condition != Lane.GHOST_LINE:
 		return
-	var f := -ball.global_position.z
-	while _path.size() < Lane.ghost_samples() and f >= Lane.GHOST_START_F + _path.size() * Lane.GHOST_STEP:
-		_path.append(snappedf(ball.global_position.x, 0.0001))
+	var body: RigidBody3D = rider.body
+	var f := -body.global_position.z
+	while body == ball and _path.size() < Lane.ghost_samples() and f >= Lane.GHOST_START_F + _path.size() * Lane.GHOST_STEP:
+		_path.append(snappedf(body.global_position.x, 0.0001)) # the line is the ball's (the first half's)
 	if bool(rules.get("oil_hold", false)):
 		return
-	var force := Lane.ghost_force(lane_condition, ghost_path, f, ball.global_position.x, ball.linear_velocity, ball.mass)
+	var force := Lane.ghost_force(lane_condition, ghost_path, f, body.global_position.x, body.linear_velocity, body.mass)
 	if force != Vector3.ZERO:
-		ball.apply_central_force(force)
+		body.apply_central_force(force)
 
 ## The Rolling Mill (E18-C41): a ball riding the grooves is pulled into the nearest one
 ## and runs along it. A ball that meets every lane as House Oil, or hops the grooves,
 ## is untouched.
-func _mill() -> void:
+func _mill(rider: Dictionary) -> void:
 	if lane_condition != Lane.ROLLING_MILL or not _rides or bool(rules.get("oil_hold", false)):
 		return
-	var force := Lane.mill_force(lane_condition, -ball.global_position.z, ball.global_position.x, ball.linear_velocity, ball.mass)
+	var body: RigidBody3D = rider.body
+	var force := Lane.mill_force(lane_condition, -body.global_position.z, body.global_position.x, body.linear_velocity, body.mass)
 	if force != Vector3.ZERO:
-		ball.apply_central_force(force)
+		body.apply_central_force(force)
 
 ## The Slag Heap (E18-C41): a ball whose centre crosses a lump's distance within
 ## SLAG_RADIUS of it is knocked sideways, away from the lump, once per lump. A ball that
 ## meets every lane as House Oil, rolls over the lumps (slag_hold), or is in a gutter,
 ## is untouched.
-func _slag() -> void:
-	var f := -ball.global_position.z
-	var from := _last_f
-	_last_f = f
-	if lane_condition != Lane.SLAG_HEAP or bool(rules.get("oil_hold", false)) or bool(rules.get("slag_hold", false)) or absf(ball.global_position.x) > Lane.LANE_HALF_WIDTH:
+func _slag(rider: Dictionary) -> void:
+	var body: RigidBody3D = rider.body
+	var f := -body.global_position.z
+	var from: float = rider.last_f
+	rider.last_f = f
+	if lane_condition != Lane.SLAG_HEAP or bool(rules.get("oil_hold", false)) or bool(rules.get("slag_hold", false)) or absf(body.global_position.x) > Lane.LANE_HALF_WIDTH:
 		return
 	for i in slag.size():
 		var lump: Dictionary = slag[i]
-		if i in _slag_hit or from >= float(lump.f) or f < float(lump.f):
+		if i in rider.slag_hit or from >= float(lump.f) or f < float(lump.f):
 			continue
-		var dx: float = ball.global_position.x - float(lump.x)
+		var dx: float = body.global_position.x - float(lump.x)
 		if absf(dx) > Lane.SLAG_RADIUS:
 			continue
-		_slag_hit.append(i)
-		ball.apply_central_impulse(Vector3((1.0 if dx >= 0.0 else -1.0) * Lane.SLAG_IMPULSE, 0.0, 0.0))
+		rider.slag_hit.append(i)
+		if i not in _slag_hit:
+			_slag_hit.append(i) # the report's lumps, whichever half crossed them
+		body.apply_central_impulse(Vector3((1.0 if dx >= 0.0 else -1.0) * Lane.SLAG_IMPULSE, 0.0, 0.0))
+
+## W20-6 (E18-C43): a splitting ball (`split`, the Splitter Ball) splits in two where it
+## crosses its line (`at` m past the foul line, the arrows unless it says), unless the roll
+## is already a gutter ball or the ball is off the lane there. The ball turns `angle`
+## degrees to the left and a copy of it as far to the right, each keeping its speed and
+## its spin (turned with it), each `mass` times the thrown ball's. The halves pass through
+## each other, and through any pin the ball passes through. Deterministic; once a roll.
+func _split() -> void:
+	var params: Dictionary = _profile.split
+	if -ball.global_position.z < float(params.get("at", SPLIT_F)):
+		return
+	_split_done = true
+	if tracker.gutter or absf(ball.global_position.x) > Lane.LANE_HALF_WIDTH:
+		return
+	var turn := deg_to_rad(float(params.get("angle", 1.0)))
+	var share := float(params.get("mass", 0.55))
+	half = ball.duplicate() as RigidBody3D
+	half.name = "BallHalf"
+	var material := _material(_riders[0].zone, Lane.BALL_BOUNCE)
+	half.physics_material_override = material
+	half.mass = ball.mass * share
+	ball.mass = ball.mass * share
+	half.transform = ball.transform
+	add_child(half, true)
+	_tokens[half.get_instance_id()] = "ball"
+	half.linear_velocity = ball.linear_velocity.rotated(Vector3.UP, -turn)
+	half.angular_velocity = ball.angular_velocity.rotated(Vector3.UP, -turn)
+	ball.linear_velocity = ball.linear_velocity.rotated(Vector3.UP, turn)
+	ball.angular_velocity = ball.angular_velocity.rotated(Vector3.UP, turn)
+	half.add_collision_exception_with(ball)
+	ball.add_collision_exception_with(half)
+	for position in pins:
+		if ball.get_collision_exceptions().has(pins[position]): # a phantom or phased pin
+			half.add_collision_exception_with(pins[position])
+	var first: Dictionary = _riders[0]
+	_riders.append({"body": half, "material": material, "zone": first.zone, "mirrored": first.mirrored, "last_f": first.last_f, "slag_hit": first.slag_hit.duplicate()})
+	tracker.split_ball()
+
+## W20-6 (E18-C43): the roll's blasts, in the order they can happen in one tick:
+## - at the first pin the ball meets (`contact_burst`, the ball's; the Spark Ball);
+## - at a pin as it falls (its profile's `burst`, or `burst_spots`): once a frame across
+##   them all (`fall_burst_used`), as the Fuse Pin's trigger says;
+## - at the farthest pin a blast has felled, once that blast has felled `min` (Chain
+##   Reaction's `chain_blast`), once a roll;
+## - at the gutter's edge beside the standing pin nearest it, as a ball ruled a gutter
+##   ball draws level with that pin (`gutter_burst`, the Shrapnel Coat), once a roll.
+func _blasts() -> void:
+	if not _contact_burst_done and _profile.has("contact_burst") and tracker.first_ball_pin != 0:
+		_contact_burst_done = true
+		_burst("contact", tracker.first_ball_pin, _profile.contact_burst)
+	while _falls_seen < tracker.sequence.size():
+		var position: int = tracker.sequence[_falls_seen]
+		_falls_seen += 1
+		var lineage := int(tracker.pins[position].blast)
+		if lineage > 0:
+			_felled_by[lineage].append(position)
+			_chain(lineage)
+		var fuse: Dictionary = physics.get("pins", {}).get(position, {}).get("burst", Dictionary(rules.get("burst_spots", {})).get(position, {}))
+		if not fuse.is_empty() and not _fall_burst_done:
+			_fall_burst_done = true
+			_burst("fall", position, fuse)
+	if not _gutter_burst_done and rules.has("gutter_burst") and tracker.gutter:
+		_gutter_burst()
+
+## One blast: every standing pin whose centre lies within `radius` of the blast's centre
+## (the source pin's, or `at` for a point) gets one horizontal impulse of `impulse` N·s
+## away from it. The tracker credits the pins it moved first to it.
+func _burst(kind: String, source: int, params: Dictionary, at: Vector3 = Vector3.ZERO) -> void:
+	var centre: Vector3 = pins[source].global_position if source != 0 else at
+	var radius := float(params.get("radius", 0.3))
+	var impulse := float(params.get("impulse", 0.6))
+	var moved: Array = []
+	var spots: Array = pins.keys()
+	spots.sort()
+	for position in spots:
+		if position == source or bool(tracker.pins[position].fallen):
+			continue
+		var body: RigidBody3D = pins[position]
+		var away := Vector3(body.global_position.x - centre.x, 0.0, body.global_position.z - centre.z)
+		if away.length() > radius:
+			continue
+		var push := away.normalized() if away.length() > 1e-6 else Vector3(0.0, 0.0, -1.0) # straight back when it is the centre
+		body.apply_central_impulse(push * impulse)
+		moved.append(position)
+	blasts.append({"kind": kind, "source_position": source, "moved": moved, "x": centre.x, "f": -centre.z})
+	_felled_by[blasts.size()] = []
+	tracker.blast(blasts.size(), source, moved)
+
+## Chain Reaction: blast `lineage` has felled enough; one more at the farthest of its pins.
+func _chain(lineage: int) -> void:
+	if _chain_done or not rules.has("chain_blast"):
+		return
+	var params: Dictionary = rules.chain_blast
+	var felled: Array = _felled_by[lineage]
+	if felled.size() < int(params.get("min", 3)):
+		return
+	_chain_done = true
+	var from := Vector2(float(blasts[lineage - 1].x), float(blasts[lineage - 1].f))
+	var far := 0
+	var best := -1.0
+	for position in felled:
+		var at: Vector3 = pins[position].global_position
+		var reach := Vector2(at.x, -at.z).distance_to(from)
+		if reach > best + 1e-9:
+			best = reach
+			far = position
+	_burst("chain", far, params)
+
+## The Shrapnel Coat: the blast's point is the gutter's edge on the ball's side, level
+## with the standing pin nearest that edge; it waits for the ball to draw level with it
+## (or to stop). No standing pin, no blast.
+func _gutter_burst() -> void:
+	var side := 1.0 if ball.global_position.x >= 0.0 else -1.0
+	var edge := side * Lane.LANE_HALF_WIDTH
+	var nearest := 0
+	var gap := INF
+	var spots: Array = pins.keys()
+	spots.sort()
+	for position in spots:
+		if bool(tracker.pins[position].fallen):
+			continue
+		var reach: float = absf(pins[position].global_position.x - edge)
+		if reach < gap - 1e-9:
+			gap = reach
+			nearest = position
+	if nearest == 0:
+		_gutter_burst_done = true
+		return
+	var f: float = -pins[nearest].global_position.z
+	if -ball.global_position.z < f and not tracker.ball_done:
+		return
+	_gutter_burst_done = true
+	_burst("gutter", 0, rules.gutter_burst, Vector3(edge, 0.0, -f))
 
 ## Phasing (E18-C35): before the ball first meets a pin, the pin its path reaches within
 ## the next few steps is made one it passes through: no force either way, so the ball
@@ -440,19 +642,22 @@ func _phase(delta: float) -> void:
 	if best != 0:
 		phased = best
 		ball.add_collision_exception_with(pins[best])
+		if half != null:
+			half.add_collision_exception_with(pins[best])
 
 ## Brass Inlay (E18-C29): on the strip the brass wipes the ball's side spin away (the
 ## spin about its line of travel), so it runs straight from there; its forward roll is
 ## kept. A ball that meets every lane as House Oil is untouched.
-func _inlay(delta: float) -> void:
-	if bool(rules.get("oil_hold", false)) or not Lane.on_inlay(lane_condition, -ball.global_position.z, ball.global_position.x):
+func _inlay(rider: Dictionary, delta: float) -> void:
+	var body: RigidBody3D = rider.body
+	if bool(rules.get("oil_hold", false)) or not Lane.on_inlay(lane_condition, -body.global_position.z, body.global_position.x):
 		return
-	var travel := Vector3(ball.linear_velocity.x, 0.0, ball.linear_velocity.z)
+	var travel := Vector3(body.linear_velocity.x, 0.0, body.linear_velocity.z)
 	if travel.length() < 0.01:
 		return
 	var axis := travel.normalized()
-	var side := ball.angular_velocity.dot(axis)
-	ball.angular_velocity -= axis * side * (1.0 - exp(-Lane.INLAY_SPIN_DRAIN * delta))
+	var side := body.angular_velocity.dot(axis)
+	body.angular_velocity -= axis * side * (1.0 - exp(-Lane.INLAY_SPIN_DRAIN * delta))
 
 func observe() -> Dictionary:
 	var contacts := {}
@@ -461,6 +666,10 @@ func observe() -> Dictionary:
 	for token in touching(ball):
 		if typeof(token) == TYPE_INT:
 			contacts[token].append("ball")
+	if half != null: # W20-6: the second half is the roll's ball too
+		for token in touching(half):
+			if typeof(token) == TYPE_INT:
+				contacts[token].append("ball")
 	for position in pins:
 		for token in touching(pins[position]):
 			contacts[position].append(token)
@@ -474,7 +683,11 @@ func observe() -> Dictionary:
 		seen[position] = {"tilt": rad_to_deg(acos(clampf(up.dot(Vector3.UP), -1.0, 1.0))), "x": base.x, "y": base.y, "f": -base.z,
 			"linear": pin.linear_velocity.length(), "angular": pin.angular_velocity.length(), "contacts": contacts[position]}
 	var at := ball.global_position
-	return {"ball": {"x": at.x, "y": at.y, "f": -at.z, "speed": ball.linear_velocity.length()}, "pins": seen}
+	var seen_all := {"ball": {"x": at.x, "y": at.y, "f": -at.z, "speed": ball.linear_velocity.length()}, "pins": seen}
+	if half != null:
+		var other := half.global_position
+		seen_all["second"] = {"x": other.x, "y": other.y, "f": -other.z, "speed": half.linear_velocity.length()}
+	return seen_all
 
 ## Contacts that carried impulse in the last step. Jolt also reports speculative
 ## contacts up to 2 cm apart; those are near misses, not touches.
@@ -499,13 +712,15 @@ func _finish() -> void:
 	for position in tracker.standing():
 		var base: Vector3 = pins[position].global_position
 		survivors.append({"position": position, "x": base.x, "f": -base.z})
-	if tracker.gutter:
-		survivors = _rack_in.duplicate(true)
+	if tracker.gutter: # respotted where they stood, but for what a blast felled (W20-6)
+		survivors = _rack_in.filter(func(e): return int(e.position) not in fallen).map(func(e): return e.duplicate(true))
 	var final_state := {}
 	for position in pins:
 		var body: RigidBody3D = pins[position]
 		final_state[str(position)] = _pose(body)
 	final_state["ball"] = _pose(ball)
+	if half != null:
+		final_state["ball_2"] = _pose(half) # W20-6: the split ball's second half
 	report = {
 		"launch": launch.duplicate(true),
 		"roll_result": {"schema_version": 1, "launch_id": launch.launch_id, "ball_id": launch.ball_id, "roll_index": launch.roll_index,
@@ -526,6 +741,15 @@ func _finish() -> void:
 		report["ghost_path"] = _path.duplicate() # E18-C34: the next roll's Ghost Line
 	if lane_condition == Lane.SLAG_HEAP:
 		report["slag_hits"] = _slag_hit.duplicate() # E18-C41: the lumps this roll crossed
+	# W20-6 (E18-C43), each only when it happened: the blasts, the thrown ball's mass
+	# against the House ball's, and the split.
+	if not blasts.is_empty():
+		report.knockdown_log["blasts"] = blasts.map(func(b): return {"kind": b.kind, "source_position": b.source_position, "moved": b.moved.duplicate()})
+	if absf(thrown_mass - 1.0) > 1e-9:
+		report.knockdown_log["mass"] = snappedf(thrown_mass, 0.0001)
+	if half != null:
+		report.knockdown_log["split"] = true
+		half.freeze = true
 	for position in pins:
 		pins[position].freeze = true
 	ball.freeze = true

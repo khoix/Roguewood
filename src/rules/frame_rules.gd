@@ -191,6 +191,25 @@ extends RefCounted
 ## - context `match_kind` ("opener", "feature", "boss" or "practice") and condition
 ##   `match_kind` (a list of them).
 ##
+## W20-6 (E18-C43, Foundry's physics primitives; docs/handoffs/E18-C43.md) adds, all
+## optional (FrameBuilder writes them from the roll's knockdown log and the rack):
+## - mass: roll `mass` (the thrown ball's mass against the House ball's: its own, its
+##   modification's, a tactical card's and the Counterweight's rack) and pin `mass` (the
+##   pin's against Wood's: its material and its modification). Per `mass_above` and
+##   `mass_below` (each 0.1× above or below standard, whole tenths), condition `heavy_ball`
+##   (above standard): on a roll's own effects that roll's ball, elsewhere the frame's first
+##   roll's. Per `heavy_pins` / `light_pins` (the rack's pins heavier or lighter than Wood,
+##   standing or not), condition `heavy_pin` (the owner pin is heavier than Wood), per
+##   `heavy_direct` (pins heavier than Wood a heavy ball knocked down itself);
+## - blasts: roll `blasted` (the pins a blast felled, directly or through the pins it
+##   moved, in knockdown order) and `blasts` (how many blasts the roll had). Per `blasted`
+##   and `blasts` (on a roll's own effects that roll's, elsewhere the frame's), condition
+##   `felled_blast` (a pin's fallen effects: a blast felled it);
+## - roll `gutter` (its ball was a gutter ball) and condition `gutter` (on a roll's own
+##   effects that roll; elsewhere any roll), the Shrapnel Coat's tradeoff;
+## - `lose_mult` may scale per count (Mult still never below 1): Dead Weight's −1 per
+##   lighter pin.
+##
 ## E18-C20 adds context `pin_value_scale` (Dull Pins, 0 < scale <= 1): every Value a
 ## pin adds (its own effects, its modification's, and copies or retriggers of them)
 ## is scaled and rounded down per effect; the event keeps the full amount as
@@ -219,7 +238,8 @@ const HOUSE := "ball.house"
 const RUST := "boss_rule.rust" # per `mended` (E18-C28)
 const CONDITIONS := ["category", "match_frame", "standing_count", "curved", "all_house", "streak_min", "leave_min", "behind", "last_fallen",
 	"rebounded", "felled_curved", "first_hit", "left_side", "lane", "accurate", "all_neighbours_fallen", "linked_fallen", "rule", "unmodified", "modified_min",
-	"first_fallen", "at", "slot", "felled_roll", "all_direct", "felled_direct", "overheat", "prev_bank_min", "prev_bank_under", "match_kind"]
+	"first_fallen", "at", "slot", "felled_roll", "all_direct", "felled_direct", "overheat", "prev_bank_min", "prev_bank_under", "match_kind",
+	"felled_blast", "heavy_ball", "heavy_pin", "gutter"]
 ## E18-C42: the kinds of match a frame can be played in (DivisionRun's, and Practice).
 const MATCH_KINDS := ["opener", "feature", "boss", "practice"]
 const COURT_ORDER := "boss_rule.court_order"
@@ -230,7 +250,7 @@ const FADING_SCALE := 0.5 # Fading: a first-roll pin's Value
 const BLAST_DOORS := "boss_rule.blast_doors"
 const LANE_ALIASES := {"lane.house": "lane_condition.house_oil", "lane.dry": "lane_condition.dry_backend"}
 const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified", "materials", "mended", "sold", "money", "rows_cleared", "second_roll", "granted_retriggers",
-	"direct", "charge", "heat", "bank_streak"]
+	"direct", "charge", "heat", "bank_streak", "blasted", "blasts", "mass_above", "mass_below", "heavy_pins", "light_pins", "heavy_direct"]
 const PIN_ONLY_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
 ## Each rack spot's neighbours: the spots one pin-spacing apart (E18-C21; the same
 ## adjacency as Nudge, checked against the lane's geometry in rules_test).
@@ -239,6 +259,8 @@ const NEIGHBOURS := {1: [2, 3], 2: [1, 3, 4, 5], 3: [1, 2, 5, 6], 4: [2, 5, 7, 8
 ## E18-C32: the rack's rows, front to back (Rank and File's per `rows_cleared`).
 const ROWS := [[1], [2, 3], [4, 5, 6], [7, 8, 9, 10]]
 const DEFERRED := ["payout", "grow_value", "transform", "crack", "charge"]
+## W20-6: how far from standard a mass must be to count as heavier or lighter.
+const MASS_EPSILON := 1e-6
 ## E18-C42: each new op's owner (in a frame), trigger and whole amount range.
 const SHAPED := {"toppled_value": ["ball.", "ball", 0, 99], "crack": ["pin.", "fallen", 1, 100], "charge": ["pin.", "standing", 1, 1000000], "bank_floor": ["charm.", "charm", 1, 100]}
 
@@ -308,7 +330,8 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		facts.rolls[int(roll.roll_index)] = {"curved": bool(roll.get("curved", false)), "rebounded": bool(roll.get("rebounded", false)), "first_direct": int(roll.get("first_direct", 0)),
 			"left_side": bool(roll.get("left_side", false)), "accurate": GRADES[roll.accuracy] > 0, "fallen": roll.fallen_positions.size(),
 			"modified": bool(roll.get("modified", false)), "direct": Array(roll.get("direct", [])).size(),
-			"heat": int(roll.get("heat", 0)), "overheat": bool(roll.get("overheat", false))}
+			"heat": int(roll.get("heat", 0)), "overheat": bool(roll.get("overheat", false)),
+			"mass": float(roll.get("mass", 1.0)), "blasted": Array(roll.get("blasted", [])).size(), "blasts": int(roll.get("blasts", 0)), "gutter": bool(roll.get("gutter", false))}
 		for position in roll.get("direct", []):
 			facts.direct[int(position)] = true
 		if not roll.fallen_positions.is_empty() and not roll.has("direct"):
@@ -316,6 +339,22 @@ static func resolve(frame: Dictionary) -> Dictionary:
 	for position in fallen:
 		if not facts.direct.has(position):
 			facts.all_direct = false
+	# W20-6 (E18-C43): mass and blasts. A pin's mass against Wood's; the pins blasts felled.
+	facts["pin_mass"] = {}
+	for pin in pins:
+		facts.pin_mass[int(pin.position)] = float(pin.get("mass", 1.0))
+	facts["blasted"] = {}
+	facts["blasts"] = 0
+	for roll in rolls:
+		for position in roll.get("blasted", []):
+			facts.blasted[int(position)] = true
+		facts.blasts += int(roll.get("blasts", 0))
+		var heavy_direct := 0
+		if float(roll.get("mass", 1.0)) > 1.0 + MASS_EPSILON:
+			for position in roll.get("direct", []):
+				if float(facts.pin_mass.get(int(position), 1.0)) > 1.0 + MASS_EPSILON:
+					heavy_direct += 1
+		facts.rolls[int(roll.roll_index)]["heavy_direct"] = heavy_direct
 	# E18-C42: bank thresholds on this match's earlier frames, and the kind of match.
 	facts["target"] = match_target
 	facts["match_banks"] = Array(context.get("match_banks", [])).map(func(b): return int(b))
@@ -684,7 +723,7 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 			"slot":
 				var slot := int(owner.get("slot", 0))
 				if slot == 0 or slot != (1 if wanted == "leftmost" else int(facts.charm_count)): return false
-			"rebounded", "left_side", "accurate":
+			"rebounded", "left_side", "accurate", "gutter":
 				var did: bool = bool(facts.rolls.get(int(owner.roll_index), {}).get(key, false)) if owner.has("roll_index") \
 					else facts.rolls.values().any(func(r): return r[key])
 				if did != bool(wanted): return false
@@ -710,6 +749,12 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 				if bool(facts.all_direct) != bool(wanted): return false
 			"felled_direct": # E18-C42: the owner pin, knocked down by its roll's ball itself
 				if facts.direct.has(int(owner.get("position", 0))) != bool(wanted): return false
+			"felled_blast": # W20-6: the owner pin, felled by a blast
+				if facts.blasted.has(int(owner.get("position", 0))) != bool(wanted): return false
+			"heavy_ball": # W20-6: the roll's ball (elsewhere the frame's first roll's) above standard
+				if (_roll_mass(owner, facts) > 1.0 + MASS_EPSILON) != bool(wanted): return false
+			"heavy_pin": # W20-6: the owner pin heavier than Wood
+				if (float(facts.pin_mass.get(int(owner.get("position", 0)), 1.0)) > 1.0 + MASS_EPSILON) != bool(wanted): return false
 			"overheat":
 				var hot: bool = bool(facts.rolls.get(int(owner.roll_index), {}).get("overheat", false)) if owner.has("roll_index") \
 					else facts.rolls.values().any(func(r): return bool(r.overheat))
@@ -729,6 +774,11 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 				var holds: bool = not by.is_empty() and (bool(by.curved) if key == "felled_curved" else int(by.first_direct) == int(owner.get("position", 0)))
 				if holds != bool(wanted): return false
 	return true
+
+## W20-6: the thrown ball's mass a mass count or condition reads: on a roll's own effects
+## that roll's; elsewhere the frame's first roll's.
+static func _roll_mass(owner: Dictionary, facts: Dictionary) -> float:
+	return float(facts.rolls.get(int(owner.get("roll_index", 1)), {}).get("mass", 1.0))
 
 ## A lane condition's catalogue id (the campaign's short names read as theirs).
 static func lane_id(lane: String) -> String:
@@ -761,6 +811,29 @@ static func _count(per: String, owner: Dictionary, facts: Dictionary) -> int:
 			return int(facts.rolls.get(int(owner.roll_index), {}).get("direct", 0)) if owner.has("roll_index") else facts.direct.size()
 		"charge": # E18-C42: the owner pin's store
 			return int(owner.get("charge", 0))
+		# W20-6 (E18-C43): blasts and mass.
+		"blasted":
+			return int(facts.rolls.get(int(owner.roll_index), {}).get("blasted", 0)) if owner.has("roll_index") else facts.blasted.size()
+		"blasts":
+			return int(facts.rolls.get(int(owner.roll_index), {}).get("blasts", 0)) if owner.has("roll_index") else int(facts.blasts)
+		"mass_above", "mass_below":
+			var off := _roll_mass(owner, facts) - 1.0
+			if kind == "mass_below":
+				off = -off
+			return int(floor(off * 10.0 + MASS_EPSILON)) if off > MASS_EPSILON else 0
+		"heavy_pins", "light_pins":
+			var n := 0
+			for position in facts.pin_mass:
+				var mass := float(facts.pin_mass[position])
+				n += 1 if (mass > 1.0 + MASS_EPSILON if kind == "heavy_pins" else mass < 1.0 - MASS_EPSILON) else 0
+			return n
+		"heavy_direct":
+			if owner.has("roll_index"):
+				return int(facts.rolls.get(int(owner.roll_index), {}).get("heavy_direct", 0))
+			var n := 0
+			for r in facts.rolls.values():
+				n += int(r.get("heavy_direct", 0))
+			return n
 		"heat":
 			return int(facts.rolls.get(int(owner.get("roll_index", 0)), {}).get("heat", 0)) if owner.has("roll_index") else 0
 		"bank_streak": # E18-C42: earlier frames in a row that banked at least the share
@@ -926,7 +999,9 @@ static func validate(frame: Dictionary) -> Array[String]:
 		if not pin is Dictionary:
 			errors.append("pin must be an object")
 			continue
-		_unknown_keys(pin, ["position", "item_id", "effects", "retriggers"] + (["growth", "modified", "unscaled", "charge"] if v2 else []), errors)
+		_unknown_keys(pin, ["position", "item_id", "effects", "retriggers"] + (["growth", "modified", "unscaled", "charge", "mass"] if v2 else []), errors)
+		if pin.has("mass") and not (_number(pin.mass) and float(pin.mass) >= 0.1 and float(pin.mass) <= 10.0): # W20-6
+			errors.append("pin mass must be a number 0.1..10")
 		if not _integer_between(pin.get("charge", 0), 0, 1000000): # E18-C42: the pin's store
 			errors.append("pin charge must be a whole store")
 		if pin.has("unscaled") and typeof(pin.unscaled) != TYPE_BOOL:
@@ -952,20 +1027,27 @@ static func validate(frame: Dictionary) -> Array[String]:
 			errors.append("roll must be an object")
 			continue
 		_unknown_keys(roll, ["roll_index", "ball_id", "fallen_positions", "accuracy", "effects"] + (["first_direct", "curved", "last_fallen", "first_fallen", "rebounded", "left_side", "growth", "modified", "order", "direct",
-			"heat", "overheat", "riveted"] if v2 else []), errors)
+			"heat", "overheat", "riveted", "mass", "blasted", "blasts", "gutter"] if v2 else []), errors)
+		# W20-6 (E18-C43): the thrown ball's mass, the pins blasts felled and how many blasts.
+		if roll.has("mass") and not (_number(roll.mass) and float(roll.mass) >= 0.1 and float(roll.mass) <= 10.0):
+			errors.append("roll mass must be a number 0.1..10")
+		if roll.has("blasts") and not _integer_between(roll.blasts, 1, 10):
+			errors.append("roll blasts must be a count 1..10")
+		if roll.has("blasted") and not roll.has("blasts"):
+			errors.append("blasted pins need the roll's blasts")
 		# E18-C42: heat (rolls in a row with a heat item, this one included) and its overheat.
 		if roll.has("heat") and not _integer_between(roll.heat, 1, 100000):
 			errors.append("roll heat must be a count of rolls in a row, at least 1")
 		if roll.has("overheat") and (typeof(roll.overheat) != TYPE_BOOL or not roll.has("heat")):
 			errors.append("roll overheat is a boolean on a roll with heat")
-		for key in ["order", "direct", "riveted"]: # E18-C35: knockdown order, and the ball's own in it; E18-C42: a rivet's pins
+		for key in ["order", "direct", "riveted", "blasted"]: # E18-C35: knockdown order, and the ball's own in it; E18-C42: a rivet's pins; W20-6: a blast's
 			if roll.has(key) and (not roll[key] is Array or not roll.get("fallen_positions") is Array or not _subset(roll[key], roll.fallen_positions)):
 				errors.append("%s lists distinct pins that fell that roll" % key)
 		if roll.has("modified") and typeof(roll.modified) != TYPE_BOOL:
 			errors.append("roll modified must be a boolean")
 		if not _integer_between(roll.get("growth", 0), 0, 1000000):
 			errors.append("roll growth must be a whole count")
-		for flag in ["rebounded", "left_side"]:
+		for flag in ["rebounded", "left_side", "gutter"]:
 			if roll.has(flag) and typeof(roll[flag]) != TYPE_BOOL:
 				errors.append("%s must be a boolean" % flag)
 		for key in ["first_direct", "last_fallen", "first_fallen"]:
@@ -1087,7 +1169,12 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 					errors.append("condition.match_kind lists kinds of match")
 				if c.has("felled_direct") and (prefix != "pin." or effect.get("trigger") != "fallen"):
 					errors.append("condition.felled_direct belongs to a pin's fallen effects")
-				for key in ["curved", "all_house", "behind", "rebounded", "felled_curved", "first_hit", "left_side", "accurate", "unmodified", "all_direct", "felled_direct", "overheat"]:
+				if c.has("felled_blast") and (prefix != "pin." or effect.get("trigger") != "fallen"): # W20-6
+					errors.append("condition.felled_blast belongs to a pin's fallen effects")
+				if c.has("heavy_pin") and prefix != "pin.":
+					errors.append("condition.heavy_pin belongs to a pin's effects")
+				for key in ["curved", "all_house", "behind", "rebounded", "felled_curved", "first_hit", "left_side", "accurate", "unmodified", "all_direct", "felled_direct", "overheat",
+						"felled_blast", "heavy_ball", "heavy_pin", "gutter"]:
 					if c.has(key) and typeof(c[key]) != TYPE_BOOL:
 						errors.append("condition.%s must be a boolean" % key)
 				for key in ["felled_curved", "first_hit"]:
@@ -1107,8 +1194,8 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 			var kind: String = String(per).get_slice(":", 0) if per is String else ""
 			if kind not in PER_KINDS or not _valid_per(String(per)):
 				errors.append("unsupported per count")
-			elif effect.get("op") in ["multiply_mult", "lose_mult"] or (effect.get("op") == "payout" and not effect.has("per_max")):
-				errors.append("only additions, growth and capped payouts scale per count")
+			elif effect.get("op") == "multiply_mult" or (effect.get("op") == "payout" and not effect.has("per_max")):
+				errors.append("only additions, Mult losses, growth and capped payouts scale per count") # W20-6: a Mult loss per count (Dead Weight)
 			elif kind in PIN_ONLY_PER and prefix != "pin.":
 				errors.append("neighbour counts belong to a pin's effects")
 			elif kind == "fallen_roll" and prefix != "ball.":
