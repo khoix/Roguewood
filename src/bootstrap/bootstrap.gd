@@ -91,7 +91,10 @@ var tap_sound: AudioStreamPlayer
 var ui_sounds: UiSounds
 var club_menu_button: Button
 var sound_entry: Button # UI-15: the session menu's Sound & Effects
-var graphics_entry: Button # PERF-1: the session menu's Graphics
+var graphics_entry: Button # PERF-1: the session menu's Graphics (on its Game Settings page)
+var settings_entry: Button # the session menu's Game Settings, as the Clubhouse's
+var settings_list: VBoxContainer # the session menu's Game Settings page
+var settings_back: Button # that page's Back, to the menu's entries
 var _menu_page := "" # the session menu's page that is open: "throw", "sound" or ""
 var club_menu: Control
 var club_menu_list: VBoxContainer
@@ -601,16 +604,15 @@ func _build_session_menu() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 30)
 	menu_list.add_child(title)
-	# UI-15 (owner, 2026-11-18): the same menu as the Clubhouse's. Throw Settings and
-	# Sound & Effects are sibling pages; each one's Back returns here.
+	# UI-15 (owner, 2026-11-18): the same menu as the Clubhouse's. Play notes (owner,
+	# 2026-12-18: "All hamburger menus should use the same layout as the Clubhouse
+	# one"): Sound & Effects, then Game Settings, its own page with Throw Settings and
+	# Graphics (W19-13h's grouping); each page's Back returns to where it was opened.
 	resume = add_menu_entry("Resume", "ResumeSession", func(): pass)
-	options = add_menu_entry("Throw Settings", "ThrowOptions", func(): _open_page("throw"), false)
-	options.pressed.connect(func(): _open_page("throw"))
 	sound_entry = add_menu_entry("Sound & Effects", "SoundOptions", func(): pass, false)
 	sound_entry.pressed.connect(func(): _open_page("sound"))
-	# PERF-1 (owner, 2026-11-21): resolution, texture detail and the performance log.
-	graphics_entry = add_menu_entry("Graphics", "GraphicsOptions", func(): pass, false)
-	graphics_entry.pressed.connect(func(): _open_page("graphics"))
+	settings_entry = add_menu_entry("Game Settings", "GameSettings", func(): pass, false)
+	settings_entry.pressed.connect(show_session_settings)
 	# UI-67 (owner, 2026-12-04): leaving and restarting ask in a pop-up over the menu
 	# (Restart's button no longer changes to "Press Again"); Cancel leaves the menu open.
 	back = add_menu_entry("Clubhouse", "BackToMenu", func(): pass, false)
@@ -622,6 +624,35 @@ func _build_session_menu() -> void:
 	puzzle_select.hide()
 	reset = add_menu_entry("Restart Run", "ResetSession", func(): pass, false)
 	reset.pressed.connect(ask_restart_run)
+	settings_list = VBoxContainer.new()
+	settings_list.name = "GameSettingsPage"
+	settings_list.add_theme_constant_override("separation", 10)
+	settings_list.hide()
+	sheet.add_child(settings_list)
+	var heading := Label.new()
+	heading.text = "Game Settings"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 30)
+	settings_list.add_child(heading)
+	options = _button(settings_list, "Throw Settings", "ThrowOptions", 320)
+	options.pressed.connect(func(): _open_page("throw"))
+	# PERF-1 (owner, 2026-11-21): resolution, texture detail and the performance log.
+	graphics_entry = _button(settings_list, "Graphics", "GraphicsOptions", 320)
+	graphics_entry.pressed.connect(func(): _open_page("graphics"))
+	settings_back = _button(settings_list, "Back", "GameSettingsBack", 320)
+	settings_back.pressed.connect(session_settings_back)
+
+## The session menu's Game Settings page (as the Clubhouse's), focus on `focus`.
+func show_session_settings(focus: Button = null) -> void:
+	menu_list.hide()
+	settings_list.show()
+	(focus if focus != null else options).grab_focus()
+
+## Game Settings' Back: the menu's entries, on Game Settings.
+func session_settings_back() -> void:
+	settings_list.hide()
+	menu_list.show()
+	settings_entry.grab_focus()
 
 ## UI-67: "Leave the run?" Its run is saved, so Continue picks it up.
 func ask_leave_run() -> void:
@@ -692,7 +723,8 @@ func _page_back(page: String) -> void:
 	if _menu_page != page: return
 	_menu_page = ""
 	open_menu()
-	{"sound": sound_entry, "graphics": graphics_entry}.get(page, options).grab_focus()
+	if page == "sound": sound_entry.grab_focus()
+	else: show_session_settings(graphics_entry if page == "graphics" else options)
 
 ## UI-12 (owner's play notes, 2026-11-16): the Clubhouse's menu, at its top right.
 ## UI-15 (owner, 2026-11-18): the same entries and pages as a match's menu (Throw
@@ -1085,6 +1117,8 @@ func open_menu() -> void:
 	if screen != "session": return
 	reset.text = "Restart Puzzle" if content.has("puzzle_record") else "Restart Run"
 	puzzle_select.visible = content.has("puzzle_record")
+	settings_list.hide()
+	menu_list.show()
 	session_menu.show()
 	if lab: lab.input_paused = true
 	resume.grab_focus()
@@ -1101,6 +1135,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _menu_page == "sound": lab.motion.sound.go_back()
 		elif _menu_page == "graphics": graphics().go_back()
 		else: lab.settings_panel.go_back()
+		get_viewport().set_input_as_handled()
+	elif session_menu != null and session_menu.visible and settings_list.visible and event.is_action_pressed("ui_cancel"):
+		session_settings_back() # Game Settings goes back to the menu's entries, as the Clubhouse's
 		get_viewport().set_input_as_handled()
 	elif session_menu != null and session_menu.visible and event.is_action_pressed("ui_cancel"):
 		close_menu()
