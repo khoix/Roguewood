@@ -1635,11 +1635,19 @@ The owner's Suno track `assets/audio/music/source/royal.mp3`, in the repository 
 
 ## Spectral League music (owner's track; converted 2026-12-11, E17-L05)
 
-The owner's Suno track `assets/audio/music/source/spectral.mp3`, converted with the Spectral spec (W19-2) so it is ready when the League goes live (E22-L05), as Salvage's was. `tools/author_soundtrack.py` (MUSIC-1's method: cut 3.5 s before the end, 2 s crossfade into the start): Vorbis q5, 44.1 kHz, 2 min 39 s, imported looping. Loudness as delivered. `Soundtrack.TRACKS["league.spectral"]`, fetched on the Web (Soundtrack.WEB_ONLY) and left out of the pack (tools/web_textures.py). `source/foundry.mp3` waits for its League.
+The owner's Suno track `assets/audio/music/source/spectral.mp3`, converted with the Spectral spec (W19-2) so it is ready when the League goes live (E22-L05), as Salvage's was. `tools/author_soundtrack.py` (MUSIC-1's method: cut 3.5 s before the end, 2 s crossfade into the start): Vorbis q5, 44.1 kHz, 2 min 39 s, imported looping. Loudness as delivered. `Soundtrack.TRACKS["league.spectral"]`, fetched on the Web (Soundtrack.WEB_ONLY) and left out of the pack (tools/web_textures.py). `source/foundry.mp3` waited for its League (converted by E17-L06, below).
 
 | Source/output | SHA-256 |
 |---|---|
 | `assets/audio/music/spectral.ogg` | `19544b36a71e73b0aadd05887e4b90e57e15e7c8257d8d4334e8ab5088318b1e` |
+
+## Foundry League music (owner's track; converted 2026-12-18, E17-L06)
+
+The owner's Suno track `assets/audio/music/source/foundry.mp3`, converted with the Foundry spec (W20-2, D7) so it is ready when the League goes live (W20-12), as Spectral's was. `tools/author_soundtrack.py` (MUSIC-1's method: cut 3.5 s before the end, 2 s crossfade into the start): Vorbis q5, 44.1 kHz, 2 min 39 s, imported looping. Loudness as delivered. `Soundtrack.TRACKS["league.foundry"]`, fetched on the Web (Soundtrack.WEB_ONLY) and left out of the pack (tools/web_textures.py, the export filter).
+
+| Source/output | SHA-256 |
+|---|---|
+| `assets/audio/music/foundry.ogg` | `b4e90704ee5ed23de5298fcae54461d051775f1794395726d51b75dfd82be984` |
 
 ## E21-R10 — Scrapjack and champion (2026-11-30, DONE)
 
