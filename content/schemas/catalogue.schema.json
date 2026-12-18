@@ -317,6 +317,18 @@
                           "practice"
                         ]
                       }
+                    },
+                    "felled_blast": {
+                      "type": "boolean"
+                    },
+                    "heavy_ball": {
+                      "type": "boolean"
+                    },
+                    "heavy_pin": {
+                      "type": "boolean"
+                    },
+                    "gutter": {
+                      "type": "boolean"
                     }
                   },
                   "required": [],
@@ -324,7 +336,7 @@
                 },
                 "per": {
                   "type": "string",
-                  "pattern": "^((growth|retriggers|accurate|fallen_roll|modified|fallen_neighbours|standing_neighbours|modified_neighbours|materials|mended|sold|money|rows_cleared|second_roll|granted_retriggers|direct|charge|heat)|bank_streak:([1-9][0-9]?|100)|(fallen|standing)(:[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*)?|fallen_at:([1-9]|10)(,([1-9]|10))*)$"
+                  "pattern": "^((growth|retriggers|accurate|fallen_roll|modified|fallen_neighbours|standing_neighbours|modified_neighbours|materials|mended|sold|money|rows_cleared|second_roll|granted_retriggers|direct|charge|heat|blasted|blasts|mass_above|mass_below|heavy_pins|light_pins|heavy_direct)|bank_streak:([1-9][0-9]?|100)|(fallen|standing)(:[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*)?|fallen_at:([1-9]|10)(,([1-9]|10))*)$"
                 },
                 "into": {
                   "type": "string",
@@ -535,6 +547,143 @@
                 "type": "number",
                 "minimum": 0.0,
                 "maximum": 1.0
+              },
+              "speed_scale": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 1.5
+              },
+              "rack_mass": {
+                "type": "object",
+                "properties": {
+                  "per_heavy": {
+                    "type": "number",
+                    "minimum": 0.0,
+                    "maximum": 0.5
+                  },
+                  "all_wood": {
+                    "type": "number",
+                    "minimum": 0.5,
+                    "maximum": 1.5
+                  }
+                },
+                "required": [
+                  "per_heavy",
+                  "all_wood"
+                ],
+                "additionalProperties": false
+              },
+              "contact_burst": {
+                "type": "object",
+                "properties": {
+                  "radius": {
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 1.0
+                  },
+                  "impulse": {
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 5.0
+                  }
+                },
+                "required": [
+                  "radius",
+                  "impulse"
+                ],
+                "additionalProperties": false
+              },
+              "burst": {
+                "type": "object",
+                "properties": {
+                  "radius": {
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 1.0
+                  },
+                  "impulse": {
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 5.0
+                  }
+                },
+                "required": [
+                  "radius",
+                  "impulse"
+                ],
+                "additionalProperties": false
+              },
+              "gutter_burst": {
+                "type": "object",
+                "properties": {
+                  "radius": {
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 1.0
+                  },
+                  "impulse": {
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 5.0
+                  }
+                },
+                "required": [
+                  "radius",
+                  "impulse"
+                ],
+                "additionalProperties": false
+              },
+              "chain_blast": {
+                "type": "object",
+                "properties": {
+                  "radius": {
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 1.0
+                  },
+                  "impulse": {
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 5.0
+                  },
+                  "min": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "radius",
+                  "impulse",
+                  "min"
+                ],
+                "additionalProperties": false
+              },
+              "split": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "number",
+                    "minimum": 1.0,
+                    "maximum": 15.0
+                  },
+                  "mass": {
+                    "type": "number",
+                    "minimum": 0.2,
+                    "maximum": 1.0
+                  },
+                  "angle": {
+                    "type": "number",
+                    "minimum": 0.0,
+                    "maximum": 20.0
+                  }
+                },
+                "required": [
+                  "at",
+                  "mass",
+                  "angle"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [],

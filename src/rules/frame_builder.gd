@@ -5,6 +5,7 @@ extends RefCounted
 const Contracts = preload("res://src/contracts/contracts.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Lane = preload("res://src/simulation/lane_spec.gd")
+const ItemPhysics = preload("res://src/simulation/item_physics.gd")
 const LAB_CATALOGUE := "res://content/fixtures/lab_catalogue.json"
 
 ## The throw lab's fixed loadout: ten Wood pins, no Charms. Not a catalogue claim.
@@ -67,6 +68,14 @@ static func knockdown_order(knockdown_log: Dictionary, fallen: Array, direct_onl
 		if int(entry.position) not in out:
 			out.append(int(entry.position))
 	return out
+
+## W20-6 (E18-C43): the pins of a roll that a blast felled (directly, or through the pins
+## it moved: the knockdown's `blast`), in knockdown order; only pins the result counts.
+static func blasted(knockdown_log: Dictionary, fallen: Array) -> Array:
+	var counted := fallen.map(func(p): return int(p))
+	var entries: Array = knockdown_log.get("knockdowns", []).filter(func(e): return int(e.position) in counted and int(e.get("blast", 0)) > 0)
+	entries.sort_custom(func(a, b): return int(a.sequence) < int(b.sequence))
+	return entries.map(func(e): return int(e.position))
 
 ## The pin a roll knocked down last (highest knockdown sequence; 0 if none): Crown's test.
 static func last_fallen(knockdown_log: Dictionary) -> int:
@@ -173,8 +182,10 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		var effects: Array = pin.effects.duplicate(true)
 		var effect_owners: Array = pin.effects.map(func(_e): return pin.id)
 		var mod_id: String = pin_mods.get(position, pin_mods.get(str(position), ""))
+		var weight := {} # W20-6: the modification's physics, for the pin's mass
 		if not mod_id.is_empty():
 			var mod := item(catalogue, mod_id)
+			weight = mod
 			if mod.is_empty() or mod.category != "pin_mod":
 				errors.append("unknown pin modification at %d: %s" % [position, mod_id])
 			else:
@@ -193,6 +204,10 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 			relays.append(position)
 		if not mod_id.is_empty():
 			pins[-1]["modified"] = true
+		# W20-6 (E18-C43): the pin's mass against Wood's (its material and its modification).
+		var mass := float(ItemPhysics.pin(pin, weight).mass_scale)
+		if absf(mass - 1.0) > 1e-9:
+			pins[-1]["mass"] = snappedf(mass, 0.0001)
 		# E18-C22: a pin that resists Dull Pins keeps its full Value.
 		if "boss_rule.dull_pins" in pin.get("resists", []):
 			pins[-1]["unscaled"] = true
@@ -241,9 +256,18 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		var grown := int(roll_growth.get(int(result.roll_index), roll_growth.get(str(int(result.roll_index)), 0)))
 		if grown > 0:
 			rolls[-1]["growth"] = grown
-		for flag in ["rebounded", "left_side"]:
+		for flag in ["rebounded", "left_side", "gutter"]: # W20-6: a gutter ball (the Shrapnel Coat's tradeoff)
 			if bool(report.knockdown_log.get(flag, false)):
 				rolls[-1][flag] = true
+		# W20-6 (E18-C43): the thrown ball's mass against the House ball's, the pins blasts
+		# felled and how many blasts the roll had.
+		if report.knockdown_log.has("mass"):
+			rolls[-1]["mass"] = float(report.knockdown_log.mass)
+		var blast_felled := blasted(report.knockdown_log, result.fallen_positions)
+		if not blast_felled.is_empty():
+			rolls[-1]["blasted"] = blast_felled
+		if not Array(report.knockdown_log.get("blasts", [])).is_empty():
+			rolls[-1]["blasts"] = report.knockdown_log.blasts.size()
 		# E18-C25: a roll thrown with a ball modification (for `unmodified`).
 		if extras.get(int(result.roll_index), []).any(func(id): return String(item(catalogue, id).get("category", "")) == "ball_mod"):
 			rolls[-1]["modified"] = true

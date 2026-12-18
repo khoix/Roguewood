@@ -263,3 +263,54 @@ The second attached image is another rival's sheet for the same game, FOREMAN KO
 
 In pose 1, bring the steel lever post a little inward so that it no longer touches the cell's left edge. No part of him, the lever or anything he holds touches a cell edge or crosses into another cell. Background: flat, solid pure magenta (#FF00FF) everywhere outside the figures, with no gradient, glow, smoke, shadow, borders, cell lines or dividers. No text, letters, numbers or labels.
 ```
+
+## Received (owner, 2026-12-18): Kole's C1 and images 5–10
+
+### Foreman Kole, C1 (owner, 2026-12-18)
+The owner ran C1. Nano kept the smooth style and returned the sheet on a transparent background (2496×1664). Claude made a pixel pass on it, which Claude recommends and which is the version to cut unless the owner prefers Nano's:
+- a quarter-size box downscale, keeping alpha at 0.5 and above;
+- a 128-colour median cut (k-means 3, no dither);
+- a nearest-neighbour ×4 upscale, on magenta.
+
+It cuts into six poses. The lever post in pose 1 still touches the cell's left edge; cutting keeps it.
+
+### Images 5–10 (owner, 2026-12-18)
+**Fixed on the received image:** items, sheet A, cell 3, the Crucible Pin. A stray steel bar was joined under its pouring lip; the owner flagged it. It is removed row by row, and the lip and hoops are intact. The generator's corner mark is cleaned off every magenta image.
+
+Claude's review against the prompts (G10). Each image cuts with no piece touching a cell edge (only the waist cuts) and no keyed-out holes. The see-through areas that remain are gaps: between arms and bodies, inside the wreath, between the trophy's arms, the Molten Core's ring and the valve wheel's spokes.
+- **Iron Mae, Foundry Champion:** a faithful edit of the cleaned sheet. It has the riveted coat with glowing seams, the chain with its gauge medallion (no numerals) and the larger cracked pin. The pauldron is on her right shoulder, where the prompt said left, and poses 2 and 5 do not show it. Minor.
+- **Plaques:** all four emblems match. Gauge's (top left) has a different shield shape and border from the other three, a wavy top with a silver chevron. Optional retry: C3.
+- **The champion's plaque:** matches the other three's shape, with the molten field, the cracked pin before a gauge (no numerals) and the iron oak wreath. The crest has five spikes, not three. Minor.
+- **Rooms:** rooms 1–8 match in order, each with its dark lower-centre opening. **Room 9 has no opening.** Its molten stream and a channel in perspective, with a floor, fill the lower centre where the lane sits. Retry: C2 (recommended), as a single room set into the ninth cell when cutting.
+- **Trophy:** matches the prompt: the cracked iron pin riveted at the neck in a riveted ladle on two iron arms, and the stepped plinth with its brass band and gauge (no numerals).
+- **Items, sheet A:** all six are in order: the Counterweight Ball, Molten Core, the Crucible Pin, the Tempered Pin, the Detonator Pin and the Boiler Pin.
+  - The Crucible Pin reads more as a jug than a pin. The owner accepted it.
+  - The Detonator's fuse reaches the row line.
+  - The Boiler Pin's steam puff floats free of its top.
+  - Cutting groups each piece by its cell.
+
+## Corrective prompts, round 2 (2026-12-18)
+
+Run as before: AI Studio, Nano Banana Pro, 2K.
+
+### C2: room 9, the Championship casting hall, again → room9.png (recommended)
+Why: room 9 has no dark opening in the lower centre, where the lane sits in the game. The molten stream and a channel in perspective, with a floor, fill that spot. The other eight rooms are fine. This makes room 9 alone, as one square painting; Claude sets it into the ninth cell when cutting.
+
+Aspect ratio 1:1. Attach: the received rooms.png (for the style).
+
+```
+The attached image shows the nine painted rooms of the Foundry League in Roguewood, a pixel-art bowling roguelike: each a front-facing back wall seen straight on, with a tall, dark, plain opening in the lower centre where the bowling lane sits in the game. Match their painted pixel-art style, palette, level of detail and straight-on view exactly. Do not copy any of the nine rooms.
+
+Make ONE new room as a single square painting that fills the whole image edge to edge: the CHAMPIONSHIP CASTING HALL, the grandest and brightest room of the foundry. It is a front-facing back wall only, with no floor, channel, lane, people or foreground objects. In the lower centre is a tall, dark, plain opening framed by heavy riveted iron, like the openings in the attached rooms: about a third of the image wide and the lower half of the image tall, dark and empty all the way to the bottom edge. High on the wall to the left of the opening, a great crucible hangs from an iron gantry crane by heavy chains, tipped to pour a bright stream of molten iron into a glowing iron ladle on a ledge at the left; the stream and ladle stay well left of the opening and never cross it. Iron girders, hooks and chains, orange and white-hot light across the upper wall; the opening itself stays dark. No text, letters, numbers, writing or logos, and no borders or dividers.
+```
+
+### C3: Gauge's plaque, to match the other three → plaques.png (optional)
+Why: Gauge's plaque (top left) has a different shield shape and border from the other three: a wavy top with a pointed silver chevron, rather than the riveted steel border the other three and the champion's share. It still reads at 64 px. Retry only if the four look mismatched side by side.
+
+Aspect ratio 1:1. Attach: the received plaques.png (only that).
+
+```
+Edit the attached image. Keep the three plaques at the top right, bottom left and bottom right exactly as they are. Redraw only the top-left plaque so that it has exactly the same shield shape, soot-black cast-iron body and riveted steel border as the other three, the same size and position in its quarter. Keep its deep bottle-green enamel field, its round brass pressure gauge with the needle in the red zone (tick marks only, no numerals) and its curl of white steam. Background: flat, solid pure magenta (#FF00FF) everywhere outside the plaques. No text, letters, numbers or labels.
+```
+
+If C3 is run, image 7 (the champion's plaque) needs no change: it already matches the other three.

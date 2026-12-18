@@ -1013,7 +1013,8 @@ func _new_roll(save: bool = true) -> void:
 	lane.slag = slag_lumps() # E18-C41: the Slag Heap's lumps this match
 	_arm_lane_rules()
 	var setup_at := Time.get_ticks_usec()
-	lane.setup(rack, _dressing, ItemPhysics.profiles(_catalogue, run.loadout().pins))
+	# W20-6: each pin's modification weighs in too, if it plays under the rules in force.
+	lane.setup(rack, _dressing, ItemPhysics.profiles(_catalogue, run.loadout().pins, RivalRules.frame_loadout(active_rules(), run.loadout(), run.item).get("pin_mods", {})))
 	_span("lane setup", setup_at)
 	dress_stage(division.division_number(), division.division_number() == division.division_count() and division.is_boss())
 	if league_theme != null:
@@ -1135,6 +1136,23 @@ func _arm_lane_rules(thrown: Dictionary = {}) -> void:
 	if lane != null:
 		lane.rules = lane_rules()
 		lane.rules.merge(card_rules(thrown))
+		lane.rules.merge(blast_rules())
+
+## W20-6 (E18-C43): the frame's blasts so far, for the next roll: a falling pin's blast
+## (Fuse Pins) is once a frame, and so is Chain Reaction's (a Charm's, not a frozen one).
+func blast_rules() -> Dictionary:
+	if run == null:
+		return {}
+	var had := func(kind: String) -> bool:
+		return frame_reports.any(func(r): return Array(r.knockdown_log.get("blasts", [])).any(func(b): return b.kind == kind))
+	var out := {}
+	if had.call("fall"):
+		out["fall_burst_used"] = true
+	var charms := frame_charms()
+	if not charms.is_empty() and RivalRules.frozen(active_rules()):
+		charms = charms.slice(1)
+	out.merge(ItemPhysics.charm_rules(charms.map(func(id): return run.item(String(id))), had.call("chain")))
+	return out
 
 ## E18-C14: what the card brings to its own roll (ItemPhysics.roll_rules): a ball
 ## that holds its hook through oil, a modification's rebound or hook scale. Bumper
