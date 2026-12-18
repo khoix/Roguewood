@@ -1,0 +1,540 @@
+extends Control
+## W20-22 (owner, 2026-12-18: "For the Puzzle Challenges, after the loading screen,
+## the player should be menu prompted for type. Right now, that's either Last Man
+## Standing or Pattern Recognition. Those should drop into submenus for the various
+## challenges."). Three pages in Puzzle Challenge's crimson:
+## - types: the two kinds of challenge, each with its progress;
+## - lms: Last Man Standing's ten spots, laid out as the rack;
+## - pattern: Pattern Recognition's twenty patterns.
+## A tile picks a challenge and shows it beside the tiles (its rack, medals and best);
+## Play starts it. Back goes up a page, and from the first page out of the menu.
+signal chosen(puzzle_id: String)
+signal left
+
+const FONT = preload("res://assets/ui/fonts/PixelifySans.ttf")
+const LeagueCarousel = preload("res://src/clubhouse/league_carousel.gd")
+const Clubhouse = preload("res://src/clubhouse/clubhouse.gd")
+const Puzzles = preload("res://src/rules/puzzles.gd")
+const RACK_ROWS := [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]]
+const MEDAL_INK := {"bronze": Color("d08a4e"), "silver": Color("cfd8de"), "gold": Color("f0c75e")}
+const TYPES := {
+	"lms": {"name": "Last Man Standing", "caption": "Leave one pin standing. Ten spots, one frame each."},
+	"pattern": {"name": "Pattern Recognition", "caption": "Build your own rack. End the match with a pattern standing."},
+}
+## Pattern Recognition's twenty, from the W20-21 solver (docs/handoffs/W20-21.md),
+## easiest first. Their puzzles (rack builder, frames, medals) come with W20-23..25;
+## until then their tiles show the pattern and Play reads Coming Soon.
+const PATTERNS := [
+	{"name": "Front Pair", "pattern": [1, 2]},
+	{"name": "Center Line", "pattern": [1, 5]},
+	{"name": "Left Wing", "pattern": [1, 2, 4]},
+	{"name": "Right Wing", "pattern": [1, 3, 6]},
+	{"name": "Diamond", "pattern": [1, 2, 3, 5]},
+	{"name": "Picket Fence", "pattern": [1, 2, 4, 7]},
+	{"name": "Right Fence", "pattern": [1, 3, 6, 10]},
+	{"name": "Left Rail", "pattern": [2, 4, 7]},
+	{"name": "Right Rail", "pattern": [3, 6, 10]},
+	{"name": "Washout", "pattern": [1, 2, 10]},
+	{"name": "Reverse Washout", "pattern": [1, 3, 7]},
+	{"name": "Left Sleeper", "pattern": [2, 8]},
+	{"name": "Kite", "pattern": [1, 2, 3, 5, 8]},
+	{"name": "Front Five", "pattern": [1, 2, 3, 4, 5]},
+	{"name": "Clipped Left", "pattern": [1, 2, 3, 4, 5, 6, 8, 9, 10]},
+	{"name": "Clipped Right", "pattern": [1, 2, 3, 4, 5, 6, 7, 8, 9]},
+	{"name": "Arrowhead", "pattern": [1, 2, 3], "needs": ["pin.phantom"]},
+	{"name": "Left Diamond", "pattern": [2, 4, 5, 8], "needs": ["pin.phantom"]},
+	{"name": "Right Diamond", "pattern": [3, 5, 6, 9], "needs": ["pin.phantom"]},
+	{"name": "Big Four", "pattern": [4, 6, 7, 10], "needs": ["pin.phantom"]},
+]
+
+var records: Dictionary = {} # the Career's puzzles: id -> {medal, best}
+var unlocked: Array = [] # the Career's gates
+var catalogue: Dictionary = {}
+var page := "types"
+var selected := {} # the challenge shown beside the tiles
+var _lms: Array = []
+var _k := 1.0
+var reduced := false # the player's Reduced Motion: the lights hold still
+## Owner, 2026-12-18: "ambient blurred roaming bokeh lights in the background of the
+## selection page". Soft discs in the palette's warm colours, drifting and breathing.
+var _lights: Array = [] # {at (0..1 of the screen), vel, radius, color, phase}
+var _glow: Texture2D
+var _clock := 0.0
+
+var title: Label
+var caption: Label
+var body: BoxContainer # tiles beside the detail in landscape, above it in portrait
+var tiles_box: Control
+var detail: VBoxContainer
+var back_button: Button
+var play_button: Button
+var tiles: Array[Button] = []
+
+func _ready() -> void:
+	name = "PuzzleMenu"
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_lms = Puzzles.load_all().filter(func(p): return p.family == "last_man_standing")
+	var l := palette()
+	var margin := MarginContainer.new()
+	margin.name = "Margin"
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(margin)
+	var column := VBoxContainer.new()
+	column.name = "Column"
+	column.add_theme_constant_override("separation", 6)
+	margin.add_child(column)
+	title = _label(column, "Title", 40, l.ink)
+	caption = _label(column, "Caption", 17, Color(l.edge, 0.85))
+	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 8)
+	column.add_child(gap)
+	body = BoxContainer.new()
+	body.name = "Body"
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 14)
+	column.add_child(body)
+	var footer := HBoxContainer.new()
+	footer.name = "Footer"
+	footer.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(footer)
+	back_button = Button.new()
+	back_button.name = "Back"
+	back_button.text = "Back"
+	back_button.custom_minimum_size = Vector2(160, 54)
+	_plate(back_button, false)
+	back_button.pressed.connect(go_back)
+	footer.add_child(back_button)
+	resized.connect(_fit)
+	_make_lights()
+	open("types")
+
+func _make_lights() -> void:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1, 1, 1, 1))
+	gradient.set_color(1, Color(1, 1, 1, 0))
+	gradient.add_point(0.45, Color(1, 1, 1, 0.55))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = 128
+	texture.height = 128
+	_glow = texture
+	var l := palette()
+	var shades: Array = [l.accent, l.inner, l.edge, Color("f0c75e"), l.accent]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2026_12_18 # the same lights every visit
+	for i in 22:
+		_lights.append({"at": Vector2(rng.randf(), rng.randf()), "vel": Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)).normalized() * rng.randf_range(0.008, 0.025),
+			"radius": rng.randf_range(30.0, 110.0), "color": shades[i % shades.size()], "alpha": rng.randf_range(0.16, 0.34), "phase": rng.randf() * TAU})
+
+func palette() -> Dictionary:
+	return LeagueCarousel.LOOKS.puzzle
+
+## A page: "types", "lms" or "pattern".
+func open(next: String) -> void:
+	page = next
+	selected = {}
+	tiles.clear()
+	for child in body.get_children():
+		body.remove_child(child)
+		child.queue_free()
+	if page == "types":
+		title.text = "Puzzle Challenge"
+		caption.text = "Choose a challenge."
+		tiles_box = BoxContainer.new()
+		tiles_box.name = "Types"
+		tiles_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tiles_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		tiles_box.add_theme_constant_override("separation", 16)
+		body.add_child(tiles_box)
+		for kind in ["lms", "pattern"]:
+			var tile := _tile(tiles_box, "Type_" + kind, {"kind": kind})
+			tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			tile.pressed.connect(open.bind(kind))
+		detail = null
+	else:
+		title.text = TYPES[page].name
+		caption.text = TYPES[page].caption
+		if page == "lms":
+			tiles_box = VBoxContainer.new()
+			tiles_box.name = "Rack"
+			tiles_box.alignment = BoxContainer.ALIGNMENT_CENTER
+			tiles_box.add_theme_constant_override("separation", 6)
+			for row in RACK_ROWS:
+				var line := HBoxContainer.new()
+				line.alignment = BoxContainer.ALIGNMENT_CENTER
+				line.add_theme_constant_override("separation", 6)
+				tiles_box.add_child(line)
+				for spot in row:
+					var puzzle := _spot(spot)
+					if not puzzle.is_empty(): _tile(line, "Spot%d" % spot, {"puzzle": puzzle, "pattern": [spot], "label": str(spot)})
+			body.add_child(tiles_box)
+		else:
+			var scroll := ScrollContainer.new()
+			scroll.name = "Scroll"
+			scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			body.add_child(scroll)
+			tiles_box = GridContainer.new()
+			tiles_box.name = "Patterns"
+			tiles_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tiles_box.add_theme_constant_override("h_separation", 6)
+			tiles_box.add_theme_constant_override("v_separation", 6)
+			scroll.add_child(tiles_box)
+			for i in PATTERNS.size():
+				var entry: Dictionary = PATTERNS[i]
+				_tile(tiles_box, "Pattern%d" % (i + 1), {"pattern": entry.pattern, "label": str(i + 1), "name": entry.name, "locked": not _open(entry)})
+		detail = VBoxContainer.new()
+		detail.name = "Detail"
+		detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		detail.add_theme_constant_override("separation", 8)
+		body.add_child(detail)
+	_fit()
+	if not tiles.is_empty():
+		_select(tiles[0])
+		tiles[0].grab_focus()
+
+func go_back() -> void:
+	if page == "types": left.emit()
+	else:
+		var from := page
+		open("types")
+		var tile: Button = tiles_box.get_node_or_null("Type_" + from)
+		if tile != null: tile.grab_focus()
+
+func _spot(spot: int) -> Dictionary:
+	for puzzle in _lms:
+		if puzzle.pattern.size() == 1 and int(puzzle.pattern[0]) == spot: return puzzle
+	return {}
+
+func _open(entry: Dictionary) -> bool:
+	for pin_id in entry.get("needs", []):
+		if not pin_unlocked(pin_id): return false
+	return true
+
+## A pin is the player's once every gate it needs is in the Career (owner, Q7).
+func pin_unlocked(pin_id: String) -> bool:
+	for item in catalogue.get("items", []):
+		if item.id == pin_id:
+			return item.get("unlock", {}).get("prerequisites", []).all(func(g): return g in unlocked)
+	return false
+
+func _record(puzzle: Dictionary) -> Dictionary:
+	return records.get(String(puzzle.get("id", "")), {})
+
+## Medals so far for a type's tile: {gold, silver, bronze, solved, total}.
+func progress(kind: String) -> Dictionary:
+	var out := {"gold": 0, "silver": 0, "bronze": 0, "solved": 0, "total": _lms.size() if kind == "lms" else PATTERNS.size()}
+	if kind == "lms":
+		for puzzle in _lms:
+			var medal := String(_record(puzzle).get("medal", ""))
+			if medal in Puzzles.MEDALS:
+				out[medal] += 1
+				out.solved += 1
+	return out
+
+func _tile(parent: Control, node_name: String, entry: Dictionary) -> Button:
+	var tile := Button.new()
+	tile.name = node_name
+	tile.set_meta("entry", entry)
+	tile.focus_mode = Control.FOCUS_ALL
+	tile.clip_contents = true
+	_tile_style(tile, false)
+	tile.draw.connect(_draw_tile.bind(tile))
+	tile.focus_entered.connect(_select.bind(tile))
+	if not entry.has("kind"):
+		tile.pressed.connect(func():
+			if selected == entry and play_button != null and not play_button.disabled: play_button.pressed.emit()
+			else: _select(tile))
+	parent.add_child(tile)
+	tiles.append(tile)
+	return tile
+
+func _tile_style(tile: Button, on: bool) -> void:
+	var l := palette()
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		var box := StyleBoxFlat.new()
+		box.draw_center = state != "focus"
+		box.bg_color = Color(l.plate, 0.78) if state == "normal" else Color(l.felt, 0.88) # the lights glow through
+		box.border_color = l.edge if on or state == "focus" else Color(l.inner, 0.9)
+		box.set_border_width_all(3 if on or state == "focus" else 2)
+		box.border_width_bottom = 5
+		box.set_corner_radius_all(10)
+		tile.add_theme_stylebox_override(state, box)
+
+func _select(tile: Button) -> void:
+	var entry: Dictionary = tile.get_meta("entry")
+	if entry.has("kind"): return
+	selected = entry
+	var scroll := tile.get_parent().get_parent() as ScrollContainer
+	if scroll != null: scroll.ensure_control_visible.call_deferred(tile)
+	for other in tiles:
+		_tile_style(other, other == tile)
+		other.queue_redraw()
+	_show_detail()
+
+## Beside the tiles: the challenge picked, its rack, its medals and Play.
+func _show_detail() -> void:
+	if detail == null or selected.is_empty(): return
+	for child in detail.get_children():
+		detail.remove_child(child)
+		child.queue_free()
+	var l := palette()
+	var lms := selected.has("puzzle")
+	var puzzle: Dictionary = selected.get("puzzle", {})
+	var heading := _label(detail, "Name", 30, l.ink)
+	heading.text = String(puzzle.name) if lms else String(selected.name)
+	var rack := Control.new()
+	rack.name = "RackDiagram"
+	rack.custom_minimum_size = Vector2(0, (118.0 if lms or size.x > size.y else 84.0) * _k)
+	rack.draw.connect(func(): _draw_rack(rack, Rect2(Vector2.ZERO, rack.size).grow(-4), selected.pattern, true))
+	detail.add_child(rack)
+	var line := _label(detail, "Line", 17, Color(l.edge, 0.9))
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if lms:
+		line.text = "Leave only the Anchor standing. One frame."
+		var medals := HFlowContainer.new()
+		medals.name = "Medals"
+		medals.alignment = FlowContainer.ALIGNMENT_CENTER
+		medals.add_theme_constant_override("h_separation", 8)
+		detail.add_child(medals)
+		var record := _record(puzzle)
+		var earned := Puzzles.rank(String(record.get("medal", "")))
+		for i in Puzzles.MEDALS.size():
+			var medal: String = Puzzles.MEDALS[i]
+			_pill(medals, medal.capitalize(), str(int(puzzle.medals[medal])), MEDAL_INK[medal], i <= earned)
+		if record.has("best"):
+			_pill(medals, "Best", str(int(record.best)), l.ink, true)
+	else:
+		line.text = "Build your rack. End the match with these pins standing."
+		if selected.get("locked", false):
+			var lock := _label(detail, "Locked", 17, l.accent)
+			lock.text = "Locked · Win more pins in the Leagues."
+	play_button = Button.new()
+	play_button.name = "Play"
+	play_button.custom_minimum_size = Vector2(220, 60)
+	play_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	Clubhouse.primary_style(play_button, 26, Clubhouse.PUZZLE_ACTION)
+	play_button.add_theme_font_override("font", FONT)
+	if lms:
+		play_button.text = "Play"
+		play_button.pressed.connect(func(): chosen.emit(String(puzzle.id)))
+	else:
+		play_button.text = "Coming Soon"
+		play_button.disabled = true
+	detail.add_child(play_button)
+
+func _pill(parent: Control, word: String, value: String, ink: Color, lit: bool) -> void:
+	var l := palette()
+	var pill := PanelContainer.new()
+	pill.name = "Pill" + word
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(l.felt_dark, 0.9)
+	box.border_color = Color(ink, 1.0 if lit else 0.35)
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(14)
+	box.content_margin_left = 12
+	box.content_margin_right = 12
+	box.content_margin_top = 4
+	box.content_margin_bottom = 4
+	pill.add_theme_stylebox_override("panel", box)
+	var text := _label(pill, "Text", 16, Color(ink, 1.0 if lit else 0.45))
+	text.text = "%s · %s" % [word, value]
+	parent.add_child(pill)
+
+func _label(parent: Control, node_name: String, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.name = node_name
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_override("font", FONT)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.set_meta("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	parent.add_child(label)
+	return label
+
+func _plate(button: Button, primary: bool) -> void:
+	var l := palette()
+	if primary:
+		Clubhouse.primary_style(button, 24, Clubhouse.PUZZLE_ACTION)
+	else:
+		Clubhouse.secondary_style(button, 22)
+		for state in ["normal", "hover", "pressed", "hover_pressed"]:
+			var box: StyleBoxFlat = button.get_theme_stylebox(state).duplicate()
+			box.bg_color = Color(l.plate) if state == "normal" else Color(l.felt)
+			box.border_color = l.edge
+			button.add_theme_stylebox_override(state, box)
+		for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+			button.add_theme_color_override(key, l.ink)
+	button.add_theme_font_override("font", FONT)
+
+## Portrait stacks; landscape sets the tiles beside the detail. Sizes follow the screen.
+func _fit() -> void:
+	if body == null: return
+	var wide := size.x > size.y
+	_k = clampf(minf(size.x, size.y) / 450.0, 0.75, 1.6)
+	var margin: MarginContainer = get_node("Margin")
+	for side in ["left", "right"]: margin.add_theme_constant_override("margin_" + side, int(18 * _k))
+	margin.add_theme_constant_override("margin_top", int((14 if wide else 34) * _k))
+	margin.add_theme_constant_override("margin_bottom", int(14 * _k))
+	for label in [title, caption]:
+		label.add_theme_font_size_override("font_size", int(label.get_meta("font_size") * _k * (0.8 if wide else 1.0)))
+	back_button.custom_minimum_size = Vector2(160, 50) * _k
+	back_button.add_theme_font_size_override("font_size", int(22 * _k))
+	body.vertical = not wide
+	if tiles_box == null: return
+	if page == "types":
+		(tiles_box as BoxContainer).vertical = not wide
+	elif page == "lms":
+		var room := Vector2(size.x * (0.5 if wide else 1.0) - 40 * _k, size.y * (0.62 if wide else 0.4))
+		var side := minf(room.x / 4.6, room.y / 4.4)
+		for tile in tiles: tile.custom_minimum_size = Vector2(side, side)
+	else:
+		(tiles_box as GridContainer).columns = 4 if wide else 4
+		var across := size.x * (0.55 if wide else 1.0) - 50 * _k
+		var side := across / 4.0 - 6
+		for tile in tiles: tile.custom_minimum_size = Vector2(side, side * 0.95)
+		var scroll: Control = tiles_box.get_parent()
+		scroll.custom_minimum_size = Vector2(0, 0 if wide else size.y * 0.36)
+		scroll.size_flags_stretch_ratio = 1.2
+	if detail != null:
+		detail.size_flags_vertical = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_SHRINK_BEGIN
+		detail.alignment = BoxContainer.ALIGNMENT_CENTER
+		_show_detail()
+
+func _draw() -> void:
+	var l := palette()
+	var full := Rect2(Vector2.ZERO, size)
+	draw_rect(full, l.felt_dark)
+	for light in _lights:
+		var breathe := 0.75 + 0.25 * sin(_clock * 0.6 + light.phase)
+		var r: float = light.radius * _k * (0.9 + 0.1 * breathe)
+		var at: Vector2 = light.at * size
+		draw_texture_rect(_glow, Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(light.color, light.alpha * breathe))
+	# Felt bands behind the heading and the footer, as the loading screen's.
+	var top := (caption.get_global_rect().end.y - global_position.y + 8.0) if caption != null else 90.0
+	draw_rect(Rect2(0, 0, size.x, top), Color(l.felt, 0.55))
+	draw_line(Vector2(size.x * 0.2, top), Vector2(size.x * 0.8, top), Color(l.edge, 0.7), maxf(1.0, 2.0 * _k))
+	if back_button != null:
+		var foot := back_button.get_global_rect().position.y - global_position.y - 10.0
+		draw_rect(Rect2(0, foot, size.x, size.y - foot), Color(l.felt, 0.4))
+
+func _process(delta: float) -> void:
+	if not reduced:
+		_clock += delta
+		for light in _lights:
+			# Each drifts slowly and wraps past the edges, its disc out of sight first.
+			light.at += light.vel * delta
+			var m: float = light.radius * _k / maxf(1.0, minf(size.x, size.y))
+			light.at.x = wrapf(light.at.x, -m, 1.0 + m)
+			light.at.y = wrapf(light.at.y, -m, 1.0 + m)
+	queue_redraw()
+
+## A tile: a type (its rack, name, caption and medals so far) or a challenge (its
+## number, its pattern on a small rack and its medal).
+func _draw_tile(tile: Button) -> void:
+	var l := palette()
+	var entry: Dictionary = tile.get_meta("entry")
+	var r := Rect2(Vector2.ZERO, tile.size)
+	var k := _k
+	if entry.has("kind"):
+		var kind: String = entry.kind
+		var wide := r.size.x > r.size.y * 1.6
+		var glyph := Rect2(r.position + Vector2(14, 14) * k, Vector2(r.size.y - 28 * k, r.size.y - 28 * k) * (0.9 if wide else 0.0))
+		var lit: Array = [10] if kind == "lms" else [1, 2, 3, 5]
+		var text_x := 14.0 * k
+		var text_w := r.size.x - 28.0 * k
+		var name_y := r.size.y * 0.5
+		if wide:
+			_draw_rack(tile, glyph, lit, false)
+			text_x = glyph.end.x + 14 * k
+			text_w = r.size.x - text_x - 14 * k
+		else:
+			glyph = Rect2(Vector2((r.size.x - r.size.y * 0.42) * 0.5, 12 * k), Vector2(r.size.y * 0.42, r.size.y * 0.36))
+			_draw_rack(tile, glyph, lit, false)
+			name_y = glyph.end.y + 34 * k
+		var name_size := int(28 * k)
+		while name_size > 14 and FONT.get_string_size(TYPES[kind].name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x > text_w: name_size -= 2
+		var align := HORIZONTAL_ALIGNMENT_LEFT if wide else HORIZONTAL_ALIGNMENT_CENTER
+		if wide: name_y = r.size.y * 0.36
+		tile.draw_string(FONT, Vector2(text_x, name_y), TYPES[kind].name, align, text_w, name_size, l.ink)
+		var cap_size := int(16 * k)
+		tile.draw_multiline_string(FONT, Vector2(text_x, name_y + 8 * k + cap_size), TYPES[kind].caption, align, text_w, cap_size, 2, Color(l.edge, 0.8))
+		# Progress: a pip per challenge, in its medal's colour.
+		var done := progress(kind)
+		var pip := 7.0 * k
+		var count: int = done.total
+		var span := minf(text_w, count * pip * 2.6)
+		var x0 := text_x + (0.0 if wide else (text_w - span) * 0.5)
+		var y := name_y + 8 * k + cap_size * 2 + 26 * k
+		var shades: Array = []
+		for medal in ["gold", "silver", "bronze"]:
+			for i in int(done[medal]): shades.append(MEDAL_INK[medal])
+		for i in count:
+			var at := Vector2(x0 + pip + i * span / count, y)
+			if i < shades.size(): tile.draw_circle(at, pip, shades[i])
+			else: tile.draw_arc(at, pip - 1, 0, TAU, 16, Color(l.edge, 0.4), maxf(1.0, 1.5 * k))
+		var tally := "%d of %d solved" % [done.solved, count] if kind == "lms" else "%d patterns" % count
+		tile.draw_string(FONT, Vector2(x0, y + pip + 20 * k), tally, HORIZONTAL_ALIGNMENT_LEFT, -1, int(15 * k), Color(l.edge, 0.75))
+		return
+	# A challenge: its number top left, its medal top right, its pattern below.
+	var locked: bool = entry.get("locked", false)
+	var ink: Color = Color(l.ink, 0.45) if locked else l.ink
+	var num_size := int(clampf(r.size.y * 0.2, 12, 26))
+	tile.draw_string(FONT, Vector2(8 * k, 6 * k + num_size), String(entry.label), HORIZONTAL_ALIGNMENT_LEFT, -1, num_size, ink)
+	var medal := String(_record(entry.get("puzzle", {})).get("medal", ""))
+	if medal in MEDAL_INK:
+		var c := Vector2(r.size.x - 12 * k, 13 * k)
+		tile.draw_circle(c, 7 * k, MEDAL_INK[medal])
+		tile.draw_circle(c, 3 * k, Color(l.felt_dark, 0.6))
+	if locked:
+		_draw_lock(tile, Vector2(r.size.x - 13 * k, 14 * k), 6.0 * k, Color(l.accent, 0.9))
+	var name_h := 0.0
+	if entry.has("name"):
+		name_h = 16 * k
+		var name_size := int(13 * k)
+		var n: String = entry.name
+		while name_size > 9 and FONT.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x > r.size.x - 8: name_size -= 1
+		tile.draw_string(FONT, Vector2(4, r.size.y - 7 * k), n, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 8, name_size, ink)
+	var top := 6 * k + num_size * 0.6
+	var g := Rect2(Vector2(r.size.x * 0.16, top), Vector2(r.size.x * 0.68, r.size.y - top - name_h - 10 * k))
+	_draw_rack(tile, g, entry.pattern, false, locked)
+
+## Ten spots in the rack's triangle (7 to 10 at the back); the pattern's lit, the rest ghosted.
+func _draw_rack(item: CanvasItem, area: Rect2, lit: Array, large: bool, dim: bool = false) -> void:
+	var l := palette()
+	var cell := minf(area.size.x / 4.0, area.size.y / 4.0 * 1.15)
+	var radius := cell * (0.32 if large else 0.3)
+	var height := cell * 3.0 / 1.15
+	var origin := area.position + Vector2(area.size.x * 0.5, (area.size.y - height) * 0.5 + radius * 0.5)
+	for row in RACK_ROWS.size():
+		var spots: Array = RACK_ROWS[row]
+		for i in spots.size():
+			var spot: int = spots[i]
+			var at := origin + Vector2((i - (spots.size() - 1) * 0.5) * cell, row * cell / 1.15)
+			if spot in lit:
+				var fill: Color = Color(l.ink, 0.5) if dim else l.ink
+				item.draw_circle(at, radius, fill)
+				item.draw_arc(at, radius * 0.62, 0, TAU, 20, Color(l.accent, 0.5 if dim else 1.0), maxf(1.0, radius * 0.22))
+				if large:
+					var digits := str(spot)
+					var fs := int(radius * 1.0)
+					var w := FONT.get_string_size(digits, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+					item.draw_string(FONT, at + Vector2(-w * 0.5, fs * 0.36), digits, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, l.felt_dark)
+			else:
+				item.draw_arc(at, radius * 0.85, 0, TAU, 20, Color(l.inner, 0.55), maxf(1.0, radius * 0.18))
+
+func _draw_lock(item: CanvasItem, at: Vector2, s: float, color: Color) -> void:
+	item.draw_rect(Rect2(at + Vector2(-s, -s * 0.1), Vector2(s * 2, s * 1.4)), color)
+	item.draw_arc(at + Vector2(0, -s * 0.1), s * 0.62, PI, TAU, 12, color, maxf(1.0, s * 0.3))
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		go_back()
+		accept_event()

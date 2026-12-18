@@ -35,7 +35,11 @@
           "spin": 0.5
         }
       ],
-      "held": 8
+      "held": 8,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the left · Leave only the Anchor, the head pin."
+      ]
     },
     {
       "id": "puzzle.lms.2",
@@ -70,7 +74,11 @@
           "spin": 0.0
         }
       ],
-      "held": 7
+      "held": 7,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the left · Leave only the Anchor, second row, left."
+      ]
     },
     {
       "id": "puzzle.lms.3",
@@ -105,7 +113,11 @@
           "spin": 0.5
         }
       ],
-      "held": 7
+      "held": 7,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the left · Leave only the Anchor, second row, right."
+      ]
     },
     {
       "id": "puzzle.lms.4",
@@ -140,7 +152,11 @@
           "spin": -1.0
         }
       ],
-      "held": 4
+      "held": 4,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the left · Leave only the Anchor, third row, left."
+      ]
     },
     {
       "id": "puzzle.lms.5",
@@ -175,7 +191,11 @@
           "spin": 0.0
         }
       ],
-      "held": 8
+      "held": 8,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the left · Leave only the Anchor, the middle pin."
+      ]
     },
     {
       "id": "puzzle.lms.6",
@@ -210,7 +230,11 @@
           "spin": 1.0
         }
       ],
-      "held": 5
+      "held": 5,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the left · Leave only the Anchor, third row, right."
+      ]
     },
     {
       "id": "puzzle.lms.7",
@@ -245,7 +269,11 @@
           "spin": 0.5
         }
       ],
-      "held": 10
+      "held": 10,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start in the middle · Leave only the Anchor, back left."
+      ]
     },
     {
       "id": "puzzle.lms.8",
@@ -280,7 +308,11 @@
           "spin": -1.0
         }
       ],
-      "held": 7
+      "held": 7,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the right · Leave only the Anchor, back row, left of centre."
+      ]
     },
     {
       "id": "puzzle.lms.9",
@@ -315,7 +347,11 @@
           "spin": -1.0
         }
       ],
-      "held": 6
+      "held": 6,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the right · Leave only the Anchor, back row, right of centre."
+      ]
     },
     {
       "id": "puzzle.lms.10",
