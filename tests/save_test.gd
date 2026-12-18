@@ -42,6 +42,7 @@ static func _player_data(failures: Array[String]) -> void:
 	var career: Dictionary = CareerProfile.fresh()
 	career.attempts = 4
 	career.first_clears = {"rival.surveyor": {"attempt": 2}}
+	career.puzzles = {"puzzle.lms.10": {"medal": "silver", "best": 1200}} # W20-20: medals travel with the export
 	store.write("career", career)
 	store.write("attempt", {"attempt": 4, "phase": "aim"})
 	var settings := FileAccess.open(here.path_join("settings.json"), FileAccess.WRITE)
@@ -54,6 +55,8 @@ static func _player_data(failures: Array[String]) -> void:
 	var parsed: Dictionary = PlayerData.parse(text, other)
 	_expect(parsed.ok and int(parsed.career.attempts) == 4 and int(parsed.attempt.attempt) == 4 and is_equal_approx(float(parsed.settings.sensitivity), 1.4),
 		"an export reads back whole: Career, run, settings", failures)
+	var medal: Dictionary = parsed.career.get("puzzles", {}).get("puzzle.lms.10", {}) if parsed.ok else {}
+	_expect(medal.get("medal") == "silver" and int(medal.get("best", 0)) == 1200, "W20-20: puzzle medals travel with Export Player Data", failures)
 	_expect(PlayerData.apply(parsed, other, there).is_empty() and int(other.read("career").payload.attempts) == 4 and other.read("attempt").ok
 		and is_equal_approx(float(JSON.parse_string(FileAccess.get_file_as_string(there.path_join("settings.json"))).sensitivity), 1.4), "an import replaces the Career, run and settings", failures)
 	for bad in ["", "not json", "{\"format\": \"other\"}", JSON.stringify({"format": PlayerData.FORMAT, "version": 1}),

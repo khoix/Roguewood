@@ -108,7 +108,7 @@ func _run() -> void:
 		quit(1)
 		return
 	_check(lab.puzzle.best == 600 and lab.next_rack.text == "Try Again" and lab.puzzle.hint_button.visible
-		and not lab.puzzle.hint.visible, "a Clean strike falls short and offers a hint")
+		and not lab.puzzle.hint.visible and not scene.career.get("puzzles", {}).has("puzzle.lms.10"), "a Clean strike falls short and offers a hint (and no medal)")
 	await _show("short_wide", LANDSCAPE)
 	await _show("short", PORTRAIT)
 	await _focus_accept(lab.puzzle.hint_button)
@@ -125,6 +125,9 @@ func _run() -> void:
 	_check(second.roll_result.fallen_positions == [1, 9], "only the Anchor stands")
 	await _wait_for(func(): return lab.state == "frame_done", "puzzle finishes", ROLL_FRAMES)
 	_check(lab.division.match_score == 1200 and lab.puzzle.best == 1200 and not lab.puzzle.hint_button.visible, "verified solution banks 1200")
+	var medal: Dictionary = scene.career.get("puzzles", {}).get("puzzle.lms.10", {})
+	_check(medal.get("medal") == "silver" and int(medal.get("best", 0)) == 1200 and scene.store.read("career").payload.get("puzzles", {}).has("puzzle.lms.10"),
+		"W20-20: the solve's silver medal is kept in the saved Career (%s)" % str(medal))
 	await _show("solved", PORTRAIT)
 	_check(lab.panels.slip_total.text == "1200", "the slip excludes points from the previous try")
 	await _show("solved_wide", LANDSCAPE)
@@ -145,8 +148,12 @@ func _run() -> void:
 	await _action("ui_right") # one turn right: the House League again
 	await _wait_for(func(): return not scene.carousel.sliding() and scene.carousel.selected == 0, "the House League's card")
 	_check(scene.enter.text == "New Run" and scene.kit.visible, "W19-13h: the House card brings back Kit and New Run")
-	_check(scene.content.id == "house" and scene.career == career and scene.continue_button.visible
-		and files == [FileAccess.get_sha256(scene.store.path("attempt")), FileAccess.get_sha256(scene.store.path("career"))],
-		"House and Career saves unchanged")
+	# W20-20 (owner, 2026-12-18: medals "travel with Export Player Data"): the puzzle's
+	# medal is the one thing it adds to the Career; the House run's save is untouched.
+	var after: Dictionary = scene.career.duplicate(true)
+	after.puzzles = career.get("puzzles", {})
+	_check(scene.content.id == "house" and after == career and scene.continue_button.visible
+		and files[0] == FileAccess.get_sha256(scene.store.path("attempt")),
+		"House save unchanged, and the Career only by the puzzle's medal")
 	if failures.is_empty(): print("ROGUEWOOD_JPUZZLE_OK")
 	quit(0 if failures.is_empty() else 1)
