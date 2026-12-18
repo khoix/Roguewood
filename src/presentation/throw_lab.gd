@@ -3097,7 +3097,10 @@ func _layout_resolution() -> void:
 	if compact != _compact:
 		_compact = compact
 		chrome_compact_changed.emit(compact)
-	hud.layout_regions(regions.top_bar, regions.bubble, portrait and not compact, compact, MatchPanels.menu_rect(size).end.y + 8.0, MatchPanels.menu_room(size))
+	# W20-22 play notes (owner, 2026-12-18: "The retry button is blocking text"): a
+	# puzzle's Retry sits left of the menu button, so the bar keeps room for both.
+	var room := MatchPanels.menu_room(size) + (MatchPanels.menu_rect(size).size.x + 8.0 if puzzle != null else 0.0)
+	hud.layout_regions(regions.top_bar, regions.bubble, portrait and not compact, compact, MatchPanels.menu_rect(size).end.y + 8.0, room)
 	panels.rail_hidden = state == "frame_done" # the hand and the review take its place
 	panels.apply(regions, state not in ["shop", "intro", "division_over"])
 	panels.hand_toggle.text = "Hand %d" % (card_hand.buttons.size() if card_hand else 0)
