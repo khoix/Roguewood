@@ -164,4 +164,13 @@ func _landscape() -> void:
 	_check(view.visible and view.get_viewport_rect().encloses(sheet) and not view.body.vertical, "landscape: the sheet fits the screen, the map beside its notes (%s)" % str(sheet))
 	_centred(view, "landscape")
 	await _capture("ui61_landscape")
+	# E18-C41: Foundry's two lanes in landscape too (the style rule).
+	view.open(view.spec(LaneSpec.ROLLING_MILL, {}, "Rolling Mill", "From 15 to 45 ft the lane is grooved steel: A ball with little side spin drops into the nearest groove and rides it. A curve hops the grooves."))
+	for i in 3: await process_frame
+	_centred(view, "Rolling Mill, landscape")
+	await _capture("ui61_mill_landscape")
+	view.open(view.spec(LaneSpec.SLAG_HEAP, {}, "Slag Heap", "Lumps of cooled slag lie between 20 and 40 ft: A ball that rolls over one is knocked aside, a heavier ball less.", [], LaneSpec.slag_lumps(41)))
+	for i in 3: await process_frame
+	_centred(view, "Slag Heap, landscape")
+	await _capture("ui61_slag_landscape")
 	await _tap(view.close_button)

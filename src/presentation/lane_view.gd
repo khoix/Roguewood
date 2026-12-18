@@ -66,7 +66,7 @@ static func spec(condition: String, rules: Dictionary, name: String, text: Strin
 			"label": "Warped · %d–%d ft\nPushes it right →" % [_ft(Lane.WARP_START_F), _ft(Lane.WARP_END_F)]})
 	if condition == Lane.INLAY:
 		out.zones.append({"kind": "inlay", "from": 0.0, "to": Lane.INLAY_END_F, "half_width": Lane.INLAY_HALF_WIDTH,
-			"label": "Brass Inlay · 0–%d ft\nNo hook on the strip" % _ft(Lane.INLAY_END_F)})
+			"label": "Inlay · 0–%d ft\nNo hook on the strip" % _ft(Lane.INLAY_END_F)})
 	if condition == Lane.CROWNED:
 		out.zones.append({"kind": "crown", "from": Lane.CROWN_START_F, "to": Lane.CROWN_END_F,
 			"label": "Crowned · %d–%d ft\nPushes it outward" % [_ft(Lane.CROWN_START_F), _ft(Lane.CROWN_END_F)]})
@@ -78,10 +78,10 @@ static func spec(condition: String, rules: Dictionary, name: String, text: Strin
 			"label": ("Ghost · %d–%d ft\nDrawn to the last line" if not ghost_path.is_empty() else "Ghost · %d–%d ft\nNo line yet") % [_ft(Lane.GHOST_START_F), _ft(Lane.GHOST_END_F)]})
 	if condition == Lane.ROLLING_MILL:
 		out.zones.append({"kind": "mill", "from": Lane.MILL_START_F, "to": Lane.MILL_END_F, "grooves": Lane.grooves(),
-			"label": "Rolling Mill · %d–%d ft\nGrooves hold it straight" % [_ft(Lane.MILL_START_F), _ft(Lane.MILL_END_F)]})
+			"label": "Mill · %d–%d ft\nGrooves steer it" % [_ft(Lane.MILL_START_F), _ft(Lane.MILL_END_F)]})
 	if condition == Lane.SLAG_HEAP:
 		out.zones.append({"kind": "slag", "from": Lane.SLAG_START_F, "to": Lane.SLAG_END_F, "lumps": slag.duplicate(true),
-			"label": "Slag Heap · %d–%d ft\nLumps knock it aside" % [_ft(Lane.SLAG_START_F), _ft(Lane.SLAG_END_F)]})
+			"label": "Slag · %d–%d ft\nKnocks it aside" % [_ft(Lane.SLAG_START_F), _ft(Lane.SLAG_END_F)]})
 	return out
 
 static func _ft(metres: float) -> int:
