@@ -395,9 +395,11 @@ func _ready() -> void:
 	assist_panel.preview_changed.connect(_assist_preview)
 	add_child(assist_panel)
 	if content.has("puzzle_record"):
-		var errors: Array[String] = run.place("charm.lone_survivor", 0, "charm:new")
-		if not errors.is_empty(): push_error("Puzzle setup: " + str(errors))
+		for charm in content.get("puzzle", {}).get("charms", ["charm.lone_survivor"]): # W20-20: the puzzle's own
+			var errors: Array[String] = run.place(String(charm), 0, "charm:new")
+			if not errors.is_empty(): push_error("Puzzle setup: " + str(errors))
 		puzzle = AnchorPuzzle.new()
+		puzzle.puzzle = content.get("puzzle", {})
 		add_child(puzzle)
 		puzzle.load_record(content.puzzle_record)
 		# Reach the verified +0.11 line with keyboard controls.
@@ -1534,7 +1536,7 @@ func _frame_done() -> void:
 	next_rack.text = "Next Rack"
 	if division.match_over() and practice_lane():
 		if puzzle != null:
-			puzzle.finish(int(division.match_score))
+			puzzle.finish(int(division.match_score), frame_reports[-1].knockdown_log.standing if not frame_reports.is_empty() else [])
 			next_rack.text = "Try Again"
 		else:
 			_practice_games.append(int(division.match_score))
@@ -2875,7 +2877,7 @@ func _refresh_hud() -> void:
 	if puzzle != null:
 		view.title = "Leave One Standing"
 		view.short_title = view.title
-		view.score = "%s / %s" % [ScoreLog._n(shown), ScoreLog._n(AnchorPuzzle.GOAL)]
+		view.score = "%s / %s" % [ScoreLog._n(shown), ScoreLog._n(puzzle.goal())]
 		view.frames = "Try %d · Roll %d" % [match_number, roll_index]
 		view.text = "%s · %s · %s" % [view.title, view.score, view.frames]
 	elif practice_lane():

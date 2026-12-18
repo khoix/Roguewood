@@ -23,6 +23,8 @@ extends RefCounted
 ##                  last_win}: discovered items and their history
 ##   tracked        up to three objective ids the player follows (E16; optional,
 ##                  added by normalized(); empty means the first three open goals)
+##   puzzles        puzzle id -> {medal, best}: Puzzle Challenge's best medal and
+##                  best score (W20-20; optional within schema 2, like tracked)
 ##
 ## Every award is banked the moment it is earned, before the attempt snapshot
 ## records the step that earned it, and every update is idempotent: a gate is held
@@ -40,7 +42,7 @@ const CROWN_JEWELS := ["pin.ruby", "pin.gold", "pin.throne"] # E18-C33: Crown Je
 
 static func fresh() -> Dictionary:
 	return {"first_clears": {}, "unlocked": [], "awards": {}, "intros_seen": {}, "attempts": 0, "championships": {},
-		"mastery": {}, "totals": {}, "tally": {}, "records": {}, "items": {}, "tracked": [], "tutorial": {}}
+		"mastery": {}, "totals": {}, "tally": {}, "records": {}, "items": {}, "tracked": [], "tutorial": {}, "puzzles": {}}
 
 ## Fills missing keys (and drops unknown ones) so older in-memory records fit.
 static func normalized(data: Dictionary) -> Dictionary:
@@ -64,7 +66,7 @@ static func validate(data: Variant) -> Array[String]:
 		errors.append("not a record")
 		return errors
 	for key in fresh():
-		if not data.has(key) and key not in ["tracked", "tutorial"]: # both arrived within schema 2 (E16, UI-13)
+		if not data.has(key) and key not in ["tracked", "tutorial", "puzzles"]: # all arrived within schema 2 (E16, UI-13, W20-20)
 			errors.append("missing " + key)
 	return errors
 
@@ -76,6 +78,23 @@ static func unknown_ids(career: Dictionary, graph: Dictionary) -> Array:
 		if not graph.get("gates", {}).has(gate):
 			out.append(gate)
 	return out
+
+## W20-20: a solved puzzle. Keeps the best medal and the best score (each may come
+## from a different try); returns true when either improved. Practice never matters
+## here: puzzles are played on Practice's lane but their medals are the Career's.
+static func record_puzzle(career: Dictionary, puzzle_id: String, medal: String, score: int) -> bool:
+	if medal not in ["bronze", "silver", "gold"]:
+		return false
+	if not career.has("puzzles"):
+		career.puzzles = {}
+	var entry: Dictionary = career.puzzles.get(puzzle_id, {"medal": "", "best": 0})
+	var order := ["", "bronze", "silver", "gold"]
+	var better_medal: bool = order.find(medal) > order.find(String(entry.get("medal", "")))
+	var better_score: bool = score > int(entry.get("best", 0))
+	if not better_medal and not better_score:
+		return false
+	career.puzzles[puzzle_id] = {"medal": medal if better_medal else String(entry.medal), "best": maxi(score, int(entry.get("best", 0)))}
+	return true
 
 ## Begins an attempt: returns its uid. Counting starts with its first banked frame.
 static func begin_attempt(career: Dictionary) -> int:

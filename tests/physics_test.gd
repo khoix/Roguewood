@@ -6,6 +6,9 @@ extends RefCounted
 const Contracts = preload("res://src/contracts/contracts.gd")
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const LaneWorld = preload("res://src/simulation/lane_world.gd")
+const Mapper = preload("res://src/input/launch_mapper.gd")
+const ItemPhysics = preload("res://src/simulation/item_physics.gd")
+const Puzzles = preload("res://src/rules/puzzles.gd")
 const FIXTURES := "res://content/fixtures/throws/lab_throws.json"
 const REPEATS := 3
 const CONCURRENT := 10
@@ -121,6 +124,7 @@ func run(tree: SceneTree, report_path: String) -> Array[String]:
 	await _phasing(tree, fixtures)
 	await _floating(tree, fixtures)
 	await _cards(tree, fixtures)
+	await _puzzles(tree)
 	var report := {"engine": Engine.get_version_info().string, "physics_engine": ProjectSettings.get_setting("physics/3d/physics_engine"),
 		"ticks_per_second": Engine.physics_ticks_per_second, "simulations": results.size(), "elapsed_ms": Time.get_ticks_msec() - started,
 		"sensitivity": {"start_x_delta": 0.002, "nudged": nudged, "changed_outcome": changed},
@@ -567,3 +571,60 @@ func _check_report(fixture: Dictionary, report: Dictionary) -> void:
 		_check(report.knockdown_log.gutter == expect.gutter, "%s gutter=%s" % [id, str(expect.gutter)])
 	for knockdown in report.knockdown_log.knockdowns:
 		_check(knockdown.cause != "environment", "%s pin %d fell without a recorded cause" % [id, knockdown.position])
+
+## W20-20: every puzzle's recorded solution, replayed through real worlds as the lab
+## plays it (Assist controls, the puzzle's rack, survivors carried roll to roll):
+## no pattern pin falls on the way and exactly the pattern stands at the end. Then
+## its last throw nudged one Assist step each way: at least the recorded `held` of
+## the ten still leave the pattern (W20-21's measure). These runs stay out of the digest.
+func _puzzles(tree: SceneTree) -> void:
+	var catalogue: Dictionary = load("res://src/rules/content_set.gd").load_set("practice").catalogue
+	var all: Array = Puzzles.load_all()
+	var racks := {}
+	var profiles := {}
+	var broken := {}
+	var deepest := 0
+	for puzzle in all:
+		racks[puzzle.id] = Lane.fresh_rack()
+		var pins := {}
+		var listed: Array = Puzzles.pins(puzzle)
+		for spot in range(1, 11): pins[spot] = listed[spot - 1]
+		profiles[puzzle.id] = ItemPhysics.profiles(catalogue, pins)
+		deepest = maxi(deepest, puzzle.solution.size())
+	for depth in deepest:
+		var jobs: Array = []
+		for puzzle in all:
+			if depth < puzzle.solution.size() and not broken.has(puzzle.id):
+				if depth == puzzle.solution.size() - 1:
+					_nudges(jobs, puzzle, racks[puzzle.id], profiles[puzzle.id], depth + 1)
+				jobs.append(["puzzle.%s#%d" % [puzzle.id, depth + 1], racks[puzzle.id], Mapper.from_controls(puzzle.solution[depth], puzzle.id, depth + 1), 0, {}, "lane.house", profiles[puzzle.id]])
+		await _run_jobs(tree, jobs)
+		for puzzle in all:
+			var key := "puzzle.%s#%d" % [puzzle.id, depth + 1]
+			if not results.has(key): continue
+			var standing: Array = results[key].knockdown_log.standing.duplicate()
+			if puzzle.pattern.any(func(spot): return int(spot) not in standing):
+				broken[puzzle.id] = true
+				_check(false, "W20-20: %s's roll %d keeps its pattern standing (%s)" % [puzzle.id, depth + 1, str(standing)])
+			racks[puzzle.id] = results[key].rack_after
+			if depth == puzzle.solution.size() - 1:
+				standing.sort()
+				_check(standing == puzzle.pattern.map(func(s): return int(s)), "W20-20: %s's solution leaves exactly %s (%s)" % [puzzle.id, str(puzzle.pattern), str(standing)])
+				var held := 0
+				for n in 10:
+					var left: Array = results.get("puzzle.%s~%d" % [puzzle.id, n], {}).get("knockdown_log", {}).get("standing", []).duplicate()
+					left.sort()
+					if left == standing: held += 1
+				_check(held >= int(puzzle.get("held", 0)), "W20-20: %s's line holds %d of 10 nudges (recorded %d)" % [puzzle.id, held, int(puzzle.get("held", 0))])
+				print("PHYSICS puzzle %s leaves %s; holds %d of 10 nudges" % [puzzle.id, str(standing), held])
+
+## Ten nudges of a throw (W20-21's tolerance): position 0.01 and 0.05, aim 0.25°,
+## power 0.05, spin 0.25, each way.
+func _nudges(jobs: Array, puzzle: Dictionary, rack: Dictionary, profile: Dictionary, roll: int) -> void:
+	var n := 0
+	for step in [["start_x", 0.01], ["start_x", 0.05], ["angle_deg", 0.25], ["power", 0.05], ["spin", 0.25]]:
+		for sign in [-1.0, 1.0]:
+			var controls: Dictionary = puzzle.solution[roll - 1].duplicate()
+			controls[step[0]] = float(controls[step[0]]) + sign * float(step[1])
+			jobs.append(["puzzle.%s~%d" % [puzzle.id, n], rack, Mapper.from_controls(controls, puzzle.id + "~", roll), 0, {}, "lane.house", profile])
+			n += 1
