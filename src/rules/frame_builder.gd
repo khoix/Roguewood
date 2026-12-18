@@ -55,9 +55,12 @@ static func first_fallen(knockdown_log: Dictionary) -> int:
 
 ## E18-C35: a roll's pins in knockdown order (`order`), and those the ball knocked down
 ## directly (`direct`), in that order; only pins the result counts as fallen.
-static func knockdown_order(knockdown_log: Dictionary, fallen: Array, direct_only: bool = false) -> Array:
+## E18-C42: `relays` are the rack spots of pins whose topples count as the ball's own
+## (`relays_direct`, the Detonator Pin): with direct_only, a pin one of them toppled joins.
+static func knockdown_order(knockdown_log: Dictionary, fallen: Array, direct_only: bool = false, relays: Array = []) -> Array:
 	var counted := fallen.map(func(p): return int(p))
-	var entries: Array = knockdown_log.get("knockdowns", []).filter(func(e): return int(e.position) in counted and (not direct_only or e.cause == "ball"))
+	var entries: Array = knockdown_log.get("knockdowns", []).filter(func(e): return int(e.position) in counted and (not direct_only or e.cause == "ball"
+		or (e.cause == "pin" and int(e.get("source_position", 0)) in relays)))
 	entries.sort_custom(func(a, b): return int(a.sequence) < int(b.sequence))
 	var out: Array = []
 	for entry in entries:
@@ -88,6 +91,8 @@ static func last_fallen(knockdown_log: Dictionary) -> int:
 ## neighbour). Its effects join that pin's too, named after the modification in the log.
 ## A link without such a modification at its spot does nothing (Rust takes the
 ## modifications away); a link to a spot that is not a neighbour is an error.
+## E18-C42 (W20-5): the loadout may also carry `heat` (the run's rolls in a row with a
+## heat item before this frame) and `pin_charge` (position -> the store a pin holds).
 static func _spread(loadout: Dictionary, catalogue: Dictionary, pins: Array, owners: Dictionary, errors: Array[String]) -> void:
 	var links: Dictionary = loadout.get("pin_mod_links", {})
 	var pin_mods: Dictionary = loadout.get("pin_mods", {})
@@ -115,12 +120,49 @@ static func _spread(loadout: Dictionary, catalogue: Dictionary, pins: Array, own
 				for _e in mod.effects:
 					owners["pin:%d" % to].append(mod.id)
 
+## E18-C42 (the Rivet): a pin modification with `rivet` and a chosen neighbour (its
+## link) holds the two pins together: when exactly one of them fell this frame, the other
+## falls at the frame's end, added to the last roll's `fallen_positions`, the end of its
+## `order` and its `riveted`. Never `direct`. A rivet pulled down can pull its own partner
+## (a chain); links are read by spot, so the result does not depend on save order.
+static func _rivet(loadout: Dictionary, catalogue: Dictionary, rolls: Array) -> void:
+	var links: Dictionary = loadout.get("pin_mod_links", {})
+	var pin_mods: Dictionary = loadout.get("pin_mods", {})
+	var pairs: Array = []
+	var spots: Array = links.keys().map(func(k): return int(k))
+	spots.sort()
+	for from in spots:
+		var to := int(links.get(from, links.get(str(from), 0)))
+		var mod := item(catalogue, String(pin_mods.get(from, pin_mods.get(str(from), ""))))
+		if bool(mod.get("rivet", false)) and to in Rules.NEIGHBOURS.get(from, []):
+			pairs.append([from, to])
+	if pairs.is_empty():
+		return
+	var down := {}
+	for roll in rolls:
+		for p in roll.fallen_positions:
+			down[int(p)] = true
+	var last: Dictionary = rolls[-1]
+	var pulled := true
+	while pulled:
+		pulled = false
+		for pair in pairs:
+			if down.has(pair[0]) == down.has(pair[1]):
+				continue
+			var other: int = pair[1] if down.has(pair[0]) else pair[0]
+			down[other] = true
+			last.fallen_positions.append(other)
+			last["order"] = last.get("order", []) + [other]
+			last["riveted"] = last.get("riveted", []) + [other]
+			pulled = true
+
 static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, extras: Dictionary = {}, context: Dictionary = {}) -> Dictionary:
 	var errors: Array[String] = []
 	if not is_complete(reports, bool(context.get("single_roll", false))):
 		errors.append("frame is not complete")
 	var pins: Array = []
 	var owners := {}
+	var relays: Array = [] # E18-C42: spots whose pin's topples count as the ball's own
 	var pin_mods: Dictionary = loadout.get("pin_mods", {})
 	for position in range(1, 11):
 		var pin_id: String = loadout.pins.get(position, loadout.pins.get(str(position), ""))
@@ -143,6 +185,12 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		var pin_growth: Dictionary = loadout.get("pin_growth", {})
 		pins.append({"position": position, "item_id": pin.id, "effects": effects,
 			"growth": int(pin_growth.get(position, pin_growth.get(str(position), 0)))})
+		var pin_charge: Dictionary = loadout.get("pin_charge", {}) # E18-C42: the Boiler Pin's store
+		var stored := int(pin_charge.get(position, pin_charge.get(str(position), 0)))
+		if stored > 0:
+			pins[-1]["charge"] = stored
+		if bool(pin.get("relays_direct", false)): # E18-C42: the Detonator Pin
+			relays.append(position)
 		if not mod_id.is_empty():
 			pins[-1]["modified"] = true
 		# E18-C22: a pin that resists Dull Pins keeps its full Value.
@@ -150,6 +198,7 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 			pins[-1]["unscaled"] = true
 	_spread(loadout, catalogue, pins, owners, errors)
 	var rolls: Array = []
+	var heat := int(loadout.get("heat", 0)) # E18-C42: rolls in a row with a heat item
 	for report in reports:
 		var result: Dictionary = report.roll_result
 		if not Rules.trusted: # W19-12b
@@ -173,7 +222,20 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		rolls.append({"roll_index": int(result.roll_index), "ball_id": ball.id, "fallen_positions": result.fallen_positions.duplicate(),
 			"accuracy": result.accuracy, "effects": effects, "first_direct": first_direct(report.knockdown_log), "last_fallen": last_fallen(report.knockdown_log), "first_fallen": first_fallen(report.knockdown_log),
 			"curved": Lane.is_curved(float(report.launch.spin)),
-			"order": knockdown_order(report.knockdown_log, result.fallen_positions), "direct": knockdown_order(report.knockdown_log, result.fallen_positions, true)})
+			"order": knockdown_order(report.knockdown_log, result.fallen_positions), "direct": knockdown_order(report.knockdown_log, result.fallen_positions, true, relays)})
+		# E18-C42: heat. A roll thrown with a heat item (the ball, its modification or a
+		# tactical card; `heat` is its overheat limit) counts one more in a row; reaching
+		# the lowest limit overheats it and the count starts again. Any other roll ends it.
+		var limits: Array = [ball] + extras.get(int(result.roll_index), []).map(func(id): return item(catalogue, id))
+		limits = limits.filter(func(i): return int(i.get("heat", 0)) > 0).map(func(i): return int(i.heat))
+		if limits.is_empty():
+			heat = 0
+		else:
+			heat += 1
+			rolls[-1]["heat"] = heat
+			if heat >= limits.min():
+				rolls[-1]["overheat"] = true
+				heat = 0
 		# E18-C22: the thrown card's growth (the modifications it has carried).
 		var roll_growth: Dictionary = loadout.get("roll_growth", {})
 		var grown := int(roll_growth.get(int(result.roll_index), roll_growth.get(str(int(result.roll_index)), 0)))
@@ -185,6 +247,8 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		# E18-C25: a roll thrown with a ball modification (for `unmodified`).
 		if extras.get(int(result.roll_index), []).any(func(id): return String(item(catalogue, id).get("category", "")) == "ball_mod"):
 			rolls[-1]["modified"] = true
+	if errors.is_empty() and not rolls.is_empty():
+		_rivet(loadout, catalogue, rolls)
 	var charms: Array = []
 	var charm_growth: Array = loadout.get("charm_growth", [])
 	for i in loadout.charms.size():
@@ -210,7 +274,12 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		frame_context["pin_value_scale"] = float(context.pin_value_scale)
 	if not context.get("rival_rules", []).is_empty():
 		frame_context["rival_rules"] = context.rival_rules.duplicate()
-	for key in ["single_roll", "first_pin_required", "silence", "charm_freeze", "fading", "direct_only"]: # E18-C29: One and Done, Court Order; E18-C34: Spectral's; E18-C41: Blast Doors
+	# E18-C42: this match's earlier banks, the kind of match, and a bank floor already used.
+	if not context.get("match_banks", []).is_empty():
+		frame_context["match_banks"] = Array(context.match_banks).map(func(b): return int(b))
+	if not String(context.get("match_kind", "")).is_empty():
+		frame_context["match_kind"] = String(context.match_kind)
+	for key in ["single_roll", "first_pin_required", "silence", "charm_freeze", "fading", "direct_only", "floor_used"]: # E18-C29: One and Done, Court Order; E18-C34: Spectral's; E18-C41: Blast Doors; E18-C42: a bank floor
 		if bool(context.get(key, false)):
 			frame_context[key] = true
 	if context.has("mult_cap"): # E18-C29: Mult Cap

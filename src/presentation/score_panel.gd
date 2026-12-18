@@ -338,7 +338,7 @@ func _fit_log() -> void:
 static func _chain_icon(step: Dictionary) -> String:
 	var text := String(step.get("text", ""))
 	match String(step.get("phase", "")):
-		"category", "fallen": return "pin"
+		"category", "fallen", "linked": return "pin" # E18-C42: a rivet's pin
 		"bank": return "value"
 		"accuracy": return "mult" if text.ends_with("Mult") else "value" # BAL-1: a clean release adds Value
 	if text.contains("+$") or text.contains(" $"): return "money"

@@ -157,7 +157,11 @@ static func _in_enum(value: Variant, options: Array) -> bool:
 ## first-direct-pin retrigger, match-end growth and item physics profiles; a v1
 ## catalogue may use none of them.
 const V2_TRIGGERS := ["match_end", "sold"]
-const V2_OPS := ["retrigger", "transform", "copy_right", "copy_neighbour", "copy_left", "retrigger_bonus", "copy_previous"]
+const V2_OPS := ["retrigger", "transform", "copy_right", "copy_neighbour", "copy_left", "retrigger_bonus", "copy_previous", "toppled_value", "crack", "charge", "bank_floor"]
+## E18-C42 (W20-5): Foundry's item keys and each new op's owners, trigger and whole range.
+const FOUNDRY_KEYS := ["relays_direct", "uncrackable", "rivet", "heat"]
+const SHAPED := {"toppled_value": [THROWN, "ball", 0, 99], "crack": [["pin", "pin_mod"], "fallen", 1, 100],
+	"charge": [["pin", "pin_mod"], "standing", 1, 1000000], "bank_floor": [["charm"], "charm", 1, 100]}
 ## E18-C35: a retrigger's owner and its targets (the first is the default): what is
 ## thrown (ball, ball modification, tactical card) on "ball", a pin or its modification
 ## on "fallen" (the next pin down), a Charm on "charm".
@@ -170,7 +174,7 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 	var ids := {}
 	for item in items:
 		if version < 2:
-			var uses_v2: bool = item.has("physics") or item.has("reach") or item.has("resists") or item.has("mends") or item.effects.any(func(e): return e.has("condition") or e.has("per") or e.op in V2_OPS or e.trigger in V2_TRIGGERS)
+			var uses_v2: bool = item.has("physics") or item.has("reach") or item.has("resists") or item.has("mends") or FOUNDRY_KEYS.any(func(k): return item.has(k)) or item.effects.any(func(e): return e.has("condition") or e.has("per") or e.op in V2_OPS or e.trigger in V2_TRIGGERS)
 			if uses_v2: errors.append(item.id + ": conditions, scaling, retriggers, growth and physics need catalogue v2")
 		if item.has("physics"):
 			# E18-C14: a ball modification may carry what it brings to its ball's roll;
@@ -209,6 +213,14 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			elif item.mends == "neighbours" and (item.category != "pin_mod" or "boss_rule.rust" not in item.get("resists", [])):
 				errors.append(item.id + ": only a pin modification that resists Rust mends its neighbours'")
 			elif item.mends not in ["own", "neighbours"]: errors.append(item.id + ": mends is own or neighbours")
+		# E18-C42: relaying hits and never cracking are a pin's; a rivet is a reaching pin
+		# modification's (its chosen neighbour is the pin it holds); heat is what is thrown.
+		for key in ["relays_direct", "uncrackable"]:
+			if item.has(key) and (item.category != "pin" or item[key] != true): errors.append(item.id + ": %s is true on a pin" % key)
+		if item.has("rivet") and (item.category != "pin_mod" or item.rivet != true or item.get("reach", "") != "chosen_neighbour"):
+			errors.append(item.id + ": a rivet is a pin modification that reaches its chosen neighbour")
+		if item.has("heat") and (item.category not in THROWN or not (item.heat is float or item.heat is int) or item.heat != floor(item.heat) or item.heat < 2 or item.heat > 10):
+			errors.append(item.id + ": heat is what is thrown's overheat limit, 2-10 rolls in a row")
 		if item.effects.any(func(e): return e.op in ["copy_right", "copy_left"]) and (item.category != "charm" or item.effects.size() != 1):
 			errors.append(item.id + ": a copy is a Charm's only effect")
 		if ids.has(item.id): errors.append("Duplicate item ID: " + item.id)
@@ -237,6 +249,16 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 				errors.append(item.id + ": copy_previous is a pin's unscaled fallen effect of amount 1")
 			if effect.get("condition", {}).has("felled_roll") and (item.category not in ["pin", "pin_mod"] or effect.trigger != "fallen"):
 				errors.append(item.id + ": felled_roll belongs to a pin's fallen effects")
+			# E18-C42: Foundry's ops, each unscaled on its owners and trigger.
+			if SHAPED.has(effect.op):
+				var shape: Array = SHAPED[effect.op]
+				if item.category not in shape[0] or effect.trigger != shape[1] or effect.amount != floor(effect.amount) or effect.amount < shape[2] or effect.amount > shape[3] or effect.has("per"):
+					errors.append(item.id + ": %s is a whole %d-%d on the %s effect of a %s, unscaled" % [effect.op, shape[2], shape[3], shape[1], " or ".join(shape[0])])
+			if effect.get("condition", {}).has("felled_direct") and (item.category not in ["pin", "pin_mod"] or effect.trigger != "fallen"):
+				errors.append(item.id + ": felled_direct belongs to a pin's fallen effects")
+			var per_kind := String(effect.get("per", "")).get_slice(":", 0)
+			if per_kind == "charge" and item.category not in ["pin", "pin_mod"]: errors.append(item.id + ": charge counts a pin's own store")
+			if per_kind == "heat" and item.category not in THROWN: errors.append(item.id + ": heat counts what is thrown's rolls in a row")
 			if effect.has("per") and effect.op in ["multiply_mult", "lose_mult"]: errors.append(item.id + ": multipliers and Mult losses do not scale per count")
 			if effect.has("per") and effect.op == "payout" and not effect.has("per_max"): errors.append(item.id + ": a payout scales per count only with a cap (per_max)")
 			if (effect.has("per_every") or effect.has("per_max")) and not effect.has("per"): errors.append(item.id + ": per_every and per_max shape a per count")
@@ -256,7 +278,7 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 					errors.append(item.id + ": transforms into unknown pin " + str(into))
 			elif effect.has("into"):
 				errors.append(item.id + ": only a transform names an into pin")
-			if effect.has("per") and String(effect.per).contains(":") and not String(effect.per).begins_with("fallen_at:") and not ids.has(String(effect.per).get_slice(":", 1)) and not items.any(func(i): return i.id == String(effect.per).get_slice(":", 1)):
+			if effect.has("per") and String(effect.per).contains(":") and not String(effect.per).begins_with("fallen_at:") and not String(effect.per).begins_with("bank_streak:") and not ids.has(String(effect.per).get_slice(":", 1)) and not items.any(func(i): return i.id == String(effect.per).get_slice(":", 1)):
 				errors.append(item.id + ": scales by unknown item " + String(effect.per).get_slice(":", 1))
 			if effect.has("condition") and effect.trigger in ["after_bank", "match_end"]: errors.append(item.id + ": deferred effects are unconditional")
 			for rule in effect.get("condition", {}).get("rule", []):
