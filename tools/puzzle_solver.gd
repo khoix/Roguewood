@@ -13,7 +13,8 @@ extends SceneTree
 ## --charms=a,b scores lines with those Charms; --finish-frame throws a frame's second
 ## ball into the gutter (Last Man Standing). --replay="x,aim,power,spin;…" replays one
 ## line and scores it; with --around it counts how many one-step nudges of the line's
-## last throw still leave --pattern (docs/handoffs/W20-21.md).
+## last throw still leave --pattern. --sweep=N records every leave the grid reaches in
+## N rolls (docs/handoffs/W20-21.md).
 ## A throw is the Assist panel's own controls (position, aim, power, spin), so every
 ## line it prints can be entered by a player.
 const Lane = preload("res://src/simulation/lane_spec.gd")
@@ -77,6 +78,10 @@ func _run() -> void:
 	var out_path := ""
 	var replay: Array = []
 	var around := false
+	var discover := 0
+	var shard := 0
+	var shards := 1
+	var seeds := ""
 	for arg in OS.get_cmdline_user_args():
 		var key := arg.get_slice("=", 0)
 		var value := arg.trim_prefix(key + "=")
@@ -96,6 +101,9 @@ func _run() -> void:
 			"--finish-frame": finish_frame = true
 			"--around": around = true
 			"--min-rolls": min_rolls = int(value)
+			"--sweep": discover = int(value)
+			"--shard": shard = int(value.get_slice("/", 0)); shards = int(value.get_slice("/", 1))
+			"--seeds": seeds = value
 			"--charms": charms = Array(value.split(",", false))
 			"--replay": replay = Array(value.split(";")).map(func(t):
 				var v: PackedStringArray = t.split(",")
@@ -105,6 +113,13 @@ func _run() -> void:
 		for i in range(1, 11): wood[i] = "pin.wood"
 		racks.append(wood)
 	pattern.sort()
+	if discover > 0:
+		var found: Dictionary = await sweep(racks[0], discover, grid(grid_name), shard, shards, seeds)
+		print("PUZZLE_SWEEP leaves=%d sims=%d" % [found.size(), simulated])
+		if not out_path.is_empty():
+			FileAccess.open(out_path, FileAccess.WRITE).store_string(JSON.stringify(found.values(), "  "))
+		quit()
+		return
 	if not replay.is_empty() and around:
 		print("PUZZLE_AROUND ", JSON.stringify(await tolerance(racks[0], pattern, replay)))
 		quit()
@@ -250,6 +265,46 @@ func tolerance(pins: Dictionary, pattern: Array, line: Array) -> Dictionary:
 		standing.sort()
 		if standing == pattern: held.append(names[i])
 	return {"pattern": pattern, "nudged": jobs.size(), "held": held.size(), "which": held}
+
+## Every leave the grid reaches in `depth` rolls from a fresh rack: each distinct set
+## of standing spots with how many throws reach it on its last roll ("ways") and the
+## first line found. Roll 1 runs whole; deeper rolls expand the leaves of the roll
+## before, split across processes by --shard=i/n. --seeds=file starts from a
+## previous sweep's roll-1 leaves instead of rolling them again.
+func sweep(pins: Dictionary, depth: int, launches: Array, shard: int, shards: int, seeds_path: String) -> Dictionary:
+	var found := {}
+	var states: Array = []
+	if not seeds_path.is_empty():
+		for leave in JSON.parse_string(FileAccess.get_file_as_string(seeds_path)):
+			if leave.rolls == 1: states.append({"rack": leave.rack, "path": leave.line, "standing": leave.standing})
+	else:
+		states = [{"rack": Lane.fresh_rack(), "path": [], "standing": range(1, 11)}]
+	var start := 1 if seeds_path.is_empty() else 2
+	for d in range(start, depth + 1):
+		if d > 1:
+			states.sort_custom(func(a, b): return str(a.standing) < str(b.standing))
+			states = states.filter(func(st): return states.find(st) % shards == shard)
+		var jobs: Array = []
+		for state in states:
+			for controls in launches:
+				jobs.append({"state": state, "controls": controls})
+		var reports: Array = await _batch(jobs, pins, d)
+		var next := {}
+		for i in jobs.size():
+			var report: Dictionary = reports[i]
+			if report.is_empty() or bool(report.knockdown_log.gutter): continue
+			var standing: Array = report.knockdown_log.standing.duplicate()
+			standing.sort()
+			if standing.is_empty() or standing == jobs[i].state.standing: continue
+			var key := str(standing)
+			var path: Array = jobs[i].state.path.duplicate()
+			path.append(jobs[i].controls)
+			if not found.has(key):
+				found[key] = {"standing": standing, "rolls": d, "ways": 0, "line": path, "rack": report.rack_after}
+			if int(found[key].rolls) == d: found[key].ways += 1
+			if not next.has(key): next[key] = {"rack": report.rack_after, "path": path, "standing": standing}
+		states = next.values()
+	return found
 
 func _batch(jobs: Array, pins: Dictionary, roll_index: int) -> Array:
 	var reports: Array = []
