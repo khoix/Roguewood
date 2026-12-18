@@ -84,12 +84,20 @@ static func _knockdown_log(record: Dictionary, errors: Array[String]) -> void:
 				if source == 0 or source == position or depth < 2: errors.append("Pin knockdown needs another source pin and depth >= 2")
 			"environment":
 				if source != 0 or depth != 0: errors.append("Environment knockdown has no source or depth")
+			"blast": # W20-6 (E18-C43): from the pin at the blast's centre, or 0 for a point
+				if source == position or depth != 1 or not entry.has("blast"): errors.append("Blast knockdown is depth 1, names its blast, and is not its own source")
+		# W20-6: the blast a pin fell to (directly or through the pins it moved), one of the roll's.
+		if entry.has("blast") and int(entry.blast) > record.get("blasts", []).size(): errors.append("Knockdown names a blast the roll did not have")
+	for blast in record.get("blasts", []):
+		if int(blast.source_position) in blast.moved.map(func(p): return int(p)): errors.append("A blast does not move its own centre pin")
+		if blast.kind in ["contact", "fall", "chain"] and int(blast.source_position) == 0: errors.append("A blast at a pin names it")
+		if blast.kind == "gutter" and int(blast.source_position) != 0: errors.append("A blast beside the gutter has no centre pin")
 	for position in record.standing:
 		if seen.has(int(position)): errors.append("Pin both standing and credited: " + str(position))
 		seen[int(position)] = true
 	for entry in record.knockdowns:
 		if int(entry.source_position) > 0 and not seen.has(int(entry.source_position)): errors.append("Knockdown source pin was not racked")
-	if record.gutter and not record.knockdowns.is_empty(): errors.append("Gutter ball cannot credit pinfall")
+	if record.gutter and record.knockdowns.any(func(e): return not e.has("blast")): errors.append("Gutter ball cannot credit pinfall (only what a blast felled)")
 	if not record.gutter and not record.voided_positions.is_empty(): errors.append("Only a gutter ball voids pinfall")
 	for position in record.voided_positions:
 		if int(position) not in record.standing.map(func(p): return int(p)): errors.append("Voided pins are respotted standing")
@@ -180,11 +188,21 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			# E18-C14: a ball modification may carry what it brings to its ball's roll;
 			# E18-C17: a tactical card played with a throw may scale that roll's hook.
 			# W19-9a (E18-C40): a Charm's only physics is the Ouija Ball's auto_hook.
-			if item.category not in ["ball", "pin", "ball_mod", "consumable", "charm"]: errors.append(item.id + ": only balls, pins, ball modifications, tactical cards and Charms have physics profiles")
-			if item.category == "charm" and (item.physics.keys() != ["auto_hook"] or float(item.physics.auto_hook) <= 0.0 or float(item.physics.auto_hook) > 1.0):
-				errors.append(item.id + ": a Charm's physics is auto_hook alone, a spin above 0 and at most 1 (W19-9a)")
-			if item.category == "ball_mod" and item.physics.keys().any(func(k): return k not in ["gutter_rebound", "spin_response", "mass_scale", "drift_hold", "phase_first", "phase_roll"]):
-				errors.append(item.id + ": a ball modification's physics is gutter_rebound, spin_response, mass_scale, drift_hold or phasing (E18-C24, E18-C35)")
+			# W20-6 (E18-C43): a pin modification's weight (Lead Weight), and Chain Reaction's blast.
+			if item.category not in ["ball", "pin", "ball_mod", "pin_mod", "consumable", "charm"]: errors.append(item.id + ": only balls, pins, modifications, tactical cards and Charms have physics profiles")
+			if item.category == "charm" and item.physics.keys() != ["chain_blast"] and (item.physics.keys() != ["auto_hook"] or float(item.physics.auto_hook) <= 0.0 or float(item.physics.auto_hook) > 1.0):
+				errors.append(item.id + ": a Charm's physics is auto_hook alone, a spin above 0 and at most 1 (W19-9a), or chain_blast alone (E18-C43)")
+			if item.category == "pin_mod" and item.physics.keys() != ["mass_scale"]:
+				errors.append(item.id + ": a pin modification's physics is mass_scale alone (E18-C43)")
+			if item.category == "ball_mod" and item.physics.keys().any(func(k): return k not in ["gutter_rebound", "spin_response", "mass_scale", "drift_hold", "phase_first", "phase_roll", "gutter_burst"]):
+				errors.append(item.id + ": a ball modification's physics is gutter_rebound, spin_response, mass_scale, drift_hold, phasing or gutter_burst (E18-C24, E18-C35, E18-C43)")
+			# W20-6: a ball's speed, rack-following mass, blast at first contact and split; a
+			# pin's blast when it falls.
+			for key in ["speed_scale", "rack_mass", "contact_burst", "split"]:
+				if item.physics.has(key) and item.category != "ball": errors.append(item.id + ": %s belongs to a ball" % key)
+			if item.physics.has("burst") and item.category != "pin": errors.append(item.id + ": a blast when it falls belongs to a pin")
+			if item.physics.has("gutter_burst") and item.category != "ball_mod": errors.append(item.id + ": the blast beside the gutter belongs to a ball modification")
+			if item.physics.has("chain_blast") and item.category != "charm": errors.append(item.id + ": Chain Reaction's blast belongs to a Charm")
 			if item.physics.has("drift_hold") and item.category != "ball_mod": errors.append(item.id + ": the drift hold belongs to a ball modification")
 			if item.category == "consumable" and item.physics.keys().any(func(k): return k not in ["spin_response", "mass_scale", "oil_hold", "phase_first", "phase_roll", "float"]):
 				errors.append(item.id + ": a tactical card's physics is spin_response, mass_scale, oil_hold, phasing or float (E18-C27, E18-C35, W19-9a)")
@@ -256,10 +274,15 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 					errors.append(item.id + ": %s is a whole %d-%d on the %s effect of a %s, unscaled" % [effect.op, shape[2], shape[3], shape[1], " or ".join(shape[0])])
 			if effect.get("condition", {}).has("felled_direct") and (item.category not in ["pin", "pin_mod"] or effect.trigger != "fallen"):
 				errors.append(item.id + ": felled_direct belongs to a pin's fallen effects")
+			# W20-6 (E18-C43): a blast's pin, and a pin heavier than Wood, are a pin's facts.
+			if effect.get("condition", {}).has("felled_blast") and (item.category not in ["pin", "pin_mod"] or effect.trigger != "fallen"):
+				errors.append(item.id + ": felled_blast belongs to a pin's fallen effects")
+			if effect.get("condition", {}).has("heavy_pin") and item.category not in ["pin", "pin_mod"]:
+				errors.append(item.id + ": heavy_pin belongs to a pin's effects")
 			var per_kind := String(effect.get("per", "")).get_slice(":", 0)
 			if per_kind == "charge" and item.category not in ["pin", "pin_mod"]: errors.append(item.id + ": charge counts a pin's own store")
 			if per_kind == "heat" and item.category not in THROWN: errors.append(item.id + ": heat counts what is thrown's rolls in a row")
-			if effect.has("per") and effect.op in ["multiply_mult", "lose_mult"]: errors.append(item.id + ": multipliers and Mult losses do not scale per count")
+			if effect.has("per") and effect.op == "multiply_mult": errors.append(item.id + ": multipliers do not scale per count") # W20-6: a Mult loss may (Dead Weight)
 			if effect.has("per") and effect.op == "payout" and not effect.has("per_max"): errors.append(item.id + ": a payout scales per count only with a cap (per_max)")
 			if (effect.has("per_every") or effect.has("per_max")) and not effect.has("per"): errors.append(item.id + ": per_every and per_max shape a per count")
 			if String(effect.get("per", "")) == "fallen_roll" and item.category not in ["ball", "ball_mod", "consumable"]: errors.append(item.id + ": fallen_roll counts a roll's own pins (balls and what is thrown with them)")

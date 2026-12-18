@@ -7,6 +7,12 @@ extends RefCounted
 ## reverse (a head pin driven back tips past 45° after the 3-pin beside it).
 ## Gutter rule (USBC illegal pinfall): a ball that leaves the lane before touching
 ## any pin is a gutter ball; pins it disturbs are voided and respotted, not credited.
+## W20-6 (E18-C43): blasts. A standing pin a blast moves before anything else disturbed
+## it is the blast's (cause "blast", from the pin at the blast's centre or 0 for a point
+## beside the gutter, depth 1), and every pin it topples in turn keeps the blast's index
+## (`blast`, its lineage). A gutter ball's pinfall is voided except what a blast felled.
+## A split ball (the Splitter Ball): both halves are the roll's ball; the roll is a gutter
+## ball only when both leave the lane before either touches a pin.
 const Lane = preload("res://src/simulation/lane_spec.gd")
 
 const TICKS_PER_SECOND := 120
@@ -54,6 +60,13 @@ var left_side := false
 var _side_read := false
 var _rebound_side := 0.0
 var _grace := 0
+## W20-6: the pin the ball touched first (0 until it touches one; the lowest spot when it
+## meets two in one tick), whether the ball has split, and each half's leaving the lane.
+var first_ball_pin := 0
+var split := false
+var _out := [false, false]
+var _done := [false, false]
+var _stalls := [0, 0]
 
 func _init(standing_positions: Array, edge: float = Lane.LANE_HALF_WIDTH, rebounds: int = 0) -> void:
 	gutter_edge = edge
@@ -62,7 +75,7 @@ func _init(standing_positions: Array, edge: float = Lane.LANE_HALF_WIDTH, reboun
 		positions.append(int(position))
 	positions.sort()
 	for position in positions:
-		pins[position] = {"cause": "", "source": 0, "depth": 0, "fallen": false, "reason": "", "tick": -1, "tilt": 0.0, "struck": -1}
+		pins[position] = {"cause": "", "source": 0, "depth": 0, "fallen": false, "reason": "", "tick": -1, "tilt": 0.0, "struck": -1, "blast": 0}
 
 ## observation = {"ball": {x, y, f, speed}, "pins": {position: {tilt, x, y, f, linear, angular, contacts}}}
 ## contacts lists "ball", other rack positions (int) or "static". Returns true once finished.
@@ -72,8 +85,15 @@ func step(observation: Dictionary) -> bool:
 	tick += 1
 	for position in positions:
 		if "ball" in observation.pins[position].contacts:
+			if not ball_touched_pins:
+				first_ball_pin = position
 			ball_touched_pins = true
-	_track_ball(observation.ball)
+	if split:
+		_track_half(0, observation.ball)
+		_track_half(1, observation.second)
+		ball_done = _done[0] and _done[1]
+	else:
+		_track_ball(observation.ball)
 	var disturbed := {}
 	for position in positions:
 		if pins[position].depth > 0:
@@ -123,6 +143,56 @@ func _track_ball(ball: Dictionary) -> void:
 	if f > Lane.PIT_F + Lane.BALL_RADIUS or float(ball.y) < -0.15 or _stalled >= BALL_STALL_TICKS:
 		ball_done = true
 
+## W20-6: after the split, each half (0: the ball, 1: the second half). A half that leaves
+## the lane before either touches a pin is out (the ball may still rebound once); when both
+## are, the roll is a gutter ball. The target and left-side lines stay the first half's.
+func _track_half(half: int, ball: Dictionary) -> void:
+	var x := float(ball.x)
+	var f := float(ball.f)
+	if half == 0:
+		_grace = maxi(_grace - 1, 0)
+	if not ball_touched_pins and not gutter and not _out[half] and f > 0.0 and f < Lane.PIT_F and absf(x) > gutter_edge and (half == 1 or _grace == 0):
+		if half == 0 and rebounds_left > 0:
+			rebounds_left -= 1
+			rebounded = true
+			_rebound_side = signf(x)
+			_grace = REBOUND_GRACE
+		else:
+			_out[half] = true
+			gutter = _out[0] and _out[1]
+	if half == 0:
+		if _last_ball != null and not target_crossed and _last_ball.f < Lane.TARGET_PLANE_F and f >= Lane.TARGET_PLANE_F:
+			target_crossed = true
+			target_offset_m = lerpf(_last_ball.x, x, (Lane.TARGET_PLANE_F - _last_ball.f) / (f - _last_ball.f))
+		if _last_ball != null and not _side_read and _last_ball.f < Lane.TWO_TONE_LEFT_END_F and f >= Lane.TWO_TONE_LEFT_END_F:
+			_side_read = true
+			left_side = lerpf(_last_ball.x, x, (Lane.TWO_TONE_LEFT_END_F - _last_ball.f) / (f - _last_ball.f)) < 0.0 and not gutter
+		_last_ball = {"x": x, "f": f}
+	_stalls[half] = _stalls[half] + 1 if float(ball.speed) < 0.05 else 0
+	if f > Lane.PIT_F + Lane.BALL_RADIUS or float(ball.y) < -0.15 or _stalls[half] >= BALL_STALL_TICKS:
+		_done[half] = true
+
+## W20-6: the ball split in two (LaneWorld, at its line). Before it, the ball was on the lane.
+func split_ball() -> void:
+	split = true
+	_stalls[0] = _stalled
+
+## W20-6: a blast (its 1-based index this roll) moved these standing pins away from its
+## centre: a pin nothing has disturbed yet is the blast's. `source` is the pin at the
+## centre (0: a point beside the gutter). The pins' fall clock starts if it had not.
+func blast(index: int, source: int, moved: Array) -> void:
+	for position in moved:
+		var pin: Dictionary = pins[int(position)]
+		if pin.depth > 0 or pin.fallen:
+			continue
+		pin.cause = "blast"
+		pin.source = source
+		pin.depth = 1
+		pin.struck = tick
+		pin.blast = index
+	if first_contact_tick < 0:
+		first_contact_tick = tick
+
 ## The side (-1 or 1) the ball must be turned back from, once per rebound; 0 otherwise.
 func take_rebound() -> float:
 	var side := _rebound_side
@@ -146,6 +216,7 @@ func _attribute(pin: Dictionary, contacts: Array, disturbed: Dictionary) -> void
 		pin.source = best
 		pin.depth = disturbed[best] + 1
 		pin.struck = tick
+		pin.blast = int(pins[best].blast) # W20-6: a blast's lineage
 	if first_contact_tick < 0:
 		first_contact_tick = tick
 
@@ -166,11 +237,18 @@ func _finish(kind: String) -> void:
 		if not pins[position].fallen and pins[position].tilt > LEAN_TILT_DEG:
 			_fall(position, "lean")
 	if gutter:
-		voided = sequence.duplicate()
+		# W20-6: what a blast felled still counts (the Shrapnel Coat's burst).
+		var kept: Array[int] = []
+		for position in sequence:
+			if int(pins[position].blast) > 0:
+				kept.append(position)
+			else:
+				voided.append(position)
 		voided.sort()
-		sequence.clear()
+		sequence = kept
 		for position in positions:
-			pins[position].fallen = false
+			if int(pins[position].blast) == 0:
+				pins[position].fallen = false
 	settle = kind
 	finished = true
 
@@ -188,6 +266,7 @@ func knockdowns() -> Array:
 		var entry := {"position": sequence[index], "sequence": index + 1, "tick": pin.tick, "cause": pin.cause,
 			"source_position": pin.source, "chain_depth": pin.depth, "reason": pin.reason}
 		if pin.struck >= 0: entry["struck"] = pin.struck # first contact (not for an uncaused fall)
+		if int(pin.blast) > 0: entry["blast"] = int(pin.blast) # W20-6: the blast it fell to
 		result.append(entry)
 	return result
 

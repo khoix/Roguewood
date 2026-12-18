@@ -344,6 +344,21 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 		parts.append("the ball floats: it runs straight, past the oil and every lane condition")
 	elif bool(physics.get("oil_hold", false)) and item.get("category", "") == "consumable":
 		parts.append("the throw plays on House Oil")
+	# W20-6 (E18-C43): speed, a mass that follows the rack, blasts and splitting.
+	if physics.has("speed_scale"):
+		parts.append("rolls %s (speed ×%s)" % ["slower" if float(physics.speed_scale) < 1.0 else "faster", String.num(physics.speed_scale, 2)])
+	if physics.has("rack_mass"):
+		parts.append("mass +%d%% for each standing pin heavier than Wood, ×%s on a rack of nothing but Wood" % [roundi(float(physics.rack_mass.per_heavy) * 100.0), String.num(physics.rack_mass.all_wood, 2)])
+	if physics.has("contact_burst"):
+		parts.append("bursts the pins around the first pin it hits")
+	if physics.has("burst"):
+		parts.append("bursts the pins beside it when it falls, once a frame")
+	if physics.has("gutter_burst"):
+		parts.append("when its ball drops into a gutter, it bursts at the gutter's edge beside the nearest pins")
+	if physics.has("chain_blast"):
+		parts.append("a blast that knocks down %d or more pins sets off one more at the farthest of them, once a frame" % int(physics.chain_blast.min))
+	if physics.has("split"):
+		parts.append("splits in two at %s ft, each half ×%s mass" % [String.num(float(physics.split.at) / 0.3048, 0), String.num(physics.split.mass, 2)])
 	if physics.has("auto_hook"): # W19-9a: the Ouija Ball
 		parts.append("while it is your rightmost Charm, the ball hooks by itself toward your pocket, whatever spin you give it; it adds no Value or Mult")
 	if item.get("category", "") == "consumable":
@@ -406,6 +421,11 @@ static func condition_text(condition: Dictionary, facts: Dictionary = {}, names:
 			"all_direct": parts.append("every pin fell to the ball itself" if v else "a pin toppled another")
 			"felled_direct": parts.append("knocked down by the ball itself" if v else "toppled by another pin")
 			"overheat": parts.append("overheated" if v else "not overheated")
+			# W20-6 (E18-C43): blasts and mass.
+			"felled_blast": parts.append("knocked down by a blast" if v else "not knocked down by a blast")
+			"heavy_ball": parts.append("thrown with a heavy ball" if v else "not thrown with a heavy ball")
+			"heavy_pin": parts.append("heavier than Wood" if v else "not heavier than Wood")
+			"gutter": parts.append("dropped into a gutter" if v else "stayed on the lane")
 			"prev_bank_min", "prev_bank_under":
 				var wanted := "%s %s of the target" % ["at least" if key == "prev_bank_min" else "under", share_text(int(v))]
 				parts.append(("last frame banked %d, %s" % [int(facts.prev_bank), wanted]) if facts.has("prev_bank") else "last frame banked " + wanted)
@@ -443,6 +463,14 @@ static func _per_text(per: String, names: Dictionary) -> String:
 		"direct": return " per pin the ball knocks down itself" # E18-C42
 		"charge": return " per Value stored"
 		"heat": return " per roll in a row with it"
+		# W20-6 (E18-C43): blasts and mass.
+		"blasted": return " per pin a blast knocks down"
+		"blasts": return " per blast"
+		"mass_above": return " per 0.1× of the ball's mass above standard"
+		"mass_below": return " per 0.1× of the ball's mass below standard"
+		"heavy_pins": return " per pin heavier than Wood on the rack"
+		"light_pins": return " per pin lighter than Wood on the rack"
+		"heavy_direct": return " per pin heavier than Wood a heavy ball knocks down itself"
 		"bank_streak": return " per frame in a row that banked at least %s of the target" % share_text(int(per.get_slice(":", 1)))
 		"fallen_at":
 			var at := per.trim_prefix("fallen_at:")

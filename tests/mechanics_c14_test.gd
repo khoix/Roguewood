@@ -118,7 +118,10 @@ static func _validation(failures: Array[String]) -> void:
 	var all: Array = range(1, 11)
 	var scaled := LOSS.duplicate(true)
 	scaled["per"] = "fallen"
-	_expect(not Rules.validate(_frame([_roll(1, all, {}, [scaled])])).is_empty(), "a Mult loss does not scale per count", failures)
+	# E18-C43 (W20-6): a Mult loss may scale per count (Dead Weight's -1 per light pin); a Mult multiplier still may not.
+	_expect(Rules.validate(_frame([_roll(1, all, {}, [scaled])])).is_empty(), "a Mult loss scales per count since E18-C43", failures)
+	var multiplied := {"op": "multiply_mult", "amount": 2, "trigger": "ball", "scope": "roll", "per": "fallen"}
+	_expect(not Rules.validate(_frame([_roll(1, all, {}, [multiplied])])).is_empty(), "a Mult multiplier does not scale per count", failures)
 	var on_ball := {"op": "add_value", "amount": 1, "trigger": "ball", "scope": "roll", "condition": {"first_hit": true}}
 	_expect(not Rules.validate(_frame([_roll(1, all, {}, [on_ball])])).is_empty(), "first_hit belongs to a pin, not a ball", failures)
 	var standing := {"op": "add_value", "amount": 1, "trigger": "standing", "scope": "frame", "condition": {"felled_curved": true}}
