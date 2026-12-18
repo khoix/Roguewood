@@ -33,8 +33,20 @@ static func run() -> Array[String]:
 	var ghost := LaneView.spec(Lane.GHOST_LINE, {}, "", "", [0.1, 0.11, 0.12])
 	var no_line := LaneView.spec(Lane.GHOST_LINE, {}, "", "")
 	_expect(ghost.zones.size() == 1 and ghost.zones[0].kind == "ghost" and ghost.zones[0].from == Lane.GHOST_START_F and ghost.zones[0].to == Lane.GHOST_END_F
-		and ghost.zones[0].path == [0.1, 0.11, 0.12] and String(ghost.zones[0].label).contains("20–45 ft") and String(no_line.zones[0].label).contains("no line yet"),
+		and ghost.zones[0].path == [0.1, 0.11, 0.12] and String(ghost.zones[0].label).contains("20–45 ft") and String(no_line.zones[0].label).contains("No line yet"),
 		"the Ghost Line (E18-C34): 20 to 45 ft with the previous line drawn, or none yet", failures)
+	var mill := LaneView.spec(Lane.ROLLING_MILL, RivalRules.lane_rules(["boss_rule.heavy_set"]), "", "")
+	_expect(mill.zones.size() == 1 and mill.zones[0].kind == "mill" and mill.zones[0].from == Lane.MILL_START_F and mill.zones[0].to == Lane.MILL_END_F
+		and mill.zones[0].grooves == Lane.grooves() and String(mill.zones[0].label).contains("15–45 ft") and mill.edge == Lane.LANE_HALF_WIDTH,
+		"the Rolling Mill (E18-C41): steel from 15 to 45 ft with every groove; Heavy Set moves no edge", failures)
+	var lumps := Lane.slag_lumps(41)
+	var slag := LaneView.spec(Lane.SLAG_HEAP, {}, "", "", [], lumps)
+	_expect(slag.zones.size() == 1 and slag.zones[0].kind == "slag" and slag.zones[0].from == Lane.SLAG_START_F and slag.zones[0].to == Lane.SLAG_END_F
+		and slag.zones[0].lumps == lumps and String(slag.zones[0].label).contains("20–40 ft"),
+		"the Slag Heap (E18-C41): 20 to 40 ft with this match's lumps", failures)
+	for zone in mill.zones + slag.zones:
+		for line in String(zone.label).split("\n"):
+			_expect(line.left(1) == line.left(1).to_upper(), "every line of %s's label starts with a capital: %s" % [zone.kind, line], failures)
 	var narrow := LaneView.spec("lane.house", RivalRules.lane_rules(["boss_rule.narrow_lane"]), "", "")
 	_expect(narrow.edge < Lane.LANE_HALF_WIDTH and is_equal_approx(narrow.edge, Lane.LANE_HALF_WIDTH - 2 * Lane.BOARD_WIDTH), "Narrow Lane: each edge two boards in", failures)
 	return failures

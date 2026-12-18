@@ -1008,6 +1008,7 @@ func _new_roll(save: bool = true) -> void:
 	_viewport.add_child(lane)
 	lane.lane_condition = division.current().get("lane_condition", "lane.house")
 	lane.ghost_path = ghost_path.duplicate()
+	lane.slag = slag_lumps() # E18-C41: the Slag Heap's lumps this match
 	_arm_lane_rules()
 	var setup_at := Time.get_ticks_usec()
 	lane.setup(rack, _dressing, ItemPhysics.profiles(_catalogue, run.loadout().pins))
@@ -1018,6 +1019,7 @@ func _new_roll(save: bool = true) -> void:
 	else: # E18-C29: a lane drawn in code needs no theme (Royal's, on its fixture League)
 		LeagueTheme.dress_code_finish(lane, lane.lane_condition)
 	LeagueTheme.show_ghost_path(lane, ghost_path) # E18-C34: the previous line on the Ghost Line
+	LeagueTheme.show_slag(lane, lane.slag) # E18-C41: the lumps on the Slag Heap
 	share_shaders(lane)
 	if old_lane:
 		# Materials dressed onto the lane after this point (ball art, pin identities
@@ -1116,6 +1118,14 @@ func ring_color() -> Color:
 ## aiming is honoured, and on resume, so a restart re-simulates the same roll.
 func lane_rules() -> Dictionary:
 	return RivalRules.lane_rules(active_rules())
+
+## E18-C41: the Slag Heap's lumps for this match, from the attempt's seed and the
+## match, so a restored attempt meets the same lumps (nothing else to save). Empty on
+## every other lane.
+func slag_lumps() -> Array:
+	if division == null or String(division.current().get("lane_condition", "")) != Lane.SLAG_HEAP:
+		return []
+	return Lane.slag_lumps(hash([equipment_seed, String(division.current().id)]))
 
 ## What the rules in force and the thrown card change in the next roll. `thrown`
 ## ({ball_id, mod}) is a committed launch's card on resume; otherwise the armed card.
@@ -1437,10 +1447,14 @@ func _score_frame() -> void:
 				step.text += " · Kept by the house (Frugal House)"
 				step["struck"] = true
 	var income := run.credit_frame(paid.result, built.frame)
-	var grown: Array = run.apply_frame(Tactics.run_slots(result, frame_actions), built.frame) # growth and the strike streak, banked with the frame (E18-C38: to the run's own Charm slots)
+	# Growth and the strike streak, banked with the frame (E18-C38: to the run's own Charm slots); E18-C41: Brittle Rack's cracks.
+	var grown: Array = run.apply_frame(Tactics.run_slots(result, frame_actions), built.frame, RivalRules.crack_chance(active_rules()))
 	for change in run.transformed: # rolled once on the effects stream; saved with the frame below
+		var cracked := "%s at %d cracked: Now a %s." % [_names.get(change.from, change.from), int(change.position), _names.get(change.into, change.into)]
 		steps.append({"phase": "rule", "symbol": "✕", "pin": int(change.position), "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": banked.score,
-			"text": "%s at %d cracked: Now a %s." % [_names.get(change.from, change.from), int(change.position), _names.get(change.into, change.into)]})
+			"text": ("%s: %s" % [_names.get(change.rule, "Brittle Rack"), cracked]) if change.has("rule") else cracked})
+		if change.has("rule"):
+			steps[-1]["cracked"] = true # E18-C41: GlassPresentation dresses it as Wood too
 	Tactics.restore_swaps(run, frame_actions) # a Reserve Call lasts one frame; saved with the frame below
 	var down := {} # UI-64: the frame's mark (X, / or the pins down) for League's End
 	for roll in built.frame.rolls:
@@ -2802,7 +2816,10 @@ func _compose_status(relayout: bool = true) -> void:
 			if not RivalRules.ball_allowed(active_rules(), "ball.hook"):
 				status.text += "\nHouse Rules: Only the House Ball may be thrown; tactical cards are allowed."
 			for rule in active_rules():
-				if RivalRules.kind(rule) in ["hook_scale", "lane_width", "ring_scale", "no_item_income", "pin_value_scale", "no_mods", "single_roll", "first_pin_required", "mult_cap", "silence", "charm_freeze", "fading"]:
+				if RivalRules.kind(rule) == "min_bank" and not division.practice: # E18-C41: Pressure Gauge's needle
+					status.text += "\nPressure Gauge: A frame under %d banks 0 (a fifth of %d)." % [RivalRules.needle(active_rules(), division.target()), division.target()]
+				elif RivalRules.kind(rule) in ["hook_scale", "lane_width", "ring_scale", "no_item_income", "pin_value_scale", "no_mods", "single_roll", "first_pin_required", "mult_cap", "silence", "charm_freeze", "fading",
+						"pin_mass_scale", "crack_chance", "direct_only"]:
 					var said := RivalRules.summary(rule).split(" — ", true, 1)
 					status.text += "\n" + (said[0] + ": " + Sentence.cap(said[1]) if said.size() == 2 else said[0])
 			if lane != null and lane.lane_condition.begins_with("lane_condition.") and lane.lane_condition != "lane_condition.house_oil":
@@ -2915,7 +2932,7 @@ func _describe(report: Dictionary) -> String:
 ## roll will meet it: its condition and the rules in force that change the roll.
 func open_lane() -> void:
 	if state not in ["aim", "frame_done"] or lane == null: return
-	lane_view.open(LaneView.spec(lane.lane_condition, lane_rules(), lane_name(), lane_notes(), ghost_path))
+	lane_view.open(LaneView.spec(lane.lane_condition, lane_rules(), lane_name(), lane_notes(), ghost_path, lane.slag))
 
 ## The lane condition's name ("House Oil" for the standard lane).
 func lane_name() -> String:
@@ -2930,7 +2947,7 @@ func lane_notes() -> String:
 	var item: Dictionary = run.item(id) if run != null and not id.is_empty() else {}
 	var lines: Array = [Sentence.cap(String(item.get("downside", "")).trim_prefix("No change: ")) if not String(item.get("downside", "")).is_empty() else "The standard oil pattern."]
 	for rule in active_rules():
-		if RivalRules.kind(rule) in ["hook_scale", "lane_width", "ring_scale", "dead_straight"]:
+		if RivalRules.kind(rule) in ["hook_scale", "lane_width", "ring_scale", "dead_straight", "pin_mass_scale"]:
 			var said := RivalRules.summary(rule).split(" — ", true, 1)
 			if said.size() == 2: lines.append("%s: %s" % [said[0], Sentence.cap(said[1])])
 	return "\n".join(lines)

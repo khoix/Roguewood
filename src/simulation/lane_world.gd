@@ -40,7 +40,10 @@ var physics: Dictionary = {}
 ## modification's hook multiplier) and oil_hold (a ball that meets every lane as
 ## House Oil). E18-C24 adds mass_scale (a modification's weight, times the ball's)
 ## and drift_hold (no Warped Boards drift). W19-9a adds float (Apparition: the ball
-## runs straight, with no side spin, as well as holding the oil).
+## runs straight, with no side spin, as well as holding the oil). E18-C41 adds
+## pin_mass_scale (Heavy Set: every pin's mass, times its own), mill_hold (a ball
+## that hops the Rolling Mill's grooves whatever its spin) and slag_hold (a ball that
+## rolls over the Slag Heap's lumps): the hooks Foundry's lane items use.
 var rules: Dictionary = {}
 ## The rebound mirrors the ball's sideways speed, as a bumper does; this is the least
 ## it comes back with (m/s), so a ball creeping over the edge still returns.
@@ -55,6 +58,13 @@ var _railed := false
 var ghost_path: Array = []
 var _path: Array = []
 var _mirrored := false
+## E18-C41: the Slag Heap's lumps this match (LaneSpec.slag_lumps), set by the caller
+## before the launch, and the lumps this roll has crossed (their indices, in order).
+## Whether this roll rides the Rolling Mill's grooves is decided at the launch.
+var slag: Array = []
+var _slag_hit: Array = []
+var _last_f := 0.0
+var _rides := false
 ## E18-C35: the pin a phasing ball passed through (0: none yet). The ball is never
 ## solid to that pin, or to a phantom pin, for the rest of the roll.
 var phased := 0
@@ -163,7 +173,7 @@ func _add_pin(position: int, x: float, f: float) -> void:
 	var pin := RigidBody3D.new()
 	pin.name = "Pin%d" % position
 	var profile: Dictionary = physics.get("pins", {}).get(position, {})
-	pin.mass = Lane.PIN_MASS * float(profile.get("mass_scale", 1.0))
+	pin.mass = _pin_mass(position)
 	pin.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	pin.center_of_mass = Vector3(0.0, Lane.PIN_CENTER_OF_MASS_Y, 0.0)
 	pin.physics_material_override = _material(0.35, float(profile.get("bounce", Lane.PIN_BOUNCE)))
@@ -270,12 +280,21 @@ func _apply_launch() -> void:
 	if bool(rules.get("float", false)):
 		hook = 0.0 # W19-9a: Apparition's floating ball cannot hook
 	ball.angular_velocity = Vector3.UP.cross(velocity) / Lane.BALL_RADIUS + direction * Lane.side_spin(launch.spin) * hook
+	# E18-C41: a roll with too little side spin to hop them rides the Rolling Mill's grooves.
+	_rides = Lane.rides_grooves(float(launch.spin) * hook) and not bool(rules.get("mill_hold", false))
+	_last_f = Lane.BALL_START_F
 	for position in pins:
+		pins[position].mass = _pin_mass(position) # E18-C41: the rules at the launch (a Rule Waiver lifts Heavy Set)
 		pins[position].freeze = false
 		if bool(physics.get("pins", {}).get(position, {}).get("phantom", false)):
 			ball.add_collision_exception_with(pins[position]) # E18-C35: a phantom pin
 	tracker = Tracker.new(pins.keys(), gutter_edge(), 1 if bool(rules.get("gutter_rebound", false)) else 0)
 	state = "rolling"
+
+## A pin's mass: its material's (ItemPhysics' mass_scale) times Heavy Set's
+## pin_mass_scale when that is in force (E18-C41).
+func _pin_mass(position: int) -> float:
+	return Lane.PIN_MASS * float(physics.get("pins", {}).get(position, {}).get("mass_scale", 1.0)) * float(rules.get("pin_mass_scale", 1.0))
 
 func _physics_process(_delta: float) -> void:
 	if _pending:
@@ -295,6 +314,8 @@ func _physics_process(_delta: float) -> void:
 		_inlay(_delta)
 		_mirror()
 		_ghost()
+		_mill()
+		_slag()
 
 ## Bumper Guard: the tracker ruled a rebound at the gutter edge. The ball keeps its
 ## speed down the lane and its sideways speed is mirrored (at least REBOUND_SPEED),
@@ -365,6 +386,36 @@ func _ghost() -> void:
 	var force := Lane.ghost_force(lane_condition, ghost_path, f, ball.global_position.x, ball.linear_velocity, ball.mass)
 	if force != Vector3.ZERO:
 		ball.apply_central_force(force)
+
+## The Rolling Mill (E18-C41): a ball riding the grooves is pulled into the nearest one
+## and runs along it. A ball that meets every lane as House Oil, or hops the grooves,
+## is untouched.
+func _mill() -> void:
+	if lane_condition != Lane.ROLLING_MILL or not _rides or bool(rules.get("oil_hold", false)):
+		return
+	var force := Lane.mill_force(lane_condition, -ball.global_position.z, ball.global_position.x, ball.linear_velocity, ball.mass)
+	if force != Vector3.ZERO:
+		ball.apply_central_force(force)
+
+## The Slag Heap (E18-C41): a ball whose centre crosses a lump's distance within
+## SLAG_RADIUS of it is knocked sideways, away from the lump, once per lump. A ball that
+## meets every lane as House Oil, rolls over the lumps (slag_hold), or is in a gutter,
+## is untouched.
+func _slag() -> void:
+	var f := -ball.global_position.z
+	var from := _last_f
+	_last_f = f
+	if lane_condition != Lane.SLAG_HEAP or bool(rules.get("oil_hold", false)) or bool(rules.get("slag_hold", false)) or absf(ball.global_position.x) > Lane.LANE_HALF_WIDTH:
+		return
+	for i in slag.size():
+		var lump: Dictionary = slag[i]
+		if i in _slag_hit or from >= float(lump.f) or f < float(lump.f):
+			continue
+		var dx: float = ball.global_position.x - float(lump.x)
+		if absf(dx) > Lane.SLAG_RADIUS:
+			continue
+		_slag_hit.append(i)
+		ball.apply_central_impulse(Vector3((1.0 if dx >= 0.0 else -1.0) * Lane.SLAG_IMPULSE, 0.0, 0.0))
 
 ## Phasing (E18-C35): before the ball first meets a pin, the pin its path reaches within
 ## the next few steps is made one it passes through: no force either way, so the ball
@@ -473,6 +524,8 @@ func _finish() -> void:
 		report.knockdown_log["phased"] = phased # E18-C35: the pin the ball passed through
 	if lane_condition == Lane.GHOST_LINE:
 		report["ghost_path"] = _path.duplicate() # E18-C34: the next roll's Ghost Line
+	if lane_condition == Lane.SLAG_HEAP:
+		report["slag_hits"] = _slag_hit.duplicate() # E18-C41: the lumps this roll crossed
 	for position in pins:
 		pins[position].freeze = true
 	ball.freeze = true

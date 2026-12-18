@@ -82,6 +82,10 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 					# E18-C34: Spectral's rules, each a line of its own.
 					var n := int(event.get("silenced", 0))
 					step.text = "Silence: %d retrigger%s did nothing" % [n, "" if n == 1 else "s"]
+				elif String(event.rule) == "boss_rule.blast_doors":
+					# E18-C41: Foundry's Blast Doors.
+					var n := int(event.get("blocked", 0))
+					step.text = "Blast Doors: %d pin%s toppled by another pin added no Value" % [n, "" if n == 1 else "s"]
 				elif String(event.rule) == "boss_rule.charm_freeze":
 					var charm := String(event.get("charm", ""))
 					step.text = "Charm Freeze: %s, the leftmost Charm, did nothing" % names.get(charm, charm.get_slice(".", 1).replace("_", " ").capitalize())
@@ -134,6 +138,8 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 					step.text += " (Dull Pins: Three quarters of %s, rounded down)" % _n(event.dulled_from)
 				if event.has("faded_from"):
 					step.text += " (Fading: half of %s, rounded down)" % _n(event.faded_from)
+				if event.has("blocked_from"):
+					step.text += " (Blast Doors: %s blocked, another pin toppled it)" % _n(event.blocked_from)
 				if event.phase == "standing":
 					step.text += " (standing)"
 				if int(event.get("repeat", 0)) > 0:

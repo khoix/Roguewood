@@ -49,6 +49,7 @@ func _simulate(tree: SceneTree, key: String, rack: Dictionary, launch: Dictionar
 	world.rules = rules
 	world.lane_condition = condition
 	world.ghost_path = rules.get("ghost_path", []) # E18-C34: the Ghost Line's previous line
+	world.slag = rules.get("slag", []) # E18-C41: the Slag Heap's lumps
 	world.setup(rack, null, item_physics)
 	for i in idle_ticks:
 		await tree.physics_frame
@@ -116,6 +117,7 @@ func run(tree: SceneTree, report_path: String) -> Array[String]:
 	await _salvage(tree, fixtures)
 	await _royal(tree, fixtures)
 	await _spectral(tree, fixtures)
+	await _foundry(tree, fixtures)
 	await _phasing(tree, fixtures)
 	await _floating(tree, fixtures)
 	await _cards(tree, fixtures)
@@ -396,6 +398,76 @@ func _spectral(tree: SceneTree, fixtures: Array) -> void:
 	print("PHYSICS spectral mirror line_gap=%.4f hook house=%.3f mirror=%.3f · ghost pulled=%.3f of %.3f same=%.4f · fallen curve=%s mirror_curve=%s line=%s pulled=%s" % [
 		line_gap, hook.call("spectral.curve"), hook.call("spectral.mirror_curve"), pulled, previous, same_gap,
 		fell.call("spectral.curve"), fell.call("spectral.mirror_curve"), fell.call("spectral.line"), fell.call("spectral.ghost_pulled")])
+
+## E18-C41: Foundry's lanes and Heavy Set. The Rolling Mill carries a straight ball into
+## a groove and leaves a curve alone; a Slag Heap lump knocks a ball that crosses it
+## aside, a heavier ball less, and a lump off the ball's line does nothing; Heavy Set's
+## pins (×2.5) fall less to the same throws. These runs stay out of the digest.
+func _foundry(tree: SceneTree, fixtures: Array) -> void:
+	var by := {}
+	for fixture in fixtures:
+		by[fixture.id] = fixture
+	var full: Dictionary = rack_of(by.pocket.rack)
+	var line := launch_of({"start_x": 0.11, "angle_deg": 0.0, "power": 0.5}, "line")
+	var off := launch_of({"start_x": 0.3, "angle_deg": 0.0, "power": 0.5}, "off")
+	var curve := launch_of({"start_x": 0.6, "angle_deg": 0.0, "power": 0.5, "spin": -0.55}, "curve")
+	var on_line := [{"x": 0.05, "f": 9.0}]
+	var aside := [{"x": -0.3, "f": 9.0}]
+	var jobs: Array = [
+		["foundry.line", full, line, 0],
+		["foundry.mill_line", full, line, 0, {}, Lane.ROLLING_MILL],
+		["foundry.mill_line#1", full, line, 0, {}, Lane.ROLLING_MILL],
+		["foundry.off", full, off, 0],
+		["foundry.mill_off", full, off, 0, {}, Lane.ROLLING_MILL],
+		["foundry.curve", full, curve, 0],
+		["foundry.mill_curve", full, curve, 0, {}, Lane.ROLLING_MILL],
+		["foundry.held_mill", full, line, 0, {"oil_hold": true}, Lane.ROLLING_MILL],
+		["foundry.hopped_mill", full, line, 0, {"mill_hold": true}, Lane.ROLLING_MILL],
+		["foundry.slag_line", full, line, 0, {"slag": on_line}, Lane.SLAG_HEAP],
+		["foundry.slag_line#1", full, line, 0, {"slag": on_line}, Lane.SLAG_HEAP],
+		["foundry.heavy_line", full, line, 0, {"mass_scale": 1.35}],
+		["foundry.heavy_slag", full, line, 0, {"slag": on_line, "mass_scale": 1.35}, Lane.SLAG_HEAP],
+		["foundry.slag_aside", full, line, 0, {"slag": aside}, Lane.SLAG_HEAP],
+		["foundry.held_slag", full, line, 0, {"slag": on_line, "oil_hold": true}, Lane.SLAG_HEAP],
+		["foundry.rolled_slag", full, line, 0, {"slag": on_line, "slag_hold": true}, Lane.SLAG_HEAP]]
+	var heavy_keys: Array = []
+	for sx in [0.0, 0.04, 0.08, 0.11, 0.14, 0.18]:
+		for power in [0.5, 0.8]:
+			var throw := launch_of({"start_x": sx, "angle_deg": 0.0, "power": power}, "set")
+			for scale in [1.0, 2.5]:
+				var key := "foundry.set_%.2f_%.1f_x%.1f" % [sx, power, scale]
+				jobs.append([key, full, throw, 0, {} if scale == 1.0 else {"pin_mass_scale": scale}])
+				heavy_keys.append(key)
+	await _run_jobs(tree, jobs)
+	var offset := func(key: String) -> float: return float(results.get(key, {}).get("knockdown_log", {}).get("target_offset", NAN)) * Lane.LANE_HALF_WIDTH
+	var same := func(a: String, b: String) -> bool: return not results.get(a, {}).is_empty() and results.get(a, {}).get("final_state") == results.get(b, {}).get("final_state")
+	var fell := func(key: String) -> int: return results.get(key, {}).get("roll_result", {}).get("fallen_positions", []).size()
+	var milled: float = offset.call("foundry.mill_line")
+	var groove: float = Lane.groove_x(milled)
+	_check(absf(milled - groove) < 0.012 and absf(milled - offset.call("foundry.line")) > 0.03,
+		"Rolling Mill: a straight pocket line leaves the steel in a groove (%.3f m, groove %.3f; %.3f on House Oil)" % [milled, groove, offset.call("foundry.line")])
+	var milled_off: float = offset.call("foundry.mill_off")
+	_check(absf(milled_off - Lane.groove_x(milled_off)) < 0.012, "Rolling Mill: a straight line from elsewhere lands in a groove too (%.3f m)" % milled_off)
+	_check(same.call("foundry.mill_line", "foundry.mill_line#1"), "Rolling Mill rolls repeat exactly")
+	_check(same.call("foundry.mill_curve", "foundry.curve"), "Rolling Mill: a curve hops the grooves and rolls as on House Oil")
+	_check(same.call("foundry.held_mill", "foundry.line") and same.call("foundry.hopped_mill", "foundry.line"), "an oil-holding ball, or one that hops the grooves, meets the Rolling Mill as House Oil")
+	var knocked: float = offset.call("foundry.slag_line") - offset.call("foundry.line")
+	var heavy_knocked: float = offset.call("foundry.heavy_slag") - offset.call("foundry.heavy_line")
+	_check(knocked > 0.02 and results.get("foundry.slag_line", {}).get("slag_hits", []) == [0], "Slag Heap: a lump on the line knocks the ball aside, away from it (%.3f m)" % knocked)
+	_check(heavy_knocked > 0.0 and heavy_knocked < knocked * 0.9, "Slag Heap: a heavier ball is knocked less (%.3f m against %.3f)" % [heavy_knocked, knocked])
+	_check(same.call("foundry.slag_line", "foundry.slag_line#1"), "Slag Heap rolls repeat exactly")
+	_check(same.call("foundry.slag_aside", "foundry.line") and results.get("foundry.slag_aside", {}).get("slag_hits", [-1]).is_empty(), "Slag Heap: a lump off the ball's line does nothing")
+	_check(same.call("foundry.held_slag", "foundry.line") and same.call("foundry.rolled_slag", "foundry.line"), "an oil-holding ball, or one that rolls over the lumps, meets the Slag Heap as House Oil")
+	var pins := {1.0: 0, 2.5: 0}
+	var strikes := {1.0: 0, 2.5: 0}
+	for key in heavy_keys:
+		var scale := 2.5 if String(key).ends_with("x2.5") else 1.0
+		pins[scale] += fell.call(key)
+		strikes[scale] += 1 if fell.call(key) == 10 else 0
+	_check(strikes[2.5] < strikes[1.0] and pins[2.5] < pins[1.0], "Heavy Set: the same twelve throws fell less (%d strikes and %d pins against %d and %d)" % [strikes[2.5], pins[2.5], strikes[1.0], pins[1.0]])
+	print("PHYSICS foundry mill line=%.3f groove=%.3f oil=%.3f off=%.3f · slag knock=%.3f heavy=%.3f · heavy set strikes %d/%d pins %d/%d · fallen line=%d mill_line=%d slag_line=%d" % [
+		milled, groove, offset.call("foundry.line"), milled_off, knocked, heavy_knocked, strikes[2.5], strikes[1.0], pins[2.5], pins[1.0],
+		fell.call("foundry.line"), fell.call("foundry.mill_line"), fell.call("foundry.slag_line")])
 
 ## E18-C35: a phasing ball passes through the first pin it meets, and every ball through
 ## a phantom pin; neither ever knocks that pin down itself.

@@ -226,6 +226,87 @@ static func ghost_force(condition: String, path: Array, f: float, x: float, velo
 	var drift := slope * -velocity.z - velocity.x # the line's sideways speed less the ball's
 	return Vector3(clampf(GHOST_GAIN * (target - x) + GHOST_DAMP * drift, -GHOST_MAX, GHOST_MAX) * mass, 0.0, 0.0)
 
+## Foundry lane conditions (E18-C41, owner 2026-12-17, D3: both change a straight throw).
+## The Rolling Mill is rolled steel from 15 to 45 ft with a shallow groove every four
+## boards, laid so the right-hand pocket (DEFAULT_TARGET_X, normalized: 0.058 m) lies
+## halfway between two, and so, very nearly, the left-hand one: one groove runs within
+## a few millimetres of the centre board, the head-on line. A ball whose side spin is under the curve
+## threshold (rides_grooves()) is pulled sideways toward the nearest groove's centre at
+## MILL_GAIN m/s² per metre, damped against its sideways speed (MILL_DAMP per second) so
+## it settles into the groove and leaves the steel running along it, capped at MILL_MAX,
+## whatever its mass. A ball with more spin hops the grooves and plays as House Oil.
+## The Slag Heap lays SLAG_COUNT lumps of cooled slag between 20 and 40 ft, anew each
+## match (slag_lumps(), from the attempt's seed and the match, so a saved attempt meets
+## the same lumps): one on the straight line from the centre of the foul line to each
+## pocket (right and left, at different distances), one anywhere. A ball whose centre
+## crosses a lump's distance within SLAG_RADIUS of it is knocked sideways, away from the
+## lump's centre, by one impulse of SLAG_IMPULSE N·s: a heavier ball is moved less (the
+## House ball SLAG_IMPULSE / 6.35 m/s). Once per lump per roll. The oil and hook are
+## unchanged on both.
+const ROLLING_MILL := "lane_condition.rolling_mill"
+const SLAG_HEAP := "lane_condition.slag_heap"
+const MILL_START_F := 4.572 # 15 ft
+const MILL_END_F := 13.716 # 45 ft
+const GROOVE_SPACING := LANE_HALF_WIDTH * 2.0 / 39.0 * 4.0 # four boards, about 0.108 m
+const GROOVE_OFFSET := DEFAULT_TARGET_X * LANE_HALF_WIDTH - GROOVE_SPACING * 0.5 # the pocket (0.058 m) lies between two grooves
+const MILL_GAIN := 24.0 # m/s² per metre between the ball and the groove's centre
+const MILL_DAMP := 9.0 # per second, against the ball's sideways speed (about critical)
+const MILL_MAX := 1.2 # m/s²
+const SLAG_START_F := 6.096 # 20 ft
+const SLAG_END_F := 12.192 # 40 ft
+const SLAG_COUNT := 3
+const SLAG_RADIUS := 0.07 # m: a ball whose centre passes this close rolls over the lump
+const SLAG_IMPULSE := 0.5 # N·s sideways, away from the lump's centre
+
+## The centre of the Rolling Mill's groove nearest lane offset x.
+static func groove_x(x: float) -> float:
+	return GROOVE_OFFSET + roundf((x - GROOVE_OFFSET) / GROOVE_SPACING) * GROOVE_SPACING
+
+## Every groove's centre on the lane, left to right.
+static func grooves() -> Array:
+	var out: Array = []
+	var x := groove_x(-LANE_HALF_WIDTH)
+	if x < -LANE_HALF_WIDTH + 0.02:
+		x += GROOVE_SPACING
+	while x < LANE_HALF_WIDTH - 0.02:
+		out.append(snappedf(x, 0.0001))
+		x += GROOVE_SPACING
+	return out
+
+## True when a roll's side spin (the committed spin times what scales its hook) is too
+## little to hop the Rolling Mill's grooves: the same threshold that makes a roll curved.
+static func rides_grooves(effective_spin: float) -> bool:
+	return absf(effective_spin) < CURVE_SPIN_THRESHOLD
+
+## The Rolling Mill's pull on a ball riding its grooves at (f, x), moving at `velocity`
+## (m/s, world axes), of the given mass (zero on another lane, off the lane's surface
+## or outside the steel).
+static func mill_force(condition: String, f: float, x: float, velocity: Vector3, mass: float) -> Vector3:
+	if condition != ROLLING_MILL or absf(x) > LANE_HALF_WIDTH or f < MILL_START_F or f >= MILL_END_F:
+		return Vector3.ZERO
+	return Vector3(clampf(MILL_GAIN * (groove_x(x) - x) - MILL_DAMP * velocity.x, -MILL_MAX, MILL_MAX) * mass, 0.0, 0.0)
+
+## The Slag Heap's lumps for one match ({x, f} each, metres), from a seed the caller
+## makes of the attempt's seed and the match (hash([seed, match id])). Deterministic.
+static func slag_lumps(seed: int) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var near := rng.randf_range(SLAG_START_F + 0.6, (SLAG_START_F + SLAG_END_F) * 0.5)
+	var far := rng.randf_range((SLAG_START_F + SLAG_END_F) * 0.5 + 0.3, SLAG_END_F - 0.3)
+	var side := 1.0 if rng.randf() < 0.5 else -1.0 # which pocket's line has the nearer lump
+	var lumps: Array = [_on_line(side, near), _on_line(-side, far)]
+	for attempt in 12: # the third anywhere, clear of the other two
+		var lump := {"x": snappedf(rng.randf_range(-0.36, 0.36), 0.001), "f": snappedf(rng.randf_range(SLAG_START_F + 0.3, SLAG_END_F - 0.3), 0.001)}
+		if lumps.all(func(l): return Vector2(l.x, l.f).distance_to(Vector2(lump.x, lump.f)) > 0.6) or attempt == 11:
+			lumps.append(lump)
+			break
+	return lumps
+
+## A lump on the straight line from the centre of the foul line to a pocket (side +1 the
+## right-hand pocket, -1 the left), at distance f.
+static func _on_line(side: float, f: float) -> Dictionary:
+	return {"x": snappedf(side * DEFAULT_TARGET_X * LANE_HALF_WIDTH * f / TARGET_PLANE_F, 0.001), "f": snappedf(f, 0.001)}
+
 ## True when a ball at forward distance f and lane offset x is on Brass Inlay's strip.
 static func on_inlay(condition: String, f: float, x: float) -> bool:
 	return condition == INLAY and f < INLAY_END_F and absf(x) <= INLAY_HALF_WIDTH

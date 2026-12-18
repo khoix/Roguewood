@@ -109,8 +109,16 @@ static func _boss_rules(catalogue: Dictionary, batches: Array, failures: Array[S
 		var answer: bool = catalogue.items.any(func(i): return i.unlock.kind == "initial" and float(i.pool_weight) > 0 and i.synergy_tags.any(func(t): return t in tags))
 		_expect(not tags.is_empty() and answer, "%s has counter tags met by an initially available item" % id, failures)
 	var index := batches.find(d03[0])
-	_refuses(func(b): b[index].data.definitions[0].item.purchase_price = 4, catalogue, "is never sold", "a priced boss rule", failures)
-	_refuses(func(b): b[index].data.definitions[0].design.counterplay = "", catalogue, "names its counterplay", "a boss rule without counterplay", failures)
+	# E18-C41 landed the last of D03's rules (Heavy Set): the refusals run on a copy of it
+	# put back in the batch under a new id.
+	var probe := func(b: Array) -> Dictionary:
+		var item: Dictionary = catalogue.items.filter(func(i): return i.id == "boss_rule.heavy_set")[0].duplicate(true)
+		item.id = "boss_rule.refusal_probe"
+		var design: Dictionary = b[index].data.landed.filter(func(l): return l.id == "boss_rule.heavy_set")[0].design.duplicate(true)
+		b[index].data.definitions.append({"item": item, "design": design})
+		return b[index].data.definitions[-1]
+	_refuses(func(b): probe.call(b).item.purchase_price = 4, catalogue, "is never sold", "a priced boss rule", failures)
+	_refuses(func(b): probe.call(b).design.counterplay = "", catalogue, "names its counterplay", "a boss rule without counterplay", failures)
 
 ## D04: six ball and six pin modifications (Spearhead landed by E18-C31). The nine built from existing pieces are
 ## scored through the real FrameBuilder: ball modifications join the roll they are

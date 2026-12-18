@@ -12,6 +12,8 @@ extends Control
 ##   with its outward push (E18-C29);
 ## - the Mirror Line across the lane at 42 ft, and the Ghost Line's band from 20 to
 ##   45 ft with the match's previous line drawn in it (E18-C34);
+## - the Rolling Mill's steel from 15 to 45 ft with its grooves, and the Slag Heap's band
+##   from 20 to 40 ft with this match's lumps (E18-C41);
 ## - Narrow Lane's lost boards;
 ## - distance marks every 10 ft;
 ## - the lane's description and the rules in force that change the roll.
@@ -30,7 +32,9 @@ const BRASS := Color(0.96, 0.8, 0.36)
 const CROWN := Color(0.95, 0.5, 0.75)
 const MIRROR := Color(0.86, 0.92, 1.0)
 const GHOST := Color(0.55, 0.95, 0.9)
-const ZONE_COLOURS := {"grit": GRIT, "warp": WARP, "inlay": BRASS, "crown": CROWN, "mirror": MIRROR, "ghost": GHOST}
+const STEEL := Color(0.62, 0.68, 0.76)
+const SLAG := Color(1.0, 0.48, 0.16)
+const ZONE_COLOURS := {"grit": GRIT, "warp": WARP, "inlay": BRASS, "crown": CROWN, "mirror": MIRROR, "ghost": GHOST, "mill": STEEL, "slag": SLAG}
 const NARROW := Color(0.95, 0.35, 0.3)
 const WOOD := Color("c59a62")
 const WOOD_DARK := Color("8f6a3e")
@@ -51,26 +55,33 @@ var spec_shown: Dictionary = {}
 ## {name, oil_left, oil_right (m), dry (bool), zones: [{kind, from, to, label}],
 ## edge (m from the centre), text}. `rules` is LaneWorld.rules (RivalRules.lane_rules).
 ## `ghost_path`: the Ghost Line's previous line this match (E18-C34), drawn in its band.
-static func spec(condition: String, rules: Dictionary, name: String, text: String, ghost_path: Array = []) -> Dictionary:
+## `slag`: the Slag Heap's lumps this match (E18-C41, LaneSpec.slag_lumps), drawn in its band.
+static func spec(condition: String, rules: Dictionary, name: String, text: String, ghost_path: Array = [], slag: Array = []) -> Dictionary:
 	var out := {"name": name, "oil_left": Lane.oil_end(condition, -0.1), "oil_right": Lane.oil_end(condition, 0.1),
 		"dry": condition in Lane.DRY_BACKEND, "zones": [], "edge": float(rules.get("gutter_edge", Lane.LANE_HALF_WIDTH)), "text": text}
 	if condition == Lane.GRIT:
-		out.zones.append({"kind": "grit", "from": 0.0, "to": Lane.GRIT_END_F, "label": "Grit · 0–%d ft\nslows the ball" % _ft(Lane.GRIT_END_F)})
+		out.zones.append({"kind": "grit", "from": 0.0, "to": Lane.GRIT_END_F, "label": "Grit · 0–%d ft\nSlows the ball" % _ft(Lane.GRIT_END_F)})
 	if condition == Lane.WARPED_BOARDS:
 		out.zones.append({"kind": "warp", "from": Lane.WARP_START_F, "to": Lane.WARP_END_F,
-			"label": "Warped · %d–%d ft\npushes it right →" % [_ft(Lane.WARP_START_F), _ft(Lane.WARP_END_F)]})
+			"label": "Warped · %d–%d ft\nPushes it right →" % [_ft(Lane.WARP_START_F), _ft(Lane.WARP_END_F)]})
 	if condition == Lane.INLAY:
 		out.zones.append({"kind": "inlay", "from": 0.0, "to": Lane.INLAY_END_F, "half_width": Lane.INLAY_HALF_WIDTH,
-			"label": "Brass Inlay · 0–%d ft\nno hook on the strip" % _ft(Lane.INLAY_END_F)})
+			"label": "Brass Inlay · 0–%d ft\nNo hook on the strip" % _ft(Lane.INLAY_END_F)})
 	if condition == Lane.CROWNED:
 		out.zones.append({"kind": "crown", "from": Lane.CROWN_START_F, "to": Lane.CROWN_END_F,
-			"label": "Crowned · %d–%d ft\npushes it outward" % [_ft(Lane.CROWN_START_F), _ft(Lane.CROWN_END_F)]})
+			"label": "Crowned · %d–%d ft\nPushes it outward" % [_ft(Lane.CROWN_START_F), _ft(Lane.CROWN_END_F)]})
 	if condition == Lane.MIRROR:
 		out.zones.append({"kind": "mirror", "from": Lane.MIRROR_F - 0.2, "to": Lane.MIRROR_F + 0.2, "at": Lane.MIRROR_F,
-			"label": "Mirror · %d ft\nthe hook turns back" % _ft(Lane.MIRROR_F)})
+			"label": "Mirror · %d ft\nThe hook turns back" % _ft(Lane.MIRROR_F)})
 	if condition == Lane.GHOST_LINE:
 		out.zones.append({"kind": "ghost", "from": Lane.GHOST_START_F, "to": Lane.GHOST_END_F, "path": ghost_path.duplicate(),
-			"label": ("Ghost · %d–%d ft\ndrawn to the last line" if not ghost_path.is_empty() else "Ghost · %d–%d ft\nno line yet") % [_ft(Lane.GHOST_START_F), _ft(Lane.GHOST_END_F)]})
+			"label": ("Ghost · %d–%d ft\nDrawn to the last line" if not ghost_path.is_empty() else "Ghost · %d–%d ft\nNo line yet") % [_ft(Lane.GHOST_START_F), _ft(Lane.GHOST_END_F)]})
+	if condition == Lane.ROLLING_MILL:
+		out.zones.append({"kind": "mill", "from": Lane.MILL_START_F, "to": Lane.MILL_END_F, "grooves": Lane.grooves(),
+			"label": "Rolling Mill · %d–%d ft\nGrooves hold it straight" % [_ft(Lane.MILL_START_F), _ft(Lane.MILL_END_F)]})
+	if condition == Lane.SLAG_HEAP:
+		out.zones.append({"kind": "slag", "from": Lane.SLAG_START_F, "to": Lane.SLAG_END_F, "lumps": slag.duplicate(true),
+			"label": "Slag Heap · %d–%d ft\nLumps knock it aside" % [_ft(Lane.SLAG_START_F), _ft(Lane.SLAG_END_F)]})
 	return out
 
 static func _ft(metres: float) -> int:
@@ -296,6 +307,26 @@ class LaneMap extends Control:
 					if points.size() > 1:
 						draw_polyline(points, Color(GHOST, 0.35), 9.0)
 						draw_polyline(points, Color(1, 1, 1, 0.9), 2.0)
+				"mill":
+					# Rolled steel with its grooves running up the lane (E18-C41): a dark
+					# channel with a bright lip, so the lines read without colour.
+					draw_rect(band, Color(STEEL, 0.62))
+					draw_rect(band, Color(STEEL.lightened(0.3), 0.95), false, 2.0)
+					for gx in zone.get("grooves", []):
+						var x0 := at(float(gx), 0.0).x
+						draw_line(Vector2(x0, y0 + 2), Vector2(x0, y1 - 2), Color(0.12, 0.14, 0.18, 0.95), 3.0)
+						draw_line(Vector2(x0 + 2.0, y0 + 2), Vector2(x0 + 2.0, y1 - 2), Color(1, 1, 1, 0.6), 1.0)
+				"slag":
+					# Cooled slag (E18-C41): an ash tint over the band and this match's lumps,
+					# dark crusts with a glowing rim, as wide as the stretch that knocks a ball.
+					draw_rect(band, Color(0.35, 0.3, 0.28, 0.3))
+					draw_rect(band, Color(SLAG, 0.8), false, 1.5)
+					var radius := maxf(at(Lane.SLAG_RADIUS, 0.0).x - at(0.0, 0.0).x, 5.0)
+					for lump in zone.get("lumps", []):
+						var c := at(float(lump.x), float(lump.f))
+						draw_circle(c, radius + 2.5, Color(SLAG, 0.9))
+						draw_circle(c, radius, Color(0.16, 0.13, 0.12))
+						draw_arc(c, radius * 0.55, 0.4, 2.6, 8, Color(SLAG.lightened(0.3), 0.9), 1.5)
 				"crown":
 					draw_rect(band, Color(CROWN, 0.26))
 					draw_rect(band, Color(CROWN, 0.95), false, 2.0)
@@ -368,7 +399,7 @@ class LaneMap extends Control:
 		else:
 			items.append({"from": 0.0, "to": oil_r, "color": OIL, "text": "Oil · %d ft right\n%d ft left" % [roundi(FOOT_INV * oil_r), roundi(FOOT_INV * oil_l)]})
 		if bool(spec.get("dry", false)):
-			items.append({"from": maxf(oil_l, oil_r), "to": Lane.DECK_ZONE_F, "color": DRY, "text": "Dry backend\nhooks harder"})
+			items.append({"from": maxf(oil_l, oil_r), "to": Lane.DECK_ZONE_F, "color": DRY, "text": "Dry backend\nHooks harder"})
 		for zone in spec.get("zones", []):
 			items.append({"from": float(zone.from), "to": float(zone.to), "color": ZONE_COLOURS.get(String(zone.kind), WARP), "text": String(zone.label)})
 		if float(spec.get("edge", Lane.LANE_HALF_WIDTH)) < Lane.LANE_HALF_WIDTH - 0.001:
