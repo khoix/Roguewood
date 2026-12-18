@@ -224,3 +224,42 @@ Each object fills about 70% of its cell, centred, with clear empty space on ever
   - The source recorded as Nano in docs/art/ASSET-LEDGER.md.
 - **Show** you the pieces in the real game before anything is committed.
 - **Names are provisional.** The item names in image 10 hold until DC-FO1 lands them (W20-7). The art fits the roles in docs/handoffs/E17-L06.md whatever the final names: the Counterweight Ball (Iron Mae), the Tempered Pin (Glassjaw), the Detonator Pin (Foreman Kole), the Boiler Pin (Gauge), Molten Core (the champion's Charm) and the Crucible Pin (the title, beside the Splitter Ball).
+
+---
+
+## Received (owner, 2026-12-18): the four rival sheets
+Images 1–4 came back; images 5–10 follow. The owner found four defects, and Claude fixed each one on the received image rather than asking for a retry. The cleaned sheets went to the owner, who attaches the cleaned Iron Mae sheet to image 5. When the art is cut (with W20-12, E22-L06, as Spectral's was with W19-11), the cleaned sheets are kept as the lossless sources in `assets/leagues/foundry/sources/FOUNDRY-NANO-<name>.webp`.
+
+**Fixed on the received images:**
+- **Gauge, pose 4:** the steam from his collar ran flat into the row line. It now ends in a rounded cloud top inside the cell. Before this fix, cutting would have shrunk every pose to fit it.
+- **Iron Mae, pose 5:** a floating extra arm, holding a brush, beside her head. It is removed.
+- **Glassjaw, pose 2:** an icy breath with sparkles, copied from the reference sheet (the Winter Widow), blew from her jaw. It is removed. Where it covered her jaw guard's strap, the strap is redrawn down to the collar ring.
+- **Foreman Kole:** black cell lines and a border. They are removed, and the bottom row's waist cuts run to the sheet's edge.
+- **All four:** the generator's corner mark is cleaned off.
+
+Each cleaned sheet cuts into six poses with `author_royal_art.rival_sheet`. None has keyed-out holes: the gauge faces, the glass jaw guard and the glass pins are solid. The see-through gaps that remain are between arms and bodies.
+
+**Claude's review against the prompts (G10).** Everything is usable as is unless the owner wants a retry:
+- **Gauge:** all six poses match.
+  - In pose 2 the needle is not lying flat at the bottom of the dial. This is minor.
+  - In pose 1 he looks worried, with a bead of sweat, where the prompt asked for calm.
+- **Iron Mae:** all six poses match. In pose 5 the pin is in her gloved hand, not tucked under her arm. This is minor.
+- **Glassjaw:** all six poses match, including the cracked amber pin held to her ear in pose 2. A small glass flake falling from that pin is kept, as part of the crack.
+- **Foreman Kole:** all six poses match.
+  - The style differs. He is drawn smooth and airbrushed, with only his outline stepped. The other three are built from crisp square pixel clusters throughout.
+  - In pose 1 the lever's post touches the cell's left edge. Cutting keeps it.
+  - **Owner call:** keep him as he is, or run C1.
+
+## Corrective prompts (2026-12-18)
+**What Claude corrected itself:** everything above except Kole's style.
+
+### C1: Foreman Kole, in the game's pixel style → foreman_kole.png (optional)
+Aspect ratio 3:2. Attach, in this order: ref-rival-sheet.png, then the cleaned foreman_kole.png.
+
+```
+The first attached image is a rival's portrait sheet from Roguewood, a pixel-art bowling roguelike. Its art style is the target: premium painted pixel art with crisp square pixel clusters and visible pixel steps on every outline, a dark ink outline, rim lighting from the upper left, and rich dimensional shading built from flat clusters of square pixels, with no smooth gradients, airbrushing or soft blending.
+
+The second attached image is another rival's sheet for the same game, FOREMAN KOLE, drawn too smoothly. Redraw the second image in exactly the art style of the first. Keep everything else of the second image exactly: the same man, face, grey walrus moustache, dented steel hard hat with its hazard stripe, orange high-visibility vest, soot-stained grey overalls, work gloves, brass whistle and clipboard; the same six poses in the same cells; the same framing and scale. Do not copy anything else from the first image.
+
+In pose 1, bring the steel lever post a little inward so that it no longer touches the cell's left edge. No part of him, the lever or anything he holds touches a cell edge or crosses into another cell. Background: flat, solid pure magenta (#FF00FF) everywhere outside the figures, with no gradient, glow, smoke, shadow, borders, cell lines or dividers. No text, letters, numbers or labels.
+```
