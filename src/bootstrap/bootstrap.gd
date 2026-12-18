@@ -32,7 +32,7 @@ const AboutPage = preload("res://src/bootstrap/about_page.gd")
 const TUTORIAL_SEED := 7
 ## W19-13e (Astra's P2 puzzle): Leave One Standing's daily best, beside the saves.
 const PUZZLE_RECORD := "anchor_puzzle.cfg"
-const AnchorPuzzle = preload("res://src/presentation/anchor_puzzle.gd")
+const Puzzles = preload("res://src/rules/puzzles.gd") # W20-20: the puzzles' data
 const ScoreLog = preload("res://src/rules/score_log.gd")
 const PUZZLE_LINE := "One frame · Leave only the Anchor standing." # W19-13h: the board's line on its card
 ## Every new run in the real game gets its own random seed and the next run number
@@ -467,14 +467,27 @@ func start_practice() -> void:
 	_begin_attempt(1)
 
 ## W19-13e (Astra's P2, review item 7): Leave One Standing, on a fresh copy of
-## Practice, so the puzzle never touches the League's save or the Career.
-func start_puzzle() -> void:
+## Practice, so the puzzle never touches the League's save. W20-20: the puzzle (its
+## rack, Charms and frames) comes from content/puzzles/puzzles.json, and a solve's
+## medal is the one thing it gives the Career (record_puzzle_medal).
+func start_puzzle(puzzle_id: String = Puzzles.FIRST) -> void:
+	var puzzle := Puzzles.find(puzzle_id)
+	if puzzle.is_empty():
+		push_error("Unknown puzzle: " + puzzle_id)
+		return
 	if content.id not in ["tutorial", "practice"]: _tutorial_return = content.id
 	content = ContentSet.load_set("practice")
 	content.puzzle_record = store.directory.path_join(PUZZLE_RECORD)
-	content.kits[0].pins[9] = "pin.anchor"
-	content.divisions[0].frames_per_match = 1
+	content.puzzle = puzzle
+	content.kits[0].pins = Puzzles.pins(puzzle)
+	content.divisions[0].frames_per_match = int(puzzle.frames)
 	_begin_attempt(1)
+
+## W20-20: a solved puzzle's medal and score, kept in the Career (so Export Player
+## Data carries them). The lab itself plays on a throwaway Career.
+func record_puzzle_medal(puzzle_id: String, medal: String, score: int) -> void:
+	if CareerProfile.record_puzzle(career, puzzle_id, medal, score):
+		_save_career()
 
 ## Plays the tutorial on its practice lane. first_run: it was the player's first
 ## Enter League, so its last step (and Skip) go on to the chosen League.
@@ -1240,6 +1253,8 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 	lab.retry_requested.connect(func(): _begin_attempt(int(session.attempt) + 1), CONNECT_DEFERRED)
 	lab.menu_requested.connect(func(): exit_to_clubhouse(true), CONNECT_DEFERRED) # the result sheet (UI-46: it fades)
 	lab.frame_scored.connect(_on_frame_scored)
+	if lab.content.has("puzzle_record"):
+		lab.ready.connect(func(): lab.puzzle.solved.connect(record_puzzle_medal), CONNECT_ONE_SHOT) # W20-20
 	lab.money_changed.connect(func(money): session.money = money)
 	lab.chrome = [menu_button]
 	add_child(lab)
@@ -1524,9 +1539,9 @@ func _refresh_carousel() -> void:
 		list.append({"name": card[1], "look": card[0], "subtitle": "", "locked": false, "pending": true,
 			"trophy": _card_art("res://assets/clubhouse/trophy.house.png", TROPHY_SIDE), "room": null})
 	if puzzle_card:
-		var best: int = AnchorPuzzle.best_today(store.directory.path_join(PUZZLE_RECORD))
+		var best: int = Puzzles.best_today(store.directory.path_join(PUZZLE_RECORD))
 		list.append({"name": "Puzzle Challenge", "look": "puzzle", "numeral": "", "locked": false, "room": null,
-			"subtitle": "Best today %s" % ScoreLog._n(best) if best > 0 else "Goal %s" % ScoreLog._n(AnchorPuzzle.GOAL),
+			"subtitle": "Best today %s" % ScoreLog._n(best) if best > 0 else "Goal %s" % ScoreLog._n(Puzzles.goal(Puzzles.find(Puzzles.FIRST))),
 			"trophy": load("res://assets/items/pins/anchor-card.tres")})
 	carousel.set_leagues(list, _pending_card if _pending_card >= 0 else league.selected)
 

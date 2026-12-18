@@ -1,17 +1,21 @@
 extends PanelContainer
 ## Leave One Standing uses Practice's lane, physical rack and frame resolver.
-## The only durable state is today's local best, separate from the League saves.
+## W20-20: the puzzle comes from content/puzzles/puzzles.json (Puzzles); today's
+## best is kept per puzzle beside the saves, and a solve's medal goes to the Career
+## through `solved` (the lab plays on a throwaway Career).
+signal solved(puzzle_id: String, medal: String, score: int)
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const Items = preload("res://src/presentation/item_assets.gd")
 const ScoreLog = preload("res://src/rules/score_log.gd")
 const ScorePanel = preload("res://src/presentation/score_panel.gd")
-const GOAL := 1000
+const Puzzles = preload("res://src/rules/puzzles.gd")
 const DARK := Color(0.03, 0.05, 0.07, 0.7)
 const PLATE_INK := Color("1c140a")
 ## W19-13e style check: the medal's plate colour (gold is the brass plate itself).
 const MEDALS := {"Gold": Color("e7bc70"), "Silver": Color("c9ced6"), "Bronze": Color("c98d5c")}
 
 var best := 0
+var puzzle: Dictionary = {} # set before it enters the tree (Puzzles.find)
 var hint_button: Button
 var hint: Control
 var _header: BoxContainer
@@ -27,6 +31,7 @@ var _date := ""
 
 func _ready() -> void:
 	name = "AnchorPuzzle"
+	if puzzle.is_empty(): puzzle = Puzzles.find(Puzzles.FIRST)
 	add_theme_stylebox_override("panel", UiTheme.frame("menu", 14, 12))
 	# A wrapped hint first measures itself narrow and tall; once it has its width the
 	# panel shrinks back to the size present() asked for instead of keeping that height.
@@ -45,7 +50,7 @@ func _ready() -> void:
 	_bonuses = BoxContainer.new()
 	_bonuses.add_theme_constant_override("separation", 10)
 	body.add_child(_bonuses)
-	_bonus("pin.anchor", "Anchor Pin · 10", "+3 Mult if standing")
+	_bonus("pin.anchor", "Anchor Pin · %d" % spot(), "+3 Mult if standing")
 	_bonus("charm.lone_survivor", "Lone Survivor", "×3 Mult for 1 left")
 	_hint()
 	body.add_child(hint)
@@ -114,7 +119,7 @@ func _hint() -> void:
 	lines.alignment = BoxContainer.ALIGNMENT_CENTER
 	lines.add_theme_constant_override("separation", 2)
 	row.add_child(lines)
-	for text in ["A Perfect strike scores 900.", "Start on the left · Leave only the Anchor, back right."]:
+	for text in puzzle.get("hint", []):
 		var line := _line(lines, text, UiTheme.IVORY, 19)
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -163,44 +168,41 @@ func _bonus(id: String, title: String, rule: String) -> void:
 	_line(row, title, UiTheme.BRASS, 20)
 	_line(row, rule, UiTheme.IVORY, 18)
 
-## W19-13h: today's best in the record at `path` (0 when none today), for the
-## Board's Puzzle Challenge card.
-static func best_today(path: String) -> int:
-	var saved := ConfigFile.new()
-	if saved.load(path) != OK or saved.get_value("best", "date", "") != Time.get_date_string_from_system(): return 0
-	return int(saved.get_value("best", "score", 0))
+## The spot the Anchor guards (Last Man Standing's single pattern pin).
+func spot() -> int:
+	return int(puzzle.get("pattern", [10])[0])
+
+func goal() -> int:
+	return Puzzles.goal(puzzle)
 
 func load_record(path: String) -> void:
 	_path = path
 	_date = Time.get_date_string_from_system()
-	var saved := ConfigFile.new()
-	if saved.load(_path) == OK and saved.get_value("best", "date", "") == _date:
-		best = int(saved.get_value("best", "score", 0))
+	best = Puzzles.best_today(_path, String(puzzle.get("id", Puzzles.FIRST)))
 
-func finish(score: int) -> void:
+## A try's banked score and what it left standing: the status, today's best, and
+## (when solved) the medal. It solves when exactly the pattern stands and the score
+## reaches bronze.
+func finish(score: int, standing: Array) -> void:
 	_today()
-	if score < GOAL:
-		_set_status("SHORT", ScoreLog._n(GOAL - score), ScorePanel.MULT_INK)
-		hint_button.show()
+	var left := standing.map(func(s): return int(s))
+	left.sort()
+	var medal := Puzzles.medal(puzzle, score) if left == puzzle.get("pattern", []).map(func(s): return int(s)) else ""
+	if medal.is_empty():
+		_set_status("SHORT", ScoreLog._n(goal() - score), ScorePanel.MULT_INK)
+		hint_button.visible = not puzzle.get("hint", []).is_empty()
 	else:
-		var medal := _medal(score)
-		_set_status("SOLVED", medal.to_upper(), MEDALS[medal])
+		var shown := medal.capitalize()
+		_set_status("SOLVED", shown.to_upper(), MEDALS[shown])
 		hint_button.hide()
 		hint_button.text = "Show Hint"
 		hint.hide()
 		_bonuses.show()
+		solved.emit(String(puzzle.get("id", "")), medal, score)
 	if score > best:
 		best = score
-		var saved := ConfigFile.new()
-		saved.set_value("best", "date", _date)
-		saved.set_value("best", "score", best)
-		if saved.save(_path) != OK:
+		if not Puzzles.store_best(_path, String(puzzle.get("id", Puzzles.FIRST)), best):
 			push_warning("Could not store today's puzzle score")
-
-func _medal(score: int) -> String:
-	if score >= 1500: return "Gold"
-	if score >= 1200: return "Silver"
-	return "Bronze"
 
 func _today() -> void:
 	var today := Time.get_date_string_from_system()
@@ -213,7 +215,7 @@ func present(rect: Rect2, state: String) -> void:
 	if not visible: return
 	_today()
 	if state == "aim":
-		_set_status("GOAL", "%s IN ONE FRAME" % ScoreLog._n(GOAL), UiTheme.IVORY)
+		_set_status("GOAL", "%s IN ONE FRAME" % ScoreLog._n(goal()), UiTheme.IVORY)
 	_record.text = ScoreLog._n(best)
 	var stack := rect.size.x < 448.0
 	_header.vertical = stack
