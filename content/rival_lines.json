@@ -1069,6 +1069,226 @@
         "Cold comfort for you tonight.",
         "Next season, perhaps. Bring warmth."
       ]
+    },
+    "rival.gauge": {
+      "entrance": [
+        "Every frame gets read. Every one.",
+        "I log the pressure, not the excuses.",
+        "The needle starts at zero. So do you.",
+        "Boiler's hot. Keep up or count nothing.",
+        "Small frames go straight in the slag bin."
+      ],
+      "confident": [
+        "Under the line. Doesn't count.",
+        "That frame never left the boiler.",
+        "Barely a hiss.",
+        "Needle's asleep. So's your score.",
+        "Logged: zero. Next."
+      ],
+      "impressed": [
+        "That one rattled the dial.",
+        "Full pressure. I'll note it.",
+        "The needle jumped. So did I.",
+        "Big frame. The boiler likes that.",
+        "Redline. Nicely done."
+      ],
+      "threatened": [
+        "Valve's straining.",
+        "Readings are off the chart.",
+        "That needle's pinned. Not good.",
+        "Somebody bleed the line.",
+        "Too much pressure. On me."
+      ],
+      "defeated": [
+        "Gauge reads you a winner.",
+        "Pressure held. Well bowled.",
+        "I'll log it: you beat the needle.",
+        "Steam's out. You win.",
+        "Your frames moved the needle."
+      ],
+      "victorious": [
+        "Pressure dropped. So did you.",
+        "Too many small frames.",
+        "The needle never lies.",
+        "Gauge reads empty. Try again.",
+        "Light frames don't run a foundry."
+      ]
+    },
+    "rival.iron_mae": {
+      "entrance": [
+        "Cast iron, every one of them.",
+        "Bring something heavier than that.",
+        "These pins don't fall for light talk.",
+        "I rack them heavy and I rack them true.",
+        "Pick up a real ball. I'll wait."
+      ],
+      "confident": [
+        "They barely wobbled.",
+        "Iron doesn't scare.",
+        "Like throwing a pebble at a girder.",
+        "Heavier pins, lighter score.",
+        "That one bounced off the head pin."
+      ],
+      "impressed": [
+        "You put your weight behind that.",
+        "Iron on the deck. Impressive.",
+        "Now that had some heft.",
+        "Ten tons, all down.",
+        "Strong arm. Stronger line."
+      ],
+      "threatened": [
+        "You're denting my iron.",
+        "Who taught you to throw like a hammer?",
+        "My pins are giving way.",
+        "Hold the rack. Hold it!",
+        "That's too much weight on my floor."
+      ],
+      "defeated": [
+        "You outweighed me. Fair's fair.",
+        "Iron fell. I'll recast it.",
+        "Good throw. Heavy throw.",
+        "Even iron gives eventually.",
+        "You earned it, every pound."
+      ],
+      "victorious": [
+        "Too light. Always too light.",
+        "Iron holds the line.",
+        "Come back with more weight.",
+        "My pins outlasted you.",
+        "Iron wins. Iron always wins."
+      ]
+    },
+    "rival.glassjaw": {
+      "entrance": [
+        "Pretty pins. Shame about them.",
+        "I hope you didn't pay much for those.",
+        "Everything here is one hit from breaking.",
+        "Bring your best. I'll bring the cracks.",
+        "Fragile goods, handle with care."
+      ],
+      "confident": [
+        "Crack. There goes another.",
+        "That one's Wood now. Sorry.",
+        "Fragile, just like your score.",
+        "Hear the glass go?",
+        "Pieces everywhere."
+      ],
+      "impressed": [
+        "Not a scratch. How?",
+        "You kept them whole. Remarkable.",
+        "Clean break. The good kind.",
+        "That rack held together.",
+        "Smooth. Not a crack in sight."
+      ],
+      "threatened": [
+        "Something's cracking. It's me.",
+        "Hairline fracture in my plan.",
+        "Careful. I'm brittle too.",
+        "You're chipping away at me.",
+        "Don't you dare shatter me."
+      ],
+      "defeated": [
+        "In pieces. Well played.",
+        "Broke me clean.",
+        "I'll sweep up. You go on.",
+        "Cracked under pressure. Mine.",
+        "Well thrown. I'm shattered."
+      ],
+      "victorious": [
+        "All in pieces. Yours.",
+        "Everything breaks eventually.",
+        "Wood again. Bad luck.",
+        "Fragile hopes, fragile pins.",
+        "Sweep up on your way out."
+      ]
+    },
+    "rival.foreman_kole": {
+      "entrance": [
+        "Safety first. Direct hits only.",
+        "Hard hats on. Doors sealing.",
+        "No chain reactions on my floor.",
+        "Rules are rules. Ball hits pin. Pin counts.",
+        "Clock's running. Make it clean."
+      ],
+      "confident": [
+        "Ricochet. Doesn't count.",
+        "Pins knocking pins? Not on my clock.",
+        "Paperwork says zero.",
+        "Sloppy. Very sloppy.",
+        "Blast doors held."
+      ],
+      "impressed": [
+        "Direct hit. Logged.",
+        "That's a clean job.",
+        "Square on. Good work.",
+        "By the book. I like it.",
+        "Right on the mark."
+      ],
+      "threatened": [
+        "Who's running this shift?",
+        "That's not in the safety plan.",
+        "Doors are rattling.",
+        "Keep it down, you're showing me up.",
+        "I'll need to file a report on you."
+      ],
+      "defeated": [
+        "Job well done. Sign here.",
+        "You worked the doors open.",
+        "Clocking you in as winner.",
+        "Fair work, fair pay.",
+        "I'll put you up for foreman."
+      ],
+      "victorious": [
+        "Shift's over. Clock out.",
+        "Doors stay sealed.",
+        "Too many ricochets.",
+        "Not up to code.",
+        "Go home and practise your aim."
+      ]
+    },
+    "rival.iron_mae_champion": {
+      "entrance": [
+        "Heavy pins and a hungry needle.",
+        "Gauge on the boiler. Me on the rack.",
+        "Title night in the foundry. Bring iron.",
+        "The slag's down and the furnace is lit.",
+        "Small frames and light balls go home."
+      ],
+      "confident": [
+        "Light frame. Gauge says zero.",
+        "The slag took your line.",
+        "Iron and pressure. Too much for you.",
+        "Not heavy enough. Not big enough.",
+        "The needle didn't move. Neither did my pins."
+      ],
+      "impressed": [
+        "Heavy pins down. Needle up.",
+        "You threw iron through the slag.",
+        "Big frame. Real weight.",
+        "Gauge noticed that one. So did I.",
+        "That's a champion's throw."
+      ],
+      "threatened": [
+        "The furnace is running away.",
+        "My iron's buckling.",
+        "Gauge, check that reading.",
+        "Too much pressure. On the wrong side.",
+        "The title's getting heavy to hold."
+      ],
+      "defeated": [
+        "The iron's yours. Carry it well.",
+        "You beat the weight and the needle.",
+        "Foundry champion. You earned the burn.",
+        "Iron bends to you tonight.",
+        "Take the title. Mind, it's heavy."
+      ],
+      "victorious": [
+        "Iron holds. The needle agrees.",
+        "The foundry keeps its champion.",
+        "Not enough weight. Not enough pressure.",
+        "Back to the cooling floor with you.",
+        "Title stays cast in iron."
+      ]
     }
   }
 }

@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "batch": "E17-D35",
+  "status": "authored",
+  "note": "The definitions the Foundry League spec (E17-L06, W20-2) needs: its two lane conditions, the Rolling Mill (lane.groove_track) and the Slag Heap (lane.slag_lumps), both changing a straight throw (owner, 2026-12-17, D3), and its two kits (D6), the Foundry Kit (initial) and the Forge Kit (the Foundry title), with interim loadouts from shipped items. The lanes' mechanics land with Foundry's rules and lanes (W20-3); the kits land when the League goes live (W20-12). Its four boss rules were written in E17-D03 (Heavy Set) and E17-D05 (Brittle Rack, Blast Doors, Pressure Gauge).",
+  "definitions": [
+    {
+      "item": {
+        "id": "lane_condition.rolling_mill",
+        "name": "Rolling Mill",
+        "category": "lane_condition",
+        "rarity": "common",
+        "pool_weight": 0,
+        "unlock": {
+          "kind": "initial",
+          "prerequisites": []
+        },
+        "earliest_division": 1,
+        "purchase_price": 0,
+        "resale_price": 0,
+        "effects": [],
+        "limits": {
+          "max_owned": 1,
+          "charges": 0,
+          "exhaustion": "none"
+        },
+        "downside": "From 15 to 45 ft the lane is grooved steel: A ball with little side spin drops into the nearest groove and rides it, so a straight line snaps to a groove and the pocket lies between two. A curve hops the grooves.",
+        "synergy_tags": [
+          "straight",
+          "curve",
+          "lane",
+          "foundry"
+        ],
+        "incompatibilities": [],
+        "assets": {
+          "icon": "",
+          "card": "",
+          "in_play": "",
+          "rarity_treatment": "",
+          "activation": "",
+          "sound": "",
+          "reduced_motion": ""
+        },
+        "completeness": {
+          "authored": true,
+          "mechanics": false,
+          "automated_validation": false,
+          "artwork": false,
+          "effects_audio": false,
+          "unlock_assigned": true,
+          "integrated": false
+        }
+      },
+      "design": {
+        "trigger": "From 15 to 45 ft (4.57 to 13.72 m) the lane is rolled steel with a shallow groove every four boards (about 0.108 m), laid so the pocket lies between two grooves. While the ball's side spin is under the curve threshold, it is pulled sideways toward the nearest groove's centre (a capped pull, stronger the closer it gets) and rides it, so a straight ball leaves the steel on a groove's line, never on the pocket's. A ball with side spin at or past the curve threshold hops the grooves and plays as House Oil. The ball's speed is unaffected. Groove spacing, pull and spin threshold are provisional: W20-3 tunes them by measurement with the straight and the curved House ball (a straight throw must change; a curve must not) and models the lane in tools/slice_strategies.gd. It fights straight throws (D3: Foundry's identity).",
+        "primitives": [
+          "lane.groove_track"
+        ],
+        "pool": "Lane condition: never in a shop; listed in a League's lane pool (Foundry League spec).",
+        "presentation_needs": "Steel plate from 15 to 45 ft with the grooves drawn as dark lines with a bright edge every four boards, readable from the bowler's view (G13) and in the Lane view, without colour; a straight ball visibly drops into a groove, a curve skips across with a small spark. The HUD and the shop's next-match preview name it.",
+        "asset_ids": {
+          "icon": "icon.lane_condition.rolling_mill",
+          "card": "card.lane_condition.rolling_mill",
+          "rarity_treatment": "rarity_treatment.lane_condition.rolling_mill",
+          "activation": "activation.lane_condition.rolling_mill",
+          "sound": "sound.lane_condition.rolling_mill",
+          "reduced_motion": "reduced_motion.lane_condition.rolling_mill"
+        }
+      }
+    },
+    {
+      "item": {
+        "id": "lane_condition.slag_heap",
+        "name": "Slag Heap",
+        "category": "lane_condition",
+        "rarity": "common",
+        "pool_weight": 0,
+        "unlock": {
+          "kind": "initial",
+          "prerequisites": []
+        },
+        "earliest_division": 1,
+        "purchase_price": 0,
+        "resale_price": 0,
+        "effects": [],
+        "limits": {
+          "max_owned": 1,
+          "charges": 0,
+          "exhaustion": "none"
+        },
+        "downside": "Lumps of cooled slag lie between 20 and 40 ft, laid anew each match, one always on the straight line to the pocket. A ball that rolls over one is knocked aside, a heavier ball less.",
+        "synergy_tags": [
+          "straight",
+          "power",
+          "lane",
+          "foundry"
+        ],
+        "incompatibilities": [],
+        "assets": {
+          "icon": "",
+          "card": "",
+          "in_play": "",
+          "rarity_treatment": "",
+          "activation": "",
+          "sound": "",
+          "reduced_motion": ""
+        },
+        "completeness": {
+          "authored": true,
+          "mechanics": false,
+          "automated_validation": false,
+          "artwork": false,
+          "effects_audio": false,
+          "unlock_assigned": true,
+          "integrated": false
+        }
+      },
+      "design": {
+        "trigger": "Each match lays three lumps of cooled slag between 20 and 40 ft (6.10 to 12.19 m), placed from the attempt's seeded stream, so a saved attempt meets the same lumps; one always sits on the straight line from the centre of the foul line to the pocket. A ball whose path crosses a lump gets one sideways impulse away from the lump's centre, scaled down by the ball's mass (a heavier ball is pushed less: Lead Core, Hammer and Foundry's mass items pay here), once per lump per roll. A curve can be thrown around them. Lump count, size, impulse and the mass scaling are provisional: W20-3 tunes them by measurement with the straight and the curved House ball (a straight throw must change) and models the lane in tools/slice_strategies.gd. It fights straight throws (D3: Foundry's identity).",
+        "primitives": [
+          "lane.slag_lumps"
+        ],
+        "pool": "Lane condition: never in a shop; listed in a League's lane pool (Foundry League spec).",
+        "presentation_needs": "Dark, glowing-edged slag lumps drawn on the lane where they lie, readable from the bowler's view (G13) and in the Lane view, shaped so they read without colour; a knock and a puff of grit when the ball crosses one. The HUD and the shop's next-match preview name it; reduced motion keeps the lumps still.",
+        "asset_ids": {
+          "icon": "icon.lane_condition.slag_heap",
+          "card": "card.lane_condition.slag_heap",
+          "rarity_treatment": "rarity_treatment.lane_condition.slag_heap",
+          "activation": "activation.lane_condition.slag_heap",
+          "sound": "sound.lane_condition.slag_heap",
+          "reduced_motion": "reduced_motion.lane_condition.slag_heap"
+        }
+      }
+    },
+    {
+      "item": {
+        "id": "kit.foundry",
+        "name": "Foundry Kit",
+        "category": "kit",
+        "rarity": "common",
+        "pool_weight": 0,
+        "unlock": {
+          "kind": "initial",
+          "prerequisites": []
+        },
+        "earliest_division": 1,
+        "purchase_price": 0,
+        "resale_price": 0,
+        "effects": [],
+        "limits": {
+          "max_owned": 1,
+          "charges": 0,
+          "exhaustion": "none"
+        },
+        "downside": "Heavy balls carry through, but Iron Pins in the back corners score little unless the ball hits them first.",
+        "synergy_tags": [
+          "power",
+          "heavy",
+          "foundry"
+        ],
+        "incompatibilities": [],
+        "assets": {
+          "icon": "",
+          "card": "",
+          "in_play": "",
+          "rarity_treatment": "",
+          "activation": "",
+          "sound": "",
+          "reduced_motion": ""
+        },
+        "completeness": {
+          "authored": true,
+          "mechanics": false,
+          "automated_validation": false,
+          "artwork": false,
+          "effects_audio": false,
+          "unlock_assigned": true,
+          "integrated": false
+        }
+      },
+      "design": {
+        "trigger": "Start a Foundry League attempt with Iron Pins at 7 and 10 and eight Wood pins, a deck of two Hammer Balls, two Workhorse Balls and two Spare Balls (the House Ball is always available) and $6. Interim loadout from shipped items (D6); W20-14 rebuilds it from Foundry's own items, and the loadout is the owner's.",
+        "primitives": [
+          "kit.loadout"
+        ],
+        "pool": "Starting kit: chosen on the League Board for the Foundry League; available when the League opens (any four of the House, Neon, Salvage, Royal and Spectral titles).",
+        "presentation_needs": "A kit card of a soot-black rack with iron-banded corner pins and heavy balls under molten-orange light; the binder shows its loadout.",
+        "asset_ids": {
+          "icon": "icon.kit.foundry",
+          "card": "card.kit.foundry",
+          "rarity_treatment": "rarity_treatment.kit.foundry",
+          "activation": "activation.kit.foundry",
+          "sound": "sound.kit.foundry",
+          "reduced_motion": "reduced_motion.kit.foundry"
+        }
+      }
+    },
+    {
+      "item": {
+        "id": "kit.forge",
+        "name": "Forge Kit",
+        "category": "kit",
+        "rarity": "common",
+        "pool_weight": 0,
+        "unlock": {
+          "kind": "initial",
+          "prerequisites": []
+        },
+        "earliest_division": 1,
+        "purchase_price": 0,
+        "resale_price": 0,
+        "effects": [],
+        "limits": {
+          "max_owned": 1,
+          "charges": 0,
+          "exhaustion": "none"
+        },
+        "downside": "Four ball cards instead of six, and a heavy rack: Oak at the head and Iron in the back corners fall less to other pins.",
+        "synergy_tags": [
+          "power",
+          "heavy",
+          "foundry"
+        ],
+        "incompatibilities": [],
+        "assets": {
+          "icon": "",
+          "card": "",
+          "in_play": "",
+          "rarity_treatment": "",
+          "activation": "",
+          "sound": "",
+          "reduced_motion": ""
+        },
+        "completeness": {
+          "authored": true,
+          "mechanics": false,
+          "automated_validation": false,
+          "artwork": false,
+          "effects_audio": false,
+          "unlock_assigned": true,
+          "integrated": false
+        }
+      },
+      "design": {
+        "trigger": "Start a Foundry League attempt with an Oak Pin at the head, Iron Pins at 7 and 10 and seven Wood pins, a deck of two Hammer Balls and two Workhorse Balls and $10. Interim loadout: W20-14 racks the rivals' unlocked items (D6), as KIT-2 and W19-12 did for the other title kits, and the loadout is the owner's.",
+        "primitives": [
+          "kit.loadout"
+        ],
+        "pool": "Starting kit: unlocked by the Foundry League title (gate.foundry_champion). Marked initial here until W20-12 registers the gate; the League spec names it.",
+        "presentation_needs": "A kit card of a forge with an anvil and a glowing ingot beside a heavy rack; the binder shows its loadout.",
+        "asset_ids": {
+          "icon": "icon.kit.forge",
+          "card": "card.kit.forge",
+          "rarity_treatment": "rarity_treatment.kit.forge",
+          "activation": "activation.kit.forge",
+          "sound": "sound.kit.forge",
+          "reduced_motion": "reduced_motion.kit.forge"
+        }
+      }
+    }
+  ],
+  "landed": []
+}

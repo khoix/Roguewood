@@ -52,6 +52,7 @@ WEB_EXCLUDE = [
     "assets/audio/music/salvage.ogg",
     "assets/audio/music/royal.ogg",
     "assets/audio/music/spectral.ogg",
+    "assets/audio/music/foundry.ogg",
     "assets/audio/music/championship.ogg",
     "assets/audio/music/awards.ogg",
 ]
