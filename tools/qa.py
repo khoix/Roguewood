@@ -127,7 +127,7 @@ JOURNEYS = {
               "tut_sell", "tut_rival", "tut_ready", "tut_lost", "tut_cards_reduced"), 900, ["--fixed-fps", "60"]),
     # W19-13e (Astra's P2, review item 7): Leave One Standing, the Clubhouse puzzle.
     "JPUZZLE": ("res://tests/anchor_puzzle_journey.gd", "ROGUEWOOD_JPUZZLE_OK", "artifacts/anchor-puzzle",
-                ("puzzle_card", "puzzle_card_wide", "puzzle_loading", "puzzle_loading_wide", "puzzle", "puzzle_wide", "short", "short_wide", "hint_wide", "hint", "leave", "solved", "solved_wide"), 600, ["--fixed-fps", "60"]),
+                ("puzzle_card", "puzzle_card_wide", "puzzle_loading", "puzzle_loading_wide", "puzzle", "puzzle_wide", "puzzle_menu", "puzzle_menu_wide", "puzzle_menu_settings", "puzzle_menu_settings_wide", "short", "short_wide", "hint_wide", "hint", "leave", "solved", "solved_wide"), 600, ["--fixed-fps", "60"]),
     "J02": ("res://tests/throw_journey.gd", "ROGUEWOOD_J02_OK", "artifacts/e04",
             ("aim", "cancelled", "rolling", "roll1", "roll2_aim", "frame", "gutter", "target", "magnifier", "curve_right_hold",
              "curve_right", "curve_left", "assist", "magnifier_landscape", "landscape"), 600, ["--fixed-fps", "60"]),

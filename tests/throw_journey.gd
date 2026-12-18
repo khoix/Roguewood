@@ -133,7 +133,10 @@ func _run() -> void:
 	_check(is_equal_approx(lab._flick.tuning.sensitivity, 1.0) and lab.settings.spin_view == "depth", "Options set sensitivity ×1.0 and depth spin")
 	lab.settings_panel.close.grab_focus()
 	await _accept()
-	_check(scene.session_menu.visible and scene.options.has_focus(), "UI-15: Back from Throw Settings returns to the menu")
+	_check(scene.session_menu.visible and scene.settings_list.visible and scene.options.has_focus(), "UI-15: Back from Throw Settings returns to the menu's Game Settings page")
+	scene.settings_back.grab_focus()
+	await _accept()
+	_check(scene.menu_list.visible and not scene.settings_list.visible and scene.settings_entry.has_focus(), "Game Settings' Back returns to the menu's entries")
 	scene.resume.grab_focus()
 	await _accept()
 	_check(lab.division.practice, "practice mode via Options")
@@ -794,6 +797,14 @@ func _reach(control: Control) -> void:
 	if scene == null: return
 	if scene.session_menu.is_ancestor_of(control) and not scene.session_menu.visible:
 		scene.menu_button.grab_focus()
+		await _accept()
+	# Play notes (2026-12-18): Throw Settings and Graphics sit on the menu's Game
+	# Settings page, as in the Clubhouse; a player taps through to them and back.
+	if scene.settings_list.is_ancestor_of(control) and not scene.settings_list.visible:
+		scene.settings_entry.grab_focus()
+		await _accept()
+	elif scene.menu_list.is_ancestor_of(control) and scene.settings_list.visible:
+		scene.settings_back.grab_focus()
 		await _accept()
 	var shop: Control = scene.lab.shop_panel if scene.lab != null else null
 	if shop == null or not shop.is_visible_in_tree(): return
