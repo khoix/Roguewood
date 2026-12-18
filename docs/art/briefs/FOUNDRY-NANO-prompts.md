@@ -314,3 +314,19 @@ Edit the attached image. Keep the three plaques at the top right, bottom left an
 ```
 
 If C3 is run, image 7 (the champion's plaque) needs no change: it already matches the other three.
+
+## Received (owner, 2026-12-18): C2 and C3
+
+### C2, room 9
+The new room has the dark, plain opening in the lower centre, framed in riveted iron and running to the bottom edge. The crucible pours into a small ladle on a ledge at the left, and the stream stays clear of the opening.
+- **The opening** is centred. It is 26% of the width (the other eight are 30–43%) and 42% of the height (theirs are 40–69%). At the back wall's distance that still frames the lane's end, so it is kept. W20-12 checks it in the game.
+- **A second dark doorway** at the lower left edge is part of the wall, well clear of the lane.
+- **Fixed on the received image:** the generator's corner mark, patched from the plate beside it.
+- **Cutting:** set into the ninth cell of the rooms sheet (`pack2/rooms.png`). That sheet's bottom-right corner is room 9's, already clean, so the cut must not take a mark out of it.
+
+### C3, Gauge's plaque
+Nano's retry came closer, but it still drew its own frame: a darker iron border, a silver chevron and a wavy inner edge. The other three plaques were redrawn slightly too.
+- **Fixed by Claude:** Gauge's gauge and steam are set on the frame the other three share, from the anvil plaque (Iron Mae's). Its field is recoloured to Gauge's bottle green, keeping its shading and gloss. The pin and anvil are painted out, and the gauge's stem ends in its own outline.
+- **The other three** are the received ones from the first round (`pack2/plaques.png`).
+- Image 7, the champion's plaque, already matches.
+
