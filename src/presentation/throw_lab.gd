@@ -2875,8 +2875,8 @@ func _refresh_hud() -> void:
 	var frames := "%d frame%s left" % [left, "" if left == 1 else "s"]
 	var view := {"text": "", "badge": "", "rule_text": "", "frames": frames}
 	if puzzle != null:
-		view.title = "Leave One Standing"
-		view.short_title = view.title
+		view.title = "Last Man Standing · Spot %d" % puzzle.spot() # W20-22 (owner Q1: the new name)
+		view.short_title = "Spot %d" % puzzle.spot()
 		view.score = "%s / %s" % [ScoreLog._n(shown), ScoreLog._n(puzzle.goal())]
 		view.frames = "Try %d · Roll %d" % [match_number, roll_index]
 		view.text = "%s · %s · %s" % [view.title, view.score, view.frames]
