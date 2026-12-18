@@ -73,6 +73,14 @@ func _reach(control: Control) -> void:
 	if scene.session_menu.is_ancestor_of(control) and not scene.session_menu.visible:
 		scene.menu_button.grab_focus()
 		await _action("ui_accept")
+	# Play notes (2026-12-18): Throw Settings and Graphics sit on the menu's Game
+	# Settings page, as in the Clubhouse; a player taps through to them and back.
+	if scene.settings_list.is_ancestor_of(control) and not scene.settings_list.visible:
+		scene.settings_entry.grab_focus()
+		await _action("ui_accept")
+	elif scene.menu_list.is_ancestor_of(control) and scene.settings_list.visible:
+		scene.settings_back.grab_focus()
+		await _action("ui_accept")
 	var shop: Control = scene.lab.shop_panel if scene.lab != null else null
 	if shop == null or not shop.is_visible_in_tree(): return
 	if shop.sell_sheet.is_ancestor_of(control):

@@ -179,6 +179,26 @@ func _run() -> void:
 	await _show("puzzle", PORTRAIT)
 	await _show("puzzle_phone", Vector2i(390, 844)) # the owner's phone, where Retry covered the score
 	await _show("puzzle_wide", LANDSCAPE)
+	root.size = PORTRAIT
+	var fading: Array = scene.find_children("*", "Control", true, false).filter(func(n): return n.get_script() == scene.LeagueLoading)
+	await _wait_for(func(): return fading.all(func(n): return not is_instance_valid(n)), "the loading screen has faded", 300)
+	# Play notes (owner, 2026-12-18: "All hamburger menus should use the same layout as
+	# the Clubhouse one"): Sound & Effects, then Game Settings with Throw Settings and
+	# Graphics on its own page, as in the Clubhouse's menu.
+	await _focus_accept(scene.menu_button)
+	var entries: Array = scene.menu_list.get_children().filter(func(c): return c is Button and c.visible).map(func(c): return c.text)
+	_check(entries == ["Resume", "Sound & Effects", "Game Settings", "Clubhouse", "Puzzle Select", "Restart Puzzle"] and scene.resume.has_focus(),
+		"Play notes: a puzzle's menu has the Clubhouse's layout (%s)" % str(entries))
+	await _capture_both("puzzle_menu")
+	await _focus_accept(scene.settings_entry)
+	var settings: Array = scene.settings_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
+	var club: Array = scene.club_settings_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
+	_check(settings == ["Throw Settings", "Graphics", "Back"] and not scene.menu_list.visible and scene.options.has_focus()
+		and club.slice(0, 2) == settings.slice(0, 2), "Play notes: Game Settings opens its page, as the Clubhouse's (%s)" % str(settings))
+	await _capture_both("puzzle_menu_settings")
+	await _action("ui_cancel")
+	_check(scene.session_menu.visible and scene.menu_list.visible and not scene.settings_list.visible and scene.settings_entry.has_focus(),
+		"Play notes: Escape on Game Settings goes back to the menu's entries")
 	await _focus_accept(scene.options)
 	await _focus_accept(lab.settings_panel.reduced_motion)
 	await _focus_accept(lab.settings_panel.assist)

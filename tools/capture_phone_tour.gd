@@ -54,6 +54,14 @@ func _press(control: Control) -> void:
 		await _action("ui_accept")
 		await _settle(6)
 		await _capture("menu")
+	if scene.settings_list.is_ancestor_of(control) and not scene.settings_list.visible:
+		scene.settings_entry.grab_focus() # Game Settings' page, as the Clubhouse's
+		await _action("ui_accept")
+		await _settle(6)
+		await _capture("game_settings")
+	elif scene.menu_list.is_ancestor_of(control) and scene.settings_list.visible:
+		scene.settings_back.grab_focus()
+		await _action("ui_accept")
 	control.grab_focus()
 	await _action("ui_accept")
 
