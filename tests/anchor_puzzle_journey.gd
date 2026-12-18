@@ -10,6 +10,7 @@ func _leave() -> void:
 
 var _menu_seen := false
 var _menu_seen_loading := false
+var _picker_seen := false
 
 ## W19-13h (owner, 2026-12-17): Puzzle Challenge is the carousel's last card, one
 ## turn left of the House League, in its own crimson; Play Puzzle starts it.
@@ -44,6 +45,7 @@ func _puzzle() -> void:
 		_check(card.subtitle == "Best today 1200", "W19-13h: the card gives today's best (%s)" % card.subtitle)
 	scene.loading_always = true # as on the Web, where every run starts behind its loading screen
 	await _focus_accept(scene.enter)
+	await _pick_spot(10)
 	# W19-13h (owner, 2026-12-17: "It also needs a load screen as well."): its own,
 	# in the card's crimson, the Anchor in the trophy's place, with its own lines.
 	_check(scene.loading_shown() and scene.loading.look == "puzzle" and scene.loading.league_name == "Puzzle Challenge" and scene.loading.trophy != null
@@ -62,6 +64,56 @@ func _puzzle() -> void:
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "puzzle ready")
 	lab = scene.lab
 	lab.trial_log_path = ""
+
+## W20-22 (owner, 2026-12-18): Play Puzzle opens the Puzzle Challenge menu, before
+## the loading screen: the type, then the challenge. Keys only, as a keyboard player.
+func _pick_spot(spot: int) -> void:
+	var menu = scene.puzzle_menu
+	_check(menu != null and menu.is_visible_in_tree() and menu.page == "types" and not scene.loading_shown() and not scene.club_menu_button.visible,
+		"W20-22: Play Puzzle opens the Puzzle Challenge menu first, before any loading screen")
+	var lms: Button = menu.tiles_box.get_node("Type_lms")
+	var pattern: Button = menu.tiles_box.get_node("Type_pattern")
+	_check(menu.title.text == "Puzzle Challenge" and lms.has_focus() and menu.tiles.size() == 2, "W20-22: it asks for the type, Last Man Standing focused")
+	if not _picker_seen:
+		_picker_seen = true
+		await _capture_both("picker_types")
+		await _focus_accept(pattern)
+		_check(menu.page == "pattern" and menu.tiles.size() == 20 and menu.title.text == "Pattern Recognition", "W20-22: Pattern Recognition lists twenty patterns")
+		var locked: Array = menu.tiles.filter(func(t): return t.get_meta("entry").get("locked", false)).map(func(t): return t.get_meta("entry").name)
+		_check(locked == ["Arrowhead", "Left Diamond", "Right Diamond", "Big Four"], "W20-22: a fresh Career's Phantom patterns are locked (%s)" % str(locked))
+		_check(menu.play_button.disabled and menu.play_button.text == "Coming Soon", "W20-22: pattern puzzles read Coming Soon until they land")
+		menu.tiles[17].grab_focus()
+		await process_frame
+		_check(menu.selected.name == "Left Diamond" and menu.detail.get_node("Locked").text.begins_with("Locked"), "W20-22: a locked pattern says so, not which pin")
+		await _capture_both("picker_patterns")
+		await _action("ui_cancel")
+		_check(menu.page == "types" and (not is_instance_valid(pattern) or pattern.is_queued_for_deletion()) and menu.tiles_box.get_node("Type_pattern").has_focus(), "W20-22: Back returns to the types, on the one left")
+		lms = menu.tiles_box.get_node("Type_lms")
+		await _focus_accept(menu.back_button)
+		_check(scene.puzzle_menu == null and scene.screen == "menu" and scene.on_puzzle_card() and scene.club_menu_button.visible, "W20-22: Back from the types closes the menu, on the puzzle's card")
+		await _focus_accept(scene.enter)
+		menu = scene.puzzle_menu
+		lms = menu.tiles_box.get_node("Type_lms")
+	await _focus_accept(lms)
+	_check(menu.page == "lms" and menu.tiles.size() == 10 and menu.title.text == "Last Man Standing", "W20-22: Last Man Standing lists its ten spots")
+	var tile: Button = menu.tiles_box.find_child("Spot%d" % spot, true, false)
+	tile.grab_focus()
+	await process_frame
+	_check(menu.selected.puzzle.id == "puzzle.lms.%d" % spot and menu.detail.get_node("Name").text == "Spot %d" % spot
+		and menu.detail.get_node("Medals").get_child_count() >= 3, "W20-22: a spot shows its medals beside the rack")
+	if not _menu_seen_loading: await _capture_both("picker_spots")
+	await _focus_accept(tile) # a second press on the chosen spot plays it
+	await _wait_for(func(): return scene.puzzle_menu == null and scene.loading_shown(), "the pick opens the loading screen")
+	_check(scene.content.puzzle.id == "puzzle.lms.%d" % spot, "W20-22: the spot picked is the puzzle played")
+
+func _capture_both(label: String) -> void:
+	for i in 4: await process_frame
+	await _capture(label)
+	root.size = LANDSCAPE
+	for i in 6: await process_frame
+	await _capture(label + "_wide")
+	root.size = PORTRAIT
+	for i in 6: await process_frame
 
 func _show(label: String, dimensions: Vector2i) -> void:
 	root.size = dimensions
@@ -95,6 +147,8 @@ func _run() -> void:
 	_check(lab.content.kit.deck.is_empty() and lab.armed_ball_id() == "ball.house" and lab.lane.lane_condition == "lane.house"
 		and loadout.pins[10] == "pin.anchor" and loadout.pins.values().count("pin.wood") == 9
 		and loadout.charms == ["charm.lone_survivor"], "fixed House loadout")
+	_check(lab.hud.title_label.text in ["Last Man Standing · Spot 10", "Spot 10"], "W20-22: the bar names the challenge (%s)" % lab.hud.title_label.text)
+	_check(scene.retry_button.visible and scene.menu_button.visible, "W20-22: Retry sits beside the menu in a puzzle")
 	await _show("puzzle", PORTRAIT)
 	await _show("puzzle_wide", LANDSCAPE)
 	await _focus_accept(scene.options)
@@ -115,6 +169,18 @@ func _run() -> void:
 	_check(lab.puzzle.hint.visible, "hint revealed")
 	await _show("hint_wide", LANDSCAPE)
 	await _show("hint", PORTRAIT)
+	# W20-22 (owner: "a quick access minimal 'Retry' button during gameplay"): one
+	# press starts the same puzzle again, at once, with no question or loading screen.
+	var before := lab.get_instance_id()
+	await _focus_accept(scene.retry_button)
+	await _wait_for(func(): return scene.lab != null and scene.lab.get_instance_id() != before and scene.lab.state == "aim", "Retry restarts the puzzle")
+	lab = scene.lab
+	lab.trial_log_path = ""
+	_check(not scene.loading_shown() and not scene.confirm.is_open() and lab.content.puzzle.id == "puzzle.lms.10" and lab.match_number == 1
+		and lab.roll_index == 1 and lab.division.match_score == 0 and lab.puzzle.best == 600 and scene.retry_button.visible,
+		"W20-22: Retry starts Spot 10 again at once, today's best kept")
+	await _throw(0.10, 0.0, 0.7)
+	await _wait_for(func(): return lab.state == "frame_done", "strike finishes again", ROLL_FRAMES)
 	await _focus_accept(lab.next_rack)
 	_check(lab.match_number == 2 and lab.division.match_score == 0 and lab.roll_index == 1, "fresh frame on retry")
 	var first := await _throw(-0.60, 0.0, 0.7)
