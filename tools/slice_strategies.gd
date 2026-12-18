@@ -413,6 +413,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 		var match_frame := 0
 		var keep := ""
 		var ghost := 0 # the Ghost Line's last first roll this match: 1 a strike, -1 not, 0 none yet
+		var banks: Array = [] # E18-C42: this match's banked frames, as the lab's match_points
 		while not league.match_over():
 			match_frame += 1
 			deck.start_frame(keep)
@@ -444,7 +445,8 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 					break
 			var built := Builder.build(RivalRules.frame_loadout(league.rules(), run.loadout(), run.item), catalogue, reports, {}, RivalRules.frame_context(league.rules(), {"match_frame": match_frame, "strike_streak": run.strike_streak,
 				"match_score": league.match_score, "match_target": league.target(), "rival_rules": league.rules().duplicate(),
-				"sold_count": run.ledger.filter(func(row): return row.kind == "sale").size(), "money": run.money}))
+				"sold_count": run.ledger.filter(func(row): return row.kind == "sale").size(), "money": run.money,
+				"match_banks": banks.duplicate(), "match_kind": String(league.current_match().get("kind", "")), "floor_used": run.floor_used})) # E18-C42
 			var result := Rules.resolve(built.frame)
 			if not result.ok:
 				push_error("slice sim frame refused: %s" % str(result.errors))
@@ -455,6 +457,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 			var dkey := "D%d" % league.division_number()
 			stats.best_frame_by_division[dkey] = stats.best_frame_by_division.get(dkey, []) + [banked]
 			league.record_frame(banked)
+			banks.append(maxi(banked, 0))
 			if stats.has("play"):
 				stats.play[result.category] += 1
 				stats.play.retriggers += int(result.retriggers)

@@ -1394,7 +1394,9 @@ func frame_context() -> Dictionary:
 		"rival_rules": active_rules().duplicate(), # E18-C22: for conditions on the rules in force
 		"sold_count": run.ledger.filter(func(row): return row.kind == "sale").size(), # E18-C28: items sold or replaced this run
 		"money": run.money, # E18-C31: money held before this frame (the Coffer Pin)
-		"decree": Tactics.decree(frame_actions)} # E18-C32: Royal Decree's spot this frame (0: none)
+		"decree": Tactics.decree(frame_actions), # E18-C32: Royal Decree's spot this frame (0: none)
+		"match_banks": division.match_points.duplicate(), "match_kind": String(division.current().get("kind", "")), # E18-C42: the previous frames' banks; the kind of match
+		"floor_used": run.floor_used} # E18-C42: a bank floor already used this match
 
 ## Use the same modifiers, tactics and rival rules for estimates and the actual bank.
 ## While aiming, roll two's cards are selected but have not been spent yet.
@@ -1451,10 +1453,12 @@ func _score_frame() -> void:
 	var grown: Array = run.apply_frame(Tactics.run_slots(result, frame_actions), built.frame, RivalRules.crack_chance(active_rules()))
 	for change in run.transformed: # rolled once on the effects stream; saved with the frame below
 		var cracked := "%s at %d cracked: Now a %s." % [_names.get(change.from, change.from), int(change.position), _names.get(change.into, change.into)]
+		if change.get("crack", false) and not String(change.get("lost", "")).is_empty(): # E18-C42: a crack loses the modification
+			cracked = cracked.trim_suffix(".") + ", and %s is lost." % _names.get(change.lost, change.lost)
 		steps.append({"phase": "rule", "symbol": "✕", "pin": int(change.position), "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": banked.score,
 			"text": ("%s: %s" % [_names.get(change.rule, "Brittle Rack"), cracked]) if change.has("rule") else cracked})
-		if change.has("rule"):
-			steps[-1]["cracked"] = true # E18-C41: GlassPresentation dresses it as Wood too
+		if change.has("rule") or change.get("crack", false):
+			steps[-1]["cracked"] = true # E18-C41: GlassPresentation dresses it as Wood too (E18-C42: a crack effect's too)
 	Tactics.restore_swaps(run, frame_actions) # a Reserve Call lasts one frame; saved with the frame below
 	var down := {} # UI-64: the frame's mark (X, / or the pins down) for League's End
 	for roll in built.frame.rolls:

@@ -20,7 +20,7 @@ static func record(data: Dictionary, number: int, built: Dictionary, result: Dic
 	var times := {}
 	for event in result.events:
 		if event.phase == "bank": break # no after-bank money, transformations or growth
-		if event.phase == "rule": continue
+		if event.phase in ["rule", "linked"]: continue # E18-C42: a rivet's pin adds nothing itself
 		var id: String
 		match event.phase:
 			"category": id = result.category

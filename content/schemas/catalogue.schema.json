@@ -114,7 +114,11 @@
                     "copy_neighbour",
                     "copy_left",
                     "retrigger_bonus",
-                    "copy_previous"
+                    "copy_previous",
+                    "toppled_value",
+                    "crack",
+                    "charge",
+                    "bank_floor"
                   ]
                 },
                 "amount": {
@@ -280,6 +284,39 @@
                       "type": "integer",
                       "minimum": 1,
                       "maximum": 2
+                    },
+                    "all_direct": {
+                      "type": "boolean"
+                    },
+                    "felled_direct": {
+                      "type": "boolean"
+                    },
+                    "overheat": {
+                      "type": "boolean"
+                    },
+                    "prev_bank_min": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    },
+                    "prev_bank_under": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    },
+                    "match_kind": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 4,
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "opener",
+                          "feature",
+                          "boss",
+                          "practice"
+                        ]
+                      }
                     }
                   },
                   "required": [],
@@ -287,7 +324,7 @@
                 },
                 "per": {
                   "type": "string",
-                  "pattern": "^((growth|retriggers|accurate|fallen_roll|modified|fallen_neighbours|standing_neighbours|modified_neighbours|materials|mended|sold|money|rows_cleared|second_roll|granted_retriggers)|(fallen|standing)(:[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*)?|fallen_at:([1-9]|10)(,([1-9]|10))*)$"
+                  "pattern": "^((growth|retriggers|accurate|fallen_roll|modified|fallen_neighbours|standing_neighbours|modified_neighbours|materials|mended|sold|money|rows_cleared|second_roll|granted_retriggers|direct|charge|heat)|bank_streak:([1-9][0-9]?|100)|(fallen|standing)(:[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*)?|fallen_at:([1-9]|10)(,([1-9]|10))*)$"
                 },
                 "into": {
                   "type": "string",
@@ -524,6 +561,29 @@
               "type": "string",
               "pattern": "^boss_rule\\.[a-z][a-z0-9_]*$"
             }
+          },
+          "relays_direct": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "uncrackable": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "rivet": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "heat": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 10
           }
         },
         "required": [

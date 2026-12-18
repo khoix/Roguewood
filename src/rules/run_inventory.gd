@@ -5,7 +5,8 @@ extends RefCounted
 ## JSON-serializable for saves (E10). Never Career-scoped: a new attempt starts a
 ## new inventory.
 ##
-## Every owned thing is an entry {item_id, paid, mod, mod_paid, growth}: paid is the
+## Every owned thing is an entry {item_id, paid, mod, mod_paid, growth} (and, on a rack
+## pin, `charge`: the Value it has stored, E18-C42; present only while above 0): paid is the
 ## price actually paid (0 for the starting kit), so sale values can never exceed it;
 ## growth is the entry's run-persistent counter (a Grower pin's knockdowns, Patient
 ## Investor's completed matches; ADR 008). It travels with the entry and is lost
@@ -47,6 +48,11 @@ const MOD_REF := "mod-"
 ## E18-C27: the rack spot a Repair Bench mends (0: none). Like a link, it belongs to the
 ## spot: whatever modification sits there works through Rust.
 var mended_spot := 0
+## E18-C42 (W20-5): the run's rolls in a row thrown with a heat item (Hot Iron), as
+## FrameBuilder counts them; a roll without one, or an overheat, starts it again.
+var heat := 0
+## E18-C42: a bank floor (Safety Valve) has raised a frame this match; cleared at its end.
+var floor_used := false
 var _catalogue: Dictionary = {}
 var _items: Dictionary = {}
 
@@ -328,6 +334,11 @@ func credit_frame(result: Dictionary, frame: Dictionary) -> int:
 ## effects stream, in rack order, and cracks into Wood (keeping its slot and
 ## modification, like a broken Glass pin) when the draw is under it. A crack is listed
 ## in `transformed` with `rule` Brittle Rack. 0 draws nothing, so the stream is unchanged.
+## E18-C42: before Brittle Rack, each `crack` effect (Hairline Crack) draws once, in the
+## resolver's order, and cracks its pin into Wood with its modification lost (listed with
+## `crack` and `lost`). An `uncrackable` pin (the Tempered Pin) draws for neither. Then
+## every pin that fell releases its store and each `charge` adds to its standing pin's;
+## the run's heat follows the frame's rolls, and a floored frame uses the match's floor.
 func apply_frame(result: Dictionary, frame: Dictionary, crack: int = 0) -> Array:
 	var grown: Array = []
 	for event in result.get("future_effects", []):
@@ -358,15 +369,26 @@ func apply_frame(result: Dictionary, frame: Dictionary, crack: int = 0) -> Array
 			after.mod_paid = before.mod_paid
 			rack[position] = after
 			transformed.append({"position": position, "from": before.item_id, "into": after.item_id, "roll": roll})
+	for event in result.get("future_effects", []):
+		if event.op != "crack":
+			continue
+		var position := int(String(event.source).get_slice(":", 1))
+		if not rack.has(position) or uncrackable(String(rack[position].item_id)):
+			continue
+		var roll := _draw_effect(100)
+		if roll < int(event.amount):
+			var before: Dictionary = rack[position]
+			rack[position] = _entry(WOOD, 0)
+			transformed.append({"position": position, "from": before.item_id, "into": WOOD, "roll": roll, "crack": true, "lost": String(before.mod)})
+	var down := {}
+	for frame_roll in frame.get("rolls", []):
+		for p in frame_roll.get("fallen_positions", []):
+			down[int(p)] = true
 	if crack > 0:
-		var down := {}
-		for frame_roll in frame.get("rolls", []):
-			for p in frame_roll.get("fallen_positions", []):
-				down[int(p)] = true
 		var spots: Array = down.keys()
 		spots.sort()
 		for position in spots:
-			if not rack.has(position) or String(rack[position].item_id) == WOOD:
+			if not rack.has(position) or String(rack[position].item_id) == WOOD or uncrackable(String(rack[position].item_id)):
 				continue
 			var roll := _draw_effect(100)
 			if roll < crack:
@@ -376,8 +398,26 @@ func apply_frame(result: Dictionary, frame: Dictionary, crack: int = 0) -> Array
 				after.mod_paid = before.mod_paid
 				rack[position] = after
 				transformed.append({"position": position, "from": before.item_id, "into": WOOD, "roll": roll, "rule": "boss_rule.brittle_rack"})
+	for position in down: # E18-C42: a pin that fell releases its store
+		if rack.has(position):
+			rack[position].erase("charge")
+	for event in result.get("future_effects", []):
+		if event.op == "charge":
+			var position := int(String(event.source).get_slice(":", 1))
+			if rack.has(position):
+				rack[position]["charge"] = int(rack[position].get("charge", 0)) + int(event.amount)
+	var rolls: Array = frame.get("rolls", []).duplicate()
+	rolls.sort_custom(func(a, b): return int(a.roll_index) < int(b.roll_index))
+	for frame_roll in rolls: # E18-C42: as FrameBuilder counted it
+		heat = 0 if bool(frame_roll.get("overheat", false)) else int(frame_roll.get("heat", 0))
+	if bool(result.get("floored", false)):
+		floor_used = true
 	strike_streak = int(result.get("strike_streak", 0))
 	return grown
+
+## E18-C42: a pin that never cracks (Brittle Rack, Hairline Crack).
+func uncrackable(item_id: String) -> bool:
+	return bool(item(item_id).get("uncrackable", false))
 
 ## Completed-match growth: every owned Charm with a match_end grow_value effect.
 ## Under Charm Freeze (`frozen`, E18-C34) the leftmost Charm did nothing in the match,
@@ -406,6 +446,11 @@ func settle_match(frames_used: int, frozen: bool = false) -> Dictionary:
 	credit(summary.payout, "payout")
 	summary.balance = money
 	match_number += 1
+	# E18-C42: a store still standing at the match's end is lost; the bank floor is the match's.
+	for entry in rack.values() + reserves:
+		if entry != null:
+			entry.erase("charge")
+	floor_used = false
 	return summary
 
 ## Gross income, sales, spend, net and savings, for the run or one match.
@@ -681,6 +726,14 @@ func loadout() -> Dictionary:
 		out["pin_mod_links"] = links
 	if mended_spot > 0 and pin_mods.has(mended_spot):
 		out["mended_spots"] = [mended_spot] # E18-C27: the Repair Bench's spot
+	var stores := {} # E18-C42: the Boiler Pin's store, by spot
+	for position in range(1, RACK_SIZE + 1):
+		if int(rack[position].get("charge", 0)) > 0:
+			stores[position] = int(rack[position].charge)
+	if not stores.is_empty():
+		out["pin_charge"] = stores
+	if heat > 0:
+		out["heat"] = heat
 	return out
 
 ## The deck's cards as uid -> item id.
@@ -711,6 +764,10 @@ func to_dict() -> Dictionary:
 		out["mod_links"] = links # additive (E18-C21)
 	if mended_spot > 0:
 		out["mended_spot"] = mended_spot # additive (E18-C27)
+	if heat > 0:
+		out["heat"] = heat # additive (E18-C42)
+	if floor_used:
+		out["floor_used"] = true # additive (E18-C42)
 	return out
 
 static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
@@ -733,7 +790,12 @@ static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
 	for key in links:
 		inventory.mod_links[int(key)] = int(links[key])
 	inventory.mended_spot = int(data.get("mended_spot", 0))
+	inventory.heat = int(data.get("heat", 0))
+	inventory.floor_used = bool(data.get("floor_used", false))
 	return inventory
 
 static func _ints(entry: Dictionary) -> Dictionary:
-	return {"item_id": entry.item_id, "paid": int(entry.paid), "mod": entry.mod, "mod_paid": int(entry.mod_paid), "growth": int(entry.get("growth", 0))}
+	var out := {"item_id": entry.item_id, "paid": int(entry.paid), "mod": entry.mod, "mod_paid": int(entry.mod_paid), "growth": int(entry.get("growth", 0))}
+	if int(entry.get("charge", 0)) > 0: # E18-C42: additive, only while a store is held
+		out["charge"] = int(entry.charge)
+	return out
