@@ -123,6 +123,30 @@ func _show(label: String, dimensions: Vector2i) -> void:
 	_check(lab.puzzle.is_visible_in_tree() and scene.get_global_rect().encloses(box), label + " fits")
 	if lab.state == "frame_done":
 		_check(not box.intersects(lab.score_panel.get_global_rect()), label + " leaves the tally clear")
+	# W20-22 play notes (owner, 2026-12-18: "The retry button is blocking text"): the
+	# bar's words keep clear of Retry and the menu button.
+	_bar_clear(label)
+
+## The words the bar draws (not their stretched boxes) keep clear of the two buttons.
+func _bar_clear(label: String) -> void:
+	var buttons: Rect2 = scene.retry_button.get_global_rect().merge(scene.menu_button.get_global_rect())
+	var covered: Array = []
+	for l in [lab.hud.title_label, lab.hud.score_label, lab.hud.frames_label]:
+		if not l.is_visible_in_tree() or l.text.is_empty(): continue
+		var box: Rect2 = l.get_global_rect()
+		var width: float = l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+		var drawn := Rect2(box.position, Vector2(minf(width, box.size.x), box.size.y))
+		if l.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT: drawn.position.x = box.end.x - drawn.size.x
+		elif l.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER: drawn.position.x = box.get_center().x - drawn.size.x * 0.5
+		if drawn.intersects(buttons): covered.append("%s %s" % [l.name, l.text])
+	_check(scene.retry_button.visible and covered.is_empty(), "W20-22: %s, Retry covers none of the bar's words %s" % [label, str(covered)])
+
+## The roll view's one-row bar, where the owner saw Retry over the score.
+func _watch_roll(label: String) -> void:
+	if await _wait_for(func(): return lab.state == "rolling", "the ball away", 600):
+		for i in 2: await process_frame
+		_bar_clear(label)
+		await _capture(label)
 
 func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -133,6 +157,9 @@ func _run() -> void:
 	await _wait_for(func(): return scene.enter.has_focus(), "menu focus")
 	await _focus_accept(scene.enter)
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "open House run")
+	scene.open_menu()
+	_check(not scene.puzzle_select.visible and not scene.retry_button.visible, "W20-22: a League run's menu has no Puzzle Select, and no Retry")
+	scene.close_menu()
 	await _leave()
 	var career: Dictionary = scene.career.duplicate(true)
 	var files := [FileAccess.get_sha256(scene.store.path("attempt")), FileAccess.get_sha256(scene.store.path("career"))]
@@ -150,6 +177,7 @@ func _run() -> void:
 	_check(lab.hud.title_label.text in ["Last Man Standing · Spot 10", "Spot 10"], "W20-22: the bar names the challenge (%s)" % lab.hud.title_label.text)
 	_check(scene.retry_button.visible and scene.menu_button.visible, "W20-22: Retry sits beside the menu in a puzzle")
 	await _show("puzzle", PORTRAIT)
+	await _show("puzzle_phone", Vector2i(390, 844)) # the owner's phone, where Retry covered the score
 	await _show("puzzle_wide", LANDSCAPE)
 	await _focus_accept(scene.options)
 	await _focus_accept(lab.settings_panel.reduced_motion)
@@ -157,6 +185,7 @@ func _run() -> void:
 	await _focus_accept(lab.settings_panel.close)
 	await _focus_accept(scene.resume)
 	_check(lab.settings.assist and lab.settings.reduced_motion, "assist and steady ring")
+	_watch_roll("rolling") # runs beside the throw
 	await _throw(0.10, 0.0, 0.7)
 	if not await _wait_for(func(): return lab.state == "frame_done", "strike finishes", ROLL_FRAMES):
 		quit(1)
@@ -179,8 +208,11 @@ func _run() -> void:
 	_check(not scene.loading_shown() and not scene.confirm.is_open() and lab.content.puzzle.id == "puzzle.lms.10" and lab.match_number == 1
 		and lab.roll_index == 1 and lab.division.match_score == 0 and lab.puzzle.best == 600 and scene.retry_button.visible,
 		"W20-22: Retry starts Spot 10 again at once, today's best kept")
+	root.size = Vector2i(390, 844) # the owner's phone, in the roll view's one-row bar
+	_watch_roll("rolling_phone")
 	await _throw(0.10, 0.0, 0.7)
 	await _wait_for(func(): return lab.state == "frame_done", "strike finishes again", ROLL_FRAMES)
+	root.size = PORTRAIT
 	await _focus_accept(lab.next_rack)
 	_check(lab.match_number == 2 and lab.division.match_score == 0 and lab.roll_index == 1, "fresh frame on retry")
 	var first := await _throw(-0.60, 0.0, 0.7)
@@ -197,7 +229,19 @@ func _run() -> void:
 	await _show("solved", PORTRAIT)
 	_check(lab.panels.slip_total.text == "1200", "the slip excludes points from the previous try")
 	await _show("solved_wide", LANDSCAPE)
-	await _leave()
+	# W20-22 play notes (owner: "There no menu option to go back to the puzzle
+	# selection"): the menu's Puzzle Select reopens the puzzles, on Spot 10's page.
+	root.size = PORTRAIT
+	await _focus_accept(scene.puzzle_select)
+	await _wait_for(func(): return scene.puzzle_menu != null and scene.puzzle_menu.is_visible_in_tree(), "Puzzle Select opens the puzzles")
+	var menu = scene.puzzle_menu
+	for i in 3: await process_frame
+	_check(scene.screen == "menu" and scene.lab == null and menu.page == "lms" and menu.selected.get("puzzle", {}).get("id") == "puzzle.lms.10"
+		and menu.tiles_box.find_child("Spot10", true, false).has_focus(), "W20-22: Puzzle Select leaves the puzzle for Last Man Standing, Spot 10 chosen")
+	await _capture("puzzle_select")
+	await _action("ui_cancel")
+	await _action("ui_cancel")
+	await _wait_for(func(): return scene.puzzle_menu == null, "Back twice closes the puzzles")
 	await _puzzle()
 	_check(lab.puzzle.best == 1200 and lab.division.match_score == 0, "today's best survives leaving and re-entering")
 	await _leave()

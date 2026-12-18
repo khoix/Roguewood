@@ -240,6 +240,9 @@ CONTENT["J03C40"] = "spectral_c34"
 # E18-C41 (W20-3): Foundry's rules and lanes on the C41 fixture League.
 JOURNEYS["J03C41"] = ("res://tests/foundry_c41_journey.gd", "ROGUEWOOD_J03C41_OK", "artifacts/e18-c41", ("c41_blast_doors", "c41_brittle_rack", "c41_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C41"] = "foundry_c41"
+# E18-C43 (W20-6): Foundry's physics primitives on fixture items in the real game.
+JOURNEYS["J03C43"] = ("res://tests/foundry_c43_journey.gd", "ROGUEWOOD_J03C43_OK", "artifacts/e18-c43", ("c43_blasts", "c43_gutter_blast", "c43_gutter_blast_landscape"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C43"] = "foundry_c41"
 JOURNEYS["J03C30"] = ("res://tests/royal_c30_journey.gd", "ROGUEWOOD_J03C30_OK", "artifacts/e18-c30", ("c30_lord_tally", "c30_herald", "c30_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C30"] = "royal_c29"
 JOURNEYS["J03C31"] = ("res://tests/royal_c31_journey.gd", "ROGUEWOOD_J03C31_OK", "artifacts/e18-c31", ("c31_lord_tally", "c31_herald", "c31_champion"), 900, ["--fixed-fps", "60"])

@@ -189,7 +189,7 @@ func _sound_sliders() -> void:
 	# UI-15 (owner, 2026-11-18): the menu holds Throw Settings and Sound & Effects as
 	# sibling pages; each page's Back returns to the menu.
 	await _focus_accept(scene.menu_button)
-	var entries: Array = scene.menu_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
+	var entries: Array = scene.menu_list.get_children().filter(func(c): return c is Button and c.visible).map(func(c): return c.text) # W20-22: Puzzle Select shows in puzzles only
 	_check(entries == ["Resume", "Throw Settings", "Sound & Effects", "Graphics", "Clubhouse", "Restart Run"], "UI-15: the match menu's entries (%s)" % str(entries))
 	await _focus_accept(scene.options)
 	var panel = lab.settings_panel

@@ -7,16 +7,34 @@ extends RefCounted
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const BALL_DEFAULT := {"mass_scale": 1.0, "spin_response": 1.0}
 const PIN_DEFAULT := {"mass_scale": 1.0, "bounce": Lane.PIN_BOUNCE}
+const BALL_KEYS := ["speed_scale", "rack_mass", "contact_burst", "split"]
 
+## W20-6 (E18-C43) adds, each only when the item has it (so every other profile is
+## unchanged): a ball's `speed_scale` (its roll's speed, the Cannonball's slower roll),
+## `rack_mass` (its mass follows the rack at the launch: ×(1 + per_heavy) for each
+## standing pin heavier than Wood, all_wood on a rack of nothing but Wood; the
+## Counterweight), `contact_burst` (a blast at the first pin the ball meets; the Spark
+## Ball) and `split` (it splits in two at a distance down the lane; the Splitter Ball).
 static func ball(item: Dictionary) -> Dictionary:
 	var physics: Dictionary = item.get("physics", {})
-	return {"mass_scale": float(physics.get("mass_scale", 1.0)), "spin_response": float(physics.get("spin_response", 1.0))}
+	var out := {"mass_scale": float(physics.get("mass_scale", 1.0)), "spin_response": float(physics.get("spin_response", 1.0))}
+	for key in BALL_KEYS:
+		if physics.has(key):
+			out[key] = physics[key].duplicate() if physics[key] is Dictionary else float(physics[key])
+	return out
 
-static func pin(item: Dictionary) -> Dictionary:
+## A pin's profile. W20-6 (E18-C43): its modification's `mass_scale` (Lead Weight)
+## multiplies the pin's own, and a pin's `burst` (the Fuse Pin) is a blast at it when it
+## falls.
+static func pin(item: Dictionary, mod_item: Dictionary = {}) -> Dictionary:
 	var physics: Dictionary = item.get("physics", {})
 	var out := {"mass_scale": float(physics.get("mass_scale", 1.0)), "bounce": float(physics.get("bounce", Lane.PIN_BOUNCE))}
+	if mod_item.get("physics", {}).has("mass_scale"):
+		out.mass_scale = float(out.mass_scale) * float(mod_item.physics.mass_scale)
 	if bool(physics.get("phantom", false)): # E18-C35: the ball passes through it
 		out["phantom"] = true
+	if physics.has("burst"):
+		out["burst"] = physics.burst.duplicate()
 	return out
 
 ## E18-C14: what the thrown card brings to its own roll, for LaneWorld.rules.
@@ -62,11 +80,28 @@ static func roll_rules(ball_item: Dictionary, mod_item: Dictionary = {}, rebound
 	# modification's.
 	if tactic.has("mass_scale"):
 		out["mass_scale"] = float(out.get("mass_scale", 1.0)) * float(tactic.mass_scale)
+	# W20-6 (E18-C43): a modification's blast beside the gutter when its ball drops into
+	# one (the Shrapnel Coat).
+	if mod.has("gutter_burst"):
+		out["gutter_burst"] = mod.gutter_burst.duplicate()
+	return out
+
+## W20-6 (E18-C43): what the Charms bring to a roll: a Charm's `chain_blast` (Chain
+## Reaction: a blast that fells `min` or more pins sets off one more at the farthest of
+## them), unless the frame has had its chain (`chain_used`).
+static func charm_rules(charm_items: Array, chain_used: bool = false) -> Dictionary:
+	var out := {}
+	for charm in charm_items:
+		var physics: Dictionary = charm.get("physics", {})
+		if physics.has("chain_blast") and not chain_used and not out.has("chain_blast"):
+			out["chain_blast"] = physics.chain_blast.duplicate()
 	return out
 
 ## The profile table for one roll: every catalogue ball by id, and the racked pins
-## by position (rack_pins: position -> pin item id).
-static func profiles(catalogue: Dictionary, rack_pins: Dictionary) -> Dictionary:
+## by position (rack_pins: position -> pin item id), each with its modification's
+## weight (pin_mods: position -> pin modification id, W20-6; the modifications that
+## play under the rules in force).
+static func profiles(catalogue: Dictionary, rack_pins: Dictionary, pin_mods: Dictionary = {}) -> Dictionary:
 	var items := {}
 	for entry in catalogue.get("items", []):
 		items[entry.id] = entry
@@ -77,6 +112,7 @@ static func profiles(catalogue: Dictionary, rack_pins: Dictionary) -> Dictionary
 	var pins := {}
 	for position in rack_pins:
 		var id: String = rack_pins[position]
-		pins[int(position)] = pin(items.get(id, {}))
+		var mod_id: String = String(pin_mods.get(position, pin_mods.get(str(position), pin_mods.get(int(position), ""))))
+		pins[int(position)] = pin(items.get(id, {}), items.get(mod_id, {}) if not mod_id.is_empty() else {})
 		pins[int(position)]["item_id"] = id
 	return {"balls": balls, "pins": pins}
