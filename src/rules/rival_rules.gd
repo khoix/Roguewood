@@ -36,6 +36,13 @@ extends RefCounted
 ## (`silence`), Charm Freeze switches the leftmost Charm off for the match, its frame
 ## and after-bank effects and its match-end growth (`charm_freeze`, and frozen()), and
 ## Fading halves every Value a pin adds when roll 1 knocked it down (`fading`).
+## E18-C41 (W20-3) adds the Foundry rules. Heavy Set changes the roll (lane_rules: every
+## pin's mass ×2.5 in LaneWorld, measured: the spec's ×1.5 changed nothing a throw could
+## feel). Brittle Rack cracks fallen pins into Wood after the frame banks (crack_chance(),
+## rolled by RunInventory.apply_frame on the effects stream). Blast Doors is applied by
+## the frame calculation (frame_context(): `direct_only`, a line of its own). Pressure
+## Gauge decides what the match banks: a frame under a fifth of the boss target banks 0
+## (bank(); never in Practice, which has no target).
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
 const CLEAN_SWEEP := "boss_rule.lab_clean_sweep"
@@ -45,16 +52,21 @@ const KINDS := {"boss_rule.lab_clean_sweep": "clean_sweep", "boss_rule.clean_swe
 	"boss_rule.oil_slick": "hook_scale", "boss_rule.narrow_lane": "lane_width", "boss_rule.strobe": "ring_scale",
 	"boss_rule.frugal_house": "no_item_income", "boss_rule.dull_pins": "pin_value_scale", "boss_rule.rust": "no_mods",
 	"boss_rule.one_and_done": "single_roll", "boss_rule.court_order": "first_pin_required", "boss_rule.mult_cap": "mult_cap",
-	"boss_rule.silence": "silence", "boss_rule.charm_freeze": "charm_freeze", "boss_rule.fading": "fading"}
+	"boss_rule.silence": "silence", "boss_rule.charm_freeze": "charm_freeze", "boss_rule.fading": "fading",
+	"boss_rule.heavy_set": "pin_mass_scale", "boss_rule.brittle_rack": "crack_chance", "boss_rule.blast_doors": "direct_only", "boss_rule.pressure_gauge": "min_bank"}
 const KNOWN := ["boss_rule.lab_clean_sweep", "boss_rule.clean_sweep", "boss_rule.dead_straight", "boss_rule.house_rules", "boss_rule.house_pins",
 	"boss_rule.oil_slick", "boss_rule.narrow_lane", "boss_rule.strobe", "boss_rule.frugal_house", "boss_rule.dull_pins", "boss_rule.rust",
 	"boss_rule.one_and_done", "boss_rule.court_order", "boss_rule.mult_cap",
-	"boss_rule.silence", "boss_rule.charm_freeze", "boss_rule.fading"]
+	"boss_rule.silence", "boss_rule.charm_freeze", "boss_rule.fading",
+	"boss_rule.heavy_set", "boss_rule.brittle_rack", "boss_rule.blast_doors", "boss_rule.pressure_gauge"]
 const MULT_CAP := 25 # owner, 2026-12-08: 20 at first, 30 with E22-L04's interim House-strength Royal Kit, 25 with KIT-2's Royal Kit
 const PIN_VALUE_SCALE := 0.75
 const HOOK_SCALE := 0.5
 const NARROW_BOARDS := 2
 const ZONE_SCALE := 0.5
+const PIN_MASS_SCALE := 2.5 # Heavy Set, measured (E18-C41): ×1.5 left strikes unchanged
+const CRACK_CHANCE := 10 # Brittle Rack: percent, per fallen pin that is not Wood
+const MIN_BANK_SHARE := 5 # Pressure Gauge: a frame under target / 5 banks 0
 const HOUSE_BALL := "ball.house"
 const WOOD := "pin.wood"
 
@@ -85,6 +97,7 @@ static func lane_rules(rule_ids: Array) -> Dictionary:
 			"hook_scale": out["hook_scale"] = HOOK_SCALE
 			"lane_width": out["gutter_edge"] = Lane.LANE_HALF_WIDTH - NARROW_BOARDS * Lane.BOARD_WIDTH
 			"ring_scale": out["zone_scale"] = ZONE_SCALE
+			"pin_mass_scale": out["pin_mass_scale"] = PIN_MASS_SCALE
 	return out
 
 ## The launch a rule permits: Dead Straight commits every throw with zero spin;
@@ -179,10 +192,22 @@ static func frame_context(rule_ids: Array, context: Dictionary) -> Dictionary:
 		out["first_pin_required"] = true
 	if _has(rule_ids, "mult_cap"):
 		out["mult_cap"] = MULT_CAP
-	for mechanic in ["silence", "charm_freeze", "fading"]: # E18-C34: Spectral's
+	for mechanic in ["silence", "charm_freeze", "fading", "direct_only"]: # E18-C34: Spectral's; E18-C41: Blast Doors
 		if _has(rule_ids, mechanic):
 			out[mechanic] = true
 	return out
+
+## Brittle Rack's chance (a percent) that a fallen pin other than Wood cracks into Wood
+## after the frame banks; 0 when it is not in force (E18-C41).
+static func crack_chance(rule_ids: Array) -> int:
+	return CRACK_CHANCE if _has(rule_ids, "crack_chance") else 0
+
+## Pressure Gauge's needle: the least a frame must bank to count, a fifth of the target
+## rounded up; 0 when the rule is not in force or the match has no target (E18-C41).
+static func needle(rule_ids: Array, target: int) -> int:
+	if not _has(rule_ids, "min_bank") or target <= 0:
+		return 0
+	return ceili(float(target) / MIN_BANK_SHARE)
 
 ## True when Charm Freeze is in force: the leftmost Charm does nothing this match, its
 ## match-end growth included (E18-C34).
@@ -227,6 +252,16 @@ static func bank(rule_ids: Array, result: Dictionary) -> Dictionary:
 				var kept := int(paid(rule_ids, result).kept)
 				if kept > 0:
 					notes.append("Frugal House: Item payouts paid nothing ($%d kept by the house)" % kept)
+			"pin_mass_scale":
+				notes.append("Heavy Set: Every pin weighed two and a half times as much")
+			"min_bank":
+				var target := int(result.get("facts", {}).get("match_target", 0))
+				var least := needle(rule_ids, target)
+				if least > 0 and score < least:
+					notes.append("Pressure Gauge: %d is under the needle at %d, a fifth of %d (%d → 0)" % [score, least, target, score])
+					score = 0
+				elif least > 0:
+					notes.append("Pressure Gauge: %d cleared the needle at %d" % [score, least])
 	return {"score": score, "notes": notes}
 
 static func summary(rule_id: String) -> String:
@@ -263,6 +298,14 @@ static func summary(rule_id: String) -> String:
 			return "Charm Freeze — the leftmost Charm does nothing this match."
 		"fading":
 			return "Fading — pins the first roll knocks down score half their Value (rounded down)."
+		"pin_mass_scale":
+			return "Heavy Set — every pin weighs two and a half times as much: They carry less and fall less."
+		"crack_chance":
+			return "Brittle Rack — each fallen pin that is not Wood has a 1 in 10 chance to crack into Wood after the frame."
+		"direct_only":
+			return "Blast Doors — only pins the ball itself knocks down add Value; pins toppled by other pins add none."
+		"min_bank":
+			return "Pressure Gauge — a frame that banks under a fifth of the target counts 0."
 	return rule_id
 
 ## All rules of a rival (a League champion can carry more than one), as one line.

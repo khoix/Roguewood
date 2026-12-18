@@ -119,6 +119,17 @@ func _others() -> void:
 	_check(view.map.spec.zones.any(func(z): return z.kind == "ghost" and z.path.size() == LaneSpec.ghost_samples()), "the Ghost Line's map carries the previous line")
 	_centred(view, "Ghost Line")
 	await _capture("ui61_ghost")
+	# E18-C41: Foundry's two lanes; the Slag Heap with a match's lumps.
+	view.open(view.spec(LaneSpec.ROLLING_MILL, {}, "Rolling Mill", "From 15 to 45 ft the lane is grooved steel: A ball with little side spin drops into the nearest groove and rides it. A curve hops the grooves."))
+	for i in 3: await process_frame
+	_check(view.map.spec.zones.any(func(z): return z.kind == "mill" and z.grooves.size() >= 9), "the Rolling Mill's map carries its grooves")
+	_centred(view, "Rolling Mill")
+	await _capture("ui61_mill")
+	view.open(view.spec(LaneSpec.SLAG_HEAP, {}, "Slag Heap", "Lumps of cooled slag lie between 20 and 40 ft: A ball that rolls over one is knocked aside, a heavier ball less.", [], LaneSpec.slag_lumps(41)))
+	for i in 3: await process_frame
+	_check(view.map.spec.zones.any(func(z): return z.kind == "slag" and z.lumps.size() == LaneSpec.SLAG_COUNT), "the Slag Heap's map carries the match's lumps")
+	_centred(view, "Slag Heap")
+	await _capture("ui61_slag")
 	view.close()
 
 ## UI-63: the drawing (distance marks, lane, labels) sits in the middle of the
@@ -129,6 +140,10 @@ func _centred(view, label: String) -> void:
 	var left: float = r.position.x - map.GUTTER_PX - map.TICKS_PX
 	var right: float = map.size.x - (left + map.content_width(r.size.x))
 	_check(left > 8.0 and absf(left - right) <= 1.5, "%s: the lane drawing is centred (margins %.0f and %.0f)" % [label, left, right])
+	# The capitals rule: every line of every label on the map starts with a capital.
+	for item in map._items():
+		for text in String(item.text).split("\n"):
+			_check(text.left(1) == text.left(1).to_upper(), "%s: the map's label line starts with a capital (%s)" % [label, text])
 	# UI-69: the caption is centred in its own thin frame.
 	var frame: PanelContainer = view.notes_frame
 	var style := frame.get_theme_stylebox("panel") as StyleBoxFlat
@@ -149,4 +164,13 @@ func _landscape() -> void:
 	_check(view.visible and view.get_viewport_rect().encloses(sheet) and not view.body.vertical, "landscape: the sheet fits the screen, the map beside its notes (%s)" % str(sheet))
 	_centred(view, "landscape")
 	await _capture("ui61_landscape")
+	# E18-C41: Foundry's two lanes in landscape too (the style rule).
+	view.open(view.spec(LaneSpec.ROLLING_MILL, {}, "Rolling Mill", "From 15 to 45 ft the lane is grooved steel: A ball with little side spin drops into the nearest groove and rides it. A curve hops the grooves."))
+	for i in 3: await process_frame
+	_centred(view, "Rolling Mill, landscape")
+	await _capture("ui61_mill_landscape")
+	view.open(view.spec(LaneSpec.SLAG_HEAP, {}, "Slag Heap", "Lumps of cooled slag lie between 20 and 40 ft: A ball that rolls over one is knocked aside, a heavier ball less.", [], LaneSpec.slag_lumps(41)))
+	for i in 3: await process_frame
+	_centred(view, "Slag Heap, landscape")
+	await _capture("ui61_slag_landscape")
 	await _tap(view.close_button)

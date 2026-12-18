@@ -2,73 +2,8 @@
   "schema_version": 1,
   "batch": "E17-D03",
   "status": "authored",
-  "note": "Boss rules (9). Each needs a rule primitive in rival_rules.gd (E18) and a rival identity (E17 League batches, E21). Counter tags are in content/career/unlocks.json. Nothing here is in content/catalogue.json until E18. E18-C05 landed boss_rule.house_rules. E18-C13 (the rules of E17-L02) landed Oil Slick and Narrow Lane. E18-C20 (the rules of E17-L03) landed Frugal House and Dull Pins. E18-C29 (the rules and lanes of E17-L04) landed One and Done and Mult Cap. E18-C34 (W19-3, Spectral's rules and lanes) landed boss_rule.charm_freeze.",
-  "definitions": [
-    {
-      "item": {
-        "id": "boss_rule.heavy_set",
-        "name": "Heavy Set",
-        "category": "boss_rule",
-        "rarity": "common",
-        "pool_weight": 0,
-        "unlock": {
-          "kind": "initial",
-          "prerequisites": []
-        },
-        "earliest_division": 1,
-        "purchase_price": 0,
-        "resale_price": 0,
-        "effects": [],
-        "limits": {
-          "max_owned": 1,
-          "charges": 0,
-          "exhaustion": "none"
-        },
-        "downside": "Pins are half again as heavy for the whole boss match.",
-        "synergy_tags": [
-          "power",
-          "spare",
-          "strike"
-        ],
-        "incompatibilities": [],
-        "assets": {
-          "icon": "",
-          "card": "",
-          "in_play": "",
-          "rarity_treatment": "",
-          "activation": "",
-          "sound": "",
-          "reduced_motion": ""
-        },
-        "completeness": {
-          "authored": true,
-          "mechanics": false,
-          "automated_validation": false,
-          "artwork": false,
-          "effects_audio": false,
-          "unlock_assigned": true,
-          "integrated": false
-        }
-      },
-      "design": {
-        "trigger": "For the boss match every pin's mass is multiplied by 1.5 (on top of its material's own mass scale). Collisions deflect less, so carry and chain reactions drop.",
-        "primitives": [
-          "rule.pin_mass_scale"
-        ],
-        "pool": "Boss rule: never in a shop; assigned to rivals by League specs (E17 League batch, E21).",
-        "counterplay": "Hammer Ball's impact, spare-focused scoring (Spare Change, Tip Jar), or Mult builds that need fewer pins.",
-        "presentation_needs": "Pins visibly heavier (iron banding motif) without colour reliance; a heavy thud on impact; the badge shows a weight.",
-        "asset_ids": {
-          "icon": "icon.boss_rule.heavy_set",
-          "card": "card.boss_rule.heavy_set",
-          "rarity_treatment": "rarity_treatment.boss_rule.heavy_set",
-          "activation": "activation.boss_rule.heavy_set",
-          "sound": "sound.boss_rule.heavy_set",
-          "reduced_motion": "reduced_motion.boss_rule.heavy_set"
-        }
-      }
-    }
-  ],
+  "note": "Boss rules (9). Each needs a rule primitive in rival_rules.gd (E18) and a rival identity (E17 League batches, E21). Counter tags are in content/career/unlocks.json. Nothing here is in content/catalogue.json until E18. E18-C05 landed boss_rule.house_rules. E18-C13 (the rules of E17-L02) landed Oil Slick and Narrow Lane. E18-C20 (the rules of E17-L03) landed Frugal House and Dull Pins. E18-C29 (the rules and lanes of E17-L04) landed One and Done and Mult Cap. E18-C34 (W19-3, Spectral's rules and lanes) landed boss_rule.charm_freeze. E18-C41 (W20-3, Foundry's rules and lanes) landed boss_rule.heavy_set.",
+  "definitions": [],
   "landed": [
     {
       "id": "boss_rule.house_rules",
@@ -235,6 +170,27 @@
           "activation": "activation.boss_rule.charm_freeze",
           "sound": "sound.boss_rule.charm_freeze",
           "reduced_motion": "reduced_motion.boss_rule.charm_freeze"
+        }
+      }
+    },
+    {
+      "id": "boss_rule.heavy_set",
+      "landed_in": "E18-C41",
+      "design": {
+        "trigger": "For the boss match every pin's mass is multiplied by 2.5 (on top of its material's own mass scale; ×1.5 as written, which E18-C41 measured and raised: at ×1.5 a House ball struck as often as on a standard rack, see handoffs/E18-C41.md). Collisions deflect less, so carry and chain reactions drop.",
+        "primitives": [
+          "rule.pin_mass_scale"
+        ],
+        "pool": "Boss rule: never in a shop; assigned to rivals by League specs (E17 League batch, E21).",
+        "counterplay": "Hammer Ball's impact, spare-focused scoring (Spare Change, Tip Jar), or Mult builds that need fewer pins.",
+        "presentation_needs": "Pins visibly heavier (iron banding motif) without colour reliance; a heavy thud on impact; the badge shows a weight.",
+        "asset_ids": {
+          "icon": "icon.boss_rule.heavy_set",
+          "card": "card.boss_rule.heavy_set",
+          "rarity_treatment": "rarity_treatment.boss_rule.heavy_set",
+          "activation": "activation.boss_rule.heavy_set",
+          "sound": "sound.boss_rule.heavy_set",
+          "reduced_motion": "reduced_motion.boss_rule.heavy_set"
         }
       }
     }

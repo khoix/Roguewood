@@ -152,6 +152,15 @@ extends RefCounted
 ## stopped, so what is hushed still counts. The result's `retriggers` and the Career's
 ## count are unchanged: a stopped repeat is still not a retrigger.
 ##
+## E18-C41 (W20-3, Foundry's rules) adds, optional: context `direct_only` (Blast Doors):
+## a pin that fell but was not knocked down by its roll's ball itself (not in that roll's
+## `direct`) adds no Value: its own effects, its modification's, a copy's and their
+## retriggers each add 0, and the event keeps the amount before as `blocked_from`. After
+## Dull Pins and Fading. A neighbour's copy (P4) still copies the blocked pin's full
+## Value. Mult, payouts, Charm, ball and frame Value are unchanged; one event of phase
+## "rule" (`blocked`: how many fallen pins added no Value) after the pins. A roll with
+## no `direct` list (a frame written before E18-C35) blocks nothing.
+##
 ## E18-C20 adds context `pin_value_scale` (Dull Pins, 0 < scale <= 1): every Value a
 ## pin adds (its own effects, its modification's, and copies or retriggers of them)
 ## is scaled and rounded down per effect; the event keeps the full amount as
@@ -185,6 +194,7 @@ const MULT_CAP := "boss_rule.mult_cap"
 const SILENCE := "boss_rule.silence"
 const CHARM_FREEZE := "boss_rule.charm_freeze"
 const FADING_SCALE := 0.5 # Fading: a first-roll pin's Value
+const BLAST_DOORS := "boss_rule.blast_doors"
 const LANE_ALIASES := {"lane.house": "lane_condition.house_oil", "lane.dry": "lane_condition.dry_backend"}
 const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified", "materials", "mended", "sold", "money", "rows_cleared", "second_roll", "granted_retriggers"]
 const PIN_ONLY_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
@@ -244,6 +254,15 @@ static func resolve(frame: Dictionary) -> Dictionary:
 	if bool(context.get("fading", false)): # E18-C34: the pins roll 1 knocked down
 		for position in rolls[0].fallen_positions:
 			facts.faded["pin:%d" % int(position)] = true
+	facts["blocked"] = {}
+	if bool(context.get("direct_only", false)): # E18-C41: Blast Doors, the pins another pin toppled
+		for roll in rolls:
+			if not roll.has("direct"):
+				continue
+			var direct: Array = roll.direct.map(func(p): return int(p))
+			for position in roll.fallen_positions:
+				if int(position) not in direct:
+					facts.blocked["pin:%d" % int(position)] = true
 	var order: Array = [] # E18-C35: the frame's knockdown order
 	for roll in rolls:
 		order.append_array(_order(roll))
@@ -291,6 +310,8 @@ static func resolve(frame: Dictionary) -> Dictionary:
 	facts["silenced"] = silenced # W19-12b: per granted_retriggers counts these too
 	if silenced > 0:
 		state.events.append({"phase": "rule", "rule": SILENCE, "silenced": silenced, "pin_value": state.value, "mult": state.mult})
+	if not facts.blocked.is_empty(): # E18-C41: Blast Doors
+		state.events.append({"phase": "rule", "rule": BLAST_DOORS, "blocked": facts.blocked.size(), "pin_value": state.value, "mult": state.mult})
 	for pin in pins:
 		if not fallen.has(int(pin.position)):
 			_apply_effects(state, pin, "standing", "pin:%d" % pin.position)
@@ -444,6 +465,7 @@ static func _copy_neighbour(state: Dictionary, pin: Dictionary) -> void:
 			event["dulled_from"] = best
 			event.amount = floorf(best * float(state.facts.pin_value_scale))
 		_fade(event, state.facts, source)
+		_block(event, state.facts, source)
 		state.value += event.amount
 		event["pin_value"] = state.value
 		event["mult"] = state.mult
@@ -485,6 +507,12 @@ static func _fade(event: Dictionary, facts: Dictionary, source: String) -> void:
 	if facts.faded.has(source):
 		event["faded_from"] = event.amount
 		event.amount = floorf(float(event.amount) * FADING_SCALE)
+
+## Blast Doors (E18-C41): a Value a pin another pin toppled adds is 0.
+static func _block(event: Dictionary, facts: Dictionary, source: String) -> void:
+	if facts.blocked.has(source):
+		event["blocked_from"] = event.amount
+		event.amount = 0.0
 
 ## True for a Charm whose effect copies a neighbour Charm (right, or E18-C35's left).
 static func is_copy(charm: Dictionary) -> bool:
@@ -655,6 +683,7 @@ static func _apply_effects(state: Dictionary, owner: Dictionary, trigger: String
 			event.amount = floorf(float(event.amount) * float(state.facts.pin_value_scale))
 		if op == "add_value" and source.begins_with("pin:"):
 			_fade(event, state.facts, source)
+			_block(event, state.facts, source)
 		if effect.has("condition"):
 			event["condition"] = effect.condition.duplicate(true)
 		if effect.has("into"):
@@ -674,7 +703,7 @@ static func _apply_effects(state: Dictionary, owner: Dictionary, trigger: String
 		if op == "add_value" and trigger == "fallen" and source.begins_with("pin:"):
 			# P4: what each pin added, before Dull Pins (a copy copies the full Value).
 			var spot := int(source.trim_prefix("pin:"))
-			state.facts.added[spot] = float(state.facts.added.get(spot, 0.0)) + float(event.get("dulled_from", event.get("faded_from", event.amount)))
+			state.facts.added[spot] = float(state.facts.added.get(spot, 0.0)) + float(event.get("dulled_from", event.get("faded_from", event.get("blocked_from", event.amount))))
 		match op:
 			"add_value": state.value += event.amount
 			"add_mult": state.mult += event.amount
@@ -700,8 +729,8 @@ static func validate(frame: Dictionary) -> Array[String]:
 			errors.append("frame.context must be an object")
 		else:
 			_unknown_keys(context, ["match_frame", "strike_streak", "match_score", "match_target", "lane_condition", "pin_value_scale", "rival_rules", "sold_count", "money",
-				"decree", "single_roll", "first_pin_required", "mult_cap", "silence", "charm_freeze", "fading"], errors)
-			for key in ["single_roll", "first_pin_required", "silence", "charm_freeze", "fading"]:
+				"decree", "single_roll", "first_pin_required", "mult_cap", "silence", "charm_freeze", "fading", "direct_only"], errors)
+			for key in ["single_roll", "first_pin_required", "silence", "charm_freeze", "fading", "direct_only"]:
 				if context.has(key) and typeof(context[key]) != TYPE_BOOL:
 					errors.append("context.%s must be a boolean" % key)
 			if context.has("mult_cap") and not _integer_between(context.mult_cap, 1, 1000000):

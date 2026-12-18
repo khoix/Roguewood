@@ -2,199 +2,8 @@
   "schema_version": 1,
   "batch": "E17-D05",
   "status": "authored",
-  "note": "E17-L01's definitions: the nine new boss rules that complete the 20 (one per rival in content/leagues/rivals.json), House's second kit and House's two lane conditions (formalising the campaign fixtures). Each rule needs a rule primitive in rival_rules.gd (E18); the House ones land in E18-C05. Nothing here is in content/catalogue.json until E18. E18-C05 landed boss_rule.house_pins, lane_condition.house_oil, lane_condition.dry_backend. E18-C13 (the rules of E17-L02) landed boss_rule.strobe. E18-C20 (the rules of E17-L03) landed Rust. E18-C29 (the rules and lanes of E17-L04) landed Court Order. E18-C34 (W19-3, Spectral's rules and lanes) landed boss_rule.silence, boss_rule.fading.",
-  "definitions": [
-    {
-      "item": {
-        "id": "boss_rule.brittle_rack",
-        "name": "Brittle Rack",
-        "category": "boss_rule",
-        "rarity": "common",
-        "pool_weight": 0,
-        "unlock": {
-          "kind": "initial",
-          "prerequisites": []
-        },
-        "earliest_division": 1,
-        "purchase_price": 0,
-        "resale_price": 0,
-        "effects": [],
-        "limits": {
-          "max_owned": 1,
-          "charges": 0,
-          "exhaustion": "none"
-        },
-        "downside": "Every fallen pin that is not Wood may crack into Wood after the frame banks.",
-        "synergy_tags": [
-          "fragile",
-          "foundry"
-        ],
-        "incompatibilities": [],
-        "assets": {
-          "icon": "",
-          "card": "",
-          "in_play": "",
-          "rarity_treatment": "",
-          "activation": "",
-          "sound": "",
-          "reduced_motion": ""
-        },
-        "completeness": {
-          "authored": true,
-          "mechanics": false,
-          "automated_validation": false,
-          "artwork": false,
-          "effects_audio": false,
-          "unlock_assigned": true,
-          "integrated": false
-        }
-      },
-      "design": {
-        "trigger": "In each frame of the boss match, after banking, every fallen pin other than Wood has a 10% chance to become a Wood pin in the same rack slot, rolled on the attempt's effects stream like Glass Pin. The change lasts for the rest of the attempt.",
-        "primitives": [
-          "rule.crack_chance"
-        ],
-        "pool": "Boss rule: never in a shop; used by its rival in the Foundry League spec (docs/ROADMAP.md).",
-        "counterplay": "Cheap or Wood pins and value from Charms; save expensive pins for after the boss by moving them to reserve.",
-        "presentation_needs": "A crack cue on each pin that breaks, in the order the explanation names breaks; the rule badge shows a cracked pin.",
-        "asset_ids": {
-          "icon": "icon.boss_rule.brittle_rack",
-          "card": "card.boss_rule.brittle_rack",
-          "rarity_treatment": "rarity_treatment.boss_rule.brittle_rack",
-          "activation": "activation.boss_rule.brittle_rack",
-          "sound": "sound.boss_rule.brittle_rack",
-          "reduced_motion": "reduced_motion.boss_rule.brittle_rack"
-        }
-      }
-    },
-    {
-      "item": {
-        "id": "boss_rule.blast_doors",
-        "name": "Blast Doors",
-        "category": "boss_rule",
-        "rarity": "common",
-        "pool_weight": 0,
-        "unlock": {
-          "kind": "initial",
-          "prerequisites": []
-        },
-        "earliest_division": 1,
-        "purchase_price": 0,
-        "resale_price": 0,
-        "effects": [],
-        "limits": {
-          "max_owned": 1,
-          "charges": 0,
-          "exhaustion": "none"
-        },
-        "downside": "Pins knocked down by other pins score no Value.",
-        "synergy_tags": [
-          "power",
-          "precision",
-          "foundry"
-        ],
-        "incompatibilities": [],
-        "assets": {
-          "icon": "",
-          "card": "",
-          "in_play": "",
-          "rarity_treatment": "",
-          "activation": "",
-          "sound": "",
-          "reduced_motion": ""
-        },
-        "completeness": {
-          "authored": true,
-          "mechanics": false,
-          "automated_validation": false,
-          "artwork": false,
-          "effects_audio": false,
-          "unlock_assigned": true,
-          "integrated": false
-        }
-      },
-      "design": {
-        "trigger": "In each frame of the boss match, only pins the ball itself knocked down add Value; pins toppled by other pins (chain knockdowns) add nothing. Mult effects and payouts still apply.",
-        "primitives": [
-          "rule.direct_only"
-        ],
-        "pool": "Boss rule: never in a shop; used by its rival in the Foundry League spec (docs/ROADMAP.md).",
-        "counterplay": "Power and direct hits: Hammer Ball, accurate lines, Mult Charms such as Flat Bonus and Finisher.",
-        "presentation_needs": "Chain knockdowns flash grey in the rack diagram; the rule badge shows blast doors.",
-        "asset_ids": {
-          "icon": "icon.boss_rule.blast_doors",
-          "card": "card.boss_rule.blast_doors",
-          "rarity_treatment": "rarity_treatment.boss_rule.blast_doors",
-          "activation": "activation.boss_rule.blast_doors",
-          "sound": "sound.boss_rule.blast_doors",
-          "reduced_motion": "reduced_motion.boss_rule.blast_doors"
-        }
-      }
-    },
-    {
-      "item": {
-        "id": "boss_rule.pressure_gauge",
-        "name": "Pressure Gauge",
-        "category": "boss_rule",
-        "rarity": "common",
-        "pool_weight": 0,
-        "unlock": {
-          "kind": "initial",
-          "prerequisites": []
-        },
-        "earliest_division": 1,
-        "purchase_price": 0,
-        "resale_price": 0,
-        "effects": [],
-        "limits": {
-          "max_owned": 1,
-          "charges": 0,
-          "exhaustion": "none"
-        },
-        "downside": "A frame that banks less than a fifth of the boss target counts as 0.",
-        "synergy_tags": [
-          "consistency",
-          "foundry"
-        ],
-        "incompatibilities": [],
-        "assets": {
-          "icon": "",
-          "card": "",
-          "in_play": "",
-          "rarity_treatment": "",
-          "activation": "",
-          "sound": "",
-          "reduced_motion": ""
-        },
-        "completeness": {
-          "authored": true,
-          "mechanics": false,
-          "automated_validation": false,
-          "artwork": false,
-          "effects_audio": false,
-          "unlock_assigned": true,
-          "integrated": false
-        }
-      },
-      "design": {
-        "trigger": "In each frame of the boss match, if the frame's bank is less than 20% of the boss target, it adds 0 to the match score. The calculation is still shown in full.",
-        "primitives": [
-          "rule.min_bank"
-        ],
-        "pool": "Boss rule: never in a shop; used by its rival in the Foundry League spec (docs/ROADMAP.md).",
-        "counterplay": "Big, consistent frames: strike Mult (Turkey Club, Hot Streak), growth pins and retriggers.",
-        "presentation_needs": "A pressure dial on the HUD shows the threshold before each frame; the rule badge shows a gauge needle.",
-        "asset_ids": {
-          "icon": "icon.boss_rule.pressure_gauge",
-          "card": "card.boss_rule.pressure_gauge",
-          "rarity_treatment": "rarity_treatment.boss_rule.pressure_gauge",
-          "activation": "activation.boss_rule.pressure_gauge",
-          "sound": "sound.boss_rule.pressure_gauge",
-          "reduced_motion": "reduced_motion.boss_rule.pressure_gauge"
-        }
-      }
-    }
-  ],
+  "note": "E17-L01's definitions: the nine new boss rules that complete the 20 (one per rival in content/leagues/rivals.json), House's second kit and House's two lane conditions (formalising the campaign fixtures). Each rule needs a rule primitive in rival_rules.gd (E18); the House ones land in E18-C05. Nothing here is in content/catalogue.json until E18. E18-C05 landed boss_rule.house_pins, lane_condition.house_oil, lane_condition.dry_backend. E18-C13 (the rules of E17-L02) landed boss_rule.strobe. E18-C20 (the rules of E17-L03) landed Rust. E18-C29 (the rules and lanes of E17-L04) landed Court Order. E18-C34 (W19-3, Spectral's rules and lanes) landed boss_rule.silence, boss_rule.fading. E18-C41 (W20-3, Foundry's rules and lanes) landed boss_rule.brittle_rack, boss_rule.blast_doors, boss_rule.pressure_gauge.",
+  "definitions": [],
   "landed": [
     {
       "id": "boss_rule.house_pins",
@@ -379,6 +188,69 @@
           "activation": "activation.boss_rule.fading",
           "sound": "sound.boss_rule.fading",
           "reduced_motion": "reduced_motion.boss_rule.fading"
+        }
+      }
+    },
+    {
+      "id": "boss_rule.brittle_rack",
+      "landed_in": "E18-C41",
+      "design": {
+        "trigger": "In each frame of the boss match, after banking, every fallen pin other than Wood has a 10% chance to become a Wood pin in the same rack slot, rolled on the attempt's effects stream like Glass Pin. The change lasts for the rest of the attempt.",
+        "primitives": [
+          "rule.crack_chance"
+        ],
+        "pool": "Boss rule: never in a shop; used by its rival in the Foundry League spec (docs/ROADMAP.md).",
+        "counterplay": "Cheap or Wood pins and value from Charms; save expensive pins for after the boss by moving them to reserve.",
+        "presentation_needs": "A crack cue on each pin that breaks, in the order the explanation names breaks; the rule badge shows a cracked pin.",
+        "asset_ids": {
+          "icon": "icon.boss_rule.brittle_rack",
+          "card": "card.boss_rule.brittle_rack",
+          "rarity_treatment": "rarity_treatment.boss_rule.brittle_rack",
+          "activation": "activation.boss_rule.brittle_rack",
+          "sound": "sound.boss_rule.brittle_rack",
+          "reduced_motion": "reduced_motion.boss_rule.brittle_rack"
+        }
+      }
+    },
+    {
+      "id": "boss_rule.blast_doors",
+      "landed_in": "E18-C41",
+      "design": {
+        "trigger": "In each frame of the boss match, only pins the ball itself knocked down add Value; pins toppled by other pins (chain knockdowns) add nothing. Mult effects and payouts still apply.",
+        "primitives": [
+          "rule.direct_only"
+        ],
+        "pool": "Boss rule: never in a shop; used by its rival in the Foundry League spec (docs/ROADMAP.md).",
+        "counterplay": "Power and direct hits: Hammer Ball, accurate lines, Mult Charms such as Flat Bonus and Finisher.",
+        "presentation_needs": "Chain knockdowns flash grey in the rack diagram; the rule badge shows blast doors.",
+        "asset_ids": {
+          "icon": "icon.boss_rule.blast_doors",
+          "card": "card.boss_rule.blast_doors",
+          "rarity_treatment": "rarity_treatment.boss_rule.blast_doors",
+          "activation": "activation.boss_rule.blast_doors",
+          "sound": "sound.boss_rule.blast_doors",
+          "reduced_motion": "reduced_motion.boss_rule.blast_doors"
+        }
+      }
+    },
+    {
+      "id": "boss_rule.pressure_gauge",
+      "landed_in": "E18-C41",
+      "design": {
+        "trigger": "In each frame of the boss match, if the frame's bank is less than 20% of the boss target, it adds 0 to the match score. The calculation is still shown in full.",
+        "primitives": [
+          "rule.min_bank"
+        ],
+        "pool": "Boss rule: never in a shop; used by its rival in the Foundry League spec (docs/ROADMAP.md).",
+        "counterplay": "Big, consistent frames: strike Mult (Turkey Club, Hot Streak), growth pins and retriggers.",
+        "presentation_needs": "A pressure dial on the HUD shows the threshold before each frame; the rule badge shows a gauge needle.",
+        "asset_ids": {
+          "icon": "icon.boss_rule.pressure_gauge",
+          "card": "card.boss_rule.pressure_gauge",
+          "rarity_treatment": "rarity_treatment.boss_rule.pressure_gauge",
+          "activation": "activation.boss_rule.pressure_gauge",
+          "sound": "sound.boss_rule.pressure_gauge",
+          "reduced_motion": "reduced_motion.boss_rule.pressure_gauge"
         }
       }
     }
