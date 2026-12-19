@@ -139,6 +139,17 @@ func record_frame(banked: int, mark: String = "") -> Dictionary:
 func is_finished() -> bool:
 	return outcome != ""
 
+## W20-23: a practice match ends before its last frame (a Pattern Recognition try
+## solved or broken early); its frames so far are its result. Refused outside practice.
+func end_match() -> Array[String]:
+	var errors: Array[String] = []
+	if not practice: errors.append("only a practice match can end early")
+	elif match_over(): errors.append("match already over")
+	if not errors.is_empty(): return errors
+	var m := current()
+	results.append({"id": m.id, "kind": m.kind, "target": target(), "score": match_score, "frames": frames_played, "won": true, "marks": match_marks.duplicate()})
+	return errors
+
 ## Moves to the next match after a won (or practice) match. Refused otherwise.
 func next_match() -> Array[String]:
 	var errors: Array[String] = []

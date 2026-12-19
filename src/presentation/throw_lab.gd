@@ -85,6 +85,7 @@ const LeagueTheme = preload("res://src/presentation/league_theme.gd")
 const RunHighlights = preload("res://src/rules/run_highlights.gd")
 const RunAwards = preload("res://src/clubhouse/run_awards.gd")
 const TacticSheet = preload("res://src/presentation/tactic_sheet.gd")
+const Puzzles = preload("res://src/rules/puzzles.gd")
 const NEAR_VICTORY := 0.75 # share of the target that makes a rival nervous
 const HOUSE := "ball.house"
 const LANDSCAPE_HAND_WIDTH := 440.0
@@ -148,6 +149,9 @@ var roll_details: SecondRollDetails
 var _preview_key: Array = []
 var _preview: Dictionary = {}
 var puzzle: AnchorPuzzle # W19-13e: Leave One Standing's panel, on Practice's lane
+## W20-23: a Pattern Recognition try that ended before its last frame ("solved" or
+## "broken"; "" while it goes on).
+var pattern_end := ""
 var panels: Control # UI-2 match panels: slip, rival, Charms, fold toggles
 var regions: Dictionary = {} # UI-2 screen regions (MatchPanels.compute)
 var _ball_line := 0.0 # the aim layout's ball line (the roll view never moves the camera)
@@ -873,7 +877,10 @@ func _refresh_hand() -> void:
 	card_hand.position = rect.position
 	card_hand.custom_minimum_size = rect.size
 	card_hand.size = rect.size
-	if puzzle != null: puzzle.present(rect, state)
+	if puzzle != null:
+		if puzzle.is_pattern() and state == "aim": # W20-23: the map and the frames left
+			puzzle.track(rack.get("standing", []).map(func(e): return int(e.position)), division.frames_left())
+		puzzle.present(rect, state)
 
 func _effect_text(item: Dictionary) -> String:
 	return ScoreLog.item_text(item, _names)
@@ -1398,6 +1405,14 @@ func _log_trial(report: Dictionary) -> void:
 
 func _advance() -> void:
 	var report: Dictionary = frame_reports[-1]
+	# W20-23: Pattern Recognition judges every roll. A pattern pin down breaks the try,
+	# exactly the pattern standing solves it; either way the frame banks and it ends.
+	if puzzle != null and puzzle.is_pattern():
+		pattern_end = Puzzles.verdict(puzzle.puzzle, report.knockdown_log.standing)
+		if not pattern_end.is_empty():
+			_score_frame()
+			if not division.match_over(): division.end_match()
+			return
 	# One and Done (E18-C29): the frame ends after its first roll, whatever it left.
 	if roll_index == 1 and not report.knockdown_log.standing.is_empty() and not RivalRules.single_roll(active_rules()):
 		roll_index = 2
@@ -1499,7 +1514,7 @@ func _score_frame() -> void:
 		career_graph.get("objectives", []))
 	if counted.counted:
 		_save_career()
-	var title := "Frame %d — %s" % [1 if puzzle != null else frame_number, String(result.category).capitalize()]
+	var title := "Frame %d — %s" % [(match_frame if puzzle.is_pattern() else 1) if puzzle != null else frame_number, String(result.category).capitalize()]
 	scored_frames.append({"frame_number": frame_number, "match_number": match_number, "frame": built.frame, "result": result, "steps": steps,
 		"income": income, "grown": grown, "money": run.money, "banked": banked.score, "match_score": division.match_score, "match_over": outcome.over, "match_won": outcome.won,
 		"title": title})
@@ -1554,7 +1569,7 @@ func _frame_done() -> void:
 	next_rack.text = "Next Rack"
 	if division.match_over() and practice_lane():
 		if puzzle != null:
-			puzzle.finish(int(division.match_score), frame_reports[-1].knockdown_log.standing if not frame_reports.is_empty() else [])
+			puzzle.finish(int(division.match_score), frame_reports[-1].knockdown_log.standing if not frame_reports.is_empty() else [], match_frame)
 			next_rack.text = "Try Again"
 		else:
 			_practice_games.append(int(division.match_score))
@@ -1585,7 +1600,11 @@ func _next_rack() -> void:
 			_open_shop()
 		return
 	_kept_last_frame = _item_of(keep_card) if not keep_card.is_empty() else ""
+	# W20-23: Pattern Recognition's rack is never reset: the next frame starts on the
+	# rack the last roll left, as the solver's lines do (tools/puzzle_solver.gd).
+	var carried: Dictionary = frame_reports[-1].rack_after if puzzle != null and puzzle.is_pattern() and not frame_reports.is_empty() else {}
 	_advance_frame()
+	if not carried.is_empty(): rack = carried
 	match_frame += 1
 	var errors: Array[String] = equipment.start_frame(keep_card)
 	if not errors.is_empty():
@@ -1606,6 +1625,7 @@ func practice_best() -> int:
 
 ## A new game straight after the last: no shop, no payout.
 func _next_practice_game() -> void:
+	pattern_end = ""
 	_kept_last_frame = ""
 	_advance_frame()
 	match_number += 1
@@ -2892,7 +2912,13 @@ func _refresh_hud() -> void:
 	var left: int = division.frames_left()
 	var frames := "%d frame%s left" % [left, "" if left == 1 else "s"]
 	var view := {"text": "", "badge": "", "rule_text": "", "frames": frames}
-	if puzzle != null:
+	if puzzle != null and puzzle.is_pattern(): # W20-23
+		view.title = "Pattern Recognition · %s" % String(puzzle.puzzle.get("name", ""))
+		view.short_title = String(puzzle.puzzle.get("name", ""))
+		view.score = "Frame %d / %d" % [mini(match_frame, division.frames_per_match()), division.frames_per_match()]
+		view.frames = "Try %d · Roll %d" % [match_number, roll_index]
+		view.text = "%s · %s · %s" % [view.title, view.score, view.frames]
+	elif puzzle != null:
 		view.title = "Last Man Standing · Spot %d" % puzzle.spot() # W20-22 (owner Q1: the new name)
 		view.short_title = "Spot %d" % puzzle.spot()
 		view.score = "%s / %s" % [ScoreLog._n(shown), ScoreLog._n(puzzle.goal())]
