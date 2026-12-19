@@ -63,6 +63,7 @@ var panel: VBoxContainer
 ## join through add_menu_entry.
 var menu_button: Button
 var retry_button: Button # W20-22: a puzzle's Retry, beside the menu
+var puzzle_select: Button # W20-22: the session menu's way back to the puzzles
 var session_menu: Control
 var menu_list: VBoxContainer
 var resume: Button
@@ -616,6 +617,11 @@ func _build_session_menu() -> void:
 	# (Restart's button no longer changes to "Press Again"); Cancel leaves the menu open.
 	back = add_menu_entry("Clubhouse", "BackToMenu", func(): pass, false)
 	back.pressed.connect(ask_leave_run)
+	# W20-22 play notes (owner, 2026-12-18: "There no menu option to go back to the
+	# puzzle selection"): in a puzzle, back to Puzzle Challenge's menu, on its type.
+	puzzle_select = add_menu_entry("Puzzle Select", "PuzzleSelect", func(): pass, false)
+	puzzle_select.pressed.connect(back_to_puzzle_select)
+	puzzle_select.hide()
 	reset = add_menu_entry("Restart Run", "ResetSession", func(): pass, false)
 	reset.pressed.connect(ask_restart_run)
 	settings_list = VBoxContainer.new()
@@ -1110,6 +1116,7 @@ func add_menu_entry(label: String, node_name: String, action: Callable, closes: 
 func open_menu() -> void:
 	if screen != "session": return
 	reset.text = "Restart Puzzle" if content.has("puzzle_record") else "Restart Run"
+	puzzle_select.visible = content.has("puzzle_record")
 	settings_list.hide()
 	menu_list.show()
 	session_menu.show()
@@ -1379,6 +1386,19 @@ func _show_puzzle_menu() -> void:
 		_close_puzzle_menu()
 		enter.grab_focus(), CONNECT_DEFERRED)
 	club_menu_button.hide()
+
+## W20-22: leave the puzzle (it keeps nothing to save) for Puzzle Challenge's menu,
+## on the page of the puzzle just played.
+func back_to_puzzle_select() -> void:
+	if not content.has("puzzle_record"): return
+	var family := String(content.get("puzzle", {}).get("family", ""))
+	var spot := String(content.get("puzzle", {}).get("id", ""))
+	close_menu()
+	exit_to_clubhouse()
+	_show_puzzle_menu()
+	puzzle_menu.open("lms" if family == "last_man_standing" else "pattern" if family == "pattern" else "types")
+	var tile: Button = puzzle_menu.tiles_box.find_child("Spot" + spot.get_slice(".", 2), true, false) if family == "last_man_standing" else null
+	if tile != null: tile.grab_focus()
 
 func _close_puzzle_menu() -> void:
 	if puzzle_menu != null and is_instance_valid(puzzle_menu): puzzle_menu.queue_free()
