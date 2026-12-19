@@ -137,6 +137,10 @@ func match_over() -> bool:
 func record_frame(banked: int, mark: String = "") -> Dictionary:
 	return active.record_frame(banked, mark)
 
+## W20-23: a practice match ends early (DivisionRun.end_match).
+func end_match() -> Array[String]:
+	return active.end_match()
+
 func is_finished() -> bool:
 	return outcome != ""
 

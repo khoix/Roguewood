@@ -72,4 +72,69 @@ static func run() -> Array[String]:
 		failures.append("W20-20: the Career keeps the best medal and the best score (%s)" % str(career.puzzles))
 	if CareerProfile.normalized(career).puzzles != career.puzzles:
 		failures.append("W20-20: normalized() keeps the medals")
+	failures.append_array(_patterns(data, catalogue))
+	return failures
+
+## W20-23..25 (owner, 2026-12-19: "make it playable now"): Pattern Recognition's
+## twenty, their trays, frame medals, judging and locks; a practice match ends early.
+static func _patterns(data: Dictionary, catalogue: Dictionary) -> Array[String]:
+	var failures: Array[String] = []
+	var patterns: Array = Puzzles.load_all().filter(func(p): return Puzzles.is_pattern(p))
+	if patterns.size() != 20: failures.append("W20-25: twenty patterns (%d)" % patterns.size())
+	var tiers := {"apprentice": 4, "journeyman": 3, "expert": 2}
+	var last_tier := 0
+	for puzzle in patterns:
+		var tier := Puzzles.TIERS.find(String(puzzle.tier))
+		if tier < last_tier: failures.append("W20-25: %s is out of tier order (easiest first)" % puzzle.id)
+		last_tier = tier
+		if int(puzzle.frames) != tiers.get(String(puzzle.tier), 0): failures.append("W20-25: %s has its tier's frames" % puzzle.id)
+		if int(puzzle.held) < Puzzles.HELD_BAR: failures.append("W20-25: %s's line holds at least %d of 10 nudges" % [puzzle.id, Puzzles.HELD_BAR])
+		var needs_phantom: bool = puzzle.rack.values().has("pin.phantom")
+		if needs_phantom != puzzle.tray.has("pin.phantom"): failures.append("W20-25: %s offers the Phantom only when its line needs it (a locked red herring would lock it)" % puzzle.id)
+		if String(puzzle.tier) == "apprentice" and puzzle.tray != ["pin.wood"]: failures.append("W20-25: %s (apprentice) offers only the types it needs" % puzzle.id)
+		if String(puzzle.tier) == "expert" and (puzzle.tray.size() < 4 or puzzle.tray.size() > 6): failures.append("W20-25: %s (expert) offers four to six types" % puzzle.id)
+	var phantoms: Array = patterns.filter(func(p): return p.tray.has("pin.phantom")).map(func(p): return p.name)
+	phantoms.sort()
+	if phantoms != ["Arrowhead", "Big Four", "Left Diamond", "Right Diamond"]: failures.append("W20-25: the four Phantom patterns (%s)" % str(phantoms))
+	# Locks: a fresh Career has no Phantom; the Wisp's gate opens them.
+	var diamond := Puzzles.find("puzzle.pattern.left_diamond")
+	if Puzzles.locked_pins(diamond, catalogue, []) != ["pin.phantom"] or not Puzzles.locked_pins(diamond, catalogue, ["gate.wisp_cleared"]).is_empty():
+		failures.append("W20-24: the Phantom locks Left Diamond until the Wisp is beaten")
+	if not Puzzles.locked_pins(Puzzles.find("puzzle.pattern.picket_fence"), catalogue, []).is_empty(): failures.append("W20-24: Picket Fence is open from the start")
+	# Judging every roll: exactly the pattern solves, a pattern pin down breaks, else on.
+	var cases := [[[1, 2, 3, 5, 7], ""], [[5, 3, 2, 1], "solved"], [[1, 2, 3], "broken"], [[], "broken"], [range(1, 11), ""]]
+	var kite := Puzzles.find("puzzle.pattern.diamond")
+	for c in cases:
+		if Puzzles.verdict(kite, c[0]) != c[1]: failures.append("W20-23: Diamond with %s standing is '%s' (%s)" % [str(c[0]), c[1], Puzzles.verdict(kite, c[0])])
+	if Puzzles.broken_spot(kite, [1, 2, 3, 7]) != 5: failures.append("W20-23: Diamond broken at spot 5")
+	# Frame medals: 4 frames gold in 2, silver 3, bronze 4; 2 frames gold in 1, bronze 2.
+	var four := patterns.filter(func(p): return int(p.frames) == 4)[0]
+	var two := patterns.filter(func(p): return int(p.frames) == 2)[0]
+	var want := [[four, 1, "gold"], [four, 2, "gold"], [four, 3, "silver"], [four, 4, "bronze"], [four, 5, ""], [two, 1, "gold"], [two, 2, "bronze"], [two, 0, ""]]
+	for w in want:
+		if Puzzles.pattern_medal(w[0], w[1]) != w[2]: failures.append("W20-23: %s solved in %d frames earns '%s'" % [w[0].id, w[1], w[2]])
+	if Puzzles.built_pins({"1": "pin.oak", "10": "pin.tin"}) != ["pin.oak"] + ["pin.wood"].repeat(8) + ["pin.tin"]:
+		failures.append("W20-24: a built rack becomes the kit's ten pins")
+	# Validation of a pattern puzzle.
+	var bad: Dictionary = data.duplicate(true)
+	var at := bad.puzzles.find(bad.puzzles.filter(func(p): return p.family == "pattern")[0])
+	bad.puzzles[at].tray = ["pin.wood", "pin.wood", "charm.lone_survivor"]
+	bad.puzzles[at].rack = {"1": "pin.phantom"}
+	bad.puzzles[at].tier = "legend"
+	bad.puzzles[at].charms = ["charm.lone_survivor"]
+	bad.puzzles[at].medals = {"bronze": 3, "silver": 2, "gold": 3}
+	bad.puzzles[at + 1].tray = ["pin.wood", "pin.boiler"]
+	var problems := Puzzles.validate(bad, catalogue)
+	for needle in ["a tray of different pins", "not in the tray", "tier must", "without Charms", "frame medals", "still to come"]:
+		if not problems.any(func(p): return needle in p): failures.append("W20-23: validation reports '%s' (%s)" % [needle, str(problems)])
+	# A practice match ends early (a try solved or broken); a League's cannot.
+	var League = load("res://src/rules/league_run.gd")
+	var spec: Dictionary = ContentSet.load_set("practice").divisions[0].duplicate(true)
+	spec.frames_per_match = 3
+	var practice = League.create([spec], true)
+	practice.record_frame(40)
+	if not practice.end_match().is_empty() or not practice.match_over() or not practice.next_match().is_empty() or practice.match_over() or practice.match_score != 0:
+		failures.append("W20-23: a practice match ends early and the next starts")
+	var league = League.create([spec], false)
+	if league.end_match().is_empty(): failures.append("W20-23: a League match cannot end early")
 	return failures

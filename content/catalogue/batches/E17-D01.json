@@ -2,7 +2,7 @@
  "schema_version": 1,
  "batch": "E17-D01",
  "status": "authored",
- "note": "Authored definitions only; mechanics are E18-C work, briefs and art are Codex's. Nothing here is in content/catalogue.json or any shop pool until E18 moves it there. E18-C02 landed Glass Pin and E18-C03 Crown Pin; their design blocks stay under `landed`. E18-C39 landed the Echo Pin and Ghost Ball for Spectral's mastery goals (owner, 2026-12-11).",
+ "note": "Authored definitions only; mechanics are E18-C work, briefs and art are Codex's. Nothing here is in content/catalogue.json or any shop pool until E18 moves it there. E18-C02 landed Glass Pin and E18-C03 Crown Pin; their design blocks stay under `landed`. E18-C39 landed the Echo Pin and Ghost Ball for Spectral's mastery goals (owner, 2026-12-11). E18-C44 landed the Splitter Ball as the Foundry title's reward (W20-7).",
  "definitions": [
   {
    "item": {
@@ -65,72 +65,6 @@
      "activation": "activation.ball.spark",
      "sound": "sound.ball.spark",
      "reduced_motion": "reduced_motion.ball.spark"
-    }
-   }
-  },
-  {
-   "item": {
-    "id": "ball.splitter",
-    "name": "Splitter Ball",
-    "category": "ball",
-    "rarity": "epic",
-    "pool_weight": 1,
-    "unlock": {
-     "kind": "championship",
-     "prerequisites": [
-      "gate.house_campaign_champion"
-     ]
-    },
-    "earliest_division": 3,
-    "purchase_price": 11,
-    "resale_price": 5,
-    "effects": [],
-    "limits": {
-     "max_owned": 2,
-     "charges": 0,
-     "exhaustion": "cycle"
-    },
-    "downside": "Less predictable coverage, and each half hits softer, so deep pocket strikes become rarer.",
-    "synergy_tags": [
-     "coverage",
-     "spare",
-     "physics"
-    ],
-    "incompatibilities": [],
-    "assets": {
-     "icon": "res://assets/items/d01/icon.ball.splitter.tres",
-     "card": "res://assets/items/d01/card.ball.splitter.tres",
-     "in_play": "res://assets/items/d01/in_play.ball.splitter.tscn",
-     "rarity_treatment": "res://assets/items/d01/rarity_treatment.ball.splitter.tres",
-     "activation": "",
-     "sound": "",
-     "reduced_motion": "res://assets/items/d01/reduced_motion.ball.splitter.tres"
-    },
-    "completeness": {
-     "authored": true,
-     "mechanics": false,
-     "automated_validation": false,
-     "artwork": false,
-     "effects_audio": false,
-     "unlock_assigned": true,
-     "integrated": false
-    }
-   },
-   "design": {
-    "trigger": "When the ball crosses the arrows line (4.57 m past the foul line) it splits into two balls, each 0.55× the original mass, diverging ±4° from its heading and keeping its spin. Both halves are the same roll: Each pin either knocks down is credited once to that roll. A ball already in a gutter before the line does not split. Split point, mass and angle are provisional (E24).",
-    "primitives": [
-     "physics.split_ball"
-    ],
-    "pool": "Unlocked by the first House Campaign title; then the Equipment slot from Division 3.",
-    "presentation_needs": "Show the split line (the arrows) while armed. The split is a clear two-way break; reduced motion keeps both halves without trails.",
-    "asset_ids": {
-     "icon": "icon.ball.splitter",
-     "card": "card.ball.splitter",
-     "in_play": "in_play.ball.splitter",
-     "rarity_treatment": "rarity_treatment.ball.splitter",
-     "activation": "activation.ball.splitter",
-     "sound": "sound.ball.splitter",
-     "reduced_motion": "reduced_motion.ball.splitter"
     }
    }
   },
@@ -369,6 +303,27 @@
      "activation": "activation.ball.ghost",
      "sound": "sound.ball.ghost",
      "reduced_motion": "reduced_motion.ball.ghost"
+    }
+   }
+  },
+  {
+   "id": "ball.splitter",
+   "landed_in": "E18-C44",
+   "design": {
+    "trigger": "When the ball crosses the arrows line (4.57 m past the foul line) it splits into two balls, each 0.55× the original mass, diverging ±1° from its heading (W20-6 measured it: at the plan's 4° both halves went into the gutters; owner, 2026-12-18) and keeping its spin. Both halves are the same roll: Each pin either knocks down is credited once to that roll. A ball already in a gutter before the line does not split. Split point and mass are provisional (E24).",
+    "primitives": [
+     "physics.split_ball"
+    ],
+    "pool": "The Foundry title's reward (gate.foundry_champion; assigned by W20-12), moved from the House Campaign's title (handoffs/E17-L06.md). Until then its shop weight is 0 and unlock initial, and ContentSet.PENDING keeps it out of every other League. Landed by E18-C44 beside batch E17-D36.",
+    "presentation_needs": "Show the split line (the arrows) while armed. The split is a clear two-way break; reduced motion keeps both halves without trails.",
+    "asset_ids": {
+     "icon": "icon.ball.splitter",
+     "card": "card.ball.splitter",
+     "in_play": "in_play.ball.splitter",
+     "rarity_treatment": "rarity_treatment.ball.splitter",
+     "activation": "activation.ball.splitter",
+     "sound": "sound.ball.splitter",
+     "reduced_motion": "reduced_motion.ball.splitter"
     }
    }
   }
