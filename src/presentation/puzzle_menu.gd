@@ -249,9 +249,9 @@ func _tile(parent: Control, node_name: String, entry: Dictionary) -> Button:
 	tile.draw.connect(_draw_tile.bind(tile))
 	tile.focus_entered.connect(_select.bind(tile))
 	if not entry.has("kind"):
-		tile.pressed.connect(func():
-			if selected == entry and play_button != null and not play_button.disabled: play_button.pressed.emit()
-			else: _select(tile))
+		# Owner, 2026-12-19: "Selecting should just select and require the play
+		# button to play." A tap (or Enter) on a tile only chooses it.
+		tile.pressed.connect(_select.bind(tile))
 	parent.add_child(tile)
 	tiles.append(tile)
 	return tile

@@ -102,8 +102,13 @@ func _pick_spot(spot: int) -> void:
 	_check(menu.selected.puzzle.id == "puzzle.lms.%d" % spot and menu.detail.get_node("Name").text == "Spot %d" % spot
 		and menu.detail.get_node("Medals").get_child_count() >= 3, "W20-22: a spot shows its medals beside the rack")
 	if not _menu_seen_loading: await _capture_both("picker_spots")
-	await _focus_accept(tile) # a second press on the chosen spot plays it
-	await _wait_for(func(): return scene.puzzle_menu == null and scene.loading_shown(), "the pick opens the loading screen")
+	await _tap(tile) # owner, 2026-12-19: a tap only selects, even on the chosen spot
+	await _focus_accept(tile)
+	for i in 3: await process_frame
+	_check(scene.puzzle_menu != null and menu.page == "lms" and not scene.loading_shown() and menu.selected.puzzle.id == "puzzle.lms.%d" % spot,
+		"W20-22: tapping or pressing a spot only selects it; nothing starts")
+	await _focus_accept(menu.play_button)
+	await _wait_for(func(): return scene.puzzle_menu == null and scene.loading_shown(), "Play opens the loading screen")
 	_check(scene.content.puzzle.id == "puzzle.lms.%d" % spot, "W20-22: the spot picked is the puzzle played")
 
 func _capture_both(label: String) -> void:
@@ -287,3 +292,14 @@ func _run() -> void:
 		"House save unchanged, and the Career only by the puzzle's medal")
 	if failures.is_empty(): print("ROGUEWOOD_JPUZZLE_OK")
 	quit(0 if failures.is_empty() else 1)
+
+## A finger's tap at the middle of what is drawn.
+func _tap(control: Control) -> void:
+	var at := root.get_screen_transform() * control.get_global_rect().get_center()
+	for pressed in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.index = 0
+		event.position = at
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await process_frame
