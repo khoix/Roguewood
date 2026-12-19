@@ -243,6 +243,9 @@ CONTENT["J03C41"] = "foundry_c41"
 # E18-C43 (W20-6): Foundry's physics primitives on fixture items in the real game.
 JOURNEYS["J03C43"] = ("res://tests/foundry_c43_journey.gd", "ROGUEWOOD_J03C43_OK", "artifacts/e18-c43", ("c43_blasts", "c43_gutter_blast", "c43_gutter_blast_landscape"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C43"] = "foundry_c41"
+# E18-C44 (W20-7): Foundry's unlock spine on its own fixture League.
+JOURNEYS["J03C44"] = ("res://tests/foundry_c44_journey.gd", "ROGUEWOOD_J03C44_OK", "artifacts/e18-c44", ("c44_hand", "c44_hand_landscape", "c44_crucible", "c44_boiler", "c44_detonator", "c44_tempered", "c44_champion", "c44_champion_landscape"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C44"] = "foundry_c44"
 JOURNEYS["J03C30"] = ("res://tests/royal_c30_journey.gd", "ROGUEWOOD_J03C30_OK", "artifacts/e18-c30", ("c30_lord_tally", "c30_herald", "c30_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C30"] = "royal_c29"
 JOURNEYS["J03C31"] = ("res://tests/royal_c31_journey.gd", "ROGUEWOOD_J03C31_OK", "artifacts/e18-c31", ("c31_lord_tally", "c31_herald", "c31_champion"), 900, ["--fixed-fps", "60"])

@@ -272,6 +272,7 @@ func consume_long_press() -> bool:
 ## every catalogue item's face against FACE_LINE, so a new item needs a line here if
 ## its words do not fit.
 const FACE_LINE := 142.0 # px at the native size: the hint at 16 px, the detail at 14 px
+const NAME_LINE := 174.0 # px at the native size: the full card's name banner at 20 px (card_view_test)
 const SHORT := {
 	"charm.requiem": {"hint": "Repeat first", "detail": "And the last down"}, # E18-C36
 	# W19-9b (the League checklist, steps 5–7): the face names the signature effect,
@@ -347,6 +348,8 @@ const SHORT := {
 	"ball.orb": {"detail": "Head pin first"}, "charm.chamberlain": {"detail": "Headed strike"},
 	"charm.single_combat": {"detail": "Strike, One and Done"}, "charm.grace": {"detail": "Per pin, open frame"},
 	"pin.signet": {"hint": "+60 Value", "detail": "Neighbours all down"}, "charm.royal_mint": {"detail": "Per material, strike"},
+	# E18-C44 (DC-FO1)
+	"charm.molten_core": {"detail": "Heavy-ball strike"}, "pin.crucible": {"detail": "Per pin blasted"},
 }
 
 ## The short rule for a card face: an icon (value, mult, money or the category),
@@ -401,9 +404,21 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 		# A heavier roll (Ballast, Elbow Grease).
 		if physics.has("mass_scale") and category != "ball":
 			return {"icon": category_icon(id), "hint": "Mass ×%s" % String.num(physics.mass_scale, 2), "detail": "Carries through Grit"}
+		# E18-C44 (DC-FO1): a split, a mass that follows the rack, a pin that relays hits.
+		if physics.has("split"):
+			return {"icon": category_icon(id), "hint": "Splits in two", "detail": "At %s ft" % String.num(float(physics.split.at) / 0.3048, 0)}
+		if physics.has("rack_mass"):
+			return {"icon": category_icon(id), "hint": "Mass +%d%%" % roundi(float(physics.rack_mass.per_heavy) * 100.0), "detail": "Per heavy pin"}
+		if bool(item.get("relays_direct", false)):
+			return {"icon": category_icon(id), "hint": "Ball's own hits", "detail": "Pins it topples"}
 		if id == "ball.house":
 			return {"icon": "ball", "hint": "Reliable roll", "detail": "Standard weight"}
 		return {"icon": category_icon(id), "hint": item.get("name", id), "detail": category.capitalize().replace("_", " ")}
+	# E18-C44: a store released when the pin falls (the Boiler Pin) leads with the store.
+	if pick.op == "add_value" and String(pick.get("per", "")) == "charge":
+		for effect in effects:
+			if effect.op == "charge":
+				return {"icon": "value", "hint": "Stores +%s Value" % String.num(float(effect.amount), 2).trim_suffix(".00").trim_suffix(".0"), "detail": "Per frame standing"}
 	var amount := String.num(float(pick.amount), 2).trim_suffix(".00").trim_suffix(".0")
 	var hint := ""
 	var icon := "value"
@@ -434,7 +449,7 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 	elif pick.has("condition"):
 		qualifier = ScoreLog.condition_text(pick.condition, {}, names)
 	elif pick.trigger == "fallen":
-		qualifier = "when down"
+		qualifier = "never cracks" if bool(item.get("uncrackable", false)) else "when down" # E18-C44: the Tempered Pin
 	elif pick.trigger == "standing":
 		qualifier = "if standing"
 	elif pick.trigger == "match_end":
@@ -491,7 +506,7 @@ func _layout() -> void:
 		place.call("name", Rect2(12, 6, 186, 36))
 		place.call("art", Rect2(15, 44, 180, 210) if not art_pending else Rect2(55, 99, 100, 100))
 	else:
-		place.call("name", Rect2(18, 10, 174, 28))
+		place.call("name", Rect2(18, 10, NAME_LINE, 28))
 		place.call("art", Rect2(15, 41, 180, 181) if not art_pending else Rect2(60, 76, 90, 90))
 	place.call("pending", Rect2(15, 178, 180, 24))
 	_ring.position = Vector2.ZERO

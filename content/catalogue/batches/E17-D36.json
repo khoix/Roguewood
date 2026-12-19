@@ -1,0 +1,136 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D36",
+ "status": "landed",
+ "note": "Foundry League items, batch 1 (DC-FO1, W20-7): the unlock spine. The four rivals' first-clear rewards (Iron Mae: the Counterweight, a ball; Glassjaw: Tempered Pin; Foreman Kole: Detonator Pin; Gauge: Boiler Pin), the champion's (Molten Core) and the title's (Crucible Pin, with the Splitter Ball landed from E17-D01), written and landed together by E18-C44 on E18-C42's and E18-C43's primitives (direct-hit relays, cracking immunity, a stored charge, a mass that follows the rack, the heavy-ball condition, the per-blast count). They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until W20-12 registers Foundry's gates, assigns them and sets their weights. Amounts and prices are provisional (E24). The plan's \"Counterweight Ball\" is named the Counterweight: the longer name did not fit the card's title line.",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "ball.counterweight",
+   "landed_in": "E18-C44",
+   "design": {
+    "trigger": "At the launch its mass is the House Ball's × (1 + 0.05 for each standing pin heavier than Wood: its material, its modification and Heavy Set all count), or × 0.9 when every standing pin weighs what Wood does. Heavy Set makes all ten heavy: ×1.5. It hooks as the House Ball.",
+    "primitives": [
+     "physics.rack_mass"
+    ],
+    "pool": "Iron Mae's first-clear reward (gate.iron_mae_cleared; assigned by W20-12). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A ball with a sliding counterweight band that sits lower the heavier it is; its mass shows at the launch. Reduced motion shows the band still.",
+    "asset_ids": {
+     "icon": "icon.ball.counterweight",
+     "card": "card.ball.counterweight",
+     "in_play": "in_play.ball.counterweight",
+     "rarity_treatment": "rarity_treatment.ball.counterweight",
+     "activation": "activation.ball.counterweight",
+     "sound": "sound.ball.counterweight",
+     "reduced_motion": "reduced_motion.ball.counterweight"
+    }
+   }
+  },
+  {
+   "id": "pin.tempered",
+   "landed_in": "E18-C44",
+   "design": {
+    "trigger": "+25 Value when it falls. It never cracks: Brittle Rack and a crack chance (Hairline Crack) never draw for it, so its modification stays. It weighs 1.4 times as much as Wood.",
+    "primitives": [
+     "rules.uncrackable",
+     "physics.mass_scale"
+    ],
+    "pool": "Glassjaw's first-clear reward (gate.glassjaw_cleared; assigned by W20-12). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A blued-steel pin with a temper line; a crack that would have taken it glints off instead. Readable in silhouette, not by colour alone.",
+    "asset_ids": {
+     "icon": "icon.pin.tempered",
+     "card": "card.pin.tempered",
+     "in_play": "in_play.pin.tempered",
+     "rarity_treatment": "rarity_treatment.pin.tempered",
+     "activation": "activation.pin.tempered",
+     "sound": "sound.pin.tempered",
+     "reduced_motion": "reduced_motion.pin.tempered"
+    }
+   }
+  },
+  {
+   "id": "pin.detonator",
+   "landed_in": "E18-C44",
+   "design": {
+    "trigger": "Each pin it topples counts as knocked down by the ball itself (for Blast Doors and every direct-hit item), one step: a pin that pin topples does not, unless it is a Detonator too. It scores no Value of its own.",
+    "primitives": [
+     "rules.relays_direct"
+    ],
+    "pool": "Foreman Kole's first-clear reward (gate.foreman_kole_cleared; assigned by W20-12). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A pin with a plunger cap; a short spark line from it to each pin it topples. Reduced motion draws the lines still.",
+    "asset_ids": {
+     "icon": "icon.pin.detonator",
+     "card": "card.pin.detonator",
+     "in_play": "in_play.pin.detonator",
+     "rarity_treatment": "rarity_treatment.pin.detonator",
+     "activation": "activation.pin.detonator",
+     "sound": "sound.pin.detonator",
+     "reduced_motion": "reduced_motion.pin.detonator"
+    }
+   }
+  },
+  {
+   "id": "pin.boiler",
+   "landed_in": "E18-C44",
+   "design": {
+    "trigger": "Each frame it is still standing at the frame's end it stores +40 Value; when it falls it adds the Value stored and the store empties. A store still standing when the match ends is lost. A Foundry match is two frames, so it pays at most once a match (the plan's +8 a frame was raised for that).",
+    "primitives": [
+     "rules.charge"
+    ],
+    "pool": "Gauge's first-clear reward (gate.gauge_cleared; assigned by W20-12). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A pin with a pressure dial whose needle rises with the store; a burst of steam when it releases. Reduced motion shows the dial's number.",
+    "asset_ids": {
+     "icon": "icon.pin.boiler",
+     "card": "card.pin.boiler",
+     "in_play": "in_play.pin.boiler",
+     "rarity_treatment": "rarity_treatment.pin.boiler",
+     "activation": "activation.pin.boiler",
+     "sound": "sound.pin.boiler",
+     "reduced_motion": "reduced_motion.pin.boiler"
+    }
+   }
+  },
+  {
+   "id": "charm.molten_core",
+   "landed_in": "E18-C44",
+   "design": {
+    "trigger": "×2 Mult on a strike thrown with a heavy ball (roll 1's ball heavier than the House Ball: its own mass, its modification, its tactical card and the rack it weighs, the Counterweight's); ×0.5 Mult on any other strike.",
+    "primitives": [
+     "rules.condition_heavy_ball"
+    ],
+    "pool": "The Foundry champion's first-clear reward (gate.foundry_champion_cleared; assigned by W20-12). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A glowing ingot core; it flares on a heavy strike and dims on a light one.",
+    "asset_ids": {
+     "icon": "icon.charm.molten_core",
+     "card": "card.charm.molten_core",
+     "in_play": "in_play.charm.molten_core",
+     "rarity_treatment": "rarity_treatment.charm.molten_core",
+     "activation": "activation.charm.molten_core",
+     "sound": "sound.charm.molten_core",
+     "reduced_motion": "reduced_motion.charm.molten_core"
+    }
+   }
+  },
+  {
+   "id": "pin.crucible",
+   "landed_in": "E18-C44",
+   "design": {
+    "trigger": "When it falls: +15 Value for each pin a blast knocked down this frame (itself included, every roll). A frame with no blast pays nothing for it.",
+    "primitives": [
+     "rules.per_blasted"
+    ],
+    "pool": "The Foundry title's reward (gate.foundry_champion; assigned by W20-12). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A pin cast as a crucible with a molten lip; it pours once for each pin a blast took. Reduced motion shows the count.",
+    "asset_ids": {
+     "icon": "icon.pin.crucible",
+     "card": "card.pin.crucible",
+     "in_play": "in_play.pin.crucible",
+     "rarity_treatment": "rarity_treatment.pin.crucible",
+     "activation": "activation.pin.crucible",
+     "sound": "sound.pin.crucible",
+     "reduced_motion": "reduced_motion.pin.crucible"
+    }
+   }
+  }
+ ]
+}
