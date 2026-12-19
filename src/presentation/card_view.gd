@@ -350,6 +350,11 @@ const SHORT := {
 	"pin.signet": {"hint": "+60 Value", "detail": "Neighbours all down"}, "charm.royal_mint": {"detail": "Per material, strike"},
 	# E18-C44 (DC-FO1)
 	"charm.molten_core": {"detail": "Heavy-ball strike"}, "pin.crucible": {"detail": "Per pin blasted"},
+	# E18-C45 (DC-FO2)
+	"ball.wrecking": {"detail": "Per pin it hits"}, "ball_mod.hot_iron": {"detail": "Per roll in a row"},
+	"pin_mod.lead_weight": {"detail": "Mass ×1.3"}, "pin_mod.hairline_crack": {"detail": "Cracks 1 in 3"},
+	"pin_mod.heat_sink": {"detail": "Felled by a blast"}, "charm.blast_radius": {"detail": "Per pin blasted"},
+	"charm.dead_weight": {"detail": "Per heavy pin"}, "charm.clean_hit": {"detail": "Ball's own hits only"},
 }
 
 ## The short rule for a card face: an icon (value, mult, money or the category),
@@ -399,6 +404,9 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 		# (Wave 16 close, from Codex's AV-S2 note: it read "Spin response").
 		if physics.get("drift_hold", false):
 			return {"icon": category_icon(id), "hint": "Holds the line", "detail": "On Warped Boards"}
+		# E18-C45 (DC-FO2): the Flux Coat rides over Foundry's lanes; its hook cost follows.
+		if physics.get("mill_hold", false) or physics.get("slag_hold", false):
+			return {"icon": category_icon(id), "hint": "Rides the steel", "detail": "Grooves and slag"}
 		if physics.has("spin_response"):
 			return {"icon": category_icon(id), "hint": "Hook ×%s" % String.num(physics.spin_response, 2), "detail": ("Mass ×%s" % String.num(physics.mass_scale, 2)) if physics.has("mass_scale") else "Spin response"}
 		# A heavier roll (Ballast, Elbow Grease).
@@ -411,6 +419,16 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 			return {"icon": category_icon(id), "hint": "Mass +%d%%" % roundi(float(physics.rack_mass.per_heavy) * 100.0), "detail": "Per heavy pin"}
 		if bool(item.get("relays_direct", false)):
 			return {"icon": category_icon(id), "hint": "Ball's own hits", "detail": "Pins it topples"}
+		# E18-C45 (DC-FO2): a blast at the first pin hit, a blast beside the gutter (its
+		# Mult loss is the cost), a riveted pair and a bank floor.
+		if physics.has("contact_burst"):
+			return {"icon": category_icon(id), "hint": "Bursts on impact", "detail": "First pin it hits"}
+		if physics.has("gutter_burst"):
+			return {"icon": category_icon(id), "hint": "Gutter blast", "detail": "When it drops in"}
+		if bool(item.get("rivet", false)):
+			return {"icon": category_icon(id), "hint": "Riveted pair", "detail": "One falls, both fall"}
+		if effects.any(func(e): return e.op == "bank_floor"):
+			return {"icon": category_icon(id), "hint": "Saves a frame", "detail": "Once a match"}
 		if id == "ball.house":
 			return {"icon": "ball", "hint": "Reliable roll", "detail": "Standard weight"}
 		return {"icon": category_icon(id), "hint": item.get("name", id), "detail": category.capitalize().replace("_", " ")}

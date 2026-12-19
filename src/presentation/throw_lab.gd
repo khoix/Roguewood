@@ -1475,6 +1475,8 @@ func _score_frame() -> void:
 		var cracked := "%s at %d cracked: Now a %s." % [_names.get(change.from, change.from), int(change.position), _names.get(change.into, change.into)]
 		if change.get("crack", false) and not String(change.get("lost", "")).is_empty(): # E18-C42: a crack loses the modification
 			cracked = cracked.trim_suffix(".") + ", and %s is lost." % _names.get(change.lost, change.lost)
+			if change.from == change.into: # E18-C45: a Wood Pin stays Wood; only its modification goes
+				cracked = "%s at %d cracked: %s is lost." % [_names.get(change.from, change.from), int(change.position), _names.get(change.lost, change.lost)]
 		steps.append({"phase": "rule", "symbol": "✕", "pin": int(change.position), "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": banked.score,
 			"text": ("%s: %s" % [_names.get(change.rule, "Brittle Rack"), cracked]) if change.has("rule") else cracked})
 		if change.has("rule") or change.get("crack", false):

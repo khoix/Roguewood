@@ -2,146 +2,8 @@
   "schema_version": 1,
   "batch": "E17-D04",
   "status": "authored",
-  "note": "Ball and pin modifications (6 each), the first of the 32. Nine use existing frame-rule pieces; three need new primitives (E18): physics.mod_mass_scale (Lead Core, Lead Weight), physics.gutter_rebound (Bumper Guard) and condition.first_fallen (Spearhead). A modification attaches to one ball card or rack position and its effects join the host's. Nothing here is in content/catalogue.json until E18. E18-C04 landed the eight that use existing rule pieces; Lead Core, Lead Weight, Bumper Guard and Spearhead wait for their primitives (docs/ROADMAP.md). E18-C15 landed Bumper Guard on E18-C14's gutter rebound.",
-  "definitions": [
-    {
-      "item": {
-        "id": "ball_mod.lead_core",
-        "name": "Lead Core",
-        "category": "ball_mod",
-        "rarity": "uncommon",
-        "pool_weight": 1,
-        "unlock": {
-          "kind": "initial",
-          "prerequisites": []
-        },
-        "earliest_division": 1,
-        "purchase_price": 6,
-        "resale_price": 3,
-        "effects": [],
-        "limits": {
-          "max_owned": 4,
-          "charges": 0,
-          "exhaustion": "none"
-        },
-        "downside": "Less hook: A curved line bends 15% less, and it cannot core a Hammer Ball.",
-        "synergy_tags": [
-          "power",
-          "straight",
-          "physics"
-        ],
-        "incompatibilities": [
-          "ball.hammer"
-        ],
-        "assets": {
-          "icon": "",
-          "card": "",
-          "in_play": "",
-          "rarity_treatment": "",
-          "activation": "",
-          "sound": "",
-          "reduced_motion": ""
-        },
-        "completeness": {
-          "authored": true,
-          "mechanics": false,
-          "automated_validation": false,
-          "artwork": false,
-          "effects_audio": false,
-          "unlock_assigned": true,
-          "integrated": false
-        }
-      },
-      "design": {
-        "trigger": "The cored ball's mass is ×1.2 for every roll (multiplied with the ball's own profile) and its hook response ×0.85, so it carries through pins on a straighter line.",
-        "primitives": [
-          "physics.mod_mass_scale"
-        ],
-        "pool": "Shop modification slot; initial pool from Division 1. Attaches to one ball card (one modification per ball).",
-        "presentation_needs": "A badge on the host card and a small overlay on the host in play; the host's own silhouette and marking stay readable. A heavier roll sound and a dense core mark; the aim preview shows the reduced hook.",
-        "asset_ids": {
-          "icon": "icon.ball_mod.lead_core",
-          "card": "card.ball_mod.lead_core",
-          "rarity_treatment": "rarity_treatment.ball_mod.lead_core",
-          "activation": "activation.ball_mod.lead_core",
-          "sound": "sound.ball_mod.lead_core",
-          "reduced_motion": "reduced_motion.ball_mod.lead_core"
-        }
-      }
-    },
-    {
-      "item": {
-        "id": "pin_mod.lead_weight",
-        "name": "Lead Weight",
-        "category": "pin_mod",
-        "rarity": "uncommon",
-        "pool_weight": 1,
-        "unlock": {
-          "kind": "initial",
-          "prerequisites": []
-        },
-        "earliest_division": 1,
-        "purchase_price": 5,
-        "resale_price": 2,
-        "effects": [
-          {
-            "op": "add_value",
-            "amount": 15,
-            "trigger": "fallen",
-            "scope": "frame"
-          }
-        ],
-        "limits": {
-          "max_owned": 4,
-          "charges": 0,
-          "exhaustion": "none"
-        },
-        "downside": "Harder to knock down, so it stands more often; cannot weight an Anchor pin.",
-        "synergy_tags": [
-          "value",
-          "physics",
-          "rack"
-        ],
-        "incompatibilities": [
-          "pin.anchor"
-        ],
-        "assets": {
-          "icon": "",
-          "card": "",
-          "in_play": "",
-          "rarity_treatment": "",
-          "activation": "",
-          "sound": "",
-          "reduced_motion": ""
-        },
-        "completeness": {
-          "authored": true,
-          "mechanics": false,
-          "automated_validation": false,
-          "artwork": false,
-          "effects_audio": false,
-          "unlock_assigned": true,
-          "integrated": false
-        }
-      },
-      "design": {
-        "trigger": "The weighted pin's mass is ×1.3, so it is harder to topple and carries further when it does fall; +15 Value when it is knocked down.",
-        "primitives": [
-          "physics.mod_mass_scale"
-        ],
-        "pool": "Shop modification slot; initial pool from Division 1. Attaches to one rack position (one modification per pin).",
-        "presentation_needs": "A badge on the host card and a small overlay on the host in play; the host's own silhouette and marking stay readable. A heavier impact sound for the weighted pin.",
-        "asset_ids": {
-          "icon": "icon.pin_mod.lead_weight",
-          "card": "card.pin_mod.lead_weight",
-          "rarity_treatment": "rarity_treatment.pin_mod.lead_weight",
-          "activation": "activation.pin_mod.lead_weight",
-          "sound": "sound.pin_mod.lead_weight",
-          "reduced_motion": "reduced_motion.pin_mod.lead_weight"
-        }
-      }
-    }
-  ],
+  "note": "Ball and pin modifications (6 each), the first of the 32. Nine use existing frame-rule pieces; three need new primitives (E18): physics.mod_mass_scale (Lead Core, Lead Weight), physics.gutter_rebound (Bumper Guard) and condition.first_fallen (Spearhead). A modification attaches to one ball card or rack position and its effects join the host's. Nothing here is in content/catalogue.json until E18. E18-C04 landed the eight that use existing rule pieces; Lead Core, Lead Weight, Bumper Guard and Spearhead wait for their primitives (docs/ROADMAP.md). E18-C15 landed Bumper Guard on E18-C14's gutter rebound. E18-C45 landed Lead Core and Lead Weight in Foundry's opening pool (W20-8) on E18-C43's mass in play.",
+  "definitions": [],
   "landed": [
     {
       "id": "ball_mod.chalk_grip",
@@ -324,6 +186,46 @@
           "activation": "activation.pin_mod.spearhead",
           "sound": "sound.pin_mod.spearhead",
           "reduced_motion": "reduced_motion.pin_mod.spearhead"
+        }
+      }
+    },
+    {
+      "id": "ball_mod.lead_core",
+      "landed_in": "E18-C45",
+      "design": {
+        "trigger": "The cored ball's mass is ×1.2 for every roll (multiplied with the ball's own profile) and its hook response ×0.85, so it carries through pins on a straighter line.",
+        "primitives": [
+          "physics.mod_mass_scale"
+        ],
+        "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League. Landed by E18-C45 beside batch E17-D37 (W20-8).",
+        "presentation_needs": "A badge on the host card and a small overlay on the host in play; the host's own silhouette and marking stay readable. A heavier roll sound and a dense core mark; the aim preview shows the reduced hook.",
+        "asset_ids": {
+          "icon": "icon.ball_mod.lead_core",
+          "card": "card.ball_mod.lead_core",
+          "rarity_treatment": "rarity_treatment.ball_mod.lead_core",
+          "activation": "activation.ball_mod.lead_core",
+          "sound": "sound.ball_mod.lead_core",
+          "reduced_motion": "reduced_motion.ball_mod.lead_core"
+        }
+      }
+    },
+    {
+      "id": "pin_mod.lead_weight",
+      "landed_in": "E18-C45",
+      "design": {
+        "trigger": "The weighted pin's mass is ×1.3, so it is harder to topple and carries further when it does fall; +15 Value when it is knocked down.",
+        "primitives": [
+          "physics.mod_mass_scale"
+        ],
+        "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League. Landed by E18-C45 beside batch E17-D37 (W20-8).",
+        "presentation_needs": "A badge on the host card and a small overlay on the host in play; the host's own silhouette and marking stay readable. A heavier impact sound for the weighted pin.",
+        "asset_ids": {
+          "icon": "icon.pin_mod.lead_weight",
+          "card": "card.pin_mod.lead_weight",
+          "rarity_treatment": "rarity_treatment.pin_mod.lead_weight",
+          "activation": "activation.pin_mod.lead_weight",
+          "sound": "sound.pin_mod.lead_weight",
+          "reduced_motion": "reduced_motion.pin_mod.lead_weight"
         }
       }
     }

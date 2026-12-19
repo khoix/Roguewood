@@ -183,7 +183,8 @@ const SPECTRAL_MODEL := {"mirror_curve_scale": 0.0, "ghost_follow": 0.05}
 ## strikes (a curve hops the grooves); the Slag Heap halves a straight ball's strikes
 ## and costs a curve a sixth (one in six crossed a lump); Heavy Set leaves a House-weight
 ## ball 0.45 of its strikes and a heavy one 0.65; under Blast Doors the ball itself fells
-## two pins of a roll, three about one roll in three (the rest fall to other pins).
+## two pins of a roll, three about one roll in three (the rest fall to other pins). A
+## ball wearing the Flux Coat (W20-8) meets neither lane's scale.
 const FOUNDRY_MODEL := {"mill_straight_scale": 0.5, "slag_straight_scale": 0.5, "slag_curve_scale": 0.85,
 	"heavy_set_scale": 0.45, "heavy_set_heavy_scale": 0.65, "blast_direct": 2, "blast_third": 0.3}
 const SPECTRAL_GATES := ["gate.hush_cleared", "gate.winter_widow_cleared", "gate.wisp_cleared", "gate.spectral_champion_cleared", "gate.spectral_champion"]
@@ -581,9 +582,10 @@ static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, b
 			chance += ROYAL_MODEL.crowned_strike * (0.5 if ball in ROYAL_MODEL.straight_balls and not curved else 1.0)
 		if lane == Lane.GHOST_LINE:
 			chance += SPECTRAL_MODEL.ghost_follow * ghost
-		if lane == Lane.ROLLING_MILL and not curved: # E18-C41: Foundry's lanes and Heavy Set
+		var flux: bool = card_mod == "ball_mod.flux_coat" and mods_on # W20-8: the Flux Coat rides over both
+		if lane == Lane.ROLLING_MILL and not curved and not flux: # E18-C41: Foundry's lanes and Heavy Set
 			chance *= FOUNDRY_MODEL.mill_straight_scale
-		if lane == Lane.SLAG_HEAP:
+		if lane == Lane.SLAG_HEAP and not flux:
 			chance *= FOUNDRY_MODEL.slag_curve_scale if curved else FOUNDRY_MODEL.slag_straight_scale
 		if "boss_rule.heavy_set" in rules:
 			chance *= FOUNDRY_MODEL.heavy_set_heavy_scale if ball in SALVAGE_MODEL.heavy_balls else FOUNDRY_MODEL.heavy_set_scale
