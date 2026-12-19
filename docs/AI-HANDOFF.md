@@ -357,6 +357,7 @@ Base: main after the "Wave 19 closed" merge; branch `claude/roguewood-wave20` (D
   - **PR #158** for W20-21 (CI Bootstrap PASS on `b69cb7f`): **merged** (owner, 2026-12-18; main `788bf21`)
   - [x] **W20-22, Last Man Standing** (DONE 2026-12-18; handoffs/W20-22.md) (Medium–High): the Puzzle Challenge menu before the loading screen (owner: type, then challenge), the ten spots on the rack triangle with medals, hints from the forgiving lines, the twenty patterns listed (Coming Soon until W20-25), a Retry button in play, bokeh lights; JPUZZLE extended.
   - **PR #161** for W20-22 (CI #922 PASS on `f5dbe16`): **merged** (owner, 2026-12-18; main `f31b0f3`)
+  - W20-22 play notes (owner, 2026-12-18: Retry over the score; no way back to the puzzle selection): **PR #164** (CI #931 PASS on `c952a8e`): **merged** (owner, 2026-12-19; main `c628bf3`). Then (owner, 2026-12-19): a tapped spot is only selected, Play starts it.
   - [ ] **W20-23, the pattern rules** (High): the rack kept between frames in puzzle mode, Broken and end on solve, the score window, frames-left medals.
   - [ ] **W20-24, the rack builder** (Medium–High): the Pins view's build mode, an unlimited tray of Career-unlocked pins, the ringed pattern spots.
   - [ ] **W20-25, the twenty patterns** (Medium–High): their data, recorded solutions and hints, the picker's Pattern section, JPATTERN, JDATA for medals.
