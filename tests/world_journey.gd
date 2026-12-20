@@ -1,0 +1,129 @@
+extends "res://tests/scoring_journey.gd"
+## Play a perfect circuit through the practice lane, including a mid-spare resume.
+const LINES := [[0.10,0.0,0.7],[-0.2,0.0,0.7],[-0.5,0.0,0.7],[-0.6,0.0,0.7],[-0.45,0.0,0.7],
+	[-0.8,0.0,0.7],[-0.75,0.0,0.7],[-0.7,0.0,0.7],[-0.48,2.25,0.6],[0.3,1.0,0.7]]
+
+func _both(label: String) -> void:
+	for dimensions in [PORTRAIT,Vector2i(800,450)]:
+		root.size = dimensions
+		for i in 8: await process_frame
+		if scene.lab != null: _check(not scene.lab.panels.slip.visible, "Hide practice score slip")
+		await _capture(label if dimensions==PORTRAIT else label+"_wide")
+	root.size = PORTRAIT
+	for i in 5: await process_frame
+
+func _play() -> void:
+	await _focus_accept(scene.puzzle_menu.play_button)
+	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "Ready")
+	lab = scene.lab
+	lab.trial_log_path = ""
+	_check(not scene.retry_button.visible and lab.run.charms.is_empty(), "No puzzle reroll or Charms")
+
+func _bowl(line: Array, left: int) -> bool:
+	var panel = lab.assist_panel
+	panel.position_slider.value = line[0]
+	panel.aim_slider.value = line[1]
+	panel.power_slider.value = line[2]
+	await _focus_accept(panel.throw_button)
+	if not await _wait_for(func(): return lab.state in ["aim","division_over"],"settled",ROLL_FRAMES): return false
+	var actual: Array = lab.history.back().knockdown_log.standing
+	print("WORLD ",lab.world.trace," left ",actual," target ",lab.world.target)
+	_check(actual.size()==left,"Expected %d left for %s" % [left,line])
+	return actual.size()==left
+
+func _choose(text: String) -> void:
+	for button in lab.get_node("EndlessBoard").find_children("*","Button",true,false):
+		if button.text == text:
+			await _focus_accept(button)
+			return
+	_check(false, "Missing " + text)
+
+func _run() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--artifact-dir="): artifact_dir = arg.trim_prefix("--artifact-dir=")
+	root.size = PORTRAIT
+	scene = load("res://src/bootstrap/bootstrap.tscn").instantiate()
+	root.add_child(scene)
+	await _wait_for(func(): return scene.enter.has_focus(),"menu")
+	scene.throw_settings.assist = true
+	scene.throw_settings.reduced_motion = true
+	scene.carousel.grab_focus()
+	for i in 2:
+		await _action("ui_left")
+		await _wait_for(func(): return not scene.carousel.sliding(),"carousel")
+	await _focus_accept(scene.enter)
+	await _wait_for(func(): return scene.puzzle_menu != null,"selector")
+	await _both("types")
+	await _tap(scene.puzzle_menu.tiles_box.get_node("Type_world"))
+	await _both("rules")
+	await _play()
+	await _both("opening")
+	for n in range(1,23):
+		var leave := n if n < 10 else (20-n if n>10 and n<20 else 0)
+		if n == 21: await _both("bull")
+		if not await _bowl(LINES[leave],leave):
+			quit(1)
+			return
+		if n>10 and n<20:
+			if n==11:
+				await _both("spare")
+				var rack: Dictionary = lab.rack.duplicate(true)
+				scene.open_menu()
+				await _focus_accept(scene.puzzle_select)
+				await _wait_for(func(): return scene.puzzle_menu != null,"resume selector")
+				await _both("resume")
+				await _play()
+				_check(lab.rack==rack and lab.roll_index==2 and lab.world.trace.length()==11,"Resume exact leave")
+			if not await _bowl([-0.1,0.0,0.7] if leave==3 else LINES[0],0):
+				quit(1)
+				return
+		_check(lab.world.target==n+1,"Target advances")
+	await _both("finish")
+	_check(lab.world.finished() and lab.world.best==31,"Perfect 31")
+	if "--world-server-test" in OS.get_cmdline_user_args():
+		await _choose("Top 10")
+		var panel = lab.get_node("EndlessBoard").find_child("WorldScores",true,false)
+		await _wait_for(func(): return not panel.post.disabled,"Score entry",600)
+		panel.initials.text = "ABC"
+		await _focus_accept(panel.post)
+		await _wait_for(func(): return panel.submitted,"Submit",600)
+		_check(panel.status.text=="Rank 1","World board ranks fewest throws first")
+		await _both("top10")
+		await _choose("Back")
+	await _choose("Play Again")
+	await _wait_for(func(): return scene.lab != null and scene.lab.state=="aim","Play Again")
+	_check(scene.lab.world.target==1 and scene.lab.world.best==31,"Best survives replay")
+	scene.lab.settings.assist = false
+	scene.lab._apply_settings()
+	await _both("manual")
+	var at: Vector2 = scene.lab.ball_screen_position()
+	for pressed in [true, false]:
+		var touch := InputEventScreenTouch.new()
+		touch.index = 0
+		touch.position = root.get_screen_transform() * at
+		touch.pressed = pressed
+		Input.parse_input_event(touch)
+		await process_frame
+		if not pressed: break
+		_check(scene.lab.state=="holding", "Touch picks up the ball")
+		for i in 8:
+			var drag := InputEventScreenDrag.new()
+			drag.index = 0
+			drag.relative = Vector2(0,-24)
+			at += drag.relative
+			drag.position = root.get_screen_transform() * at
+			Input.parse_input_event(drag)
+			await process_frame
+	await _wait_for(func(): return scene.lab.world.trace.length()==1,"Flick records a throw",ROLL_FRAMES)
+	if failures.is_empty(): print("ROGUEWOOD_JWORLD_OK")
+	quit(0 if failures.is_empty() else 1)
+
+func _tap(control: Control) -> void:
+	var at := root.get_screen_transform() * control.get_global_rect().get_center()
+	for pressed in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.index = 0
+		event.position = at
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await process_frame

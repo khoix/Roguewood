@@ -128,6 +128,8 @@ JOURNEYS = {
     "JENDLESS": ("res://tests/endless_journey.gd", "ROGUEWOOD_JENDLESS_OK", "artifacts/endless",
                  tuple(name + suffix for name in ("club", "card_locked", "card", "card_resume", "session_menu", "game_settings", "locked", "kits", "opening", "pit_choice", "pit", "pit_pins", "checkpoint", "inspect", "routes", "tour_shop", "resume", "tour_end", "late_routes") for suffix in ("", "_wide")), 600, ["--fixed-fps", "60"]),
     # W19-13e (Astra's P2, review item 7): Leave One Standing, the Clubhouse puzzle.
+    "JWORLD": ("res://tests/world_journey.gd", "ROGUEWOOD_JWORLD_OK", "artifacts/around-world",
+               tuple(name + suffix for name in ("types", "rules", "opening", "spare", "resume", "bull", "finish", "manual") for suffix in ("", "_wide")), 600, ["--fixed-fps", "60"]),
     "JPUZZLE": ("res://tests/anchor_puzzle_journey.gd", "ROGUEWOOD_JPUZZLE_OK", "artifacts/anchor-puzzle",
                 ("puzzle_card", "puzzle_card_wide", "puzzle_loading", "puzzle_loading_wide", "puzzle", "puzzle_wide", "puzzle_menu", "puzzle_menu_wide", "puzzle_menu_settings", "puzzle_menu_settings_wide", "short", "short_wide", "hint_wide", "hint", "leave", "solved", "solved_wide"), 600, ["--fixed-fps", "60"]),
     "J02": ("res://tests/throw_journey.gd", "ROGUEWOOD_J02_OK", "artifacts/e04",
@@ -196,6 +198,7 @@ JOURNEYS["J22L02LIVEART"] = _neon_live[:3] + (_neon_live[3] + ("live_pin_deck_no
 CONTENT = {"J03C18": "neon", "J03C05": "house_c05", "J09": "slice", "J02": "lab", "J03": "lab", "J04": "lab", "J05": "lab", "J07": "lab", "J08": "lab"}
 CONTENT.update({"J21R03": "house_c05", "J21R04": "house_c05", "J22L01": "house", "J22L02": "house", "J22L03": "house", "J22L04": "house", "J22L05": "house"})
 CONTENT.update({"J03C13": "neon_c13"})
+CONTENT["JWORLD"] = "house"
 CONTENT["JPUZZLE"] = "house"
 CONTENT.update({"J03C20": "salvage_c20"})
 CONTENT["JENDLESS"] = "house"

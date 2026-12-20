@@ -6,7 +6,7 @@ import { dirname, extname, resolve, sep } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { parseArgs } from "node:util";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { leagues, makeValidator } from "./scores.mjs";
+import { leagues, makeValidator, validateWorld } from "./scores.mjs";
 
 const validate = makeValidator(leagues.map(id =>
   JSON.parse(readFileSync(new URL(`../content/leagues/${id}.json`, import.meta.url), "utf8"))));
@@ -15,6 +15,10 @@ function leaderboard(filename) {
   const db = new DatabaseSync(filename);
   db.exec(`
     PRAGMA busy_timeout = 3000;
+    CREATE TABLE IF NOT EXISTS world_scores (
+      id INTEGER PRIMARY KEY, initials TEXT NOT NULL, throws INTEGER NOT NULL,
+      UNIQUE(initials, throws)
+    ) STRICT;
     CREATE TABLE IF NOT EXISTS scores (
       id INTEGER PRIMARY KEY, initials TEXT NOT NULL, score INTEGER NOT NULL,
       seed INTEGER NOT NULL, league TEXT NOT NULL, kit TEXT NOT NULL, pool TEXT NOT NULL,
@@ -22,6 +26,10 @@ function leaderboard(filename) {
       UNIQUE(version, league, kit, seed, pool, score)
     ) STRICT;
   `);
+  const worldOrder = "ORDER BY throws ASC, id ASC LIMIT 10";
+  const circuit = db.prepare(`SELECT initials, throws FROM world_scores ${worldOrder}`);
+  const addCircuit = db.prepare("INSERT OR IGNORE INTO world_scores(initials, throws) VALUES (?, ?)");
+  const trimCircuit = db.prepare(`DELETE FROM world_scores WHERE id NOT IN (SELECT id FROM world_scores ${worldOrder})`);
   const order = "ORDER BY score DESC, id ASC LIMIT 10";
   const read = db.prepare(`SELECT initials, score, seed, league, kit, pool, version, build, matches FROM scores ${order}`);
   const insert = db.prepare(`INSERT INTO scores(initials,score,seed,league,kit,pool,version,build,matches)
@@ -29,6 +37,24 @@ function leaderboard(filename) {
   const prune = db.prepare(`DELETE FROM scores WHERE id NOT IN (SELECT id FROM scores ${order})`);
   return {
     close: () => db.close(),
+    validate,
+    world: {
+      validate: validateWorld,
+      list: () => ({ scores: circuit.all() }),
+      post({ initials, throws }) {
+        db.exec("BEGIN IMMEDIATE");
+        try {
+          addCircuit.run(initials, throws);
+          trimCircuit.run();
+          const scores = circuit.all();
+          db.exec("COMMIT");
+          return { scores, rank: scores.findIndex(r => r.initials === initials && r.throws === throws) + 1 };
+        } catch (err) {
+          db.exec("ROLLBACK");
+          throw err;
+        }
+      },
+    },
     list: () => ({ scores: read.all() }),
     post(entry) {
       // Ties favor the earlier entry. Re-sending with other initials or a new
@@ -116,7 +142,7 @@ async function scoresAPI(request, response, board, allowed, origin) {
     parts.push(part);
   }
   let entry;
-  try { entry = validate(JSON.parse(Buffer.concat(parts).toString("utf8"))); }
+  try { entry = board.validate(JSON.parse(Buffer.concat(parts).toString("utf8"))); }
   catch { return error(response, 400, "Invalid JSON"); }
   if (!entry) return error(response, 400, "Invalid scorecard");
   json(response, 200, board.post(entry));
@@ -183,8 +209,9 @@ export function scoreServer({ web, db, origin }) {
   const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     const path = req.url.split("?")[0];
-    if (path !== "/api/scores") return staticFile(req, res, root, path, engine);
-    try { await scoresAPI(req, res, board, allowed, origin); }
+    const world = path === "/api/scores/world";
+    if (!world && path !== "/api/scores") return staticFile(req, res, root, path, engine);
+    try { await scoresAPI(req, res, world ? board.world : board, allowed, origin); }
     catch { error(res, 503, "Scores temporarily unavailable"); }
   });
   server.on("close", board.close);

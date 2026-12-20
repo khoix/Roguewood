@@ -28,6 +28,7 @@ const MusicFetch = preload("res://src/platform/music_fetch.gd")
 const LeaguePacks = preload("res://src/platform/league_packs.gd")
 const LeagueLoading = preload("res://src/presentation/league_loading.gd")
 const RunCode = preload("res://src/rules/run_code.gd")
+const Circuit = preload("res://src/rules/around_world.gd")
 const TopScores = preload("res://src/clubhouse/top_scores.gd")
 const AboutPage = preload("res://src/bootstrap/about_page.gd")
 ## UI-13: the tutorial's practice lane always deals the same cards.
@@ -495,6 +496,14 @@ func start_practice() -> void:
 ## challenge); the pick starts its puzzle here, behind the loading screen. Retry
 ## starts it again at once, with no loading screen.
 func start_puzzle(puzzle_id: String = Puzzles.FIRST) -> void:
+	if puzzle_id == Circuit.ID:
+		if content.id not in ["tutorial", "practice"]: _tutorial_return = content.id
+		content = ContentSet.load_set("practice")
+		content.puzzle_record = store.directory.path_join(Circuit.FILE)
+		content.puzzle = {"id": Circuit.ID, "family": "world"}
+		content.world = true
+		_begin_attempt(1)
+		return
 	var puzzle := Puzzles.find(puzzle_id)
 	if puzzle.is_empty():
 		push_error("Unknown puzzle: " + puzzle_id)
@@ -588,7 +597,7 @@ func _build_session_menu() -> void:
 	retry_button.pressed.connect(retry_puzzle)
 	retry_button.hide()
 	add_child(retry_button)
-	menu_button.visibility_changed.connect(func(): retry_button.visible = menu_button.visible and content.has("puzzle_record"))
+	menu_button.visibility_changed.connect(func(): retry_button.visible = menu_button.visible and content.has("puzzle_record") and not content.has("world"))
 	session_menu = Control.new()
 	session_menu.name = "SessionMenuSheet"
 	session_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -684,6 +693,11 @@ func ask_leave_run() -> void:
 
 ## UI-67: "Restart the run?" The run in progress is discarded.
 func ask_restart_run() -> void:
+	if content.has("world"):
+		_ask("Restart Around The World?", "Return to target 1. Your personal best stays.", "Restart", func():
+			close_menu()
+			_restart_world(), true)
+		return
 	if content.has("tour"):
 		_ask("Restart Tour?", "Start a new tour with this kit.", "Restart",func():
 			close_menu()
@@ -722,8 +736,16 @@ static func _draw_retry(button: Button) -> void:
 		var tip := c + Vector2(cos(deg_to_rad(-60.0)), sin(deg_to_rad(-60.0))) * r
 		button.draw_colored_polygon(PackedVector2Array([tip + Vector2(-7, -5), tip + Vector2(6, -6), tip + Vector2(1, 7)]), UiTheme.IVORY))
 
+func _restart_world() -> void:
+	var fresh := Circuit.new()
+	fresh.best = lab.world.best
+	fresh.path = content.puzzle_record
+	fresh.save()
+	_start_session()
+
 ## W20-22: Retry, the puzzle again from its first roll.
 func retry_puzzle() -> void:
+	if content.has("world"): return
 	if lab == null or not content.has("puzzle_record") or loading_shown(): return
 	close_menu()
 	_start_session()
@@ -1415,7 +1437,10 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}, shared: Dictionary = {
 		_begin_attempt(int(session.attempt) + 1 if shared.is_empty() else 1, {}, shared), CONNECT_DEFERRED)
 	lab.menu_requested.connect(func(): exit_to_clubhouse(true), CONNECT_DEFERRED) # the result sheet (UI-46: it fades)
 	lab.frame_scored.connect(_on_frame_scored)
-	if lab.content.has("puzzle_record"):
+	if lab.content.has("world"):
+		lab.world_again.connect(_restart_world, CONNECT_DEFERRED)
+		lab.world_left.connect(back_to_puzzle_select, CONNECT_DEFERRED)
+	elif lab.content.has("puzzle_record"):
 		lab.ready.connect(func(): lab.puzzle.solved.connect(record_puzzle_medal), CONNECT_ONE_SHOT) # W20-20
 	lab.money_changed.connect(func(money): session.money = money)
 	lab.chrome = [menu_button, retry_button]
@@ -1458,6 +1483,7 @@ func _show_puzzle_menu() -> void:
 		layer.layer = 39 # under the loading screen, over the run
 		add_child(layer)
 	puzzle_menu = PuzzleMenu.new()
+	puzzle_menu.circuit.restore(store.directory.path_join(Circuit.FILE))
 	puzzle_menu.records = career.get("puzzles", {})
 	puzzle_menu.unlocked = career.get("unlocked", [])
 	puzzle_menu.catalogue = content.catalogue
@@ -1471,7 +1497,7 @@ func _show_puzzle_menu() -> void:
 		enter.grab_focus(), CONNECT_DEFERRED)
 	club_menu_button.hide()
 
-## W20-22: leave the puzzle (it keeps nothing to save) for Puzzle Challenge's menu,
+## W20-22: leave the puzzle for Puzzle Challenge's menu,
 ## on the page of the puzzle just played.
 func back_to_puzzle_select() -> void:
 	if not content.has("puzzle_record"): return
@@ -1480,7 +1506,7 @@ func back_to_puzzle_select() -> void:
 	close_menu()
 	exit_to_clubhouse()
 	_show_puzzle_menu()
-	puzzle_menu.open("lms" if family == "last_man_standing" else "pattern" if family == "pattern" else "types")
+	puzzle_menu.open("world" if family == "world" else "lms" if family == "last_man_standing" else "pattern" if family == "pattern" else "types")
 	var tile: Button = puzzle_menu.tiles_box.find_child("Spot" + spot.get_slice(".", 2), true, false) if family == "last_man_standing" else null
 	if tile != null: tile.grab_focus()
 

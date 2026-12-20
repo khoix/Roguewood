@@ -77,3 +77,18 @@ score files.
 For the complete native journey, use `python3 tools/qa.py scores`. To test the
 Web UI after a Web export, run `node tests/web/scores_journey.mjs` with Playwright
 installed as for JW01. The tests run locally and use throwaway databases.
+
+## Around The World
+
+Serve the updated Web export and restart the Node process with the same database.
+Forward `/api/scores/world` through any proxy with the same origin, rate limits
+and no caching as `/api/scores`. The server creates a separate table in the
+existing SQLite file. Local play, resume and personal bests work offline.
+
+GET returns the ten lowest throw counts with initials. Earlier posts win ties.
+POST accepts three uppercase letters or digits in `initials` and a `trace` of
+31 to 8,000 throws within the 8 KiB body limit. Each character records pins
+standing after a roll, with A for ten. The server checks the full sequence
+against the fixed targets, derives the count and stores only initials and throws.
+The same initials and count take one spot. Rank zero means outside the Top 10.
+These scores are self-reported. The server does not simulate the shots.

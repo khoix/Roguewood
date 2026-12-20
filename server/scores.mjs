@@ -47,3 +47,28 @@ export function makeValidator(specs) {
     return { initials, score, seed, league, kit, pool, version, build, matches: matches.length };
   };
 }
+
+// Around The World is a fixed circuit. Derive the throw count from the
+// sequence of standing counts, one character per throw (A denotes ten).
+export function validateWorld(card) {
+  if (typeof card?.initials !== "string" || !/^[A-Z0-9]{3}$/.test(card.initials)
+      || typeof card.trace !== "string" || !/^[0-9A]{31,8000}$/.test(card.trace)) return null;
+  let target = 1, spare = false;
+  for (const symbol of card.trace) {
+    if (target > 22) return null;
+    const left = parseInt(symbol, 11);
+    if (spare) {
+      if (left > 20 - target) return null;
+      if (left === 0) target++;
+      spare = false;
+    } else if (target < 10) {
+      if (left === target) target++;
+    } else if (target === 10 || target >= 20) {
+      if (left === 0) target++;
+      else if (target === 22) target = 21;
+    } else {
+      spare = left === 20 - target;
+    }
+  }
+  return target === 23 ? { initials: card.initials, throws: card.trace.length } : null;
+}

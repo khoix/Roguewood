@@ -2,15 +2,20 @@ extends Control
 ## W20-22 (owner, 2026-12-18: "For the Puzzle Challenges, after the loading screen,
 ## the player should be menu prompted for type. Right now, that's either Last Man
 ## Standing or Pattern Recognition. Those should drop into submenus for the various
-## challenges."). Three pages in Puzzle Challenge's crimson:
-## - types: the two kinds of challenge, each with its progress;
+## challenges."). Four pages in Puzzle Challenge's crimson:
+## - types: the kinds of challenge, each with its progress;
 ## - lms: Last Man Standing's ten spots, laid out as the rack;
 ## - pattern: Pattern Recognition's twenty patterns.
+## - world: Around The World rules, saved progress and shared scores.
 ## A tile picks a challenge and shows it beside the tiles (its rack, medals and best);
 ## Play starts it. Back goes up a page, and from the first page out of the menu.
 signal chosen(puzzle_id: String)
 signal left
 
+const WorldScores = preload("res://src/presentation/world_scores.gd")
+const Circuit = preload("res://src/rules/around_world.gd")
+const Dial = preload("res://src/presentation/world_board.gd")
+var circuit := Circuit.new()
 const FONT = preload("res://assets/ui/fonts/PixelifySans.ttf")
 const LeagueCarousel = preload("res://src/clubhouse/league_carousel.gd")
 const Clubhouse = preload("res://src/clubhouse/clubhouse.gd")
@@ -18,6 +23,7 @@ const Puzzles = preload("res://src/rules/puzzles.gd")
 const RACK_ROWS := [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]]
 const MEDAL_INK := {"bronze": Color("d08a4e"), "silver": Color("cfd8de"), "gold": Color("f0c75e")}
 const TYPES := {
+	"world": {"name": "Around The World", "caption": "Clear 20 targets. Close with two strikes."},
 	"lms": {"name": "Last Man Standing", "caption": "Leave one pin standing. Ten spots, one frame each."},
 	"pattern": {"name": "Pattern Recognition", "caption": "Build your own rack. End the match with a pattern standing."},
 }
@@ -134,7 +140,7 @@ func _make_lights() -> void:
 func palette() -> Dictionary:
 	return LeagueCarousel.LOOKS.puzzle
 
-## A page: "types", "lms" or "pattern".
+## A page: "types", "lms", "world" or "pattern".
 func open(next: String) -> void:
 	page = next
 	selected = {}
@@ -151,12 +157,14 @@ func open(next: String) -> void:
 		tiles_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		tiles_box.add_theme_constant_override("separation", 16)
 		body.add_child(tiles_box)
-		for kind in ["lms", "pattern"]:
+		for kind in ["lms", "pattern", "world"]:
 			var tile := _tile(tiles_box, "Type_" + kind, {"kind": kind})
 			tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			tile.pressed.connect(open.bind(kind))
+			tile.pressed.connect(open.bind(kind), CONNECT_DEFERRED)
 		detail = null
+	elif page == "world":
+		_world_page()
 	else:
 		title.text = TYPES[page].name
 		caption.text = TYPES[page].caption
@@ -345,7 +353,7 @@ func _pill(parent: Control, word: String, value: String, ink: Color, lit: bool) 
 	box.content_margin_bottom = 4
 	pill.add_theme_stylebox_override("panel", box)
 	var text := _label(pill, "Text", 16, Color(ink, 1.0 if lit else 0.45))
-	text.text = "%s · %s" % [word, value]
+	text.text = word if value.is_empty() else "%s · %s" % [word, value]
 	parent.add_child(pill)
 
 func _label(parent: Control, node_name: String, font_size: int, color: Color) -> Label:
@@ -452,12 +460,14 @@ func _draw_tile(tile: Button) -> void:
 		var text_w := r.size.x - 28.0 * k
 		var name_y := r.size.y * 0.5
 		if wide:
-			_draw_rack(tile, glyph, lit, false)
+			if kind == "world": Dial.dial(tile, glyph, circuit.target)
+			else: _draw_rack(tile, glyph, lit, false)
 			text_x = glyph.end.x + 14 * k
 			text_w = r.size.x - text_x - 14 * k
 		else:
 			glyph = Rect2(Vector2((r.size.x - r.size.y * 0.42) * 0.5, 12 * k), Vector2(r.size.y * 0.42, r.size.y * 0.36))
-			_draw_rack(tile, glyph, lit, false)
+			if kind == "world": Dial.dial(tile, glyph, circuit.target)
+			else: _draw_rack(tile, glyph, lit, false)
 			name_y = glyph.end.y + 34 * k
 		var name_size := int(28 * k)
 		while name_size > 14 and FONT.get_string_size(TYPES[kind].name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x > text_w: name_size -= 2
@@ -466,6 +476,11 @@ func _draw_tile(tile: Button) -> void:
 		tile.draw_string(FONT, Vector2(text_x, name_y), TYPES[kind].name, align, text_w, name_size, l.ink)
 		var cap_size := int(16 * k)
 		tile.draw_multiline_string(FONT, Vector2(text_x, name_y + 8 * k + cap_size), TYPES[kind].caption, align, text_w, cap_size, 2, Color(l.edge, 0.8))
+		if kind == "world":
+			var detail_text := "Best · %d throws" % circuit.best if circuit.best else "Perfect game · 31"
+			if circuit.trace and not circuit.finished(): detail_text = "Resume · " + circuit.label()
+			tile.draw_string(FONT,Vector2(text_x,name_y + 12*k + cap_size*3),detail_text,align,text_w,cap_size,l.ink)
+			return
 		# Progress: a pip per challenge, in its medal's colour.
 		var done := progress(kind)
 		var pip := 7.0 * k
@@ -536,5 +551,62 @@ func _draw_lock(item: CanvasItem, at: Vector2, s: float, color: Color) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		go_back()
+		if has_node("EndlessBoard"):
+			get_node("EndlessBoard").queue_free()
+			get_node("Margin").show()
+			play_button.grab_focus()
+		else: go_back()
 		accept_event()
+
+func _world_page() -> void:
+	title.text = "Around The World"
+	caption.text = "Fewest throws wins · A perfect game takes 31"
+	tiles_box = null
+	var dial := Dial.new()
+	dial.game = circuit
+	dial.dial_only = true
+	dial.size_flags_horizontal = SIZE_EXPAND_FILL
+	dial.size_flags_vertical = SIZE_EXPAND_FILL
+	body.add_child(dial)
+	detail = VBoxContainer.new()
+	detail.alignment = BoxContainer.ALIGNMENT_CENTER
+	detail.size_flags_horizontal = SIZE_EXPAND_FILL
+	body.add_child(detail)
+	var ink: Color = palette().ink
+	detail.add_theme_constant_override("separation", 6)
+	for rule in [["1–9","Leave that many pins"],["10","Strike"],["11–19","Leave 9 to 1, then spare"],["20","Strike"],["Bulls","Two strikes in a row"]]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		detail.add_child(row)
+		_pill(row, rule[0], "", Color("ffd27e"), true)
+		row.get_child(0).custom_minimum_size.x = 85
+		var instruction := _label(row, "Instruction", 18, ink)
+		instruction.text = rule[1]
+		instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		instruction.size_flags_horizontal = SIZE_EXPAND_FILL
+		instruction.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var progress_line := _label(detail, "Progress", 18, palette().edge)
+	progress_line.text = "Best · %d throws" % circuit.best if circuit.best else "Unlimited retries"
+	play_button = Button.new()
+	play_button.name = "PlayWorld"
+	play_button.text = "Play"
+	if circuit.finished(): play_button.text = "View Results"
+	elif not circuit.trace.is_empty(): play_button.text = "Resume · " + circuit.label()
+	play_button.custom_minimum_size.y = 52
+	_plate(play_button,true)
+	var buttons := HBoxContainer.new()
+	detail.add_child(buttons)
+	play_button.size_flags_horizontal = SIZE_EXPAND_FILL
+	buttons.add_child(play_button)
+	if WorldScores.available():
+		var scores := Button.new()
+		scores.text = "Top 10"
+		_plate(scores,false)
+		buttons.add_child(scores)
+		scores.pressed.connect(func():
+			get_node("Margin").hide()
+			WorldScores.open(self, circuit, func():
+				get_node("Margin").show()
+				scores.grab_focus()))
+	play_button.pressed.connect(func(): chosen.emit(Circuit.ID))
+	play_button.grab_focus()

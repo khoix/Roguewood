@@ -147,3 +147,31 @@ test("serve the Web export with WASM MIME type and keep the data file private", 
     await app.close();
   }
 });
+
+test("Around The World ranks completed circuits separately, fewest throws first", async t => {
+  const db = join(tempDir(t), "scores.sqlite");
+  const perfect = "1234567890908070605040302010000";
+  let app = await start({ db });
+  const post = (trace, initials = "ABC") => fetch(app.api + "/world", {
+    method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({trace, initials})
+  });
+  try {
+    for (const bad of [perfect.slice(1), perfect + "0", perfect.slice(0,-1), perfect.slice(0,-1)+"90",
+      perfect.replace("9080", "9A80"), perfect.replace("2010", "2310")]) {
+      assert.equal((await post(bad)).status, 400);
+    }
+    assert.equal((await post(perfect,"!?!")).status,400);
+    // A missed spare needs another leave. Missing the inner bull needs both strikes again.
+    const recovered = perfect.replace("9080", "919080").slice(0, -1) + "300";
+    const retry = await (await post(recovered)).json();
+    assert.deepEqual(retry.scores, [{ initials: "ABC", throws: 35 }]);
+    for (let i=12; i>=0; i--) assert.equal((await post("A".repeat(i)+perfect)).status,200);
+    const saved = await (await post(perfect)).json();
+    assert.equal(saved.rank,1);
+    assert.deepEqual(saved.scores.map(row=>row.throws),Array.from({length:10},(_,i)=>31+i));
+    assert.deepEqual(await (await fetch(app.api)).json(), { scores: [] });
+    await app.close();
+    app = await start({ db });
+    assert.deepEqual((await (await fetch(app.api+"/world")).json()).scores, saved.scores);
+  } finally { await app.close(); }
+});

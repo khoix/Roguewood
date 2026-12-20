@@ -42,6 +42,8 @@ Useful launch flags (after `--`): `--content=lab` loads the test fixtures, and `
 
 On the League Board, turn one card left from House to find **Endless Tour** or two cards left to find **Puzzle Challenge**. Reach Division 8 in any League or win a League title to unlock **Join Tour** and choose an unlocked kit.
 
+In **Puzzle Challenge → Around The World**, leave 1 through 9 pins standing in order, then strike for 10. For 11 through 19, leave 9 down to 1 and pick up each spare. Strike for 20, then bowl two consecutive strikes to close the bulls. Miss a spare and you must set it up again. A miss on either bull resets only the pair. Fewest throws wins, with 31 for a perfect circuit. Progress saves after each throw. Open the hamburger menu to restart or switch puzzles.
+
 In the Clubhouse menu, open **Game Settings** and choose **Top 10** to select a score and **Copy code** or **Try seed**. Shared runs use the original kit and shop pool and leave your save and Career alone. After a normal League run, open **Top 10** on the result sheet to post three initials, your score and the run setup.
 
 For the Web game and its persistent leaderboard, place the Web export in `build/web/` and run `node server/serve.mjs` with Node 24. See [the game server guide](server/README.md) for storage, proxy and hosting details. A static build still lets players exchange codes.
