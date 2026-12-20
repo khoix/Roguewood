@@ -1585,7 +1585,7 @@ func _show_menu(turned: bool = false) -> void:
 	var saved := _saved_attempt()
 	continue_button.visible = saved.ok and not special
 	if on_tour_card():
-		enter.text = "Continue Tour" if resume_tour else ("Choose Kit" if _tour_unlocked() else "Tour Details")
+		enter.text = "Continue Tour" if resume_tour else ("Join Tour" if _tour_unlocked() else "Tour Details")
 	elif on_puzzle_card():
 		enter.text = "Play Puzzle"
 	else:

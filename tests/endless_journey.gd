@@ -65,6 +65,7 @@ func _run() -> void:
 	await _wait_for(func(): return scene.on_puzzle_card() and not scene.carousel.sliding(),"Puzzle next to Tour")
 	await _action("ui_right")
 	await _wait_for(func(): return scene.on_tour_card() and not scene.carousel.sliding(),"Tour returns")
+	_check(scene.enter.text == "Join Tour", "Unlocked Tour card invites the player to join")
 	await _screens("card")
 	await _focus_accept(scene.enter)
 	await _screens("kits")

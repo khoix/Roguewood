@@ -4,7 +4,7 @@ Branch `astra53/roguewood` · [Design and acceptance criteria](../../astra63-end
 
 ## Play
 
-Reach Division 4 in any League. On the Clubhouse board, turn one card left from House to **Endless Tour** and select **Choose Kit**. Pick any kit unlocked at home, even if it cannot travel in a regular run. The tour takes a snapshot of opened Leagues and item unlocks. This branch has five Leagues. Foundry content and its grades are outside this build.
+Reach Division 4 in any League. On the Clubhouse board, turn one card left from House to **Endless Tour** and select **Join Tour**. Pick any kit unlocked at home, even if it cannot travel in a regular run. The tour takes a snapshot of opened Leagues and item unlocks. This branch has five Leagues. Foundry content and its grades are outside this build.
 
 Choose Safe Lane or High Stakes. Clear the Opener and Feature with a pit stop after each. The Checkpoint uses rival rules without a rival. Choose the next route before visiting the shop. The next three targets stay fixed through purchases and resume. Gauntlet joins at leg 9. Pairs start at 17 and Endless-only rules join the standard rotation at 25.
 
