@@ -126,7 +126,7 @@ JOURNEYS = {
              ("tut_welcome", "tut_target", "tut_cards", "tut_aim", "tut_throw", "tut_throw_landscape", "tut_scoring", "tut_shop", "tut_place", "tut_place_preview", "tut_place_confirm",
               "tut_sell", "tut_rival", "tut_ready", "tut_lost", "tut_cards_reduced"), 900, ["--fixed-fps", "60"]),
     "JENDLESS": ("res://tests/endless_journey.gd", "ROGUEWOOD_JENDLESS_OK", "artifacts/endless",
-                 tuple(name + suffix for name in ("club", "card_locked", "card", "card_resume", "session_menu", "game_settings", "locked", "kits", "opening", "pit", "pit_pins", "checkpoint", "inspect", "routes", "tour_shop", "resume", "tour_end", "late_routes") for suffix in ("", "_wide")), 600, ["--fixed-fps", "60"]),
+                 tuple(name + suffix for name in ("club", "card_locked", "card", "card_resume", "session_menu", "game_settings", "locked", "kits", "opening", "pit_choice", "pit", "pit_pins", "checkpoint", "inspect", "routes", "tour_shop", "resume", "tour_end", "late_routes") for suffix in ("", "_wide")), 600, ["--fixed-fps", "60"]),
     # W19-13e (Astra's P2, review item 7): Leave One Standing, the Clubhouse puzzle.
     "JPUZZLE": ("res://tests/anchor_puzzle_journey.gd", "ROGUEWOOD_JPUZZLE_OK", "artifacts/anchor-puzzle",
                 ("puzzle_card", "puzzle_card_wide", "puzzle_loading", "puzzle_loading_wide", "puzzle", "puzzle_wide", "puzzle_menu", "puzzle_menu_wide", "puzzle_menu_settings", "puzzle_menu_settings_wide", "short", "short_wide", "hint_wide", "hint", "leave", "solved", "solved_wide"), 600, ["--fixed-fps", "60"]),

@@ -118,6 +118,7 @@ var trial_log_path := "user://throw_trials.jsonl"
 var lane: LaneWorld
 var status: Label
 var next_rack: Button
+var pit_stop: Button
 const NEXT_RACK_HEIGHT := 72.0
 var _bar_extra := 0.0 # extra height of portrait's top bar (DivisionHud.bar_extra)
 var _score_top := 450.0 # where the frame review starts (set by the layout)
@@ -332,6 +333,12 @@ func _ready() -> void:
 	next_rack.pressed.connect(_next_rack)
 	next_rack.hide()
 	add_child(next_rack)
+	pit_stop = Button.new()
+	pit_stop.name = "PitStop"
+	pit_stop.text = "Pit Stop"
+	pit_stop.pressed.connect(_next_rack.bind(true))
+	pit_stop.hide()
+	add_child(pit_stop)
 	if content.is_empty():
 		content = ContentSet.load_set("lab")
 	if not content.errors.is_empty():
@@ -1621,7 +1628,8 @@ func _frame_done() -> void:
 		if division.outcome == "lost":
 			next_rack.text = "See Result"
 		elif not tour.is_empty():
-			next_rack.text = "Choose Route" if division.match_index==2 else "Pit Stop"
+			pit_stop.visible = division.match_index < 2
+			next_rack.text = "Continue" if pit_stop.visible else "Choose Route"
 		elif division.outcome == "won":
 			next_rack.text = "Division Result"
 		elif division.division_cleared():
@@ -1632,7 +1640,7 @@ func _frame_done() -> void:
 	next_rack.grab_focus()
 	_update_status()
 
-func _next_rack() -> void:
+func _next_rack(visit_pit := false) -> void:
 	if state != "frame_done":
 		return
 	if division.match_over() and practice_lane():
@@ -1641,7 +1649,7 @@ func _next_rack() -> void:
 	if division.match_over():
 		if not tour.is_empty():
 			if division.outcome=="lost": _tour_result()
-			else: _tour_clear()
+			else: _tour_clear(visit_pit)
 		elif division.is_finished():
 			_show_result()
 		else:
@@ -2724,7 +2732,7 @@ func _over_ui(position: Vector2) -> bool:
 	var global := get_global_transform() * position
 	if puzzle != null and puzzle.visible and puzzle.get_global_rect().has_point(global):
 		return true
-	for control in [settings_panel, assist_panel, next_rack, card_hand, shop_panel, inspector] + chrome + (hud.blocking_controls() if hud else []) + (panels.blocking_controls() if panels else []):
+	for control in [settings_panel, assist_panel, next_rack, pit_stop, card_hand, shop_panel, inspector] + chrome + (hud.blocking_controls() if hud else []) + (panels.blocking_controls() if panels else []):
 		if control.visible and control.get_global_rect().has_point(global):
 			return true
 	return false
@@ -3254,6 +3262,12 @@ func _layout_resolution() -> void:
 	shop_panel.offset_top = regions.top_bar.end.y + 12.0
 	if state == "shop" and shop_panel._shelf.visible != (not portrait):
 		_refresh_shop.call_deferred() # the shop reflows between its two layouts
+	if pit_stop.visible:
+		const GAP := 12.0
+		action.size.x = floorf((action.size.x - GAP) / 2.0)
+		pit_stop.position = action.position
+		pit_stop.size = action.size
+		action.position.x += action.size.x + GAP
 	next_rack.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	next_rack.custom_minimum_size = action.size
 	next_rack.position = action.position
@@ -3506,7 +3520,8 @@ func _tour_frame(stats: Dictionary, score: int) -> Dictionary:
 		tour.totals[key] = int(tour.totals.get(key,0))+int(stats.get(key,0))
 	return {"counted":false}
 
-func _tour_clear() -> void:
+func _tour_clear(visit_pit: bool) -> void:
+	pit_stop.hide()
 	next_rack.hide()
 	score_panel.hide()
 	run.drop_consumed(equipment.exhausted.duplicate())
@@ -3514,8 +3529,11 @@ func _tour_clear() -> void:
 	settlement = run.settle_match(division.frames_played+2-division.frames_per_match(),RivalRules.frozen(division.rules()),bonus)
 	tour.half_points += [2,3,4][int(tour.route)]
 	tour.highest = maxi(tour.highest,division.target())
-	if division.match_index<2:
-		_pit()
+	if division.match_index < 2:
+		if visit_pit:
+			_pit()
+		else:
+			_tour_continue()
 		return
 	var prize := 9 if int(tour.route)==2 else 3
 	run.credit(prize,"payout")

@@ -16,6 +16,10 @@ func _screens(label: String) -> void:
 		if label.begins_with("card"):
 			var page: Control = scene.clubhouse.pages.board.get_parent()
 			_check(page.get_global_rect().encloses(scene.enter.get_global_rect()),"Mode action visible")
+		if label == "pit_choice":
+			var pit: Rect2 = lab.pit_stop.get_global_rect()
+			var play: Rect2 = lab.next_rack.get_global_rect()
+			_check(not pit.intersects(play) and root.get_visible_rect().encloses(pit.merge(play)), "Pit Stop and Continue fit")
 		if label=="pit_pins":
 			_check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(lab.pins_view.close_button.get_global_rect()),"Rack controls fit")
 		await _capture(label if dimensions==PORTRAIT else label+"_wide")
@@ -95,15 +99,21 @@ func _run() -> void:
 			if lab.state=="aim": await _throw(-0.1,0.0,0.7)
 			await _wait_for(func(): return lab.state=="frame_done","Frame banked",ROLL_FRAMES)
 			var over: bool = lab.division.match_over()
-			await _focus_accept(lab.next_rack)
+			_check(lab.pit_stop.visible == (over and i < 2), "Pit Stop only between matches")
+			if over and i < 2:
+				_check(lab.next_rack.text == "Continue" and lab.pit_stop.text == "Pit Stop", "Optional pit stop")
+				if i == 0: await _screens("pit_choice")
+			await _focus_accept(lab.pit_stop if over and i == 0 else lab.next_rack)
 			if over: break
 		if lab.state=="division_over":
 			printerr("Unexpected loss ",lab.tour)
 			quit(1)
 			return
-		if i<2:
-			_check(lab.state=="pit" and lab.shop.visit==0,"Pit only")
-			if i==0:
+		if i < 2:
+			_check(not lab.pit_stop.visible and lab.shop.visit == 0, "No shop or leftover pit button")
+			_check(lab.tour.half_points == 2 * (i + 1), "Settle either choice once")
+			if i == 0:
+				_check(lab.state == "pit", "Pit Stop opens rack management")
 				await _screens("pit")
 				await _press(lab,"Manage pins")
 				_check(lab.pins_view.visible and not lab.pins_view.sell_button.visible,"Pit rack excludes sales")
@@ -114,9 +124,10 @@ func _run() -> void:
 				await process_frame
 				_check(lab.pins_view._selected=="Pin_2" and lab.state=="pit","Swap from the visual rack")
 				await _focus_accept(lab.pins_view.close_button)
-			await _resume_board("pit")
-			await _press(lab,"Play")
-			if i==1:
+				await _resume_board("pit")
+				await _press(lab,"Play")
+			else:
+				_check(lab.division.match_index == 2, "Continue goes straight to Checkpoint")
 				_check(lab.division.rival().is_empty() and not lab.division.rules().is_empty(),"Rival-free")
 				await _screens("checkpoint")
 				await _press(lab,"Bowl")

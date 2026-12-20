@@ -6,14 +6,14 @@ Branch `astra53/roguewood` · [Design and acceptance criteria](../../astra63-end
 
 Reach Division 8 in any League or win a League title. On the Clubhouse board, turn one card left from House to **Endless Tour** and select **Join Tour**. Pick any kit unlocked at home, even if it cannot travel in a regular run. The tour takes a snapshot of opened Leagues and item unlocks. Five Leagues are playable. Wave 20’s Foundry items and rules are mapped to Foundry, which remains locked and outside the Tour rotation.
 
-Choose Safe Lane or High Stakes. Clear the Opener and Feature with a pit stop after each. The Checkpoint uses rival rules without a rival. Choose the next route before visiting the shop. The next three targets stay fixed through purchases and resume. Gauntlet joins at leg 9. Pairs start at 17 and Endless-only rules join the standard rotation at 25.
+Choose Safe Lane or High Stakes. After clearing the Opener or Feature, choose **Continue** to advance directly or **Pit Stop** to manage the rack and Charms. Both choices pay out once. The Checkpoint uses rival rules without a rival. Choose the next route before visiting the shop. The next three targets stay fixed through purchases and resume. Gauntlet joins at leg 9. Pairs start at 17 and Endless-only rules join the standard rotation at 25.
 
 The tour has its own save. Return to the card and select **Continue Tour** to resume. League attempts and League leaderboards stay separate. The result shows points, route counts, best frame, highest cleared target and medal. This version uses existing interface components and text for medals and rule names.
 
 ## Evidence and reproduction
 
 - Run `python3 tools/qa.py unit` for the reference strike, home mapping, seeded route offers, bag refill, save validation, shop gates and target tests. The generator checks 1,080 legs across three unlock pools.
-- Run `python3 tools/qa.py e2e --journey JENDLESS --rendered` on a display or under Xvfb. The journey starts a League attempt, enters a tour, bowls, resumes both pit stops and the route board, rerolls, buys a Charm, resumes the shop, changes League, verifies the purchase, loses, checks the League save checksum and starts a new tour with a title kit. Captures go under `artifacts/endless/rendered`.
+- Run `python3 tools/qa.py e2e --journey JENDLESS --rendered` on a display or under Xvfb. The journey starts a League attempt, enters a tour, bowls, resumes the first pit stop, skips the second with Continue, resumes the route board, rerolls, buys a Charm, resumes the shop, changes League, verifies the purchase, loses, checks the League save checksum and starts a new tour with a title kit. Captures go under `artifacts/endless/rendered`.
 - Run `python3 tools/qa.py balance --endless --runs 8` to sample eight seeds per kit, skill and policy. Output in `artifacts/qa/endless-balance.log` contains ending legs and Checkpoint counts. A 51 means survival through the simulation horizon. The game has no leg-50 cutoff.
 - The design's opening curve caused 60 first-leg losses in 100 average Safe Lane trials. The new first Checkpoint asks for 350. An exploratory subset with five starters, all Leagues open, eight paired seeds, three profiles and two buying policies yielded these median ending legs.
 
