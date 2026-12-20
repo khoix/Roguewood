@@ -67,7 +67,7 @@ static func _item(catalogue: Dictionary, item_id: String) -> Dictionary:
 	return {}
 
 func frames_per_match() -> int:
-	return int(spec.get("frames_per_match", 2))
+	return int(current().get("frames", spec.get("frames_per_match", 2)))
 
 ## The match being played (practice repeats a target-free match).
 func current() -> Dictionary:
@@ -100,6 +100,7 @@ func boss() -> Dictionary:
 ## Boss rules in force for the current match: the rival's rule, then any extra rules
 ## a League champion carries (E18-C05).
 func rules() -> Array:
+	if current().kind == "checkpoint": return current().rules
 	var r := rival()
 	return ([r.rule] + r.get("extra_rules", [])) if not r.is_empty() else []
 

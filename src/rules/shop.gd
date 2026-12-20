@@ -26,6 +26,7 @@ const SLOT_NAMES := ["Charm", "Charm", "Equipment", "Tactical", "Workshop", "Ext
 const RARITY_WEIGHTS := {"common": 55, "uncommon": 30, "rare": 12, "epic": 3, "legendary": 0}
 const RARITIES := ["common", "uncommon", "rare", "epic", "legendary"]
 
+var tour_homes: Array = []
 var offers: Array = [] # {slot, item_id ("" = nothing eligible), price, sold}; the License offer also has division
 var visit := 0
 var rerolls := 0 # this visit
@@ -47,6 +48,7 @@ static func create(catalogue: Dictionary, shop_seed: int) -> RefCounted:
 
 ## Why an item cannot be offered to this run now, or "" when it can.
 func ineligibility(item: Dictionary, inventory) -> String:
+	if not tour_homes.is_empty() and preload("res://content/endless/endless.json").data.homes.get(item.id,"") not in tour_homes: return "locked"
 	if float(item.pool_weight) <= 0.0 or item.rarity == "legendary":
 		return "not in the shop pool"
 	if item.unlock.kind != "initial" and not item.unlock.prerequisites.all(func(p): return p in unlocked):
@@ -111,6 +113,7 @@ func open_visit(inventory, at_division: int = 1) -> void:
 
 ## inventory: the run, for Punch Card (the first reroll in a visit is free).
 func reroll_cost(inventory = null) -> int:
+	if not tour_homes.is_empty() and rerolls==0: return mini(1, Upgrades.reroll_cost(rerolls, inventory))
 	return Upgrades.reroll_cost(rerolls, inventory)
 
 ## Replaces every offer, avoiding the previous items wherever the pool allows.
@@ -138,7 +141,7 @@ func _generate(inventory, previous: Array) -> void:
 
 ## The ordinary slots, plus Extra Shelf's.
 func _slots(inventory) -> Array:
-	return range(SLOTS.size()) + ([EXTRA] if Upgrades.owned(inventory, "extra_offer") else []) \
+	return range(SLOTS.size()) + ([2,4] if not tour_homes.is_empty() else []) + ([EXTRA] if Upgrades.owned(inventory, "extra_offer") else []) \
 		+ ([SPECIALIST] if Upgrades.owned(inventory, "specialist_offer") and not specialists.get("tags", []).is_empty() else [])\
 		+ ([RISEN] if Upgrades.owned(inventory, "sold_return") and not returnable(inventory).is_empty() else [])
 
@@ -359,3 +362,14 @@ static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
 		return entry)
 	shop._rng.state = int(data.rng_state)
 	return shop
+
+func guarantee_rare(inventory) -> void:
+	for offer in offers:
+		if inventory.item(offer.item_id).get("rarity","") in ["rare","epic"]: return
+	for slot in SLOTS.size():
+		var pool := _pool(SLOTS[slot],inventory,[]).filter(func(item): return item.rarity in ["rare","epic"])
+		if pool.is_empty(): continue
+		var chosen := _weighted(pool)
+		offers[slot].item_id = chosen.id
+		offers[slot].price = _price(chosen,inventory,slot)
+		return

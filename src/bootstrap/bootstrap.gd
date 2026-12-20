@@ -600,6 +600,14 @@ func ask_leave_run() -> void:
 
 ## UI-67: "Restart the run?" The run in progress is discarded.
 func ask_restart_run() -> void:
+	if content.has("tour"):
+		_ask("Restart Tour?", "Start a new tour with this kit.", "Restart",func():
+			close_menu()
+			store.clear("endless")
+			var old: Dictionary = content.tour
+			exit_to_clubhouse()
+			_tour_begin(old.kit,old.opened),true)
+		return
 	if not _shared_run.is_empty():
 		_ask("Restart Seed Run?", "Start again with the same seed and kit.", "Restart", func():
 			close_menu()
@@ -717,6 +725,7 @@ func _build_club_menu() -> void:
 		_button(challenges, "Top 10", "ClubScores", 156).pressed.connect(func():
 			close_club_menu()
 			scores.open())
+		_button(club_menu_list,"Endless Tour","ClubEndless",320).pressed.connect(open_tour)
 	var data_button := _button(club_menu_list, "Player Data", "ClubPlayerData", 320)
 	data_button.pressed.connect(show_player_data)
 	var about_button := _button(club_menu_list, "About", "ClubAbout", 320)
@@ -871,6 +880,7 @@ func _import_read(text: String, error: String) -> void:
 	_data_pending = parsed
 	var s := CareerProfile.stats(parsed.career, career_graph.get("objectives", []))
 	var run := "a run in progress" if parsed.attempt != null else "no run in progress"
+	if parsed.get("endless")!=null: run += " and an Endless Tour"
 	var when := String(parsed.exported).substr(0, 10)
 	_data_say("This file%s: %d rival%s cleared, %d run%s, %s.\nReplace your Career, run and settings with it?" % [
 		" (%s)" % when if not when.is_empty() else "", int(s.rivals), "" if int(s.rivals) == 1 else "s",
@@ -904,6 +914,7 @@ func reset_player_data() -> void:
 	if FileAccess.file_exists(record): DirAccess.remove_absolute(record)
 	store.clear("career")
 	store.clear("attempt")
+	store.clear("endless")
 	var kept := {}
 	for key in SESSION_ONLY_SETTINGS:
 		if throw_settings.has(key): kept[key] = throw_settings[key]
@@ -962,6 +973,7 @@ func _show_club_entries() -> void:
 
 func open_glossary() -> void:
 	club_menu.hide()
+	club_glossary.discovered_rules(career.get("endless",{}).get("seen",[]))
 	club_glossary.open(throw_settings)
 
 func _open_results_scores() -> void:
@@ -1193,13 +1205,13 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}, shared: Dictionary = {
 	_stop_clubhouse_music()
 	_shared_run = shared
 	var run_seed := int(shared.get("seed", attempt))
-	if shared.is_empty() and saved.is_empty() and random_runs and content.id not in ["campaign", "tutorial", "practice"]:
+	if not content.has("tour") and shared.is_empty() and saved.is_empty() and random_runs and content.id not in ["campaign", "tutorial", "practice"]:
 		attempt = int(career.get("attempts", 0)) + 1
 		run_seed = new_run_seed()
 	if content.id == "campaign": content = ContentSet.load_set("campaign", int(saved.get("seed", attempt)))
 	if not shared.is_empty():
 		content.kit = ContentSet.find_kit(shared.kit, content.id)
-	elif saved.is_empty():
+	elif saved.is_empty() and not content.has("tour"):
 		content.kit = _chosen_kit()
 	elif not String(saved.get("kit_id", "")).is_empty():
 		# KIT-1: a resumed attempt keeps the kit it began with, from whichever League.
@@ -1241,6 +1253,11 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}, shared: Dictionary = {
 	lab.attempt = attempt
 	lab.save_store = store
 	lab.restore_from = saved
+	if content.has("tour"):
+		lab.settings = throw_settings.duplicate(true)
+		lab.settings.practice = false
+		lab.settings.equipment = "deck"
+		lab.tour_next.connect(_tour_leg, CONNECT_DEFERRED)
 	if not shared.is_empty():
 		lab.shared_seed = true
 		lab.settings = throw_settings.duplicate(true)
@@ -1266,7 +1283,7 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}, shared: Dictionary = {
 	lab.chrome = [menu_button]
 	add_child(lab)
 	move_child(lab, 0)
-	if scores != null and content.id in ContentSet.LEAGUES and not lab.division.practice:
+	if not content.has("tour") and scores != null and content.id in ContentSet.LEAGUES and not lab.division.practice:
 		lab.hud.scores_label = "Top 10"
 		lab.hud.scores_pressed.connect(_open_results_scores)
 	_menu_page = ""
@@ -1629,3 +1646,45 @@ func _viewport_layout() -> void:
 	# label reads about a third larger on a phone; the screens are re-fitted for it.
 	window.content_scale_size = Vector2i(1280,720) if window.size.x > window.size.y else Vector2i(540,960)
 	_place_menu.call_deferred()
+
+const Tour = preload("res://src/rules/endless_run.gd")
+const Board = preload("res://src/presentation/endless_board.gd")
+
+func open_tour() -> void:
+	close_club_menu()
+	var unlocked: bool = career.records.values().any(func(r): return int(r.get("best_division",0))>=4 or int(r.get("deep_runs",0))>0)
+	var record: Dictionary = career.get("endless",{})
+	var board = Board.show_on(self,"Endless Tour","Best Leg %d  ·  %s\nThree matches per leg. One shop after each Checkpoint." % [record.get("leg",0),record.get("medal","No Medal")])
+	var saved: Dictionary = store.read("endless")
+	if saved.ok:
+		var data: Dictionary = saved.payload
+		if data.get("tour",{}).get("version")==1 and data.tour.league in ContentSet.LEAGUES:
+			board.action("Resume · Leg %d · %s"%[data.tour.leg,String(data.tour.league).capitalize()],_tour_leg.bind(data.tour,{},data))
+		board.action("Abandon Tour",func(): _ask("Abandon Tour?", "Your League attempt stays saved.", "Abandon",func():
+			store.clear("endless")
+			open_tour(),true))
+	elif not unlocked:
+		board.line("Reach Division 4 in any League to open the tour.")
+	else:
+		var opened := ContentSet.LEAGUES.filter(func(id): return UnlockGraph.league_access(career_graph,career,career_graph.league_of_set[id]).is_empty())
+		for id in opened:
+			for kit_data in ContentSet.league_kits(id):
+				var available := KitCarry.open_at_home(kit_data,career)
+				var detail := "Best Leg %d"%record.get("kits",{}).get(kit_data.id,{}).get("leg",0) if available else "Win the League title"
+				board.action("%s · %s\n%s"%[String(id).capitalize(),kit_data.name,detail],_tour_begin.bind(kit_data.id,opened),not available)
+	board.action("Clubhouse",func(): club_menu_button.grab_focus())
+
+func _tour_begin(id: String, opened: Array) -> void:
+	var board = Board.show_on(self,"Choose Your Route","First leg · Clear the Checkpoint to shop")
+	for card in Tour.offers(Tour.start(new_run_seed() if random_runs else 2,id,opened,career.unlocked),0):
+		board.action(Tour.describe(card)+"\n"+Tour.reward(card),_tour_leg.bind(card))
+	board.action("Back",open_tour)
+
+func _tour_leg(card: Dictionary, carry: Dictionary = {}, saved: Dictionary = {}) -> void:
+	if _return_league.is_empty(): _return_league = content.id
+	content = ContentSet.load_set(card.league)
+	content.tour = card
+	content.carry = carry
+	content.divisions = [Tour.spec(card)]
+	content.kit = ContentSet.find_kit(card.kit,card.league)
+	_begin_attempt(int(card.seed),saved)

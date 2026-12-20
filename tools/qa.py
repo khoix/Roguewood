@@ -125,6 +125,8 @@ JOURNEYS = {
     "JTUT": ("res://tests/tutorial_journey.gd", "ROGUEWOOD_JTUT_OK", "artifacts/ui-13",
              ("tut_welcome", "tut_target", "tut_cards", "tut_aim", "tut_throw", "tut_throw_landscape", "tut_scoring", "tut_shop", "tut_place", "tut_place_preview", "tut_place_confirm",
               "tut_sell", "tut_rival", "tut_ready", "tut_lost", "tut_cards_reduced"), 900, ["--fixed-fps", "60"]),
+    "JENDLESS": ("res://tests/endless_journey.gd", "ROGUEWOOD_JENDLESS_OK", "artifacts/endless",
+                 tuple(name + suffix for name in ("kits", "opening", "pit", "checkpoint", "routes", "tour_shop", "tour_end") for suffix in ("", "_wide")), 600, ["--fixed-fps", "60"]),
     "JPUZZLE": ("res://tests/anchor_puzzle_journey.gd", "ROGUEWOOD_JPUZZLE_OK", "artifacts/anchor-puzzle",
                 ("puzzle", "puzzle_wide", "short", "short_wide", "hint_wide", "hint", "leave", "solved", "solved_wide"), 600, ["--fixed-fps", "60"]),
     "J02": ("res://tests/throw_journey.gd", "ROGUEWOOD_J02_OK", "artifacts/e04",
@@ -195,6 +197,7 @@ CONTENT.update({"J21R03": "house_c05", "J21R04": "house_c05", "J22L01": "house",
 CONTENT.update({"J03C13": "neon_c13"})
 CONTENT.update({"J03C20": "salvage_c20"})
 CONTENT["JPUZZLE"] = "house"
+CONTENT["JENDLESS"] = "house"
 # E18-C23 (DC-S1): Salvage's unlock spine on the C20 fixture League.
 JOURNEYS["J03C23"] = ("res://tests/salvage_c23_journey.gd", "ROGUEWOOD_J03C23_OK", "artifacts/e18-c23", (), 1200, ["--fixed-fps", "60"])
 CONTENT["J03C23"] = "salvage_c20"
@@ -795,6 +798,7 @@ def main():
     parser.add_argument("--shard", choices=["game", "art", "sim"], help="matrix: one CI shard only (tools/ci_suites.yml)")
     parser.add_argument("--part", default="1/1", help="matrix: k/n, this job's share of the shard (QA-10: CI splits art in two)")
     parser.add_argument("--list", action="store_true", help="batch and matrix: print the commands, run nothing")
+    parser.add_argument("--endless", action="store_true", help="balance: compare Endless Tour routes by kit and player profile")
     parser.add_argument("--runs", type=int, default=50,
                         help="slice: seeded games per strategy. QA-7: 50 shows the simulation still runs; 400 regenerates ADR 008's balance report")
     parser.add_argument("--journey", choices=sorted(JOURNEYS), default="J01")
@@ -834,6 +838,10 @@ def _dispatch(args):
         print(f"Godot {VERSION}; Python {sys.version.split()[0]}; project={ROOT}")
         return
     run([exe, "--headless", "--path", str(ROOT), "--editor", "--import"])
+    if args.command == "balance" and args.endless:
+        run([exe, "--headless", "--path", str(ROOT), "--script", "res://tools/endless_balance.gd", "--", str(args.runs)],
+            "ROGUEWOOD_ENDLESS_BALANCE_OK", ROOT / "artifacts/qa/endless-balance.log", timeout=3600)
+        return
     if args.command == "content":
         run([sys.executable, str(ROOT / "tools/web_textures.py"), "--check"]) # PACK-A: art import rule
     if args.command in ("unit", "content", "integration"):

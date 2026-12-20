@@ -482,6 +482,8 @@ static func _decree(event: Dictionary, facts: Dictionary) -> void:
 
 ## Fading (E18-C34): a Value a pin felled by roll 1 adds is halved, rounded down.
 static func _fade(event: Dictionary, facts: Dictionary, source: String) -> void:
+	if "boss_rule.odd_pins_only" in facts.rival_rules and int(source.get_slice(":",1))%2==0:
+		event.amount = 0
 	if facts.faded.has(source):
 		event["faded_from"] = event.amount
 		event.amount = floorf(float(event.amount) * FADING_SCALE)
@@ -704,7 +706,7 @@ static func validate(frame: Dictionary) -> Array[String]:
 			for key in ["single_roll", "first_pin_required", "silence", "charm_freeze", "fading"]:
 				if context.has(key) and typeof(context[key]) != TYPE_BOOL:
 					errors.append("context.%s must be a boolean" % key)
-			if context.has("mult_cap") and not _integer_between(context.mult_cap, 1, 1000000):
+			if context.has("mult_cap") and not _integer_between(context.mult_cap, 1, 9007199254740991):
 				errors.append("context.mult_cap must be a whole Mult of at least 1")
 			if context.has("sold_count") and not _integer_between(context.sold_count, 0, 100000):
 				errors.append("context.sold_count is a whole count")
@@ -719,7 +721,7 @@ static func validate(frame: Dictionary) -> Array[String]:
 			if context.has("lane_condition") and not _lane_name(context.lane_condition):
 				errors.append("context.lane_condition must be a lane condition id")
 			for key in ["match_score", "match_target"]:
-				if not _integer_between(context.get(key, 0), 0, 1000000000000):
+				if not _integer_between(context.get(key, 0), 0, 9007199254740991):
 					errors.append("context.%s must be a whole score" % key)
 			# UI-39: up to 10 (the practice lane's games are ten frames; matches are 1..8).
 			if not _integer_between(context.get("match_frame", 1), 1, 10):

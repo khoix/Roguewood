@@ -98,6 +98,7 @@ func _initialize() -> void:
 		failures.append_array(glossary_script.validate(glossary_script.data()))
 	elif mode == "unit":
 		failures = ContractTests.run()
+		failures.append_array(load("res://tests/endless_test.gd").run())
 		failures.append_array(load("res://tests/house_tactical_art_test.gd").run())
 		failures.append_array(load("res://tests/house_cleanup_art_test.gd").run())
 		failures.append_array(load("res://tests/neon_n1_art_test.gd").run())

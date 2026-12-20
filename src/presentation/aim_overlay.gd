@@ -115,6 +115,11 @@ func _draw() -> void:
 	var edge: float = lab.lane.gutter_edge()
 	if edge < Lane.LANE_HALF_WIDTH:
 		NeonArt.rails(self, lab.screen_point, edge, maxf(1.0, minf(size.x, size.y) / 720.0))
+	if not lab.tour.is_empty() and "called_shot" in lab.active_rules():
+		var called: int = lab.called_pin()
+		if lab.lane.pins.has(called):
+			var at: Vector2 = lab.screen_point(lab.lane.pins[called].global_position + Vector3.UP * Lane.PIN_HEIGHT)
+			draw_circle(at,12,Color("ffdb70"),false,3,true)
 	var spin: float = lab.charged_spin()
 	for position in prism_targets(spin):
 		var pin: Vector3 = lab.lane.pins[position].global_position

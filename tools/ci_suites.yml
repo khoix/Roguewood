@@ -140,6 +140,8 @@ suites:
       python3 tools/qa.py e2e --journey JTUT
       xvfb-run -a python3 tools/qa.py e2e --journey JTUT --rendered
       python3 tools/qa.py e2e --journey JPUZZLE
+      python3 tools/qa.py e2e --journey JENDLESS
+      xvfb-run -a python3 tools/qa.py e2e --journey JENDLESS --rendered
       xvfb-run -a python3 tools/qa.py e2e --journey JPUZZLE --rendered
       python3 tools/qa.py e2e --journey JSEED
       python3 tools/qa.py e2e --journey JDATA
