@@ -6,13 +6,12 @@ extends Control
 ## - types: the kinds of challenge, each with its progress;
 ## - lms: Last Man Standing's ten spots, laid out as the rack;
 ## - pattern: Pattern Recognition's twenty patterns.
-## - world: Around The World rules, saved progress and shared scores.
+## - world: Around The World rules and saved progress.
 ## A tile picks a challenge and shows it beside the tiles (its rack, medals and best);
 ## Play starts it. Back goes up a page, and from the first page out of the menu.
 signal chosen(puzzle_id: String)
 signal left
 
-const WorldScores = preload("res://src/presentation/world_scores.gd")
 const Circuit = preload("res://src/rules/around_world.gd")
 const Dial = preload("res://src/presentation/world_board.gd")
 var circuit := Circuit.new()
@@ -551,11 +550,7 @@ func _draw_lock(item: CanvasItem, at: Vector2, s: float, color: Color) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		if has_node("EndlessBoard"):
-			get_node("EndlessBoard").queue_free()
-			get_node("Margin").show()
-			play_button.grab_focus()
-		else: go_back()
+		go_back()
 		accept_event()
 
 func _world_page() -> void:
@@ -594,19 +589,6 @@ func _world_page() -> void:
 	elif not circuit.trace.is_empty(): play_button.text = "Resume · " + circuit.label()
 	play_button.custom_minimum_size.y = 52
 	_plate(play_button,true)
-	var buttons := HBoxContainer.new()
-	detail.add_child(buttons)
-	play_button.size_flags_horizontal = SIZE_EXPAND_FILL
-	buttons.add_child(play_button)
-	if WorldScores.available():
-		var scores := Button.new()
-		scores.text = "Top 10"
-		_plate(scores,false)
-		buttons.add_child(scores)
-		scores.pressed.connect(func():
-			get_node("Margin").hide()
-			WorldScores.open(self, circuit, func():
-				get_node("Margin").show()
-				scores.grab_focus()))
+	detail.add_child(play_button)
 	play_button.pressed.connect(func(): chosen.emit(Circuit.ID))
 	play_button.grab_focus()

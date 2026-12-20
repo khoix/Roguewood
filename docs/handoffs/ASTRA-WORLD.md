@@ -6,7 +6,7 @@ The [proposal](../../astra-around-the-world.md) landed first in 6f5cf49. Pick **
 
 - The first ball decides targets 1–9. Only targets 11–19 offer a second ball, and only after exactly the right leave. The strike at 20 starts neither bull. A miss on either bull requires two fresh strikes.
 - The rules replay one standing count per throw. The separate local file `around-world-v1.dat` holds this trace, the actual pending spare rack and personal best. A new attempt retains the best. This file is independent of the Career export.
-- The optional [server board](../../server/README.md#around-the-world) ranks Classic by lowest throws in its own table. It uses the same game server, database file and origin settings as League scores. All players face a fixed circuit. Submission is voluntary and counts are self-reported.
+- Open **Top 10** from completed results. The rules page keeps the primary action and Back. The optional [server board](../../server/README.md#around-the-world) ranks Classic by lowest throws in its own table. It uses the same game server, database file and origin settings as League scores. All players face a fixed circuit. Submission is voluntary and counts are self-reported.
 - The crimson picker, Pixelify Sans, shared HUD, score plates, results sheet and hamburger carry over. The dartboard shows progress alongside instructions. The normal bowling score slip and strike banner stay out of this mode.
 
 ## Verification

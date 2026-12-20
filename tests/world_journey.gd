@@ -56,6 +56,8 @@ func _run() -> void:
 	await _both("types")
 	await _tap(scene.puzzle_menu.tiles_box.get_node("Type_world"))
 	await _both("rules")
+	for button in scene.puzzle_menu.find_children("*", "Button", true, false):
+		_check(button.text != "Top 10", "Top 10 belongs on results only")
 	await _play()
 	await _both("opening")
 	for n in range(1,23):
