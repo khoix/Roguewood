@@ -1,0 +1,22 @@
+name: Notify Astra preview
+on:
+  push:
+    branches: [astra53/roguewood]
+permissions: {}
+concurrency:
+  group: astra-notify
+  cancel-in-progress: true
+jobs:
+  notify:
+    if: github.repository == 'khoix/Roguewood'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Request a build in the preview repository
+        env:
+          GH_TOKEN: ${{ secrets.ASTRA_PREVIEW_DISPATCH }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "Using the preview repository's scheduled branch check."
+            exit 0
+          fi
+          gh workflow run pages.yml --repo khoix/Roguewood-Astra --ref astra53/roguewood
