@@ -1,11 +1,9 @@
-# Astra GitHub Pages preview
+# Side-by-side Pages previews
 
-From a current checkout of `astra53/roguewood`, run `bash tools/astra/setup.sh` once as khoix with Git and an authenticated GitHub CLI (repository creation, Pages administration and workflow write access). The script creates the public, dedicated khoix/Roguewood-Astra repository or uses an empty one. It enables Pages via Actions there and pushes only to astra53/roguewood. It refuses unrelated existing content.
+The site serves the Beta build from main at /Roguewood/ and Astra at /Roguewood/astra/. They share one Pages deployment. Only main can publish. No second repository, token or deploy key is needed.
 
-The first workflow deploys to https://khoix.github.io/Roguewood-Astra/ and publishes the source commit in source.txt. The workflow reads the public game branch, checks for changes every 20 minutes and skips unchanged builds. GitHub can delay scheduled jobs and disables schedules after 60 days of repository inactivity. Run **Astra Pages** manually to refresh immediately. No server is available for shared scores.
+- A push to astra53/roguewood runs **Astra preview**. It exports the branch with its own label, IndexedDB name, settings keys, manifest scope and caches. The workflow uploads a static artifact and has no Pages permission.
+- **Web preview** on main runs after a successful Astra build and on pushes to main. It assembles a single site using the latest successful Astra artifact. A failed Astra build never triggers publication. If no usable artifact remains, main can still ship by itself. The artifact expires after 90 days. Run **Astra preview** again on astra53/roguewood to refresh it.
+- Keep the github-pages environment limited to main. Only the workflow changes and the service worker route exclusion need to land on main. The game and the Astra exporter stay on the branch. Both pages share a browser origin, so publish trusted builds only. The static site cannot persist shared leaderboard scores.
 
-For immediate builds on push, create a fine-grained GitHub token restricted to **Roguewood-Astra only** with Actions read/write. In the source repository set the Actions secret `ASTRA_PREVIEW_DISPATCH` using `gh secret set ASTRA_PREVIEW_DISPATCH --repo khoix/Roguewood` at the interactive prompt. Never commit the token. Without the secret the scheduled check still works.
-
-The two sites share a browser origin. Separate IndexedDB names, storage keys and caches prevent accidental overlap. They do not create a security boundary. Only deploy trusted revisions. Neither the main Pages project nor the main workflow needs configuration changes.
-
-For local verification use a clean checkout with the pinned Godot and Web template installed and GODOT_BIN set. Run `python3 tools/astra/export.py`. Serve `build` with `python3 -m http.server 8351 --bind 127.0.0.1 --directory build` and run `node tools/astra/check.mjs http://127.0.0.1:8351/astra/` with Playwright Chromium installed.
+To test locally, run the normal Beta Web export on main, and run `python3 tools/astra/export.py` in a clean Astra checkout with GODOT_BIN and its Web template installed. Place the Beta files under a temporary server root at Roguewood/ and the contents of build/astra under Roguewood/astra/. Serve that root with `python3 -m http.server 8351 --bind 127.0.0.1`. Run `node tools/astra/check.mjs http://127.0.0.1:8351/Roguewood/` with Playwright Chromium installed. The test warms the root service worker before opening Astra and returning to main.

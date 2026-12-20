@@ -36,7 +36,7 @@ def build():
         for path, data in original.items():
             path.write_bytes(data)
     subprocess.run([sys.executable, "tools/web_post.py", OUT, "--label=Astra Preview"], check=True)
-    # Both Pages projects share an origin. Keep the engine's mount path intact
+    # Both builds share an origin. Keep the engine's mount path intact
     # and namespace the backing database, including during save restoration.
     patch(OUT / "index.js", "IDBFS.getDB(mount.mountpoint,", 'IDBFS.getDB("astra:"+mount.mountpoint,')
     page = OUT / "index.html"
