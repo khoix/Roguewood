@@ -41,10 +41,16 @@ const LOOKS := {
 	# planned dress, under "Coming Soon". Their painted themes replace these.
 	"foundry": {"felt": Color("2a1a14"), "felt_dark": Color("150c08"), "edge": Color("e0612a"), "inner": Color("6e4a36"),
 		"ink": Color("f4e2cf"), "accent": Color("ffb347"), "plate": Color("2a140b"), "room": HOUSE_ROOM},
+	"endless": {"felt": Color("104952"), "felt_dark": Color("08212c"), "edge": Color("f2cb80"), "inner": Color("37a89f"),
+		"ink": Color("fff2d6"), "accent": Color("79efcf"), "plate": Color("09212a"), "room": Color("0a262b")},
+	# W19-13h (owner, 2026-12-17): Puzzle Challenge, a card of its own after the
+	# Leagues, "significantly different": crimson and ivory.
+	"puzzle": {"felt": Color("4a1420"), "felt_dark": Color("23070d"), "edge": Color("f2e6d0"), "inner": Color("b0404c"),
+		"ink": Color("fff4e6"), "accent": Color("ff7a6b"), "plate": Color("300a13"), "room": Color("240a10")},
 }
 const NUMERALS := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
 
-var entries: Array = [] # {name, look, subtitle, locked, pending, trophy, room}
+var entries: Array = [] # {name, look, subtitle, locked, pending, trophy, room, numeral}
 var selected := 0
 var _pos := 0.0 # the carousel's place, in cards; eases to `selected`
 var _slide: Tween
@@ -297,7 +303,7 @@ func _draw_card(entry: Dictionary, rect: Rect2, index: int, fade: float, dim: fl
 		var at := Rect2(Vector2(art.get_center().x - side * 0.5, art.end.y - side * 0.98), Vector2(side, side))
 		draw_texture_rect(trophy, at, false, Color(look.felt_dark.darkened(0.4), 0.92 * a) if pending else Color(1, 1, 1, a))
 	# The corner marks, as on a playing card: the League's numeral over a pin.
-	var numeral: String = NUMERALS[index % NUMERALS.size()]
+	var numeral: String = entry.get("numeral", NUMERALS[index % NUMERALS.size()]) # Puzzle Challenge: none
 	var corner_size := int(maxf(10.0, 13.0 * k))
 	for far in [false, true]:
 		# The far corner's mark is the near one turned upside down.

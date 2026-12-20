@@ -9,8 +9,13 @@ func _leave() -> void:
 	await _wait_for(func(): return scene.screen == "menu", "return to Clubhouse")
 
 func _puzzle() -> void:
-	await _focus_accept(scene.club_menu_button)
-	await _focus_accept(scene.club_menu_list.get_node("Challenges/ClubPuzzle"))
+	for turn in 2:
+		if scene.on_puzzle_card(): break
+		scene.carousel.grab_focus()
+		await _action("ui_left")
+		await _wait_for(func(): return not scene.carousel.sliding(),"Carousel settled")
+	_check(scene.on_puzzle_card(),"Puzzle card selected")
+	await _focus_accept(scene.enter)
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "puzzle ready")
 	lab = scene.lab
 	lab.trial_log_path = ""
@@ -93,6 +98,10 @@ func _run() -> void:
 	_check(lab.puzzle == null and lab.run.loadout().pins.values().count("pin.wood") == 10
 		and lab.run.charms.is_empty() and lab.division.frames_left() == 10, "ordinary Practice stays unchanged")
 	await _leave()
+	for turn in 2:
+		scene.carousel.grab_focus()
+		await _action("ui_right")
+		await _wait_for(func(): return not scene.carousel.sliding(), "Return to House")
 	_check(scene.content.id == "house" and scene.career == career and scene.continue_button.visible
 		and files == [FileAccess.get_sha256(scene.store.path("attempt")), FileAccess.get_sha256(scene.store.path("career"))],
 		"House and Career saves unchanged")

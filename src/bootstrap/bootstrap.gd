@@ -86,7 +86,10 @@ var tap_sound: AudioStreamPlayer
 var ui_sounds: UiSounds
 var club_menu_button: Button
 var sound_entry: Button # UI-15: the session menu's Sound & Effects
-var graphics_entry: Button # PERF-1: the session menu's Graphics
+var graphics_entry: Button # PERF-1: the session menu's Graphics (on its Game Settings page)
+var settings_entry: Button # the session menu's Game Settings, as the Clubhouse's
+var settings_list: VBoxContainer # the session menu's Game Settings page
+var settings_back: Button # that page's Back, to the menu's entries
 var _menu_page := "" # the session menu's page that is open: "throw", "sound" or ""
 var club_menu: Control
 var club_menu_list: VBoxContainer
@@ -97,6 +100,7 @@ var club_options: ClubOptions
 ## UI-24 (owner, 2026-11-19): How to Play offers a choice, the tutorial or Talk the
 ## Talk (the words the game uses, with pictures), on a second page of the menu sheet.
 var club_how_list: VBoxContainer
+var club_settings_list: VBoxContainer # W19-13h: the menu's Game Settings page
 ## DATA-1: the menu's Player Data page, its file layer and an import waiting to be confirmed.
 var club_data_list: VBoxContainer
 ## ABOUT-1: the menu's About page (version details and the update check).
@@ -138,7 +142,7 @@ var league_sets: Array = [] # content set behind each League choice
 ## live moves from here to `league_sets`.
 const PENDING_LEAGUES := [["foundry", "Foundry League"]]
 var pending_cards: Array = [] # [look, name] shown after the live Leagues
-var _pending_card := -1 # the carousel's index while a pending card is in the middle
+var _pending_card := -1 # Index of a coming League or a game mode on the board
 ## The Clubhouse (E16): the home screen; its League Board holds the panel below.
 var clubhouse: Clubhouse
 ## UI-7: the title screen over the Clubhouse when the game starts (null when the
@@ -344,6 +348,7 @@ func _ready() -> void:
 	confirm = ConfirmOverlay.new()
 	add_child(confirm)
 	resized.connect(_place_menu)
+	resized.connect(_reveal_mode_action, CONNECT_DEFERRED)
 	_viewport_layout()
 	enter.pressed.connect(_start_session)
 	_show_menu()
@@ -444,6 +449,12 @@ func _start_session() -> void:
 		return
 	if content.id == "practice": # UI-39: Restart in practice starts practice again
 		_begin_attempt(1)
+		return
+	if on_tour_card():
+		open_tour()
+		return
+	if on_puzzle_card():
+		start_puzzle()
 		return
 	if _offer_tutorial():
 		start_tutorial(true)
@@ -566,22 +577,50 @@ func _build_session_menu() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 30)
 	menu_list.add_child(title)
-	# UI-15 (owner, 2026-11-18): the same menu as the Clubhouse's. Throw Settings and
-	# Sound & Effects are sibling pages; each one's Back returns here.
+	# UI-15 (owner, 2026-11-18): the same menu as the Clubhouse's. Play notes (owner,
+	# 2026-12-18: "All hamburger menus should use the same layout as the Clubhouse
+	# one"): Sound & Effects, then Game Settings, its own page with Throw Settings and
+	# Graphics (W19-13h's grouping); each page's Back returns to where it was opened.
 	resume = add_menu_entry("Resume", "ResumeSession", func(): pass)
-	options = add_menu_entry("Throw Settings", "ThrowOptions", func(): _open_page("throw"), false)
-	options.pressed.connect(func(): _open_page("throw"))
 	sound_entry = add_menu_entry("Sound & Effects", "SoundOptions", func(): pass, false)
 	sound_entry.pressed.connect(func(): _open_page("sound"))
-	# PERF-1 (owner, 2026-11-21): resolution, texture detail and the performance log.
-	graphics_entry = add_menu_entry("Graphics", "GraphicsOptions", func(): pass, false)
-	graphics_entry.pressed.connect(func(): _open_page("graphics"))
+	settings_entry = add_menu_entry("Game Settings", "GameSettings", func(): pass, false)
+	settings_entry.pressed.connect(show_session_settings)
 	# UI-67 (owner, 2026-12-04): leaving and restarting ask in a pop-up over the menu
 	# (Restart's button no longer changes to "Press Again"); Cancel leaves the menu open.
 	back = add_menu_entry("Clubhouse", "BackToMenu", func(): pass, false)
 	back.pressed.connect(ask_leave_run)
 	reset = add_menu_entry("Restart Run", "ResetSession", func(): pass, false)
 	reset.pressed.connect(ask_restart_run)
+	settings_list = VBoxContainer.new()
+	settings_list.name = "GameSettingsPage"
+	settings_list.add_theme_constant_override("separation", 10)
+	settings_list.hide()
+	sheet.add_child(settings_list)
+	var heading := Label.new()
+	heading.text = "Game Settings"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 30)
+	settings_list.add_child(heading)
+	options = _button(settings_list, "Throw Settings", "ThrowOptions", 320)
+	options.pressed.connect(func(): _open_page("throw"))
+	# PERF-1 (owner, 2026-11-21): resolution, texture detail and the performance log.
+	graphics_entry = _button(settings_list, "Graphics", "GraphicsOptions", 320)
+	graphics_entry.pressed.connect(func(): _open_page("graphics"))
+	settings_back = _button(settings_list, "Back", "GameSettingsBack", 320)
+	settings_back.pressed.connect(session_settings_back)
+
+## The session menu's Game Settings page (as the Clubhouse's), focus on `focus`.
+func show_session_settings(focus: Button = null) -> void:
+	menu_list.hide()
+	settings_list.show()
+	(focus if focus != null else options).grab_focus()
+
+## Game Settings' Back: the menu's entries, on Game Settings.
+func session_settings_back() -> void:
+	settings_list.hide()
+	menu_list.show()
+	settings_entry.grab_focus()
 
 ## UI-67: "Leave the run?" Its run is saved, so Continue picks it up.
 func ask_leave_run() -> void:
@@ -655,7 +694,8 @@ func _page_back(page: String) -> void:
 	if _menu_page != page: return
 	_menu_page = ""
 	open_menu()
-	{"sound": sound_entry, "graphics": graphics_entry}.get(page, options).grab_focus()
+	if page == "sound": sound_entry.grab_focus()
+	else: show_session_settings(graphics_entry if page == "graphics" else options)
 
 ## UI-12 (owner's play notes, 2026-11-16): the Clubhouse's menu, at its top right.
 ## UI-15 (owner, 2026-11-18): the same entries and pages as a match's menu (Throw
@@ -689,11 +729,7 @@ func _build_club_menu() -> void:
 	centre.add_child(sheet)
 	club_menu_list = VBoxContainer.new()
 	club_menu_list.name = "Entries"
-	# Make room for the Tour entry on short landscape screens.
-	var fit_entries := func():
-		club_menu_list.add_theme_constant_override("separation", 5 if size.y<760 else 10)
-	resized.connect(fit_entries)
-	fit_entries.call()
+	club_menu_list.add_theme_constant_override("separation", 10)
 	sheet.add_child(club_menu_list)
 	var title_label := Label.new()
 	title_label.text = "Menu"
@@ -703,44 +739,16 @@ func _build_club_menu() -> void:
 	# UI-13: the tutorial, any time; UI-24: beside Talk the Talk, on How to Play's page.
 	var how := _button(club_menu_list, "How to Play", "ClubHowToPlay", 320)
 	how.pressed.connect(show_how_to_play)
-	for entry in [["Throw Settings", "ClubOptions", "throw"], ["Sound & Effects", "ClubSound", "sound"], ["Graphics", "ClubGraphics", "graphics"]]:
-		var page: String = entry[2]
-		var button := _button(club_menu_list, entry[0], entry[1], 320)
-		button.pressed.connect(func():
-			club_menu.hide()
-			if page == "graphics":
-				graphics().open(func():
-					if screen != "menu": return
-					club_menu.show()
-					club_menu_list.get_node("ClubGraphics").grab_focus())
-			else: club_options.open(page))
-	if content.id in ContentSet.LEAGUES:
-		scores = TopScores.new()
-		add_child(scores)
-		scores.play_requested.connect(_try_run)
-		scores.closed.connect(_close_scores)
-		var challenges := HBoxContainer.new()
-		challenges.name = "Challenges"
-		challenges.add_theme_constant_override("separation", 8)
-		club_menu_list.add_child(challenges)
-		_button(challenges, "Puzzle", "ClubPuzzle", 156).pressed.connect(func():
-			close_club_menu()
-			start_puzzle())
-		_button(challenges, "Top 10", "ClubScores", 156).pressed.connect(func():
-			close_club_menu()
-			scores.open())
-		var endless := _button(club_menu_list,"Endless Tour","ClubEndless",320)
-		endless.icon = Board.CYCLE
-		endless.expand_icon = true
-		endless.add_theme_constant_override("icon_max_width", 34)
-		endless.pressed.connect(open_tour)
-	var data_button := _button(club_menu_list, "Player Data", "ClubPlayerData", 320)
-	data_button.pressed.connect(show_player_data)
-	var about_button := _button(club_menu_list, "About", "ClubAbout", 320)
-	about_button.pressed.connect(show_about)
+	_button(club_menu_list, "Sound & Effects", "ClubSound", 320).pressed.connect(func():
+		club_menu.hide()
+		club_options.open("sound"))
+	# W19-13h (owner, 2026-12-17): "Throw Settings, Graphics, Player Data, and About
+	# should go under a new "Game Settings" menu option."
+	_button(club_menu_list, "Game Settings", "ClubGameSettings", 320).pressed.connect(func(): show_game_settings())
 	var close_button := _button(club_menu_list, "Close", "CloseClubMenu", 320)
 	close_button.pressed.connect(close_club_menu)
 	_build_how_to_play(sheet)
+	_build_game_settings(sheet)
 	_build_player_data(sheet)
 	club_about = AboutPage.new()
 	club_about.make_button = _button
@@ -749,8 +757,7 @@ func _build_club_menu() -> void:
 	club_about.hide()
 	sheet.add_child(club_about)
 	club_about.back_pressed.connect(func():
-		_show_club_entries()
-		club_menu_list.get_node("ClubAbout").grab_focus())
+		show_game_settings("ClubAbout"))
 	club_about.updating.connect(save_settings)
 	club_options = ClubOptions.new()
 	club_options.settings = throw_settings
@@ -758,7 +765,51 @@ func _build_club_menu() -> void:
 	club_options.closed.connect(func(page: String):
 		if screen != "menu": return
 		club_menu.show()
-		club_menu_list.get_node("ClubSound" if page == "sound" else "ClubOptions").grab_focus())
+		if page == "sound": club_menu_list.get_node("ClubSound").grab_focus()
+		else: show_game_settings("ClubOptions"))
+
+## W19-13h: the menu's Game Settings page: Throw Settings, Graphics, Manage Data
+## (DATA-1's page) and About (ABOUT-1's); each returns here, and Back to the menu.
+func _build_game_settings(sheet: Control) -> void:
+	club_settings_list = VBoxContainer.new()
+	club_settings_list.name = "GameSettings"
+	club_settings_list.add_theme_constant_override("separation", 10)
+	club_settings_list.hide()
+	sheet.add_child(club_settings_list)
+	var heading := Label.new()
+	heading.text = "Game Settings"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 30)
+	club_settings_list.add_child(heading)
+	_button(club_settings_list, "Throw Settings", "ClubOptions", 320).pressed.connect(func():
+		club_menu.hide()
+		club_options.open("throw"))
+	_button(club_settings_list, "Graphics", "ClubGraphics", 320).pressed.connect(func():
+		club_menu.hide()
+		graphics().open(func():
+			if screen != "menu": return
+			club_menu.show()
+			show_game_settings("ClubGraphics")))
+	_button(club_settings_list, "Manage Data", "ClubPlayerData", 320).pressed.connect(show_player_data)
+	if content.id in ContentSet.LEAGUES:
+		scores = TopScores.new()
+		add_child(scores)
+		scores.play_requested.connect(_try_run)
+		scores.closed.connect(_close_scores)
+		_button(club_settings_list, "Top 10", "ClubScores", 320).pressed.connect(func():
+			close_club_menu()
+			scores.open())
+	_button(club_settings_list, "About", "ClubAbout", 320).pressed.connect(show_about)
+	_button(club_settings_list, "Back", "GameSettingsBack", 320).pressed.connect(func():
+		_show_club_entries()
+		club_menu_list.get_node("ClubGameSettings").grab_focus())
+
+## The Game Settings page, its focus on `focus` (Throw Settings by default).
+func show_game_settings(focus: String = "ClubOptions") -> void:
+	_show_club_entries()
+	club_menu_list.hide()
+	club_settings_list.show()
+	club_settings_list.get_node(focus).grab_focus()
 
 ## UI-24: How to Play's page in the menu sheet: Play Tutorial (the practice lane,
 ## UI-13) or Talk the Talk (GlossaryPage); Back returns to the menu's entries.
@@ -809,7 +860,7 @@ func _build_player_data(sheet: Control) -> void:
 	club_data_list.hide()
 	sheet.add_child(club_data_list)
 	var heading := Label.new()
-	heading.text = "Player Data"
+	heading.text = "Manage Data"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size", 30)
 	club_data_list.add_child(heading)
@@ -839,8 +890,7 @@ func _build_player_data(sheet: Control) -> void:
 	club_data_list.move_child(data_status, about.get_index() + 1) # what happened, read before the buttons
 	var back_button := _button(club_data_list, "Back", "PlayerDataBack", 320)
 	back_button.pressed.connect(func():
-		_show_club_entries()
-		club_menu_list.get_node("ClubPlayerData").grab_focus())
+		show_game_settings("ClubPlayerData"))
 	data_files = DataFiles.new()
 	data_files.name = "DataFiles"
 	add_child(data_files)
@@ -861,7 +911,7 @@ func _data_caption(text: String) -> Label:
 	return caption
 
 func show_player_data() -> void:
-	club_menu_list.hide()
+	club_settings_list.hide()
 	_data_reset()
 	club_data_list.show()
 	club_data_list.get_node("ExportPlayerData").grab_focus()
@@ -968,11 +1018,12 @@ func how_to_play_back() -> void:
 
 ## ABOUT-1: the About page, which checks for a newer build as it opens.
 func show_about() -> void:
-	club_menu_list.hide()
+	club_settings_list.hide()
 	club_about.open()
 
 func _show_club_entries() -> void:
 	club_how_list.hide()
+	if club_settings_list != null: club_settings_list.hide()
 	if club_about != null: club_about.close()
 	if club_data_list != null:
 		club_data_list.hide()
@@ -1070,7 +1121,9 @@ func add_menu_entry(label: String, node_name: String, action: Callable, closes: 
 
 func open_menu() -> void:
 	if screen != "session": return
-	reset.text = "Restart Puzzle" if content.has("puzzle_record") else "Restart Run"
+	reset.text = "Restart Tour" if content.has("tour") else ("Restart Puzzle" if content.has("puzzle_record") else "Restart Run")
+	settings_list.hide()
+	menu_list.show()
 	session_menu.show()
 	if lab: lab.input_paused = true
 	resume.grab_focus()
@@ -1088,11 +1141,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif _menu_page == "graphics": graphics().go_back()
 		else: lab.settings_panel.go_back()
 		get_viewport().set_input_as_handled()
+	elif session_menu != null and session_menu.visible and settings_list.visible and event.is_action_pressed("ui_cancel"):
+		session_settings_back() # Game Settings goes back to the menu's entries, as the Clubhouse's
+		get_viewport().set_input_as_handled()
 	elif session_menu != null and session_menu.visible and event.is_action_pressed("ui_cancel"):
 		close_menu()
 		get_viewport().set_input_as_handled()
 	elif club_menu != null and club_menu.visible and club_how_list.visible and event.is_action_pressed("ui_cancel"):
 		how_to_play_back() # UI-24: How to Play's page goes back to the menu's entries
+		get_viewport().set_input_as_handled()
+	elif club_menu != null and club_menu.visible and club_settings_list.visible and event.is_action_pressed("ui_cancel"):
+		_show_club_entries() # W19-13h: Game Settings goes back to the menu's entries
+		club_menu_list.get_node("ClubGameSettings").grab_focus()
+		get_viewport().set_input_as_handled()
+	elif club_menu != null and club_menu.visible and (club_data_list.visible or club_about.visible) and event.is_action_pressed("ui_cancel"):
+		show_game_settings("ClubPlayerData" if club_data_list.visible else "ClubAbout") # and its pages to Game Settings
 		get_viewport().set_input_as_handled()
 	elif club_menu != null and club_menu.visible and event.is_action_pressed("ui_cancel"):
 		close_club_menu()
@@ -1506,12 +1569,27 @@ func _show_menu(turned: bool = false) -> void:
 			enter.disabled = true
 	_refresh_kits()
 	kit.disabled = _pending_card >= 0
-	if _pending_card >= 0:
+	var special := on_tour_card() or on_puzzle_card()
+	var resume_tour: bool = on_tour_card() and store.exists("endless")
+	if special:
+		enter.disabled = false
+		if on_tour_card():
+			details.text = "Three matches per leg · One shop" if resume_tour or _tour_unlocked() else "Reach Division 4 in any League"
+		else:
+			details.text = "One frame · Leave only the Anchor standing."
+	elif _pending_card >= 0:
 		details.text = "The %s is coming soon." % pending_cards[_pending_card - league_sets.size()][1]
 		enter.disabled = true
+	kit.visible = not special
+	kit.get_parent().get_node("KitCaption").visible = not special
 	var saved := _saved_attempt()
-	continue_button.visible = saved.ok
-	enter.text = "New Run" if saved.ok else "Start Run" # UI-75 (owner) in place of design §16's Enter League
+	continue_button.visible = saved.ok and not special
+	if on_tour_card():
+		enter.text = "Continue Tour" if resume_tour else ("Choose Kit" if _tour_unlocked() else "Tour Details")
+	elif on_puzzle_card():
+		enter.text = "Play Puzzle"
+	else:
+		enter.text = "New Run" if saved.ok else "Start Run"
 	if saved.ok:
 		continue_button.text = "Continue Run %d\nmatch %d" % [int(saved.payload.attempt), int(saved.payload.lab.match_number)]
 	_refresh_carousel()
@@ -1531,14 +1609,18 @@ func _show_menu(turned: bool = false) -> void:
 	# manipulating the carousel"): each style takes its final font size at once. A
 	# passing 26 grew Continue's two lines past the row, and a Control keeps the size
 	# it grew to when its minimum shrinks back, so it stayed taller than New Run.
-	Clubhouse.primary_style(continue_button if saved.ok else enter, 20 if saved.ok else 26)
-	Clubhouse.secondary_style(enter if saved.ok else continue_button)
+	if special:
+		Clubhouse.primary_style(enter, 26, Clubhouse.TOUR_ACTION if on_tour_card() else Clubhouse.PUZZLE_ACTION)
+	else:
+		Clubhouse.primary_style(continue_button if saved.ok else enter, 20 if saved.ok else 26)
+		Clubhouse.secondary_style(enter if saved.ok else continue_button)
 	for action in [continue_button, enter]:
 		action.custom_minimum_size.y = 68
 	run_actions.queue_sort() # the row sets both heights again
+	if special: _reveal_mode_action.call_deferred()
 	details.add_theme_color_override("font_color", Color("9aa8a6") if details.text == "The lanes are waiting." else Color(1.0, 0.75, 0.5))
 	if not carousel.has_focus(): # turning the cards with the keys keeps them in hand
-		(continue_button if saved.ok else enter).grab_focus()
+		(continue_button if continue_button.visible else enter).grab_focus()
 
 ## UI-75: one title card per League on the board, in its look, with its trophy and
 ## first room, and a line from its record.
@@ -1562,6 +1644,15 @@ func _refresh_carousel() -> void:
 	for card in pending_cards:
 		list.append({"name": card[1], "look": card[0], "subtitle": "", "locked": false, "pending": true,
 			"trophy": _card_art("res://assets/clubhouse/trophy.house.png", TROPHY_SIDE), "room": null})
+	if content.id in ContentSet.LEAGUES:
+		list.append({"name":"Puzzle Challenge", "look":"puzzle", "numeral":"", "locked":false, "room":null,
+			"subtitle":"Leave one standing", "trophy":load("res://assets/items/pins/anchor-card.tres")})
+		var best := int(career.get("endless",{}).get("leg",0))
+		var subtitle := "Best leg %d"%best if best>0 else "New tour"
+		if store.exists("endless"): subtitle = "In progress"
+		elif not _tour_unlocked(): subtitle = "Locked"
+		list.append({"name":"Endless Tour", "look":"endless", "numeral":"", "locked":subtitle=="Locked", "room":null,
+			"subtitle":subtitle, "trophy":_card_art("res://assets/clubhouse/trophy.house_campaign.png", TROPHY_SIDE)})
 	carousel.set_leagues(list, _pending_card if _pending_card >= 0 else league.selected)
 
 ## PERF-8 (the owner's phone log, 2026-12-06: the browser lost the game's graphics
@@ -1658,9 +1749,23 @@ func _viewport_layout() -> void:
 const Tour = preload("res://src/rules/endless_run.gd")
 const Board = preload("res://src/presentation/endless_board.gd")
 
+## The League Board scrolls on short screens. Keep the mode action with its card.
+func _reveal_mode_action() -> void:
+	if screen != "menu" or not (on_tour_card() or on_puzzle_card()): return
+	if not enter.is_visible_in_tree(): return
+	var page: ScrollContainer = clubhouse.pages.board.get_parent()
+	page.ensure_control_visible(enter)
+
+func on_puzzle_card() -> bool:
+	return content.id in ContentSet.LEAGUES and _pending_card == league_sets.size()+pending_cards.size()
+
+func on_tour_card() -> bool:
+	return content.id in ContentSet.LEAGUES and _pending_card == league_sets.size()+pending_cards.size()+1
+
+func _tour_unlocked() -> bool:
+	return career.records.values().any(func(r): return int(r.get("best_division",0))>=4 or int(r.get("deep_runs",0))>0)
+
 func open_tour() -> void:
-	close_club_menu()
-	var unlocked: bool = career.records.values().any(func(r): return int(r.get("best_division",0))>=4 or int(r.get("deep_runs",0))>0)
 	var record: Dictionary = career.get("endless",{})
 	var board = Board.show_on(self, "Endless Tour")
 	Board.tally(board.rows, ["Best leg", "Medal", "Points"], [record.get("leg",0), record.get("medal","—"), "%.1f"%(record.get("half_points",0)*0.5)])
@@ -1674,7 +1779,7 @@ func open_tour() -> void:
 		board.action("Abandon Tour",func(): _ask("Abandon Tour?", "Your League attempt stays saved.", "Abandon",func():
 			store.clear("endless")
 			open_tour(),true))
-	elif not unlocked:
+	elif not _tour_unlocked():
 		var gate := Board.inset(board.rows)
 		var lock := Board.strip(gate)
 		Board.icon(lock,Board.LOCK,44)
@@ -1688,7 +1793,9 @@ func open_tour() -> void:
 				var available := KitCarry.open_at_home(kit_data,career)
 				var best: int = record.get("kits",{}).get(kit_data.id,{}).get("leg",0)
 				board.kit_tile(tiles,id,kit_data,best,available,_tour_begin.bind(kit_data.id,opened))
-	board.action("Clubhouse",func(): club_menu_button.grab_focus())
+	board.action("Clubhouse",func():
+		_show_menu()
+		carousel.grab_focus())
 
 func _tour_begin(id: String, opened: Array) -> void:
 	var board = Board.show_on(self,"Choose Your Route","First leg · Clear the Checkpoint to shop")

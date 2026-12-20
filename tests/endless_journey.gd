@@ -13,6 +13,9 @@ func _screens(label: String) -> void:
 	for dimensions in [PORTRAIT,Vector2i(800,450)]:
 		root.size = dimensions
 		for i in 6: await process_frame
+		if label.begins_with("card"):
+			var page: Control = scene.clubhouse.pages.board.get_parent()
+			_check(page.get_global_rect().encloses(scene.enter.get_global_rect()),"Mode action visible")
 		if label=="pit_pins":
 			_check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(lab.pins_view.close_button.get_global_rect()),"Rack controls fit")
 		await _capture(label if dimensions==PORTRAIT else label+"_wide")
@@ -24,7 +27,7 @@ func _resume_board(phase: String) -> void:
 	var points: int = lab.tour.half_points
 	scene.exit_to_clubhouse()
 	await process_frame
-	scene.open_tour()
+	await _focus_accept(scene.enter)
 	await _press(scene,"Resume")
 	lab = scene.lab
 	_check(lab.state==phase and lab.run.money==balance and lab.tour.half_points==points,"Resume "+phase+" without repeat settlement")
@@ -42,7 +45,12 @@ func _run() -> void:
 	await process_frame
 	var original := FileAccess.get_sha256(scene.store.path("attempt"))
 	_check(not original.is_empty(),"League save before tour")
-	scene.open_tour()
+	scene.carousel.grab_focus()
+	await _action("ui_left")
+	await _wait_for(func(): return scene.on_tour_card() and not scene.carousel.sliding(),"Tour card left of House")
+	_check(not scene.kit.visible and not scene.continue_button.visible,"Tour hides League actions")
+	await _screens("card_locked")
+	await _focus_accept(scene.enter)
 	await _screens("locked")
 	await _press(scene,"Clubhouse")
 	scene.career.records["league.house"] = {"best_division":4}
@@ -50,13 +58,27 @@ func _run() -> void:
 	scene.throw_settings.reduced_motion = true
 	await _focus_accept(scene.club_menu_button)
 	await _screens("club")
-	await _focus_accept(scene.club_menu_list.get_node("ClubEndless"))
+	_check(scene.club_menu_list.find_child("ClubEndless",true,false)==null,"No Tour in hamburger")
+	await _focus_accept(scene.club_menu_list.get_node("CloseClubMenu"))
+	scene.carousel.grab_focus()
+	await _action("ui_left")
+	await _wait_for(func(): return scene.on_puzzle_card() and not scene.carousel.sliding(),"Puzzle next to Tour")
+	await _action("ui_right")
+	await _wait_for(func(): return scene.on_tour_card() and not scene.carousel.sliding(),"Tour returns")
+	await _screens("card")
+	await _focus_accept(scene.enter)
 	await _screens("kits")
 	await _press(scene,"House")
 	await _screens("opening")
 	await _press(scene,"Safe Lane")
 	lab = scene.lab
 	_check(lab.tour.leg==1 and lab.shop.visit==0,"Start without shop")
+	await _focus_accept(scene.menu_button)
+	await _screens("session_menu")
+	await _focus_accept(scene.settings_entry)
+	await _screens("game_settings")
+	await _focus_accept(scene.settings_back)
+	await _focus_accept(scene.resume)
 	for i in 3:
 		for j in 2:
 			await _throw(0.10,0.0,0.7)
@@ -114,7 +136,9 @@ func _run() -> void:
 	_check(not Tour.valid_save(saved.payload),"Reject altered route")
 	scene.exit_to_clubhouse()
 	await process_frame
-	scene.open_tour()
+	_check(scene.on_tour_card() and scene.enter.text=="Continue Tour","Resume from carousel")
+	await _screens("card_resume")
+	await _focus_accept(scene.enter)
 	await _screens("resume")
 	await _press(scene,"Resume")
 	lab = scene.lab
@@ -136,7 +160,7 @@ func _run() -> void:
 	await _wait_for(func(): return scene.lab==null,"Return after record")
 	var title: Dictionary = Tour.Sets.league_kits("house")[1]
 	scene.career.unlocked.append(title.unlock)
-	scene.open_tour()
+	await _focus_accept(scene.enter)
 	await _press(scene,title.name)
 	await _press(scene,"Safe Lane")
 	lab = scene.lab

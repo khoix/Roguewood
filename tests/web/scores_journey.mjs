@@ -65,6 +65,8 @@ try {
   await tap(state.title.at);
   await waitFor(s => s.screen === "menu");
   await tap(state.menu.at);
+  await waitFor(s => s.data.settings.visible);
+  await tap(state.data.settings.at);
   await waitFor(s => s.board.offered);
   await tap(state.board.entry);
   await waitFor(s => s.board.open && s.board.first);

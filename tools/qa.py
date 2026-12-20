@@ -126,7 +126,7 @@ JOURNEYS = {
              ("tut_welcome", "tut_target", "tut_cards", "tut_aim", "tut_throw", "tut_throw_landscape", "tut_scoring", "tut_shop", "tut_place", "tut_place_preview", "tut_place_confirm",
               "tut_sell", "tut_rival", "tut_ready", "tut_lost", "tut_cards_reduced"), 900, ["--fixed-fps", "60"]),
     "JENDLESS": ("res://tests/endless_journey.gd", "ROGUEWOOD_JENDLESS_OK", "artifacts/endless",
-                 tuple(name + suffix for name in ("club", "locked", "kits", "opening", "pit", "pit_pins", "checkpoint", "inspect", "routes", "tour_shop", "resume", "tour_end", "late_routes") for suffix in ("", "_wide")), 600, ["--fixed-fps", "60"]),
+                 tuple(name + suffix for name in ("club", "card_locked", "card", "card_resume", "session_menu", "game_settings", "locked", "kits", "opening", "pit", "pit_pins", "checkpoint", "inspect", "routes", "tour_shop", "resume", "tour_end", "late_routes") for suffix in ("", "_wide")), 600, ["--fixed-fps", "60"]),
     "JPUZZLE": ("res://tests/anchor_puzzle_journey.gd", "ROGUEWOOD_JPUZZLE_OK", "artifacts/anchor-puzzle",
                 ("puzzle", "puzzle_wide", "short", "short_wide", "hint_wide", "hint", "leave", "solved", "solved_wide"), 600, ["--fixed-fps", "60"]),
     "J02": ("res://tests/throw_journey.gd", "ROGUEWOOD_J02_OK", "artifacts/e04",

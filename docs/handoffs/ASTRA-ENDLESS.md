@@ -4,11 +4,11 @@ Branch `astra53/roguewood` · [Design and acceptance criteria](../../astra63-end
 
 ## Play
 
-Reach Division 4 in any League. Open the Clubhouse menu and choose **Endless Tour**. Pick any kit unlocked at home, even if it cannot travel in a regular run. The tour takes a snapshot of opened Leagues and item unlocks. This branch has five Leagues. Foundry content and its grades are outside this build.
+Reach Division 4 in any League. On the Clubhouse board, turn one card left from House to **Endless Tour** and select **Choose Kit**. Pick any kit unlocked at home, even if it cannot travel in a regular run. The tour takes a snapshot of opened Leagues and item unlocks. This branch has five Leagues. Foundry content and its grades are outside this build.
 
 Choose Safe Lane or High Stakes. Clear the Opener and Feature with a pit stop after each. The Checkpoint uses rival rules without a rival. Choose the next route before visiting the shop. The next three targets stay fixed through purchases and resume. Gauntlet joins at leg 9. Pairs start at 17 and Endless-only rules join the standard rotation at 25.
 
-The tour has its own save. Return through the same menu to resume. League attempts and League leaderboards stay separate. The result shows points, route counts, best frame, highest cleared target and medal. This version uses existing interface components and text for medals and rule names.
+The tour has its own save. Return to the card and select **Continue Tour** to resume. League attempts and League leaderboards stay separate. The result shows points, route counts, best frame, highest cleared target and medal. This version uses existing interface components and text for medals and rule names.
 
 ## Evidence and reproduction
 
@@ -34,4 +34,4 @@ The tour has its own save. Return through the same menu to resume. League attemp
 
 The Tour sheets use the active League frame, shared scrim, Pixelify Sans, score-review insets and brass tally plates. The kit selector uses catalogue art. Route cards, the shop preview, the HUD inspector and Checkpoint sheets share target strips and rule seals. Existing rival badges and card icons stand in for dedicated Endless artwork. The pit stop uses the shop's deck tiles and the Pins view with Move available and Sell hidden.
 
-The original Tour menu entry pushed Close past the bottom of the landscape menu in both JABOUT jobs on build fe8a7b0. The Clubhouse now tightens spacing on short screens. JABOUT passed locally both headless and rendered. JENDLESS captures the locked entry, menu, kits, route choices, rack, rule inspector, shop, resume and results in both orientations. Its leg 25 preview uses a generated fixture to review three simultaneous offers. Captures stay outside Git.
+The original Tour menu entry was removed. The carousel places Endless Tour between Puzzle Challenge and House. The Clubhouse and session menus follow the W19-13h and UI-96 layouts from main. The branch’s Top 10 remains accessible under Game Settings. JABOUT passed locally both headless and rendered. JENDLESS captures the locked entry, menu, kits, route choices, rack, rule inspector, shop, resume and results in both orientations. Its leg 25 preview uses a generated fixture to review three simultaneous offers. Captures stay outside Git.

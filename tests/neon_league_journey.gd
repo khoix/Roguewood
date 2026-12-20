@@ -96,7 +96,7 @@ func _run() -> void:
 ## finger swipe to the left brings the next League, Neon, to the middle.
 func _choose_neon() -> void:
 	var carousel: Control = scene.carousel
-	_check(not scene.league.visible and carousel.entries.size() == scene.league.item_count + scene.pending_cards.size() and carousel.selected == 0
+	_check(not scene.league.visible and carousel.entries.size() == scene.league.item_count + scene.pending_cards.size() + 2 and carousel.selected == 0
 		and carousel.prev_button.visible and carousel.next_button.visible and not scene.clubhouse.grade.visible,
 		"UI-75: the board shows one card per League (and one per League to come), House in the middle, with arrows; the House's colours")
 	await _scroll_on_carousel()

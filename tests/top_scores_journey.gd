@@ -51,7 +51,8 @@ func _try_leader() -> void:
 	_check("" not in before, "both the attempt and Career are on disk")
 	var career: Dictionary = scene.career.duplicate(true)
 	await _focus_accept(scene.club_menu_button)
-	await _focus_accept(scene.club_menu_list.get_node("Challenges/ClubScores"))
+	await _focus_accept(scene.club_menu_list.get_node("ClubGameSettings"))
+	await _focus_accept(scene.club_settings_list.get_node("ClubScores"))
 	var board: Control = scene.scores
 	if not await _wait_for(func(): return board.visible and board.rows.get_child_count() == 10, "ten scores from the server", ROLL_FRAMES): return
 	_check(not board.submit_button.is_visible_in_tree() and board.play_button.disabled, "no post or empty replay")

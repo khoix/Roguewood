@@ -42,23 +42,27 @@ func _run() -> void:
 		"the board lists the Salvage League third, open from the start (Royal and Spectral after it, each waiting for titles: E22-L04, E22-L05)")
 	# UI-75: from the House, the last card peeks out on the left (the row wraps round).
 	# Owner, 2026-12-06: after the live Leagues come the ones still to come, as
-	# "Coming Soon" cards; the last, Foundry, waits on the House's left. A tap on it
-	# brings it to the middle, but it cannot be entered, and the Clubhouse keeps the
-	# House's colours.
+	# "Coming Soon" cards, then Puzzle Challenge and Endless Tour. Turn
+	# through both modes to check Foundry still uses the House colours.
 	var carousel: Control = scene.carousel
 	await _show_carousel()
 	var last: int = carousel.entries.size() - 1
-	_check(carousel.selected == 0 and carousel.entries.size() == 6 and carousel.offset(last) < -0.9
-		and carousel.entries.slice(3).map(func(e): return e.name) == ["Royal League", "Spectral League", "Foundry League"]
+	_check(carousel.selected == 0 and carousel.entries.size() == 8 and carousel.offset(last) < -0.9
+		and carousel.entries.slice(3).map(func(e): return e.name) == ["Royal League", "Spectral League", "Foundry League", "Puzzle Challenge", "Endless Tour"]
 		and carousel.entries.slice(3, 5).all(func(e): return e.locked and not e.get("pending", false)) and carousel.entries[5].get("pending", false),
-		"UI-75: after House, Neon and Salvage come Royal and Spectral (live, locked: E22-L04, E22-L05), then Foundry as a Coming Soon card, waiting on the House's left")
+		"UI-75: after House, Neon and Salvage come Royal and Spectral (live, locked: E22-L04, E22-L05), then Foundry, Puzzle Challenge and Endless Tour")
 	var side: Rect2 = carousel.card_rect(last)
 	var middle: Rect2 = carousel.card_rect(0)
 	var at := carousel.get_global_rect().position + Vector2((maxf(side.position.x, carousel.ARROW.x + 4.0) + middle.position.x) * 0.5, side.position.y + side.size.y * 0.25)
 	await _touch(at, true)
 	await _touch(at, false)
-	await _wait_for(func(): return carousel.selected == last and not carousel.sliding(), "the Foundry card in the middle")
-	for i in 30: await process_frame
+	await _wait_for(func(): return carousel.selected == last and not carousel.sliding(), "the Tour card in the middle")
+	for i in 2:
+		var left: Rect2 = carousel.prev_button.get_global_rect()
+		await _touch(left.get_center(), true)
+		await _touch(left.get_center(), false)
+		await _wait_for(func(): return not carousel.sliding(),"Turn through the modes to Foundry")
+	await _wait_for(func(): return not scene.clubhouse.grade.visible, "House colours after Puzzle Challenge")
 	_check(scene.enter.disabled and scene.kit.disabled and scene.details.text == "The Foundry League is coming soon."
 		and scene.league.selected == 0 and scene.content.id == "house" and not scene.clubhouse.grade.visible,
 		"a Coming Soon card cannot be entered; the board keeps the House League and the House's colours (%s)" % scene.details.text)

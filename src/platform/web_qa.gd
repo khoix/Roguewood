@@ -76,7 +76,7 @@ func snapshot() -> Dictionary:
 	out.menu = {"visible": shell.club_menu_button.is_visible_in_tree(), "at": _point(to_window * shell.club_menu_button.get_global_rect().get_center())}
 	if shell.club_data_list != null:
 		var data := {"status": shell.data_status.text if shell.data_status.visible else ""}
-		for pair in [["entry", shell.club_menu_list.get_node("ClubPlayerData")], ["export", shell.club_data_list.get_node("ExportPlayerData")], ["import", shell.data_import]]:
+		for pair in [["settings", shell.club_menu_list.get_node("ClubGameSettings")], ["entry", shell.club_settings_list.get_node("ClubPlayerData")], ["export", shell.club_data_list.get_node("ExportPlayerData")], ["import", shell.data_import]]:
 			var button: Button = pair[1]
 			data[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center()), "text": button.text}
 		out.data = data
@@ -85,14 +85,14 @@ func snapshot() -> Dictionary:
 		var page = shell.club_about
 		var about := {"shown": page.is_visible_in_tree(), "version": page.row("Version"), "built": page.row("Built"), "last": page.row("Last update"),
 			"platform": page.row("Platform"), "status": page.status.text}
-		for pair in [["entry", shell.club_menu_list.get_node("ClubAbout")], ["action", page.action], ["back", page.back]]:
+		for pair in [["settings", shell.club_menu_list.get_node("ClubGameSettings")], ["entry", shell.club_settings_list.get_node("ClubAbout")], ["action", page.action], ["back", page.back]]:
 			var button: Button = pair[1]
 			about[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center()), "text": button.text, "disabled": button.disabled}
 		out.about = about
 	var lab = shell.lab
 	if shell.scores != null:
 		var board = shell.scores
-		var entry: Button = shell.club_menu_list.get_node("Challenges/ClubScores")
+		var entry: Button = shell.club_settings_list.get_node("ClubScores")
 		out.board = {"entry": _point(to_window * entry.get_global_rect().get_center()), "offered": entry.is_visible_in_tree(),
 			"open": board.visible, "count": board.rows.get_child_count(), "code": board.code.text,
 			"play": _point(to_window * board.play_button.get_global_rect().get_center())}

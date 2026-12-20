@@ -61,8 +61,10 @@ func _wipe_saves() -> void:
 func _open_page() -> void:
 	await _tap(scene.club_menu_button)
 	await _wait_for(func(): return scene.club_menu.visible, "the Clubhouse menu")
-	var entry: Button = scene.club_menu_list.get_node("ClubPlayerData")
-	_check(entry.is_visible_in_tree() and scene.get_viewport_rect().encloses(entry.get_global_rect()), "Player Data is in the menu, on screen (%s)" % str(entry.get_global_rect()))
+	await _tap(scene.club_menu_list.get_node("ClubGameSettings")) # W19-13h: under Game Settings
+	await _wait_for(func(): return scene.club_settings_list.visible, "the Game Settings page")
+	var entry: Button = scene.club_settings_list.get_node("ClubPlayerData")
+	_check(entry.is_visible_in_tree() and entry.text == "Manage Data" and scene.get_viewport_rect().encloses(entry.get_global_rect()), "Manage Data is in Game Settings, on screen (%s)" % str(entry.get_global_rect()))
 	await _tap(entry)
 	await _wait_for(func(): return scene.club_data_list.visible, "the Player Data page")
 

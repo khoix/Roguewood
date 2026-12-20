@@ -48,7 +48,7 @@ func _run() -> void:
 	await _show_carousel()
 	_check(carousel.entries[SPECTRAL_INDEX].name == "Spectral League" and carousel.entries[SPECTRAL_INDEX].locked and carousel.entries[SPECTRAL_INDEX].subtitle == "Locked"
 		and not carousel.entries[SPECTRAL_INDEX].get("pending", false) and carousel.entries[SPECTRAL_INDEX].room != null
-		and carousel.entries.size() == 6 and carousel.entries[5].get("pending", false) and carousel.entries[5].name == "Foundry League",
+		and carousel.entries.size() == 8 and carousel.entries[5].get("pending", false) and carousel.entries[5].name == "Foundry League",
 		"its card is live (its first room) and barred, not a Coming Soon card; only the Foundry League is still to come")
 	await _to_spectral_card()
 	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 3 of: " + ALL_TITLES,
