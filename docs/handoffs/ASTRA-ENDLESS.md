@@ -29,3 +29,9 @@ The tour has its own save. Return through the same menu to resume. League attemp
 - Exercise full tour transitions in Chromium, including repeated League changes, music and memory. JW01 covers the existing browser journey.
 - The current base saturates at the JSON safe integer limit. High Stakes can exceed that limit sooner. Exact larger totals and their save format remain unresolved. Do not treat the extreme-score acceptance criteria as passed.
 - Dedicated artwork, the future League and its rule grades, and any retirement of the legacy campaign continuation remain separate follow-ups.
+
+## Tour interface review
+
+The Tour sheets use the active League frame, shared scrim, Pixelify Sans, score-review insets and brass tally plates. The kit selector uses catalogue art. Route cards, the shop preview, the HUD inspector and Checkpoint sheets share target strips and rule seals. Existing rival badges and card icons stand in for dedicated Endless artwork. The pit stop uses the shop's deck tiles and the Pins view with Move available and Sell hidden.
+
+The original Tour menu entry pushed Close past the bottom of the landscape menu in both JABOUT jobs on build fe8a7b0. The Clubhouse now tightens spacing on short screens. JABOUT passed locally both headless and rendered. JENDLESS captures the locked entry, menu, kits, route choices, rack, rule inspector, shop, resume and results in both orientations. Its leg 25 preview uses a generated fixture to review three simultaneous offers. Captures stay outside Git.

@@ -689,7 +689,11 @@ func _build_club_menu() -> void:
 	centre.add_child(sheet)
 	club_menu_list = VBoxContainer.new()
 	club_menu_list.name = "Entries"
-	club_menu_list.add_theme_constant_override("separation", 10)
+	# Make room for the Tour entry on short landscape screens.
+	var fit_entries := func():
+		club_menu_list.add_theme_constant_override("separation", 5 if size.y<760 else 10)
+	resized.connect(fit_entries)
+	fit_entries.call()
 	sheet.add_child(club_menu_list)
 	var title_label := Label.new()
 	title_label.text = "Menu"
@@ -725,7 +729,11 @@ func _build_club_menu() -> void:
 		_button(challenges, "Top 10", "ClubScores", 156).pressed.connect(func():
 			close_club_menu()
 			scores.open())
-		_button(club_menu_list,"Endless Tour","ClubEndless",320).pressed.connect(open_tour)
+		var endless := _button(club_menu_list,"Endless Tour","ClubEndless",320)
+		endless.icon = Board.CYCLE
+		endless.expand_icon = true
+		endless.add_theme_constant_override("icon_max_width", 34)
+		endless.pressed.connect(open_tour)
 	var data_button := _button(club_menu_list, "Player Data", "ClubPlayerData", 320)
 	data_button.pressed.connect(show_player_data)
 	var about_button := _button(club_menu_list, "About", "ClubAbout", 320)
@@ -1654,30 +1662,37 @@ func open_tour() -> void:
 	close_club_menu()
 	var unlocked: bool = career.records.values().any(func(r): return int(r.get("best_division",0))>=4 or int(r.get("deep_runs",0))>0)
 	var record: Dictionary = career.get("endless",{})
-	var board = Board.show_on(self,"Endless Tour","Best Leg %d  ·  %s\nThree matches per leg. One shop after each Checkpoint." % [record.get("leg",0),record.get("medal","No Medal")])
+	var board = Board.show_on(self, "Endless Tour")
+	Board.tally(board.rows, ["Best leg", "Medal", "Points"], [record.get("leg",0), record.get("medal","—"), "%.1f"%(record.get("half_points",0)*0.5)])
 	var saved: Dictionary = store.read("endless")
 	if saved.ok:
 		var data: Dictionary = saved.payload
 		if data.get("tour",{}).get("version")==1 and data.tour.league in ContentSet.LEAGUES:
-			board.action("Resume · Leg %d · %s"%[data.tour.leg,String(data.tour.league).capitalize()],_tour_leg.bind(data.tour,{},data))
+			board.line("Leg %d · %s League"%[data.tour.leg,String(data.tour.league).capitalize()])
+			Board.targets(board.rows,data.tour)
+			board.action("Resume",_tour_leg.bind(data.tour,{},data),false,board.rows,Board.Art.slot(data.tour.kit,"icon"))
 		board.action("Abandon Tour",func(): _ask("Abandon Tour?", "Your League attempt stays saved.", "Abandon",func():
 			store.clear("endless")
 			open_tour(),true))
 	elif not unlocked:
-		board.line("Reach Division 4 in any League to open the tour.")
+		var gate := Board.inset(board.rows)
+		var lock := Board.strip(gate)
+		Board.icon(lock,Board.LOCK,44)
+		Board.ink(lock,"Reach Division 4 in any League to open the tour.")
 	else:
 		var opened := ContentSet.LEAGUES.filter(func(id): return UnlockGraph.league_access(career_graph,career,career_graph.league_of_set[id]).is_empty())
+		board.line("Three matches per leg. Shop after each Checkpoint.")
+		var tiles = board.grid()
 		for id in opened:
 			for kit_data in ContentSet.league_kits(id):
 				var available := KitCarry.open_at_home(kit_data,career)
-				var detail := "Best Leg %d"%record.get("kits",{}).get(kit_data.id,{}).get("leg",0) if available else "Win the League title"
-				board.action("%s · %s\n%s"%[String(id).capitalize(),kit_data.name,detail],_tour_begin.bind(kit_data.id,opened),not available)
+				var best: int = record.get("kits",{}).get(kit_data.id,{}).get("leg",0)
+				board.kit_tile(tiles,id,kit_data,best,available,_tour_begin.bind(kit_data.id,opened))
 	board.action("Clubhouse",func(): club_menu_button.grab_focus())
 
 func _tour_begin(id: String, opened: Array) -> void:
 	var board = Board.show_on(self,"Choose Your Route","First leg · Clear the Checkpoint to shop")
-	for card in Tour.offers(Tour.start(new_run_seed() if random_runs else 2,id,opened,career.unlocked),0):
-		board.action(Tour.describe(card)+"\n"+Tour.reward(card),_tour_leg.bind(card))
+	board.routes(Tour.offers(Tour.start(new_run_seed() if random_runs else 2,id,opened,career.unlocked),0), _tour_leg)
 	board.action("Back",open_tour)
 
 func _tour_leg(card: Dictionary, carry: Dictionary = {}, saved: Dictionary = {}) -> void:

@@ -439,6 +439,9 @@ func _ready() -> void:
 	hud = DivisionHud.new()
 	hud.endless_pressed.connect(_continue_endless)
 	add_child(hud)
+	if not tour.is_empty():
+		hud.rule_text.hide()
+		Board.inspect_leg(hud.rule_panel,tour)
 	hud.layout(TOP_UI_HEIGHT, TOP_UI_HEIGHT + 300.0)
 	resized.connect(_layout_resolution)
 	hud.intro_done.connect(_on_intro_done)
@@ -2358,7 +2361,7 @@ func _next_match_preview() -> String:
 ## UI-5b: the shop's one-line preview. The boss's rule is behind the ⓘ on the bar.
 ## The next match in parts, for the shop's styled Next line: {heading, target, rival, lane}.
 func _next_match_parts() -> Dictionary:
-	if not destination.is_empty(): return {"heading":Tour.describe(destination),"target":0,"rival":"","lane":""}
+	if not destination.is_empty(): return {"tour":destination,"heading":"Leg %d · %s · %s"%[destination.leg,String(destination.league).capitalize(),Tour.Routes[int(destination.route)]],"target":0,"rival":"","lane":""}
 	if division.practice:
 		return {"heading": "A practice match", "target": 0, "rival": "", "lane": ""}
 	var next: Dictionary = division.upcoming()
@@ -2955,7 +2958,7 @@ func _refresh_hud() -> void:
 		view.short_title = view.title
 		view.text = view.title
 		view.score = "%s / %s"%[Tour.compact(shown),Tour.compact(division.target())]
-		view.badge = Tour.summary(tour)+" ⓘ"
+		view.badge = "Checkpoint ⓘ" if division.match_index<2 else (Tour.summary(tour)+" ⓘ" if tour.rules.size()==1 else "%d rules ⓘ"%tour.rules.size())
 		if "called_shot" in active_rules(): view.badge = "Hit Pin %d ⓘ"%called_pin()
 		if "crosswind" in active_rules(): view.badge = "Crosswind → ⓘ"
 		if "speed_limit" in active_rules(): view.badge = "Max Power 75% ⓘ"
@@ -3095,6 +3098,16 @@ static func _tile_ref(tile_name: String) -> String:
 	return ("rack:" if tile_name.begins_with("Pin_") else "reserve:") + tile_name.get_slice("_", 1)
 
 func _on_pins_swap(from_tile: String, to_tile: String) -> void:
+	if state=="pit":
+		var errors: Array[String] = run.swap_pins(_tile_ref(from_tile), _tile_ref(to_tile))
+		if errors.is_empty():
+			_checkpoint("pit")
+			var updated := _managed_pins()
+			pins_view.restock(updated[0],updated[1])
+			pins_view.select(to_tile)
+		else:
+			pins_view.detail.text = Sentence.cap(", ".join(errors))
+		return
 	if state != "shop" or not _choice.is_empty(): return
 	var from := _tile_ref(from_tile)
 	var to := _tile_ref(to_tile)
@@ -3388,7 +3401,10 @@ func _refresh_panels() -> void:
 	if practice_lane() and not hud.money_hidden:
 		hud.money_hidden = true
 		hud.money.get_parent().hide()
-	if not tour.is_empty() or division.practice:
+	if not tour.is_empty():
+		panels.show_rival({}, "", false)
+		panels.rival_text.text = "%s · %s"%[String(tour.league).capitalize(),Tour.Routes[int(tour.route)]]
+	elif division.practice:
 		panels.show_rival({}, "", false)
 	else:
 		var rival: Dictionary = division.rival_for(division.boss())
@@ -3459,41 +3475,46 @@ func _tour_clear() -> void:
 	settlement.balance = run.money
 	_routes()
 
-func _pit(selected := "", notice := "") -> void:
+func _pit() -> void:
 	state = "pit"
 	_checkpoint("pit")
 	var m: Dictionary = division.spec.matches[division.match_index+1]
-	var board = Board.show_on(self,"Pit Stop · $%d"%run.money,"Pay $%d  ·  Interest $%d  ·  %s points\nNext · %s · %d · %s"%[settlement.payout,settlement.interest,Tour.points(tour),m.name,m.target,_lane_text(m.lane_condition)])
-	if m.kind=="checkpoint": board.line(Tour.explanation(tour))
+	var board = Board.show_on(self, "Pit Stop")
+	Board.tally(board.rows, ["Pay","Interest","Cash","Points"], ["$%d"%settlement.payout,"$%d"%settlement.interest,"$%d"%run.money,Tour.points(tour)])
+	var next := Board.strip(board.rows)
+	Board.icon(next,Board.TARGET,32)
+	Board.ink(next,m.name+" · "+_lane_text(m.lane_condition))
+	Board.plate(next,Tour.compact(m.target))
+	if m.kind=="checkpoint": Board.seals(board.rows,tour,true)
 	board.action("Play "+m.name,_tour_continue)
-	if not notice.is_empty(): board.line(notice)
-	if run.charms.size()>1:
-		board.line("Move a Charm to the front")
+	board.action("Manage pins",_pit_pins,false,board.rows,preload("res://assets/ui/cards/pin.svg"))
+	var deck_box := Board.inset(board.rows)
+	Board.ink(deck_box,"Deck",18,Board.Ui.SEA_GLASS)
+	var tiles := HFlowContainer.new()
+	tiles.alignment = FlowContainer.ALIGNMENT_CENTER
+	deck_box.add_child(tiles)
+	for uid in run.cards:
+		var card = run.cards[uid]
+		var tile = shop_panel._tile(tiles,uid,card.item_id,card.mod,"",Vector2(62,66),true)
+		tile.focus_mode = Control.FOCUS_NONE
+		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.tooltip_text = run.name_of(card.item_id)
+	if not run.charms.is_empty():
+		board.line("Move a Charm to the front" if run.charms.size()>1 else "Charm")
+		var charms = board.grid()
 		for i in run.charms.size():
-			board.action(run.name_of(run.charms[i].item_id),_tour_charm.bind(i+1),i==0)
-	var balls := []
-	for id in run.deck_cards().values(): balls.append(run.name_of(id))
-	if not balls.is_empty(): board.line("Deck · "+", ".join(balls))
-	var first: Dictionary = run.rack[1]
-	if run.reserves.all(func(pin): return pin==null) and run.rack.values().all(func(pin): return pin.item_id==first.item_id and pin.mod=="" and pin.get("growth",0)==first.get("growth",0)):
-		board.line("Rack · 10 × "+run.name_of(first.item_id))
-		return
-	board.line("Choose two pins to swap" if selected.is_empty() else "Move %s to…"%selected.capitalize())
-	for group in ["rack","reserve"]:
-		for i in (10 if group=="rack" else run.reserves.size()):
-			var ref: String = group+":"+str(i+1)
-			var entry = run.entry_at(ref)
-			var label := "Empty" if entry==null else run.name_of(entry.item_id)
-			if entry!=null and entry.mod!="": label += " + "+run.name_of(entry.mod)
-			board.action("%s %d · %s"%[group.capitalize(),i+1,label],_tour_swap.bind(selected,ref),entry==null and selected.is_empty())
+			var id: String = run.charms[i].item_id
+			board.action(run.name_of(id),_tour_charm.bind(i+1),i==0,charms,Board.Art.slot(id,"icon"))
+
+func _pit_pins() -> void:
+	pins_view.make_tile = shop_panel._tile
+	var lists := _managed_pins()
+	pins_view.open(lists[0],lists[1],"Select a pin, then Move to swap places.",true,false)
+	pins_view.closed.connect(_pit, CONNECT_ONE_SHOT)
 
 func _tour_charm(slot: int) -> void:
 	run.move_charm(slot,1)
 	_pit()
-
-func _tour_swap(first: String, other: String) -> void:
-	if first.is_empty(): _pit(other)
-	else: _pit("",", ".join(run.swap_pins(first,other)))
 
 func _tour_continue() -> void:
 	state = "shop"
@@ -3502,9 +3523,9 @@ func _tour_continue() -> void:
 func _routes() -> void:
 	state = "routes"
 	_checkpoint("routes")
-	var board = Board.show_on(self,"Checkpoint Cleared","Leg %d  ·  %s points  ·  $%d\nChoose a route before shopping."%[tour.leg,Tour.points(tour),run.money])
-	for card in Tour.offers(tour,Tour.power(run,_catalogue)):
-		board.action(Tour.describe(card)+"\n"+Tour.reward(card),_choose_route.bind(card))
+	var board = Board.show_on(self, "Checkpoint Cleared", "Choose a route before shopping.")
+	Board.tally(board.rows,["Leg","Points","Cash"],[tour.leg,Tour.points(tour),"$%d"%run.money])
+	board.routes(Tour.offers(tour,Tour.power(run,_catalogue)),_choose_route)
 
 func _choose_route(card: Dictionary) -> void:
 	destination = card
@@ -3532,20 +3553,26 @@ func _tour_result() -> void:
 		records.last_seed = tour.seed
 	_save_career()
 	if save_store!=null: save_store.clear("endless")
-	var board = Board.show_on(self,"Tour’s End · Leg %d"%tour.leg,"%s · %d / %d\n%d Checkpoints cleared · %s points"%[division.current().name,division.match_score,division.target(),tour.leg-1,Tour.points(tour)])
-	board.line("Best Frame %d  ·  Highest Target Cleared %d\n%s\nSafe Lane %d  ·  High Stakes %d  ·  Gauntlet %d"%[tour.best,tour.highest,", ".join(tour.visited).capitalize(),tour.routes[0],tour.routes[1],tour.routes[2]])
-	board.line("Personal Best · Leg %d · %s"%( [records.leg, records.get("medal","No Medal")] ))
+	var board = Board.show_on(self, "Tour’s End", "Leg %d · %s · %s"%[tour.leg,String(tour.league).capitalize(),division.current().name])
+	Board.tally(board.rows,["Score","Target","Points"],[Tour.compact(division.match_score),Tour.compact(division.target()),Tour.points(tour)])
+	Board.tally(board.rows,["Cleared","Best frame","Best target"],[tour.leg-1,Tour.compact(tour.best),Tour.compact(tour.highest)])
+	board.line("Routes taken")
+	Board.tally(board.rows,Tour.Routes,tour.routes)
+	board.line(", ".join(tour.visited).capitalize())
+	Board.tally(board.rows,["Best leg","Medal"],[records.leg,records.get("medal","—")])
 	board.action("Clubhouse",func(): menu_requested.emit())
 
 func _tour_intro() -> void:
 	state = "plaque"
 	_checkpoint("plaque")
-	var board = Board.show_on(self,"Checkpoint · Leg %d"%tour.leg,Tour.explanation(tour))
+	var board = Board.show_on(self, "Checkpoint", "Leg %d · %s League"%[tour.leg,String(tour.league).capitalize()])
+	Board.tally(board.rows,["Target","Frames"],[Tour.compact(division.target()),division.frames_per_match()])
+	Board.seals(board.rows,tour,true)
 	for id in tour.rules:
 		if id not in career.endless.get_or_add("seen",[]): career.endless.seen.append(id)
 		if id not in tour.seen: tour.seen.append(id)
 	_save_career()
-	board.action("Bowl · Target %d"%division.target(),func():
+	board.action("Bowl",func():
 		state = "aim"
 		_checkpoint("aim")
 		_update_status())

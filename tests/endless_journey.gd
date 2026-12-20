@@ -3,7 +3,7 @@ extends "res://tests/scoring_journey.gd"
 const Tour = preload("res://src/rules/endless_run.gd")
 
 func _press(host: Node, prefix: String) -> void:
-	for child in host.get_node("EndlessBoard").rows.get_children():
+	for child in host.get_node("EndlessBoard").find_children("*","Button",true,false):
 		if child is Button and child.text.begins_with(prefix):
 			await _focus_accept(child)
 			return
@@ -13,6 +13,8 @@ func _screens(label: String) -> void:
 	for dimensions in [PORTRAIT,Vector2i(800,450)]:
 		root.size = dimensions
 		for i in 6: await process_frame
+		if label=="pit_pins":
+			_check(Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(lab.pins_view.close_button.get_global_rect()),"Rack controls fit")
 		await _capture(label if dimensions==PORTRAIT else label+"_wide")
 	root.size = PORTRAIT
 	for i in 6: await process_frame
@@ -40,15 +42,19 @@ func _run() -> void:
 	await process_frame
 	var original := FileAccess.get_sha256(scene.store.path("attempt"))
 	_check(not original.is_empty(),"League save before tour")
+	scene.open_tour()
+	await _screens("locked")
+	await _press(scene,"Clubhouse")
 	scene.career.records["league.house"] = {"best_division":4}
 	scene.throw_settings.assist = true
 	scene.throw_settings.reduced_motion = true
 	await _focus_accept(scene.club_menu_button)
+	await _screens("club")
 	await _focus_accept(scene.club_menu_list.get_node("ClubEndless"))
 	await _screens("kits")
 	await _press(scene,"House")
 	await _screens("opening")
-	await _press(scene,"Leg 1")
+	await _press(scene,"Safe Lane")
 	lab = scene.lab
 	_check(lab.tour.leg==1 and lab.shop.visit==0,"Start without shop")
 	for i in 3:
@@ -66,17 +72,30 @@ func _run() -> void:
 			return
 		if i<2:
 			_check(lab.state=="pit" and lab.shop.visit==0,"Pit only")
-			if i==0: await _screens("pit")
+			if i==0:
+				await _screens("pit")
+				await _press(lab,"Manage pins")
+				_check(lab.pins_view.visible and not lab.pins_view.sell_button.visible,"Pit rack excludes sales")
+				await _screens("pit_pins")
+				await _focus_accept(lab.pins_view.tile("Pin_1"))
+				await _focus_accept(lab.pins_view.move_button)
+				await _focus_accept(lab.pins_view.tile("Pin_2"))
+				await process_frame
+				_check(lab.pins_view._selected=="Pin_2" and lab.state=="pit","Swap from the visual rack")
+				await _focus_accept(lab.pins_view.close_button)
 			await _resume_board("pit")
 			await _press(lab,"Play")
 			if i==1:
 				_check(lab.division.rival().is_empty() and not lab.division.rules().is_empty(),"Rival-free")
 				await _screens("checkpoint")
 				await _press(lab,"Bowl")
+				await _focus_accept(lab.hud.badge)
+				await _screens("inspect")
+				await _focus_accept(lab.hud.badge)
 	_check(lab.state=="routes","Routes before shopping")
 	await _screens("routes")
 	await _resume_board("routes")
-	await _press(lab,"Leg 2")
+	await _press(lab,"Safe Lane")
 	var after: int = lab.run.money
 	var next: String = lab.destination.league
 	_check(lab.state=="shop" and lab.shop.visit==1 and next!=lab.content.id,"First visit")
@@ -96,6 +115,7 @@ func _run() -> void:
 	scene.exit_to_clubhouse()
 	await process_frame
 	scene.open_tour()
+	await _screens("resume")
 	await _press(scene,"Resume")
 	lab = scene.lab
 	_check(lab.state=="shop" and lab.run.money==after and lab.destination.league==next and lab.shop.offers==offers,"Resume settled shop")
@@ -117,9 +137,15 @@ func _run() -> void:
 	var title: Dictionary = Tour.Sets.league_kits("house")[1]
 	scene.career.unlocked.append(title.unlock)
 	scene.open_tour()
-	await _press(scene,"House · "+title.name)
-	await _press(scene,"Leg 1")
+	await _press(scene,title.name)
+	await _press(scene,"Safe Lane")
 	lab = scene.lab
 	_check(lab.tour.kit==title.id and lab.tour.leg==1,"Unlocked title kit")
+	# Exercise the densest route layout using the generator without changing the save.
+	var late: Dictionary = lab.tour
+	for i in 23: late = Tour.offers(late,0)[0]
+	var board = preload("res://src/presentation/endless_board.gd").show_on(lab,"Checkpoint Cleared","Choose a route before shopping.")
+	board.routes(Tour.offers(late,0),func(_card): pass)
+	await _screens("late_routes")
 	if failures.is_empty(): print("ROGUEWOOD_JENDLESS_OK")
 	quit(0 if failures.is_empty() else 1)

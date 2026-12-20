@@ -1385,6 +1385,8 @@ func _chip(parent: Control, text: String) -> void:
 ## readability"): a dark bar with a brass edge on its left. NEXT, the match's name and
 ## its rival on the first line; its target and lane as pills on a second, indented
 ## under the name. With only a target, its pill ends the one line.
+const TourBoard = preload("res://src/presentation/endless_board.gd")
+
 func _show_next(next: Dictionary) -> void:
 	for child in next_box.get_children(): child.free()
 	# A pending route means nothing has sold yet. Give that tab's room to the choice.
@@ -1415,6 +1417,11 @@ func _show_next(next: Dictionary) -> void:
 	lines.add_child(head)
 	_ink(head, "NextTag", "NEXT", 16, UiTheme.BRASS).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_ink(head, "NextHeading", String(next.heading), 21, UiTheme.IVORY)
+	if next.has("tour"):
+		_next_chip(head,next.tour.source,UiTheme.SEA_GLASS)
+		TourBoard.targets(lines,next.tour)
+		TourBoard.seals(lines,next.tour)
+		return
 	if not rival.is_empty():
 		_ink(head, "Dot", "·", 21, Color(UiTheme.IVORY, 0.4))
 		_ink(head, "NextRival", rival, 21, UiTheme.SEA_GLASS)
