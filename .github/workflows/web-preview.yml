@@ -8,20 +8,40 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Astra preview"]
+    branches: [astra53/roguewood]
+    types: [completed]
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  actions: read
 concurrency:
   group: web-preview
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          persist-credentials: false
+      - id: main
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # Keep the main build stamp and offline cache stable across Astra pushes.
+      - uses: actions/cache@v4
+        id: beta
+        with:
+          path: build/web
+          key: beta-pages-${{ steps.main.outputs.sha }}
       - name: Install pinned Godot and the web template
+        if: steps.beta.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -38,16 +58,57 @@ jobs:
           cp templates/web_nothreads_release.zip "$HOME/.local/share/godot/export_templates/${VERSION}.stable/"
           echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v${VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
       - name: Export the Web build
+        if: steps.beta.outputs.cache-hit != 'true'
+        env:
+          GITHUB_SHA_MAIN: ${{ steps.main.outputs.sha }}
         run: |
           "$GODOT_BIN" --headless --path . --editor --import
           mkdir -p build/web
           "$GODOT_BIN" --headless --path . --export-release Web build/web/index.html
-          python3 tools/web_post.py build/web --label=Beta # WEB-POST: the service worker, the build stamp and the League tracks, checked; BETA-1: "Beta" by the logo on the preview only
+          GITHUB_SHA="$GITHUB_SHA_MAIN" python3 tools/web_post.py build/web --label=Beta # WEB-POST: the service worker, the build stamp and the League tracks, checked; BETA-1: "Beta" by the logo on the preview only
           ls -la build/web
+      # Copy the finished main build outside the cached path before adding Astra.
+      - name: Stage Beta
+        run: |
+          mkdir -p site
+          cp -a build/web/. site/
+      - name: Find the most recent successful branch export
+        id: astra
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/astra-build.yml/runs?branch=astra53%2Froguewood&status=success&per_page=20" \
+            --jq '.workflow_runs[] | select(.head_repository.full_name == .repository.full_name) | .id')
+          for run in $runs; do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" \
+              --jq '[.artifacts[] | select(.name == "astra-web" and .expired == false)] | length')
+            if [[ "$count" == 1 ]]; then
+              echo "run=$run" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "::warning::No Astra export available. Run Astra preview on astra53/roguewood."
+      - uses: actions/download-artifact@v4
+        if: steps.astra.outputs.run
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.astra.outputs.run }}
+          name: astra-web
+          path: site/astra
+      - name: Check nested game files
+        if: steps.astra.outputs.run
+        run: |
+          for file in index.html index.js index.wasm index.pck index.service.worker.js version.json source.txt; do
+            test -s "site/astra/$file"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: site
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     needs: build
     runs-on: ubuntu-24.04
     environment:

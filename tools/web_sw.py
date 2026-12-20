@@ -111,6 +111,8 @@ self.addEventListener('fetch', (event) => {
 	const local = url.startsWith(base) ? url.replace(base, '') : '';
 	const isCacheable = FULL_CACHE.some((v) => v === local) || (base === referrer && base.endsWith(CACHED_FILES[0]));
 	const scope = self.registration ? self.registration.scope : base;
+	// A nested preview installs its own worker. Never return the parent game for its first visit.
+	if (url.startsWith(scope + "astra/") || url === scope + "astra") return;
 	if (!isNavigate && url.startsWith(scope) && url.slice(scope.length).startsWith('music/')) {
 		event.respondWith(musicTrack(event));
 		return;
