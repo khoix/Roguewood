@@ -1002,6 +1002,12 @@ static func kept_shader_count() -> int:
 ## A fresh lane for the next roll; saves the aim checkpoint unless a restore is
 ## rebuilding a lane for a state that is already saved.
 func _new_roll(save: bool = true) -> void:
+	# A player can return to the board before banking the first frame in D8.
+	if division.division_number() == Tour.UNLOCK_DIVISION and not division.practice and not shared_seed and tour.is_empty():
+		var record: Dictionary = career.records.get(_league_key(), {})
+		if not record.is_empty() and int(record.best_division) < Tour.UNLOCK_DIVISION:
+			record.best_division = Tour.UNLOCK_DIVISION
+			_save_career()
 	_preview_key = []
 	_preview = {}
 	var started := Time.get_ticks_usec()

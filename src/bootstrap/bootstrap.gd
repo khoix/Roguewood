@@ -37,6 +37,7 @@ const PUZZLE_RECORD := "anchor_puzzle.cfg"
 const Puzzles = preload("res://src/rules/puzzles.gd") # W20-20: the puzzles' data
 const PuzzleMenu = preload("res://src/presentation/puzzle_menu.gd") # W20-22
 const ScoreLog = preload("res://src/rules/score_log.gd")
+const TOUR_LOCK := "Reach Division 8 or win a League title"
 const PUZZLE_LINE := "One frame · Leave only the Anchor standing." # W19-13h: the board's line on its card
 ## Every new run in the real game gets its own random seed and the next run number
 ## from the Career (owner, 2026-11-19: before, every run entered from the board was
@@ -1686,11 +1687,12 @@ func _show_menu(turned: bool = false) -> void:
 	_refresh_kits()
 	kit.disabled = _pending_card >= 0
 	var special := on_tour_card() or on_puzzle_card()
-	var resume_tour: bool = on_tour_card() and store.exists("endless")
+	var tour_open := on_tour_card() and _tour_unlocked()
+	var resume_tour: bool = tour_open and store.exists("endless")
 	if special:
 		enter.disabled = false
 		if on_tour_card():
-			details.text = "Three matches per leg · One shop" if resume_tour or _tour_unlocked() else "Reach Division 4 in any League"
+			details.text = "Three matches per leg · One shop" if tour_open else TOUR_LOCK
 		else:
 			details.text = PUZZLE_LINE
 	elif _pending_card >= 0:
@@ -1701,7 +1703,7 @@ func _show_menu(turned: bool = false) -> void:
 	var saved := _saved_attempt()
 	continue_button.visible = saved.ok and not special
 	if on_tour_card():
-		enter.text = "Continue Tour" if resume_tour else ("Join Tour" if _tour_unlocked() else "Tour Details")
+		enter.text = "Continue Tour" if resume_tour else ("Join Tour" if tour_open else "Tour Details")
 	elif on_puzzle_card():
 		enter.text = "Play Puzzle"
 	else:
@@ -1767,8 +1769,8 @@ func _refresh_carousel() -> void:
 			"trophy": load("res://assets/items/pins/anchor-card.tres")})
 		var tour_best := int(career.get("endless",{}).get("leg",0))
 		var subtitle := "Best leg %d"%tour_best if tour_best>0 else "New tour"
-		if store.exists("endless"): subtitle = "In progress"
-		elif not _tour_unlocked(): subtitle = "Locked"
+		if not _tour_unlocked(): subtitle = "Locked"
+		elif store.exists("endless"): subtitle = "In progress"
 		list.append({"name":"Endless Tour", "look":"endless", "numeral":"", "locked":subtitle=="Locked", "room":null,
 			"subtitle":subtitle, "trophy":_card_art("res://assets/clubhouse/trophy.house_campaign.png", TROPHY_SIDE)})
 	carousel.set_leagues(list, _pending_card if _pending_card >= 0 else league.selected)
@@ -1883,14 +1885,26 @@ func on_tour_card() -> bool:
 	return content.id in ContentSet.LEAGUES and _pending_card == league_sets.size()+pending_cards.size()+1
 
 func _tour_unlocked() -> bool:
-	return career.records.values().any(func(r): return int(r.get("best_division",0))>=4 or int(r.get("deep_runs",0))>0)
+	for id in ContentSet.LEAGUES:
+		var key: String = career_graph.league_of_set[id]
+		var record: Dictionary = career.records.get(key, {})
+		if int(record.get("best_division", 0)) >= Tour.UNLOCK_DIVISION or int(record.get("wins", 0)) > 0:
+			return true
+		if int(career.championships.get(key, {}).get("wins", 0)) > 0:
+			return true
+	return false
 
 func open_tour() -> void:
 	var record: Dictionary = career.get("endless",{})
 	var board = Board.show_on(self, "Endless Tour")
 	Board.tally(board.rows, ["Best leg", "Medal", "Points"], [record.get("leg",0), record.get("medal","—"), "%.1f"%(record.get("half_points",0)*0.5)])
 	var saved: Dictionary = store.read("endless")
-	if saved.ok:
+	if not _tour_unlocked():
+		var gate := Board.inset(board.rows)
+		var lock := Board.strip(gate)
+		Board.icon(lock,Board.LOCK,44)
+		Board.ink(lock, TOUR_LOCK + ".")
+	elif saved.ok:
 		var data: Dictionary = saved.payload
 		if data.get("tour",{}).get("version")==1 and data.tour.league in ContentSet.LEAGUES:
 			board.line("Leg %d · %s League"%[data.tour.leg,String(data.tour.league).capitalize()])
@@ -1899,11 +1913,6 @@ func open_tour() -> void:
 		board.action("Abandon Tour",func(): _ask("Abandon Tour?", "Your League attempt stays saved.", "Abandon",func():
 			store.clear("endless")
 			open_tour(),true))
-	elif not _tour_unlocked():
-		var gate := Board.inset(board.rows)
-		var lock := Board.strip(gate)
-		Board.icon(lock,Board.LOCK,44)
-		Board.ink(lock,"Reach Division 4 in any League to open the tour.")
 	else:
 		var opened := ContentSet.LEAGUES.filter(func(id): return UnlockGraph.league_access(career_graph,career,career_graph.league_of_set[id]).is_empty())
 		board.line("Three matches per leg. Shop after each Checkpoint.")

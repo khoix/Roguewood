@@ -221,7 +221,7 @@ Measure cash on arrival and departure, useful offers per leg, reroll cost and th
 
 Endless gets its own entry on the Clubhouse board beside the Leagues and Puzzle Challenge, with its own colour and action button (as Puzzle Challenge got in W19-13h).
 
-- **Entry gate (D2).** The recommendation is to open Endless after the first run reaching Division 4 in any League, matching KIT-1’s definition of a deep run. Until then the locked tile shows the condition.
+- **Entry gate (D2).** Endless opens upon reaching Division 8 in any League or winning a League title. Until then the locked tile shows the condition.
 - **Kit picker.** Group every unlocked kit by home League. List its starter once the League is open and each title kit once its gate is held. These include Tournament, Afterglow, Scrapyard, Court, Séance and eventually Forge. Use `UnlockGraph.league_open` with `KitCarry.open_at_home`. KIT-1’s ten-deep-runs or title requirement applies only to carrying a kit between ordinary Leagues. Show eligible Leagues’ locked kits in grey with the unlock conditions.
 - **Separate resume slots.** Save one Endless run alongside the existing League attempt. Starting, resuming, losing or abandoning either leaves the other intact.
 - **Kit records.** The picker shows each kit’s best endless leg, so trying every kit is a goal in itself.
@@ -361,7 +361,7 @@ D3 follows the request for any unlocked kit. D4 records Kenny’s December 18 de
 | ID | Decision | Options | Recommendation or direction |
 | --- | --- | --- | --- |
 | D1 | Name | Endless, Endless Tour, The Circuit | Endless Tour |
-| D2 | When it opens | At the start, after reaching Division 4, or after a first title | After reaching Division 4 in any League |
+| D2 | When it opens | Career progress in any League | Reach Division 8 or win a League title |
 | D3 | Which kits | All unlocked kits or only KIT-1 carry kits | **Brief** · Every unlocked kit |
 | D4 | Which Leagues rotate | Applies to destinations, lanes, rules, music and items | **Decided December 18** · Only opened Leagues and their items |
 | D5 | Leg length | 3, 4 or 5 matches | 3, the shape of a Division |

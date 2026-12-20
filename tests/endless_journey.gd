@@ -49,11 +49,19 @@ func _run() -> void:
 	await _action("ui_left")
 	await _wait_for(func(): return scene.on_tour_card() and not scene.carousel.sliding(),"Tour card left of House")
 	_check(not scene.kit.visible and not scene.continue_button.visible,"Tour hides League actions")
+	_check(not scene._tour_unlocked() and scene.enter.text == "Tour Details", "Fresh Career is locked")
+	_check(scene.details.text == "Reach Division 8 or win a League title", "Both unlock paths shown")
 	await _screens("card_locked")
 	await _focus_accept(scene.enter)
 	await _screens("locked")
 	await _press(scene,"Clubhouse")
-	scene.career.records["league.house"] = {"best_division":4}
+	scene.career.records["league.house"] = {"best_division":7, "deep_runs":5}
+	_check(not scene._tour_unlocked(), "D7 and repeated deep runs do not qualify")
+	scene.career.championships["league.neon"] = {"wins":1}
+	_check(scene._tour_unlocked(), "A title alone qualifies in another League")
+	scene.career.championships.erase("league.neon")
+	scene.career.records["league.house"].best_division = 8
+	_check(scene._tour_unlocked(), "D8 qualifies without a title")
 	scene.throw_settings.assist = true
 	scene.throw_settings.reduced_motion = true
 	await _focus_accept(scene.club_menu_button)
@@ -138,8 +146,16 @@ func _run() -> void:
 	_check(saved.ok and Tour.valid_save(saved.payload),"Tour snapshot validates")
 	saved.payload.destination.targets[2] += 10
 	_check(not Tour.valid_save(saved.payload),"Reject altered route")
+	# A Tour started under the former gate stays saved until the Career qualifies.
+	scene.career.records["league.house"].best_division = 7
 	scene.exit_to_clubhouse()
 	await process_frame
+	_check(scene.enter.text == "Tour Details", "An existing Tour cannot bypass the lock")
+	await _focus_accept(scene.enter)
+	for button in scene.get_node("EndlessBoard").find_children("*", "Button", true, false):
+		_check(button.text != "Resume", "Locked Tour hides Resume")
+	scene.career.records["league.house"].best_division = 8
+	await _press(scene, "Clubhouse")
 	_check(scene.on_tour_card() and scene.enter.text=="Continue Tour","Resume from carousel")
 	await _screens("card_resume")
 	await _focus_accept(scene.enter)

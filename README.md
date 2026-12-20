@@ -40,7 +40,7 @@ Useful launch flags (after `--`): `--content=lab` loads the test fixtures, and `
 
 ### Challenges and shared scores
 
-On the League Board, turn one card left from House to find **Endless Tour** or two cards left to find **Puzzle Challenge**. Reach Division 4 in any League to unlock **Join Tour** and choose an unlocked kit.
+On the League Board, turn one card left from House to find **Endless Tour** or two cards left to find **Puzzle Challenge**. Reach Division 8 in any League or win a League title to unlock **Join Tour** and choose an unlocked kit.
 
 In the Clubhouse menu, open **Game Settings** and choose **Top 10** to select a score and **Copy code** or **Try seed**. Shared runs use the original kit and shop pool and leave your save and Career alone. After a normal League run, open **Top 10** on the result sheet to post three initials, your score and the run setup.
 

@@ -4,7 +4,7 @@ Branch `astra53/roguewood` · [Design and acceptance criteria](../../astra63-end
 
 ## Play
 
-Reach Division 4 in any League. On the Clubhouse board, turn one card left from House to **Endless Tour** and select **Join Tour**. Pick any kit unlocked at home, even if it cannot travel in a regular run. The tour takes a snapshot of opened Leagues and item unlocks. Five Leagues are playable. Wave 20’s Foundry items and rules are mapped to Foundry, which remains locked and outside the Tour rotation.
+Reach Division 8 in any League or win a League title. On the Clubhouse board, turn one card left from House to **Endless Tour** and select **Join Tour**. Pick any kit unlocked at home, even if it cannot travel in a regular run. The tour takes a snapshot of opened Leagues and item unlocks. Five Leagues are playable. Wave 20’s Foundry items and rules are mapped to Foundry, which remains locked and outside the Tour rotation.
 
 Choose Safe Lane or High Stakes. Clear the Opener and Feature with a pit stop after each. The Checkpoint uses rival rules without a rival. Choose the next route before visiting the shop. The next three targets stay fixed through purchases and resume. Gauntlet joins at leg 9. Pairs start at 17 and Endless-only rules join the standard rotation at 25.
 
@@ -41,3 +41,7 @@ The original Tour menu entry was removed. The carousel places Endless Tour betwe
 Merged main through `19ef599` into `astra53/roguewood`. The Board keeps Wave 20’s Puzzle Challenge picker two steps left from House. Endless Tour sits one step left and uses Join Tour. The scorer now accepts Checkpoint as a distinct match kind so a rival-free Checkpoint can bank frames without activating boss-only effects. Foundry catalogue entries belong to the unopened Foundry League.
 
 Local checks passed for unit, content, integration, J06, J11, JPUZZLE, rendered scores and both headless and rendered JENDLESS. The Tour journey covered the first Checkpoint, shop save and resume, transfer to another League and return to the board. The opening carousel section of J22L03 also passed separately.
+
+## Tour access
+
+The carousel and saved Tours now require reaching Division 8 or winning a title in any League. A saved Tour stays on disk while locked. J22L01 verified entry before the first D8 throw. JENDLESS covered D7 with repeated deep runs, a title in another League, and D8 without a title. The rendered run also checked the saved Tour lock and subsequent resume.

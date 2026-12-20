@@ -5,6 +5,7 @@ const Builder = preload("res://src/rules/frame_builder.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Rival = preload("res://src/rules/rival_rules.gd")
 const Config = preload("res://content/endless/endless.json")
+const UNLOCK_DIVISION := 8
 const Routes = ["Safe Lane", "High Stakes", "Gauntlet"]
 const Cap = 9007199254740991
 
