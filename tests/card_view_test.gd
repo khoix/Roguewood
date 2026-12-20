@@ -27,6 +27,11 @@ static func run() -> Array[String]:
 		"charm.sweet_spot": ["mult", "+3 Mult", "Per Sweet+ roll"],
 		"pin.frost": ["value", "+30 Value", "Roll 2 · Else +10"], # W19-9b: its signature, not its first effect
 		"pin.phantom": ["value", "+50 Value", "Ball passes through"],
+		# E18-C44 (W20-7, G2): each Foundry spine face names its signature effect.
+		"ball.counterweight": ["ball", "Mass +5%", "Per heavy pin"], "pin.tempered": ["value", "+25 Value", "Never cracks"],
+		"pin.detonator": ["pin", "Ball's own hits", "Pins it topples"], "pin.boiler": ["value", "Stores +40 Value", "Per frame standing"],
+		"charm.molten_core": ["mult", "×2 Mult", "Heavy-ball strike"], "ball.splitter": ["ball", "Splits in two", "At 15 ft"],
+		"pin.crucible": ["value", "+15 Value", "Per pin blasted"],
 	}
 	for id in cases:
 		var got := CardView.summary(ItemAssets._items[id], names)
@@ -41,6 +46,9 @@ static func run() -> Array[String]:
 		var hint_w := CardView.FONT.get_string_size(got.hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 		var detail_w := CardView.FONT.get_string_size(got.detail, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 		_expect(hint_w <= CardView.FACE_LINE and detail_w <= CardView.FACE_LINE, "UI-81: %s's face fits its line (%s %d px / %s %d px of %d); add shorthand to CardView.SHORT" % [item.id, got.hint, hint_w, got.detail, detail_w, CardView.FACE_LINE], failures)
+		# E18-C44 (W20-7): the name fits the full card's title line (174 px at 20 px), never "…".
+		var name_w := CardView.FONT.get_string_size(String(item.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		_expect(name_w <= CardView.NAME_LINE, "%s's name fits the card's title line (%s %d px of %d)" % [item.id, item.name, name_w, CardView.NAME_LINE], failures)
 	for id in CardView.SHORT:
 		_expect(ItemAssets._items.has(id), "UI-81: shorthand for %s names a catalogue item" % id, failures)
 	# States: SOLD and LOCKED stamp the art; armed lifts with a tab; the text stays readable.

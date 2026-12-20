@@ -37,6 +37,18 @@ func _input(event: InputEvent) -> void:
 		var kind := "drag" if event is InputEventScreenDrag else ("down" if event.pressed else "up")
 		print("ROGUEWOOD_WEB_INPUT %s %.1f,%.1f t=%d" % [kind, event.position.x, event.position.y, Time.get_ticks_usec()])
 
+## W19-13f: what the export baked (once: reading a texture back is slow). `previews` counts
+## the carousel's rooms and trophies; `rival` is a portrait sheet's width as the game sees
+## it and as stored (1536 and 960 on the Web, so every cell keeps its place).
+var _baked_art := {}
+func _baked() -> Dictionary:
+	if _baked_art.is_empty():
+		var files := DirAccess.get_files_at("res://league_previews") if DirAccess.dir_exists_absolute("res://league_previews") else PackedStringArray()
+		var sheet := preload("res://src/presentation/rival_art.gd").portrait("rival.surveyor", "entrance") as AtlasTexture
+		_baked_art = {"previews": Array(files).filter(func(f): return f.begins_with("backdrop.") or f.begins_with("trophy.")).size(),
+			"rival": [sheet.atlas.get_width(), sheet.atlas.get_image().get_width()] if sheet != null else []}
+	return _baked_art
+
 func snapshot() -> Dictionary:
 	var view := get_viewport()
 	var to_window := view.get_final_transform()
@@ -47,10 +59,14 @@ func snapshot() -> Dictionary:
 		"tex": snappedf(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, 0.1),
 		"buf": snappedf(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, 0.1),
 		"mem": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1)}
+	# W19-13f: which League's art is up, where a Neon pack came from and how many
+	# carousel cards have their room and trophy (tests/web/neon_pack.mjs).
 	var packs = preload("res://src/platform/league_packs.gd")
-	out.art = {"league": shell.content.id, "source": packs.source,
-		"next": _point(to_window * shell.carousel.next_button.get_global_rect().get_center()),
-		"previews": shell.carousel.entries.filter(func(e): return e.room != null and e.trophy != null).size()}
+	out.art = {"league": shell.content.id, "source": packs.source}
+	if shell.carousel != null:
+		out.art.next = _point(to_window * shell.carousel.next_button.get_global_rect().get_center())
+		out.art.previews = shell.carousel.entries.filter(func(e): return e.get("room") != null and e.get("trophy") != null).size()
+	out.art.baked = _baked()
 	var pack := shell.get_node_or_null("GettingLeague")
 	if pack != null and pack._retry.visible:
 		out.art.retry = _point(to_window * pack._retry.get_global_rect().get_center())

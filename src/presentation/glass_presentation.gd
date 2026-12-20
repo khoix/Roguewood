@@ -15,7 +15,8 @@ static func broken_position(scored: Dictionary, rack: Dictionary, step: Dictiona
 	if index < scored.get("result", {}).get("events", []).size(): return 0
 	if rack.get(position, {}).get("item_id", "") != "pin.wood": return 0
 	for pin in scored.get("frame", {}).get("pins", []):
-		if int(pin.position) == position and pin.item_id == "pin.glass": return position
+		# E18-C41: a pin Brittle Rack cracked (its step says so) changes the same way.
+		if int(pin.position) == position and (pin.item_id == "pin.glass" or bool(step.get("cracked", false))): return position
 	return 0
 
 func _step(step: Dictionary, index: int, _skipped: bool) -> void:

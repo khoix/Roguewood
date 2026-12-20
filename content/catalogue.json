@@ -5365,6 +5365,276 @@
       }
     },
     {
+      "id": "boss_rule.heavy_set",
+      "name": "Heavy Set",
+      "category": "boss_rule",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 0,
+      "resale_price": 0,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Every pin weighs two and a half times as much for the whole boss match.",
+      "synergy_tags": [
+        "power",
+        "spare",
+        "strike"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "boss_rule.brittle_rack",
+      "name": "Brittle Rack",
+      "category": "boss_rule",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 0,
+      "resale_price": 0,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Every fallen pin that is not Wood may crack into Wood after the frame banks.",
+      "synergy_tags": [
+        "fragile",
+        "foundry"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "boss_rule.blast_doors",
+      "name": "Blast Doors",
+      "category": "boss_rule",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 0,
+      "resale_price": 0,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Pins knocked down by other pins score no Value.",
+      "synergy_tags": [
+        "power",
+        "precision",
+        "foundry"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "boss_rule.pressure_gauge",
+      "name": "Pressure Gauge",
+      "category": "boss_rule",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 0,
+      "resale_price": 0,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "A frame that banks less than a fifth of the boss target counts as 0.",
+      "synergy_tags": [
+        "consistency",
+        "foundry"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "lane_condition.rolling_mill",
+      "name": "Rolling Mill",
+      "category": "lane_condition",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 0,
+      "resale_price": 0,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "From 15 to 45 ft the lane is grooved steel: A ball with little side spin drops into the nearest groove and rides it, so a straight line snaps to a groove and the pocket lies between two. A curve hops the grooves.",
+      "synergy_tags": [
+        "straight",
+        "curve",
+        "lane",
+        "foundry"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "lane_condition.slag_heap",
+      "name": "Slag Heap",
+      "category": "lane_condition",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 0,
+      "resale_price": 0,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Lumps of cooled slag lie between 20 and 40 ft, laid anew each match, one always on the straight line to the pocket. A ball that rolls over one is knocked aside, a heavier ball less.",
+      "synergy_tags": [
+        "straight",
+        "power",
+        "lane",
+        "foundry"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
       "id": "ball.oilskin",
       "name": "Oilskin Ball",
       "category": "ball",
@@ -12318,6 +12588,393 @@
       },
       "physics": {
         "auto_hook": 0.6
+      }
+    },
+    {
+      "id": "ball.counterweight",
+      "name": "Counterweight",
+      "category": "ball",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 9,
+      "resale_price": 4,
+      "effects": [],
+      "limits": {
+        "max_owned": 2,
+        "charges": 0,
+        "exhaustion": "cycle"
+      },
+      "downside": "Light on a plain rack: It weighs 0.9 of a House Ball when every standing pin weighs what Wood does, and it adds no Value or Mult of its own.",
+      "synergy_tags": [
+        "heavy",
+        "power",
+        "strike"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "physics": {
+        "rack_mass": {
+          "per_heavy": 0.05,
+          "all_wood": 0.9
+        }
+      }
+    },
+    {
+      "id": "pin.tempered",
+      "name": "Tempered Pin",
+      "category": "pin",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 8,
+      "resale_price": 4,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 25,
+          "trigger": "fallen",
+          "scope": "frame"
+        }
+      ],
+      "limits": {
+        "max_owned": 4,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Heavy (1.4× mass): Other pins knock it down less often, so the ball must find it.",
+      "synergy_tags": [
+        "heavy",
+        "fragile",
+        "value"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "uncrackable": true,
+      "physics": {
+        "mass_scale": 1.4
+      }
+    },
+    {
+      "id": "pin.detonator",
+      "name": "Detonator Pin",
+      "category": "pin",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 8,
+      "resale_price": 4,
+      "effects": [],
+      "limits": {
+        "max_owned": 2,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "No Value of its own: It only makes the pins it topples count as the ball's own hits.",
+      "synergy_tags": [
+        "blast",
+        "precision",
+        "rack"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "relays_direct": true
+    },
+    {
+      "id": "pin.boiler",
+      "name": "Boiler Pin",
+      "category": "pin",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 8,
+      "resale_price": 4,
+      "effects": [
+        {
+          "op": "charge",
+          "amount": 40,
+          "trigger": "standing",
+          "scope": "frame"
+        },
+        {
+          "op": "add_value",
+          "amount": 1,
+          "trigger": "fallen",
+          "scope": "frame",
+          "per": "charge"
+        }
+      ],
+      "limits": {
+        "max_owned": 2,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Nothing in a match's first frame: It pays only what it stored while standing, and a store still standing when the match ends is lost.",
+      "synergy_tags": [
+        "pressure",
+        "standing",
+        "value"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "charm.molten_core",
+      "name": "Molten Core",
+      "category": "charm",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 10,
+      "resale_price": 5,
+      "effects": [
+        {
+          "op": "multiply_mult",
+          "amount": 2,
+          "trigger": "charm",
+          "scope": "frame",
+          "condition": {
+            "category": [
+              "strike"
+            ],
+            "heavy_ball": true
+          }
+        },
+        {
+          "op": "multiply_mult",
+          "amount": 0.5,
+          "trigger": "charm",
+          "scope": "frame",
+          "condition": {
+            "category": [
+              "strike"
+            ],
+            "heavy_ball": false
+          }
+        }
+      ],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "A light strike costs: ×0.5 Mult on any strike not thrown with a heavy ball.",
+      "synergy_tags": [
+        "heavy",
+        "strike",
+        "mult"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "ball.splitter",
+      "name": "Splitter Ball",
+      "category": "ball",
+      "rarity": "epic",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 3,
+      "purchase_price": 11,
+      "resale_price": 5,
+      "effects": [],
+      "limits": {
+        "max_owned": 2,
+        "charges": 0,
+        "exhaustion": "cycle"
+      },
+      "downside": "Less predictable coverage, and each half hits softer, so deep pocket strikes become rarer.",
+      "synergy_tags": [
+        "coverage",
+        "spare",
+        "physics"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "res://assets/items/d01/icon.ball.splitter.tres",
+        "card": "res://assets/items/d01/card.ball.splitter.tres",
+        "in_play": "res://assets/items/d01/in_play.ball.splitter.tscn",
+        "rarity_treatment": "res://assets/items/d01/rarity_treatment.ball.splitter.tres",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": "res://assets/items/d01/reduced_motion.ball.splitter.tres"
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": true,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "physics": {
+        "split": {
+          "at": 4.572,
+          "mass": 0.55,
+          "angle": 1.0
+        }
+      }
+    },
+    {
+      "id": "pin.crucible",
+      "name": "Crucible Pin",
+      "category": "pin",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 9,
+      "resale_price": 4,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 15,
+          "trigger": "fallen",
+          "scope": "frame",
+          "per": "blasted"
+        }
+      ],
+      "limits": {
+        "max_owned": 2,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Worth nothing without a blast: A frame with no blast pays nothing for it.",
+      "synergy_tags": [
+        "blast",
+        "value",
+        "rack"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
       }
     }
   ]

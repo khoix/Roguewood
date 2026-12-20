@@ -69,6 +69,20 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 				step.symbol = "="
 				step.score = event.score
 				banked = event.score
+			"floor":
+				# E18-C42: a bank floor (Safety Valve) raises the frame, once a match.
+				var held: String = charms.get(int(String(event.source).get_slice(":", 1)), "")
+				var owner: String = names.get(held, held.get_slice(".", 1).replace("_", " ").capitalize()) + _copy_text(event, names)
+				step.phase = "bank"
+				step.text = "%s: Banks %s, %s of the target %s (was %s)" % [owner, _n(event.score), share_text(int(event.percent)), _n(event.target), _n(event.from)]
+				step.symbol = "="
+				step.score = event.score
+				banked = event.score
+			"linked":
+				# E18-C42: a rivet pulled its pin down at the frame's end.
+				step.text = "Rivet: Pin %d falls too, held to a pin that fell" % int(event.spot)
+				step.symbol = "◆"
+				step.pin = int(event.spot)
 			"rule":
 				# E18-C29: Royal's rules in the calculation, after the Charms.
 				value = float(event.pin_value)
@@ -82,6 +96,10 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 					# E18-C34: Spectral's rules, each a line of its own.
 					var n := int(event.get("silenced", 0))
 					step.text = "Silence: %d retrigger%s did nothing" % [n, "" if n == 1 else "s"]
+				elif String(event.rule) == "boss_rule.blast_doors":
+					# E18-C41: Foundry's Blast Doors.
+					var n := int(event.get("blocked", 0))
+					step.text = "Blast Doors: %d pin%s toppled by another pin added no Value" % [n, "" if n == 1 else "s"]
 				elif String(event.rule) == "boss_rule.charm_freeze":
 					var charm := String(event.get("charm", ""))
 					step.text = "Charm Freeze: %s, the leftmost Charm, did nothing" % names.get(charm, charm.get_slice(".", 1).replace("_", " ").capitalize())
@@ -92,6 +110,10 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 				var change := ("+$%s" % _n(event.amount) + (" (%d × $%s for every %d pins this roll)" % [int(event.count), _n(event.base), int(event.per_every)] if event.has("per_every") else "")) if event.op == "payout" else ("grows +%s" % _n(event.amount) if event.op == "grow_value" else "%s %s" % [event.op.replace("_", " "), _n(event.amount)])
 				if event.op == "transform":
 					change = "%s%% chance to become %s" % [_n(event.amount), names.get(event.get("into", ""), event.get("into", ""))]
+				elif event.op == "crack": # E18-C42
+					change = "%s%% chance to crack into Wood, losing its modification" % _n(event.amount)
+				elif event.op == "charge":
+					change = "stores +%s Value while it stands" % _n(event.amount)
 				step.text = "After bank: %s %s (%s)" % [owner, change, event.scope]
 				step.symbol = "→"
 				step.score = banked # the bank stands; after-bank effects never rescore it
@@ -134,6 +156,10 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 					step.text += " (Dull Pins: Three quarters of %s, rounded down)" % _n(event.dulled_from)
 				if event.has("faded_from"):
 					step.text += " (Fading: half of %s, rounded down)" % _n(event.faded_from)
+				if event.has("toppled_from"): # E18-C42: the Wrecking Ball's share
+					step.text += " (toppled by another pin: %s of %s, rounded down)" % [share_text(int(event.get("toppled_share", 0))), _n(event.toppled_from)]
+				if event.has("blocked_from"):
+					step.text += " (Blast Doors: %s blocked, another pin toppled it)" % _n(event.blocked_from)
 				if event.phase == "standing":
 					step.text += " (standing)"
 				if int(event.get("repeat", 0)) > 0:
@@ -252,6 +278,11 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 			"copy_previous": text = "Repeats the Value and Mult of the pin down just before it" # E18-C35
 			"copy_neighbour": text = "Copies the Value of its best fallen neighbour" # DC-R1, P4
 			"grow_value": text = "grows +%s" % amount
+			# E18-C42: Foundry's primitives, each told whole (no trigger words after them).
+			"toppled_value": text = "pins other pins topple on its roll score %s of their Value" % share_text(int(effect.amount))
+			"crack": text = "when down, a %s%% chance to crack into Wood and lose its modification" % amount
+			"charge": text = "stores +%s Value each frame it stands, lost at the match's end" % amount
+			"bank_floor": text = "once a match, a frame that would bank under %s of the target banks %s" % [share_text(int(effect.amount)), share_text(int(effect.amount))]
 		# UI-60 (owner, 2026-12-03: "Says 'When down' twice"): an effect with no words
 		# of its own (Glass Pin's transform) is told by the item's tradeoff; its trigger
 		# alone would repeat the first effect's.
@@ -268,7 +299,11 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 			text += _per_text(String(effect.per), names)
 			if effect.has("per_max"): # E18-C33: capped without steps (Royal Mint: "+$1 per material down, at most $3")
 				text += ", at most %s" % (("$%s" % _n(float(effect.amount) * int(effect.per_max))) if effect.op == "payout" else _n(float(effect.amount) * int(effect.per_max)))
-		if effect.trigger == "match_end":
+		if effect.op in ["toppled_value", "crack", "charge", "bank_floor"]:
+			pass # E18-C42: told whole above
+		elif effect.op == "add_value" and String(effect.get("per", "")) == "charge" and float(effect.amount) == 1.0:
+			text = "adds the Value it stored when down" # E18-C42: the Boiler Pin's release
+		elif effect.trigger == "match_end":
 			text += " after each match"
 		elif effect.trigger == "sold":
 			text += " when you sell or replace an item"
@@ -280,6 +315,15 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 	# E18-C22: the rival rules it shrugs off.
 	for rule in item.get("resists", []):
 		parts.append("Dull Pins cannot dull it" if rule == "boss_rule.dull_pins" else ("Rust cannot switch it off" if rule == "boss_rule.rust" else "resists " + names.get(rule, rule)))
+	# E18-C42: Foundry's item keys.
+	if bool(item.get("relays_direct", false)):
+		parts.append("pins it topples count as the ball's own hits")
+	if bool(item.get("uncrackable", false)):
+		parts.append("it never cracks")
+	if bool(item.get("rivet", false)):
+		parts.append("riveted to a neighbour you choose: when either falls, the other falls at the frame's end")
+	if int(item.get("heat", 0)) > 0:
+		parts.append("roll %d in a row with it overheats, and the count starts again" % int(item.heat))
 	# E18-C26: the modifications it keeps working through Rust.
 	match String(item.get("mends", "")):
 		"own": parts.append("its modification works through Rust")
@@ -300,6 +344,21 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 		parts.append("the ball floats: it runs straight, past the oil and every lane condition")
 	elif bool(physics.get("oil_hold", false)) and item.get("category", "") == "consumable":
 		parts.append("the throw plays on House Oil")
+	# W20-6 (E18-C43): speed, a mass that follows the rack, blasts and splitting.
+	if physics.has("speed_scale"):
+		parts.append("rolls %s (speed ×%s)" % ["slower" if float(physics.speed_scale) < 1.0 else "faster", String.num(physics.speed_scale, 2)])
+	if physics.has("rack_mass"):
+		parts.append("mass +%d%% for each standing pin heavier than Wood, ×%s on a rack of nothing but Wood" % [roundi(float(physics.rack_mass.per_heavy) * 100.0), String.num(physics.rack_mass.all_wood, 2)])
+	if physics.has("contact_burst"):
+		parts.append("bursts the pins around the first pin it hits")
+	if physics.has("burst"):
+		parts.append("bursts the pins beside it when it falls, once a frame")
+	if physics.has("gutter_burst"):
+		parts.append("when its ball drops into a gutter, it bursts at the gutter's edge beside the nearest pins")
+	if physics.has("chain_blast"):
+		parts.append("a blast that knocks down %d or more pins sets off one more at the farthest of them, once a frame" % int(physics.chain_blast.min))
+	if physics.has("split"):
+		parts.append("splits in two at %s ft, each half ×%s mass" % [String.num(float(physics.split.at) / 0.3048, 0), String.num(physics.split.mass, 2)])
 	if physics.has("auto_hook"): # W19-9a: the Ouija Ball
 		parts.append("while it is your rightmost Charm, the ball hooks by itself toward your pocket, whatever spin you give it; it adds no Value or Mult")
 	if item.get("category", "") == "consumable":
@@ -358,6 +417,19 @@ static func condition_text(condition: Dictionary, facts: Dictionary = {}, names:
 			"unmodified": parts.append("nothing modified" if v else "something modified")
 			"modified_min": parts.append("%d+ modified pins" % int(v)) # E18-C28
 			"linked_fallen": parts.append("with its linked pin, in the same roll" if v is bool else "with pin %d, in the same roll" % int(v))
+			# E18-C42: direct hits, heat, the previous frame's bank and the kind of match.
+			"all_direct": parts.append("every pin fell to the ball itself" if v else "a pin toppled another")
+			"felled_direct": parts.append("knocked down by the ball itself" if v else "toppled by another pin")
+			"overheat": parts.append("overheated" if v else "not overheated")
+			# W20-6 (E18-C43): blasts and mass.
+			"felled_blast": parts.append("knocked down by a blast" if v else "not knocked down by a blast")
+			"heavy_ball": parts.append("thrown with a heavy ball" if v else "not thrown with a heavy ball")
+			"heavy_pin": parts.append("heavier than Wood" if v else "not heavier than Wood")
+			"gutter": parts.append("dropped into a gutter" if v else "stayed on the lane")
+			"prev_bank_min", "prev_bank_under":
+				var wanted := "%s %s of the target" % ["at least" if key == "prev_bank_min" else "under", share_text(int(v))]
+				parts.append(("last frame banked %d, %s" % [int(facts.prev_bank), wanted]) if facts.has("prev_bank") else "last frame banked " + wanted)
+			"match_kind": parts.append("in %s %s match" % ["an" if String(v[0])[0] in "aeiou" else "a", " or ".join(v)])
 			"all_neighbours_fallen": parts.append("every neighbouring pin down" if v else "a neighbouring pin standing")
 			"rule": parts.append("under " + " or ".join(v.map(func(r): return names.get(r, String(r).get_slice(".", 1).replace("_", " ").capitalize().replace(" And ", " and ")))))
 			"lane":
@@ -388,6 +460,18 @@ static func _per_text(per: String, names: Dictionary) -> String:
 		"sold": return " per item sold or replaced this run"
 		"money": return " per $1 held" # E18-C31
 		"rows_cleared": return " per row of the rack cleared" # E18-C32
+		"direct": return " per pin the ball knocks down itself" # E18-C42
+		"charge": return " per Value stored"
+		"heat": return " per roll in a row with it"
+		# W20-6 (E18-C43): blasts and mass.
+		"blasted": return " per pin a blast knocks down"
+		"blasts": return " per blast"
+		"mass_above": return " per 0.1× of the ball's mass above standard"
+		"mass_below": return " per 0.1× of the ball's mass below standard"
+		"heavy_pins": return " per pin heavier than Wood on the rack"
+		"light_pins": return " per pin lighter than Wood on the rack"
+		"heavy_direct": return " per pin heavier than Wood a heavy ball knocks down itself"
+		"bank_streak": return " per frame in a row that banked at least %s of the target" % share_text(int(per.get_slice(":", 1)))
 		"fallen_at":
 			var at := per.trim_prefix("fallen_at:")
 			return " per back-row pin down" if at == "7,8,9,10" else " per pin down at " + at.replace(",", ", ")
@@ -404,6 +488,10 @@ static func _all_of(effect: Dictionary) -> String:
 static func _spots(effect: Dictionary) -> Array:
 	var per := String(effect.get("per", ""))
 	return Array(per.trim_prefix("fallen_at:").split(",")) if per.begins_with("fallen_at:") else []
+
+## E18-C42: a percent of a match target in words ("a fifth", "half"), or "35%".
+static func share_text(percent: int) -> String:
+	return {10: "a tenth", 20: "a fifth", 25: "a quarter", 50: "half", 75: "three quarters", 100: "all"}.get(percent, "%d%%" % percent)
 
 ## Integral values print without decimals; others keep two places.
 static func _n(number: Variant) -> String:

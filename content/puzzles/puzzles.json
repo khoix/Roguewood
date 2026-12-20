@@ -1,0 +1,396 @@
+{
+  "schema_version": 1,
+  "_note": "W20-20 (owner, 2026-12-18): Puzzle Challenge's puzzles. Last Man Standing: one frame, Wood with the Anchor in the spot and Lone Survivor; solved when only the Anchor stands and the frame banks the bronze score or more. `solution` is a line the W20-21 solver found (Assist controls: start_x, angle_deg, power, spin), and `held` how many of ten one-step nudges of its last throw still leave the pattern (docs/handoffs/W20-21.md); the physics suite replays every solution. Medals follow the release grade (miss 1080, clean 1200, sweet 1500, perfect 1800). Pattern Recognition's puzzles arrive with W20-25.",
+  "puzzles": [
+    {
+      "id": "puzzle.lms.1",
+      "family": "last_man_standing",
+      "name": "Spot 1",
+      "pattern": [
+        1
+      ],
+      "rack": {
+        "1": "pin.anchor"
+      },
+      "charms": [
+        "charm.lone_survivor"
+      ],
+      "frames": 1,
+      "medals": {
+        "bronze": 1000,
+        "silver": 1200,
+        "gold": 1500
+      },
+      "solution": [
+        {
+          "start_x": -0.7,
+          "angle_deg": 2.0,
+          "power": 1.0,
+          "spin": 0.0
+        },
+        {
+          "start_x": -0.8,
+          "angle_deg": 0.0,
+          "power": 0.6,
+          "spin": 0.5
+        }
+      ],
+      "held": 8,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the left · Leave only the Anchor, the head pin."
+      ]
+    },
+    {
+      "id": "puzzle.lms.2",
+      "family": "last_man_standing",
+      "name": "Spot 2",
+      "pattern": [
+        2
+      ],
+      "rack": {
+        "2": "pin.anchor"
+      },
+      "charms": [
+        "charm.lone_survivor"
+      ],
+      "frames": 1,
+      "medals": {
+        "bronze": 1000,
+        "silver": 1200,
+        "gold": 1500
+      },
+      "solution": [
+        {
+          "start_x": -0.4,
+          "angle_deg": 0.0,
+          "power": 0.6,
+          "spin": 1.0
+        },
+        {
+          "start_x": -0.8,
+          "angle_deg": 0.0,
+          "power": 0.6,
+          "spin": 0.0
+        }
+      ],
+      "held": 7,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the left · Leave only the Anchor, second row, left."
+      ]
+    },
+    {
+      "id": "puzzle.lms.3",
+      "family": "last_man_standing",
+      "name": "Spot 3",
+      "pattern": [
+        3
+      ],
+      "rack": {
+        "3": "pin.anchor"
+      },
+      "charms": [
+        "charm.lone_survivor"
+      ],
+      "frames": 1,
+      "medals": {
+        "bronze": 1000,
+        "silver": 1200,
+        "gold": 1500
+      },
+      "solution": [
+        {
+          "start_x": -0.3,
+          "angle_deg": 0.0,
+          "power": 1.0,
+          "spin": 0.0
+        },
+        {
+          "start_x": -0.8,
+          "angle_deg": 2.0,
+          "power": 0.6,
+          "spin": 0.5
+        }
+      ],
+      "held": 7,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the left · Leave only the Anchor, second row, right."
+      ]
+    },
+    {
+      "id": "puzzle.lms.4",
+      "family": "last_man_standing",
+      "name": "Spot 4",
+      "pattern": [
+        4
+      ],
+      "rack": {
+        "4": "pin.anchor"
+      },
+      "charms": [
+        "charm.lone_survivor"
+      ],
+      "frames": 1,
+      "medals": {
+        "bronze": 1000,
+        "silver": 1200,
+        "gold": 1500
+      },
+      "solution": [
+        {
+          "start_x": -0.4,
+          "angle_deg": 0.0,
+          "power": 0.6,
+          "spin": 1.0
+        },
+        {
+          "start_x": 0.8,
+          "angle_deg": 0.0,
+          "power": 0.6,
+          "spin": -1.0
+        }
+      ],
+      "held": 4,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the left · Leave only the Anchor, third row, left."
+      ]
+    },
+    {
+      "id": "puzzle.lms.5",
+      "family": "last_man_standing",
+      "name": "Spot 5",
+      "pattern": [
+        5
+      ],
+      "rack": {
+        "5": "pin.anchor"
+      },
+      "charms": [
+        "charm.lone_survivor"
+      ],
+      "frames": 1,
+      "medals": {
+        "bronze": 1000,
+        "silver": 1200,
+        "gold": 1500
+      },
+      "solution": [
+        {
+          "start_x": -0.6,
+          "angle_deg": 2.0,
+          "power": 0.6,
+          "spin": -0.5
+        },
+        {
+          "start_x": 0.7,
+          "angle_deg": -2.0,
+          "power": 1.0,
+          "spin": 0.0
+        }
+      ],
+      "held": 8,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the left · Leave only the Anchor, the middle pin."
+      ]
+    },
+    {
+      "id": "puzzle.lms.6",
+      "family": "last_man_standing",
+      "name": "Spot 6",
+      "pattern": [
+        6
+      ],
+      "rack": {
+        "6": "pin.anchor"
+      },
+      "charms": [
+        "charm.lone_survivor"
+      ],
+      "frames": 1,
+      "medals": {
+        "bronze": 1000,
+        "silver": 1200,
+        "gold": 1500
+      },
+      "solution": [
+        {
+          "start_x": -0.3,
+          "angle_deg": 0.0,
+          "power": 1.0,
+          "spin": 0.0
+        },
+        {
+          "start_x": 0.6,
+          "angle_deg": -2.0,
+          "power": 1.0,
+          "spin": 1.0
+        }
+      ],
+      "held": 5,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the left · Leave only the Anchor, third row, right."
+      ]
+    },
+    {
+      "id": "puzzle.lms.7",
+      "family": "last_man_standing",
+      "name": "Spot 7",
+      "pattern": [
+        7
+      ],
+      "rack": {
+        "7": "pin.anchor"
+      },
+      "charms": [
+        "charm.lone_survivor"
+      ],
+      "frames": 1,
+      "medals": {
+        "bronze": 1000,
+        "silver": 1200,
+        "gold": 1500
+      },
+      "solution": [
+        {
+          "start_x": 0.0,
+          "angle_deg": 0.0,
+          "power": 0.6,
+          "spin": 0.0
+        },
+        {
+          "start_x": 0.4,
+          "angle_deg": 0.0,
+          "power": 1.0,
+          "spin": 0.5
+        }
+      ],
+      "held": 10,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start in the middle · Leave only the Anchor, back left."
+      ]
+    },
+    {
+      "id": "puzzle.lms.8",
+      "family": "last_man_standing",
+      "name": "Spot 8",
+      "pattern": [
+        8
+      ],
+      "rack": {
+        "8": "pin.anchor"
+      },
+      "charms": [
+        "charm.lone_survivor"
+      ],
+      "frames": 1,
+      "medals": {
+        "bronze": 1000,
+        "silver": 1200,
+        "gold": 1500
+      },
+      "solution": [
+        {
+          "start_x": 0.8,
+          "angle_deg": -2.0,
+          "power": 0.6,
+          "spin": 1.0
+        },
+        {
+          "start_x": -0.7,
+          "angle_deg": 2.0,
+          "power": 1.0,
+          "spin": -1.0
+        }
+      ],
+      "held": 7,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the right · Leave only the Anchor, back row, left of centre."
+      ]
+    },
+    {
+      "id": "puzzle.lms.9",
+      "family": "last_man_standing",
+      "name": "Spot 9",
+      "pattern": [
+        9
+      ],
+      "rack": {
+        "9": "pin.anchor"
+      },
+      "charms": [
+        "charm.lone_survivor"
+      ],
+      "frames": 1,
+      "medals": {
+        "bronze": 1000,
+        "silver": 1200,
+        "gold": 1500
+      },
+      "solution": [
+        {
+          "start_x": 0.6,
+          "angle_deg": -2.0,
+          "power": 1.0,
+          "spin": 0.0
+        },
+        {
+          "start_x": 0.5,
+          "angle_deg": 0.0,
+          "power": 0.6,
+          "spin": -1.0
+        }
+      ],
+      "held": 6,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the right · Leave only the Anchor, back row, right of centre."
+      ]
+    },
+    {
+      "id": "puzzle.lms.10",
+      "family": "last_man_standing",
+      "name": "Spot 10",
+      "pattern": [
+        10
+      ],
+      "rack": {
+        "10": "pin.anchor"
+      },
+      "charms": [
+        "charm.lone_survivor"
+      ],
+      "frames": 1,
+      "medals": {
+        "bronze": 1000,
+        "silver": 1200,
+        "gold": 1500
+      },
+      "solution": [
+        {
+          "start_x": -0.6,
+          "angle_deg": 0.0,
+          "power": 0.7,
+          "spin": 0.0
+        },
+        {
+          "start_x": 0.11,
+          "angle_deg": 0.0,
+          "power": 0.7,
+          "spin": 0.0
+        }
+      ],
+      "held": 8,
+      "hint": [
+        "A Perfect strike scores 900.",
+        "Start on the left · Leave only the Anchor, back right."
+      ]
+    }
+  ]
+}

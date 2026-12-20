@@ -116,6 +116,9 @@ func _run() -> void:
 				await _screens("inspect")
 				await _focus_accept(lab.hud.badge)
 	_check(lab.state=="routes","Routes before shopping")
+	if lab.state!="routes":
+		quit(1)
+		return
 	await _screens("routes")
 	await _resume_board("routes")
 	await _press(lab,"Safe Lane")

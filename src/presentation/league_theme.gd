@@ -22,7 +22,10 @@ const CODE_FINISHES := {"lane_condition.inlay": "res://assets/leagues/royal/lane
 	"lane_condition.crowned": "res://assets/leagues/royal/lane_visual.lane_condition.crowned.tres",
 	# E18-C34: Spectral's, before its theme.
 	"lane_condition.mirror": "res://assets/leagues/spectral/lane_visual.lane_condition.mirror.tres",
-	"lane_condition.ghost_line": "res://assets/leagues/spectral/lane_visual.lane_condition.ghost_line.tres"}
+	"lane_condition.ghost_line": "res://assets/leagues/spectral/lane_visual.lane_condition.ghost_line.tres",
+	# E18-C41: Foundry's, before its theme.
+	"lane_condition.rolling_mill": "res://assets/leagues/foundry/lane_visual.lane_condition.rolling_mill.tres",
+	"lane_condition.slag_heap": "res://assets/leagues/foundry/lane_visual.lane_condition.slag_heap.tres"}
 
 var manifest: Dictionary = {}
 var stage_id := "" # the environment id on show
@@ -137,6 +140,28 @@ static func show_ghost_path(lane_world: Node3D, path: Array) -> bool:
 			var xs := PackedFloat32Array(path.slice(0, 26))
 			material.set_shader_parameter("ghost_x", xs)
 			material.set_shader_parameter("ghost_count", xs.size())
+			child.material_override = material
+			shown = true
+	return shown
+
+## E18-C41: the Slag Heap's lumps this match on a lane its finish dresses (a copy of the
+## finish per lane, sharing its shader). True when shown.
+static func show_slag(lane_world: Node3D, lumps: Array) -> bool:
+	var body := lane_world.get_node_or_null("Lane")
+	if body == null or lumps.is_empty():
+		return false
+	var shown := false
+	for child in body.get_children():
+		if child is MeshInstance3D and child.material_override is ShaderMaterial and String(child.get_meta("lane_visual", "")) == "lane_visual.lane_condition.slag_heap":
+			var material: ShaderMaterial = child.material_override.duplicate()
+			var xs := PackedFloat32Array()
+			var fs := PackedFloat32Array()
+			for lump in lumps.slice(0, 3):
+				xs.append(float(lump.x))
+				fs.append(float(lump.f))
+			material.set_shader_parameter("slag_x", xs)
+			material.set_shader_parameter("slag_f", fs)
+			material.set_shader_parameter("slag_count", xs.size())
 			child.material_override = material
 			shown = true
 	return shown

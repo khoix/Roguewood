@@ -29,6 +29,10 @@ extends SceneTree
 ## specialist weights and two Spectral builds (echo; order); SPECTRAL_MODEL shifts curves
 ## on the Mirror Line and repeats the last first roll on the Ghost Line. Every League's
 ## shop now offers Spectral's items once unlocked, so the other Leagues' numbers move.
+## E18-C41 (W20-3): FOUNDRY_MODEL says how Foundry's lanes and Heavy Set shift the
+## model, from the physics measured in handoffs/E18-C41.md (only when they are in play,
+## so no other League's numbers move); Brittle Rack cracks pins through the run
+## inventory and Blast Doors reads the report's direct hits, as the lab does.
 ## KIT-1 (W18-7): `--kit=<kit id>` starts every attempt with that kit, from any live
 ## League (ContentSet.find_kit), for `qa.py kits`' kit and League pairings.
 ## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon|salvage|royal|spectral] [--profile=average] [--kit=kit.neon]
@@ -174,6 +178,14 @@ const SPECTRAL_SHARED := ["strike_chain", "house_only", "random_buyer"]
 ## ball to the last line this match (a first roll after a strike strikes more often,
 ## after a miss less often; the match's first roll has no line).
 const SPECTRAL_MODEL := {"mirror_curve_scale": 0.0, "ghost_follow": 0.05}
+## How Foundry's lanes and rules shift the ordinary-player model (synthetic, from the
+## physics measured in handoffs/E18-C41.md): the Rolling Mill halves a straight ball's
+## strikes (a curve hops the grooves); the Slag Heap halves a straight ball's strikes
+## and costs a curve a sixth (one in six crossed a lump); Heavy Set leaves a House-weight
+## ball 0.45 of its strikes and a heavy one 0.65; under Blast Doors the ball itself fells
+## two pins of a roll, three about one roll in three (the rest fall to other pins).
+const FOUNDRY_MODEL := {"mill_straight_scale": 0.5, "slag_straight_scale": 0.5, "slag_curve_scale": 0.85,
+	"heavy_set_scale": 0.45, "heavy_set_heavy_scale": 0.65, "blast_direct": 2, "blast_third": 0.3}
 const SPECTRAL_GATES := ["gate.hush_cleared", "gate.winter_widow_cleared", "gate.wisp_cleared", "gate.spectral_champion_cleared", "gate.spectral_champion"]
 
 ## P1. A probe buys its specified cards and build pieces, then fills from the
@@ -401,6 +413,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 		var match_frame := 0
 		var keep := ""
 		var ghost := 0 # the Ghost Line's last first roll this match: 1 a strike, -1 not, 0 none yet
+		var banks: Array = [] # E18-C42: this match's banked frames, as the lab's match_points
 		while not league.match_over():
 			match_frame += 1
 			deck.start_frame(keep)
@@ -432,17 +445,19 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 					break
 			var built := Builder.build(RivalRules.frame_loadout(league.rules(), run.loadout(), run.item), catalogue, reports, {}, RivalRules.frame_context(league.rules(), {"match_frame": match_frame, "strike_streak": run.strike_streak,
 				"match_score": league.match_score, "match_target": league.target(), "rival_rules": league.rules().duplicate(),
-				"sold_count": run.ledger.filter(func(row): return row.kind == "sale").size(), "money": run.money}))
+				"sold_count": run.ledger.filter(func(row): return row.kind == "sale").size(), "money": run.money,
+				"match_banks": banks.duplicate(), "match_kind": String(league.current_match().get("kind", "")), "floor_used": run.floor_used})) # E18-C42
 			var result := Rules.resolve(built.frame)
 			if not result.ok:
 				push_error("slice sim frame refused: %s" % str(result.errors))
 				return
 			run.credit_frame(RivalRules.paid(league.rules(), result).result, built.frame)
-			run.apply_frame(result, built.frame)
+			run.apply_frame(result, built.frame, RivalRules.crack_chance(league.rules())) # E18-C41: Brittle Rack
 			var banked: int = RivalRules.bank(league.rules(), result).score
 			var dkey := "D%d" % league.division_number()
 			stats.best_frame_by_division[dkey] = stats.best_frame_by_division.get(dkey, []) + [banked]
 			league.record_frame(banked)
+			banks.append(maxi(banked, 0))
 			if stats.has("play"):
 				stats.play[result.category] += 1
 				stats.play.retriggers += int(result.retriggers)
@@ -566,6 +581,12 @@ static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, b
 			chance += ROYAL_MODEL.crowned_strike * (0.5 if ball in ROYAL_MODEL.straight_balls and not curved else 1.0)
 		if lane == Lane.GHOST_LINE:
 			chance += SPECTRAL_MODEL.ghost_follow * ghost
+		if lane == Lane.ROLLING_MILL and not curved: # E18-C41: Foundry's lanes and Heavy Set
+			chance *= FOUNDRY_MODEL.mill_straight_scale
+		if lane == Lane.SLAG_HEAP:
+			chance *= FOUNDRY_MODEL.slag_curve_scale if curved else FOUNDRY_MODEL.slag_straight_scale
+		if "boss_rule.heavy_set" in rules:
+			chance *= FOUNDRY_MODEL.heavy_set_heavy_scale if ball in SALVAGE_MODEL.heavy_balls else FOUNDRY_MODEL.heavy_set_scale
 		if ball == "ball.hook" and curved and rng.randf() < HOOK_OVERCURVE:
 			return order.slice(0, rng.randi_range(3, 6))
 		if plan == "strike" and rng.randf() < chance:
@@ -583,9 +604,12 @@ static func _anchor(run, position: int) -> int:
 static func _report(roll_index: int, fallen: Array, racked: Array, ball: String, spin: float, rng: RandomNumberGenerator, rules: Array = []) -> Dictionary:
 	var id := "sim-%d-%d" % [roll_index, fallen.size()]
 	var knockdowns: Array = []
+	var direct := 1
+	if "boss_rule.blast_doors" in rules: # E18-C41: the ball's own hits, as measured
+		direct = int(FOUNDRY_MODEL.blast_direct) + (1 if rng.randf() < float(FOUNDRY_MODEL.blast_third) else 0)
 	for i in fallen.size():
-		knockdowns.append({"position": fallen[i], "sequence": i + 1, "tick": 100 + i, "cause": "ball" if i == 0 else "pin",
-			"source_position": 0 if i == 0 else fallen[0], "chain_depth": 1 if i == 0 else 2, "reason": "tilt"})
+		knockdowns.append({"position": fallen[i], "sequence": i + 1, "tick": 100 + i, "cause": "ball" if i < direct else "pin",
+			"source_position": 0 if i < direct else fallen[0], "chain_depth": 1 if i < direct else 2, "reason": "tilt"})
 	var accuracy: String = profile.grades[rng.randi_range(0, profile.grades.size() - 1)]
 	if "boss_rule.strobe" in rules: # one step worse under Strobe
 		accuracy = GRADE_ORDER[maxi(GRADE_ORDER.find(accuracy) - 1, 0)]

@@ -16,9 +16,10 @@ static func portrait(id: String, state: String) -> Texture2D:
 	var kept: Texture2D = _textures[key].get_ref() if _textures.has(key) else null
 	if kept == null:
 		var atlas := AtlasTexture.new()
+		# W19-13f (Astra's Web trim): a Web export carries the sheet baked at 320-pixel
+		# cells; it keeps the source's size so the cells and hand-trimmed regions hold.
 		var web_sheet := preload("res://src/platform/web_art.gd").preview(data.source)
 		if web_sheet != null:
-			# Preserve cell coordinates, including the hand-trimmed regions.
 			web_sheet.set_size_override(Vector2i(1536, 1024))
 			atlas.atlas = web_sheet
 		else:

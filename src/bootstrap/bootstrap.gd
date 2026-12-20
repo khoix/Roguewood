@@ -32,7 +32,12 @@ const TopScores = preload("res://src/clubhouse/top_scores.gd")
 const AboutPage = preload("res://src/bootstrap/about_page.gd")
 ## UI-13: the tutorial's practice lane always deals the same cards.
 const TUTORIAL_SEED := 7
+## W19-13e (Astra's P2 puzzle): Leave One Standing's daily best, beside the saves.
 const PUZZLE_RECORD := "anchor_puzzle.cfg"
+const Puzzles = preload("res://src/rules/puzzles.gd") # W20-20: the puzzles' data
+const PuzzleMenu = preload("res://src/presentation/puzzle_menu.gd") # W20-22
+const ScoreLog = preload("res://src/rules/score_log.gd")
+const PUZZLE_LINE := "One frame · Leave only the Anchor standing." # W19-13h: the board's line on its card
 ## Every new run in the real game gets its own random seed and the next run number
 ## from the Career (owner, 2026-11-19: before, every run entered from the board was
 ## run 1 with seed 1, so every player saw the same shops and draws). The seed is
@@ -59,6 +64,8 @@ var panel: VBoxContainer
 ## bar, in place of a row of session buttons. Its sheet lists the entries; more can
 ## join through add_menu_entry.
 var menu_button: Button
+var retry_button: Button # W20-22: a puzzle's Retry, beside the menu
+var puzzle_select: Button # W20-22: the session menu's way back to the puzzles
 var session_menu: Control
 var menu_list: VBoxContainer
 var resume: Button
@@ -140,9 +147,11 @@ var league_sets: Array = [] # content set behind each League choice
 ## Owner, 2026-12-06: Leagues still to come show on the board's carousel as
 ## "Coming Soon" cards after the live ones; none can be entered. A League that goes
 ## live moves from here to `league_sets`.
-const PENDING_LEAGUES := [["foundry", "Foundry League"]]
+const PENDING_LEAGUES := [["foundry", "Foundry League"], ["nature", "Nature League"]] # Nature: owner, 2026-12-17
 var pending_cards: Array = [] # [look, name] shown after the live Leagues
-var _pending_card := -1 # Index of a coming League or a game mode on the board
+var _pending_card := -1 # the carousel's index while a pending card (or Puzzle Challenge) is in the middle
+var puzzle_menu: Control # W20-22: Puzzle Challenge's menu, while it is up
+var puzzle_card := false # W19-13h: Puzzle Challenge's card follows the Leagues on the carousel
 ## The Clubhouse (E16): the home screen; its League Board holds the panel below.
 var clubhouse: Clubhouse
 ## UI-7: the title screen over the Clubhouse when the game starts (null when the
@@ -290,6 +299,7 @@ func _ready() -> void:
 	league.hide()
 	carousel = LeagueCarousel.new()
 	play_box.add_child(carousel)
+	puzzle_card = content.id in ContentSet.LEAGUES
 	clubhouse.keep_cards = carousel # the grade leaves the cards in their own colours
 	carousel.room_changed.connect(func(color): clubhouse.set_room(color))
 	carousel.chosen.connect(func(index):
@@ -454,7 +464,7 @@ func _start_session() -> void:
 		open_tour()
 		return
 	if on_puzzle_card():
-		start_puzzle()
+		_show_puzzle_menu() # W20-22: the challenge first, then its loading screen
 		return
 	if _offer_tutorial():
 		start_tutorial(true)
@@ -475,14 +485,32 @@ func start_practice() -> void:
 	content = ContentSet.load_set("practice")
 	_begin_attempt(1)
 
-## A fresh copy of Practice keeps the puzzle off the League's save and Career.
-func start_puzzle() -> void:
+## W19-13e (Astra's P2, review item 7): Leave One Standing, on a fresh copy of
+## Practice, so the puzzle never touches the League's save. W20-20: the puzzle (its
+## rack, Charms and frames) comes from content/puzzles/puzzles.json, and a solve's
+## medal is the one thing it gives the Career (record_puzzle_medal).
+## W20-22 (owner, 2026-12-18: the selection menu "needs to be before the loading
+## screen, not after"): Play Puzzle opens the Puzzle Challenge menu (type, then
+## challenge); the pick starts its puzzle here, behind the loading screen. Retry
+## starts it again at once, with no loading screen.
+func start_puzzle(puzzle_id: String = Puzzles.FIRST) -> void:
+	var puzzle := Puzzles.find(puzzle_id)
+	if puzzle.is_empty():
+		push_error("Unknown puzzle: " + puzzle_id)
+		return
 	if content.id not in ["tutorial", "practice"]: _tutorial_return = content.id
 	content = ContentSet.load_set("practice")
 	content.puzzle_record = store.directory.path_join(PUZZLE_RECORD)
-	content.kits[0].pins[9] = "pin.anchor"
-	content.divisions[0].frames_per_match = 1
+	content.puzzle = puzzle
+	content.kits[0].pins = Puzzles.pins(puzzle)
+	content.divisions[0].frames_per_match = int(puzzle.frames)
 	_begin_attempt(1)
+
+## W20-20: a solved puzzle's medal and score, kept in the Career (so Export Player
+## Data carries them). The lab itself plays on a throwaway Career.
+func record_puzzle_medal(puzzle_id: String, medal: String, score: int) -> void:
+	if CareerProfile.record_puzzle(career, puzzle_id, medal, score):
+		_save_career()
 
 ## Plays the tutorial on its practice lane. first_run: it was the player's first
 ## Enter League, so its last step (and Skip) go on to the chosen League.
@@ -549,6 +577,17 @@ func _build_session_menu() -> void:
 	menu_button.pressed.connect(open_menu)
 	menu_button.hide()
 	add_child(menu_button)
+	# W20-22 (owner, 2026-12-18: "Both puzzle modes need a quick access minimal
+	# 'Retry' button during gameplay to restart the puzzle"): beside the menu, a
+	# puzzle's own; one tap starts the try again (no question: a puzzle keeps nothing).
+	retry_button = Button.new()
+	retry_button.name = "PuzzleRetry"
+	retry_button.tooltip_text = "Retry"
+	_draw_retry(retry_button)
+	retry_button.pressed.connect(retry_puzzle)
+	retry_button.hide()
+	add_child(retry_button)
+	menu_button.visibility_changed.connect(func(): retry_button.visible = menu_button.visible and content.has("puzzle_record"))
 	session_menu = Control.new()
 	session_menu.name = "SessionMenuSheet"
 	session_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -590,6 +629,11 @@ func _build_session_menu() -> void:
 	# (Restart's button no longer changes to "Press Again"); Cancel leaves the menu open.
 	back = add_menu_entry("Clubhouse", "BackToMenu", func(): pass, false)
 	back.pressed.connect(ask_leave_run)
+	# W20-22 play notes (owner, 2026-12-18: "There no menu option to go back to the
+	# puzzle selection"): in a puzzle, back to Puzzle Challenge's menu, on its type.
+	puzzle_select = add_menu_entry("Puzzle Select", "PuzzleSelect", func(): pass, false)
+	puzzle_select.pressed.connect(back_to_puzzle_select)
+	puzzle_select.hide()
 	reset = add_menu_entry("Restart Run", "ResetSession", func(): pass, false)
 	reset.pressed.connect(ask_restart_run)
 	settings_list = VBoxContainer.new()
@@ -668,6 +712,21 @@ func graphics() -> Node:
 	return get_node("/root/Graphics")
 
 ## Three drawn bars on a menu button.
+## A circling arrow: Retry.
+static func _draw_retry(button: Button) -> void:
+	button.draw.connect(func():
+		var c := button.size * 0.5
+		var r := minf(button.size.x, button.size.y) * 0.24
+		button.draw_arc(c, r, deg_to_rad(-60.0), deg_to_rad(230.0), 24, UiTheme.IVORY, 4.0)
+		var tip := c + Vector2(cos(deg_to_rad(-60.0)), sin(deg_to_rad(-60.0))) * r
+		button.draw_colored_polygon(PackedVector2Array([tip + Vector2(-7, -5), tip + Vector2(6, -6), tip + Vector2(1, 7)]), UiTheme.IVORY))
+
+## W20-22: Retry, the puzzle again from its first roll.
+func retry_puzzle() -> void:
+	if lab == null or not content.has("puzzle_record") or loading_shown(): return
+	close_menu()
+	_start_session()
+
 static func _draw_bars(button: Button) -> void:
 	button.draw.connect(func():
 		var w := button.size.x
@@ -1122,6 +1181,7 @@ func add_menu_entry(label: String, node_name: String, action: Callable, closes: 
 func open_menu() -> void:
 	if screen != "session": return
 	reset.text = "Restart Tour" if content.has("tour") else ("Restart Puzzle" if content.has("puzzle_record") else "Restart Run")
+	puzzle_select.visible = content.has("puzzle_record")
 	settings_list.hide()
 	menu_list.show()
 	session_menu.show()
@@ -1173,6 +1233,10 @@ func _place_menu() -> void:
 	var rect := MatchPanels.menu_rect(size)
 	menu_button.position = rect.position
 	menu_button.size = rect.size
+	if retry_button != null:
+		retry_button.theme = menu_button.theme
+		retry_button.size = rect.size
+		retry_button.position = rect.position - Vector2(rect.size.x + 8.0, 0.0)
 	if club_menu_button != null:
 		club_menu_button.size = Vector2(56, 56)
 		club_menu_button.position = Vector2(size.x - 16.0 - 56.0, 16.0)
@@ -1350,8 +1414,10 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}, shared: Dictionary = {
 		_begin_attempt(int(session.attempt) + 1 if shared.is_empty() else 1, {}, shared), CONNECT_DEFERRED)
 	lab.menu_requested.connect(func(): exit_to_clubhouse(true), CONNECT_DEFERRED) # the result sheet (UI-46: it fades)
 	lab.frame_scored.connect(_on_frame_scored)
+	if lab.content.has("puzzle_record"):
+		lab.ready.connect(func(): lab.puzzle.solved.connect(record_puzzle_medal), CONNECT_ONE_SHOT) # W20-20
 	lab.money_changed.connect(func(money): session.money = money)
-	lab.chrome = [menu_button]
+	lab.chrome = [menu_button, retry_button]
 	add_child(lab)
 	move_child(lab, 0)
 	if not content.has("tour") and scores != null and content.id in ContentSet.LEAGUES and not lab.division.practice:
@@ -1375,8 +1441,52 @@ func _start_run_music() -> void:
 	if not key.is_empty(): music_fetch.want(key, true)
 	if theme != null and content.id in LOADING_SETS:
 		for later in ["championship", "awards"]: music_fetch.want(later)
-	if content.id in LOADING_SETS and (OS.has_feature("web") or loading_always):
-		_show_loading(key)
+	var puzzle_opens: bool = content.has("puzzle_record") and not content.get("puzzle_started", false)
+	if content.has("puzzle_record"): content.puzzle_started = true # W20-22: Retry skips it
+	if (content.id in LOADING_SETS or puzzle_opens) and (OS.has_feature("web") or loading_always):
+		_show_loading(key) # W19-13h: Puzzle Challenge behind its own, in its card's crimson
+
+## W20-22: the Puzzle Challenge menu, over the Clubhouse; a pick starts the puzzle,
+## Back from its first page closes it.
+func _show_puzzle_menu() -> void:
+	if puzzle_menu != null and is_instance_valid(puzzle_menu): puzzle_menu.queue_free()
+	var layer: CanvasLayer = get_node_or_null("PuzzleMenuLayer")
+	if layer == null:
+		layer = CanvasLayer.new()
+		layer.name = "PuzzleMenuLayer"
+		layer.layer = 39 # under the loading screen, over the run
+		add_child(layer)
+	puzzle_menu = PuzzleMenu.new()
+	puzzle_menu.records = career.get("puzzles", {})
+	puzzle_menu.unlocked = career.get("unlocked", [])
+	puzzle_menu.catalogue = content.catalogue
+	puzzle_menu.reduced = bool(throw_settings.get("reduced_motion", false))
+	layer.add_child(puzzle_menu)
+	puzzle_menu.chosen.connect(func(id):
+		_close_puzzle_menu()
+		start_puzzle(id), CONNECT_DEFERRED)
+	puzzle_menu.left.connect(func():
+		_close_puzzle_menu()
+		enter.grab_focus(), CONNECT_DEFERRED)
+	club_menu_button.hide()
+
+## W20-22: leave the puzzle (it keeps nothing to save) for Puzzle Challenge's menu,
+## on the page of the puzzle just played.
+func back_to_puzzle_select() -> void:
+	if not content.has("puzzle_record"): return
+	var family := String(content.get("puzzle", {}).get("family", ""))
+	var spot := String(content.get("puzzle", {}).get("id", ""))
+	close_menu()
+	exit_to_clubhouse()
+	_show_puzzle_menu()
+	puzzle_menu.open("lms" if family == "last_man_standing" else "pattern" if family == "pattern" else "types")
+	var tile: Button = puzzle_menu.tiles_box.find_child("Spot" + spot.get_slice(".", 2), true, false) if family == "last_man_standing" else null
+	if tile != null: tile.grab_focus()
+
+func _close_puzzle_menu() -> void:
+	if puzzle_menu != null and is_instance_valid(puzzle_menu): puzzle_menu.queue_free()
+	puzzle_menu = null
+	if screen == "menu": club_menu_button.show()
 
 ## The run's tracks are fetched on the Web: one arriving starts or swaps the music.
 func _on_track_arrived(_key: String) -> void:
@@ -1396,10 +1506,15 @@ func _show_loading(key: String) -> void:
 		loading_layer.layer = 40 # over the run's views, under the exit curtain
 		add_child(loading_layer)
 	loading = LeagueLoading.new()
-	loading.look = look
-	loading.league_name = String(content.get("name", "House League"))
-	loading.room = _card_art("res://assets/leagues/%s/backdrop.league.%s.division_01.tres" % [look, look], ROOM_SIDE)
-	loading.trophy = _card_art("res://assets/clubhouse/trophy.%s.png" % look, TROPHY_SIDE)
+	if content.has("puzzle_record"):
+		loading.look = "puzzle"
+		loading.league_name = "Puzzle Challenge"
+		loading.trophy = load("res://assets/items/pins/anchor-card.tres") # the Anchor in its place; the crimson felt for a room
+	else:
+		loading.look = look
+		loading.league_name = String(content.get("name", "House League"))
+		loading.room = _card_art("res://assets/leagues/%s/backdrop.league.%s.division_01.tres" % [look, look], ROOM_SIDE)
+		loading.trophy = _card_art("res://assets/clubhouse/trophy.%s.png" % look, TROPHY_SIDE)
 	loading.reduced = bool(throw_settings.get("reduced_motion", false))
 	loading_layer.add_child(loading)
 	loading.play_now.connect(func(): _reveal("play_now"))
@@ -1493,6 +1608,7 @@ func _on_frame_scored(scored: Dictionary) -> void:
 func exit_to_clubhouse(slow: bool = false) -> void:
 	if exiting:
 		return
+	_close_puzzle_menu()
 	if lab == null:
 		_show_menu()
 		return
@@ -1576,7 +1692,7 @@ func _show_menu(turned: bool = false) -> void:
 		if on_tour_card():
 			details.text = "Three matches per leg · One shop" if resume_tour or _tour_unlocked() else "Reach Division 4 in any League"
 		else:
-			details.text = "One frame · Leave only the Anchor standing."
+			details.text = PUZZLE_LINE
 	elif _pending_card >= 0:
 		details.text = "The %s is coming soon." % pending_cards[_pending_card - league_sets.size()][1]
 		enter.disabled = true
@@ -1644,16 +1760,22 @@ func _refresh_carousel() -> void:
 	for card in pending_cards:
 		list.append({"name": card[1], "look": card[0], "subtitle": "", "locked": false, "pending": true,
 			"trophy": _card_art("res://assets/clubhouse/trophy.house.png", TROPHY_SIDE), "room": null})
-	if content.id in ContentSet.LEAGUES:
-		list.append({"name":"Puzzle Challenge", "look":"puzzle", "numeral":"", "locked":false, "room":null,
-			"subtitle":"Leave one standing", "trophy":load("res://assets/items/pins/anchor-card.tres")})
-		var best := int(career.get("endless",{}).get("leg",0))
-		var subtitle := "Best leg %d"%best if best>0 else "New tour"
+	if puzzle_card:
+		var best: int = Puzzles.best_today(store.directory.path_join(PUZZLE_RECORD))
+		list.append({"name": "Puzzle Challenge", "look": "puzzle", "numeral": "", "locked": false, "room": null,
+			"subtitle": "Best today %s" % ScoreLog._n(best) if best > 0 else "Goal %s" % ScoreLog._n(Puzzles.goal(Puzzles.find(Puzzles.FIRST))),
+			"trophy": load("res://assets/items/pins/anchor-card.tres")})
+		var tour_best := int(career.get("endless",{}).get("leg",0))
+		var subtitle := "Best leg %d"%tour_best if tour_best>0 else "New tour"
 		if store.exists("endless"): subtitle = "In progress"
 		elif not _tour_unlocked(): subtitle = "Locked"
 		list.append({"name":"Endless Tour", "look":"endless", "numeral":"", "locked":subtitle=="Locked", "room":null,
 			"subtitle":subtitle, "trophy":_card_art("res://assets/clubhouse/trophy.house_campaign.png", TROPHY_SIDE)})
 	carousel.set_leagues(list, _pending_card if _pending_card >= 0 else league.selected)
+
+## W19-13h: Puzzle Challenge's card is in the carousel's middle.
+func on_puzzle_card() -> bool:
+	return puzzle_card and _pending_card == league_sets.size() + pending_cards.size()
 
 ## PERF-8 (the owner's phone log, 2026-12-06: the browser lost the game's graphics
 ## three times in one run): the cards draw each League's trophy and room a few
@@ -1665,6 +1787,7 @@ const ROOM_SIDE := 768
 static var _card_copies := {}
 static func _card_art(path: String, side: int) -> Texture2D:
 	if _card_copies.has(path): return _card_copies[path]
+	# W19-13f: a Web export carries the carousel's room and trophy baked small.
 	var preview := preload("res://src/platform/web_art.gd").preview(path)
 	if preview != null:
 		_card_copies[path] = preview
@@ -1755,9 +1878,6 @@ func _reveal_mode_action() -> void:
 	if not enter.is_visible_in_tree(): return
 	var page: ScrollContainer = clubhouse.pages.board.get_parent()
 	page.ensure_control_visible(enter)
-
-func on_puzzle_card() -> bool:
-	return content.id in ContentSet.LEAGUES and _pending_card == league_sets.size()+pending_cards.size()
 
 func on_tour_card() -> bool:
 	return content.id in ContentSet.LEAGUES and _pending_card == league_sets.size()+pending_cards.size()+1

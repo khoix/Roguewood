@@ -7,6 +7,7 @@ extends Control
 const RivalArt = preload("res://src/presentation/rival_art.gd")
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const ItemArt = preload("res://src/presentation/item_assets.gd")
+const ScorePanel = preload("res://src/presentation/score_panel.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
 signal intro_done
 signal endless_pressed
@@ -814,15 +815,17 @@ func _build_sections(sections: Dictionary, won: bool) -> void:
 	tiles.add_theme_constant_override("separation", 8)
 	result_view.add_child(tiles)
 	var recap: Dictionary = sections.get("recap", {})
-	var stats: Array = sections.get("stats", [])
-	for stat in stats:
+	for stat in sections.get("stats", []):
 		if stat[1] == "Total" and not recap.is_empty():
-			var details := _stat_button(tiles, "Breakdown", "%s\nBreakdown" % stat[0])
+			var details := _tile_button(String(stat[0]), "Breakdown")
+			tiles.add_child(details)
 			details.accessibility_name = "Total %s. Score breakdown" % stat[0]
 			details.pressed.connect(_show_breakdown.bind(recap, details))
 		elif stat[1] == "Run" and not scores_label.is_empty():
-			scores_button = _stat_button(tiles, "ResultScores", scores_label)
+			scores_button = _tile_button(scores_label, "Scores")
+			scores_button.name = "ResultScores"
 			scores_button.pressed.connect(func(): scores_pressed.emit())
+			tiles.add_child(scores_button)
 		else:
 			tiles.add_child(_tile(String(stat[0]), String(stat[1])))
 	# UI-40 (owner, 2026-11-23): what was kept and the goals are on the award page.
@@ -986,81 +989,289 @@ func _tile(value: String, caption: String) -> Control:
 	box.add_child(label)
 	return tile
 
-func _stat_button(parent: Control, node_name: String, title: String) -> Button:
+## W19-13d (Astra's P2 recap; owner, 2026-12-17: adopted with a style/layout check):
+## the Total tile opens the run's Breakdown. The whole tile is the button: the tile's
+## look, with a brass caption and edge to show it opens, and a brass edge on focus.
+func _tile_button(value: String, caption: String) -> Button:
 	var button := Button.new()
-	button.name = node_name
-	button.text = title
+	button.name = "Breakdown"
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 18)
-	parent.add_child(button)
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var normal := _flat(Color("16242b"), Color(UiTheme.BRASS, 0.55))
+	var lit := _flat(Color("1d3038"), UiTheme.BRASS)
+	for key in ["normal", "disabled"]:
+		button.add_theme_stylebox_override(key, normal)
+	for key in ["hover", "pressed", "hover_pressed", "focus"]:
+		button.add_theme_stylebox_override(key, lit)
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 0)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	button.add_child(box)
+	var number := _text(value, 26, UiTheme.IVORY)
+	number.name = "Value"
+	box.add_child(number)
+	box.add_child(_text(caption, 15, UiTheme.BRASS))
 	return button
 
-## A second side of the result sheet keeps the main sheet and its matches the
-## same height. Return to the same position, even after scrolling across a League.
+## The Breakdown, a second side of the result sheet (so the sheet and its matches keep
+## their height), drawn as the score review is: the RUN plaque joined to its pill and
+## the run's points on the brass plate; the biggest gains in an inset, each with its
+## art, its points and its share of the run; and, when two Charms' order mattered, the
+## pair by slot with the score as played and as swapped on brass plates. Back returns
+## to the same place on the sheet.
+const BREAKDOWN_WIDTH := 520.0
+const CAPTION := Color(0.957, 0.902, 0.804, 0.62) # ivory, quiet (the rack stats' caption)
+const PLATE_INK := Color("1c140a")
+const DARK := Color(0.03, 0.05, 0.07, 0.7)
+
 func _show_breakdown(recap: Dictionary, trigger: Button) -> void:
 	var overview: Control = result.get_child(0)
 	overview.hide()
+	var scroll := ScrollContainer.new()
+	scroll.name = "RunBreakdown"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	result.add_child(scroll)
 	var page := VBoxContainer.new()
-	page.name = "RunBreakdown"
-	page.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	page.custom_minimum_size.x = 450
+	page.name = "Page"
 	page.alignment = BoxContainer.ALIGNMENT_CENTER
-	page.add_theme_constant_override("separation", 8)
-	result.add_child(page)
-	var title := _label(page, "BreakdownTitle", 28)
-	title.text = "Biggest gains"
-	title.add_theme_color_override("font_color", UiTheme.BRASS)
-	var tally := _label(page, "BreakdownTotal", 20)
-	tally.text = "%d points this run" % recap.total if int(recap.first) == 1 else "%d points since frame %d" % [recap.total, recap.first]
-	for gain in recap.gains:
-		_gain_row(page, gain, "+%d" % gain.points)
-	if recap.gains.is_empty():
-		_label(page, "Empty", 18).text = "No points banked."
-	else:
-		_label(page, "Credit", 16).text = "Each repeat counts toward the item that scored."
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_theme_constant_override("separation", 14)
+	scroll.add_child(page)
 	var order: Dictionary = recap.order
+	var wide := size.x > size.y and not order.is_empty()
+	# Turning the screen while it is open lays the page out again for the new shape.
+	scroll.resized.connect(func():
+		if is_instance_valid(scroll) and not scroll.is_queued_for_deletion() and (size.x > size.y and not order.is_empty()) != wide:
+			result.remove_child(scroll) # the new page keeps the name RunBreakdown
+			scroll.queue_free()
+			_show_breakdown(recap, trigger), CONNECT_DEFERRED)
+	_breakdown_head(page, recap)
+	var columns: BoxContainer = HBoxContainer.new() if wide else VBoxContainer.new()
+	columns.name = "Columns"
+	columns.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	columns.add_theme_constant_override("separation", 28 if wide else 14)
+	page.add_child(columns)
+	var width := minf(BREAKDOWN_WIDTH, maxf(result.size.x - 48.0, 280.0))
+	var gains := _breakdown_column(columns, "GainsColumn", width)
+	_breakdown_section(gains, "Biggest gains")
+	var list := PanelContainer.new()
+	list.name = "Gains"
+	list.add_theme_stylebox_override("panel", ScorePanel.inset_style(10.0))
+	gains.add_child(list)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 10)
+	list.add_child(rows)
+	for i in recap.gains.size():
+		_gain_row(rows, recap.gains[i], i + 1, int(recap.total))
+	if recap.gains.is_empty():
+		_breakdown_caption(rows, "No points banked.")
+	else:
+		_breakdown_caption(gains, "Each repeat counts toward the item that scored.")
 	if not order.is_empty():
-		var heading := _label(page, "CharmOrder", 22)
-		heading.text = "Frame %d  ·  Charm order" % order.frame
-		heading.add_theme_color_override("font_color", UiTheme.BRASS)
-		for entry in order.slots:
-			_gain_row(page, entry, "%s%s Mult" % [entry.op, String.num(entry.amount, 2).trim_suffix(".0")], "Slot %d" % entry.slot)
-		var comparison := HBoxContainer.new()
-		comparison.add_theme_constant_override("separation", 8)
-		page.add_child(comparison)
-		comparison.add_child(_fact("%d" % order.banked, "Played"))
-		comparison.add_child(_fact("%d" % order.swapped, "Swapped"))
-		comparison.add_child(_fact("%+d" % (order.swapped - order.banked), "If swapped"))
-	_label(page, "OrderTip", 17).text = "×Mult also multiplies earlier +Mult bonuses."
+		_charm_order(_breakdown_column(columns, "OrderColumn", width), order)
 	var back := _button(page, "BackToResults", "Back to Results", func():
-		page.queue_free()
+		scroll.queue_free()
 		overview.show()
 		trigger.grab_focus()
 		_fit_result())
-	back.custom_minimum_size.y = 52
+	back.custom_minimum_size.y = 56
 	back.grab_focus()
 
-func _gain_row(parent: Control, entry: Dictionary, amount: String, slot: String = "") -> void:
-	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _flat(Color("16242b"), Color("2f474f")))
-	parent.add_child(card)
+func _breakdown_column(parent: Control, node_name: String, width: float) -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.name = node_name
+	column.custom_minimum_size.x = width
+	column.add_theme_constant_override("separation", 10)
+	parent.add_child(column)
+	return column
+
+## "RUN" on the dark plaque joined to "BREAKDOWN" on an ivory pill, and the points
+## banked on the brass plate (since the first frame the recap saw, for an older save).
+func _breakdown_head(parent: Control, recap: Dictionary) -> void:
+	var head := HBoxContainer.new()
+	head.name = "BreakdownHead"
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
+	head.add_theme_constant_override("separation", 14)
+	parent.add_child(head)
+	var joined := HBoxContainer.new()
+	joined.add_theme_constant_override("separation", 0)
+	head.add_child(joined)
+	var plaque := ScorePanel._title_pill("RunPlaque", DARK, true)
+	plaque.add_child(_text("RUN", 20, UiTheme.BRASS))
+	joined.add_child(plaque)
+	var pill := ScorePanel._title_pill("BreakdownPill", UiTheme.IVORY, false)
+	pill.add_child(_text("BREAKDOWN", 20, Color(0.05, 0.06, 0.08)))
+	joined.add_child(pill)
+	var plate := PanelContainer.new()
+	plate.name = "TotalPlate"
+	plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	plate.add_theme_stylebox_override("panel", ScorePanel.plate_style())
+	head.add_child(plate)
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 6)
+	plate.add_child(line)
+	var total := _text(str(int(recap.total)), 26, PLATE_INK)
+	total.name = "BreakdownTotal"
+	line.add_child(total)
+	var unit := _text("PTS" if int(recap.first) <= 1 else "PTS SINCE FRAME %d" % int(recap.first), 14, Color(PLATE_INK, 0.75))
+	unit.name = "TotalUnit"
+	unit.size_flags_vertical = Control.SIZE_SHRINK_END
+	line.add_child(unit)
+
+## One gain: its rank on a dark chip, the item's art (a card icon for a base), its
+## name, the points it added and, under them, its share of the run as a bar.
+func _gain_row(parent: Control, entry: Dictionary, rank: int, total: int) -> void:
+	var holder := VBoxContainer.new()
+	holder.name = "Gain%d" % rank
+	holder.add_theme_constant_override("separation", 4)
+	parent.add_child(holder)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	card.add_child(row)
-	if not slot.is_empty():
-		var badge := _bar_label(row, "Slot", 16, UiTheme.BRASS)
-		badge.text = slot
-	var icon := _reward(row)
-	icon.texture = ItemArt.slot(entry.id, "icon")
-	icon.visible = icon.texture != null
-	var item := _bar_label(row, "Source", 20, UiTheme.IVORY)
-	item.text = entry.name
-	item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	item.clip_text = true
-	item.resized.connect(_fit_value.bind(item, 20))
-	var score := _bar_label(row, "Gain", 22, UiTheme.SEA_GLASS)
-	score.text = amount
-	score.custom_minimum_size.y = 40
+	row.add_theme_constant_override("separation", 10)
+	holder.add_child(row)
+	var chip := ScorePanel._title_pill("Rank", DARK, true)
+	(chip.get_theme_stylebox("panel") as StyleBoxFlat).set_corner_radius_all(4)
+	chip.add_child(_text(str(rank), 16, UiTheme.BRASS))
+	row.add_child(chip)
+	row.add_child(_art(entry.id))
+	var named := _text(String(entry.name), 20, UiTheme.IVORY)
+	named.name = "Source"
+	named.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	named.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	named.clip_text = true
+	named.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	row.add_child(named)
+	var gain := _text("+%d" % int(entry.points), 22, ScorePanel.VALUE_INK)
+	gain.name = "Gain"
+	row.add_child(gain)
+	var unit := _text("PTS", 13, Color(ScorePanel.VALUE_INK, 0.7))
+	unit.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.add_child(unit)
+	var share := ProgressBar.new()
+	share.name = "Share"
+	share.show_percentage = false
+	share.custom_minimum_size.y = 5
+	share.max_value = maxi(total, 1)
+	share.value = int(entry.points)
+	share.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(UiTheme.IVORY, 0.08)
+	back.set_corner_radius_all(2)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(ScorePanel.VALUE_INK, 0.85)
+	fill.set_corner_radius_all(2)
+	share.add_theme_stylebox_override("background", back)
+	share.add_theme_stylebox_override("fill", fill)
+	holder.add_child(share)
+
+## The frame where two Charms' order mattered most: each by slot with its Mult on a
+## pill, then the frame as played and as swapped on brass plates.
+func _charm_order(column: VBoxContainer, order: Dictionary) -> void:
+	_breakdown_section(column, "Charm order")
+	var frame := ScorePanel._title_pill("FramePlaque", DARK, true)
+	(frame.get_theme_stylebox("panel") as StyleBoxFlat).set_corner_radius_all(4)
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	frame.add_child(_text("FRAME %d" % int(order.frame), 16, UiTheme.BRASS))
+	column.add_child(frame)
+	var list := PanelContainer.new()
+	list.name = "OrderCharms"
+	list.add_theme_stylebox_override("panel", ScorePanel.inset_style(10.0))
+	column.add_child(list)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 10)
+	list.add_child(rows)
+	for entry in order.slots:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		rows.add_child(row)
+		var chip := ScorePanel._title_pill("Slot", DARK, true)
+		(chip.get_theme_stylebox("panel") as StyleBoxFlat).set_corner_radius_all(4)
+		chip.add_child(_text("SLOT %d" % int(entry.slot), 14, UiTheme.BRASS))
+		row.add_child(chip)
+		row.add_child(_art(entry.id))
+		var named := _text(String(entry.name), 20, UiTheme.IVORY)
+		named.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		named.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		named.clip_text = true
+		named.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		row.add_child(named)
+		var pill := ScorePanel._title_pill("MultPill", ScorePanel.MULT_INK, true)
+		(pill.get_theme_stylebox("panel") as StyleBoxFlat).set_corner_radius_all(4)
+		pill.add_child(_text("%s%s MULT" % [entry.op, String.num(float(entry.amount), 2).trim_suffix(".0")], 15, Color(0.05, 0.06, 0.08)))
+		row.add_child(pill)
+	var plates := HBoxContainer.new()
+	plates.name = "OrderPlates"
+	plates.add_theme_constant_override("separation", 10)
+	column.add_child(plates)
+	_order_plate(plates, "PLAYED", int(order.banked), int(order.banked) >= int(order.swapped))
+	_order_plate(plates, "SWAPPED", int(order.swapped), int(order.swapped) > int(order.banked))
+	var better := int(order.banked) - int(order.swapped)
+	_breakdown_caption(column, ("Your order scored %d more." % better) if better >= 0 else ("Swapped, it would have scored %d more." % -better))
+	_breakdown_caption(column, "×Mult also multiplies earlier +Mult bonuses.")
+
+func _order_plate(parent: Control, kind: String, points: int, best: bool) -> void:
+	var card := PanelContainer.new()
+	card.name = kind.capitalize() + "Order"
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", ScorePanel.inset_style(8.0))
+	parent.add_child(card)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	card.add_child(box)
+	box.add_child(_text(kind, 15, UiTheme.BRASS if best else CAPTION))
+	var plate := PanelContainer.new()
+	plate.name = "Plate"
+	plate.add_theme_stylebox_override("panel", ScorePanel.plate_style())
+	plate.modulate = Color.WHITE if best else Color(1, 1, 1, 0.55)
+	box.add_child(plate)
+	var shown := _text(str(points), 24, PLATE_INK)
+	shown.name = "Points"
+	plate.add_child(shown)
+
+## The item's card art, or the card icon for a base or a clean release.
+func _art(id: String) -> TextureRect:
+	var art := TextureRect.new()
+	art.custom_minimum_size = Vector2(34, 34)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	art.texture = ItemArt.slot(id, "icon") as Texture2D
+	if art.texture == null:
+		art.texture = load("res://assets/ui/cards/%s.svg" % ("value" if id == "accuracy" else "pin"))
+	return art
+
+## A small-capitals heading between two hairline brass rules (the rack stats' heading).
+func _breakdown_section(parent: Control, text: String) -> void:
+	var row := HBoxContainer.new()
+	row.name = text.to_pascal_case() + "Heading"
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+	for side in 2:
+		var rule := ColorRect.new()
+		rule.custom_minimum_size.y = 1
+		rule.color = Color(UiTheme.BRASS, 0.4)
+		rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(rule)
+		if side == 0:
+			row.add_child(_text(text.to_upper(), 15, UiTheme.BRASS))
+
+func _breakdown_caption(parent: Control, text: String) -> void:
+	var said := _text(text, 15, CAPTION)
+	said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(said)
+
+func _text(text: String, font_size: int, ink: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", ink)
+	return label
 
 func _match_chip(m: Dictionary) -> Control:
 	var won: bool = bool(m.get("won", false))

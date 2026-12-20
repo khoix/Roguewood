@@ -24,6 +24,9 @@ const LINES := {
 		"The Duchess will see you shortly.", "Bow to the head pin. It insists.", "The crown jewels are on loan to the pins."],
 	"spectral": ["The Hush asks that you knock quietly.", "Wisp has borrowed the lane lights again.", "Dusting the sheets off the pinsetter.",
 		"The Winter Widow keeps the thermostat at frost.", "The pins were here before you. Long before.", "If the ball rolls back on its own, let it."],
+	# W19-13h (owner, 2026-12-17: "It also needs a load screen as well."): Puzzle Challenge's.
+	"puzzle": ["The Anchor has outlasted three lanes.", "Someone bolted the Anchor to the floor.", "The Anchor practised its stubborn face.",
+		"One frame. No excuses.", "Nine pins volunteered. One refused.", "Chalk up. One frame to get it right."],
 }
 const LINE_TIME := 10.0 # owner, 2026-12-10: "give 10 seconds for each quote"
 

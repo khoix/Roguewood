@@ -114,7 +114,7 @@ JOURNEYS = {
     "J03C01": ("res://tests/charm_c01_journey.gd", "ROGUEWOOD_J03C01_OK", "artifacts/e18-c01", ("c01_strike", "c01_streak", "c01_spare", "c01_open"), 600, ["--fixed-fps", "60"]),
     "J11": ("res://tests/clubhouse_journey.gd", "ROGUEWOOD_J11_OK", "artifacts/e16",
             ("clubhouse_locked", "clubhouse_goals", "clubhouse_mastered", "clubhouse_trophies", "clubhouse_discovered", "clubhouse_return",
-             "how_to_play", "glossary_run", "glossary_lane", "glossary_pocket", "glossary_pocket_left", "glossary_scoring", "glossary_cards", "glossary_landscape", "glossary_overlay"), 1500, ["--fixed-fps", "60"]),
+             "how_to_play", "game_settings", "glossary_run", "glossary_lane", "glossary_pocket", "glossary_pocket_left", "glossary_scoring", "glossary_cards", "glossary_landscape", "glossary_overlay"), 1500, ["--fixed-fps", "60"]),
     "J10": ("res://tests/career_journey.gd", "ROGUEWOOD_J10_OK", "artifacts/e15",
             ("career_fresh", "career_unlocked", "career_spare", "career_lost", "career_no_duplicate", "career_practice", "career_menu"), 900, ["--fixed-fps", "60"]),
     "J09": ("res://tests/campaign_journey.gd", "ROGUEWOOD_J09_OK", "artifacts/e14", ("campaign_shop", "campaign_won", "campaign_endless", "campaign_lost"), 1500, ["--fixed-fps", "60"]),
@@ -127,8 +127,9 @@ JOURNEYS = {
               "tut_sell", "tut_rival", "tut_ready", "tut_lost", "tut_cards_reduced"), 900, ["--fixed-fps", "60"]),
     "JENDLESS": ("res://tests/endless_journey.gd", "ROGUEWOOD_JENDLESS_OK", "artifacts/endless",
                  tuple(name + suffix for name in ("club", "card_locked", "card", "card_resume", "session_menu", "game_settings", "locked", "kits", "opening", "pit", "pit_pins", "checkpoint", "inspect", "routes", "tour_shop", "resume", "tour_end", "late_routes") for suffix in ("", "_wide")), 600, ["--fixed-fps", "60"]),
+    # W19-13e (Astra's P2, review item 7): Leave One Standing, the Clubhouse puzzle.
     "JPUZZLE": ("res://tests/anchor_puzzle_journey.gd", "ROGUEWOOD_JPUZZLE_OK", "artifacts/anchor-puzzle",
-                ("puzzle", "puzzle_wide", "short", "short_wide", "hint_wide", "hint", "leave", "solved", "solved_wide"), 600, ["--fixed-fps", "60"]),
+                ("puzzle_card", "puzzle_card_wide", "puzzle_loading", "puzzle_loading_wide", "puzzle", "puzzle_wide", "puzzle_menu", "puzzle_menu_wide", "puzzle_menu_settings", "puzzle_menu_settings_wide", "short", "short_wide", "hint_wide", "hint", "leave", "solved", "solved_wide"), 600, ["--fixed-fps", "60"]),
     "J02": ("res://tests/throw_journey.gd", "ROGUEWOOD_J02_OK", "artifacts/e04",
             ("aim", "cancelled", "rolling", "roll1", "roll2_aim", "frame", "gutter", "target", "magnifier", "curve_right_hold",
              "curve_right", "curve_left", "assist", "magnifier_landscape", "landscape"), 600, ["--fixed-fps", "60"]),
@@ -140,7 +141,7 @@ JOURNEYS = {
             ("offer", "shop", "ledger", "bought", "funds", "place_pin", "carried_mod", "full_slot", "landscape", "match2"), 900, ["--fixed-fps", "60"]),
     "J06": ("res://tests/division_journey.gd", "ROGUEWOOD_J06_OK", "artifacts/e13",
             ("slice_preview", "slice_echo", "slice_inventory", "slice_inventory_lift", "slice_shop", "slice_dead_straight", "celebration_boss", "slice_cleared", "awards_trophy", "awards_summary", "slice_clean_sweep", "slice_won",
-             "slice_lost_again", "preview", "shop_preview", "intro", "boss", "lost", "breakdown", "breakdown_landscape", "won", "lost_again"), 1500, ["--fixed-fps", "60"]),
+             "slice_lost_again", "preview", "shop_preview", "intro", "boss", "lost", "won", "lost_again"), 1500, ["--fixed-fps", "60"]),
     "J07": ("res://tests/save_journey.gd", "ROGUEWOOD_J07_OK", "artifacts/e10",
             ("continue_menu", "resumed_hand", "resumed_roll", "resumed_frame", "resumed_shop", "resumed_reroll",
              "resumed_roll2", "career_kept", "fallback", "no_save"), 300, ["--fixed-fps", "60"]),
@@ -195,8 +196,8 @@ JOURNEYS["J22L02LIVEART"] = _neon_live[:3] + (_neon_live[3] + ("live_pin_deck_no
 CONTENT = {"J03C18": "neon", "J03C05": "house_c05", "J09": "slice", "J02": "lab", "J03": "lab", "J04": "lab", "J05": "lab", "J07": "lab", "J08": "lab"}
 CONTENT.update({"J21R03": "house_c05", "J21R04": "house_c05", "J22L01": "house", "J22L02": "house", "J22L03": "house", "J22L04": "house", "J22L05": "house"})
 CONTENT.update({"J03C13": "neon_c13"})
-CONTENT.update({"J03C20": "salvage_c20"})
 CONTENT["JPUZZLE"] = "house"
+CONTENT.update({"J03C20": "salvage_c20"})
 CONTENT["JENDLESS"] = "house"
 # E18-C23 (DC-S1): Salvage's unlock spine on the C20 fixture League.
 JOURNEYS["J03C23"] = ("res://tests/salvage_c23_journey.gd", "ROGUEWOOD_J03C23_OK", "artifacts/e18-c23", (), 1200, ["--fixed-fps", "60"])
@@ -213,7 +214,7 @@ JOURNEYS["J03C27"] = ("res://tests/salvage_c27_journey.gd", "ROGUEWOOD_J03C27_OK
 CONTENT["J03C27"] = "salvage_c20"
 JOURNEYS["JUI53"] = ("res://tests/pins_view_journey.gd", "ROGUEWOOD_UI53_OK", "artifacts/ui-53", ("ui53_pins", "ui53_pull", "ui53_pins_landscape"), 600, ["--fixed-fps", "60"])
 CONTENT["JUI53"] = "house"
-JOURNEYS["JUI61"] = ("res://tests/lane_view_journey.gd", "ROGUEWOOD_UI61_OK", "artifacts/ui-61", ("ui61_hand", "ui61_house", "ui61_warped", "ui61_two_tone_narrow", "ui61_grit", "ui61_inlay", "ui61_crowned", "ui61_mirror", "ui61_ghost", "ui61_landscape"), 600, ["--fixed-fps", "60"])
+JOURNEYS["JUI61"] = ("res://tests/lane_view_journey.gd", "ROGUEWOOD_UI61_OK", "artifacts/ui-61", ("ui61_hand", "ui61_house", "ui61_warped", "ui61_two_tone_narrow", "ui61_grit", "ui61_inlay", "ui61_crowned", "ui61_mirror", "ui61_ghost", "ui61_mill", "ui61_slag", "ui61_landscape", "ui61_mill_landscape", "ui61_slag_landscape"), 600, ["--fixed-fps", "60"])
 CONTENT["JUI61"] = "house"
 # UI-94: the Inventory's Charm tiles, names only and fitted, in three window sizes.
 JOURNEYS["JUI94"] = ("res://tests/charm_tiles_journey.gd", "ROGUEWOOD_UI94_OK", "artifacts/ui-94", ("ui94_450x800", "ui94_390x844", "ui94_844x390"), 900, ["--fixed-fps", "60"])
@@ -239,6 +240,15 @@ JOURNEYS["J03C39"] = ("res://tests/spectral_c39_journey.gd", "ROGUEWOOD_J03C39_O
 CONTENT["J03C39"] = "spectral_c34"
 JOURNEYS["J03C40"] = ("res://tests/spectral_c40_journey.gd", "ROGUEWOOD_J03C40_OK", "artifacts/e18-c40", ("c40_ouija", "c40_vision", "c40_risen", "c40_apparition", "c40_frozen"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C40"] = "spectral_c34"
+# E18-C41 (W20-3): Foundry's rules and lanes on the C41 fixture League.
+JOURNEYS["J03C41"] = ("res://tests/foundry_c41_journey.gd", "ROGUEWOOD_J03C41_OK", "artifacts/e18-c41", ("c41_blast_doors", "c41_brittle_rack", "c41_champion"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C41"] = "foundry_c41"
+# E18-C43 (W20-6): Foundry's physics primitives on fixture items in the real game.
+JOURNEYS["J03C43"] = ("res://tests/foundry_c43_journey.gd", "ROGUEWOOD_J03C43_OK", "artifacts/e18-c43", ("c43_blasts", "c43_gutter_blast", "c43_gutter_blast_landscape"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C43"] = "foundry_c41"
+# E18-C44 (W20-7): Foundry's unlock spine on its own fixture League.
+JOURNEYS["J03C44"] = ("res://tests/foundry_c44_journey.gd", "ROGUEWOOD_J03C44_OK", "artifacts/e18-c44", ("c44_hand", "c44_hand_landscape", "c44_crucible", "c44_boiler", "c44_detonator", "c44_tempered", "c44_champion", "c44_champion_landscape"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C44"] = "foundry_c44"
 JOURNEYS["J03C30"] = ("res://tests/royal_c30_journey.gd", "ROGUEWOOD_J03C30_OK", "artifacts/e18-c30", ("c30_lord_tally", "c30_herald", "c30_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C30"] = "royal_c29"
 JOURNEYS["J03C31"] = ("res://tests/royal_c31_journey.gd", "ROGUEWOOD_J03C31_OK", "artifacts/e18-c31", ("c31_lord_tally", "c31_herald", "c31_champion"), 900, ["--fixed-fps", "60"])
@@ -384,7 +394,7 @@ CONTENT["JKIT1"] = "house"
 JOURNEYS["JLOAD"] = ("res://tests/league_loading_journey.gd", "ROGUEWOOD_JLOAD_OK", "artifacts/music-load/journey", (), 600, ["--fixed-fps", "60"])
 CONTENT["JLOAD"] = "house"
 # ABOUT-1: the Clubhouse menu's About page, its version details and update check.
-JOURNEYS["JABOUT"] = ("res://tests/about_journey.gd", "ROGUEWOOD_JABOUT_OK", "artifacts/about", ("beta_clubhouse", "beta_title", "about_native", "about_update", "about_landscape"), 300, [])
+JOURNEYS["JABOUT"] = ("res://tests/about_journey.gd", "ROGUEWOOD_JABOUT_OK", "artifacts/about", ("beta_clubhouse", "beta_title", "about_native", "about_update", "about_landscape", "game_settings_landscape"), 300, [])
 CONTENT["JABOUT"] = "house"
 # Wave 2: retain the complete J11 flow and add Clubhouse art/layout assertions.
 JOURNEYS["J11ART"] = ("res://tests/art_club_journey.gd", "ROGUEWOOD_J11_OK", "artifacts/e16-art/native",

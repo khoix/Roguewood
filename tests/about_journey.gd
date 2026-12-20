@@ -74,20 +74,29 @@ func _badge_check(logo: TextureRect, badge: Label, where: String) -> void:
 func _open_about() -> void:
 	await _tap(scene.club_menu_button)
 	await _wait_for(func(): return scene.club_menu.visible, "the Clubhouse menu")
-	await _tap(scene.club_menu_list.get_node("ClubGameSettings")) # W19-13h: under Game Settings
+	# A player taps what is drawn: Game Settings, once the menu has laid out. (Tapped
+	# as soon as the menu showed, a slow runner could tap the entry's place before
+	# layout and miss it: "Timeout: the Game Settings page" on CI #908 and #159.)
+	var settings: Button = scene.club_menu_list.get_node("ClubGameSettings")
+	await _settled(settings, "the menu laid out")
+	await _tap(settings) # W19-13h: under Game Settings
 	await _wait_for(func(): return scene.club_settings_list.visible, "the Game Settings page")
 	var entry: Button = scene.club_settings_list.get_node("ClubAbout")
 	# The menu's entries are laid out a frame after it shows; a player taps what is drawn.
-	var last := [Rect2()]
-	await _wait_for(func():
-		var rect := entry.get_global_rect()
-		var settled: bool = rect == last[0] and scene.get_viewport_rect().encloses(rect)
-		last[0] = rect
-		return settled, "the menu laid out")
+	await _settled(entry, "the Game Settings page laid out")
 	_check(entry.is_visible_in_tree() and scene.get_viewport_rect().encloses(entry.get_global_rect()), "About is in the menu, on screen (%s)" % str(entry.get_global_rect()))
 	await _tap(entry)
 	await _wait_for(func(): return scene.club_about.visible, "the About page")
 	for i in 2: await process_frame
+
+## Waits until a control's place on screen holds still for a frame, on screen.
+func _settled(control: Control, label: String) -> void:
+	var last := [Rect2()]
+	await _wait_for(func():
+		var rect := control.get_global_rect()
+		var still: bool = control.is_visible_in_tree() and rect == last[0] and scene.get_viewport_rect().encloses(rect)
+		last[0] = rect
+		return still, label)
 
 func _on_screen(page: Control) -> bool:
 	var view: Rect2 = scene.get_viewport_rect()

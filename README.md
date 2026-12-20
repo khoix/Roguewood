@@ -40,7 +40,9 @@ Useful launch flags (after `--`): `--content=lab` loads the test fixtures, and `
 
 ### Challenges and shared scores
 
-Choose **Puzzle** in the Clubhouse menu to try Leave One Standing. Choose **Top 10** to select a score and **Copy code** or **Try seed**. Shared runs use the original kit and shop pool and leave your save and Career alone. After a normal League run, open **Top 10** on the result sheet to post three initials, your score and the run setup.
+On the League Board, turn one card left from House to find **Endless Tour** or two cards left to find **Puzzle Challenge**. Reach Division 4 in any League to unlock **Join Tour** and choose an unlocked kit.
+
+In the Clubhouse menu, open **Game Settings** and choose **Top 10** to select a score and **Copy code** or **Try seed**. Shared runs use the original kit and shop pool and leave your save and Career alone. After a normal League run, open **Top 10** on the result sheet to post three initials, your score and the run setup.
 
 For the Web game and its persistent leaderboard, place the Web export in `build/web/` and run `node server/serve.mjs` with Node 24. See [the game server guide](server/README.md) for storage, proxy and hosting details. A static build still lets players exchange codes.
 

@@ -147,7 +147,7 @@ var alley: Node3D # UI-A8: the alley's structure around the lane (alley_interior
 var roll_details: SecondRollDetails
 var _preview_key: Array = []
 var _preview: Dictionary = {}
-var puzzle: AnchorPuzzle
+var puzzle: AnchorPuzzle # W19-13e: Leave One Standing's panel, on Practice's lane
 var panels: Control # UI-2 match panels: slip, rival, Charms, fold toggles
 var regions: Dictionary = {} # UI-2 screen regions (MatchPanels.compute)
 var _ball_line := 0.0 # the aim layout's ball line (the roll view never moves the camera)
@@ -244,7 +244,7 @@ var restore_warnings: Array = []
 var checkpoints := 0
 var pending_launch: Dictionary = {} # committed launch not yet resolved: {launch, input}
 var _result_view: Dictionary = {}
-var _run_highlights: Dictionary = {}
+var _run_highlights: Dictionary = {} # W19-13d: the result sheet's Breakdown (RunHighlights)
 var _replay_only := false # showing a restored, already banked frame
 var _content: Dictionary = {}
 var aim_magnifier: Control # UI-14
@@ -404,9 +404,11 @@ func _ready() -> void:
 	assist_panel.preview_changed.connect(_assist_preview)
 	add_child(assist_panel)
 	if content.has("puzzle_record"):
-		var errors: Array[String] = run.place("charm.lone_survivor", 0, "charm:new")
-		if not errors.is_empty(): push_error("Puzzle setup: " + str(errors))
+		for charm in content.get("puzzle", {}).get("charms", ["charm.lone_survivor"]): # W20-20: the puzzle's own
+			var errors: Array[String] = run.place(String(charm), 0, "charm:new")
+			if not errors.is_empty(): push_error("Puzzle setup: " + str(errors))
 		puzzle = AnchorPuzzle.new()
+		puzzle.puzzle = content.get("puzzle", {})
 		add_child(puzzle)
 		puzzle.load_record(content.puzzle_record)
 		# Reach the verified +0.11 line with keyboard controls.
@@ -1021,9 +1023,11 @@ func _new_roll(save: bool = true) -> void:
 	_viewport.add_child(lane)
 	lane.lane_condition = division.current().get("lane_condition", "lane.house")
 	lane.ghost_path = ghost_path.duplicate()
+	lane.slag = slag_lumps() # E18-C41: the Slag Heap's lumps this match
 	_arm_lane_rules()
 	var setup_at := Time.get_ticks_usec()
-	lane.setup(rack, _dressing, ItemPhysics.profiles(_catalogue, run.loadout().pins))
+	# W20-6: each pin's modification weighs in too, if it plays under the rules in force.
+	lane.setup(rack, _dressing, ItemPhysics.profiles(_catalogue, run.loadout().pins, RivalRules.frame_loadout(active_rules(), run.loadout(), run.item).get("pin_mods", {})))
 	if "blind_rack" in active_rules() and roll_index==2:
 		for pin in lane.pins.values(): pin.hide()
 	_span("lane setup", setup_at)
@@ -1033,6 +1037,7 @@ func _new_roll(save: bool = true) -> void:
 	else: # E18-C29: a lane drawn in code needs no theme (Royal's, on its fixture League)
 		LeagueTheme.dress_code_finish(lane, lane.lane_condition)
 	LeagueTheme.show_ghost_path(lane, ghost_path) # E18-C34: the previous line on the Ghost Line
+	LeagueTheme.show_slag(lane, lane.slag) # E18-C41: the lumps on the Slag Heap
 	share_shaders(lane)
 	if old_lane:
 		# Materials dressed onto the lane after this point (ball art, pin identities
@@ -1143,12 +1148,37 @@ func lane_rules() -> Dictionary:
 		if "shrinking_ring" in ids: values.zone_scale = values.get("zone_scale",1.0)*pow(0.8,match_frame)
 	return values
 
+## E18-C41: the Slag Heap's lumps for this match, from the attempt's seed and the
+## match, so a restored attempt meets the same lumps (nothing else to save). Empty on
+## every other lane.
+func slag_lumps() -> Array:
+	if division == null or String(division.current().get("lane_condition", "")) != Lane.SLAG_HEAP:
+		return []
+	return Lane.slag_lumps(hash([equipment_seed, String(division.current().id)]))
+
 ## What the rules in force and the thrown card change in the next roll. `thrown`
 ## ({ball_id, mod}) is a committed launch's card on resume; otherwise the armed card.
 func _arm_lane_rules(thrown: Dictionary = {}) -> void:
 	if lane != null:
 		lane.rules = lane_rules()
 		lane.rules.merge(card_rules(thrown))
+		lane.rules.merge(blast_rules())
+
+## W20-6 (E18-C43): the frame's blasts so far, for the next roll: a falling pin's blast
+## (Fuse Pins) is once a frame, and so is Chain Reaction's (a Charm's, not a frozen one).
+func blast_rules() -> Dictionary:
+	if run == null:
+		return {}
+	var had := func(kind: String) -> bool:
+		return frame_reports.any(func(r): return Array(r.knockdown_log.get("blasts", [])).any(func(b): return b.kind == kind))
+	var out := {}
+	if had.call("fall"):
+		out["fall_burst_used"] = true
+	var charms := frame_charms()
+	if not charms.is_empty() and RivalRules.frozen(active_rules()):
+		charms = charms.slice(1)
+	out.merge(ItemPhysics.charm_rules(charms.map(func(id): return run.item(String(id))), had.call("chain")))
+	return out
 
 ## E18-C14: what the card brings to its own roll (ItemPhysics.roll_rules): a ball
 ## that holds its hook through oil, a modification's rebound or hook scale. Bumper
@@ -1418,7 +1448,9 @@ func frame_context() -> Dictionary:
 		"rival_rules": active_rules().map(func(r): return r if r.begins_with("boss_rule.") else "boss_rule."+r), # E18-C22: for conditions on the rules in force
 		"sold_count": int(tour.get("old_sales",0))+run.ledger.filter(func(row): return row.kind == "sale").size(), # E18-C28: items sold or replaced this run
 		"money": run.money, # E18-C31: money held before this frame (the Coffer Pin)
-		"decree": Tactics.decree(frame_actions)} # E18-C32: Royal Decree's spot this frame (0: none)
+		"decree": Tactics.decree(frame_actions), # E18-C32: Royal Decree's spot this frame (0: none)
+		"match_banks": division.match_points.duplicate(), "match_kind": String(division.current().get("kind", "")), # E18-C42: the previous frames' banks; the kind of match
+		"floor_used": run.floor_used} # E18-C42: a bank floor already used this match
 
 ## Use the same modifiers, tactics and rival rules for estimates and the actual bank.
 ## While aiming, roll two's cards are selected but have not been spent yet.
@@ -1489,10 +1521,16 @@ func _score_frame() -> void:
 		actions = frame_actions.duplicate()
 		for i in floori(run.charms.size()/2.0):
 			actions.append({"kind":"swap_charms","slots":[i+1,run.charms.size()-i]})
-	var grown: Array = run.apply_frame(Tactics.run_slots(result, actions), built.frame) # growth and the strike streak, banked with the frame (E18-C38: to the run's own Charm slots)
+	# Growth and the strike streak, banked with the frame (E18-C38: to the run's own Charm slots); E18-C41: Brittle Rack's cracks.
+	var grown: Array = run.apply_frame(Tactics.run_slots(result, actions), built.frame, RivalRules.crack_chance(active_rules()))
 	for change in run.transformed: # rolled once on the effects stream; saved with the frame below
+		var cracked := "%s at %d cracked: Now a %s." % [_names.get(change.from, change.from), int(change.position), _names.get(change.into, change.into)]
+		if change.get("crack", false) and not String(change.get("lost", "")).is_empty(): # E18-C42: a crack loses the modification
+			cracked = cracked.trim_suffix(".") + ", and %s is lost." % _names.get(change.lost, change.lost)
 		steps.append({"phase": "rule", "symbol": "✕", "pin": int(change.position), "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": banked.score,
-			"text": "%s at %d cracked: Now a %s." % [_names.get(change.from, change.from), int(change.position), _names.get(change.into, change.into)]})
+			"text": ("%s: %s" % [_names.get(change.rule, "Brittle Rack"), cracked]) if change.has("rule") else cracked})
+		if change.has("rule") or change.get("crack", false):
+			steps[-1]["cracked"] = true # E18-C41: GlassPresentation dresses it as Wood too (E18-C42: a crack effect's too)
 	Tactics.restore_swaps(run, frame_actions) # a Reserve Call lasts one frame; saved with the frame below
 	var down := {} # UI-64: the frame's mark (X, / or the pins down) for League's End
 	for roll in built.frame.rolls:
@@ -1568,7 +1606,7 @@ func _frame_done() -> void:
 	next_rack.text = "Next Rack"
 	if division.match_over() and practice_lane():
 		if puzzle != null:
-			puzzle.finish(int(division.match_score))
+			puzzle.finish(int(division.match_score), frame_reports[-1].knockdown_log.standing if not frame_reports.is_empty() else [])
 			next_rack.text = "Try Again"
 		else:
 			_practice_games.append(int(division.match_score))
@@ -2904,7 +2942,10 @@ func _compose_status(relayout: bool = true) -> void:
 			if not RivalRules.ball_allowed(active_rules(), "ball.hook"):
 				status.text += "\nHouse Rules: Only the House Ball may be thrown; tactical cards are allowed."
 			for rule in active_rules():
-				if RivalRules.kind(rule) in ["hook_scale", "lane_width", "ring_scale", "no_item_income", "pin_value_scale", "no_mods", "single_roll", "first_pin_required", "mult_cap", "silence", "charm_freeze", "fading"]:
+				if RivalRules.kind(rule) == "min_bank" and not division.practice: # E18-C41: Pressure Gauge's needle
+					status.text += "\nPressure Gauge: A frame under %d banks 0 (a fifth of %d)." % [RivalRules.needle(active_rules(), division.target()), division.target()]
+				elif RivalRules.kind(rule) in ["hook_scale", "lane_width", "ring_scale", "no_item_income", "pin_value_scale", "no_mods", "single_roll", "first_pin_required", "mult_cap", "silence", "charm_freeze", "fading",
+						"pin_mass_scale", "crack_chance", "direct_only"]:
 					var said := RivalRules.summary(rule).split(" — ", true, 1)
 					status.text += "\n" + (said[0] + ": " + Sentence.cap(said[1]) if said.size() == 2 else said[0])
 			if lane != null and lane.lane_condition.begins_with("lane_condition.") and lane.lane_condition != "lane_condition.house_oil":
@@ -2965,9 +3006,9 @@ func _refresh_hud() -> void:
 		if "wrong_hand" in active_rules(): view.badge = ("Spin +25% or more" if _handedness=="left" else "Spin −25% or less")+" ⓘ"
 		view.rule_text = Tour.describe(tour)+"\n"+Tour.explanation(tour)
 	elif puzzle != null:
-		view.title = "Leave One Standing"
-		view.short_title = view.title
-		view.score = "%s / %s" % [ScoreLog._n(shown), ScoreLog._n(AnchorPuzzle.GOAL)]
+		view.title = "Last Man Standing · Spot %d" % puzzle.spot() # W20-22 (owner Q1: the new name)
+		view.short_title = "Spot %d" % puzzle.spot()
+		view.score = "%s / %s" % [ScoreLog._n(shown), ScoreLog._n(puzzle.goal())]
 		view.frames = "Try %d · Roll %d" % [match_number, roll_index]
 		view.text = "%s · %s · %s" % [view.title, view.score, view.frames]
 	elif practice_lane():
@@ -3028,7 +3069,7 @@ func _describe(report: Dictionary) -> String:
 ## roll will meet it: its condition and the rules in force that change the roll.
 func open_lane() -> void:
 	if state not in ["aim", "frame_done"] or lane == null: return
-	lane_view.open(LaneView.spec(lane.lane_condition, lane_rules(), lane_name(), lane_notes(), ghost_path))
+	lane_view.open(LaneView.spec(lane.lane_condition, lane_rules(), lane_name(), lane_notes(), ghost_path, lane.slag))
 
 ## The lane condition's name ("House Oil" for the standard lane).
 func lane_name() -> String:
@@ -3043,7 +3084,7 @@ func lane_notes() -> String:
 	var item: Dictionary = run.item(id) if run != null and not id.is_empty() else {}
 	var lines: Array = [Sentence.cap(String(item.get("downside", "")).trim_prefix("No change: ")) if not String(item.get("downside", "")).is_empty() else "The standard oil pattern."]
 	for rule in active_rules():
-		if RivalRules.kind(rule) in ["hook_scale", "lane_width", "ring_scale", "dead_straight"]:
+		if RivalRules.kind(rule) in ["hook_scale", "lane_width", "ring_scale", "dead_straight", "pin_mass_scale"]:
 			var said := RivalRules.summary(rule).split(" — ", true, 1)
 			if said.size() == 2: lines.append("%s: %s" % [said[0], Sentence.cap(said[1])])
 	return "\n".join(lines)
@@ -3179,7 +3220,10 @@ func _layout_resolution() -> void:
 	if compact != _compact:
 		_compact = compact
 		chrome_compact_changed.emit(compact)
-	hud.layout_regions(regions.top_bar, regions.bubble, portrait and not compact, compact, MatchPanels.menu_rect(size).end.y + 8.0, MatchPanels.menu_room(size))
+	# W20-22 play notes (owner, 2026-12-18: "The retry button is blocking text"): a
+	# puzzle's Retry sits left of the menu button, so the bar keeps room for both.
+	var room := MatchPanels.menu_room(size) + (MatchPanels.menu_rect(size).size.x + 8.0 if puzzle != null else 0.0)
+	hud.layout_regions(regions.top_bar, regions.bubble, portrait and not compact, compact, MatchPanels.menu_rect(size).end.y + 8.0, room)
 	panels.rail_hidden = state == "frame_done" # the hand and the review take its place
 	panels.apply(regions, state not in ["shop", "intro", "division_over"])
 	panels.hand_toggle.text = "Hand %d" % (card_hand.buttons.size() if card_hand else 0)
@@ -3393,10 +3437,9 @@ func _show_roll_details() -> void:
 ## The slip, rival and Charms panels (UI-2).
 func _refresh_panels() -> void:
 	if panels == null: return
+	# W19-13e: the puzzle's slip shows this try's frame, not every try's total.
 	var slip_score: int = division.match_score if puzzle != null else total_score
 	panels.show_slip(slip_score, division.match_marks, division.match_points, division.frames_per_match(), _second_roll_preview())
-	if puzzle != null:
-		panels.slip_heading.text = "FRAME SCORE"
 	panels.practice = practice_lane() # UI-39: no rival or Charms panel
 	if practice_lane() and not hud.money_hidden:
 		hud.money_hidden = true

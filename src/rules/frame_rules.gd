@@ -152,13 +152,72 @@ extends RefCounted
 ## stopped, so what is hushed still counts. The result's `retriggers` and the Career's
 ## count are unchanged: a stopped repeat is still not a retrigger.
 ##
+## E18-C41 (W20-3, Foundry's rules) adds, optional: context `direct_only` (Blast Doors):
+## a pin that fell but was not knocked down by its roll's ball itself (not in that roll's
+## `direct`) adds no Value: its own effects, its modification's, a copy's and their
+## retriggers each add 0, and the event keeps the amount before as `blocked_from`. After
+## Dull Pins and Fading. A neighbour's copy (P4) still copies the blocked pin's full
+## Value. Mult, payouts, Charm, ball and frame Value are unchanged; one event of phase
+## "rule" (`blocked`: how many fallen pins added no Value) after the pins. A roll with
+## no `direct` list (a frame written before E18-C35) blocks nothing.
+##
+## E18-C42 (W20-5, Foundry's rule primitives; docs/handoffs/E18-C42.md) adds, all optional:
+## - direct hits: per `direct` (on a roll's own effects, the pins that roll's ball knocked
+##   down itself, its `direct`; elsewhere the frame's), condition `all_direct` (at least one
+##   pin fell and every fallen pin is in its roll's `direct`; a roll without the list never
+##   is) and `felled_direct` (a pin's fallen effects: it is in its roll's `direct`); op
+##   `toppled_value` (a thrown item's ball effect, a whole percent 0..99): a pin that roll
+##   felled but not directly adds that share of each Value, rounded down per effect (its own,
+##   its modification's, a copy's and their retriggers), keeping `toppled_from`; after Dull
+##   Pins and Fading, before Blast Doors. FrameBuilder counts pins a `relays_direct` pin
+##   topples as direct (the Detonator Pin);
+## - cracking: op `crack` (a pin's fallen effect, a whole percent 1..100): deferred like a
+##   transform, it reports the chance and RunInventory draws it after the frame;
+## - stored state: op `charge` (a pin's standing effect): deferred, it adds its amount to
+##   the pin's store, which pin `charge` carries into the next frame and per `charge` reads;
+##   roll `heat` (consecutive rolls thrown with a heat item, this one included) and
+##   `overheat` (it reached the item's limit), read by per `heat` and condition `overheat`
+##   (on a roll's own effects: that roll; elsewhere: any roll);
+## - linked falls: roll `riveted` (pins FrameBuilder added to the frame's last roll because
+##   a rivet held them to a pin that fell), one event of phase "linked" each;
+## - bank thresholds: context `match_banks` (what this match's earlier frames banked) and
+##   conditions `prev_bank_min` / `prev_bank_under` (the previous frame banked at least, or
+##   under, that percent of the match target, rounded up; never on a match's first frame
+##   or in Practice); per `bank_streak:P` (the frames in a row, back from the previous one,
+##   that banked at least P percent); op `bank_floor` (a Charm's charm effect, a whole
+##   percent 1..100): once a match (context `floor_used`), a frame that would bank under
+##   that share of the target banks it instead; one event of phase "floor" after the bank,
+##   and the result's `floored`. A rival's bank rule (Pressure Gauge) judges the raised score;
+## - context `match_kind` ("opener", "feature", "boss" or "practice") and condition
+##   `match_kind` (a list of them).
+##
+## W20-6 (E18-C43, Foundry's physics primitives; docs/handoffs/E18-C43.md) adds, all
+## optional (FrameBuilder writes them from the roll's knockdown log and the rack):
+## - mass: roll `mass` (the thrown ball's mass against the House ball's: its own, its
+##   modification's, a tactical card's and the Counterweight's rack) and pin `mass` (the
+##   pin's against Wood's: its material and its modification). Per `mass_above` and
+##   `mass_below` (each 0.1× above or below standard, whole tenths), condition `heavy_ball`
+##   (above standard): on a roll's own effects that roll's ball, elsewhere the frame's first
+##   roll's. Per `heavy_pins` / `light_pins` (the rack's pins heavier or lighter than Wood,
+##   standing or not), condition `heavy_pin` (the owner pin is heavier than Wood), per
+##   `heavy_direct` (pins heavier than Wood a heavy ball knocked down itself);
+## - blasts: roll `blasted` (the pins a blast felled, directly or through the pins it
+##   moved, in knockdown order) and `blasts` (how many blasts the roll had). Per `blasted`
+##   and `blasts` (on a roll's own effects that roll's, elsewhere the frame's), condition
+##   `felled_blast` (a pin's fallen effects: a blast felled it);
+## - roll `gutter` (its ball was a gutter ball) and condition `gutter` (on a roll's own
+##   effects that roll; elsewhere any roll), the Shrapnel Coat's tradeoff;
+## - `lose_mult` may scale per count (Mult still never below 1): Dead Weight's −1 per
+##   lighter pin.
+##
 ## E18-C20 adds context `pin_value_scale` (Dull Pins, 0 < scale <= 1): every Value a
 ## pin adds (its own effects, its modification's, and copies or retriggers of them)
 ## is scaled and rounded down per effect; the event keeps the full amount as
 ## `dulled_from`. Charm and ball Value and every Mult are unchanged.
 const SCOPES = ["roll", "frame", "match", "run"]
 const OPS = ["add_value", "add_mult", "multiply_mult", "payout", "grow_value"]
-const V2_OPS = ["retrigger", "transform", "lose_mult", "copy_right", "copy_neighbour", "copy_left", "retrigger_bonus", "copy_previous"]
+const V2_OPS = ["retrigger", "transform", "lose_mult", "copy_right", "copy_neighbour", "copy_left", "retrigger_bonus", "copy_previous",
+	"toppled_value", "crack", "charge", "bank_floor"]
 ## E18-C35: what a retrigger repeats, by its owner's trigger (the first is the default).
 ## A roll's: the first pin it knocked down directly, the last pin it knocked down, each
 ## pin it knocked down directly, or roll 1's pins in knockdown order (`limit` caps the
@@ -166,7 +225,7 @@ const V2_OPS = ["retrigger", "transform", "lose_mult", "copy_right", "copy_neigh
 ## first or last pin down.
 const RETRIGGER_TARGETS := {"ball": ["first_direct", "last_fallen", "direct", "first_roll"], "fallen": ["next_fallen"], "charm": ["first_fallen", "last_fallen"]}
 ## Ops a resolver applies itself rather than as score steps.
-const STRUCTURAL := ["retrigger", "copy_right", "copy_left", "copy_neighbour", "retrigger_bonus", "copy_previous"]
+const STRUCTURAL := ["retrigger", "copy_right", "copy_left", "copy_neighbour", "retrigger_bonus", "copy_previous", "toppled_value", "bank_floor"]
 const GRADES = {"miss": 0, "clean": 0, "sweet": 1, "perfect": 2} # Mult a frame's best release adds
 ## BAL-1 (owner, 2026-11-20): "It seems odd to credit the player with a clean throw,
 ## but give them nothing for it." A release inside the ring (clean or better) adds a
@@ -179,14 +238,19 @@ const HOUSE := "ball.house"
 const RUST := "boss_rule.rust" # per `mended` (E18-C28)
 const CONDITIONS := ["category", "match_frame", "standing_count", "curved", "all_house", "streak_min", "leave_min", "behind", "last_fallen",
 	"rebounded", "felled_curved", "first_hit", "left_side", "lane", "accurate", "all_neighbours_fallen", "linked_fallen", "rule", "unmodified", "modified_min",
-	"first_fallen", "at", "slot", "felled_roll"]
+	"first_fallen", "at", "slot", "felled_roll", "all_direct", "felled_direct", "overheat", "prev_bank_min", "prev_bank_under", "match_kind",
+	"felled_blast", "heavy_ball", "heavy_pin", "gutter"]
+## E18-C42: the kinds of match a frame can be played in (DivisionRun's, and Practice).
+const MATCH_KINDS := ["opener", "feature", "boss", "practice", "checkpoint"]
 const COURT_ORDER := "boss_rule.court_order"
 const MULT_CAP := "boss_rule.mult_cap"
 const SILENCE := "boss_rule.silence"
 const CHARM_FREEZE := "boss_rule.charm_freeze"
 const FADING_SCALE := 0.5 # Fading: a first-roll pin's Value
+const BLAST_DOORS := "boss_rule.blast_doors"
 const LANE_ALIASES := {"lane.house": "lane_condition.house_oil", "lane.dry": "lane_condition.dry_backend"}
-const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified", "materials", "mended", "sold", "money", "rows_cleared", "second_roll", "granted_retriggers"]
+const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified", "materials", "mended", "sold", "money", "rows_cleared", "second_roll", "granted_retriggers",
+	"direct", "charge", "heat", "bank_streak", "blasted", "blasts", "mass_above", "mass_below", "heavy_pins", "light_pins", "heavy_direct"]
 const PIN_ONLY_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
 ## Each rack spot's neighbours: the spots one pin-spacing apart (E18-C21; the same
 ## adjacency as Nudge, checked against the lane's geometry in rules_test).
@@ -194,7 +258,11 @@ const NEIGHBOURS := {1: [2, 3], 2: [1, 3, 4, 5], 3: [1, 2, 5, 6], 4: [2, 5, 7, 8
 	6: [3, 5, 9, 10], 7: [4, 8], 8: [4, 5, 7, 9], 9: [5, 6, 8, 10], 10: [6, 9]}
 ## E18-C32: the rack's rows, front to back (Rank and File's per `rows_cleared`).
 const ROWS := [[1], [2, 3], [4, 5, 6], [7, 8, 9, 10]]
-const DEFERRED := ["payout", "grow_value", "transform"]
+const DEFERRED := ["payout", "grow_value", "transform", "crack", "charge"]
+## W20-6: how far from standard a mass must be to count as heavier or lighter.
+const MASS_EPSILON := 1e-6
+## E18-C42: each new op's owner (in a frame), trigger and whole amount range.
+const SHAPED := {"toppled_value": ["ball.", "ball", 0, 99], "crack": ["pin.", "fallen", 1, 100], "charge": ["pin.", "standing", 1, 1000000], "bank_floor": ["charm.", "charm", 1, 100]}
 
 ## W19-12b: the balance simulations value every shop offer by building and resolving
 ## frames from the same synthetic reports their played frames check. While `trusted`,
@@ -244,12 +312,67 @@ static func resolve(frame: Dictionary) -> Dictionary:
 	if bool(context.get("fading", false)): # E18-C34: the pins roll 1 knocked down
 		for position in rolls[0].fallen_positions:
 			facts.faded["pin:%d" % int(position)] = true
+	facts["blocked"] = {}
+	if bool(context.get("direct_only", false)): # E18-C41: Blast Doors, the pins another pin toppled
+		for roll in rolls:
+			if not roll.has("direct"):
+				continue
+			var direct: Array = roll.direct.map(func(p): return int(p))
+			for position in roll.fallen_positions:
+				if int(position) not in direct:
+					facts.blocked["pin:%d" % int(position)] = true
 	var order: Array = [] # E18-C35: the frame's knockdown order
+	# E18-C42: the pins each roll's ball knocked down itself (and what a relay pin toppled).
+	facts["direct"] = {}
+	facts["all_direct"] = not fallen.is_empty()
 	for roll in rolls:
 		order.append_array(_order(roll))
 		facts.rolls[int(roll.roll_index)] = {"curved": bool(roll.get("curved", false)), "rebounded": bool(roll.get("rebounded", false)), "first_direct": int(roll.get("first_direct", 0)),
 			"left_side": bool(roll.get("left_side", false)), "accurate": GRADES[roll.accuracy] > 0, "fallen": roll.fallen_positions.size(),
-			"modified": bool(roll.get("modified", false))}
+			"modified": bool(roll.get("modified", false)), "direct": Array(roll.get("direct", [])).size(),
+			"heat": int(roll.get("heat", 0)), "overheat": bool(roll.get("overheat", false)),
+			"mass": float(roll.get("mass", 1.0)), "blasted": Array(roll.get("blasted", [])).size(), "blasts": int(roll.get("blasts", 0)), "gutter": bool(roll.get("gutter", false))}
+		for position in roll.get("direct", []):
+			facts.direct[int(position)] = true
+		if not roll.fallen_positions.is_empty() and not roll.has("direct"):
+			facts.all_direct = false
+	for position in fallen:
+		if not facts.direct.has(position):
+			facts.all_direct = false
+	# W20-6 (E18-C43): mass and blasts. A pin's mass against Wood's; the pins blasts felled.
+	facts["pin_mass"] = {}
+	for pin in pins:
+		facts.pin_mass[int(pin.position)] = float(pin.get("mass", 1.0))
+	facts["blasted"] = {}
+	facts["blasts"] = 0
+	for roll in rolls:
+		for position in roll.get("blasted", []):
+			facts.blasted[int(position)] = true
+		facts.blasts += int(roll.get("blasts", 0))
+		var heavy_direct := 0
+		if float(roll.get("mass", 1.0)) > 1.0 + MASS_EPSILON:
+			for position in roll.get("direct", []):
+				if float(facts.pin_mass.get(int(position), 1.0)) > 1.0 + MASS_EPSILON:
+					heavy_direct += 1
+		facts.rolls[int(roll.roll_index)]["heavy_direct"] = heavy_direct
+	# E18-C42: bank thresholds on this match's earlier frames, and the kind of match.
+	facts["target"] = match_target
+	facts["match_banks"] = Array(context.get("match_banks", [])).map(func(b): return int(b))
+	facts["match_kind"] = String(context.get("match_kind", ""))
+	# E18-C42: a thrown item's `toppled_value`: the share a pin its roll toppled keeps.
+	facts["toppled"] = {}
+	for roll in rolls:
+		if not roll.has("direct"):
+			continue
+		var share := 100
+		for effect in roll.effects:
+			if effect.op == "toppled_value" and effect.trigger == "ball" and _holds(effect, facts, roll):
+				share = mini(share, int(effect.amount))
+		if share >= 100:
+			continue
+		for position in roll.fallen_positions:
+			if int(position) not in roll.direct.map(func(p): return int(p)):
+				facts.toppled["pin:%d" % int(position)] = share
 	for pin in pins:
 		var bucket: Dictionary = facts.fallen if fallen.has(int(pin.position)) else facts.standing
 		bucket[pin.item_id] = int(bucket.get(pin.item_id, 0)) + 1
@@ -264,6 +387,9 @@ static func resolve(frame: Dictionary) -> Dictionary:
 	var bases: Dictionary = {"open": [0.0, 1.0], "spare": [20.0, 2.0], "strike": [40.0, 4.0]}
 	var state: Dictionary = {"value": bases[category][0], "mult": bases[category][1], "events": [], "future": [], "facts": facts}
 	state.events.append({"phase": "category", "category": category, "pin_value": state.value, "mult": state.mult})
+	for roll in rolls: # E18-C42: pins a rivet pulled down at the frame's end
+		for position in roll.get("riveted", []):
+			state.events.append({"phase": "linked", "spot": int(position), "roll": int(roll.roll_index), "pin_value": state.value, "mult": state.mult})
 	var granted := _grants(frame, rolls, pins, fallen, order, facts) # position -> [[cause, effect index]], one per repeat
 	var silenced := 0
 	for pin in pins:
@@ -291,6 +417,8 @@ static func resolve(frame: Dictionary) -> Dictionary:
 	facts["silenced"] = silenced # W19-12b: per granted_retriggers counts these too
 	if silenced > 0:
 		state.events.append({"phase": "rule", "rule": SILENCE, "silenced": silenced, "pin_value": state.value, "mult": state.mult})
+	if not facts.blocked.is_empty(): # E18-C41: Blast Doors
+		state.events.append({"phase": "rule", "rule": BLAST_DOORS, "blocked": facts.blocked.size(), "pin_value": state.value, "mult": state.mult})
 	for pin in pins:
 		if not fallen.has(int(pin.position)):
 			_apply_effects(state, pin, "standing", "pin:%d" % pin.position)
@@ -315,6 +443,19 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		return {"ok": false, "errors": ["score exceeds exact supported numeric range"]}
 	var score: int = floori(total)
 	state.events.append({"phase": "bank", "score": score, "pin_value": state.value, "mult": state.mult})
+	var floored := false
+	if match_target > 0 and not bool(context.get("floor_used", false)): # E18-C42: a bank floor, once a match
+		var floor_at := _bank_floor(frame.charms, facts)
+		if not floor_at.is_empty() and score < share_of(match_target, int(floor_at.percent)):
+			var raised := share_of(match_target, int(floor_at.percent))
+			var event := {"phase": "floor", "source": floor_at.source, "effect_index": floor_at.index, "percent": int(floor_at.percent), "from": score, "score": raised,
+				"target": match_target, "pin_value": state.value, "mult": state.mult}
+			if floor_at.has("copy_of"):
+				event["copy_of"] = floor_at.copy_of
+				event["copy_slot"] = floor_at.copy_slot
+			state.events.append(event)
+			score = raised
+			floored = true
 	# Explicit after-bank effects are gathered in the same stable owner order.
 	for pin in pins:
 		_apply_effects(state, pin, "after_bank", "pin:%d" % pin.position)
@@ -324,11 +465,43 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		_apply_charm(state, frame.charms, i, "after_bank")
 	for effect in state.future:
 		state.events.append(effect.duplicate(true))
-	return {"ok": true, "schema_version": int(frame.schema_version), "category": category, "pin_value": state.value,
+	var out := {"ok": true, "schema_version": int(frame.schema_version), "category": category, "pin_value": state.value,
 		"mult": state.mult, "score": score, "events": state.events, "future_effects": state.future,
 		"strike_streak": facts.streak, "retriggers": facts.retriggers,
 		"facts": {"leave": facts.leave, "last_fallen": facts.last_fallen, "first_fallen": facts.first_fallen, "accurate": facts.accurate, "behind": facts.behind,
 			"match_score": int(context.get("match_score", 0)), "match_target": match_target, "lane": facts.lane}}
+	if not facts.match_banks.is_empty(): # E18-C42: what the previous frame banked, for the log
+		out.facts["prev_bank"] = int(facts.match_banks[-1])
+	if floored:
+		out["floored"] = true
+	return out
+
+## E18-C42: `percent` of a match target, rounded up (Pressure Gauge's needle is 20).
+static func share_of(target: int, percent: int) -> int:
+	return (target * percent + 99) / 100
+
+## E18-C42: the highest bank floor a Charm holds this frame ({} when none): each Charm in
+## slot order, a copy Charm with what it copies, a frozen one with nothing.
+static func _bank_floor(charms: Array, facts: Dictionary) -> Dictionary:
+	var best := {}
+	for i in charms.size():
+		if i == 0 and bool(facts.frozen):
+			continue
+		var owners := [charms[i]]
+		if is_copy(charms[i]) and copy_target(charms, i) >= 0:
+			owners.append(charms[copy_target(charms, i)])
+		for k in owners.size():
+			var charm := _at_slot(owners[k], i)
+			for index in charm.effects.size():
+				var effect: Dictionary = charm.effects[index]
+				if effect.op != "bank_floor" or effect.trigger != "charm" or not _holds(effect, facts, charm):
+					continue
+				if best.is_empty() or int(effect.amount) > int(best.percent):
+					best = {"percent": int(effect.amount), "source": "charm:%d" % (i + 1), "index": index}
+					if k > 0:
+						best["copy_of"] = owners[k].item_id
+						best["copy_slot"] = copy_target(charms, i) + 1
+	return best
 
 ## Every repeat this frame grants, by the pin repeated: [cause, effect index] each,
 ## in owner order (rolls, pins, Charms). E18-C35: a retrigger's `target` (see
@@ -444,6 +617,8 @@ static func _copy_neighbour(state: Dictionary, pin: Dictionary) -> void:
 			event["dulled_from"] = best
 			event.amount = floorf(best * float(state.facts.pin_value_scale))
 		_fade(event, state.facts, source)
+		_topple(event, state.facts, source)
+		_block(event, state.facts, source)
 		state.value += event.amount
 		event["pin_value"] = state.value
 		event["mult"] = state.mult
@@ -487,6 +662,19 @@ static func _fade(event: Dictionary, facts: Dictionary, source: String) -> void:
 	if facts.faded.has(source):
 		event["faded_from"] = event.amount
 		event.amount = floorf(float(event.amount) * FADING_SCALE)
+
+## E18-C42 (the Wrecking Ball): a Value a pin its roll toppled adds keeps the roll's share.
+static func _topple(event: Dictionary, facts: Dictionary, source: String) -> void:
+	if facts.toppled.has(source):
+		event["toppled_from"] = event.amount
+		event["toppled_share"] = int(facts.toppled[source])
+		event.amount = floorf(float(event.amount) * float(facts.toppled[source]) / 100.0)
+
+## Blast Doors (E18-C41): a Value a pin another pin toppled adds is 0.
+static func _block(event: Dictionary, facts: Dictionary, source: String) -> void:
+	if facts.blocked.has(source):
+		event["blocked_from"] = event.amount
+		event.amount = 0.0
 
 ## True for a Charm whose effect copies a neighbour Charm (right, or E18-C35's left).
 static func is_copy(charm: Dictionary) -> bool:
@@ -537,7 +725,7 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 			"slot":
 				var slot := int(owner.get("slot", 0))
 				if slot == 0 or slot != (1 if wanted == "leftmost" else int(facts.charm_count)): return false
-			"rebounded", "left_side", "accurate":
+			"rebounded", "left_side", "accurate", "gutter":
 				var did: bool = bool(facts.rolls.get(int(owner.roll_index), {}).get(key, false)) if owner.has("roll_index") \
 					else facts.rolls.values().any(func(r): return r[key])
 				if did != bool(wanted): return false
@@ -559,6 +747,27 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 				var own := int(owner.get("position", 0))
 				var together: bool = wanted is int and facts.fallen_at.has(own) and facts.fallen_at.has(int(wanted)) and int(facts.fallen_at[own]) == int(facts.fallen_at[int(wanted)])
 				if not together: return false
+			"all_direct": # E18-C42: every pin that fell, the ball's own (Clean Hit)
+				if bool(facts.all_direct) != bool(wanted): return false
+			"felled_direct": # E18-C42: the owner pin, knocked down by its roll's ball itself
+				if facts.direct.has(int(owner.get("position", 0))) != bool(wanted): return false
+			"felled_blast": # W20-6: the owner pin, felled by a blast
+				if facts.blasted.has(int(owner.get("position", 0))) != bool(wanted): return false
+			"heavy_ball": # W20-6: the roll's ball (elsewhere the frame's first roll's) above standard
+				if (_roll_mass(owner, facts) > 1.0 + MASS_EPSILON) != bool(wanted): return false
+			"heavy_pin": # W20-6: the owner pin heavier than Wood
+				if (float(facts.pin_mass.get(int(owner.get("position", 0)), 1.0)) > 1.0 + MASS_EPSILON) != bool(wanted): return false
+			"overheat":
+				var hot: bool = bool(facts.rolls.get(int(owner.roll_index), {}).get("overheat", false)) if owner.has("roll_index") \
+					else facts.rolls.values().any(func(r): return bool(r.overheat))
+				if hot != bool(wanted): return false
+			"prev_bank_min", "prev_bank_under":
+				# E18-C42: the previous frame of this match against a share of its target.
+				if int(facts.target) <= 0 or facts.match_banks.is_empty(): return false
+				var met: bool = int(facts.match_banks[-1]) >= share_of(int(facts.target), int(wanted))
+				if met != (key == "prev_bank_min"): return false
+			"match_kind":
+				if facts.match_kind not in wanted: return false
 			"felled_roll": # E18-C35: the roll that knocked the owner pin down
 				if int(facts.fallen_at.get(int(owner.get("position", 0)), 0)) != int(wanted): return false
 			"felled_curved", "first_hit":
@@ -567,6 +776,11 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 				var holds: bool = not by.is_empty() and (bool(by.curved) if key == "felled_curved" else int(by.first_direct) == int(owner.get("position", 0)))
 				if holds != bool(wanted): return false
 	return true
+
+## W20-6: the thrown ball's mass a mass count or condition reads: on a roll's own effects
+## that roll's; elsewhere the frame's first roll's.
+static func _roll_mass(owner: Dictionary, facts: Dictionary) -> float:
+	return float(facts.rolls.get(int(owner.get("roll_index", 1)), {}).get("mass", 1.0))
 
 ## A lane condition's catalogue id (the campaign's short names read as theirs).
 static func lane_id(lane: String) -> String:
@@ -595,6 +809,45 @@ static func _count(per: String, owner: Dictionary, facts: Dictionary) -> int:
 			return int(facts.money)
 		"rows_cleared": # E18-C32: rows whose every spot fell
 			return ROWS.filter(func(row): return row.all(func(p): return facts.fallen_at.has(p))).size()
+		"direct": # E18-C42: a roll's own direct pins; elsewhere the frame's
+			return int(facts.rolls.get(int(owner.roll_index), {}).get("direct", 0)) if owner.has("roll_index") else facts.direct.size()
+		"charge": # E18-C42: the owner pin's store
+			return int(owner.get("charge", 0))
+		# W20-6 (E18-C43): blasts and mass.
+		"blasted":
+			return int(facts.rolls.get(int(owner.roll_index), {}).get("blasted", 0)) if owner.has("roll_index") else facts.blasted.size()
+		"blasts":
+			return int(facts.rolls.get(int(owner.roll_index), {}).get("blasts", 0)) if owner.has("roll_index") else int(facts.blasts)
+		"mass_above", "mass_below":
+			var off := _roll_mass(owner, facts) - 1.0
+			if kind == "mass_below":
+				off = -off
+			return int(floor(off * 10.0 + MASS_EPSILON)) if off > MASS_EPSILON else 0
+		"heavy_pins", "light_pins":
+			var n := 0
+			for position in facts.pin_mass:
+				var mass := float(facts.pin_mass[position])
+				n += 1 if (mass > 1.0 + MASS_EPSILON if kind == "heavy_pins" else mass < 1.0 - MASS_EPSILON) else 0
+			return n
+		"heavy_direct":
+			if owner.has("roll_index"):
+				return int(facts.rolls.get(int(owner.roll_index), {}).get("heavy_direct", 0))
+			var n := 0
+			for r in facts.rolls.values():
+				n += int(r.get("heavy_direct", 0))
+			return n
+		"heat":
+			return int(facts.rolls.get(int(owner.get("roll_index", 0)), {}).get("heat", 0)) if owner.has("roll_index") else 0
+		"bank_streak": # E18-C42: earlier frames in a row that banked at least the share
+			if int(facts.target) <= 0:
+				return 0
+			var least := share_of(int(facts.target), int(per.get_slice(":", 1)))
+			var n := 0
+			for i in range(facts.match_banks.size() - 1, -1, -1):
+				if int(facts.match_banks[i]) < least:
+					break
+				n += 1
+			return n
 		"second_roll": # E18-C35: the pins the frame's second roll knocked down
 			return int(facts.rolls.get(2, {}).get("fallen", 0))
 		"fallen_roll":
@@ -657,6 +910,8 @@ static func _apply_effects(state: Dictionary, owner: Dictionary, trigger: String
 			event.amount = floorf(float(event.amount) * float(state.facts.pin_value_scale))
 		if op == "add_value" and source.begins_with("pin:"):
 			_fade(event, state.facts, source)
+			_topple(event, state.facts, source)
+			_block(event, state.facts, source)
 		if effect.has("condition"):
 			event["condition"] = effect.condition.duplicate(true)
 		if effect.has("into"):
@@ -676,7 +931,7 @@ static func _apply_effects(state: Dictionary, owner: Dictionary, trigger: String
 		if op == "add_value" and trigger == "fallen" and source.begins_with("pin:"):
 			# P4: what each pin added, before Dull Pins (a copy copies the full Value).
 			var spot := int(source.trim_prefix("pin:"))
-			state.facts.added[spot] = float(state.facts.added.get(spot, 0.0)) + float(event.get("dulled_from", event.get("faded_from", event.amount)))
+			state.facts.added[spot] = float(state.facts.added.get(spot, 0.0)) + float(event.get("dulled_from", event.get("faded_from", event.get("toppled_from", event.get("blocked_from", event.amount)))))
 		match op:
 			"add_value": state.value += event.amount
 			"add_mult": state.mult += event.amount
@@ -702,8 +957,8 @@ static func validate(frame: Dictionary) -> Array[String]:
 			errors.append("frame.context must be an object")
 		else:
 			_unknown_keys(context, ["match_frame", "strike_streak", "match_score", "match_target", "lane_condition", "pin_value_scale", "rival_rules", "sold_count", "money",
-				"decree", "single_roll", "first_pin_required", "mult_cap", "silence", "charm_freeze", "fading"], errors)
-			for key in ["single_roll", "first_pin_required", "silence", "charm_freeze", "fading"]:
+				"decree", "single_roll", "first_pin_required", "mult_cap", "silence", "charm_freeze", "fading", "direct_only", "match_banks", "match_kind", "floor_used"], errors)
+			for key in ["single_roll", "first_pin_required", "silence", "charm_freeze", "fading", "direct_only", "floor_used"]:
 				if context.has(key) and typeof(context[key]) != TYPE_BOOL:
 					errors.append("context.%s must be a boolean" % key)
 			if context.has("mult_cap") and not _integer_between(context.mult_cap, 1, 9007199254740991):
@@ -712,6 +967,11 @@ static func validate(frame: Dictionary) -> Array[String]:
 				errors.append("context.sold_count is a whole count")
 			if context.has("money") and not _integer_between(context.money, 0, 1000000000):
 				errors.append("context.money is whole dollars held")
+			# E18-C42: this match's earlier frames, what each banked; and the kind of match.
+			if context.has("match_banks") and (not context.match_banks is Array or context.match_banks.size() > 100 or not context.match_banks.all(func(b): return _integer_between(b, 0, 1000000000000))):
+				errors.append("context.match_banks lists the whole scores this match's earlier frames banked")
+			if context.has("match_kind") and not context.match_kind in MATCH_KINDS:
+				errors.append("context.match_kind is opener, feature, boss, practice or checkpoint")
 			if context.has("decree") and not _integer_between(context.decree, 1, 10):
 				errors.append("context.decree is a rack spot, 1..10")
 			if context.has("rival_rules") and (not context.rival_rules is Array or not context.rival_rules.all(func(r): return _valid_id(r, "boss_rule."))):
@@ -741,7 +1001,11 @@ static func validate(frame: Dictionary) -> Array[String]:
 		if not pin is Dictionary:
 			errors.append("pin must be an object")
 			continue
-		_unknown_keys(pin, ["position", "item_id", "effects", "retriggers"] + (["growth", "modified", "unscaled"] if v2 else []), errors)
+		_unknown_keys(pin, ["position", "item_id", "effects", "retriggers"] + (["growth", "modified", "unscaled", "charge", "mass"] if v2 else []), errors)
+		if pin.has("mass") and not (_number(pin.mass) and float(pin.mass) >= 0.1 and float(pin.mass) <= 10.0): # W20-6
+			errors.append("pin mass must be a number 0.1..10")
+		if not _integer_between(pin.get("charge", 0), 0, 1000000): # E18-C42: the pin's store
+			errors.append("pin charge must be a whole store")
 		if pin.has("unscaled") and typeof(pin.unscaled) != TYPE_BOOL:
 			errors.append("pin unscaled must be a boolean")
 		if pin.has("modified") and typeof(pin.modified) != TYPE_BOOL:
@@ -764,15 +1028,28 @@ static func validate(frame: Dictionary) -> Array[String]:
 		if not roll is Dictionary:
 			errors.append("roll must be an object")
 			continue
-		_unknown_keys(roll, ["roll_index", "ball_id", "fallen_positions", "accuracy", "effects"] + (["first_direct", "curved", "last_fallen", "first_fallen", "rebounded", "left_side", "growth", "modified", "order", "direct"] if v2 else []), errors)
-		for key in ["order", "direct"]: # E18-C35: knockdown order, and the ball's own in it
+		_unknown_keys(roll, ["roll_index", "ball_id", "fallen_positions", "accuracy", "effects"] + (["first_direct", "curved", "last_fallen", "first_fallen", "rebounded", "left_side", "growth", "modified", "order", "direct",
+			"heat", "overheat", "riveted", "mass", "blasted", "blasts", "gutter"] if v2 else []), errors)
+		# W20-6 (E18-C43): the thrown ball's mass, the pins blasts felled and how many blasts.
+		if roll.has("mass") and not (_number(roll.mass) and float(roll.mass) >= 0.1 and float(roll.mass) <= 10.0):
+			errors.append("roll mass must be a number 0.1..10")
+		if roll.has("blasts") and not _integer_between(roll.blasts, 1, 10):
+			errors.append("roll blasts must be a count 1..10")
+		if roll.has("blasted") and not roll.has("blasts"):
+			errors.append("blasted pins need the roll's blasts")
+		# E18-C42: heat (rolls in a row with a heat item, this one included) and its overheat.
+		if roll.has("heat") and not _integer_between(roll.heat, 1, 100000):
+			errors.append("roll heat must be a count of rolls in a row, at least 1")
+		if roll.has("overheat") and (typeof(roll.overheat) != TYPE_BOOL or not roll.has("heat")):
+			errors.append("roll overheat is a boolean on a roll with heat")
+		for key in ["order", "direct", "riveted", "blasted"]: # E18-C35: knockdown order, and the ball's own in it; E18-C42: a rivet's pins; W20-6: a blast's
 			if roll.has(key) and (not roll[key] is Array or not roll.get("fallen_positions") is Array or not _subset(roll[key], roll.fallen_positions)):
 				errors.append("%s lists distinct pins that fell that roll" % key)
 		if roll.has("modified") and typeof(roll.modified) != TYPE_BOOL:
 			errors.append("roll modified must be a boolean")
 		if not _integer_between(roll.get("growth", 0), 0, 1000000):
 			errors.append("roll growth must be a whole count")
-		for flag in ["rebounded", "left_side"]:
+		for flag in ["rebounded", "left_side", "gutter"]:
 			if roll.has(flag) and typeof(roll[flag]) != TYPE_BOOL:
 				errors.append("%s must be a boolean" % flag)
 		for key in ["first_direct", "last_fallen", "first_fallen"]:
@@ -851,6 +1128,11 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 			errors.append("%s is a Charm's unconditional, unscaled charm effect of amount 1" % effect.get("op"))
 		if effect.get("op") == "copy_previous" and (prefix != "pin." or effect.get("trigger") != "fallen" or effect.get("amount") != 1 or effect.has("per")):
 			errors.append("copy_previous is a pin's unscaled fallen effect of amount 1")
+		# E18-C42: Foundry's primitives, each unscaled on its owner and trigger.
+		if SHAPED.has(effect.get("op")):
+			var shape: Array = SHAPED[effect.op]
+			if prefix != shape[0] or effect.get("trigger") != shape[1] or not _integer_between(effect.get("amount"), shape[2], shape[3]) or effect.has("per"):
+				errors.append("%s is a whole %d..%d on a %s's %s effect, unscaled" % [effect.op, shape[2], shape[3], prefix.trim_suffix("."), shape[1]])
 		if effect.get("op") == "copy_neighbour" and (prefix != "pin." or effect.get("trigger") != "fallen" or effect.get("amount") != 1 or effect.has("per")):
 			errors.append("copy_neighbour is a pin's unscaled fallen effect of amount 1")
 		if effect.get("op") in ["retrigger", "retrigger_bonus"] and (not _retrigger_owner(effect, prefix) or not _integer_between(effect.get("amount"), 1, MAX_RETRIGGERS) or effect.has("per")):
@@ -882,7 +1164,19 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 					errors.append("condition.slot is \"leftmost\" or \"rightmost\", on a Charm's effects")
 				if c.has("lane") and (not c.lane is Array or c.lane.is_empty() or not c.lane.all(func(l): return _lane_name(l))):
 					errors.append("condition.lane lists lane condition ids")
-				for key in ["curved", "all_house", "behind", "rebounded", "felled_curved", "first_hit", "left_side", "accurate", "unmodified"]:
+				for key in ["prev_bank_min", "prev_bank_under"]: # E18-C42: a percent of the match target
+					if c.has(key) and not _integer_between(c[key], 1, 100):
+						errors.append("condition.%s is a percent of the target, 1..100" % key)
+				if c.has("match_kind") and (not c.match_kind is Array or c.match_kind.is_empty() or not c.match_kind.all(func(k): return k in MATCH_KINDS)):
+					errors.append("condition.match_kind lists kinds of match")
+				if c.has("felled_direct") and (prefix != "pin." or effect.get("trigger") != "fallen"):
+					errors.append("condition.felled_direct belongs to a pin's fallen effects")
+				if c.has("felled_blast") and (prefix != "pin." or effect.get("trigger") != "fallen"): # W20-6
+					errors.append("condition.felled_blast belongs to a pin's fallen effects")
+				if c.has("heavy_pin") and prefix != "pin.":
+					errors.append("condition.heavy_pin belongs to a pin's effects")
+				for key in ["curved", "all_house", "behind", "rebounded", "felled_curved", "first_hit", "left_side", "accurate", "unmodified", "all_direct", "felled_direct", "overheat",
+						"felled_blast", "heavy_ball", "heavy_pin", "gutter"]:
 					if c.has(key) and typeof(c[key]) != TYPE_BOOL:
 						errors.append("condition.%s must be a boolean" % key)
 				for key in ["felled_curved", "first_hit"]:
@@ -902,12 +1196,16 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 			var kind: String = String(per).get_slice(":", 0) if per is String else ""
 			if kind not in PER_KINDS or not _valid_per(String(per)):
 				errors.append("unsupported per count")
-			elif effect.get("op") in ["multiply_mult", "lose_mult"] or (effect.get("op") == "payout" and not effect.has("per_max")):
-				errors.append("only additions, growth and capped payouts scale per count")
+			elif effect.get("op") == "multiply_mult" or (effect.get("op") == "payout" and not effect.has("per_max")):
+				errors.append("only additions, Mult losses, growth and capped payouts scale per count") # W20-6: a Mult loss per count (Dead Weight)
 			elif kind in PIN_ONLY_PER and prefix != "pin.":
 				errors.append("neighbour counts belong to a pin's effects")
 			elif kind == "fallen_roll" and prefix != "ball.":
 				errors.append("fallen_roll counts a roll's own pins")
+			elif kind == "charge" and prefix != "pin.": # E18-C42
+				errors.append("charge counts a pin's own store")
+			elif kind == "heat" and prefix != "ball.":
+				errors.append("heat counts a roll's own rolls in a row")
 		if not effect.get("scope") in SCOPES:
 			errors.append("unsupported effect scope")
 		if not effect.get("trigger") in triggers:
@@ -925,6 +1223,7 @@ static func _valid_per(per: String) -> bool:
 	var suffix := per.trim_prefix(kind + ":") if per.contains(":") else ""
 	match kind:
 		"fallen", "standing": return suffix.is_empty() or _valid_id(suffix, "")
+		"bank_streak": return suffix.is_valid_int() and int(suffix) >= 1 and int(suffix) <= 100 and str(int(suffix)) == suffix # E18-C42: a percent
 		"fallen_at":
 			var positions := Array(suffix.split(",")).map(func(p): return int(p) if String(p).is_valid_int() else 0)
 			var unique := {}

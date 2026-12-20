@@ -70,8 +70,8 @@ def check(build: pathlib.Path) -> list:
         copy = build / "music" / source.name
         if not copy.exists() or copy.stat().st_size != source.stat().st_size:
             problems.append("music/%s is missing or not the repository's" % source.name)
-    # PACK-B: the Godot exporter generates the optional pack and embeds its
-    # expected SHA in the base. Refuse to publish a partial or corrupt pilot.
+    # W19-13f (Astra's PACK-B pilot): the exporter makes the optional Neon pack and
+    # embeds its SHA-256 in the base; refuse to publish a partial or mismatched pack.
     packs = list((build / "packs").glob("neon.*.pck"))
     if packs or os.environ.get("ROGUEWOOD_NEON_PACK") == "1":
         base = build / "index.pck"

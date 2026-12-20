@@ -18,10 +18,9 @@ page.on("console", (msg) => {
 page.on("pageerror", (error) => errors.push(String(error)));
 
 const packs = [];
-page.on("request", request => {
-  if (/\/packs\/neon\..+\.pck$/.test(request.url())) packs.push(request.url());
-});
 await page.route("**/packs/neon.*.pck", async (route) => {
+  packs.push(route.request().url());
+  if (packs.length > 1) return route.continue();
   // Keep the length intact to test SHA verification specifically.
   const response = await route.fetch();
   const body = await response.body();
@@ -61,9 +60,6 @@ try {
   await page.mouse.click(...neon.enter.at);
   const failed = await waitFor(s => s.art.retry, "altered pack rejected");
   assert.equal(failed.saved, false);
-  // Routing disables Chromium's cache. Release the interception before the
-  // online reload that stores the engine and base pack for offline use.
-  await page.unrouteAll({ behavior: "wait" });
   await page.waitForTimeout(500);
   await page.screenshot({ path: dir + "/neon_retry.png" });
   await page.mouse.click(...snapshot.art.retry);
@@ -71,6 +67,11 @@ try {
   assert.equal(packs.length, 2);
   assert.match(packs[0], /neon\.[0-9a-f]{64}\.pck$/);
   assert.equal(packs[0], packs[1]);
+  // W19-13f: Playwright's interception keeps the service worker from answering an
+  // offline launch ("You are offline"), so the route goes once the altered pack has been
+  // refused, and any later fetch of the pack is still counted.
+  await page.unroute("**/packs/neon.*.pck");
+  page.on("request", (request) => { if (/\/packs\/neon\.[0-9a-f]{64}\.pck$/.test(request.url())) packs.push(request.url()); });
   await page.screenshot({ path: dir + "/neon_play.png" });
 
   // League entry is itself a checkpoint. Wait for IDBFS before unloading.
@@ -78,9 +79,12 @@ try {
   await page.waitForTimeout(2000);
   const reloaded = await openBoard();
   assert.ok(reloaded.saved && reloaded.continue.visible);
-  await page.waitForFunction(async () => !!navigator.serviceWorker.controller &&
-    (await Promise.all(["index.html", "index.js", "index.pck", "index.wasm"].map(file => caches.match(file)))).every(Boolean));
-  console.log("PASS game cached for offline launch");
+  // W19-13f: the service worker serves the page offline only once it has stored the
+  // engine and the game, as JW01 checks before its own offline launch.
+  await page.waitForFunction(async () => {
+    for (const name of ["index.html", "index.js", "index.wasm", "index.pck"]) if (!(await caches.match(name))) return false;
+    return !!navigator.serviceWorker.controller;
+  }, null, { timeout: 120000, polling: 500 });
   await page.context().setOffline(true);
   const offline = await openBoard();
   await page.mouse.click(...offline.continue.at);

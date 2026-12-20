@@ -6,7 +6,8 @@ extends RefCounted
 ## pool, a champion with another League's rule, a missing reaction, an unknown kit.
 ## The D05 boss rules' counter tags are met by an initially available item.
 ## E17-L02 adds the Neon League spec (_neon); E17-L03 the Salvage League spec (_salvage);
-## E17-L04 the Royal League spec (_royal); E17-L05 the Spectral League spec (_spectral).
+## E17-L04 the Royal League spec (_royal); E17-L05 the Spectral League spec (_spectral);
+## E17-L06 the Foundry League spec (_foundry).
 const Leagues = preload("res://src/content/league_specs.gd")
 const Authored = preload("res://src/content/authored_batches.gd")
 const ContentSet = preload("res://src/rules/content_set.gd")
@@ -38,6 +39,7 @@ static func run() -> Array[String]:
 	_salvage(specs, roster, ahead, catalogue, failures)
 	_royal(specs, roster, ahead, catalogue, failures)
 	_spectral(specs, roster, ahead, catalogue, failures)
+	_foundry(specs, roster, ahead, catalogue, failures)
 	return failures
 
 ## E17-L02: the Neon League spec. Eight Divisions, open from the start, its three
@@ -232,6 +234,73 @@ static func _spectral(specs: Array, roster: Dictionary, ahead: Dictionary, catal
 	var copy: Dictionary = spectral.duplicate(true)
 	copy.divisions[7].rivals[0].extra_rules = ["boss_rule.court_order"]
 	_expect(not Leagues.validate_spec(copy, roster, ahead, "spectral.json").is_empty(), "a Spectral champion with another League's rule is refused", failures)
+
+## E17-L06 (W20-2): the Foundry League spec. Eight Divisions, opened by any four of the
+## first five titles (owner, 2026-12-12); four rivals recur as the House League's do,
+## and Iron Mae is champion with Heavy Set plus Pressure Gauge on the Slag Heap (D5);
+## the Rolling Mill and the Slag Heap (D3) on features from Division 2 and bosses from
+## Division 3; two kits (D6), the initial one racking only shipped initial items; the
+## owner's track wired (D7); pending: no content set and not in the registry until W20-12.
+static func _foundry(specs: Array, roster: Dictionary, ahead: Dictionary, catalogue: Dictionary, failures: Array[String]) -> void:
+	var found: Array = specs.filter(func(s): return s.data.get("id") == "league.foundry")
+	_expect(found.size() == 1, "content/leagues/foundry.json is the Foundry League spec", failures)
+	if found.is_empty():
+		return
+	var foundry: Dictionary = found[0].data
+	var errors := Leagues.validate_spec(foundry, roster, ahead, "foundry.json")
+	_expect(errors.is_empty(), "the Foundry spec validates: %s" % str(errors), failures)
+	var bosses: Array = foundry.divisions.map(func(d): return String(d.matches[2].rival))
+	_expect(bosses == ["rival.gauge", "rival.iron_mae", "rival.glassjaw", "rival.foreman_kole", "rival.gauge", "rival.glassjaw", "rival.foreman_kole", "rival.iron_mae_champion"],
+		"Gauge, Iron Mae, Glassjaw and Foreman Kole recur in the House League's order, and Iron Mae is the champion: %s" % str(bosses), failures)
+	var champion: Dictionary = foundry.divisions[7].rivals[0]
+	_expect(champion.rule == "boss_rule.heavy_set" and champion.extra_rules == ["boss_rule.pressure_gauge"] and champion.of == "rival.iron_mae"
+		and foundry.divisions[7].matches[2].name == "Championship" and foundry.divisions[7].matches[2].lanes == ["lane_condition.slag_heap"],
+		"D5: the champion plays Heavy Set plus Pressure Gauge on the Slag Heap in the Championship", failures)
+	var spectral: Dictionary = specs.filter(func(s): return s.data.id == "league.spectral")[0].data
+	_expect(foundry.access == ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion", "gate.royal_champion", "gate.spectral_champion"] and int(foundry.access_count) == 4
+		and not spectral.championship.has("opens") and foundry.championship.gates == ["gate.foundry_champion"] and not foundry.championship.has("opens"),
+		"owner, 2026-12-12: Foundry opens on any four of the first five titles; its title opens nothing (D8: Nature stays a Coming Soon card)", failures)
+	_expect(foundry.lanes == ["lane_condition.house_oil", "lane_condition.rolling_mill", "lane_condition.slag_heap"]
+		and foundry.divisions.slice(1).all(func(d): return d.matches[1].has("lanes")) and foundry.divisions.all(func(d): return not d.matches[0].has("lanes"))
+		and not foundry.divisions[0].matches[1].has("lanes") and foundry.divisions.slice(2).all(func(d): return d.matches[2].lanes[0] != "lane_condition.house_oil"),
+		"D3: the Rolling Mill and the Slag Heap join House Oil; features from Division 2 and bosses from Division 3 play a Foundry lane, openers keep House Oil", failures)
+	var gauge_frames := 0
+	for d in foundry.divisions:
+		var rival: Dictionary = d.rivals[0]
+		if rival.rule == "boss_rule.pressure_gauge" or "boss_rule.pressure_gauge" in rival.get("extra_rules", []):
+			gauge_frames += int(d.frames_per_match)
+	_expect(gauge_frames == 6, "D4: a run plays at most six frames under Pressure Gauge (Divisions 1, 5 and the Championship), so Under Pressure's three are reachable: %d" % gauge_frames, failures)
+	var house: Dictionary = specs.filter(func(s): return s.data.id == "league.house")[0].data
+	_expect(foundry.divisions.map(func(d): return d.matches.map(func(m): return int(m.target))) == house.divisions.map(func(d): return d.matches.map(func(m): return int(m.target))),
+		"Foundry's targets follow E24a's curve (provisional until E24)", failures)
+	var items := {}
+	for item in ahead.items:
+		items[item.id] = item
+	var kit: Dictionary = foundry.kits[0]
+	_expect(foundry.kits.size() == 2 and kit.id == "kit.foundry" and kit.unlock == "initial" and items.get("kit.foundry", {}).get("category") == "kit"
+		and kit.pins.size() == 10 and int(kit.money) == 6
+		and (kit.pins + kit.deck).all(func(id): return catalogue.items.any(func(i): return i.id == id and i.unlock.kind == "initial")),
+		"the Foundry Kit is initial and carries only items available from the start (D6: interim until W20-14)", failures)
+	var forge: Dictionary = foundry.kits[1]
+	_expect(forge.id == "kit.forge" and forge.unlock == "gate.foundry_champion" and items.get("kit.forge", {}).get("category") == "kit",
+		"the Forge Kit waits for the Foundry title (D6)", failures)
+	for lane in ["lane_condition.rolling_mill", "lane_condition.slag_heap"]:
+		_expect(items.get(lane, {}).get("category") == "lane_condition" and "straight" in items[lane].synergy_tags,
+			"%s is an authored lane condition that changes a straight throw (D3)" % lane, failures)
+	for rule in ["boss_rule.heavy_set", "boss_rule.brittle_rack", "boss_rule.blast_doors", "boss_rule.pressure_gauge"]:
+		_expect(items.get(rule, {}).get("category") == "boss_rule", "%s is an authored boss rule" % rule, failures)
+	var graph: Dictionary = ContentSet.career_graph()
+	_expect(not ContentSet.SETS.has("foundry") and "foundry" not in ContentSet.LEAGUES and not graph.leagues.has("league.foundry")
+		and preload("res://src/bootstrap/bootstrap.gd").PENDING_LEAGUES.any(func(p): return p[0] == "foundry"),
+		"Foundry is pending until W20-12: no content set, not in the registry, a Coming Soon card on the Board", failures)
+	_expect(preload("res://src/presentation/soundtrack.gd").TRACKS.get("league.foundry", "") == "res://assets/audio/music/foundry.ogg",
+		"D7: the owner's Foundry track is wired", failures)
+	var copy: Dictionary = foundry.duplicate(true)
+	copy.divisions[7].rivals[0].extra_rules = ["boss_rule.fading"]
+	_expect(not Leagues.validate_spec(copy, roster, ahead, "foundry.json").is_empty(), "a Foundry champion with another League's rule is refused", failures)
+	copy = foundry.duplicate(true)
+	copy.divisions[3].matches[2].lanes = ["lane_condition.mirror"]
+	_expect(not Leagues.validate_spec(copy, roster, ahead, "foundry.json").is_empty(), "a Foundry boss on another League's lane is refused", failures)
 
 static func _expect(condition: bool, label: String, failures: Array[String]) -> void:
 	if not condition:

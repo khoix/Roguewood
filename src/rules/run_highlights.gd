@@ -3,7 +3,7 @@ extends RefCounted
 ## score, including any repeats. Keep one counter per source, not a frame history.
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Rivals = preload("res://src/rules/rival_rules.gd")
-const BASES := {"strike": "Strike base", "spare": "Spare base", "accuracy": "Accuracy"}
+const BASES := {"strike": "Strike base", "spare": "Spare base", "open": "Open frame", "accuracy": "Accuracy"}
 
 static func record(data: Dictionary, number: int, built: Dictionary, result: Dictionary, banked: int) -> void:
 	if data.is_empty():
@@ -20,7 +20,7 @@ static func record(data: Dictionary, number: int, built: Dictionary, result: Dic
 	var times := {}
 	for event in result.events:
 		if event.phase == "bank": break # no after-bank money, transformations or growth
-		if event.phase == "rule": continue
+		if event.phase in ["rule", "linked"]: continue # E18-C42: a rivet's pin adds nothing itself
 		var id: String
 		match event.phase:
 			"category": id = result.category

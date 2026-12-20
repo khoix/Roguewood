@@ -6,6 +6,9 @@ extends RefCounted
 const Contracts = preload("res://src/contracts/contracts.gd")
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const LaneWorld = preload("res://src/simulation/lane_world.gd")
+const Mapper = preload("res://src/input/launch_mapper.gd")
+const ItemPhysics = preload("res://src/simulation/item_physics.gd")
+const Puzzles = preload("res://src/rules/puzzles.gd")
 const FIXTURES := "res://content/fixtures/throws/lab_throws.json"
 const REPEATS := 3
 const CONCURRENT := 10
@@ -49,6 +52,7 @@ func _simulate(tree: SceneTree, key: String, rack: Dictionary, launch: Dictionar
 	world.rules = rules
 	world.lane_condition = condition
 	world.ghost_path = rules.get("ghost_path", []) # E18-C34: the Ghost Line's previous line
+	world.slag = rules.get("slag", []) # E18-C41: the Slag Heap's lumps
 	world.setup(rack, null, item_physics)
 	for i in idle_ticks:
 		await tree.physics_frame
@@ -116,9 +120,13 @@ func run(tree: SceneTree, report_path: String) -> Array[String]:
 	await _salvage(tree, fixtures)
 	await _royal(tree, fixtures)
 	await _spectral(tree, fixtures)
+	await _foundry(tree, fixtures)
 	await _phasing(tree, fixtures)
 	await _floating(tree, fixtures)
+	await _blasting(tree, fixtures)
+	await _foundry_mass(tree, fixtures)
 	await _cards(tree, fixtures)
+	await _puzzles(tree)
 	var report := {"engine": Engine.get_version_info().string, "physics_engine": ProjectSettings.get_setting("physics/3d/physics_engine"),
 		"ticks_per_second": Engine.physics_ticks_per_second, "simulations": results.size(), "elapsed_ms": Time.get_ticks_msec() - started,
 		"sensitivity": {"start_x_delta": 0.002, "nudged": nudged, "changed_outcome": changed},
@@ -397,6 +405,76 @@ func _spectral(tree: SceneTree, fixtures: Array) -> void:
 		line_gap, hook.call("spectral.curve"), hook.call("spectral.mirror_curve"), pulled, previous, same_gap,
 		fell.call("spectral.curve"), fell.call("spectral.mirror_curve"), fell.call("spectral.line"), fell.call("spectral.ghost_pulled")])
 
+## E18-C41: Foundry's lanes and Heavy Set. The Rolling Mill carries a straight ball into
+## a groove and leaves a curve alone; a Slag Heap lump knocks a ball that crosses it
+## aside, a heavier ball less, and a lump off the ball's line does nothing; Heavy Set's
+## pins (×2.5) fall less to the same throws. These runs stay out of the digest.
+func _foundry(tree: SceneTree, fixtures: Array) -> void:
+	var by := {}
+	for fixture in fixtures:
+		by[fixture.id] = fixture
+	var full: Dictionary = rack_of(by.pocket.rack)
+	var line := launch_of({"start_x": 0.11, "angle_deg": 0.0, "power": 0.5}, "line")
+	var off := launch_of({"start_x": 0.3, "angle_deg": 0.0, "power": 0.5}, "off")
+	var curve := launch_of({"start_x": 0.6, "angle_deg": 0.0, "power": 0.5, "spin": -0.55}, "curve")
+	var on_line := [{"x": 0.05, "f": 9.0}]
+	var aside := [{"x": -0.3, "f": 9.0}]
+	var jobs: Array = [
+		["foundry.line", full, line, 0],
+		["foundry.mill_line", full, line, 0, {}, Lane.ROLLING_MILL],
+		["foundry.mill_line#1", full, line, 0, {}, Lane.ROLLING_MILL],
+		["foundry.off", full, off, 0],
+		["foundry.mill_off", full, off, 0, {}, Lane.ROLLING_MILL],
+		["foundry.curve", full, curve, 0],
+		["foundry.mill_curve", full, curve, 0, {}, Lane.ROLLING_MILL],
+		["foundry.held_mill", full, line, 0, {"oil_hold": true}, Lane.ROLLING_MILL],
+		["foundry.hopped_mill", full, line, 0, {"mill_hold": true}, Lane.ROLLING_MILL],
+		["foundry.slag_line", full, line, 0, {"slag": on_line}, Lane.SLAG_HEAP],
+		["foundry.slag_line#1", full, line, 0, {"slag": on_line}, Lane.SLAG_HEAP],
+		["foundry.heavy_line", full, line, 0, {"mass_scale": 1.35}],
+		["foundry.heavy_slag", full, line, 0, {"slag": on_line, "mass_scale": 1.35}, Lane.SLAG_HEAP],
+		["foundry.slag_aside", full, line, 0, {"slag": aside}, Lane.SLAG_HEAP],
+		["foundry.held_slag", full, line, 0, {"slag": on_line, "oil_hold": true}, Lane.SLAG_HEAP],
+		["foundry.rolled_slag", full, line, 0, {"slag": on_line, "slag_hold": true}, Lane.SLAG_HEAP]]
+	var heavy_keys: Array = []
+	for sx in [0.0, 0.04, 0.08, 0.11, 0.14, 0.18]:
+		for power in [0.5, 0.8]:
+			var throw := launch_of({"start_x": sx, "angle_deg": 0.0, "power": power}, "set")
+			for scale in [1.0, 2.5]:
+				var key := "foundry.set_%.2f_%.1f_x%.1f" % [sx, power, scale]
+				jobs.append([key, full, throw, 0, {} if scale == 1.0 else {"pin_mass_scale": scale}])
+				heavy_keys.append(key)
+	await _run_jobs(tree, jobs)
+	var offset := func(key: String) -> float: return float(results.get(key, {}).get("knockdown_log", {}).get("target_offset", NAN)) * Lane.LANE_HALF_WIDTH
+	var same := func(a: String, b: String) -> bool: return not results.get(a, {}).is_empty() and results.get(a, {}).get("final_state") == results.get(b, {}).get("final_state")
+	var fell := func(key: String) -> int: return results.get(key, {}).get("roll_result", {}).get("fallen_positions", []).size()
+	var milled: float = offset.call("foundry.mill_line")
+	var groove: float = Lane.groove_x(milled)
+	_check(absf(milled - groove) < 0.012 and absf(milled - offset.call("foundry.line")) > 0.03,
+		"Rolling Mill: a straight pocket line leaves the steel in a groove (%.3f m, groove %.3f; %.3f on House Oil)" % [milled, groove, offset.call("foundry.line")])
+	var milled_off: float = offset.call("foundry.mill_off")
+	_check(absf(milled_off - Lane.groove_x(milled_off)) < 0.012, "Rolling Mill: a straight line from elsewhere lands in a groove too (%.3f m)" % milled_off)
+	_check(same.call("foundry.mill_line", "foundry.mill_line#1"), "Rolling Mill rolls repeat exactly")
+	_check(same.call("foundry.mill_curve", "foundry.curve"), "Rolling Mill: a curve hops the grooves and rolls as on House Oil")
+	_check(same.call("foundry.held_mill", "foundry.line") and same.call("foundry.hopped_mill", "foundry.line"), "an oil-holding ball, or one that hops the grooves, meets the Rolling Mill as House Oil")
+	var knocked: float = offset.call("foundry.slag_line") - offset.call("foundry.line")
+	var heavy_knocked: float = offset.call("foundry.heavy_slag") - offset.call("foundry.heavy_line")
+	_check(knocked > 0.02 and results.get("foundry.slag_line", {}).get("slag_hits", []) == [0], "Slag Heap: a lump on the line knocks the ball aside, away from it (%.3f m)" % knocked)
+	_check(heavy_knocked > 0.0 and heavy_knocked < knocked * 0.9, "Slag Heap: a heavier ball is knocked less (%.3f m against %.3f)" % [heavy_knocked, knocked])
+	_check(same.call("foundry.slag_line", "foundry.slag_line#1"), "Slag Heap rolls repeat exactly")
+	_check(same.call("foundry.slag_aside", "foundry.line") and results.get("foundry.slag_aside", {}).get("slag_hits", [-1]).is_empty(), "Slag Heap: a lump off the ball's line does nothing")
+	_check(same.call("foundry.held_slag", "foundry.line") and same.call("foundry.rolled_slag", "foundry.line"), "an oil-holding ball, or one that rolls over the lumps, meets the Slag Heap as House Oil")
+	var pins := {1.0: 0, 2.5: 0}
+	var strikes := {1.0: 0, 2.5: 0}
+	for key in heavy_keys:
+		var scale := 2.5 if String(key).ends_with("x2.5") else 1.0
+		pins[scale] += fell.call(key)
+		strikes[scale] += 1 if fell.call(key) == 10 else 0
+	_check(strikes[2.5] < strikes[1.0] and pins[2.5] < pins[1.0], "Heavy Set: the same twelve throws fell less (%d strikes and %d pins against %d and %d)" % [strikes[2.5], pins[2.5], strikes[1.0], pins[1.0]])
+	print("PHYSICS foundry mill line=%.3f groove=%.3f oil=%.3f off=%.3f · slag knock=%.3f heavy=%.3f · heavy set strikes %d/%d pins %d/%d · fallen line=%d mill_line=%d slag_line=%d" % [
+		milled, groove, offset.call("foundry.line"), milled_off, knocked, heavy_knocked, strikes[2.5], strikes[1.0], pins[2.5], pins[1.0],
+		fell.call("foundry.line"), fell.call("foundry.mill_line"), fell.call("foundry.slag_line")])
+
 ## E18-C35: a phasing ball passes through the first pin it meets, and every ball through
 ## a phantom pin; neither ever knocks that pin down itself.
 func _phasing(tree: SceneTree, fixtures: Array) -> void:
@@ -454,6 +532,112 @@ func _floating(tree: SceneTree, fixtures: Array) -> void:
 	print("PHYSICS floating hook=%.3f floated=%.3f straight=%.3f fallen float=%s" % [hook.call("float.hook"), hook.call("float.curve"), hook.call("float.straight"),
 		str(results.get("float.curve", {}).get("roll_result", {}).get("fallen_positions"))])
 
+## W20-6 (E18-C43): blasts and splitting on a real lane (out of the digest, like every
+## rule run). Each blast moves the standing pins within its radius, and a pin it moved
+## first falls to it (cause "blast", its index); a falling pin's blast is once a frame;
+## Chain Reaction's follows a blast that felled enough; a gutter ball's blast beside the
+## gutter keeps what it felled. A split ball's halves cover more of the rack.
+func _blasting(tree: SceneTree, fixtures: Array) -> void:
+	var by := {}
+	for fixture in fixtures:
+		by[fixture.id] = fixture
+	var full: Dictionary = rack_of(by.pocket.rack)
+	var light := launch_of(by.light_right, "light")
+	var burst := {"radius": 0.35, "impulse": 0.9}
+	var spark := {"balls": {"ball.house": {"mass_scale": 1.0, "spin_response": 1.0, "contact_burst": burst}}}
+	var fuse := {"pins": {5: {"mass_scale": 1.0, "bounce": Lane.PIN_BOUNCE, "burst": {"radius": 0.3, "impulse": 0.6}}}}
+	var split := {"balls": {"ball.house": {"mass_scale": 1.0, "spin_response": 1.0, "split": {"at": 4.572, "mass": 0.55, "angle": 1.0}}}}
+	var stray := launch_of({"start_x": 0.45, "angle_deg": 2.4, "power": 0.6}, "stray")
+	var wide := launch_of({"start_x": 0.7, "angle_deg": 8.0, "power": 0.6}, "wide")
+	await _run_jobs(tree, [
+		["blast.light", full, light, 0],
+		["blast.spark", full, light, 0, {}, "lane.house", spark],
+		["blast.spark#1", full, light, 0, {}, "lane.house", spark],
+		["blast.fuse", full, light, 0, {}, "lane.house", fuse],
+		["blast.fuse_used", full, light, 0, {"fall_burst_used": true}, "lane.house", fuse],
+		["blast.spot", full, light, 0, {"burst_spots": {5: {"radius": 0.3, "impulse": 0.6}}}],
+		["blast.chain", full, light, 0, {"chain_blast": {"radius": 0.35, "impulse": 0.9, "min": 2}}, "lane.house", spark],
+		["blast.stray", full, stray, 0],
+		["blast.shrapnel", full, stray, 0, {"gutter_burst": burst}],
+		["blast.shrapnel#1", full, stray, 0, {"gutter_burst": burst}],
+		["blast.shrapnel_on_lane", full, light, 0, {"gutter_burst": burst}],
+		["split.pocket", full, launch_of(by.pocket, "p"), 0, {}, "lane.house", split],
+		["split.pocket#1", full, launch_of(by.pocket, "p"), 0, {}, "lane.house", split],
+		["split.light", full, light, 0, {}, "lane.house", split],
+		["split.wide", full, wide, 0, {}, "lane.house", split],
+		["split.plain_wide", full, wide, 0]])
+	var log_of := func(key: String) -> Dictionary: return results.get(key, {}).get("knockdown_log", {})
+	var fell := func(key: String) -> Array: return results.get(key, {}).get("roll_result", {}).get("fallen_positions", [])
+	var same := func(a: String, b: String) -> bool: return not results.get(a, {}).is_empty() and results.get(a, {}).get("final_state") == results.get(b, {}).get("final_state")
+	var valid := func(key: String) -> bool: return not log_of.call(key).is_empty() and Contracts.validate("knockdown_log", log_of.call(key)).is_empty() \
+		and Contracts.validate_log_for_result(results[key].roll_result, log_of.call(key)).is_empty()
+	var caused := func(key: String, cause: String) -> Array: return log_of.call(key).get("knockdowns", []).filter(func(k): return k.cause == cause).map(func(k): return int(k.position))
+	# The Spark Ball: the first pin the ball meets bursts its neighbours away.
+	var sparked: Array = log_of.call("blast.spark").get("blasts", [])
+	_check(valid.call("blast.spark") and sparked.size() == 1 and sparked[0].kind == "contact" and int(sparked[0].source_position) == 3 and not sparked[0].moved.is_empty(),
+		"Spark: one blast at the first pin the ball meets (%s)" % str(sparked))
+	_check(not caused.call("blast.spark", "blast").is_empty() and log_of.call("blast.spark").knockdowns.filter(func(k): return k.cause == "blast").all(func(k): return int(k.source_position) == 3 and int(k.chain_depth) == 1 and int(k.blast) == 1),
+		"Spark: the pins it moved first fall to it, from the pin it burst (%s)" % str(caused.call("blast.spark", "blast")))
+	_check(fell.call("blast.spark").size() > fell.call("blast.light").size(), "Spark: the light hit fells more (%d against %d)" % [fell.call("blast.spark").size(), fell.call("blast.light").size()])
+	_check(same.call("blast.spark", "blast.spark#1"), "a blast repeats exactly")
+	_check(not log_of.call("blast.light").has("blasts") and caused.call("blast.light", "blast").is_empty(), "no blast without a blasting item")
+	# The Fuse Pin, and a named pin with its rule (the Powder Keg's).
+	var fused: Array = log_of.call("blast.fuse").get("blasts", [])
+	_check(valid.call("blast.fuse") and fused.size() == 1 and fused[0].kind == "fall" and int(fused[0].source_position) == 5 and fell.call("blast.fuse").size() > fell.call("blast.light").size(),
+		"Fuse: pin 5's fall bursts the pins beside it, and more fall (%s; %s against %s)" % [str(fused), str(fell.call("blast.fuse")), str(fell.call("blast.light"))])
+	_check(same.call("blast.fuse_used", "blast.light") and not log_of.call("blast.fuse_used").has("blasts"), "Fuse: once a frame; spent, the pin falls as Wood would")
+	_check(same.call("blast.spot", "blast.fuse"), "a named pin bursts as a Fuse Pin does")
+	# Chain Reaction.
+	var chained: Array = log_of.call("blast.chain").get("blasts", [])
+	_check(valid.call("blast.chain") and chained.size() == 2 and chained[1].kind == "chain" and int(chained[1].source_position) in fell.call("blast.chain") and int(chained[1].source_position) in log_of.call("blast.chain").knockdowns.filter(func(k): return int(k.get("blast", 0)) == 1).map(func(k): return int(k.position)),
+		"Chain Reaction: a blast that felled enough sets off one more at a pin it felled (%s)" % str(chained))
+	# The Shrapnel Coat: a gutter ball's blast beside the gutter.
+	var shrapnel: Dictionary = log_of.call("blast.shrapnel")
+	var kept: Array = shrapnel.get("knockdowns", [])
+	_check(valid.call("blast.shrapnel") and shrapnel.get("gutter") == true and not kept.is_empty() and kept.all(func(k): return int(k.get("blast", 0)) == 1) and shrapnel.get("blasts", [{}])[0].get("kind") == "gutter",
+		"Shrapnel: the gutter ball's blast fells pins and they count (%s)" % str(kept.map(func(k): return [k.position, k.cause])))
+	var after: Array = results.get("blast.shrapnel", {}).get("rack_after", {}).get("standing", []).map(func(e): return int(e.position))
+	_check(after.all(func(p): return p not in fell.call("blast.shrapnel")) and after.size() + fell.call("blast.shrapnel").size() == 10, "Shrapnel: what it felled is cleared; the rest are respotted")
+	_check(fell.call("blast.stray").is_empty() and log_of.call("blast.stray").get("gutter") == true, "the same gutter ball fells nothing without it")
+	_check(same.call("blast.shrapnel", "blast.shrapnel#1") and same.call("blast.shrapnel_on_lane", "blast.light"), "Shrapnel repeats exactly, and a roll that stays on the lane never blasts")
+	# The Splitter Ball.
+	var halves: Dictionary = results.get("split.pocket", {})
+	_check(valid.call("split.pocket") and log_of.call("split.pocket").get("split") == true and halves.get("final_state", {}).has("ball_2") and not log_of.call("split.pocket").has("mass"),
+		"Splitter: the ball splits in two; both are in the final state, the roll's mass is the thrown ball's")
+	_check(same.call("split.pocket", "split.pocket#1"), "a split roll repeats exactly")
+	_check(fell.call("split.light").size() > fell.call("blast.light").size(), "Splitter: the halves cover more of the rack on a light hit (%d against %d)" % [fell.call("split.light").size(), fell.call("blast.light").size()])
+	_check(not log_of.call("split.wide").has("split") and same.call("split.wide", "split.plain_wide"), "Splitter: a ball off the lane at the arrows does not split")
+	print("PHYSICS blasts light=%s spark=%s fuse=%s chain=%s shrapnel=%s · split pocket=%s light=%s" % [str(fell.call("blast.light")), str(fell.call("blast.spark")), str(fell.call("blast.fuse")),
+		str(fell.call("blast.chain")), str(fell.call("blast.shrapnel")), str(fell.call("split.pocket")), str(fell.call("split.light"))])
+
+## W20-6 (E18-C43): mass in play. The Counterweight's mass follows the rack (light on
+## Wood, heavier for each heavy pin; Heavy Set makes every pin heavy); a slower roll meets
+## the pins later; the report keeps the thrown ball's mass only when it is not standard.
+func _foundry_mass(tree: SceneTree, fixtures: Array) -> void:
+	var by := {}
+	for fixture in fixtures:
+		by[fixture.id] = fixture
+	var full: Dictionary = rack_of(by.pocket.rack)
+	var pocket := launch_of(by.pocket, "p")
+	var counter := {"balls": {"ball.house": {"mass_scale": 1.0, "spin_response": 1.0, "rack_mass": {"per_heavy": 0.05, "all_wood": 0.9}}}}
+	var heavy_two := counter.duplicate(true)
+	heavy_two["pins"] = {1: {"mass_scale": 1.3, "bounce": Lane.PIN_BOUNCE}, 5: {"mass_scale": 1.3, "bounce": Lane.PIN_BOUNCE}}
+	var slow := {"balls": {"ball.house": {"mass_scale": 1.0, "spin_response": 1.0, "speed_scale": 0.8}}}
+	await _run_jobs(tree, [
+		["mass.counter_wood", full, pocket, 0, {}, "lane.house", counter],
+		["mass.counter_two", full, pocket, 0, {}, "lane.house", heavy_two],
+		["mass.counter_set", full, pocket, 0, {"pin_mass_scale": 2.5}, "lane.house", counter],
+		["mass.cored", full, pocket, 0, {"mass_scale": 1.2}],
+		["mass.slow", full, pocket, 0, {}, "lane.house", slow]])
+	var mass := func(key: String) -> float: return float(results.get(key, {}).get("knockdown_log", {}).get("mass", 1.0))
+	_check(is_equal_approx(mass.call("mass.counter_wood"), 0.9) and is_equal_approx(mass.call("mass.counter_two"), 1.1) and is_equal_approx(mass.call("mass.counter_set"), 1.5),
+		"Counterweight: 0.9 on Wood, 1.1 with two heavy pins, 1.5 under Heavy Set (%s, %s, %s)" % [mass.call("mass.counter_wood"), mass.call("mass.counter_two"), mass.call("mass.counter_set")])
+	_check(is_equal_approx(mass.call("mass.cored"), 1.2) and not results.get("pocket#0", {}).get("knockdown_log", {}).has("mass"), "a modification's weight is the roll's mass; a standard ball reports none")
+	var met := func(key: String) -> int: return int(results.get(key, {}).get("first_contact_tick", -1))
+	_check(met.call("mass.slow") > met.call("mass.cored") and met.call("mass.cored") > 0, "a slower roll meets the pins later (tick %d against %d)" % [met.call("mass.slow"), met.call("mass.cored")])
+	for key in ["mass.counter_wood", "mass.counter_two", "mass.counter_set", "mass.cored", "mass.slow"]:
+		_check(Contracts.validate("knockdown_log", results.get(key, {}).get("knockdown_log", {})).is_empty(), key + ": its log passes the contract")
+
 ## Survivor racks persist as JSON (E10); a round trip must not change roll two.
 func _second_roll_round_trip(tree: SceneTree, fixtures: Array) -> void:
 	var first: Dictionary = results.get("head_on#0", {})
@@ -495,3 +679,60 @@ func _check_report(fixture: Dictionary, report: Dictionary) -> void:
 		_check(report.knockdown_log.gutter == expect.gutter, "%s gutter=%s" % [id, str(expect.gutter)])
 	for knockdown in report.knockdown_log.knockdowns:
 		_check(knockdown.cause != "environment", "%s pin %d fell without a recorded cause" % [id, knockdown.position])
+
+## W20-20: every puzzle's recorded solution, replayed through real worlds as the lab
+## plays it (Assist controls, the puzzle's rack, survivors carried roll to roll):
+## no pattern pin falls on the way and exactly the pattern stands at the end. Then
+## its last throw nudged one Assist step each way: at least the recorded `held` of
+## the ten still leave the pattern (W20-21's measure). These runs stay out of the digest.
+func _puzzles(tree: SceneTree) -> void:
+	var catalogue: Dictionary = load("res://src/rules/content_set.gd").load_set("practice").catalogue
+	var all: Array = Puzzles.load_all()
+	var racks := {}
+	var profiles := {}
+	var broken := {}
+	var deepest := 0
+	for puzzle in all:
+		racks[puzzle.id] = Lane.fresh_rack()
+		var pins := {}
+		var listed: Array = Puzzles.pins(puzzle)
+		for spot in range(1, 11): pins[spot] = listed[spot - 1]
+		profiles[puzzle.id] = ItemPhysics.profiles(catalogue, pins)
+		deepest = maxi(deepest, puzzle.solution.size())
+	for depth in deepest:
+		var jobs: Array = []
+		for puzzle in all:
+			if depth < puzzle.solution.size() and not broken.has(puzzle.id):
+				if depth == puzzle.solution.size() - 1:
+					_nudges(jobs, puzzle, racks[puzzle.id], profiles[puzzle.id], depth + 1)
+				jobs.append(["puzzle.%s#%d" % [puzzle.id, depth + 1], racks[puzzle.id], Mapper.from_controls(puzzle.solution[depth], puzzle.id, depth + 1), 0, {}, "lane.house", profiles[puzzle.id]])
+		await _run_jobs(tree, jobs)
+		for puzzle in all:
+			var key := "puzzle.%s#%d" % [puzzle.id, depth + 1]
+			if not results.has(key): continue
+			var standing: Array = results[key].knockdown_log.standing.duplicate()
+			if puzzle.pattern.any(func(spot): return int(spot) not in standing):
+				broken[puzzle.id] = true
+				_check(false, "W20-20: %s's roll %d keeps its pattern standing (%s)" % [puzzle.id, depth + 1, str(standing)])
+			racks[puzzle.id] = results[key].rack_after
+			if depth == puzzle.solution.size() - 1:
+				standing.sort()
+				_check(standing == puzzle.pattern.map(func(s): return int(s)), "W20-20: %s's solution leaves exactly %s (%s)" % [puzzle.id, str(puzzle.pattern), str(standing)])
+				var held := 0
+				for n in 10:
+					var left: Array = results.get("puzzle.%s~%d" % [puzzle.id, n], {}).get("knockdown_log", {}).get("standing", []).duplicate()
+					left.sort()
+					if left == standing: held += 1
+				_check(held >= int(puzzle.get("held", 0)), "W20-20: %s's line holds %d of 10 nudges (recorded %d)" % [puzzle.id, held, int(puzzle.get("held", 0))])
+				print("PHYSICS puzzle %s leaves %s; holds %d of 10 nudges" % [puzzle.id, str(standing), held])
+
+## Ten nudges of a throw (W20-21's tolerance): position 0.01 and 0.05, aim 0.25°,
+## power 0.05, spin 0.25, each way.
+func _nudges(jobs: Array, puzzle: Dictionary, rack: Dictionary, profile: Dictionary, roll: int) -> void:
+	var n := 0
+	for step in [["start_x", 0.01], ["start_x", 0.05], ["angle_deg", 0.25], ["power", 0.05], ["spin", 0.25]]:
+		for sign in [-1.0, 1.0]:
+			var controls: Dictionary = puzzle.solution[roll - 1].duplicate()
+			controls[step[0]] = float(controls[step[0]]) + sign * float(step[1])
+			jobs.append(["puzzle.%s~%d" % [puzzle.id, n], rack, Mapper.from_controls(controls, puzzle.id + "~", roll), 0, {}, "lane.house", profile])
+			n += 1

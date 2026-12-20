@@ -66,8 +66,8 @@ async function waitFor(pred, label, ms = 60000) {
 }
 const click = async (at) => { await page.mouse.click(at[0], at[1]); };
 
-// Browser-reported bytes of completed page requests. Cached responses can
-// carry a nonzero body size but transfer no bytes. Keep both measurements.
+// W19-13f (Astra): browser-reported bytes of completed page requests. Cached responses
+// can carry a nonzero body size but transfer no bytes, so both are kept.
 const transfers = {};
 async function measure(stage) {
   const result = await page.evaluate(() => {
@@ -249,6 +249,11 @@ try {
   await click(titled.s.title.at);
   const first = { s: await waitFor((s) => s.screen === "menu", "first load: the tap opens the Clubhouse", 15000) };
   check(first.s.enter.visible && !first.s.saved, "first load: a tap on the title opens a fresh menu with Enter League and no saved attempt");
+  // W19-13f (Astra's Web trims): the export bakes each live League's room and trophy for the
+  // carousel, and the rival sheets at 320-pixel cells, read at the source's size.
+  const baked = first.s.art && first.s.art.baked;
+  check(baked && baked.previews === 2 * first.s.art.previews && baked.previews >= 10 && baked.rival[0] === 1536 && baked.rival[1] === 960,
+    `W19-13f: the Web build uses the baked carousel previews and the 960-pixel rival sheets (${JSON.stringify(first.s.art)})`);
   log.push(`INFO downloaded ${(bytes / 1048576).toFixed(1)} MB (uncompressed transfer as served)`);
   const touchAction = await page.$eval("canvas", (c) => getComputedStyle(c).touchAction);
   check(touchAction === "none", `the canvas blocks browser scrolling and zooming (touch-action ${touchAction})`);

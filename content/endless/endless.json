@@ -241,7 +241,20 @@
     "ball.ghost": "spectral",
     "charm.ember": "spectral",
     "charm.wick": "spectral",
-    "charm.ouija_ball": "spectral"
+    "charm.ouija_ball": "spectral",
+    "boss_rule.heavy_set": "foundry",
+    "boss_rule.brittle_rack": "foundry",
+    "boss_rule.blast_doors": "foundry",
+    "boss_rule.pressure_gauge": "foundry",
+    "lane_condition.rolling_mill": "foundry",
+    "lane_condition.slag_heap": "foundry",
+    "ball.counterweight": "foundry",
+    "pin.tempered": "foundry",
+    "pin.detonator": "foundry",
+    "pin.boiler": "foundry",
+    "charm.molten_core": "foundry",
+    "ball.splitter": "foundry",
+    "pin.crucible": "foundry"
   },
   "extra": {
     "odd_pins_only": "Only odd pins add Value.",

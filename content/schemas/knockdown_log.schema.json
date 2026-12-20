@@ -47,7 +47,8 @@
             "enum": [
               "ball",
               "pin",
-              "environment"
+              "environment",
+              "blast"
             ]
           },
           "source_position": {
@@ -72,6 +73,11 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 100000
+          },
+          "blast": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
           }
         },
         "required": [
@@ -139,6 +145,54 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 10
+    },
+    "blasts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "contact",
+              "fall",
+              "chain",
+              "gutter"
+            ]
+          },
+          "source_position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "moved": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 10,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "source_position",
+          "moved"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "mass": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10
+    },
+    "split": {
+      "type": "boolean"
     }
   },
   "required": [

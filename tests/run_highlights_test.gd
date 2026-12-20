@@ -40,4 +40,8 @@ static func run() -> Array[String]:
 	Highlights.record(data, 7, built, resolved, resolved.score)
 	if data.total != 350 or data.points.values().reduce(func(a, b): return a + b, 0) != 350 or not data.order.is_empty() or data.first != 7:
 		failures.append("Apply both bank limits before crediting gains, with no suggestion when swapping is a tie")
+	# W19-13d: every base has a shown name that starts with a capital (the capitals rule).
+	var bases := Highlights.summary({"first": 1, "total": 30, "order": {}, "points": {"open": 10, "strike": 10, "accuracy": 10}}, {})
+	if bases.gains.map(func(g): return g.name) != ["Accuracy", "Open frame", "Strike base"]:
+		failures.append("W19-13d: the bases are named Accuracy, Open frame and Strike base")
 	return failures

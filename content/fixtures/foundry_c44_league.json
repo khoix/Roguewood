@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "id": "league.foundry_c44",
+  "name": "Foundry League (E18-C44 fixture)",
+  "batch": "E18-C44",
+  "note": "Test fixture for J03C44 only (--content=foundry_c44): Foundry's unlock spine in the real game. The kit racks the four spine pins among six Ruby Pins (a Tempered Pin at 2, the Detonator Pin at 3, the Crucible Pin at 5, the Boiler Pin at 7) and deals the Counterweight and Splitter Balls; each rival's Division plays its own reward: Gauge (Pressure Gauge) on House Oil, Foreman Kole (Blast Doors) on the Slag Heap, Glassjaw (Brittle Rack) on the Rolling Mill, then the Foundry champion, Iron Mae (Heavy Set plus Pressure Gauge), on the Slag Heap. Targets rise across the Divisions, low enough for the House Ball and the spine's own frames, and leave room for Gauge's deliberate small frame under the needle. The rivals are foundry.json's, without Career rewards. Not a League players see; the real Foundry League goes live in W20-12.",
+  "kit": {
+    "id": "kit.house",
+    "name": "House Kit",
+    "pins": [
+      "pin.ruby",
+      "pin.tempered",
+      "pin.detonator",
+      "pin.ruby",
+      "pin.crucible",
+      "pin.ruby",
+      "pin.boiler",
+      "pin.ruby",
+      "pin.ruby",
+      "pin.ruby"
+    ],
+    "deck": [
+      "ball.counterweight",
+      "ball.splitter"
+    ],
+    "money": 6
+  },
+  "divisions": [
+    {
+      "schema_version": 1,
+      "division": 1,
+      "name": "Foundry spine fixture · Division 1",
+      "frames_per_match": 3,
+      "matches": [
+        {
+          "id": "match.c44_d1_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 100
+        },
+        {
+          "id": "match.c44_d1_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 150
+        },
+        {
+          "id": "match.c44_d1_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 1500,
+          "rival": "rival.gauge"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.gauge",
+          "name": "Gauge",
+          "initials": "GA",
+          "rule": "boss_rule.pressure_gauge",
+          "intro": "Gauge reads the boiler, never the bowler. Under Pressure Gauge a frame that banks less than a fifth of the boss target counts for nothing: Small frames don't move the needle. Build big, steady frames: Strike Mult, growth pins and Charms that pay every frame.",
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          },
+          "reactions": {
+            "entrance": "Pressure's up. Let's see if you hold it.",
+            "confident": "Needle didn't even twitch.",
+            "impressed": "Now that moved the needle.",
+            "threatened": "Pressure's climbing. Too fast.",
+            "defeated": "Gauge reads full. You've earned it.",
+            "victorious": "Needle's flat. Shift's over."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 2,
+      "name": "Foundry spine fixture · Division 2",
+      "frames_per_match": 3,
+      "matches": [
+        {
+          "id": "match.c44_d2_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 1550
+        },
+        {
+          "id": "match.c44_d2_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 1600
+        },
+        {
+          "id": "match.c44_d2_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 1700,
+          "rival": "rival.foreman_kole",
+          "lane_condition": "lane_condition.slag_heap"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.foreman_kole",
+          "name": "Foreman Kole",
+          "initials": "FK",
+          "rule": "boss_rule.blast_doors",
+          "intro": "Foreman Kole seals the blast doors before every frame. Under Blast Doors only pins the ball itself knocks down add Value; pins toppled by other pins add nothing, though Mult and payouts still apply. Hit them square: Power, accurate lines and Mult Charms.",
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          },
+          "reactions": {
+            "entrance": "Doors sealed. Only direct hits count.",
+            "confident": "Ricochets don't pay on my floor.",
+            "impressed": "Square hit. That's how it's done.",
+            "threatened": "Who signed off on that?",
+            "defeated": "Shift's yours. Clock out proud.",
+            "victorious": "Doors stay shut. Back to work."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 3,
+      "name": "Foundry spine fixture · Division 3",
+      "frames_per_match": 4,
+      "matches": [
+        {
+          "id": "match.c44_d3_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 1750
+        },
+        {
+          "id": "match.c44_d3_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 1800
+        },
+        {
+          "id": "match.c44_d3_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 2000,
+          "rival": "rival.glassjaw",
+          "lane_condition": "lane_condition.rolling_mill"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.glassjaw",
+          "name": "Glassjaw",
+          "initials": "GJ",
+          "rule": "boss_rule.brittle_rack",
+          "intro": "Glassjaw runs the cooling floor, where nothing fine survives. Under Brittle Rack every fallen pin that is not Wood may crack into Wood after the frame banks, for the rest of the attempt. Lean on Wood and Charms, and move your best pins to reserve before the match.",
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          },
+          "reactions": {
+            "entrance": "Bring your finest pins. I'll crack them.",
+            "confident": "Hear that? Something broke.",
+            "impressed": "Clean. Not a crack on it.",
+            "threatened": "Careful, I bruise easy.",
+            "defeated": "Shattered. Fair enough.",
+            "victorious": "Everything breaks. Even you."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 4,
+      "name": "Foundry spine fixture · Division 4",
+      "frames_per_match": 6,
+      "matches": [
+        {
+          "id": "match.c44_d4_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 2050
+        },
+        {
+          "id": "match.c44_d4_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 2100
+        },
+        {
+          "id": "match.c44_d4_boss",
+          "kind": "boss",
+          "name": "Championship",
+          "target": 2150,
+          "rival": "rival.iron_mae_champion",
+          "lane_condition": "lane_condition.slag_heap"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.iron_mae_champion",
+          "name": "Iron Mae, Foundry Champion",
+          "initials": "IM",
+          "rule": "boss_rule.heavy_set",
+          "extra_rules": [
+            "boss_rule.pressure_gauge"
+          ],
+          "of": "rival.iron_mae",
+          "intro": "Iron Mae holds the Foundry title night with Gauge on the boiler, on the Slag Heap. Under Heavy Set every pin weighs two and a half times as much, and under Pressure Gauge a frame that banks less than a fifth of the target counts for nothing. Slag knocks a light ball off its line. Bring weight, and make every frame a big one.",
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          },
+          "reactions": {
+            "entrance": "Title night. Heavy pins, and the needle's watching.",
+            "confident": "Light frame. Counts for nothing.",
+            "impressed": "Heavy pins down, needle up. Well thrown.",
+            "threatened": "The furnace is running hot. Too hot.",
+            "defeated": "Take the title. You've earned the iron.",
+            "victorious": "The foundry keeps its title. Go home."
+          }
+        }
+      ]
+    }
+  ]
+}

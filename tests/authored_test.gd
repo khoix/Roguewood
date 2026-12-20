@@ -21,13 +21,13 @@ static func run() -> Array[String]:
 	var full: Dictionary = load("res://src/contracts/contracts.gd").read_json("res://content/catalogue.json")
 	_expect(_errors(batches, full).is_empty(), "the shipped batches validate: %s" % str(_errors(batches, full)), failures)
 	var d01: Array = batches[0].data.definitions
-	_expect(d01.size() == 3 and batches[0].data.landed.map(func(l): return l.id) == ["pin.glass", "pin.crown", "consumable.nudge", "consumable.reserve_call", "consumable.rule_waiver", "ball.gold", "pin.echo", "ball.ghost"]
+	_expect(d01.size() == 2 and batches[0].data.landed.map(func(l): return l.id) == ["pin.glass", "pin.crown", "consumable.nudge", "consumable.reserve_call", "consumable.rule_waiver", "ball.gold", "pin.echo", "ball.ghost", "ball.splitter"]
 		and d01.all(func(d): return d.item.completeness.mechanics == false),
-		"D01: three authored; Glass Pin landed by E18-C02, Crown Pin by E18-C03, the three tactical cards by E18-C06, Gold Ball by E18-C24, Echo Pin and Ghost Ball by E18-C39", failures)
+		"D01: two authored; Glass Pin landed by E18-C02, Crown Pin by E18-C03, the three tactical cards by E18-C06, Gold Ball by E18-C24, Echo Pin and Ghost Ball by E18-C39, Splitter Ball by E18-C44", failures)
 	var counts := Authored.counts(catalogue, batches)
-	_expect(counts.ball == {"implemented": 19, "authored": 2, "target": 24} and counts.consumable == {"implemented": 21, "authored": 0, "target": 25}
+	_expect(counts.ball == {"implemented": 19, "authored": 1, "target": 24} and counts.consumable == {"implemented": 21, "authored": 0, "target": 25}
 		and counts.shop_upgrade == {"implemented": 14, "authored": 0, "target": 16} and counts.charm.target == 101, "counts per category against the targets", failures)
-	_expect(Authored.primitives(batches).has("physics.split_ball") and not Authored.primitives(batches).has("condition.last_fallen"),
+	_expect(Authored.primitives(batches).has("physics.impact_burst") and not Authored.primitives(batches).has("physics.split_ball") and not Authored.primitives(batches).has("condition.last_fallen"),
 		"the E18 primitive list holds only primitives still to build", failures)
 	var d02: Array = batches[1].data.definitions if batches.size() > 1 else []
 	_expect(d02.is_empty() and batches[1].data.landed.size() == 12 and batches[1].data.landed.filter(func(l): return l.landed_in == "E18-C03").size() == 5,
@@ -45,8 +45,8 @@ static func run() -> Array[String]:
 	_refuses(func(b): b[0].data.definitions[0].item.id = "ball.echo", catalogue, "already in the catalogue", "an ID already in the catalogue", failures)
 	_refuses(func(b): b[0].data.definitions[1].design.primitives = ["physics.impact_burst"]; b[0].data.definitions[1].item.effects = []; b[0].data.definitions[1].item.category = "ball",
 		catalogue, "a recolor is not a new type", "two balls with the same behaviour", failures)
-	_refuses(func(b): b[0].data.definitions[2].design.asset_ids.erase("in_play"), catalogue, "asset IDs for", "a missing asset slot", failures)
-	_refuses(func(b): b[0].data.definitions[2].item.completeness.mechanics = true, catalogue, "no mechanics or integration yet", "claiming mechanics before E18", failures)
+	_refuses(func(b): b[0].data.definitions[1].design.asset_ids.erase("in_play"), catalogue, "asset IDs for", "a missing asset slot", failures)
+	_refuses(func(b): b[0].data.definitions[1].item.completeness.mechanics = true, catalogue, "no mechanics or integration yet", "claiming mechanics before E18", failures)
 	_refuses(func(b): b[0].data.definitions[0].design.trigger = "Pays money.", catalogue, "needs an exact trigger", "a vague trigger", failures)
 	_refuses(func(b): b[0].data.definitions[1].item.downside = "", catalogue, "needs a real tradeoff", "a missing tradeoff", failures)
 	_refuses(func(b):
@@ -109,8 +109,16 @@ static func _boss_rules(catalogue: Dictionary, batches: Array, failures: Array[S
 		var answer: bool = catalogue.items.any(func(i): return i.unlock.kind == "initial" and float(i.pool_weight) > 0 and i.synergy_tags.any(func(t): return t in tags))
 		_expect(not tags.is_empty() and answer, "%s has counter tags met by an initially available item" % id, failures)
 	var index := batches.find(d03[0])
-	_refuses(func(b): b[index].data.definitions[0].item.purchase_price = 4, catalogue, "is never sold", "a priced boss rule", failures)
-	_refuses(func(b): b[index].data.definitions[0].design.counterplay = "", catalogue, "names its counterplay", "a boss rule without counterplay", failures)
+	# E18-C41 landed the last of D03's rules (Heavy Set): the refusals run on a copy of it
+	# put back in the batch under a new id.
+	var probe := func(b: Array) -> Dictionary:
+		var item: Dictionary = catalogue.items.filter(func(i): return i.id == "boss_rule.heavy_set")[0].duplicate(true)
+		item.id = "boss_rule.refusal_probe"
+		var design: Dictionary = b[index].data.landed.filter(func(l): return l.id == "boss_rule.heavy_set")[0].design.duplicate(true)
+		b[index].data.definitions.append({"item": item, "design": design})
+		return b[index].data.definitions[-1]
+	_refuses(func(b): probe.call(b).item.purchase_price = 4, catalogue, "is never sold", "a priced boss rule", failures)
+	_refuses(func(b): probe.call(b).design.counterplay = "", catalogue, "names its counterplay", "a boss rule without counterplay", failures)
 
 ## D04: six ball and six pin modifications (Spearhead landed by E18-C31). The nine built from existing pieces are
 ## scored through the real FrameBuilder: ball modifications join the roll they are
