@@ -127,10 +127,10 @@ JOURNEYS = {
               "tut_sell", "tut_rival", "tut_ready", "tut_lost", "tut_cards_reduced"), 900, ["--fixed-fps", "60"]),
     # W19-13e (Astra's P2, review item 7): Leave One Standing, the Clubhouse puzzle.
     "JPUZZLE": ("res://tests/anchor_puzzle_journey.gd", "ROGUEWOOD_JPUZZLE_OK", "artifacts/anchor-puzzle",
-                ("puzzle_card", "puzzle_card_wide", "puzzle_loading", "puzzle_loading_wide", "puzzle", "puzzle_wide", "puzzle_menu", "puzzle_menu_wide", "puzzle_menu_settings", "puzzle_menu_settings_wide", "short", "short_wide", "hint_wide", "hint", "leave", "solved", "solved_wide"), 600, ["--fixed-fps", "60"]),
+                ("puzzle_card", "puzzle_card_wide", "puzzle_loading", "puzzle_loading_wide", "puzzle", "puzzle_wide", "puzzle_menu", "puzzle_menu_wide", "puzzle_menu_settings", "puzzle_menu_settings_wide", "short", "short_wide", "hint_wide", "hint", "leave", "solved", "solved_wide", "solved_phone"), 600, ["--fixed-fps", "60"]),
     # W20-23..25: Pattern Recognition, from the pattern page and rack builder to a solve.
     "JPATTERN": ("res://tests/pattern_journey.gd", "ROGUEWOOD_JPATTERN_OK", "artifacts/pattern-puzzle",
-                 ("pattern_list", "pattern_list_wide", "build_empty", "build_empty_wide", "build_full", "build_full_wide", "pattern_aim", "pattern_aim_phone", "pattern_aim_wide",
+                 ("pattern_list", "pattern_list_wide", "pattern_list_phone", "build_empty", "build_empty_wide", "build_full", "build_full_wide", "pattern_aim", "pattern_aim_phone", "pattern_aim_wide",
                   "pattern_roll2", "pattern_solved", "pattern_solved_wide", "pattern_broken", "pattern_broken_wide", "pattern_frame2", "puzzle_select_pattern"), 900, ["--fixed-fps", "60"]),
     "J02": ("res://tests/throw_journey.gd", "ROGUEWOOD_J02_OK", "artifacts/e04",
             ("aim", "cancelled", "rolling", "roll1", "roll2_aim", "frame", "gutter", "target", "magnifier", "curve_right_hold",
@@ -251,6 +251,9 @@ CONTENT["J03C43"] = "foundry_c41"
 # E18-C44 (W20-7): Foundry's unlock spine on its own fixture League.
 JOURNEYS["J03C44"] = ("res://tests/foundry_c44_journey.gd", "ROGUEWOOD_J03C44_OK", "artifacts/e18-c44", ("c44_hand", "c44_hand_landscape", "c44_crucible", "c44_boiler", "c44_detonator", "c44_tempered", "c44_champion", "c44_champion_landscape"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C44"] = "foundry_c44"
+# E18-C45 (W20-8): Foundry's opening pool on its own fixture League.
+JOURNEYS["J03C45"] = ("res://tests/foundry_c45_journey.gd", "ROGUEWOOD_J03C45_OK", "artifacts/e18-c45", ("c45_hand", "c45_hand_landscape", "c45_blasts", "c45_shrapnel", "c45_valve", "c45_mill", "c45_rivet_pick", "c45_rivet_pick_landscape", "c45_slag", "c45_kole", "c45_kole_landscape"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C45"] = "foundry_c45"
 JOURNEYS["J03C30"] = ("res://tests/royal_c30_journey.gd", "ROGUEWOOD_J03C30_OK", "artifacts/e18-c30", ("c30_lord_tally", "c30_herald", "c30_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C30"] = "royal_c29"
 JOURNEYS["J03C31"] = ("res://tests/royal_c31_journey.gd", "ROGUEWOOD_J03C31_OK", "artifacts/e18-c31", ("c31_lord_tally", "c31_herald", "c31_champion"), 900, ["--fixed-fps", "60"])

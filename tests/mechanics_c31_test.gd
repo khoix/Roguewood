@@ -195,7 +195,7 @@ static func _words(items: Dictionary, failures: Array[String]) -> void:
 		"ball.scepter": "+30 Value (the head pin fell first)",
 		"pin_mod.spearhead": "+30 Value when down (fell first)",
 		"charm.precedence": "+5 Mult (the head pin fell first)",
-		"charm.heirloom": "−2 Mult, never below 1,",
+		"charm.heirloom": "−2 Mult, never below 1",
 		"charm.coronation": "×1.50 Mult (strike) · ×2 Mult (strike, under One and Done)",
 	}
 	for id in texts:

@@ -21,14 +21,14 @@ static func run() -> Array[String]:
 	var full: Dictionary = load("res://src/contracts/contracts.gd").read_json("res://content/catalogue.json")
 	_expect(_errors(batches, full).is_empty(), "the shipped batches validate: %s" % str(_errors(batches, full)), failures)
 	var d01: Array = batches[0].data.definitions
-	_expect(d01.size() == 2 and batches[0].data.landed.map(func(l): return l.id) == ["pin.glass", "pin.crown", "consumable.nudge", "consumable.reserve_call", "consumable.rule_waiver", "ball.gold", "pin.echo", "ball.ghost", "ball.splitter"]
+	_expect(d01.size() == 1 and d01[0].item.id == "pin.fuse" and batches[0].data.landed.map(func(l): return l.id) == ["pin.glass", "pin.crown", "consumable.nudge", "consumable.reserve_call", "consumable.rule_waiver", "ball.gold", "pin.echo", "ball.ghost", "ball.splitter", "ball.spark"]
 		and d01.all(func(d): return d.item.completeness.mechanics == false),
-		"D01: two authored; Glass Pin landed by E18-C02, Crown Pin by E18-C03, the three tactical cards by E18-C06, Gold Ball by E18-C24, Echo Pin and Ghost Ball by E18-C39, Splitter Ball by E18-C44", failures)
+		"D01: the Fuse Pin authored; Glass Pin landed by E18-C02, Crown Pin by E18-C03, the three tactical cards by E18-C06, Gold Ball by E18-C24, Echo Pin and Ghost Ball by E18-C39, Splitter Ball by E18-C44, Spark Ball by E18-C45", failures)
 	var counts := Authored.counts(catalogue, batches)
-	_expect(counts.ball == {"implemented": 19, "authored": 1, "target": 24} and counts.consumable == {"implemented": 21, "authored": 0, "target": 25}
+	_expect(counts.ball == {"implemented": 19, "authored": 0, "target": 24} and counts.consumable == {"implemented": 21, "authored": 0, "target": 25}
 		and counts.shop_upgrade == {"implemented": 14, "authored": 0, "target": 16} and counts.charm.target == 101, "counts per category against the targets", failures)
-	_expect(Authored.primitives(batches).has("physics.impact_burst") and not Authored.primitives(batches).has("physics.split_ball") and not Authored.primitives(batches).has("condition.last_fallen"),
-		"the E18 primitive list holds only primitives still to build", failures)
+	_expect(Authored.primitives(batches).has("physics.pin_burst") and not Authored.primitives(batches).has("physics.impact_burst") and not Authored.primitives(batches).has("physics.split_ball")
+		and not Authored.primitives(batches).has("condition.last_fallen"), "the E18 primitive list holds only primitives still to build", failures)
 	var d02: Array = batches[1].data.definitions if batches.size() > 1 else []
 	_expect(d02.is_empty() and batches[1].data.landed.size() == 12 and batches[1].data.landed.filter(func(l): return l.landed_in == "E18-C03").size() == 5,
 		"D02: all twelve Charms landed (C01 six, C02 Glass Cutter, C03 five)", failures)
@@ -39,16 +39,21 @@ static func run() -> Array[String]:
 	_boss_rules(catalogue, batches, failures)
 	_modifications(catalogue, batches, failures)
 	_expect(not ContentSet.load_set("slice").catalogue.items.any(func(i): return i.id == "ball.spark"), "authored items stay out of the playable catalogue", failures)
-	# Each rule refuses a mutation.
+	# Each rule refuses a mutation. E18-C45 landed the Spark Ball, so E17-D01 holds one
+	# definition (the Fuse Pin); a refusal that needs a second adds a copy of it.
+	var second := func(b: Array) -> Dictionary:
+		var copy: Dictionary = b[0].data.definitions[0].duplicate(true)
+		copy.item.id = "pin.refusal_probe"
+		b[0].data.definitions.append(copy)
+		return copy
 	_refuses(func(b): b[0].data.definitions[0].item.purchase_price = 9; b[0].data.definitions[0].item.resale_price = 4, catalogue, "price $9 outside", "a price outside its rarity band", failures)
 	_refuses(func(b): b[0].data.definitions[0].item.resale_price = 1, catalogue, "resale is half the price", "resale not half the price", failures)
 	_refuses(func(b): b[0].data.definitions[0].item.id = "ball.echo", catalogue, "already in the catalogue", "an ID already in the catalogue", failures)
-	_refuses(func(b): b[0].data.definitions[1].design.primitives = ["physics.impact_burst"]; b[0].data.definitions[1].item.effects = []; b[0].data.definitions[1].item.category = "ball",
-		catalogue, "a recolor is not a new type", "two balls with the same behaviour", failures)
-	_refuses(func(b): b[0].data.definitions[1].design.asset_ids.erase("in_play"), catalogue, "asset IDs for", "a missing asset slot", failures)
-	_refuses(func(b): b[0].data.definitions[1].item.completeness.mechanics = true, catalogue, "no mechanics or integration yet", "claiming mechanics before E18", failures)
+	_refuses(func(b): second.call(b), catalogue, "a recolor is not a new type", "two pins with the same behaviour", failures)
+	_refuses(func(b): b[0].data.definitions[0].design.asset_ids.erase("in_play"), catalogue, "asset IDs for", "a missing asset slot", failures)
+	_refuses(func(b): b[0].data.definitions[0].item.completeness.mechanics = true, catalogue, "no mechanics or integration yet", "claiming mechanics before E18", failures)
 	_refuses(func(b): b[0].data.definitions[0].design.trigger = "Pays money.", catalogue, "needs an exact trigger", "a vague trigger", failures)
-	_refuses(func(b): b[0].data.definitions[1].item.downside = "", catalogue, "needs a real tradeoff", "a missing tradeoff", failures)
+	_refuses(func(b): b[0].data.definitions[0].item.downside = "", catalogue, "needs a real tradeoff", "a missing tradeoff", failures)
 	_refuses(func(b):
 		var extra: Array = []
 		for i in 2:
@@ -57,7 +62,7 @@ static func run() -> Array[String]:
 			copy.design.primitives = ["physics.extra_%d" % i]
 			extra.append(copy)
 		b[0].data.definitions.append_array(extra), catalogue, "1 to 12 definitions", "more than twelve definitions", failures)
-	_refuses(func(b): b[0].data.definitions[1].item.unlock.prerequisites = ["gate.nowhere"], catalogue, "requires undeclared gate gate.nowhere", "an unlock on an undeclared gate", failures)
+	_refuses(func(b): b[0].data.definitions[0].item.unlock.prerequisites = ["gate.nowhere"], catalogue, "requires undeclared gate gate.nowhere", "an unlock on an undeclared gate", failures)
 	_refuses(func(b): b[0].data.definitions[0].item.unlock = {"kind": "mastery", "prerequisites": ["gate.mastery_spare_hand"]}; b[0].data.definitions[0].item.incompatibilities = ["ball.nope"],
 		catalogue, "invalid incompatibility ball.nope", "an incompatibility naming no item", failures)
 	_refuses(func(b): b[0].data.batch = "E17-1", catalogue, "batch id must be E17-Dxx", "a malformed batch id", failures)
@@ -120,19 +125,24 @@ static func _boss_rules(catalogue: Dictionary, batches: Array, failures: Array[S
 	_refuses(func(b): probe.call(b).item.purchase_price = 4, catalogue, "is never sold", "a priced boss rule", failures)
 	_refuses(func(b): probe.call(b).design.counterplay = "", catalogue, "names its counterplay", "a boss rule without counterplay", failures)
 
-## D04: six ball and six pin modifications (Spearhead landed by E18-C31). The nine built from existing pieces are
+## D04: six ball and six pin modifications (Spearhead landed by E18-C31; Lead Core and Lead
+## Weight by E18-C45, held for Foundry until W20-12). The nine built from existing pieces are
 ## scored through the real FrameBuilder: ball modifications join the roll they are
 ## thrown with, pin modifications the rack position they are attached to.
 static func _modifications(catalogue: Dictionary, batches: Array, failures: Array[String]) -> void:
 	var d04: Array = batches.filter(func(b): return b.data.batch == "E17-D04")
 	var d04_ids: Array = d04[0].data.definitions.map(func(d): return d.item.id) + d04[0].data.landed.map(func(l): return l.id) if d04.size() == 1 else []
 	_expect(d04_ids.filter(func(id): return id.begins_with("ball_mod.")).size() == 6 and d04_ids.filter(func(id): return id.begins_with("pin_mod.")).size() == 6
-		and d04[0].data.landed.size() == 10 and d04[0].data.landed.filter(func(l): return l.landed_in == "E18-C04").size() == 8
-		and d04[0].data.landed[-2].id == "ball_mod.bumper_guard" and d04[0].data.landed[-2].landed_in == "E18-C15"
-		and d04[0].data.landed[-1].id == "pin_mod.spearhead" and d04[0].data.landed[-1].landed_in == "E18-C31",
-		"D04: six ball and six pin modifications; eight landed by E18-C04, Bumper Guard by E18-C15 and Spearhead by E18-C31", failures)
+		and d04[0].data.definitions.is_empty() and d04[0].data.landed.size() == 12 and d04[0].data.landed.filter(func(l): return l.landed_in == "E18-C04").size() == 8
+		and d04[0].data.landed[-4].id == "ball_mod.bumper_guard" and d04[0].data.landed[-4].landed_in == "E18-C15"
+		and d04[0].data.landed[-3].id == "pin_mod.spearhead" and d04[0].data.landed[-3].landed_in == "E18-C31"
+		and d04[0].data.landed.slice(-2).map(func(l): return [l.id, l.landed_in]) == [["ball_mod.lead_core", "E18-C45"], ["pin_mod.lead_weight", "E18-C45"]],
+		"D04: six ball and six pin modifications, all landed: eight by E18-C04, Bumper Guard by E18-C15, Spearhead by E18-C31, Lead Core and Lead Weight by E18-C45", failures)
 	var cat := catalogue.duplicate(true)
 	cat.items.append_array(Authored.items(batches))
+	# E18-C45: Lead Weight is in the catalogue, held out of the slice for Foundry.
+	var full: Dictionary = load("res://src/contracts/contracts.gd").read_json("res://content/catalogue.json")
+	cat.items.append_array(full.items.filter(func(i): return i.id == "pin_mod.lead_weight"))
 	var score := func(reports: Array, ball_mod: String = "", pin_mods: Dictionary = {}) -> Dictionary:
 		var loadout := SliceTest._loadout()
 		loadout["pin_mods"] = pin_mods
@@ -166,7 +176,15 @@ static func _modifications(catalogue: Dictionary, batches: Array, failures: Arra
 	_expect(score.call(strike, "", {5: "pin_mod.keystone"}).score == int((b_strike.pin_value + 40) * b_strike.mult)
 		and score.call(open, "", {9: "pin_mod.keystone"}).score == score.call(open).score, "Keystone: +4 Value per pin down when it falls; nothing standing", failures)
 	_expect(score.call(open, "", {2: "pin_mod.lead_weight"}).score == int((score.call(open).pin_value + 15) * score.call(open).mult), "Lead Weight: +15 Value when its pin falls", failures)
-	_refuses(func(b): b[3].data.definitions[1].item.incompatibilities = ["ball.nope"], catalogue, "invalid incompatibility ball.nope", "a modification excluding an unknown host", failures)
+	# Every D04 modification has landed: the refusal runs on Lead Weight put back in the batch
+	# as a definition under a new id (as _boss_rules does for D03).
+	_refuses(func(b):
+		var index: int = b.find(b.filter(func(x): return x.data.batch == "E17-D04")[0])
+		var item: Dictionary = full.items.filter(func(i): return i.id == "pin_mod.lead_weight")[0].duplicate(true)
+		item.id = "pin_mod.refusal_probe"
+		item.incompatibilities = ["ball.nope"]
+		b[index].data.definitions.append({"item": item, "design": b[index].data.landed.filter(func(l): return l.id == "pin_mod.lead_weight")[0].design.duplicate(true)}),
+		catalogue, "invalid incompatibility ball.nope", "a modification excluding an unknown host", failures)
 
 static func _errors(batches: Array, catalogue: Dictionary) -> Array[String]:
 	var graph := ContentSet.career_graph(ContentSet.UNLOCKS, Authored.items(batches))

@@ -105,7 +105,7 @@ func _best_plate() -> void:
 	line.add_theme_constant_override("separation", 6)
 	plate.add_child(line)
 	var caption := _text("FRAMES LEFT" if is_pattern() else "BEST TODAY", 14, Color(PLATE_INK, 0.75))
-	caption.size_flags_vertical = SIZE_SHRINK_END
+	caption.size_flags_vertical = SIZE_SHRINK_CENTER # owner's play notes, 2026-12-21: centred beside the number
 	line.add_child(caption)
 	_plate_caption = caption
 	_record = _text("0", 24, PLATE_INK)

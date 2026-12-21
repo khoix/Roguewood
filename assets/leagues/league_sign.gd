@@ -73,6 +73,37 @@ static func build(room: Node3D, league: String, signage: Resource, title_name: S
 		for side in [-1.0, 1.0]:
 			_chain(room, Vector2(side * (size.x * 0.5 - 0.22), size.y * 0.5).rotated(tilt))
 
+## Owner's play notes, 2026-12-21: "The banner at the end of the lane should reflect
+## what's being played for all non-league modes, not just the league banner." Puts
+## new words on a built sign (the League's look kept): its title line and its
+## Division line, each layer (glow, shadow, face) alike. A line too long for the
+## board is set smaller to fit; the board's flourishes beside the Division line move
+## with its width. False when `room` has no sign.
+static func retitle(room: Node3D, title: String, subtitle: String) -> bool:
+	var board: MeshInstance3D = room.get_node_or_null("DivisionSign")
+	if board == null or not (board.material_override is ShaderMaterial): return false
+	if board.get_meta("banner", []) == [title, subtitle]: return true # set already (every roll asks)
+	board.set_meta("banner", [title, subtitle])
+	var material: ShaderMaterial = board.material_override
+	var style: Dictionary = STYLES.house
+	for key in STYLES:
+		if int(STYLES[key].code) == int(material.get_shader_parameter("style")): style = STYLES[key]
+	var size: Vector2 = style.size
+	var lines := {"title": [title, style.title, size.x * 0.78], "subtitle": [subtitle, style.subtitle, size.x * 0.6]}
+	var fitted := {}
+	for line in lines:
+		var words: String = lines[line][0]
+		var text: Dictionary = lines[line][1]
+		var full := _half_width(words, text) * 2.0
+		fitted[line] = minf(1.0, float(lines[line][2]) / maxf(full, 0.001))
+	for child in room.get_children():
+		if not (child is Label3D) or not String(child.name).contains("Title"): continue
+		var line := "subtitle" if String(child.name).begins_with("DivisionTitle") else "title"
+		child.text = lines[line][0]
+		child.pixel_size = float(lines[line][1].pixel) * float(fitted[line])
+	material.set_shader_parameter("subtitle_half", _half_width(subtitle, style.subtitle) * float(fitted.subtitle) / size.x)
+	return true
+
 ## About half the width of a line of lettering, in metres (Pixelify's capitals, with a
 ## margin, run about 0.68 em, plus the letter spacing).
 static func _half_width(words: String, text: Dictionary) -> float:

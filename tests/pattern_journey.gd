@@ -49,6 +49,26 @@ func _run() -> void:
 	var menu = scene.puzzle_menu
 	await _focus_accept(menu.tiles_box.get_node("Type_pattern"))
 	_check(menu.page == "pattern" and menu.tiles.size() == 20 and menu.selected.name == "Front Pair", "the pattern page opens on its easiest, Front Pair")
+	# Play notes (owner, 2026-12-21): locked patterns at the bottom of the list...
+	var order: Array = menu.tiles.map(func(t): return t.get_meta("entry").get("locked", false))
+	_check(order.size() == 20 and order.slice(0, 16).all(func(x): return not x) and order.slice(16).all(func(x): return x),
+		"Play notes: the four locked patterns close the list (%s)" % str(menu.tiles.map(func(t): return t.get_meta("entry").name).slice(14)))
+	# ...and the twenty fit on the page, with no scrolling (owner, 2026-12-21).
+	await process_frame
+	var page: Rect2 = menu.get_global_rect()
+	var last: Rect2 = menu.tiles[-1].get_global_rect()
+	_check(page.encloses(last) and not last.intersects(menu.detail.get_global_rect()) and last.end.y <= menu.detail.get_global_rect().position.y + 1.0,
+		"Play notes: all twenty patterns fit above the detail, unscrolled (%s)" % str(last))
+	root.size = Vector2i(390, 844) # the owner's phone
+	for i in 6: await process_frame
+	last = menu.tiles[-1].get_global_rect()
+	_check(menu.get_global_rect().encloses(last) and last.end.y <= menu.detail.get_global_rect().position.y + 1.0
+		and menu.detail.get_global_rect().end.y <= menu.back_button.get_global_rect().position.y, "Play notes: on the owner's phone too (%s)" % str(last))
+	var grid: Rect2 = menu.tiles_box.get_global_rect()
+	_check(absf(grid.position.x - (menu.get_global_rect().end.x - grid.end.x)) <= 2.0, "Play notes: the patterns are centred on the page (%s)" % str(grid))
+	await _capture("pattern_list_phone")
+	root.size = PORTRAIT
+	for i in 6: await process_frame
 	# A locked pattern (the Phantom, before the Wisp) cannot be built.
 	var arrow: Button = menu.tiles.filter(func(t): return t.get_meta("entry").name == "Arrowhead")[0]
 	arrow.grab_focus()
@@ -57,17 +77,19 @@ func _run() -> void:
 	var tile: Button = menu.tiles.filter(func(t): return t.get_meta("entry").name == "Diamond")[0]
 	await _tap(tile)
 	await process_frame
-	var pills: Array = menu.detail.get_node("Medals").get_children().map(func(p): return p.get_node("Text").text)
+	var pills: Array = menu.detail.find_child("Medals", true, false).get_children().map(func(p): return p.get_node("Text").text)
 	_check(menu.selected.puzzle.id == DIAMOND and pills == ["Bronze · 4 frames", "Silver · 3 frames", "Gold · 2 frames"] and scene.puzzle_menu != null,
 		"W20-23: Diamond shows its frame medals, and a tap only selects it (%s)" % str(pills))
+	await _footer_row("the pattern page")
 	await _capture_both("pattern_list")
 	# The rack builder.
 	await _focus_accept(menu.play_button)
 	_check(menu.page == "build" and menu.title.text == "Diamond" and menu.tray_buttons.size() == 1 and menu.brush == "pin.wood"
-		and menu.start_button.disabled and menu.start_button.text == "Start · 10 to fill", "W20-24: Play opens the rack builder, its tray Wood alone, Start waiting for ten pins")
+		and menu.start_button.disabled and menu.start_button.text == "Start" and menu.fill_note.text == "10 spots to fill", "W20-24: Play opens the rack builder, its tray Wood alone, Start waiting for ten pins")
+	await _footer_row("the build page")
 	await _capture_both("build_empty")
 	await _tap(menu.spot_buttons[5])
-	_check(menu.built == {"5": "pin.wood"} and menu.start_button.text == "Start · 9 to fill", "W20-24: a tapped spot takes the tray's pin (%s)" % str(menu.built))
+	_check(menu.built == {"5": "pin.wood"} and menu.fill_note.text == "9 spots to fill", "W20-24: a tapped spot takes the tray's pin (%s)" % str(menu.built))
 	await _action("ui_cancel")
 	_check(menu.page == "pattern" and menu.selected.get("puzzle", {}).get("id") == DIAMOND, "W20-24: Back from the builder returns to the patterns, on Diamond")
 	await _focus_accept(menu.play_button)
@@ -83,6 +105,10 @@ func _run() -> void:
 		and lab.division.frames_per_match() == 4 and lab.armed_ball_id() == "ball.house", "W20-23: Diamond plays on the built Wood rack, no Charms, House Ball, four frames")
 	_check(lab.hud.title_label.text in ["Pattern Recognition · Diamond", "Diamond"] and _status() == "GOAL | DIAMOND" and lab.puzzle._record.text == "4",
 		"W20-23: the bar names it, the pill gives the goal and the plate four frames (%s, %s, %s)" % [lab.hud.title_label.text, _status(), lab.puzzle._record.text])
+	var room: Node3D = lab.league_theme.environment
+	var sign: Array = [room.find_child("HouseTitle", false, false), room.find_child("DivisionTitle", false, false)]
+	_check(sign[0] != null and sign[0].text == "PATTERN RECOGNITION" and sign[1].text == "DIAMOND" and sign[0].pixel_size < 0.0021,
+		"Play notes: the lane's sign names the mode and the pattern, set to fit (%s)" % str(sign.map(func(l): return l.text if l else "")))
 	await _show("pattern_aim", PORTRAIT)
 	await _show("pattern_aim_phone", Vector2i(390, 844))
 	await _show("pattern_aim_wide", LANDSCAPE)
@@ -108,17 +134,18 @@ func _run() -> void:
 	await _throw_line(line[1])
 	await _wait_for(func(): return lab.state == "frame_done", "the solve", ROLL_FRAMES)
 	var medal: Dictionary = scene.career.get("puzzles", {}).get(DIAMOND, {})
-	_check(_status() == "SOLVED | GOLD" and lab.next_rack.text == "Try Again" and medal.get("medal") == "gold" and lab.puzzle._record.text == "3",
+	_check(_status() == "SOLVED | GOLD" and lab.next_rack.text == "Retry" and medal.get("medal") == "gold" and lab.puzzle._record.text == "3",
 		"W20-23: exactly the pattern standing solves it in frame 1, gold, kept in the Career (%s, %s)" % [_status(), str(medal)])
+	await _retry_next_row("a solved pattern")
 	await _show("pattern_solved", PORTRAIT)
 	await _show("pattern_solved_wide", LANDSCAPE)
 	root.size = PORTRAIT
 	# Broken: a strike fells the pattern; the try ends at once.
 	await _focus_accept(lab.next_rack)
-	_check(lab.match_number == 2 and lab.match_frame == 1 and _standing_now().size() == 10 and lab.puzzle._record.text == "4", "W20-23: Try Again rebuilds the same rack, four frames again")
+	_check(lab.match_number == 2 and lab.match_frame == 1 and _standing_now().size() == 10 and lab.puzzle._record.text == "4", "W20-23: Retry rebuilds the same rack, four frames again")
 	await _throw_line({"start_x": 0.1, "angle_deg": 0.0, "power": 0.7, "spin": 0.0})
 	await _wait_for(func(): return lab.state == "frame_done", "the broken try", ROLL_FRAMES)
-	_check(_status().begins_with("BROKEN | SPOT ") and lab.next_rack.text == "Try Again" and lab.puzzle.hint_button.visible and lab.history[-1].roll_result.roll_index == 1,
+	_check(_status().begins_with("BROKEN | SPOT ") and lab.next_rack.text == "Retry" and lab.puzzle.hint_button.visible and lab.history[-1].roll_result.roll_index == 1,
 		"W20-23: a pattern pin down breaks the try after that roll, and offers the hint (%s)" % _status())
 	await _show("pattern_broken", PORTRAIT)
 	await _show("pattern_broken_wide", LANDSCAPE)
@@ -149,5 +176,36 @@ func _run() -> void:
 	await _focus_accept(menu.play_button)
 	_check(menu.page == "build" and menu.rack_full() and menu.built.values().all(func(p): return p == "pin.wood"), "W20-24: the builder keeps the last rack built")
 	await _capture("puzzle_select_pattern")
+	# Next (owner's play notes, 2026-12-21): from a finished Diamond, the next pattern's
+	# builder, Center Line, its rack still to build.
+	await _focus_accept(menu.start_button)
+	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim" and not scene.loading_shown(), "Diamond again", 600)
+	lab = scene.lab
+	lab.trial_log_path = ""
+	await _throw_line({"start_x": 0.1, "angle_deg": 0.0, "power": 0.7, "spin": 0.0})
+	await _wait_for(func(): return lab.state == "frame_done", "a broken Diamond", ROLL_FRAMES)
+	_check(lab.next_puzzle.visible and lab.next_puzzle.text == "Next", "Play notes: a finished try offers Next beside Retry")
+	await _focus_accept(lab.next_puzzle)
+	await _wait_for(func(): return scene.puzzle_menu != null and scene.puzzle_menu.is_visible_in_tree() and scene.puzzle_menu.page == "build", "Next opens the next builder")
+	menu = scene.puzzle_menu
+	for i in 3: await process_frame
+	_check(scene.lab == null and menu.title.text == "Center Line" and menu.building.get("id") == "puzzle.pattern.center_line",
+		"Play notes: Next on Diamond opens Center Line's rack builder (%s)" % menu.title.text)
+	await _action("ui_cancel")
+	_check(menu.page == "pattern" and menu.selected.get("puzzle", {}).get("id") == "puzzle.pattern.center_line", "Play notes: Back from it lands on Center Line")
 	if failures.is_empty(): print("ROGUEWOOD_JPATTERN_OK")
 	quit(0 if failures.is_empty() else 1)
+
+## Owner's play notes, 2026-12-21: Retry and Next on one row, equal halves, in
+## portrait, on the owner's phone and in landscape.
+func _retry_next_row(what: String) -> void:
+	for size in [PORTRAIT, Vector2i(390, 844), LANDSCAPE]:
+		root.size = size
+		for i in 6: await process_frame
+		var a: Rect2 = lab.next_rack.get_global_rect()
+		var b: Rect2 = lab.next_puzzle.get_global_rect()
+		_check(lab.next_rack.text == "Retry" and lab.next_puzzle.visible and lab.next_puzzle.text == "Next" and absf(a.position.y - b.position.y) < 1.0
+			and absf(a.size.x - b.size.x) < 1.0 and a.end.x < b.position.x and lab.get_global_rect().encloses(b),
+			"Play notes: %s shows Retry and Next side by side at %s (%s, %s)" % [what, str(size), str(a), str(b)])
+	root.size = PORTRAIT
+	for i in 3: await process_frame

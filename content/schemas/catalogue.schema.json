@@ -529,6 +529,12 @@
               "drift_hold": {
                 "type": "boolean"
               },
+              "mill_hold": {
+                "type": "boolean"
+              },
+              "slag_hold": {
+                "type": "boolean"
+              },
               "phase_first": {
                 "type": "boolean"
               },
