@@ -26,7 +26,7 @@ E04 maps logical launches to physical units (see [ADR 002](decisions/002-throw-l
 
 - `knockdowns`: credited pins in fall order, each with `sequence` 1..n, physics `tick`, `cause` (`ball` depth 1, `pin` with `source_position` and depth = source + 1, or `environment` depth 0), and `reason` (`tilt`, `off_deck`, `lean`).
 - `standing`: survivors. Credited and standing pins partition the racked pins.
-- `gutter` plus `voided_positions`: a ball that left the lane before touching any pin credits nothing; the pins it disturbed are respotted and listed as voided.
+- `gutter` plus `voided_positions`: a ball that left the lane before touching any pin credits nothing; the pins it disturbed are respotted and listed as voided. Since ASTRA-GUTTER a ball has left the lane once the whole ball is past the edge (`KnockdownTracker._past_line`: centre beyond `gutter_edge + ball_radius`, `LaneWorld.ball_radius()`, the ball's collision radius; a split half is the same size); on Narrow Lane, once its centre passes the ruled edge. Bumper Guard rebounds at the edge itself, before the line.
 - `target_crossed`/`target_offset` (normalized, relative to lane center), `settle` (`settled` or `timeout`), and the roll's `ticks`.
 
 Semantic validation rejects double credit, gaps or reordering in the sequence, cause/source/depth mismatches, unknown source pins, credit on a gutter ball, voids without a gutter, and an offset on an uncrossed target. `Contracts.validate_log_for_result` requires the log to credit exactly the result's `fallen_positions` for the same launch, ball and roll. Future mechanics (Echo, Spark, Ghost, Crown, Gold) should read attribution and order from this log, not from visuals.
