@@ -49,6 +49,12 @@ const Dressing = preload("res://src/presentation/live_dressing.gd")
 const AimOverlay = preload("res://src/presentation/aim_overlay.gd")
 const RollPreview = preload("res://src/rules/roll_preview.gd")
 const SecondRollDetails = preload("res://src/presentation/second_roll_details.gd")
+signal world_again
+signal world_left
+const Circuit = preload("res://src/rules/around_world.gd")
+const Dial = preload("res://src/presentation/world_board.gd")
+var world: Circuit
+var world_board: Dial
 const AnchorPuzzle = preload("res://src/presentation/anchor_puzzle.gd")
 const MatchPanels = preload("res://src/presentation/match_panels.gd")
 const SettingsPanel = preload("res://src/presentation/throw_settings_panel.gd")
@@ -430,7 +436,17 @@ func _ready() -> void:
 	assist_panel.throw_requested.connect(_assist_throw)
 	assist_panel.preview_changed.connect(_assist_preview)
 	add_child(assist_panel)
-	if content.has("puzzle_record"):
+	if content.has("world"):
+		world = Circuit.new()
+		world.restore(content.puzzle_record)
+		world_board = Dial.new()
+		world_board.game = world
+		add_child(world_board)
+		assist_panel.position_slider.step = 0.01
+		if world.pending_pins:
+			rack = world.rack.duplicate(true)
+			roll_index = 2
+	elif content.has("puzzle_record"):
 		for charm in content.get("puzzle", {}).get("charms", ["charm.lone_survivor"]): # W20-20: the puzzle's own
 			var errors: Array[String] = run.place(String(charm), 0, "charm:new")
 			if not errors.is_empty(): push_error("Puzzle setup: " + str(errors))
@@ -531,6 +547,7 @@ func _ready() -> void:
 	_save_career()
 	_apply_settings()
 	_new_roll()
+	if world != null and world.finished(): _world_result()
 
 ## Item ids the run owns now (rack, reserves, Charms, cards and their modifications).
 func _owned_ids() -> Array:
@@ -912,6 +929,7 @@ func _refresh_hand() -> void:
 	card_hand.position = rect.position
 	card_hand.custom_minimum_size = rect.size
 	card_hand.size = rect.size
+	if world_board != null: world_board.present(rect, state)
 	if puzzle != null:
 		if puzzle.is_pattern() and state == "aim": # W20-23: the map and the frames left
 			puzzle.track(rack.get("standing", []).map(func(e): return int(e.position)), division.frames_left())
@@ -1427,9 +1445,11 @@ func _cancel(reason: String) -> void:
 
 func _on_roll_finished(report: Dictionary) -> void:
 	frame_reports.append(report)
+	if world != null: world.settle(report.rack_after)
 	if report.has("ghost_path"): # E18-C34: the next roll's Ghost Line
 		ghost_path = report.ghost_path.duplicate()
 	history.append(report)
+	if world != null and history.size() > 32: history.pop_front()
 	pending_launch = {}
 	_checkpoint("roll_resolved")
 	_log_trial(report)
@@ -1438,7 +1458,7 @@ func _on_roll_finished(report: Dictionary) -> void:
 	elif report.roll_result.roll_index == 1 and report.roll_result.fallen_positions.size() == 10:
 		_react("strike")
 	# UI-20: a strike or a spare celebrates on the alley screen (when the League has art).
-	if report.knockdown_log.standing.is_empty():
+	if world == null and report.knockdown_log.standing.is_empty():
 		celebrate("strike" if report.roll_result.roll_index == 1 else "spare")
 	state = "result"
 	_result_timer = 0.0
@@ -1454,6 +1474,7 @@ func _log_trial(report: Dictionary) -> void:
 		"fallen": report.roll_result.fallen_positions, "standing": report.knockdown_log.standing, "gutter": report.knockdown_log.gutter,
 		"accuracy": report.roll_result.accuracy, "settings": settings.duplicate(), "viewport": [size.x, size.y]}
 	trials.append(entry)
+	if world != null and trials.size() > 32: trials.pop_front()
 	if trial_log_path.is_empty():
 		return
 	var file := FileAccess.open(trial_log_path, FileAccess.READ_WRITE)
@@ -1466,6 +1487,19 @@ func _log_trial(report: Dictionary) -> void:
 	file.store_line(JSON.stringify(entry, "", true, true))
 
 func _advance() -> void:
+	if world != null:
+		_show_banner()
+		if world.finished():
+			_world_result()
+			return
+		if world.pending_pins:
+			roll_index = 2
+			rack = world.rack.duplicate(true)
+		else:
+			_advance_frame()
+			equipment.start_frame()
+		_new_roll()
+		return
 	var report: Dictionary = frame_reports[-1]
 	# W20-23: Pattern Recognition judges every roll. A pattern pin down breaks the try,
 	# exactly the pattern standing solves it; either way the frame banks and it ends.
@@ -3056,6 +3090,12 @@ func _refresh_hud() -> void:
 		if "speed_limit" in active_rules(): view.badge = "Max Power 75% ⓘ"
 		if "wrong_hand" in active_rules(): view.badge = ("Spin +25% or more" if _handedness=="left" else "Spin −25% or less")+" ⓘ"
 		view.rule_text = Tour.describe(tour)+"\n"+Tour.explanation(tour)
+	elif world != null:
+		view.title = "Around The World · " + world.label()
+		view.short_title = world.label()
+		view.score = "%d throw%s" % [world.trace.length(), "" if world.trace.length() == 1 else "s"]
+		view.frames = world.objective()
+		view.text = view.title + " · " + view.score + " · " + view.frames
 	elif puzzle != null and puzzle.is_pattern(): # W20-23
 		view.title = "Pattern Recognition · %s" % String(puzzle.puzzle.get("name", ""))
 		view.short_title = String(puzzle.puzzle.get("name", ""))
@@ -3283,6 +3323,7 @@ func _layout_resolution() -> void:
 	hud.layout_regions(regions.top_bar, regions.bubble, portrait and not compact, compact, MatchPanels.menu_rect(size).end.y + 8.0, room)
 	panels.rail_hidden = state == "frame_done" # the hand and the review take its place
 	panels.apply(regions, state not in ["shop", "intro", "division_over"])
+	if world != null: panels.slip.hide()
 	panels.hand_toggle.text = "Hand %d" % (card_hand.buttons.size() if card_hand else 0)
 	_place_prompt()
 	var inner: float = 12.0 if portrait else regions.hand.size.x + 40.0
@@ -3447,6 +3488,8 @@ var banner_override: Dictionary = {}
 func banner_words() -> Dictionary:
 	if not banner_override.is_empty(): return banner_override
 	if content.get("banner") is Dictionary and not content.banner.is_empty(): return content.banner
+	if world != null: # ASTRA-WORLD: the target in play
+		return {"title": "Around The World", "subtitle": world.label()}
 	if puzzle != null and puzzle.is_pattern():
 		return {"title": "Pattern Recognition", "subtitle": String(puzzle.puzzle.get("name", ""))}
 	if puzzle != null:
@@ -3511,6 +3554,7 @@ func _aim_camera() -> void:
 ## Recompute only on entering roll two or changing its cards or tactics.
 ## Moving the reticle or charging spin never needs another scoring pass.
 func _second_roll_preview() -> Dictionary:
+	if world != null: return {}
 	if active_rules().any(func(r): return r in ["blind_rack","speed_limit","wrong_hand","called_shot","courtesy_pin"]): return {}
 	if state not in ["aim", "holding"] or roll_index != 2 or frame_reports.size() != 1:
 		return {}
@@ -3730,3 +3774,34 @@ func _tour_intro() -> void:
 		state = "aim"
 		_checkpoint("aim")
 		_update_status())
+
+func _world_result() -> void:
+	state = "division_over"
+	_update_status()
+	var sheet = Board.show_on(self, "Around The World", world.medal() + " · Board closed")
+	Board.tally(sheet.rows, ["Throws","Best","Streak","Bull tries"], [world.trace.length(),world.best,world.longest,world.closing_attempts])
+	var dial := Dial.new()
+	dial.dial_only = true
+	dial.game = world
+	dial.custom_minimum_size.y = 188
+	sheet.rows.add_child(dial)
+	# Owner, 2026-12-21: puzzle buttons are standardized. The pair sits on the
+	# bottom action row, equal halves, as Retry and Next after a puzzle try.
+	var row := HBoxContainer.new()
+	row.name = "WorldActions"
+	row.add_theme_constant_override("separation", 12)
+	sheet.add_child(row)
+	for pair in [["Play Again", world_again.emit], ["Puzzle Select", world_left.emit]]:
+		var button := Button.new()
+		button.text = pair[0]
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(pair[1])
+		row.add_child(button)
+	var place := func():
+		var wide: bool = sheet.size.x > sheet.size.y
+		var width: float = 520.0 if wide else sheet.size.x - 24.0
+		row.position = Vector2((sheet.size.x - width) / 2.0, sheet.size.y - 12.0 - NEXT_RACK_HEIGHT)
+		row.size = Vector2(width, NEXT_RACK_HEIGHT)
+	sheet.resized.connect(place)
+	place.call_deferred()
+	row.get_child(0).grab_focus.call_deferred()
