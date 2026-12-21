@@ -524,10 +524,10 @@ static func _text(catalogue: Dictionary, failures: Array[String]) -> void:
 		"pin_mod.test_rivet": "Riveted to a neighbour you choose: when either falls, the other falls at the frame's end",
 		"ball_mod.test_hot_iron": "+2 Mult per roll in a row with it (not overheated) · Roll 4 in a row with it overheats, and the count starts again",
 		"charm.test_clean_hit": "+3 Mult (every pin fell to the ball itself)",
-		"charm.test_safety_valve": "Once a match, a frame that would bank under a fifth of the target banks a fifth · −1 Mult, never below 1,",
+		"charm.test_safety_valve": "Once a match, a frame that would bank under a fifth of the target banks a fifth · −1 Mult, never below 1",
 		"charm.test_redline": "×1.50 Mult (last frame banked at least half of the target) · ×0.50 Mult (last frame banked under a fifth of the target)",
 		"charm.test_pressure_cooker": "+1 Mult per frame in a row that banked at least a fifth of the target, at most 8",
-		"charm.test_overtime": "+2 Mult (in a boss match) · −1 Mult, never below 1, (in an opener or feature or practice match)",
+		"charm.test_overtime": "+2 Mult (in a boss match) · −1 Mult (in an opener or feature or practice match), never below 1",
 		"pin_mod.test_heavy_duty": "+15 Value when down (knocked down by the ball itself)",
 	}
 	for id in expected:

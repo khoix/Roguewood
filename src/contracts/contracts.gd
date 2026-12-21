@@ -194,8 +194,8 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 				errors.append(item.id + ": a Charm's physics is auto_hook alone, a spin above 0 and at most 1 (W19-9a), or chain_blast alone (E18-C43)")
 			if item.category == "pin_mod" and item.physics.keys() != ["mass_scale"]:
 				errors.append(item.id + ": a pin modification's physics is mass_scale alone (E18-C43)")
-			if item.category == "ball_mod" and item.physics.keys().any(func(k): return k not in ["gutter_rebound", "spin_response", "mass_scale", "drift_hold", "phase_first", "phase_roll", "gutter_burst"]):
-				errors.append(item.id + ": a ball modification's physics is gutter_rebound, spin_response, mass_scale, drift_hold, phasing or gutter_burst (E18-C24, E18-C35, E18-C43)")
+			if item.category == "ball_mod" and item.physics.keys().any(func(k): return k not in ["gutter_rebound", "spin_response", "mass_scale", "drift_hold", "phase_first", "phase_roll", "gutter_burst", "mill_hold", "slag_hold"]):
+				errors.append(item.id + ": a ball modification's physics is gutter_rebound, spin_response, mass_scale, drift_hold, phasing, gutter_burst, mill_hold or slag_hold (E18-C24, E18-C35, E18-C43, E18-C45)")
 			# W20-6: a ball's speed, rack-following mass, blast at first contact and split; a
 			# pin's blast when it falls.
 			for key in ["speed_scale", "rack_mass", "contact_burst", "split"]:
@@ -204,6 +204,10 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			if item.physics.has("gutter_burst") and item.category != "ball_mod": errors.append(item.id + ": the blast beside the gutter belongs to a ball modification")
 			if item.physics.has("chain_blast") and item.category != "charm": errors.append(item.id + ": Chain Reaction's blast belongs to a Charm")
 			if item.physics.has("drift_hold") and item.category != "ball_mod": errors.append(item.id + ": the drift hold belongs to a ball modification")
+			# W20-8 (E18-C45): the Flux Coat's holds against Foundry's lanes (the Rolling
+			# Mill's grooves, the Slag Heap's lumps), as True Rail's against Warped Boards.
+			for key in ["mill_hold", "slag_hold"]:
+				if item.physics.has(key) and (item.category != "ball_mod" or item.physics[key] != true): errors.append(item.id + ": %s is true on a ball modification" % key)
 			if item.category == "consumable" and item.physics.keys().any(func(k): return k not in ["spin_response", "mass_scale", "oil_hold", "phase_first", "phase_roll", "float"]):
 				errors.append(item.id + ": a tactical card's physics is spin_response, mass_scale, oil_hold, phasing or float (E18-C27, E18-C35, W19-9a)")
 			# W19-9a: a floating throw (Apparition) cannot hook, so it scales no hook.
