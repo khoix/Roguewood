@@ -36,7 +36,8 @@ extends RefCounted
 const SCHEMA_VERSION := 2
 const MODDED_PINS := 5 # E18-C28: Full Kit's rack (owner, 2026-11-30)
 const COUNTED := ["strikes", "spares", "curved_strikes", "controlled_curves", "rescues", "modded_strikes", "rust_strikes",
-	"head_first", "one_and_done_strikes", "crown_strikes", "retriggers", "silence_strikes", "fading_spares"] # E18-C39
+	"head_first", "one_and_done_strikes", "crown_strikes", "retriggers", "silence_strikes", "fading_spares", # E18-C39
+	"heavy_strikes", "blast_pins", "pressure_frames"] # W20-10 (E18-C47)
 const DEEP_DIVISION := 4 # KIT-1 (owner, 2026-12-08): a run "of D4 or more"
 const CROWN_JEWELS := ["pin.ruby", "pin.gold", "pin.throne"] # E18-C33: Crown Jewels' rack (owner, 2026-12-07)
 
@@ -253,11 +254,18 @@ static func progress(career: Dictionary, objective: Dictionary, uid: int) -> int
 ## is in force) and crown_strikes (a strike with a Ruby, a Gold and a Throne Pin all on
 ## the rack); E18-C39's retriggers (the frame's repeats that happened: Silence's
 ## stopped ones do not count), silence_strikes (a strike while Silence is in force) and
-## fading_spares (a spare while Fading is in force).
+## fading_spares (a spare while Fading is in force); W20-10's heavy_strikes (a strike whose
+## first roll's ball was heavier than standard: its own, its modification's and a tactical
+## card's mass, as the roll's log reports it), blast_pins (the pins blasts knocked down,
+## directly or through the pins they moved, as FrameBuilder counts them) and
+## pressure_frames (a frame that banked at least half the match target while Pressure
+## Gauge was in force).
 ## `lane`: the match's lane condition. `rack`: {modified (pins carrying a modification
 ## on the run's rack), rust (Rust in force), first_fallen (the frame's first pin down,
 ## 0 for none), single_roll (One and Done in force), retriggers (the resolved frame's),
-## silence and fading (each rule in force, after any tactic)}.
+## silence and fading (each rule in force, after any tactic), and W20-10's pressure
+## (Pressure Gauge in force, after any tactic), banked (what the frame banked) and target
+## (the match target)}.
 static func frame_stats(category: String, reports: Array, pins: Dictionary, curved: Callable, lane: String = "", rack: Dictionary = {}) -> Dictionary:
 	var materials: Array = []
 	for report in reports:
@@ -279,7 +287,19 @@ static func frame_stats(category: String, reports: Array, pins: Dictionary, curv
 		"head_first": 1 if int(rack.get("first_fallen", 0)) == 1 else 0, "one_and_done_strikes": 1 if strike and bool(rack.get("single_roll", false)) else 0,
 		"crown_strikes": 1 if strike and CROWN_JEWELS.all(func(id): return pins.values().has(id)) else 0,
 		"retriggers": maxi(int(rack.get("retriggers", 0)), 0), "silence_strikes": 1 if strike and bool(rack.get("silence", false)) else 0,
-		"fading_spares": 1 if category == "spare" and bool(rack.get("fading", false)) else 0}
+		"fading_spares": 1 if category == "spare" and bool(rack.get("fading", false)) else 0,
+		"heavy_strikes": 1 if strike and not reports.is_empty() and float(reports[0].get("knockdown_log", {}).get("mass", 1.0)) > 1.0 + 1e-6 else 0,
+		"blast_pins": _blast_pins(reports),
+		"pressure_frames": 1 if bool(rack.get("pressure", false)) and int(rack.get("target", 0)) > 0 and int(rack.get("banked", 0)) * 2 >= int(rack.target) else 0}
+
+## W20-10: the pins blasts knocked down in a frame (FrameBuilder.blasted's count: a fallen
+## pin whose knockdown names a blast, directly or through the pins it moved).
+static func _blast_pins(reports: Array) -> int:
+	var n := 0
+	for report in reports:
+		var fallen: Array = report.get("roll_result", {}).get("fallen_positions", []).map(func(p): return int(p))
+		n += report.get("knockdown_log", {}).get("knockdowns", []).filter(func(e): return int(e.position) in fallen and int(e.get("blast", 0)) > 0).size()
+	return n
 
 ## Locked, Available, Discovered or Mastered (owned in a League win), per §16.
 static func collection_state(career: Dictionary, item: Dictionary) -> String:

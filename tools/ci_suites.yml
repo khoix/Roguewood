@@ -122,6 +122,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J03C45 --rendered
       python3 tools/qa.py e2e --journey J03C46
       xvfb-run -a python3 tools/qa.py e2e --journey J03C46 --rendered
+      python3 tools/qa.py e2e --journey J03C47
+      xvfb-run -a python3 tools/qa.py e2e --journey J03C47 --rendered
       python3 tools/qa.py e2e --journey J03C06
       xvfb-run -a python3 tools/qa.py e2e --journey J03C06 --rendered
       python3 tools/qa.py e2e --journey J03C07

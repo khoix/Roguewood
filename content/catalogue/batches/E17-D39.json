@@ -1,0 +1,224 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D39",
+ "status": "landed",
+ "note": "Foundry League items, batch 4 (DC-FO4, W20-10): the mastery items and goals. The owner's three goals (D4; counts approved 2026-12-18): Heavy Hitter (15 strikes with a heavy ball across the Career) unlocks the Cannonball, Momentum and Heavy Duty; Demolition (30 pins knocked down by blasts across the Career) unlocks the Fuse Pin, Chain Reaction and Powder Room; Under Pressure (half the boss target banked in one frame under Pressure Gauge, three times in one run) unlocks Redline, Pressure Cooker and Overtime Shift. The Fuse Pin, authored in E17-D01, lands in that batch's landed list (E18-C47); this batch lands the other eight. Written and landed by E18-C47 with the metrics heavy_strikes, blast_pins and pressure_frames. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until W20-12 binds the goals and gates. Amounts and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "ball.cannonball",
+   "landed_in": "E18-C47",
+   "design": {
+    "trigger": "×1.5 Mult on a strike thrown with it. The heaviest ball (2.0× mass), no hook at all (spin response 0) and a slower roll (speed ×0.85).",
+    "primitives": [
+     "physics.mass_scale",
+     "physics.speed_scale",
+     "rules.condition_category"
+    ],
+    "pool": "Mastery: Heavy Hitter, once Foundry goes live (W20-12 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A black iron cannonball with a cast seam, heavier-looking than any ball; it rolls without a wobble. Reduced motion shows it still.",
+    "asset_ids": {
+     "icon": "icon.ball.cannonball",
+     "card": "card.ball.cannonball",
+     "in_play": "in_play.ball.cannonball",
+     "rarity_treatment": "rarity_treatment.ball.cannonball",
+     "activation": "activation.ball.cannonball",
+     "sound": "sound.ball.cannonball",
+     "reduced_motion": "reduced_motion.ball.cannonball"
+    }
+   }
+  },
+  {
+   "id": "charm.momentum",
+   "landed_in": "E18-C47",
+   "design": {
+    "trigger": "+40 Value for each 0.1× of the thrown ball's mass above standard (the frame's first roll); −20 Value for each 0.1× below, never below 0.",
+    "primitives": [
+     "rules.per_mass_above",
+     "rules.per_mass_below",
+     "rules.lose_value"
+    ],
+    "pool": "Mastery: Heavy Hitter, once Foundry goes live (W20-12 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A flywheel charm whose spokes blur with the ball's weight. Reduced motion shows the wheel still.",
+    "asset_ids": {
+     "icon": "icon.charm.momentum",
+     "card": "card.charm.momentum",
+     "in_play": "in_play.charm.momentum",
+     "rarity_treatment": "rarity_treatment.charm.momentum",
+     "activation": "activation.charm.momentum",
+     "sound": "sound.charm.momentum",
+     "reduced_motion": "reduced_motion.charm.momentum"
+    }
+   }
+  },
+  {
+   "id": "charm.heavy_duty",
+   "landed_in": "E18-C47",
+   "design": {
+    "trigger": "+15 Value for each pin heavier than Wood that a heavy ball knocks down itself.",
+    "primitives": [
+     "rules.per_heavy_direct"
+    ],
+    "pool": "Mastery: Heavy Hitter, once Foundry goes live (W20-12 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A riveted steel tag stamped HEAVY DUTY. Reduced motion shows the tag still.",
+    "asset_ids": {
+     "icon": "icon.charm.heavy_duty",
+     "card": "card.charm.heavy_duty",
+     "in_play": "in_play.charm.heavy_duty",
+     "rarity_treatment": "rarity_treatment.charm.heavy_duty",
+     "activation": "activation.charm.heavy_duty",
+     "sound": "sound.charm.heavy_duty",
+     "reduced_motion": "reduced_motion.charm.heavy_duty"
+    }
+   }
+  },
+  {
+   "id": "charm.chain_reaction",
+   "landed_in": "E18-C47",
+   "design": {
+    "trigger": "Once a frame, a blast that knocks down three or more pins sets off one more blast (0.35 m, 0.9 N·s) at the farthest pin it knocked down.",
+    "primitives": [
+     "physics.chain_blast"
+    ],
+    "pool": "Mastery: Demolition, once Foundry goes live (W20-12 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A coiled fuse charm whose spark jumps along the coil. Reduced motion shows the coil lit.",
+    "asset_ids": {
+     "icon": "icon.charm.chain_reaction",
+     "card": "card.charm.chain_reaction",
+     "in_play": "in_play.charm.chain_reaction",
+     "rarity_treatment": "rarity_treatment.charm.chain_reaction",
+     "activation": "activation.charm.chain_reaction",
+     "sound": "sound.charm.chain_reaction",
+     "reduced_motion": "reduced_motion.charm.chain_reaction"
+    }
+   }
+  },
+  {
+   "id": "charm.powder_room",
+   "landed_in": "E18-C47",
+   "design": {
+    "trigger": "+1 Mult for each blast in the run's store, at most +10. Each blast adds one to the store (it holds ten at most); a frame with no blast takes one away.",
+    "primitives": [
+     "rules.per_powder",
+     "run.powder"
+    ],
+    "pool": "Mastery: Demolition, once Foundry goes live (W20-12 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A rack of powder kegs that fills one keg per blast. Reduced motion shows the count.",
+    "asset_ids": {
+     "icon": "icon.charm.powder_room",
+     "card": "card.charm.powder_room",
+     "in_play": "in_play.charm.powder_room",
+     "rarity_treatment": "rarity_treatment.charm.powder_room",
+     "activation": "activation.charm.powder_room",
+     "sound": "sound.charm.powder_room",
+     "reduced_motion": "reduced_motion.charm.powder_room"
+    }
+   }
+  },
+  {
+   "id": "charm.redline",
+   "landed_in": "E18-C47",
+   "design": {
+    "trigger": "×1.5 Mult if the previous frame banked at least half the match target; ×0.5 if it banked under a fifth. Never on a match's first frame or in Practice.",
+    "primitives": [
+     "rules.prev_bank_min",
+     "rules.prev_bank_under"
+    ],
+    "pool": "Mastery: Under Pressure, once Foundry goes live (W20-12 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A pressure dial charm with its needle in the red. Reduced motion shows the needle still.",
+    "asset_ids": {
+     "icon": "icon.charm.redline",
+     "card": "card.charm.redline",
+     "in_play": "in_play.charm.redline",
+     "rarity_treatment": "rarity_treatment.charm.redline",
+     "activation": "activation.charm.redline",
+     "sound": "sound.charm.redline",
+     "reduced_motion": "reduced_motion.charm.redline"
+    }
+   }
+  },
+  {
+   "id": "charm.pressure_cooker",
+   "landed_in": "E18-C47",
+   "design": {
+    "trigger": "+1 Mult for each frame in a row, back from the previous one, that banked at least a fifth of the match target, at most +8.",
+    "primitives": [
+     "rules.per_bank_streak"
+    ],
+    "pool": "Mastery: Under Pressure, once Foundry goes live (W20-12 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A riveted pot charm whose lid rattles harder with the count. Reduced motion shows the count.",
+    "asset_ids": {
+     "icon": "icon.charm.pressure_cooker",
+     "card": "card.charm.pressure_cooker",
+     "in_play": "in_play.charm.pressure_cooker",
+     "rarity_treatment": "rarity_treatment.charm.pressure_cooker",
+     "activation": "activation.charm.pressure_cooker",
+     "sound": "sound.charm.pressure_cooker",
+     "reduced_motion": "reduced_motion.charm.pressure_cooker"
+    }
+   }
+  },
+  {
+   "id": "charm.overtime_shift",
+   "landed_in": "E18-C47",
+   "design": {
+    "trigger": "+2 Mult in each frame of a boss match; −1 Mult in every other frame, never below 1.",
+    "primitives": [
+     "rules.condition_match_kind"
+    ],
+    "pool": "Mastery: Under Pressure, once Foundry goes live (W20-12 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A punched time card charm stamped OVERTIME. Reduced motion shows the card still.",
+    "asset_ids": {
+     "icon": "icon.charm.overtime_shift",
+     "card": "card.charm.overtime_shift",
+     "in_play": "in_play.charm.overtime_shift",
+     "rarity_treatment": "rarity_treatment.charm.overtime_shift",
+     "activation": "activation.charm.overtime_shift",
+     "sound": "sound.charm.overtime_shift",
+     "reduced_motion": "reduced_motion.charm.overtime_shift"
+    }
+   }
+  }
+ ],
+ "mastery_goals": [
+  {
+   "id": "mastery.heavy_hitter",
+   "name": "Heavy Hitter",
+   "text": "Strike 15 times with a heavy ball across your Career.",
+   "metric": "heavy_strikes",
+   "threshold": 15,
+   "scope": "career",
+   "prerequisites": [],
+   "gates": [
+    "gate.mastery_heavy_hitter"
+   ],
+   "reward": "Heavy Hitter ribbon for the trophy shelf; the Cannonball, Momentum and Heavy Duty join the shop pool from your next run."
+  },
+  {
+   "id": "mastery.demolition",
+   "name": "Demolition",
+   "text": "Knock down 30 pins with blasts across your Career.",
+   "metric": "blast_pins",
+   "threshold": 30,
+   "scope": "career",
+   "prerequisites": [],
+   "gates": [
+    "gate.mastery_demolition"
+   ],
+   "reward": "Demolition ribbon for the trophy shelf; the Fuse Pin, Chain Reaction and Powder Room join the shop pool from your next run."
+  },
+  {
+   "id": "mastery.under_pressure",
+   "name": "Under Pressure",
+   "text": "Bank half the boss target in one frame under Pressure Gauge, three times in one run.",
+   "metric": "pressure_frames",
+   "threshold": 3,
+   "scope": "attempt",
+   "prerequisites": [],
+   "gates": [
+    "gate.mastery_under_pressure"
+   ],
+   "reward": "Under Pressure ribbon for the trophy shelf; Redline, Pressure Cooker and Overtime Shift join the shop pool from your next run."
+  }
+ ]
+}

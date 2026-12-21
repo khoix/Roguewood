@@ -165,7 +165,7 @@ static func _in_enum(value: Variant, options: Array) -> bool:
 ## first-direct-pin retrigger, match-end growth and item physics profiles; a v1
 ## catalogue may use none of them.
 const V2_TRIGGERS := ["match_end", "sold"]
-const V2_OPS := ["retrigger", "transform", "copy_right", "copy_neighbour", "copy_left", "retrigger_bonus", "copy_previous", "toppled_value", "crack", "charge", "bank_floor"]
+const V2_OPS := ["retrigger", "transform", "copy_right", "copy_neighbour", "copy_left", "retrigger_bonus", "copy_previous", "toppled_value", "crack", "charge", "bank_floor", "lose_value"] # W20-10: lose_value
 ## E18-C42 (W20-5): Foundry's item keys and each new op's owners, trigger and whole range.
 const FOUNDRY_KEYS := ["relays_direct", "uncrackable", "rivet", "heat"]
 const SHAPED := {"toppled_value": [THROWN, "ball", 0, 99], "crack": [["pin", "pin_mod"], "fallen", 1, 100],
@@ -276,6 +276,9 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 				var shape: Array = SHAPED[effect.op]
 				if item.category not in shape[0] or effect.trigger != shape[1] or effect.amount != floor(effect.amount) or effect.amount < shape[2] or effect.amount > shape[3] or effect.has("per"):
 					errors.append(item.id + ": %s is a whole %d-%d on the %s effect of a %s, unscaled" % [effect.op, shape[2], shape[3], shape[1], " or ".join(shape[0])])
+			# W20-10 (E18-C47): a Value loss is a Charm's, as Momentum's (its count may scale it).
+			if effect.op == "lose_value" and (item.category != "charm" or effect.trigger != "charm" or effect.amount <= 0):
+				errors.append(item.id + ": lose_value is a Charm's loss of a positive amount")
 			if effect.get("condition", {}).has("felled_direct") and (item.category not in ["pin", "pin_mod"] or effect.trigger != "fallen"):
 				errors.append(item.id + ": felled_direct belongs to a pin's fallen effects")
 			# W20-6 (E18-C43): a blast's pin, and a pin heavier than Wood, are a pin's facts.

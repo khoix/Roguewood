@@ -262,6 +262,9 @@ JOURNEYS["J03C45"] = ("res://tests/foundry_c45_journey.gd", "ROGUEWOOD_J03C45_OK
 CONTENT["J03C45"] = "foundry_c45"
 JOURNEYS["J03C46"] = ("res://tests/foundry_c46_journey.gd", "ROGUEWOOD_J03C46_OK", "artifacts/e18-c46", ("c46_keg_pick", "c46_keg_pick_landscape", "c46_hard_hat", "c46_hard_hat_landscape", "c46_keg", "c46_workshop", "c46_workshop_landscape", "c46_smelt_pick", "c46_smelt_pick_landscape", "c46_smelted", "c46_cast_place", "c46_cast_place_landscape", "c46_blowdown", "c46_blowdown_landscape", "c46_blown"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C46"] = "foundry_c46"
+# E18-C47 (W20-10): Foundry's mastery items and its goals' metrics on their own fixture League.
+JOURNEYS["J03C47"] = ("res://tests/foundry_c47_journey.gd", "ROGUEWOOD_J03C47_OK", "artifacts/e18-c47", ("c47_hand", "c47_hand_landscape", "c47_chain", "c47_light", "c47_cannonball", "c47_cannonball_landscape", "c47_redline", "c47_redline_landscape"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C47"] = "foundry_c47"
 JOURNEYS["J03C30"] = ("res://tests/royal_c30_journey.gd", "ROGUEWOOD_J03C30_OK", "artifacts/e18-c30", ("c30_lord_tally", "c30_herald", "c30_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C30"] = "royal_c29"
 JOURNEYS["J03C31"] = ("res://tests/royal_c31_journey.gd", "ROGUEWOOD_J03C31_OK", "artifacts/e18-c31", ("c31_lord_tally", "c31_herald", "c31_champion"), 900, ["--fixed-fps", "60"])

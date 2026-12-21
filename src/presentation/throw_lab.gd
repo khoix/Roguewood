@@ -1661,7 +1661,8 @@ func _score_frame() -> void:
 		{"modified": run.loadout().pin_mods.size(), "rust": RivalRules.mods_off(active_rules()), # E18-C28
 		"first_fallen": int(result.get("facts", {}).get("first_fallen", 0)), "single_roll": RivalRules.single_roll(active_rules()), # E18-C33
 		"retriggers": int(result.get("retriggers", 0)), "silence": active_rules().any(func(r): return RivalRules.kind(r) == "silence"), # E18-C39
-		"fading": active_rules().any(func(r): return RivalRules.kind(r) == "fading")})
+		"fading": active_rules().any(func(r): return RivalRules.kind(r) == "fading"),
+		"pressure": active_rules().any(func(r): return RivalRules.kind(r) == "min_bank"), "banked": int(banked.score), "target": 0 if division.practice else division.target()}) # W20-10
 	var counted: Dictionary = _tour_frame(stats,banked.score) if not tour.is_empty() else CareerProfile.bank_frame(career, career_attempt, frame_number, stats, {"league": _league_key(),
 		"practice": division.practice, "division": division.division_number(), "total": total_score, "frame_score": int(banked.score)},
 		career_graph.get("objectives", []))

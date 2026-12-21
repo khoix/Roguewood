@@ -214,13 +214,20 @@ extends RefCounted
 ## - `lose_mult` may scale per count (Mult still never below 1): Dead Weight's −1 per
 ##   lighter pin.
 ##
+## W20-10 (E18-C47, Foundry's mastery items; docs/handoffs/E18-C47.md) adds:
+## - op `lose_value`: takes its amount (or amount × count) off the frame's Value, never
+##   below 0 (Momentum's −20 per tenth of mass below standard);
+## - context `powder` (the run's blast store before this frame, 0..POWDER_MAX) and per
+##   `powder` (the store after this frame: each blast adds one, at most POWDER_MAX, and a
+##   frame without a blast takes one away; powder_after()). RunInventory keeps the store.
+##
 ## E18-C20 adds context `pin_value_scale` (Dull Pins, 0 < scale <= 1): every Value a
 ## pin adds (its own effects, its modification's, and copies or retriggers of them)
 ## is scaled and rounded down per effect; the event keeps the full amount as
 ## `dulled_from`. Charm and ball Value and every Mult are unchanged.
 const SCOPES = ["roll", "frame", "match", "run"]
 const OPS = ["add_value", "add_mult", "multiply_mult", "payout", "grow_value"]
-const V2_OPS = ["retrigger", "transform", "lose_mult", "copy_right", "copy_neighbour", "copy_left", "retrigger_bonus", "copy_previous",
+const V2_OPS = ["retrigger", "transform", "lose_mult", "lose_value", "copy_right", "copy_neighbour", "copy_left", "retrigger_bonus", "copy_previous",
 	"toppled_value", "crack", "charge", "bank_floor"]
 ## E18-C35: what a retrigger repeats, by its owner's trigger (the first is the default).
 ## A roll's: the first pin it knocked down directly, the last pin it knocked down, each
@@ -254,7 +261,7 @@ const FADING_SCALE := 0.5 # Fading: a first-roll pin's Value
 const BLAST_DOORS := "boss_rule.blast_doors"
 const LANE_ALIASES := {"lane.house": "lane_condition.house_oil", "lane.dry": "lane_condition.dry_backend"}
 const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified", "materials", "mended", "sold", "money", "rows_cleared", "second_roll", "granted_retriggers",
-	"direct", "charge", "heat", "bank_streak", "blasted", "blasts", "mass_above", "mass_below", "heavy_pins", "light_pins", "heavy_direct"]
+	"direct", "charge", "heat", "bank_streak", "blasted", "blasts", "mass_above", "mass_below", "heavy_pins", "light_pins", "heavy_direct", "powder"]
 const PIN_ONLY_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
 ## Each rack spot's neighbours: the spots one pin-spacing apart (E18-C21; the same
 ## adjacency as Nudge, checked against the lane's geometry in rules_test).
@@ -265,6 +272,8 @@ const ROWS := [[1], [2, 3], [4, 5, 6], [7, 8, 9, 10]]
 const DEFERRED := ["payout", "grow_value", "transform", "crack", "charge"]
 ## W20-6: how far from standard a mass must be to count as heavier or lighter.
 const MASS_EPSILON := 1e-6
+## W20-10 (E18-C47): the most a run's blast store holds (Powder Room's +10 Mult).
+const POWDER_MAX := 10
 ## E18-C42: each new op's owner (in a frame), trigger and whole amount range.
 const SHAPED := {"toppled_value": ["ball.", "ball", 0, 99], "crack": ["pin.", "fallen", 1, 100], "charge": ["pin.", "standing", 1, 1000000], "bank_floor": ["charm.", "charm", 1, 100]}
 
@@ -312,7 +321,7 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		"rolls": {}, "lane": lane_id(String(context.get("lane_condition", "lane.house"))), "pin_value_scale": float(context.get("pin_value_scale", 1.0)),
 		"modified": {}, "unscaled": {}, "rival_rules": context.get("rival_rules", []).duplicate(), "sold": int(context.get("sold_count", 0)), "money": int(context.get("money", 0)), "decree": int(context.get("decree", 0)), "keg": int(context.get("keg", 0)),
 		"first_fallen": first_fallen, "first_item": "", "charm_count": frame.charms.size(), "added": {},
-		"faded": {}, "frozen": bool(context.get("charm_freeze", false))}
+		"faded": {}, "frozen": bool(context.get("charm_freeze", false)), "powder_before": int(context.get("powder", 0))}
 	if bool(context.get("fading", false)): # E18-C34: the pins roll 1 knocked down
 		for position in rolls[0].fallen_positions:
 			facts.faded["pin:%d" % int(position)] = true
@@ -479,6 +488,11 @@ static func resolve(frame: Dictionary) -> Dictionary:
 	if floored:
 		out["floored"] = true
 	return out
+
+## W20-10 (E18-C47): the run's blast store after a frame: each blast adds one, at most
+## POWDER_MAX; a frame without a blast takes one away, never below 0.
+static func powder_after(before: int, blasts: int) -> int:
+	return mini(before + blasts, POWDER_MAX) if blasts > 0 else maxi(before - 1, 0)
 
 ## E18-C42: `percent` of a match target, rounded up (Pressure Gauge's needle is 20).
 static func share_of(target: int, percent: int) -> int:
@@ -851,6 +865,8 @@ static func _count(per: String, owner: Dictionary, facts: Dictionary) -> int:
 			return n
 		"heat":
 			return int(facts.rolls.get(int(owner.get("roll_index", 0)), {}).get("heat", 0)) if owner.has("roll_index") else 0
+		"powder": # W20-10: the run's blast store, this frame's blasts counted
+			return powder_after(int(facts.powder_before), int(facts.blasts))
 		"bank_streak": # E18-C42: earlier frames in a row that banked at least the share
 			if int(facts.target) <= 0:
 				return 0
@@ -951,6 +967,7 @@ static func _apply_effects(state: Dictionary, owner: Dictionary, trigger: String
 			"add_mult": state.mult += event.amount
 			"multiply_mult": state.mult *= event.amount
 			"lose_mult": state.mult = minf(state.mult, maxf(state.mult - event.amount, 1.0))
+			"lose_value": state.value = minf(state.value, maxf(state.value - event.amount, 0.0)) # W20-10
 		event["pin_value"] = state.value
 		event["mult"] = state.mult
 		state.events.append(event)
@@ -971,7 +988,7 @@ static func validate(frame: Dictionary) -> Array[String]:
 			errors.append("frame.context must be an object")
 		else:
 			_unknown_keys(context, ["match_frame", "strike_streak", "match_score", "match_target", "lane_condition", "pin_value_scale", "rival_rules", "sold_count", "money",
-				"decree", "single_roll", "first_pin_required", "mult_cap", "silence", "charm_freeze", "fading", "direct_only", "match_banks", "match_kind", "floor_used", "keg"], errors)
+				"decree", "single_roll", "first_pin_required", "mult_cap", "silence", "charm_freeze", "fading", "direct_only", "match_banks", "match_kind", "floor_used", "keg", "powder"], errors)
 			for key in ["single_roll", "first_pin_required", "silence", "charm_freeze", "fading", "direct_only", "floor_used"]:
 				if context.has(key) and typeof(context[key]) != TYPE_BOOL:
 					errors.append("context.%s must be a boolean" % key)
@@ -988,6 +1005,8 @@ static func validate(frame: Dictionary) -> Array[String]:
 				errors.append("context.match_kind is opener, feature, boss, practice or checkpoint")
 			if context.has("decree") and not _integer_between(context.decree, 1, 10):
 				errors.append("context.decree is a rack spot, 1..10")
+			if context.has("powder") and not _integer_between(context.powder, 0, POWDER_MAX): # W20-10: the run's blast store
+				errors.append("context.powder is the run's blast store, 0..%d" % POWDER_MAX)
 			if context.has("keg") and not _integer_between(context.keg, 1, 10): # W20-9: the Powder Keg's spot
 				errors.append("context.keg is a rack spot, 1..10")
 			if context.has("rival_rules") and (not context.rival_rules is Array or not context.rival_rules.all(func(r): return _valid_id(r, "boss_rule."))):
