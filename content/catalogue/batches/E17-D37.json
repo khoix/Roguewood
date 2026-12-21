@@ -1,0 +1,235 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D37",
+ "status": "landed",
+ "note": "Foundry League items, batch 2 (DC-FO2, W20-8): the opening pool. Fourteen of Foundry's twenty initial items, written and landed together by E18-C45 on E18-C42's rule primitives and E18-C43's physics primitives: these eleven, with the Spark Ball (E17-D01), Lead Core and Lead Weight (E17-D04) landed beside them. The Wrecking Ball; Hot Iron, the Flux Coat and the Shrapnel Coat (ball modifications); the Rivet, Hairline Crack and Heat Sink (pin modifications); Blast Radius, Dead Weight, Clean Hit and Safety Valve (Charms). The four tactical cards and two shop upgrades are W20-9's. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until W20-12 sets their weights. Amounts and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "ball.wrecking",
+   "landed_in": "E18-C45",
+   "design": {
+    "trigger": "+10 Value for each pin the ball itself knocks down in its roll (its direct hits). A pin another pin knocks down in its roll keeps half its Value (rounded down). It weighs 1.6 House Balls and hooks half as much.",
+    "primitives": [
+     "rules.per_direct",
+     "rules.toppled_value",
+     "physics.mass_scale"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A dented iron ball with a chain lug; each pin it hits itself flashes once. Reduced motion shows the count.",
+    "asset_ids": {
+     "icon": "icon.ball.wrecking",
+     "card": "card.ball.wrecking",
+     "in_play": "in_play.ball.wrecking",
+     "rarity_treatment": "rarity_treatment.ball.wrecking",
+     "activation": "activation.ball.wrecking",
+     "sound": "sound.ball.wrecking",
+     "reduced_motion": "reduced_motion.ball.wrecking"
+    }
+   }
+  },
+  {
+   "id": "ball_mod.hot_iron",
+   "landed_in": "E18-C45",
+   "design": {
+    "trigger": "Each roll in a row thrown with it counts one more (heat 1, 2, 3): +2 Mult for each. The fourth in a row overheats: no Mult from it, and the count starts again. Any roll thrown without it ends the count.",
+    "primitives": [
+     "rules.heat"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A ball band that glows hotter with each roll in a row, from dull red to white; it smokes and goes dark when it overheats. Reduced motion shows the count.",
+    "asset_ids": {
+     "icon": "icon.ball_mod.hot_iron",
+     "card": "card.ball_mod.hot_iron",
+     "rarity_treatment": "rarity_treatment.ball_mod.hot_iron",
+     "activation": "activation.ball_mod.hot_iron",
+     "sound": "sound.ball_mod.hot_iron",
+     "reduced_motion": "reduced_motion.ball_mod.hot_iron"
+    }
+   }
+  },
+  {
+   "id": "ball_mod.flux_coat",
+   "landed_in": "E18-C45",
+   "design": {
+    "trigger": "Its ball hops the Rolling Mill's grooves whatever its spin, and rolls over the Slag Heap's lumps without being knocked aside: Foundry's lane counter, as True Rail and Ballast answer Salvage's. It hooks 0.8 as much. No Value or Mult of its own.",
+    "primitives": [
+     "physics.mill_hold",
+     "physics.slag_hold"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A dull grey flux sheen on the host; on Foundry's lanes a short skid line where it rides over a groove or a lump. Reduced motion shows the sheen still.",
+    "asset_ids": {
+     "icon": "icon.ball_mod.flux_coat",
+     "card": "card.ball_mod.flux_coat",
+     "rarity_treatment": "rarity_treatment.ball_mod.flux_coat",
+     "activation": "activation.ball_mod.flux_coat",
+     "sound": "sound.ball_mod.flux_coat",
+     "reduced_motion": "reduced_motion.ball_mod.flux_coat"
+    }
+   }
+  },
+  {
+   "id": "ball_mod.shrapnel_coat",
+   "landed_in": "E18-C45",
+   "design": {
+    "trigger": "When its ball drops into a gutter, it bursts once at the gutter's edge level with the nearest standing pin: every standing pin within 0.35 m takes a 0.9 N·s push away from the blast, and what it knocks down counts for the gutter ball. Every roll with it that stays on the lane gives −1 Mult.",
+    "primitives": [
+     "physics.gutter_burst",
+     "rules.condition_gutter"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A ball wrapped in riveted scrap plates; a burst of sparks at the gutter's edge. Reduced motion shows a static ring.",
+    "asset_ids": {
+     "icon": "icon.ball_mod.shrapnel_coat",
+     "card": "card.ball_mod.shrapnel_coat",
+     "rarity_treatment": "rarity_treatment.ball_mod.shrapnel_coat",
+     "activation": "activation.ball_mod.shrapnel_coat",
+     "sound": "sound.ball_mod.shrapnel_coat",
+     "reduced_motion": "reduced_motion.ball_mod.shrapnel_coat"
+    }
+   }
+  },
+  {
+   "id": "pin_mod.rivet",
+   "landed_in": "E18-C45",
+   "design": {
+    "trigger": "Riveted to a neighbour you choose when you fit it (Spread's link on the Pins view): when exactly one of the two falls in a frame, the other falls at the frame's end and scores as fallen, though never as the ball's own hit.",
+    "primitives": [
+     "rules.rivet"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A bolted strap drawn between the pin and its partner on the Pins view and the deck; the strap snaps taut when it pulls the other down. Reduced motion shows the strap still.",
+    "asset_ids": {
+     "icon": "icon.pin_mod.rivet",
+     "card": "card.pin_mod.rivet",
+     "rarity_treatment": "rarity_treatment.pin_mod.rivet",
+     "activation": "activation.pin_mod.rivet",
+     "sound": "sound.pin_mod.rivet",
+     "reduced_motion": "reduced_motion.pin_mod.rivet"
+    }
+   }
+  },
+  {
+   "id": "pin_mod.hairline_crack",
+   "landed_in": "E18-C45",
+   "design": {
+    "trigger": "+25 Value when its pin falls. After each frame its pin fell, a one-in-three draw (33 in 100, on the effects stream) cracks the pin into Wood, losing the pin and this modification. A pin that never cracks (the Tempered Pin) never draws.",
+    "primitives": [
+     "rules.crack"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A fine bright crack running up the pin; it splits and falls away when the pin cracks. Reduced motion shows the crack still.",
+    "asset_ids": {
+     "icon": "icon.pin_mod.hairline_crack",
+     "card": "card.pin_mod.hairline_crack",
+     "rarity_treatment": "rarity_treatment.pin_mod.hairline_crack",
+     "activation": "activation.pin_mod.hairline_crack",
+     "sound": "sound.pin_mod.hairline_crack",
+     "reduced_motion": "reduced_motion.pin_mod.hairline_crack"
+    }
+   }
+  },
+  {
+   "id": "pin_mod.heat_sink",
+   "landed_in": "E18-C45",
+   "design": {
+    "trigger": "+20 Value when its pin falls to a blast (a Spark Ball, a Fuse Pin, the Shrapnel Coat, a Powder Keg or Chain Reaction), in any roll of the frame: knocked down by the blast, or by a pin the blast set falling (W20-6's attribution). Nothing when the ball, or a pin the ball set falling, fells it.",
+    "primitives": [
+     "rules.condition_felled_blast"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "Finned copper bands round the pin that glow when a blast takes it. Reduced motion shows the glow still.",
+    "asset_ids": {
+     "icon": "icon.pin_mod.heat_sink",
+     "card": "card.pin_mod.heat_sink",
+     "rarity_treatment": "rarity_treatment.pin_mod.heat_sink",
+     "activation": "activation.pin_mod.heat_sink",
+     "sound": "sound.pin_mod.heat_sink",
+     "reduced_motion": "reduced_motion.pin_mod.heat_sink"
+    }
+   }
+  },
+  {
+   "id": "charm.blast_radius",
+   "landed_in": "E18-C45",
+   "design": {
+    "trigger": "+15 Value for each pin a blast knocked down this frame (every roll). A frame with no blast pays nothing.",
+    "primitives": [
+     "rules.per_blasted"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A ring of scorch marks that fills in once for each pin a blast took. Reduced motion shows the count.",
+    "asset_ids": {
+     "icon": "icon.charm.blast_radius",
+     "card": "card.charm.blast_radius",
+     "rarity_treatment": "rarity_treatment.charm.blast_radius",
+     "activation": "activation.charm.blast_radius",
+     "sound": "sound.charm.blast_radius",
+     "reduced_motion": "reduced_motion.charm.blast_radius"
+    }
+   }
+  },
+  {
+   "id": "charm.dead_weight",
+   "landed_in": "E18-C45",
+   "design": {
+    "trigger": "+1 Mult for each racked pin heavier than Wood (its material, its modification and Heavy Set all count); −1 Mult for each lighter one. A rack of Wood pays nothing.",
+    "primitives": [
+     "rules.per_heavy_pins",
+     "rules.per_light_pins"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A balance beam that tips with the rack's weight. Reduced motion shows the beam still at its tilt.",
+    "asset_ids": {
+     "icon": "icon.charm.dead_weight",
+     "card": "card.charm.dead_weight",
+     "rarity_treatment": "rarity_treatment.charm.dead_weight",
+     "activation": "activation.charm.dead_weight",
+     "sound": "sound.charm.dead_weight",
+     "reduced_motion": "reduced_motion.charm.dead_weight"
+    }
+   }
+  },
+  {
+   "id": "charm.clean_hit",
+   "landed_in": "E18-C45",
+   "design": {
+    "trigger": "+3 Mult when every pin knocked down this frame fell to the ball itself (its direct hits); nothing if a pin, a blast or a rivet knocked one down. A frame with no pin down pays nothing.",
+    "primitives": [
+     "rules.condition_all_direct"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A single clean strike mark that lights only when no pin touched another. Reduced motion shows the mark lit or dark.",
+    "asset_ids": {
+     "icon": "icon.charm.clean_hit",
+     "card": "card.charm.clean_hit",
+     "rarity_treatment": "rarity_treatment.charm.clean_hit",
+     "activation": "activation.charm.clean_hit",
+     "sound": "sound.charm.clean_hit",
+     "reduced_motion": "reduced_motion.charm.clean_hit"
+    }
+   }
+  },
+  {
+   "id": "charm.safety_valve",
+   "landed_in": "E18-C45",
+   "design": {
+    "trigger": "Once a match, a frame that would bank under a fifth of the match target banks a fifth instead (so Pressure Gauge passes it). −1 Mult on every frame.",
+    "primitives": [
+     "rules.bank_floor"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A brass relief valve that vents once a match; spent until the next match. Reduced motion shows it open or shut.",
+    "asset_ids": {
+     "icon": "icon.charm.safety_valve",
+     "card": "card.charm.safety_valve",
+     "rarity_treatment": "rarity_treatment.charm.safety_valve",
+     "activation": "activation.charm.safety_valve",
+     "sound": "sound.charm.safety_valve",
+     "reduced_motion": "reduced_motion.charm.safety_valve"
+    }
+   }
+  }
+ ]
+}

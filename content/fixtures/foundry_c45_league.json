@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "id": "league.foundry_c45",
+  "name": "Foundry League (E18-C45 fixture)",
+  "batch": "E18-C45",
+  "note": "Test fixture for J03C45 only (--content=foundry_c45): Foundry's opening pool in the real game. The kit racks Wood Pins with an Oak Pin at 8 and deals two Spark Balls and two Wrecking Balls; the journey fits the pool's modifications and Charms in one logged step, as if bought. Division 1 plays the Rolling Mill (opener) and the Slag Heap (feature, and Foreman Kole's Blast Doors), which the Flux Coat rides over; Division 2 plays House Oil (the opener and feature, where Hot Iron heats up, then Gauge's Pressure Gauge, which the Safety Valve answers). Three frames a match; each target rises above the journey's deliberate first frame of its match, measured in J03C45. The rivals are foundry.json's, without Career rewards. Not a League players see; the real Foundry League goes live in W20-12.",
+  "kit": {
+    "id": "kit.house",
+    "name": "House Kit",
+    "pins": [
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.oak",
+      "pin.wood",
+      "pin.wood"
+    ],
+    "deck": [
+      "ball.spark",
+      "ball.spark",
+      "ball.wrecking",
+      "ball.wrecking"
+    ],
+    "money": 6
+  },
+  "divisions": [
+    {
+      "schema_version": 1,
+      "division": 1,
+      "name": "Foundry opening pool fixture · Division 1",
+      "frames_per_match": 3,
+      "matches": [
+        {
+          "id": "match.c45_d1_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 1000,
+          "lane_condition": "lane_condition.rolling_mill"
+        },
+        {
+          "id": "match.c45_d1_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 1100,
+          "lane_condition": "lane_condition.slag_heap"
+        },
+        {
+          "id": "match.c45_d1_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 1200,
+          "rival": "rival.foreman_kole",
+          "lane_condition": "lane_condition.slag_heap"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.foreman_kole",
+          "name": "Foreman Kole",
+          "initials": "FK",
+          "rule": "boss_rule.blast_doors",
+          "intro": "Foreman Kole seals the blast doors before every frame. Under Blast Doors only pins the ball itself knocks down add Value; pins toppled by other pins add nothing, though Mult and payouts still apply. Hit them square: Power, accurate lines and Mult Charms.",
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          },
+          "reactions": {
+            "entrance": "Doors sealed. Only direct hits count.",
+            "confident": "Ricochets don't pay on my floor.",
+            "impressed": "Square hit. That's how it's done.",
+            "threatened": "Who signed off on that?",
+            "defeated": "Shift's yours. Clock out proud.",
+            "victorious": "Doors stay shut. Back to work."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 2,
+      "name": "Foundry opening pool fixture · Division 2",
+      "frames_per_match": 3,
+      "matches": [
+        {
+          "id": "match.c45_d2_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 2500
+        },
+        {
+          "id": "match.c45_d2_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 2600
+        },
+        {
+          "id": "match.c45_d2_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 2700,
+          "rival": "rival.gauge"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.gauge",
+          "name": "Gauge",
+          "initials": "GA",
+          "rule": "boss_rule.pressure_gauge",
+          "intro": "Gauge reads the boiler, never the bowler. Under Pressure Gauge a frame that banks less than a fifth of the boss target counts for nothing: Small frames don't move the needle. Build big, steady frames: Strike Mult, growth pins and Charms that pay every frame.",
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          },
+          "reactions": {
+            "entrance": "Pressure's up. Let's see if you hold it.",
+            "confident": "Needle didn't even twitch.",
+            "impressed": "Now that moved the needle.",
+            "threatened": "Pressure's climbing. Too fast.",
+            "defeated": "Gauge reads full. You've earned it.",
+            "victorious": "Needle's flat. Shift's over."
+          }
+        }
+      ]
+    }
+  ]
+}

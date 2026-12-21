@@ -68,6 +68,8 @@ const SETS := {
 	"foundry_c41": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/foundry_c41_league.json", "unlocks": "res://content/fixtures/foundry_c41_unlocks.json"},
 	# J03C44 only (E18-C44): Foundry's unlock spine, one rival's Division for each.
 	"foundry_c44": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/foundry_c44_league.json", "unlocks": "res://content/fixtures/foundry_c44_unlocks.json"},
+	# J03C45 only (E18-C45): Foundry's opening pool, on House Oil and Foundry's two lanes.
+	"foundry_c45": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/foundry_c45_league.json", "unlocks": "res://content/fixtures/foundry_c45_unlocks.json"},
 }
 ## KIT-1 (W18-7): the live Leagues whose kits can carry into one another, in board order.
 const LEAGUES := ["house", "neon", "salvage", "royal", "spectral"]
@@ -99,7 +101,9 @@ static func find_kit(kit_id: String, set_id: String) -> Dictionary:
 ## entry when it bound the League, E22-L04 Royal's (its 27 items, E18-C30 to E18-C33)
 ## and E22-L05 Spectral's (its 30, E18-C36 to E18-C40); a later League lists its items
 ## here until it is live. Foundry's (E18-C44 on) wait for W20-12.
-const PENDING := {"league.foundry": ["ball.counterweight", "pin.tempered", "pin.detonator", "pin.boiler", "charm.molten_core", "ball.splitter", "pin.crucible"]}
+const PENDING := {"league.foundry": ["ball.counterweight", "pin.tempered", "pin.detonator", "pin.boiler", "charm.molten_core", "ball.splitter", "pin.crucible",
+	"ball.spark", "ball.wrecking", "ball_mod.lead_core", "ball_mod.hot_iron", "ball_mod.flux_coat", "ball_mod.shrapnel_coat", "pin_mod.lead_weight",
+	"pin_mod.rivet", "pin_mod.hairline_crack", "pin_mod.heat_sink", "charm.blast_radius", "charm.dead_weight", "charm.clean_hit", "charm.safety_valve"]}
 
 ## The catalogue without the items of Leagues not yet live, unless `league_id` is one.
 static func without_pending(catalogue: Dictionary, league_id: String) -> Dictionary:

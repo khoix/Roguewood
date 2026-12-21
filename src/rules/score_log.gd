@@ -269,7 +269,7 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 			"add_value": text = "+%s Value" % amount
 			"add_mult": text = "+%s Mult" % amount
 			"multiply_mult": text = "×%s Mult" % amount
-			"lose_mult": text = "−%s Mult, never below 1," % amount
+			"lose_mult": text = "−%s Mult" % amount # its floor follows its scaling and condition (W20-8)
 			"payout": text = "+$%s" % amount
 			"retrigger": text = _retrigger_text(effect)
 			"retrigger_bonus": text = "its first retrigger each frame repeats %s more time%s" % [amount, "" if amount == "1" else "s"] # E18-C35
@@ -311,6 +311,8 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 			text += when.get(effect.trigger, "")
 		if effect.has("condition"):
 			text += " (%s)" % condition_text(effect.condition)
+		if effect.op == "lose_mult":
+			text += ", never below 1" # W20-8: was "−1 Mult, never below 1," with a comma left hanging
 		parts.append(text)
 	# E18-C22: the rival rules it shrugs off.
 	for rule in item.get("resists", []):
@@ -355,6 +357,11 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 		parts.append("bursts the pins beside it when it falls, once a frame")
 	if physics.has("gutter_burst"):
 		parts.append("when its ball drops into a gutter, it bursts at the gutter's edge beside the nearest pins")
+	# W20-8 (E18-C45): the Flux Coat against Foundry's lanes.
+	if bool(physics.get("mill_hold", false)):
+		parts.append("its ball hops the Rolling Mill's grooves, whatever its spin")
+	if bool(physics.get("slag_hold", false)):
+		parts.append("its ball rolls over the Slag Heap's lumps")
 	if physics.has("chain_blast"):
 		parts.append("a blast that knocks down %d or more pins sets off one more at the farthest of them, once a frame" % int(physics.chain_blast.min))
 	if physics.has("split"):
