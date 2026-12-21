@@ -101,7 +101,7 @@ static func _settle_and_timeout(failures: Array[String]) -> void:
 
 static func _gutter(failures: Array[String]) -> void:
 	var tracker := Tracker.new(range(1, 11))
-	tracker.step(observation(5.0, Lane.LANE_HALF_WIDTH + 0.05))
+	tracker.step(observation(5.0, Lane.LANE_HALF_WIDTH + Lane.BALL_RADIUS + 0.05))
 	tracker.step(observation(19.0, 0.4, {10: {"tilt": 90.0}}))
 	while not tracker.finished:
 		tracker.step(observation(20.0, 0.4))
@@ -109,8 +109,32 @@ static func _gutter(failures: Array[String]) -> void:
 	_expect(tracker.standing().size() == 10, "gutter rack all standing", failures)
 	var late := Tracker.new(range(1, 11))
 	late.step(observation(18.9, 0.45, {10: {"contacts": ["ball"], "tilt": 70.0}}))
-	late.step(observation(19.0, Lane.LANE_HALF_WIDTH + 0.05))
+	late.step(observation(19.0, Lane.LANE_HALF_WIDTH + Lane.BALL_RADIUS + 0.05))
 	_expect(not late.gutter and late.knockdowns().size() == 1, "leaving lane after reaching pins is not a gutter", failures)
+	# ASTRA-GUTTER: the whole ball must be past the edge (centre beyond edge + radius), on
+	# both sides; exactly on the line still touches it.
+	var line := Lane.LANE_HALF_WIDTH + Lane.BALL_RADIUS
+	for side in [-1.0, 1.0]:
+		for case in [[line - 0.001, false, "just inside"], [line, false, "exactly on"], [line + 0.001, true, "just beyond"]]:
+			var at := Tracker.new(range(1, 11))
+			at.step(observation(10.0, side * float(case[0])))
+			_expect(at.gutter == case[1], "the whole-ball line, %s, on the %s (%.5f m)" % [case[2], "right" if side > 0.0 else "left", side * float(case[0])], failures)
+	# A ball riding the lip (centre past the edge, ball not yet over it) that meets the
+	# corner pin keeps its pinfall, even if it then drops right over.
+	var lip := Tracker.new(range(1, 11))
+	lip.step(observation(10.0, Lane.LANE_HALF_WIDTH + 0.05))
+	lip.step(observation(18.9, Lane.LANE_HALF_WIDTH + 0.05, {10: {"contacts": ["ball"], "tilt": 90.0}}))
+	lip.step(observation(19.5, line + 0.05))
+	while not lip.finished:
+		lip.step(observation(20.0, line + 0.05))
+	_expect(not lip.gutter and lip.voided.is_empty() and lip.knockdowns().map(func(k): return k.position) == [10], "a ball on the lip that meets the corner pin keeps it", failures)
+	# Narrow Lane's edge is a line on the wood: the centre crossing it is out, as before.
+	var narrow_edge := Lane.LANE_HALF_WIDTH - 2 * Lane.BOARD_WIDTH
+	var on_wood := Tracker.new(range(1, 11), narrow_edge)
+	on_wood.step(observation(10.0, narrow_edge))
+	_expect(not on_wood.gutter, "Narrow Lane: exactly on its edge is in", failures)
+	on_wood.step(observation(10.1, narrow_edge + 0.001))
+	_expect(on_wood.gutter, "Narrow Lane: the centre past its edge is a gutter ball", failures)
 
 static func _overlaps(failures: Array[String]) -> void:
 	var rack: Array = [{"position": 2, "x": 0.0, "f": 18.5}, {"position": 1, "x": 0.01, "f": 18.5}]

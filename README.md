@@ -38,6 +38,10 @@ The menu is the Clubhouse. Choose a League and press **Enter**. **Options** hold
 
 Useful launch flags (after `--`): `--content=lab` loads the test fixtures, and `--content=campaign` starts the eight-Division campaign.
 
+### Challenges
+
+On the League Board, turn one card left from House to find **Endless Tour** or two cards left to find **Puzzle Challenge**. Reach Division 8 in any League or win a League title to unlock **Join Tour** and choose an unlocked kit.
+
 ## Testing
 
 Every check goes through one entry point, `tools/qa.py`:

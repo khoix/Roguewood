@@ -7,6 +7,10 @@ extends RefCounted
 ## reverse (a head pin driven back tips past 45° after the 3-pin beside it).
 ## Gutter rule (USBC illegal pinfall): a ball that leaves the lane before touching
 ## any pin is a gutter ball; pins it disturbs are voided and respotted, not credited.
+## ASTRA-GUTTER: a ball has left the lane only once the whole ball is past the edge,
+## its centre beyond `gutter_edge + ball_radius` (equal still touches the line), so a
+## ball riding the lip that meets a corner pin first keeps its pinfall. Narrow Lane's
+## edge, inside the lane, still rules on the ball's centre.
 ## W20-6 (E18-C43): blasts. A standing pin a blast moves before anything else disturbed
 ## it is the blast's (cause "blast", from the pin at the blast's centre or 0 for a point
 ## beside the gutter, depth 1), and every pin it topples in turn keeps the blast's index
@@ -43,12 +47,15 @@ var _quiet := 0
 var _stalled := 0
 var _last_ball: Variant = null
 
-## gutter_edge: how far from the centre a ball that has touched no pin becomes a
-## gutter ball (the lane's edge; Narrow Lane, E17-L02, moves it two boards in).
+## gutter_edge: the lane's edge for the gutter rule (Narrow Lane, E17-L02, moves it two
+## boards in). A ball that has touched no pin is a gutter ball once its centre is more
+## than ball_radius (the ball's collision radius) beyond the real edge, or beyond
+## Narrow Lane's edge at all.
 var gutter_edge := Lane.LANE_HALF_WIDTH
+var ball_radius := Lane.BALL_RADIUS
 ## E18-C14 (`physics.gutter_rebound`, Bumper Guard): how many times this roll a ball
-## that reaches the gutter edge before touching a pin rebounds instead of being a
-## gutter ball. The tracker only decides and records it; the lane world turns the
+## whose centre reaches the gutter edge before touching a pin rebounds instead of going
+## on to be a gutter ball (the bumper stands at the edge, not at the scoring line). The tracker only decides and records it; the lane world turns the
 ## ball (take_rebound). For REBOUND_GRACE ticks afterwards the ball may still be
 ## over the edge on its way back; if it is still out after that, it is a gutter ball.
 const REBOUND_GRACE := 24
@@ -68,9 +75,10 @@ var _out := [false, false]
 var _done := [false, false]
 var _stalls := [0, 0]
 
-func _init(standing_positions: Array, edge: float = Lane.LANE_HALF_WIDTH, rebounds: int = 0) -> void:
+func _init(standing_positions: Array, edge: float = Lane.LANE_HALF_WIDTH, rebounds: int = 0, radius: float = Lane.BALL_RADIUS) -> void:
 	gutter_edge = edge
 	rebounds_left = rebounds
+	ball_radius = radius
 	for position in standing_positions:
 		positions.append(int(position))
 	positions.sort()
@@ -123,13 +131,13 @@ func _track_ball(ball: Dictionary) -> void:
 	var x := float(ball.x)
 	var f := float(ball.f)
 	_grace = maxi(_grace - 1, 0)
-	if not ball_touched_pins and not gutter and f > 0.0 and f < Lane.PIT_F and absf(x) > gutter_edge and _grace == 0:
-		if rebounds_left > 0:
+	if not ball_touched_pins and not gutter and f > 0.0 and f < Lane.PIT_F and _grace == 0:
+		if rebounds_left > 0 and absf(x) > gutter_edge:
 			rebounds_left -= 1
 			rebounded = true
 			_rebound_side = signf(x)
 			_grace = REBOUND_GRACE
-		else:
+		elif _past_line(x):
 			gutter = true
 	if _last_ball != null and not _side_read and _last_ball.f < Lane.TWO_TONE_LEFT_END_F and f >= Lane.TWO_TONE_LEFT_END_F:
 		_side_read = true
@@ -151,13 +159,13 @@ func _track_half(half: int, ball: Dictionary) -> void:
 	var f := float(ball.f)
 	if half == 0:
 		_grace = maxi(_grace - 1, 0)
-	if not ball_touched_pins and not gutter and not _out[half] and f > 0.0 and f < Lane.PIT_F and absf(x) > gutter_edge and (half == 1 or _grace == 0):
-		if half == 0 and rebounds_left > 0:
+	if not ball_touched_pins and not gutter and not _out[half] and f > 0.0 and f < Lane.PIT_F and (half == 1 or _grace == 0):
+		if half == 0 and rebounds_left > 0 and absf(x) > gutter_edge:
 			rebounds_left -= 1
 			rebounded = true
 			_rebound_side = signf(x)
 			_grace = REBOUND_GRACE
-		else:
+		elif _past_line(x):
 			_out[half] = true
 			gutter = _out[0] and _out[1]
 	if half == 0:
@@ -171,6 +179,12 @@ func _track_half(half: int, ball: Dictionary) -> void:
 	_stalls[half] = _stalls[half] + 1 if float(ball.speed) < 0.05 else 0
 	if f > Lane.PIT_F + Lane.BALL_RADIUS or float(ball.y) < -0.15 or _stalls[half] >= BALL_STALL_TICKS:
 		_done[half] = true
+
+## ASTRA-GUTTER: at the lane's real edge, the whole ball (or half: each is the thrown
+## ball's size) is past it; exactly on the line still touches it. Narrow Lane's edge is a
+## line on the wood, not a channel, so there the centre crossing it is out, as before.
+func _past_line(x: float) -> bool:
+	return absf(x) > (gutter_edge + ball_radius if gutter_edge >= Lane.LANE_HALF_WIDTH else gutter_edge)
 
 ## W20-6: the ball split in two (LaneWorld, at its line). Before it, the ball was on the lane.
 func split_ball() -> void:

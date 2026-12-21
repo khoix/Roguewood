@@ -23,10 +23,13 @@ func _throw_line(controls: Dictionary) -> Dictionary:
 
 func _to_puzzle_card() -> void:
 	var c = scene.carousel
-	var index: int = c.entries.size() - 1
+	# ASTRA-ENDLESS: Endless Tour is one turn left of House, Puzzle Challenge two.
 	c.grab_focus()
-	await _action("ui_left")
-	await _wait_for(func(): return not c.sliding() and c.selected == index, "the Puzzle Challenge card")
+	for turn in 2:
+		if scene.on_puzzle_card(): break
+		await _action("ui_left")
+		await _wait_for(func(): return not c.sliding(), "the carousel to settle")
+	_check(scene.on_puzzle_card(), "the Puzzle Challenge card, two turns left of House")
 	for i in 3: await process_frame
 
 func _status() -> String:
