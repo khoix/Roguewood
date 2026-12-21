@@ -416,6 +416,8 @@ func _oil_pattern(rider: Dictionary) -> void:
 ## Grit and Warped Boards (E18-C20): the lane's push for this step (none on House
 ## Oil, or for a ball that meets every lane as House Oil).
 func _lane_push(rider: Dictionary) -> void:
+	if rules.has("crosswind"):
+		ball.apply_central_force(Vector3.RIGHT*ball.mass*float(rules.crosswind))
 	if bool(rules.get("oil_hold", false)):
 		return
 	if bool(rules.get("drift_hold", false)) and lane_condition == Lane.WARPED_BOARDS:

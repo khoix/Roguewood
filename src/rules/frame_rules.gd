@@ -241,7 +241,7 @@ const CONDITIONS := ["category", "match_frame", "standing_count", "curved", "all
 	"first_fallen", "at", "slot", "felled_roll", "all_direct", "felled_direct", "overheat", "prev_bank_min", "prev_bank_under", "match_kind",
 	"felled_blast", "heavy_ball", "heavy_pin", "gutter"]
 ## E18-C42: the kinds of match a frame can be played in (DivisionRun's, and Practice).
-const MATCH_KINDS := ["opener", "feature", "boss", "practice"]
+const MATCH_KINDS := ["opener", "feature", "boss", "practice", "checkpoint"]
 const COURT_ORDER := "boss_rule.court_order"
 const MULT_CAP := "boss_rule.mult_cap"
 const SILENCE := "boss_rule.silence"
@@ -616,6 +616,7 @@ static func _copy_neighbour(state: Dictionary, pin: Dictionary) -> void:
 		if float(state.facts.pin_value_scale) < 1.0 and not state.facts.unscaled.has(source):
 			event["dulled_from"] = best
 			event.amount = floorf(best * float(state.facts.pin_value_scale))
+		_odd_pins(event, state.facts, source)
 		_fade(event, state.facts, source)
 		_topple(event, state.facts, source)
 		_block(event, state.facts, source)
@@ -654,6 +655,12 @@ static func _decree(event: Dictionary, facts: Dictionary) -> void:
 	if int(facts.decree) > 0 and String(event.source) == "pin:%d" % int(facts.decree):
 		event["decreed_from"] = event.amount
 		event.amount = float(event.amount) * 2.0
+
+## ASTRA-ENDLESS, Odd Pins Only (an Endless Checkpoint rule): a Value an even-numbered
+## pin adds is 0 (before Fading, which then has nothing to halve).
+static func _odd_pins(event: Dictionary, facts: Dictionary, source: String) -> void:
+	if "boss_rule.odd_pins_only" in facts.rival_rules and int(source.get_slice(":", 1)) % 2 == 0:
+		event.amount = 0
 
 ## Fading (E18-C34): a Value a pin felled by roll 1 adds is halved, rounded down.
 static func _fade(event: Dictionary, facts: Dictionary, source: String) -> void:
@@ -907,6 +914,7 @@ static func _apply_effects(state: Dictionary, owner: Dictionary, trigger: String
 			event["dulled_from"] = event.amount
 			event.amount = floorf(float(event.amount) * float(state.facts.pin_value_scale))
 		if op == "add_value" and source.begins_with("pin:"):
+			_odd_pins(event, state.facts, source)
 			_fade(event, state.facts, source)
 			_topple(event, state.facts, source)
 			_block(event, state.facts, source)
@@ -959,7 +967,7 @@ static func validate(frame: Dictionary) -> Array[String]:
 			for key in ["single_roll", "first_pin_required", "silence", "charm_freeze", "fading", "direct_only", "floor_used"]:
 				if context.has(key) and typeof(context[key]) != TYPE_BOOL:
 					errors.append("context.%s must be a boolean" % key)
-			if context.has("mult_cap") and not _integer_between(context.mult_cap, 1, 1000000):
+			if context.has("mult_cap") and not _integer_between(context.mult_cap, 1, 9007199254740991):
 				errors.append("context.mult_cap must be a whole Mult of at least 1")
 			if context.has("sold_count") and not _integer_between(context.sold_count, 0, 100000):
 				errors.append("context.sold_count is a whole count")
@@ -969,7 +977,7 @@ static func validate(frame: Dictionary) -> Array[String]:
 			if context.has("match_banks") and (not context.match_banks is Array or context.match_banks.size() > 100 or not context.match_banks.all(func(b): return _integer_between(b, 0, 1000000000000))):
 				errors.append("context.match_banks lists the whole scores this match's earlier frames banked")
 			if context.has("match_kind") and not context.match_kind in MATCH_KINDS:
-				errors.append("context.match_kind is opener, feature, boss or practice")
+				errors.append("context.match_kind is opener, feature, boss, practice or checkpoint")
 			if context.has("decree") and not _integer_between(context.decree, 1, 10):
 				errors.append("context.decree is a rack spot, 1..10")
 			if context.has("rival_rules") and (not context.rival_rules is Array or not context.rival_rules.all(func(r): return _valid_id(r, "boss_rule."))):
@@ -979,7 +987,7 @@ static func validate(frame: Dictionary) -> Array[String]:
 			if context.has("lane_condition") and not _lane_name(context.lane_condition):
 				errors.append("context.lane_condition must be a lane condition id")
 			for key in ["match_score", "match_target"]:
-				if not _integer_between(context.get(key, 0), 0, 1000000000000):
+				if not _integer_between(context.get(key, 0), 0, 9007199254740991):
 					errors.append("context.%s must be a whole score" % key)
 			# UI-39: up to 10 (the practice lane's games are ten frames; matches are 1..8).
 			if not _integer_between(context.get("match_frame", 1), 1, 10):

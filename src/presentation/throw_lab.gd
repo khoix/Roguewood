@@ -119,6 +119,7 @@ var trial_log_path := "user://throw_trials.jsonl"
 var lane: LaneWorld
 var status: Label
 var next_rack: Button
+var pit_stop: Button
 const NEXT_RACK_HEIGHT := 72.0
 var _bar_extra := 0.0 # extra height of portrait's top bar (DivisionHud.bar_extra)
 var _score_top := 450.0 # where the frame review starts (set by the layout)
@@ -335,6 +336,12 @@ func _ready() -> void:
 	next_rack.pressed.connect(_next_rack)
 	next_rack.hide()
 	add_child(next_rack)
+	pit_stop = Button.new()
+	pit_stop.name = "PitStop"
+	pit_stop.text = "Pit Stop"
+	pit_stop.pressed.connect(_next_rack.bind(true))
+	pit_stop.hide()
+	add_child(pit_stop)
 	if content.is_empty():
 		content = ContentSet.load_set("lab")
 	if not content.errors.is_empty():
@@ -374,6 +381,18 @@ func _ready() -> void:
 		career_graph = ContentSet.career_graph(content.get("unlocks", ContentSet.LAB_UNLOCKS))
 	league_entry = career_graph.get("leagues", {}).get(career_graph.get("league_of_set", {}).get(content.id, ""), {})
 	shop.unlocked = career.unlocked.duplicate() # a snapshot: later unlocks wait for the next attempt (§16)
+	# The owner's backlog (2026-12-20): a League run's shop offers only items from the
+	# Leagues the player has opened, snapshot with the unlocks.
+	if content.id in ContentSet.LEAGUES:
+		shop.open_leagues = opened_leagues(career_graph, career)
+	tour = content.get("tour",{})
+	if not tour.is_empty():
+		if not content.carry.is_empty():
+			run = RunInventory.from_dict(content.carry.run,_catalogue)
+			shop = Shop.from_dict(content.carry.shop,_catalogue)
+			shop.specialists = content.specialists
+			content.carry = {}
+		_tour_shop_setup()
 	divisions = content.divisions
 	division = League.create(divisions, settings.get("practice", false) or practice_lane())
 	division.campaign = content.get("campaign", {}).duplicate(true)
@@ -435,6 +454,9 @@ func _ready() -> void:
 	hud = DivisionHud.new()
 	hud.endless_pressed.connect(_continue_endless)
 	add_child(hud)
+	if not tour.is_empty():
+		hud.rule_text.hide()
+		Board.inspect_leg(hud.rule_panel,tour)
 	hud.layout(TOP_UI_HEIGHT, TOP_UI_HEIGHT + 300.0)
 	resized.connect(_layout_resolution)
 	hud.intro_done.connect(_on_intro_done)
@@ -491,7 +513,7 @@ func _ready() -> void:
 	if not restore_from.is_empty():
 		_restore(restore_from)
 		return
-	career_attempt = CareerProfile.begin_attempt(career)
+	career_attempt = CareerProfile.begin_attempt(career) if tour.is_empty() else int(tour.seed)
 	CareerProfile.record_items(career, _owned_ids(), career_attempt)
 	_save_career()
 	_apply_settings()
@@ -532,7 +554,7 @@ func _build_equipment() -> void:
 				tactical_uids.append(owned.ref.trim_prefix("card:"))
 		equipment = Direct.create(balls, tacticals, tactical_uids)
 	else:
-		equipment = Deck.create_with(run.deck_cards(), equipment_seed)
+		equipment = Deck.create_with(run.deck_cards(), equipment_seed+int(tour.get("leg",1))-1)
 	equipment.start_frame()
 	_clear_choices()
 
@@ -996,6 +1018,12 @@ static func kept_shader_count() -> int:
 ## A fresh lane for the next roll; saves the aim checkpoint unless a restore is
 ## rebuilding a lane for a state that is already saved.
 func _new_roll(save: bool = true) -> void:
+	# A player can return to the board before banking the first frame in D8.
+	if division.division_number() == Tour.UNLOCK_DIVISION and not division.practice and tour.is_empty():
+		var record: Dictionary = career.records.get(_league_key(), {})
+		if not record.is_empty() and int(record.best_division) < Tour.UNLOCK_DIVISION:
+			record.best_division = Tour.UNLOCK_DIVISION
+			_save_career()
 	_preview_key = []
 	_preview = {}
 	var started := Time.get_ticks_usec()
@@ -1022,6 +1050,8 @@ func _new_roll(save: bool = true) -> void:
 	var setup_at := Time.get_ticks_usec()
 	# W20-6: each pin's modification weighs in too, if it plays under the rules in force.
 	lane.setup(rack, _dressing, ItemPhysics.profiles(_catalogue, run.loadout().pins, RivalRules.frame_loadout(active_rules(), run.loadout(), run.item).get("pin_mods", {})))
+	if "blind_rack" in active_rules() and roll_index==2:
+		for pin in lane.pins.values(): pin.hide()
 	_span("lane setup", setup_at)
 	dress_stage(division.division_number(), division.division_number() == division.division_count() and division.is_boss())
 	if league_theme != null:
@@ -1055,6 +1085,9 @@ func _new_roll(save: bool = true) -> void:
 	_span("new roll", started)
 
 func _apply_settings() -> void:
+	if not tour.is_empty():
+		settings.practice = false
+		settings.equipment = "deck"
 	if settings.handedness != _handedness:
 		_handedness = settings.handedness
 		_set_target(Ring.default_target(_handedness))
@@ -1127,7 +1160,15 @@ func ring_color() -> Color:
 ## Strobe). Set on each new lane and again at commit, so a Rule Waiver played while
 ## aiming is honoured, and on resume, so a restart re-simulates the same roll.
 func lane_rules() -> Dictionary:
-	return RivalRules.lane_rules(active_rules())
+	var ids := active_rules()
+	var values := RivalRules.lane_rules(ids)
+	if not tour.is_empty():
+		if "boss_rule.oil_slick" in ids: values.hook_scale = Tour.grade(tour,"oil_slick")
+		if "boss_rule.narrow_lane" in ids: values.gutter_edge = Lane.LANE_HALF_WIDTH-Tour.grade(tour,"narrow_lane")*Lane.BOARD_WIDTH
+		if "boss_rule.strobe" in ids: values.zone_scale = Tour.grade(tour,"strobe")
+		if "crosswind" in ids: values.crosswind = 0.14
+		if "shrinking_ring" in ids: values.zone_scale = values.get("zone_scale",1.0)*pow(0.8,match_frame)
+	return values
 
 ## E18-C41: the Slag Heap's lumps for this match, from the attempt's seed and the
 ## match, so a restored attempt meets the same lumps (nothing else to save). Empty on
@@ -1262,7 +1303,7 @@ func _release(position: Vector2) -> void:
 func _assist_throw(controls: Dictionary) -> void:
 	if state != "aim" or not settings.assist:
 		return
-	target_x = controls.target_x
+	target_x = tour.get("locked_x",controls.target_x)
 	var frozen := Ring.radius(_clock_usec - _ring_start_usec, settings.reduced_motion)
 	var launch := RivalRules.constrain_launch(active_rules(), Mapper.from_controls(controls, "lab-%d" % (_launch_serial + 1), roll_index, target_x, frozen, armed_ball_id()))
 	_last_input = {"source": "assist", "controls": controls.duplicate()}
@@ -1273,7 +1314,7 @@ func _assist_preview(controls: Dictionary) -> void:
 		return
 	start_x = controls.start_x
 	if target_x != controls.target_x:
-		target_x = controls.target_x
+		target_x = tour.get("locked_x",controls.target_x)
 		_compose_status(false)
 	lane.place_ball(start_x)
 
@@ -1286,11 +1327,19 @@ func _commit_launch(launch: Dictionary, source: String) -> void:
 	_arm_lane_rules()
 	spirit_roll = "float" if floating() else ("ouija" if not is_zero_approx(ouija_spin()) else "")
 	launch = spirit_launch(launch)
+	if not tour.is_empty():
+		var reach := Lane.max_start_x(lane.gutter_edge())
+		launch.start_x = clampf(launch.start_x,-reach,reach)
+		if "called_shot" in active_rules():
+			tour.get_or_add("calls",{})[str(roll_index)] = called_pin()
+		if "blind_rack" in active_rules():
+			for pin in lane.pins.values(): pin.show()
 	var errors := lane.commit(launch)
 	if not errors.is_empty():
 		push_error("Rejected lab launch: " + str(errors))
 		_cancel("rejected")
 		return
+	if "locked_line" in active_rules(): tour.locked_x = target_x
 	_launch_serial += 1
 	start_x = launch.start_x
 	_play_armed()
@@ -1426,8 +1475,8 @@ func _advance() -> void:
 func frame_context() -> Dictionary:
 	return {"match_frame": match_frame, "strike_streak": run.strike_streak, "match_score": division.match_score,
 		"match_target": 0 if division.practice else division.target(), "lane_condition": lane.lane_condition if lane != null else "lane.house",
-		"rival_rules": active_rules().duplicate(), # E18-C22: for conditions on the rules in force
-		"sold_count": run.ledger.filter(func(row): return row.kind == "sale").size(), # E18-C28: items sold or replaced this run
+		"rival_rules": active_rules().map(func(r): return r if r.begins_with("boss_rule.") else "boss_rule."+r), # E18-C22: for conditions on the rules in force
+		"sold_count": int(tour.get("old_sales",0))+run.ledger.filter(func(row): return row.kind == "sale").size(), # E18-C28: items sold or replaced this run
 		"money": run.money, # E18-C31: money held before this frame (the Coffer Pin)
 		"decree": Tactics.decree(frame_actions), # E18-C32: Royal Decree's spot this frame (0: none)
 		"match_banks": division.match_points.duplicate(), "match_kind": String(division.current().get("kind", "")), # E18-C42: the previous frames' banks; the kind of match
@@ -1457,6 +1506,12 @@ func _frame_inputs(preview: bool = false) -> Dictionary:
 	if pending and run.cards.has(armed_ball) and int(run.cards[armed_ball].get("growth", 0)) > 0:
 		loadout.get_or_add("roll_growth", {})[2] = int(run.cards[armed_ball].growth)
 	var context: Dictionary = RivalRules.frame_context(active_rules(), frame_context())
+	if not tour.is_empty():
+		if context.has("pin_value_scale"): context.pin_value_scale = Tour.grade(tour,"dull_pins")
+		if context.has("mult_cap"): context.mult_cap = int(Tour.grade(tour,"mult_cap"))
+		if "reverse_order" in active_rules():
+			loadout.charms.reverse()
+			if loadout.has("charm_growth"): loadout.charm_growth.reverse()
 	# W20-23: a Pattern Recognition try that ends on roll 1 (solved or broken) banks that
 	# roll alone, as One and Done's frames do.
 	if not pattern_end.is_empty() and frame_reports.size() == 1:
@@ -1479,6 +1534,12 @@ func _score_frame() -> void:
 	if match_mended and not frame_actions.any(func(a): return a.kind == "mend_match") and RivalRules.mods_off(division.rules()):
 		steps.append({"phase": "rule", "symbol": "◆", "pin": 0, "text": "Quick Fix: Rust is lifted for this match.", "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": int(result.score)})
 	var banked: Dictionary = RivalRules.bank(active_rules(), result)
+	if not tour.is_empty():
+		Tour.judge(tour,active_rules(),frame_reports,_handedness,banked,result)
+	if "courtesy_pin" in active_rules() and built.frame.rolls.reduce(func(total,r): return total+r.fallen_positions.size(),0)!=9:
+		banked.score = 0
+		banked.notes.append("Courtesy Pin · Leave one pin standing")
+	if "toll_lane" in active_rules(): tour.toll = int(tour.get("toll",0))+frame_reports.size()
 	for note in banked.notes:
 		steps.append({"phase": "rule", "symbol": "✕", "pin": 0, "text": note, "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": banked.score})
 	# Frugal House: the payouts stay in the explanation, marked as kept by the house.
@@ -1489,8 +1550,13 @@ func _score_frame() -> void:
 				step.text += " · Kept by the house (Frugal House)"
 				step["struck"] = true
 	var income := run.credit_frame(paid.result, built.frame)
+	var actions := frame_actions
+	if "reverse_order" in active_rules():
+		actions = frame_actions.duplicate()
+		for i in floori(run.charms.size()/2.0):
+			actions.append({"kind":"swap_charms","slots":[i+1,run.charms.size()-i]})
 	# Growth and the strike streak, banked with the frame (E18-C38: to the run's own Charm slots); E18-C41: Brittle Rack's cracks.
-	var grown: Array = run.apply_frame(Tactics.run_slots(result, frame_actions), built.frame, RivalRules.crack_chance(active_rules()))
+	var grown: Array = run.apply_frame(Tactics.run_slots(result, actions), built.frame, RivalRules.crack_chance(active_rules()))
 	for change in run.transformed: # rolled once on the effects stream; saved with the frame below
 		var cracked := "%s at %d cracked: Now a %s." % [_names.get(change.from, change.from), int(change.position), _names.get(change.into, change.into)]
 		if change.get("crack", false) and not String(change.get("lost", "")).is_empty(): # E18-C42: a crack loses the modification
@@ -1516,7 +1582,7 @@ func _score_frame() -> void:
 		"first_fallen": int(result.get("facts", {}).get("first_fallen", 0)), "single_roll": RivalRules.single_roll(active_rules()), # E18-C33
 		"retriggers": int(result.get("retriggers", 0)), "silence": active_rules().any(func(r): return RivalRules.kind(r) == "silence"), # E18-C39
 		"fading": active_rules().any(func(r): return RivalRules.kind(r) == "fading")})
-	var counted: Dictionary = CareerProfile.bank_frame(career, career_attempt, frame_number, stats, {"league": _league_key(),
+	var counted: Dictionary = _tour_frame(stats,banked.score) if not tour.is_empty() else CareerProfile.bank_frame(career, career_attempt, frame_number, stats, {"league": _league_key(),
 		"practice": division.practice, "division": division.division_number(), "total": total_score, "frame_score": int(banked.score)},
 		career_graph.get("objectives", []))
 	if counted.counted:
@@ -1584,6 +1650,9 @@ func _frame_done() -> void:
 	elif division.match_over():
 		if division.outcome == "lost":
 			next_rack.text = "See Result"
+		elif not tour.is_empty():
+			pit_stop.visible = division.match_index < 2
+			next_rack.text = "Continue" if pit_stop.visible else "Choose Route"
 		elif division.outcome == "won":
 			next_rack.text = "Division Result"
 		elif division.division_cleared():
@@ -1594,14 +1663,17 @@ func _frame_done() -> void:
 	next_rack.grab_focus()
 	_update_status()
 
-func _next_rack() -> void:
+func _next_rack(visit_pit := false) -> void:
 	if state != "frame_done":
 		return
 	if division.match_over() and practice_lane():
 		_next_practice_game()
 		return
 	if division.match_over():
-		if division.is_finished():
+		if not tour.is_empty():
+			if division.outcome=="lost": _tour_result()
+			else: _tour_clear(visit_pit)
+		elif division.is_finished():
 			_show_result()
 		else:
 			_open_shop()
@@ -1711,6 +1783,20 @@ func _start_next_match() -> void:
 	shop_panel.hide()
 	if CareerProfile.record_items(career, _owned_ids(), career_attempt): # purchases are discoveries
 		_save_career()
+	if not destination.is_empty():
+		state = "travel"
+		# Keep sale counts for Scrap Pile and one row per item for Risen.
+		var sold := {}
+		var count := 0
+		for row in run.ledger:
+			if row.kind=="sale":
+				sold[row.item_id] = row
+				count += 1
+		destination.old_sales = int(tour.get("old_sales",0))+count-sold.size()
+		run.ledger = sold.values()
+		shop.selection_log.clear()
+		tour_next.emit(destination,{"run":run.to_dict(),"shop":shop.to_dict()})
+		return
 	_kept_last_frame = ""
 	_advance_frame()
 	match_number += 1
@@ -1726,7 +1812,9 @@ func _start_next_match() -> void:
 		equipment.start_frame()
 	_clear_choices()
 	_new_roll()
-	if division.is_boss():
+	if not tour.is_empty() and division.match_index==2:
+		_tour_intro()
+	elif division.is_boss():
 		_show_intro()
 
 ## The rival's entrance before the boss match: skippable, shorter once seen.
@@ -2027,7 +2115,10 @@ func _checkpoint(phase: String) -> void:
 	var saving := Time.get_ticks_usec()
 	var payload := Snapshot.build({"attempt": attempt, "seed": equipment_seed, "phase": phase, "lab": lab, "run": run, "shop": shop,
 		"division": division, "equipment": equipment, "career_attempt": career_attempt, "kit_id": String(content.get("kit", {}).get("id", ""))}, _content, content.id)
-	var errors: Array[String] = save_store.write("attempt", payload)
+	if not tour.is_empty():
+		payload.tour = tour
+		payload.destination = destination
+	var errors: Array[String] = save_store.write("attempt" if tour.is_empty() else "endless", payload)
 	_span("save", saving)
 	if not errors.is_empty():
 		push_warning("Attempt not saved: " + str(errors))
@@ -2053,6 +2144,10 @@ func _restore(payload: Dictionary) -> void:
 	run = parts.run
 	shop = parts.shop
 	shop.specialists = content.get("specialists", {})
+	if not tour.is_empty():
+		target_x = tour.get("locked_x",target_x)
+		destination = payload.get("destination",{})
+		_tour_shop_setup()
 	division = parts.division
 	divisions = division.specs
 	equipment = parts.equipment
@@ -2084,6 +2179,9 @@ func _restore(payload: Dictionary) -> void:
 	_apply_settings()
 	_new_roll(false)
 	match restored_phase:
+		"pit": _pit()
+		"routes": _routes()
+		"plaque": _tour_intro()
 		"committed":
 			_resume_commit(lab.pending)
 		"roll_resolved":
@@ -2321,6 +2419,7 @@ func _on_charm_reordered(from: int, to: int) -> void:
 ## What comes next, shown before any purchase: the target and, for the boss, the
 ## rival, its rule and the first-clear reward.
 func _next_match_preview() -> String:
+	if not destination.is_empty(): return Tour.describe(destination)
 	if division.practice:
 		return "Next: Another practice match (no target)."
 	var next: Dictionary = division.upcoming()
@@ -2339,6 +2438,7 @@ func _next_match_preview() -> String:
 ## UI-5b: the shop's one-line preview. The boss's rule is behind the ⓘ on the bar.
 ## The next match in parts, for the shop's styled Next line: {heading, target, rival, lane}.
 func _next_match_parts() -> Dictionary:
+	if not destination.is_empty(): return {"tour":destination,"heading":"Leg %d · %s · %s"%[destination.leg,String(destination.league).capitalize(),Tour.Routes[int(destination.route)]],"target":0,"rival":"","lane":""}
 	if division.practice:
 		return {"heading": "A practice match", "target": 0, "rival": "", "lane": ""}
 	var next: Dictionary = division.upcoming()
@@ -2348,6 +2448,7 @@ func _next_match_parts() -> Dictionary:
 		"lane": _lane_text(lane_id) if lane_id.begins_with("lane_condition.") and lane_id != "lane_condition.house_oil" else ""}
 
 func _next_match_short() -> String:
+	if not destination.is_empty(): return Tour.describe(destination)
 	if division.practice:
 		return "Next: A practice match"
 	var next: Dictionary = division.upcoming()
@@ -2624,6 +2725,7 @@ func screen_point(point: Vector3) -> Vector2:
 ## Assist throws use the slider's stepped value. Show that same target before the
 ## throw, while keeping the full precision of gestures when assist is off.
 func _set_target(x: float) -> void:
+	x = tour.get("locked_x",x)
 	assist_panel.set_target(x)
 	target_x = assist_panel.target_slider.value if settings.assist else x
 
@@ -2653,7 +2755,7 @@ func _over_ui(position: Vector2) -> bool:
 	var global := get_global_transform() * position
 	if puzzle != null and puzzle.visible and puzzle.get_global_rect().has_point(global):
 		return true
-	for control in [settings_panel, assist_panel, next_rack, card_hand, shop_panel, inspector] + chrome + (hud.blocking_controls() if hud else []) + (panels.blocking_controls() if panels else []):
+	for control in [settings_panel, assist_panel, next_rack, pit_stop, card_hand, shop_panel, inspector] + chrome + (hud.blocking_controls() if hud else []) + (panels.blocking_controls() if panels else []):
 		if control.visible and control.get_global_rect().has_point(global):
 			return true
 	return false
@@ -2929,7 +3031,18 @@ func _refresh_hud() -> void:
 	var left: int = division.frames_left()
 	var frames := "%d frame%s left" % [left, "" if left == 1 else "s"]
 	var view := {"text": "", "badge": "", "rule_text": "", "frames": frames}
-	if puzzle != null and puzzle.is_pattern(): # W20-23
+	if not tour.is_empty():
+		view.title = "Leg %d · %s"%[tour.leg,m.name]
+		view.short_title = view.title
+		view.text = view.title
+		view.score = "%s / %s"%[Tour.compact(shown),Tour.compact(division.target())]
+		view.badge = "Checkpoint ⓘ" if division.match_index<2 else (Tour.summary(tour)+" ⓘ" if tour.rules.size()==1 else "%d rules ⓘ"%tour.rules.size())
+		if "called_shot" in active_rules(): view.badge = "Hit Pin %d ⓘ"%called_pin()
+		if "crosswind" in active_rules(): view.badge = "Crosswind → ⓘ"
+		if "speed_limit" in active_rules(): view.badge = "Max Power 75% ⓘ"
+		if "wrong_hand" in active_rules(): view.badge = ("Spin +25% or more" if _handedness=="left" else "Spin −25% or less")+" ⓘ"
+		view.rule_text = Tour.describe(tour)+"\n"+Tour.explanation(tour)
+	elif puzzle != null and puzzle.is_pattern(): # W20-23
 		view.title = "Pattern Recognition · %s" % String(puzzle.puzzle.get("name", ""))
 		view.short_title = String(puzzle.puzzle.get("name", ""))
 		view.score = "Frame %d / %d" % [mini(match_frame, division.frames_per_match()), division.frames_per_match()]
@@ -3069,6 +3182,16 @@ static func _tile_ref(tile_name: String) -> String:
 	return ("rack:" if tile_name.begins_with("Pin_") else "reserve:") + tile_name.get_slice("_", 1)
 
 func _on_pins_swap(from_tile: String, to_tile: String) -> void:
+	if state=="pit":
+		var errors: Array[String] = run.swap_pins(_tile_ref(from_tile), _tile_ref(to_tile))
+		if errors.is_empty():
+			_checkpoint("pit")
+			var updated := _managed_pins()
+			pins_view.restock(updated[0],updated[1])
+			pins_view.select(to_tile)
+		else:
+			pins_view.detail.text = Sentence.cap(", ".join(errors))
+		return
 	if state != "shop" or not _choice.is_empty(): return
 	var from := _tile_ref(from_tile)
 	var to := _tile_ref(to_tile)
@@ -3168,6 +3291,12 @@ func _layout_resolution() -> void:
 	shop_panel.offset_top = regions.top_bar.end.y + 12.0
 	if state == "shop" and shop_panel._shelf.visible != (not portrait):
 		_refresh_shop.call_deferred() # the shop reflows between its two layouts
+	if pit_stop.visible:
+		const GAP := 12.0
+		action.size.x = floorf((action.size.x - GAP) / 2.0)
+		pit_stop.position = action.position
+		pit_stop.size = action.size
+		action.position.x += action.size.x + GAP
 	next_rack.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	next_rack.custom_minimum_size = action.size
 	next_rack.position = action.position
@@ -3329,6 +3458,7 @@ func _aim_camera() -> void:
 ## Recompute only on entering roll two or changing its cards or tactics.
 ## Moving the reticle or charging spin never needs another scoring pass.
 func _second_roll_preview() -> Dictionary:
+	if active_rules().any(func(r): return r in ["blind_rack","speed_limit","wrong_hand","called_shot","courtesy_pin"]): return {}
 	if state not in ["aim", "holding"] or roll_index != 2 or frame_reports.size() != 1:
 		return {}
 	var key := [armed_ball, armed_tactical, frame_actions.size(), match_mended]
@@ -3363,7 +3493,10 @@ func _refresh_panels() -> void:
 	if practice_lane() and not hud.money_hidden:
 		hud.money_hidden = true
 		hud.money.get_parent().hide()
-	if division.practice:
+	if not tour.is_empty():
+		panels.show_rival({}, "", false)
+		panels.rival_text.text = "%s · %s"%[String(tour.league).capitalize(),Tour.Routes[int(tour.route)]]
+	elif division.practice:
 		panels.show_rival({}, "", false)
 	else:
 		var rival: Dictionary = division.rival_for(division.boss())
@@ -3390,3 +3523,157 @@ func _lane_text(id: String) -> String:
 	for entry in content.get("profile", {}).get("lanes", []):
 		if entry.id == id: return entry.text
 	return _names.get(id, id)
+
+const Tour = preload("res://src/rules/endless_run.gd")
+const Board = preload("res://src/presentation/endless_board.gd")
+signal tour_next(card: Dictionary, carry: Dictionary)
+var tour := {}
+var destination := {}
+
+func called_pin() -> int:
+	var pins: Array = lane.pins.keys()
+	if pins.is_empty(): return 0
+	pins.sort()
+	return int(Tour._draw(pins,tour,"called/%d/%d"%[match_frame,roll_index]))
+
+## The live Leagues this Career has opened (their access met), by content set id.
+static func opened_leagues(graph: Dictionary, record: Dictionary) -> Array:
+	return ContentSet.LEAGUES.filter(func(id): return UnlockGraph.league_access(graph, record, graph.get("league_of_set", {}).get(id, "")).is_empty())
+
+func _tour_shop_setup() -> void:
+	shop.open_leagues = tour.opened
+	shop.tour = true
+	shop.unlocked = tour.unlocked.duplicate()
+	if not destination.is_empty():
+		shop.specialists = ContentSet.load_set(destination.league).specialists
+
+func _tour_frame(stats: Dictionary, score: int) -> Dictionary:
+	tour.best = maxi(score,tour.best)
+	tour.frames += 1
+	for key in CareerProfile.COUNTED:
+		tour.totals[key] = int(tour.totals.get(key,0))+int(stats.get(key,0))
+	return {"counted":false}
+
+func _tour_clear(visit_pit: bool) -> void:
+	pit_stop.hide()
+	next_rack.hide()
+	score_panel.hide()
+	run.drop_consumed(equipment.exhausted.duplicate())
+	var bonus := 3 if int(tour.route)==1 else 0
+	settlement = run.settle_match(division.frames_played+2-division.frames_per_match(),RivalRules.frozen(division.rules()),bonus)
+	tour.half_points += [2,3,4][int(tour.route)]
+	tour.highest = maxi(tour.highest,division.target())
+	if division.match_index < 2:
+		if visit_pit:
+			_pit()
+		else:
+			_tour_continue()
+		return
+	var prize := 9 if int(tour.route)==2 else 3
+	run.credit(prize,"payout")
+	settlement.payout += prize
+	if tour.get("toll",0)>0: run.pay(mini(run.money,tour.toll),"toll")
+	settlement.balance = run.money
+	_routes()
+
+func _pit() -> void:
+	state = "pit"
+	_checkpoint("pit")
+	var m: Dictionary = division.spec.matches[division.match_index+1]
+	var board = Board.show_on(self, "Pit Stop")
+	Board.tally(board.rows, ["Pay","Interest","Cash","Points"], ["$%d"%settlement.payout,"$%d"%settlement.interest,"$%d"%run.money,Tour.points(tour)])
+	var next := Board.strip(board.rows)
+	Board.icon(next,Board.TARGET,32)
+	Board.ink(next,m.name+" · "+_lane_text(m.lane_condition))
+	Board.plate(next,Tour.compact(m.target))
+	if m.kind=="checkpoint": Board.seals(board.rows,tour,true)
+	board.action("Play "+m.name,_tour_continue)
+	board.action("Manage pins",_pit_pins,false,board.rows,preload("res://assets/ui/cards/pin.svg"))
+	var deck_box := Board.inset(board.rows)
+	Board.ink(deck_box,"Deck",18,Board.Ui.SEA_GLASS)
+	var tiles := HFlowContainer.new()
+	tiles.alignment = FlowContainer.ALIGNMENT_CENTER
+	deck_box.add_child(tiles)
+	for uid in run.cards:
+		var card = run.cards[uid]
+		var tile = shop_panel._tile(tiles,uid,card.item_id,card.mod,"",Vector2(62,66),true)
+		tile.focus_mode = Control.FOCUS_NONE
+		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.tooltip_text = run.name_of(card.item_id)
+	if not run.charms.is_empty():
+		board.line("Move a Charm to the front" if run.charms.size()>1 else "Charm")
+		var charms = board.grid()
+		for i in run.charms.size():
+			var id: String = run.charms[i].item_id
+			board.action(run.name_of(id),_tour_charm.bind(i+1),i==0,charms,Board.Art.slot(id,"icon"))
+
+func _pit_pins() -> void:
+	pins_view.make_tile = shop_panel._tile
+	var lists := _managed_pins()
+	pins_view.open(lists[0],lists[1],"Select a pin, then Move to swap places.",true,false)
+	pins_view.closed.connect(_pit, CONNECT_ONE_SHOT)
+
+func _tour_charm(slot: int) -> void:
+	run.move_charm(slot,1)
+	_pit()
+
+func _tour_continue() -> void:
+	state = "shop"
+	_start_next_match()
+
+func _routes() -> void:
+	state = "routes"
+	_checkpoint("routes")
+	var board = Board.show_on(self, "Checkpoint Cleared", "Choose a route before shopping.")
+	Board.tally(board.rows,["Leg","Points","Cash"],[tour.leg,Tour.points(tour),"$%d"%run.money])
+	board.routes(Tour.offers(tour,Tour.power(run,_catalogue)),_choose_route)
+
+func _choose_route(card: Dictionary) -> void:
+	destination = card
+	destination.toll = 0
+	destination.erase("locked_x")
+	destination.erase("calls")
+	_tour_shop_setup()
+	shop.open_visit(run,int(card.leg))
+	if int(tour.route)==2: shop.guarantee_rare(run)
+	state = "shop"
+	_checkpoint("shop")
+	shop_panel.show()
+	_refresh_shop()
+	shop_panel.continue_button.grab_focus()
+	_update_status()
+
+func _tour_result() -> void:
+	state = "division_over"
+	score_panel.hide()
+	next_rack.hide()
+	Tour.record(career,tour)
+	var records: Dictionary = career.endless
+	if int(records.get("last_seed",-1))!=int(tour.seed):
+		for key in tour.totals: career.totals[key] = int(career.totals.get(key,0))+int(tour.totals[key])
+		records.last_seed = tour.seed
+	_save_career()
+	if save_store!=null: save_store.clear("endless")
+	var board = Board.show_on(self, "Tour’s End", "Leg %d · %s · %s"%[tour.leg,String(tour.league).capitalize(),division.current().name])
+	Board.tally(board.rows,["Score","Target","Points"],[Tour.compact(division.match_score),Tour.compact(division.target()),Tour.points(tour)])
+	Board.tally(board.rows,["Cleared","Best frame","Best target"],[tour.leg-1,Tour.compact(tour.best),Tour.compact(tour.highest)])
+	board.line("Routes taken")
+	Board.tally(board.rows,Tour.Routes,tour.routes)
+	board.line(", ".join(tour.visited).capitalize())
+	Board.tally(board.rows,["Best leg","Medal"],[records.leg,records.get("medal","—")])
+	board.action("Clubhouse",func(): menu_requested.emit())
+
+func _tour_intro() -> void:
+	state = "plaque"
+	_checkpoint("plaque")
+	var board = Board.show_on(self, "Checkpoint", "Leg %d · %s League"%[tour.leg,String(tour.league).capitalize()])
+	Board.tally(board.rows,["Target","Frames"],[Tour.compact(division.target()),division.frames_per_match()])
+	Board.seals(board.rows,tour,true)
+	for id in tour.rules:
+		if id not in career.endless.get_or_add("seen",[]): career.endless.seen.append(id)
+		if id not in tour.seen: tour.seen.append(id)
+	_save_career()
+	board.action("Bowl",func():
+		state = "aim"
+		_checkpoint("aim")
+		_update_status())

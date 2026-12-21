@@ -435,13 +435,15 @@ func grow_after_match(frozen: bool = false) -> Array:
 
 ## Match end: growth for the completed match, interest on the balance held, then
 ## the match payout. Returns the summary.
-func settle_match(frames_used: int, frozen: bool = false) -> Dictionary:
+func settle_match(frames_used: int, frozen: bool = false, route_bonus: int = 0) -> Dictionary:
 	var earned := 0
 	for row in ledger:
 		if row.match == match_number and row.kind == "item_income":
 			earned += int(row.amount)
 	var summary := {"match": match_number, "balance_before": money, "interest": Upgrades.interest(money, self),
-		"payout": Economy.match_payout(frames_used), "item_income": earned, "grown": grow_after_match(frozen)}
+		"payout": Economy.match_payout(frames_used) + route_bonus, "item_income": earned, "grown": grow_after_match(frozen)}
+	if route_bonus > 0:
+		summary.route_bonus = route_bonus
 	credit(summary.interest, "interest")
 	credit(summary.payout, "payout")
 	summary.balance = money

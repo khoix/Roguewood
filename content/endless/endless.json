@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "growth": [
+    1.3,
+    1.4,
+    1.5
+  ],
+  "medals": [
+    8,
+    16,
+    24,
+    32
+  ],
+  "extra": {
+    "odd_pins_only": "Only odd pins add Value.",
+    "courtesy_pin": "Leave exactly one pin standing to bank the frame.",
+    "locked_line": "First aim stays fixed for the match.",
+    "shrinking_ring": "Accuracy bands shrink each frame.",
+    "toll_lane": "Each roll costs $1 at the next shop.",
+    "reverse_order": "Charms resolve from right to left.",
+    "short_match": "One frame at 60% target.",
+    "called_shot": "Hit the marked pin each roll. Each miss halves frame Value.",
+    "wrong_hand": "Hook against your hand on every roll or lose the frame’s Value.",
+    "blind_rack": "The standing pins disappear until you release the second ball.",
+    "crosswind": "A steady wind pushes every ball to the right →",
+    "speed_limit": "Keep each ball at or below 75% power to bank the frame."
+  },
+  "exclusions": [
+    [
+      "boss_rule.one_and_done",
+      "boss_rule.fading"
+    ],
+    [
+      "boss_rule.one_and_done",
+      "boss_rule.clean_sweep"
+    ],
+    [
+      "boss_rule.clean_sweep",
+      "courtesy_pin"
+    ],
+    [
+      "boss_rule.one_and_done",
+      "courtesy_pin"
+    ],
+    [
+      "boss_rule.dead_straight",
+      "wrong_hand"
+    ],
+    [
+      "boss_rule.one_and_done",
+      "blind_rack"
+    ],
+    [
+      "boss_rule.charm_freeze",
+      "reverse_order"
+    ]
+  ],
+  "grades": {
+    "oil_slick": [
+      0.5,
+      0.35,
+      0.25
+    ],
+    "narrow_lane": [
+      2,
+      3,
+      4
+    ],
+    "strobe": [
+      0.5,
+      0.35,
+      0.25
+    ],
+    "dull_pins": [
+      0.75,
+      0.6,
+      0.5
+    ],
+    "mult_cap": [
+      25,
+      20,
+      16
+    ]
+  },
+  "factor": 0.84,
+  "targets": [
+    [
+      150,
+      225,
+      350
+    ],
+    [
+      300,
+      450,
+      625
+    ],
+    [
+      475,
+      700,
+      950
+    ],
+    [
+      690,
+      975,
+      1350
+    ],
+    [
+      925,
+      1300,
+      1800
+    ],
+    [
+      1200,
+      1650,
+      2300
+    ],
+    [
+      1550,
+      2050,
+      2900
+    ],
+    [
+      1900,
+      2600,
+      3650
+    ]
+  ]
+}

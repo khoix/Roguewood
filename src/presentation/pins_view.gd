@@ -39,6 +39,7 @@ var actions: HBoxContainer
 var move_button: Button
 var sell_button: Button
 var choose_button: Button # PIN-PICK
+var allow_sales := true
 var manage := false
 var picking := false # PIN-PICK: a question is open
 var _allowed: Array = [] # PIN-PICK: the tile names the question accepts
@@ -64,6 +65,7 @@ func _ready() -> void:
 	sheet.add_theme_stylebox_override("panel", UiTheme.frame("menu", 20.0, 16.0))
 	add_child(sheet)
 	# The tiles and the wrapped description settle over a frame or two: follow them.
+	resized.connect(_fit_tour_rack)
 	sheet.minimum_size_changed.connect(func(): if visible: _fit.call_deferred())
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
@@ -132,7 +134,8 @@ func _released(event: InputEvent) -> bool:
 ## rack: 10 entries {item_id, mod, text} by position (1..10); reserves: [{item_id,
 ## mod, text} or {}]; hint: the line shown before a pin is tapped. `managing` opens it
 ## from the shop with Move and Sell (each entry then also says `sellable` and `value`).
-func open(rack: Array, reserves: Array, hint: String, managing: bool = false) -> void:
+func open(rack: Array, reserves: Array, hint: String, managing: bool = false, sales := true) -> void:
+	allow_sales = sales
 	for box in [rack_map, reserves_row]:
 		for child in box.get_children():
 			box.remove_child(child)
@@ -216,6 +219,17 @@ func _choose() -> void:
 	hide()
 	picked.emit(chosen)
 
+## Rebuild the pit-stop rack when rotating between portrait and landscape.
+func _fit_tour_rack() -> void:
+	if not visible or allow_sales: return
+	var rack := []
+	var reserves := []
+	for i in 10: rack.append(_entries["Pin_%d"%(i+1)])
+	for i in _tiles.size()-10: reserves.append(_entries["Reserve_%d"%(i+1)])
+	var chosen := _selected
+	open(rack,reserves,"Select a pin, then Move to swap places.",true,false)
+	if not chosen.is_empty(): select(chosen)
+
 ## Shrinks the sheet to its content and centres it on the screen. The description
 ## wraps, so its height is right only once it has the sheet's width: the width is
 ## set first, the height after.
@@ -248,7 +262,7 @@ func restock(rack: Array, reserves: Array) -> void:
 	for i in reserves.size():
 		fresh["Reserve_%d" % (i + 1)] = reserves[i] if reserves[i] is Dictionary else {}
 	if fresh.size() != _tiles.size() or _tiles.any(func(t): return not fresh.has(String(t.name))):
-		open(rack, reserves, detail.text, manage)
+		open(rack, reserves, detail.text, manage, allow_sales)
 		return
 	_moving = ""
 	for i in _tiles.size():
@@ -331,7 +345,7 @@ func _toggle_move() -> void:
 ## while a question is open, once an allowed pin is ringed.
 func _show_actions() -> void:
 	move_button.visible = manage
-	sell_button.visible = manage
+	sell_button.visible = manage and allow_sales
 	choose_button.visible = picking
 	choose_button.disabled = _selected not in _allowed
 	close_button.text = "Cancel" if picking else "Close"

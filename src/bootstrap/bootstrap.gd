@@ -35,6 +35,7 @@ const PUZZLE_RECORD := "anchor_puzzle.cfg"
 const Puzzles = preload("res://src/rules/puzzles.gd") # W20-20: the puzzles' data
 const PuzzleMenu = preload("res://src/presentation/puzzle_menu.gd") # W20-22
 const ScoreLog = preload("res://src/rules/score_log.gd")
+const TOUR_LOCK := "Reach Division 8 or win a League title"
 const PUZZLE_LINE := "One frame · Leave only the Anchor standing." # W19-13h: the board's line on its card
 ## Every new run in the real game gets its own random seed and the next run number
 ## from the Career (owner, 2026-11-19: before, every run entered from the board was
@@ -98,6 +99,7 @@ var settings_back: Button # that page's Back, to the menu's entries
 var _menu_page := "" # the session menu's page that is open: "throw", "sound" or ""
 var club_menu: Control
 var club_menu_list: VBoxContainer
+var _return_league := "" # ASTRA-ENDLESS: the board's League while a tour leg plays another
 var club_options: ClubOptions
 ## UI-24 (owner, 2026-11-19): How to Play offers a choice, the tutorial or Talk the
 ## Talk (the words the game uses, with pictures), on a second page of the menu sheet.
@@ -354,6 +356,7 @@ func _ready() -> void:
 	confirm = ConfirmOverlay.new()
 	add_child(confirm)
 	resized.connect(_place_menu)
+	resized.connect(_reveal_mode_action, CONNECT_DEFERRED)
 	_viewport_layout()
 	enter.pressed.connect(_start_session)
 	_show_menu()
@@ -451,6 +454,9 @@ func _start_session() -> void:
 		return
 	if content.id == "practice": # UI-39: Restart in practice starts practice again
 		_begin_attempt(1)
+		return
+	if on_tour_card():
+		open_tour()
 		return
 	if on_puzzle_card():
 		_show_puzzle_menu() # W20-22: the challenge first, then its loading screen
@@ -669,6 +675,14 @@ func ask_leave_run() -> void:
 
 ## UI-67: "Restart the run?" The run in progress is discarded.
 func ask_restart_run() -> void:
+	if content.has("tour"):
+		_ask("Restart Tour?", "Start a new tour with this kit.", "Restart",func():
+			close_menu()
+			store.clear("endless")
+			var old: Dictionary = content.tour
+			exit_to_clubhouse()
+			_tour_begin(old.kit,old.opened),true)
+		return
 	var puzzle := content.has("puzzle_record")
 	_ask("Restart Puzzle?" if puzzle else "Restart Run?",
 		"Start the frame again. Your best score stays." if puzzle else "This run ends here and a new one begins. Its progress is lost.", "Restart", func():
@@ -962,6 +976,7 @@ func _import_read(text: String, error: String) -> void:
 	_data_pending = parsed
 	var s := CareerProfile.stats(parsed.career, career_graph.get("objectives", []))
 	var run := "a run in progress" if parsed.attempt != null else "no run in progress"
+	if parsed.get("endless")!=null: run += " and an Endless Tour"
 	var when := String(parsed.exported).substr(0, 10)
 	_data_say("This file%s: %d rival%s cleared, %d run%s, %s.\nReplace your Career, run and settings with it?" % [
 		" (%s)" % when if not when.is_empty() else "", int(s.rivals), "" if int(s.rivals) == 1 else "s",
@@ -995,6 +1010,7 @@ func reset_player_data() -> void:
 	if FileAccess.file_exists(record): DirAccess.remove_absolute(record)
 	store.clear("career")
 	store.clear("attempt")
+	store.clear("endless")
 	var kept := {}
 	for key in SESSION_ONLY_SETTINGS:
 		if throw_settings.has(key): kept[key] = throw_settings[key]
@@ -1054,6 +1070,7 @@ func _show_club_entries() -> void:
 
 func open_glossary() -> void:
 	club_menu.hide()
+	club_glossary.discovered_rules(career.get("endless",{}).get("seen",[]))
 	club_glossary.open(throw_settings)
 
 func open_club_menu() -> void:
@@ -1118,7 +1135,7 @@ func add_menu_entry(label: String, node_name: String, action: Callable, closes: 
 
 func open_menu() -> void:
 	if screen != "session": return
-	reset.text = "Restart Puzzle" if content.has("puzzle_record") else "Restart Run"
+	reset.text = "Restart Tour" if content.has("tour") else ("Restart Puzzle" if content.has("puzzle_record") else "Restart Run")
 	puzzle_select.visible = content.has("puzzle_record")
 	settings_list.hide()
 	menu_list.show()
@@ -1279,11 +1296,11 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 			return
 	_stop_clubhouse_music()
 	var run_seed := attempt
-	if saved.is_empty() and random_runs and content.id not in ["campaign", "tutorial", "practice"]:
+	if not content.has("tour") and saved.is_empty() and random_runs and content.id not in ["campaign", "tutorial", "practice"]:
 		attempt = int(career.get("attempts", 0)) + 1
 		run_seed = new_run_seed()
 	if content.id == "campaign": content = ContentSet.load_set("campaign", int(saved.get("seed", attempt)))
-	if saved.is_empty():
+	if saved.is_empty() and not content.has("tour"): # a tour leg brings its own kit
 		content.kit = _chosen_kit()
 	elif not String(saved.get("kit_id", "")).is_empty():
 		# KIT-1: a resumed attempt keeps the kit it began with, from whichever League.
@@ -1325,6 +1342,11 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 	lab.attempt = attempt
 	lab.save_store = store
 	lab.restore_from = saved
+	if content.has("tour"):
+		lab.settings = throw_settings.duplicate(true)
+		lab.settings.practice = false
+		lab.settings.equipment = "deck"
+		lab.tour_next.connect(_tour_leg, CONNECT_DEFERRED)
 	if content.id in ["tutorial", "practice"]:
 		# UI-13: a practice lane. A throwaway Career and no saves, so nothing counts;
 		# the same seed every time, so the cards and the first shop never change.
@@ -1584,6 +1606,9 @@ func _curtain() -> void:
 ## PERF-9: `turned`, a turn of the League carousel on the board: the Career line and
 ## the board's records, the same for every League, are not built again.
 func _show_menu(turned: bool = false) -> void:
+	if not _return_league.is_empty():
+		content = ContentSet.load_set(_return_league)
+		_return_league = ""
 	_end_tutorial()
 	if not _awaiting_title: # under the title at start-up the menu is built, not yet seen
 		_play_clubhouse_music()
@@ -1602,20 +1627,28 @@ func _show_menu(turned: bool = false) -> void:
 			enter.disabled = true
 	_refresh_kits()
 	kit.disabled = _pending_card >= 0
-	var puzzle := on_puzzle_card()
-	if puzzle:
-		# W19-13h (owner, 2026-12-17: "Not sure if I want a game mode buried in the
-		# hamburger menu"): Puzzle Challenge is a card of its own, played from the board.
-		details.text = PUZZLE_LINE
+	var special := on_tour_card() or on_puzzle_card()
+	var tour_open := on_tour_card() and _tour_unlocked()
+	var resume_tour: bool = tour_open and store.exists("endless")
+	if special:
 		enter.disabled = false
+		if on_tour_card():
+			details.text = "Three matches per leg · One shop" if tour_open else TOUR_LOCK
+		else:
+			details.text = PUZZLE_LINE
 	elif _pending_card >= 0:
 		details.text = "The %s is coming soon." % pending_cards[_pending_card - league_sets.size()][1]
 		enter.disabled = true
-	kit.visible = not puzzle # the puzzle racks its own pins
-	kit.get_parent().get_node("KitCaption").visible = not puzzle
+	kit.visible = not special
+	kit.get_parent().get_node("KitCaption").visible = not special
 	var saved := _saved_attempt()
-	continue_button.visible = saved.ok and not puzzle
-	enter.text = "Play Puzzle" if puzzle else "New Run" if saved.ok else "Start Run" # UI-75 (owner) in place of design §16's Enter League
+	continue_button.visible = saved.ok and not special
+	if on_tour_card():
+		enter.text = "Continue Tour" if resume_tour else ("Join Tour" if tour_open else "Tour Details")
+	elif on_puzzle_card():
+		enter.text = "Play Puzzle"
+	else:
+		enter.text = "New Run" if saved.ok else "Start Run"
 	if saved.ok:
 		continue_button.text = "Continue Run %d\nmatch %d" % [int(saved.payload.attempt), int(saved.payload.lab.match_number)]
 	_refresh_carousel()
@@ -1635,14 +1668,16 @@ func _show_menu(turned: bool = false) -> void:
 	# manipulating the carousel"): each style takes its final font size at once. A
 	# passing 26 grew Continue's two lines past the row, and a Control keeps the size
 	# it grew to when its minimum shrinks back, so it stayed taller than New Run.
-	if puzzle: Clubhouse.primary_style(enter, 26, Clubhouse.PUZZLE_ACTION) # its own colour, as its card
+	if special:
+		Clubhouse.primary_style(enter, 26, Clubhouse.TOUR_ACTION if on_tour_card() else Clubhouse.PUZZLE_ACTION)
 	else:
 		Clubhouse.primary_style(continue_button if saved.ok else enter, 20 if saved.ok else 26)
 		Clubhouse.secondary_style(enter if saved.ok else continue_button)
 	for action in [continue_button, enter]:
 		action.custom_minimum_size.y = 68
 	run_actions.queue_sort() # the row sets both heights again
-	details.add_theme_color_override("font_color", Color("9aa8a6") if details.text in ["The lanes are waiting.", PUZZLE_LINE] else Color(1.0, 0.75, 0.5))
+	if special: _reveal_mode_action.call_deferred()
+	details.add_theme_color_override("font_color", Color("9aa8a6") if details.text == "The lanes are waiting." else Color(1.0, 0.75, 0.5))
 	if not carousel.has_focus(): # turning the cards with the keys keeps them in hand
 		(continue_button if continue_button.visible else enter).grab_focus()
 
@@ -1673,6 +1708,12 @@ func _refresh_carousel() -> void:
 		list.append({"name": "Puzzle Challenge", "look": "puzzle", "numeral": "", "locked": false, "room": null,
 			"subtitle": "Best today %s" % ScoreLog._n(best) if best > 0 else "Goal %s" % ScoreLog._n(Puzzles.goal(Puzzles.find(Puzzles.FIRST))),
 			"trophy": load("res://assets/items/pins/anchor-card.tres")})
+		var tour_best := int(career.get("endless",{}).get("leg",0))
+		var subtitle := "Best leg %d"%tour_best if tour_best>0 else "New tour"
+		if not _tour_unlocked(): subtitle = "Locked"
+		elif store.exists("endless"): subtitle = "In progress"
+		list.append({"name":"Endless Tour", "look":"endless", "numeral":"", "locked":subtitle=="Locked", "room":null,
+			"subtitle":subtitle, "trophy":_card_art("res://assets/clubhouse/trophy.house_campaign.png", TROPHY_SIDE)})
 	carousel.set_leagues(list, _pending_card if _pending_card >= 0 else league.selected)
 
 ## W19-13h: Puzzle Challenge's card is in the carousel's middle.
@@ -1770,3 +1811,72 @@ func _viewport_layout() -> void:
 	# label reads about a third larger on a phone; the screens are re-fitted for it.
 	window.content_scale_size = Vector2i(1280,720) if window.size.x > window.size.y else Vector2i(540,960)
 	_place_menu.call_deferred()
+
+const Tour = preload("res://src/rules/endless_run.gd")
+const Board = preload("res://src/presentation/endless_board.gd")
+
+## The League Board scrolls on short screens. Keep the mode action with its card.
+func _reveal_mode_action() -> void:
+	if screen != "menu" or not (on_tour_card() or on_puzzle_card()): return
+	if not enter.is_visible_in_tree(): return
+	var page: ScrollContainer = clubhouse.pages.board.get_parent()
+	page.ensure_control_visible(enter)
+
+func on_tour_card() -> bool:
+	return content.id in ContentSet.LEAGUES and _pending_card == league_sets.size()+pending_cards.size()+1
+
+func _tour_unlocked() -> bool:
+	for id in ContentSet.LEAGUES:
+		var key: String = career_graph.league_of_set[id]
+		var record: Dictionary = career.records.get(key, {})
+		if int(record.get("best_division", 0)) >= Tour.UNLOCK_DIVISION or int(record.get("wins", 0)) > 0:
+			return true
+		if int(career.championships.get(key, {}).get("wins", 0)) > 0:
+			return true
+	return false
+
+func open_tour() -> void:
+	var record: Dictionary = career.get("endless",{})
+	var board = Board.show_on(self, "Endless Tour")
+	Board.tally(board.rows, ["Best leg", "Medal", "Points"], [record.get("leg",0), record.get("medal","—"), "%.1f"%(record.get("half_points",0)*0.5)])
+	var saved: Dictionary = store.read("endless")
+	if not _tour_unlocked():
+		var gate := Board.inset(board.rows)
+		var lock := Board.strip(gate)
+		Board.icon(lock,Board.LOCK,44)
+		Board.ink(lock, TOUR_LOCK + ".")
+	elif saved.ok:
+		var data: Dictionary = saved.payload
+		if data.get("tour",{}).get("version")==1 and data.tour.league in ContentSet.LEAGUES:
+			board.line("Leg %d · %s League"%[data.tour.leg,String(data.tour.league).capitalize()])
+			Board.targets(board.rows,data.tour)
+			board.action("Resume",_tour_leg.bind(data.tour,{},data),false,board.rows,Board.Art.slot(data.tour.kit,"icon"))
+		board.action("Abandon Tour",func(): _ask("Abandon Tour?", "Your League attempt stays saved.", "Abandon",func():
+			store.clear("endless")
+			open_tour(),true))
+	else:
+		var opened := ContentSet.LEAGUES.filter(func(id): return UnlockGraph.league_access(career_graph,career,career_graph.league_of_set[id]).is_empty())
+		board.line("Three matches per leg. Shop after each Checkpoint.")
+		var tiles = board.grid()
+		for id in opened:
+			for kit_data in ContentSet.league_kits(id):
+				var available := KitCarry.open_at_home(kit_data,career)
+				var best: int = record.get("kits",{}).get(kit_data.id,{}).get("leg",0)
+				board.kit_tile(tiles,id,kit_data,best,available,_tour_begin.bind(kit_data.id,opened))
+	board.action("Clubhouse",func():
+		_show_menu()
+		carousel.grab_focus())
+
+func _tour_begin(id: String, opened: Array) -> void:
+	var board = Board.show_on(self,"Choose Your Route","First leg · Clear the Checkpoint to shop")
+	board.routes(Tour.offers(Tour.start(new_run_seed() if random_runs else 2,id,opened,career.unlocked),0), _tour_leg)
+	board.action("Back",open_tour)
+
+func _tour_leg(card: Dictionary, carry: Dictionary = {}, saved: Dictionary = {}) -> void:
+	if _return_league.is_empty(): _return_league = content.id
+	content = ContentSet.load_set(card.league)
+	content.tour = card
+	content.carry = carry
+	content.divisions = [Tour.spec(card)]
+	content.kit = ContentSet.find_kit(card.kit,card.league)
+	_begin_attempt(int(card.seed),saved)
