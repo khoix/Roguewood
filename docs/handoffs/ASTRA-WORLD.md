@@ -1,5 +1,7 @@
 # Around The World · Classic
 
+**Open for Claude on resume** · [Whole-ball gutter detection across all modes](ASTRA-GUTTER.md). Includes the target 8 corner-pin reproduction.
+
 The [proposal](../../astra-around-the-world.md) landed first in 6f5cf49. Pick **Puzzle Challenge → Around The World**. This is a separate challenge on the existing practice lane. The League carousel still shows the featured Anchor goal. Use the normal hamburger for restart and Puzzle Select.
 
 ## Rules and persistence
