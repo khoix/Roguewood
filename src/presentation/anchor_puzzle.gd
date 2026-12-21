@@ -3,6 +3,9 @@ extends PanelContainer
 ## W20-20: the puzzle comes from content/puzzles/puzzles.json (Puzzles); today's
 ## best is kept per puzzle beside the saves, and a solve's medal goes to the Career
 ## through `solved` (the lab plays on a throwaway Career).
+## W20-23: Pattern Recognition's tries use it too: the goal is the pattern's name, the
+## brass plate counts the frames left, and a small rack map in place of the bonuses
+## shows the pattern spots (ringed), the pins standing, and a broken spot in red.
 signal solved(puzzle_id: String, medal: String, score: int)
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const Items = preload("res://src/presentation/item_assets.gd")
@@ -28,6 +31,12 @@ var _hint_icon: TextureRect
 var _target := Vector2.ZERO # the size present() last asked for
 var _path := ""
 var _date := ""
+var standing: Array = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] # W20-23: the pins up now
+var frames_left := 0 # W20-23: this try's frames still to play
+var broken := 0 # W20-23: the pattern spot that fell (0: none)
+var _plate_caption: Label
+var _map: Control
+var _map_row: BoxContainer # the rack map beside its words (stacked in a narrow column)
 
 func _ready() -> void:
 	name = "AnchorPuzzle"
@@ -50,8 +59,11 @@ func _ready() -> void:
 	_bonuses = BoxContainer.new()
 	_bonuses.add_theme_constant_override("separation", 10)
 	body.add_child(_bonuses)
-	_bonus("pin.anchor", "Anchor Pin · %d" % spot(), "+3 Mult if standing")
-	_bonus("charm.lone_survivor", "Lone Survivor", "×3 Mult for 1 left")
+	if is_pattern():
+		_pattern_map()
+	else:
+		_bonus("pin.anchor", "Anchor Pin · %d" % spot(), "+3 Mult if standing")
+		_bonus("charm.lone_survivor", "Lone Survivor", "×3 Mult for 1 left")
 	_hint()
 	body.add_child(hint)
 	hint_button = Button.new()
@@ -92,9 +104,10 @@ func _best_plate() -> void:
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 6)
 	plate.add_child(line)
-	var caption := _text("BEST TODAY", 14, Color(PLATE_INK, 0.75))
+	var caption := _text("FRAMES LEFT" if is_pattern() else "BEST TODAY", 14, Color(PLATE_INK, 0.75))
 	caption.size_flags_vertical = SIZE_SHRINK_END
 	line.add_child(caption)
+	_plate_caption = caption
 	_record = _text("0", 24, PLATE_INK)
 	_record.name = "BestValue"
 	line.add_child(_record)
@@ -111,7 +124,7 @@ func _hint() -> void:
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.custom_minimum_size = Vector2(44, 66)
-	icon.texture = Items.small_icon("pin.anchor")
+	icon.texture = Items.small_icon("pin.wood" if is_pattern() else "pin.anchor")
 	row.add_child(icon)
 	_hint_icon = icon
 	var lines := VBoxContainer.new()
@@ -168,6 +181,64 @@ func _bonus(id: String, title: String, rule: String) -> void:
 	_line(row, title, UiTheme.BRASS, 20)
 	_line(row, rule, UiTheme.IVORY, 18)
 
+## W20-23: the rack map in place of the bonuses: the pattern spots ringed in brass,
+## the pins standing in ivory, the fallen as faint outlines, a broken spot in red.
+func _pattern_map() -> void:
+	var tile := PanelContainer.new()
+	tile.name = "PatternMap"
+	tile.size_flags_horizontal = SIZE_EXPAND_FILL
+	tile.add_theme_stylebox_override("panel", UiTheme.frame("hud", 8, 8))
+	_bonuses.add_child(tile)
+	_map_row = BoxContainer.new()
+	_map_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_map_row.add_theme_constant_override("separation", 10)
+	tile.add_child(_map_row)
+	_map = Control.new()
+	_map.name = "Rack"
+	_map.custom_minimum_size = Vector2(120, 84)
+	_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_map.draw.connect(_draw_map)
+	_map_row.add_child(_map)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = SIZE_EXPAND_FILL
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_theme_constant_override("separation", 2)
+	_map_row.add_child(words)
+	_line(words, String(puzzle.get("name", "")), UiTheme.BRASS, 20)
+	var rule := _line(words, "Leave only the ringed pins", UiTheme.IVORY, 18)
+	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+const MAP_ROWS := [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]]
+func _draw_map() -> void:
+	var r := Rect2(Vector2.ZERO, _map.size)
+	var cell := minf(r.size.x / 4.4, r.size.y / 3.6)
+	var radius := cell * 0.3
+	var pattern: Array = puzzle.get("pattern", []).map(func(s): return int(s))
+	var up := standing.map(func(s): return int(s))
+	for row in MAP_ROWS.size():
+		var spots: Array = MAP_ROWS[row]
+		for i in spots.size():
+			var spot_n: int = spots[i]
+			var at := Vector2(r.size.x * 0.5 + (i - (spots.size() - 1) * 0.5) * cell, cell * 0.55 + row * cell * 0.85)
+			var is_up := spot_n in up
+			if spot_n == broken:
+				_map.draw_circle(at, radius, ScorePanel.MULT_INK)
+			elif is_up:
+				_map.draw_circle(at, radius, UiTheme.IVORY)
+			else:
+				_map.draw_arc(at, radius * 0.8, 0, TAU, 18, Color(UiTheme.IVORY, 0.3), 1.5)
+			if spot_n in pattern:
+				_map.draw_arc(at, radius + 3.0, 0, TAU, 24, UiTheme.BRASS, 2.5)
+
+func is_pattern() -> bool:
+	return Puzzles.is_pattern(puzzle)
+
+## W20-23: the pins standing now and the frames still to play, for the map and plate.
+func track(up: Array, left: int) -> void:
+	standing = up.duplicate()
+	frames_left = left
+	if _map != null: _map.queue_redraw()
+
 ## The spot the Anchor guards (Last Man Standing's single pattern pin).
 func spot() -> int:
 	return int(puzzle.get("pattern", [10])[0])
@@ -183,9 +254,12 @@ func load_record(path: String) -> void:
 ## A try's banked score and what it left standing: the status, today's best, and
 ## (when solved) the medal. It solves when exactly the pattern stands and the score
 ## reaches bronze.
-func finish(score: int, standing: Array) -> void:
+func finish(score: int, standing_now: Array, frames_used: int = 1) -> void:
+	if is_pattern():
+		_finish_pattern(standing_now, frames_used)
+		return
 	_today()
-	var left := standing.map(func(s): return int(s))
+	var left := standing_now.map(func(s): return int(s))
 	left.sort()
 	var medal := Puzzles.medal(puzzle, score) if left == puzzle.get("pattern", []).map(func(s): return int(s)) else ""
 	if medal.is_empty():
@@ -204,6 +278,27 @@ func finish(score: int, standing: Array) -> void:
 		if not Puzzles.store_best(_path, String(puzzle.get("id", Puzzles.FIRST)), best):
 			push_warning("Could not store today's puzzle score")
 
+## W20-23: SOLVED | GOLD (by the frames used), BROKEN | SPOT 5, or OUT | NO FRAMES.
+func _finish_pattern(standing_now: Array, frames_used: int) -> void:
+	track(standing_now, maxi(0, int(puzzle.get("frames", 0)) - frames_used))
+	var verdict := Puzzles.verdict(puzzle, standing_now)
+	broken = Puzzles.broken_spot(puzzle, standing_now) if verdict == "broken" else 0
+	var medal := Puzzles.pattern_medal(puzzle, frames_used) if verdict == "solved" else ""
+	if medal.is_empty():
+		if broken > 0: _set_status("BROKEN", "SPOT %d" % broken, ScorePanel.MULT_INK)
+		else: _set_status("OUT", "NO FRAMES LEFT", ScorePanel.MULT_INK)
+		hint_button.visible = not puzzle.get("hint", []).is_empty()
+	else:
+		var shown := medal.capitalize()
+		_set_status("SOLVED", shown.to_upper(), MEDALS[shown])
+		hint_button.hide()
+		hint_button.text = "Show Hint"
+		hint.hide()
+		_bonuses.show()
+		solved.emit(String(puzzle.get("id", "")), medal, frames_left)
+	_record.text = str(frames_left)
+	if _map != null: _map.queue_redraw()
+
 func _today() -> void:
 	var today := Time.get_date_string_from_system()
 	if today != _date:
@@ -213,14 +308,21 @@ func _today() -> void:
 func present(rect: Rect2, state: String) -> void:
 	visible = state in ["aim", "frame_done"]
 	if not visible: return
-	_today()
-	if state == "aim":
-		_set_status("GOAL", "%s IN ONE FRAME" % ScoreLog._n(goal()), UiTheme.IVORY)
-	_record.text = ScoreLog._n(best)
+	if is_pattern():
+		if state == "aim":
+			broken = 0
+			_set_status("GOAL", String(puzzle.get("name", "")).to_upper(), UiTheme.IVORY)
+			_record.text = str(frames_left)
+	else:
+		_today()
+		if state == "aim":
+			_set_status("GOAL", "%s IN ONE FRAME" % ScoreLog._n(goal()), UiTheme.IVORY)
+		_record.text = ScoreLog._n(best)
 	var stack := rect.size.x < 448.0
 	_header.vertical = stack
 	_bonuses.vertical = stack
 	_hint_icon.visible = not stack # the side column keeps its width for the words
+	if _map_row != null: _map_row.vertical = stack
 	_target = Vector2(rect.size.x, minf(rect.size.y, 428.0 if stack else 300.0))
 	size = _target
 	position = rect.position

@@ -128,6 +128,10 @@ JOURNEYS = {
     # W19-13e (Astra's P2, review item 7): Leave One Standing, the Clubhouse puzzle.
     "JPUZZLE": ("res://tests/anchor_puzzle_journey.gd", "ROGUEWOOD_JPUZZLE_OK", "artifacts/anchor-puzzle",
                 ("puzzle_card", "puzzle_card_wide", "puzzle_loading", "puzzle_loading_wide", "puzzle", "puzzle_wide", "puzzle_menu", "puzzle_menu_wide", "puzzle_menu_settings", "puzzle_menu_settings_wide", "short", "short_wide", "hint_wide", "hint", "leave", "solved", "solved_wide"), 600, ["--fixed-fps", "60"]),
+    # W20-23..25: Pattern Recognition, from the pattern page and rack builder to a solve.
+    "JPATTERN": ("res://tests/pattern_journey.gd", "ROGUEWOOD_JPATTERN_OK", "artifacts/pattern-puzzle",
+                 ("pattern_list", "pattern_list_wide", "build_empty", "build_empty_wide", "build_full", "build_full_wide", "pattern_aim", "pattern_aim_phone", "pattern_aim_wide",
+                  "pattern_roll2", "pattern_solved", "pattern_solved_wide", "pattern_broken", "pattern_broken_wide", "pattern_frame2", "puzzle_select_pattern"), 900, ["--fixed-fps", "60"]),
     "J02": ("res://tests/throw_journey.gd", "ROGUEWOOD_J02_OK", "artifacts/e04",
             ("aim", "cancelled", "rolling", "roll1", "roll2_aim", "frame", "gutter", "target", "magnifier", "curve_right_hold",
              "curve_right", "curve_left", "assist", "magnifier_landscape", "landscape"), 600, ["--fixed-fps", "60"]),
@@ -195,6 +199,7 @@ CONTENT = {"J03C18": "neon", "J03C05": "house_c05", "J09": "slice", "J02": "lab"
 CONTENT.update({"J21R03": "house_c05", "J21R04": "house_c05", "J22L01": "house", "J22L02": "house", "J22L03": "house", "J22L04": "house", "J22L05": "house"})
 CONTENT.update({"J03C13": "neon_c13"})
 CONTENT["JPUZZLE"] = "house"
+CONTENT["JPATTERN"] = "house"
 CONTENT.update({"J03C20": "salvage_c20"})
 # E18-C23 (DC-S1): Salvage's unlock spine on the C20 fixture League.
 JOURNEYS["J03C23"] = ("res://tests/salvage_c23_journey.gd", "ROGUEWOOD_J03C23_OK", "artifacts/e18-c23", (), 1200, ["--fixed-fps", "60"])

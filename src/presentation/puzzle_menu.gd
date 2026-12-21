@@ -8,44 +8,24 @@ extends Control
 ## - pattern: Pattern Recognition's twenty patterns.
 ## A tile picks a challenge and shows it beside the tiles (its rack, medals and best);
 ## Play starts it. Back goes up a page, and from the first page out of the menu.
-signal chosen(puzzle_id: String)
+## W20-24 (owner, 2026-12-19: "make it playable now"): a pattern's Play opens its
+## rack builder (page "build"): the tray's pin types, each as many as wanted, painted
+## onto the rack's ten spots (the pattern's ringed); Start once all ten are filled.
+signal chosen(puzzle_id: String, rack: Dictionary)
 signal left
 
 const FONT = preload("res://assets/ui/fonts/PixelifySans.ttf")
 const LeagueCarousel = preload("res://src/clubhouse/league_carousel.gd")
 const Clubhouse = preload("res://src/clubhouse/clubhouse.gd")
 const Puzzles = preload("res://src/rules/puzzles.gd")
+const Items = preload("res://src/presentation/item_assets.gd")
 const RACK_ROWS := [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]]
 const MEDAL_INK := {"bronze": Color("d08a4e"), "silver": Color("cfd8de"), "gold": Color("f0c75e")}
 const TYPES := {
 	"lms": {"name": "Last Man Standing", "caption": "Leave one pin standing. Ten spots, one frame each."},
 	"pattern": {"name": "Pattern Recognition", "caption": "Build your own rack. End the match with a pattern standing."},
 }
-## Pattern Recognition's twenty, from the W20-21 solver (docs/handoffs/W20-21.md),
-## easiest first. Their puzzles (rack builder, frames, medals) come with W20-23..25;
-## until then their tiles show the pattern and Play reads Coming Soon.
-const PATTERNS := [
-	{"name": "Front Pair", "pattern": [1, 2]},
-	{"name": "Center Line", "pattern": [1, 5]},
-	{"name": "Left Wing", "pattern": [1, 2, 4]},
-	{"name": "Right Wing", "pattern": [1, 3, 6]},
-	{"name": "Diamond", "pattern": [1, 2, 3, 5]},
-	{"name": "Picket Fence", "pattern": [1, 2, 4, 7]},
-	{"name": "Right Fence", "pattern": [1, 3, 6, 10]},
-	{"name": "Left Rail", "pattern": [2, 4, 7]},
-	{"name": "Right Rail", "pattern": [3, 6, 10]},
-	{"name": "Washout", "pattern": [1, 2, 10]},
-	{"name": "Reverse Washout", "pattern": [1, 3, 7]},
-	{"name": "Left Sleeper", "pattern": [2, 8]},
-	{"name": "Kite", "pattern": [1, 2, 3, 5, 8]},
-	{"name": "Front Five", "pattern": [1, 2, 3, 4, 5]},
-	{"name": "Clipped Left", "pattern": [1, 2, 3, 4, 5, 6, 8, 9, 10]},
-	{"name": "Clipped Right", "pattern": [1, 2, 3, 4, 5, 6, 7, 8, 9]},
-	{"name": "Arrowhead", "pattern": [1, 2, 3], "needs": ["pin.phantom"]},
-	{"name": "Left Diamond", "pattern": [2, 4, 5, 8], "needs": ["pin.phantom"]},
-	{"name": "Right Diamond", "pattern": [3, 5, 6, 9], "needs": ["pin.phantom"]},
-	{"name": "Big Four", "pattern": [4, 6, 7, 10], "needs": ["pin.phantom"]},
-]
+const TIER_NAMES := {"apprentice": "Apprentice", "journeyman": "Journeyman", "expert": "Expert"}
 
 var records: Dictionary = {} # the Career's puzzles: id -> {medal, best}
 var unlocked: Array = [] # the Career's gates
@@ -53,6 +33,14 @@ var catalogue: Dictionary = {}
 var page := "types"
 var selected := {} # the challenge shown beside the tiles
 var _lms: Array = []
+var _patterns: Array = [] # W20-25: Pattern Recognition's puzzles, easiest first
+var racks: Dictionary = {} # W20-24: puzzle id -> the rack last built for it (kept by the shell)
+var building: Dictionary = {} # W20-24: the pattern puzzle on the build page
+var built: Dictionary = {} # W20-24: its rack so far, spot ("1".."10") -> pin id
+var brush := "" # W20-24: the tray's pin type being placed
+var spot_buttons: Dictionary = {} # W20-24: spot -> its Button on the build page
+var tray_buttons: Array[Button] = []
+var start_button: Button
 var _k := 1.0
 var reduced := false # the player's Reduced Motion: the lights hold still
 ## Owner, 2026-12-18: "ambient blurred roaming bokeh lights in the background of the
@@ -75,6 +63,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_lms = Puzzles.load_all().filter(func(p): return p.family == "last_man_standing")
+	_patterns = Puzzles.load_all().filter(func(p): return p.family == "pattern")
 	var l := palette()
 	var margin := MarginContainer.new()
 	margin.name = "Margin"
@@ -134,15 +123,20 @@ func _make_lights() -> void:
 func palette() -> Dictionary:
 	return LeagueCarousel.LOOKS.puzzle
 
-## A page: "types", "lms" or "pattern".
+## A page: "types", "lms", "pattern" or "build" (open_build).
 func open(next: String) -> void:
 	page = next
 	selected = {}
 	tiles.clear()
+	spot_buttons = {}
+	tray_buttons.clear()
+	start_button = null
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	if page == "types":
+	if page == "build":
+		_build_page()
+	elif page == "types":
 		title.text = "Puzzle Challenge"
 		caption.text = "Choose a challenge."
 		tiles_box = BoxContainer.new()
@@ -187,9 +181,10 @@ func open(next: String) -> void:
 			tiles_box.add_theme_constant_override("h_separation", 6)
 			tiles_box.add_theme_constant_override("v_separation", 6)
 			scroll.add_child(tiles_box)
-			for i in PATTERNS.size():
-				var entry: Dictionary = PATTERNS[i]
-				_tile(tiles_box, "Pattern%d" % (i + 1), {"pattern": entry.pattern, "label": str(i + 1), "name": entry.name, "locked": not _open(entry)})
+			for i in _patterns.size():
+				var puzzle: Dictionary = _patterns[i]
+				_tile(tiles_box, "Pattern%d" % (i + 1), {"puzzle": puzzle, "pattern": puzzle.pattern.map(func(s): return int(s)), "label": str(i + 1), "name": puzzle.name,
+					"locked": not Puzzles.locked_pins(puzzle, catalogue, unlocked).is_empty()})
 		detail = VBoxContainer.new()
 		detail.name = "Detail"
 		detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -202,6 +197,11 @@ func open(next: String) -> void:
 
 func go_back() -> void:
 	if page == "types": left.emit()
+	elif page == "build":
+		var from: String = building.get("id", "")
+		open("pattern")
+		for tile in tiles:
+			if tile.get_meta("entry").get("puzzle", {}).get("id", "") == from: tile.grab_focus()
 	else:
 		var from := page
 		open("types")
@@ -212,11 +212,6 @@ func _spot(spot: int) -> Dictionary:
 	for puzzle in _lms:
 		if puzzle.pattern.size() == 1 and int(puzzle.pattern[0]) == spot: return puzzle
 	return {}
-
-func _open(entry: Dictionary) -> bool:
-	for pin_id in entry.get("needs", []):
-		if not pin_unlocked(pin_id): return false
-	return true
 
 ## A pin is the player's once every gate it needs is in the Career (owner, Q7).
 func pin_unlocked(pin_id: String) -> bool:
@@ -230,13 +225,13 @@ func _record(puzzle: Dictionary) -> Dictionary:
 
 ## Medals so far for a type's tile: {gold, silver, bronze, solved, total}.
 func progress(kind: String) -> Dictionary:
-	var out := {"gold": 0, "silver": 0, "bronze": 0, "solved": 0, "total": _lms.size() if kind == "lms" else PATTERNS.size()}
-	if kind == "lms":
-		for puzzle in _lms:
-			var medal := String(_record(puzzle).get("medal", ""))
-			if medal in Puzzles.MEDALS:
-				out[medal] += 1
-				out.solved += 1
+	var list: Array = _lms if kind == "lms" else _patterns
+	var out := {"gold": 0, "silver": 0, "bronze": 0, "solved": 0, "total": list.size()}
+	for puzzle in list:
+		var medal := String(_record(puzzle).get("medal", ""))
+		if medal in Puzzles.MEDALS:
+			out[medal] += 1
+			out.solved += 1
 	return out
 
 func _tile(parent: Control, node_name: String, entry: Dictionary) -> Button:
@@ -286,10 +281,10 @@ func _show_detail() -> void:
 		detail.remove_child(child)
 		child.queue_free()
 	var l := palette()
-	var lms := selected.has("puzzle")
 	var puzzle: Dictionary = selected.get("puzzle", {})
+	var lms := not Puzzles.is_pattern(puzzle)
 	var heading := _label(detail, "Name", 30, l.ink)
-	heading.text = String(puzzle.name) if lms else String(selected.name)
+	heading.text = String(puzzle.name)
 	var rack := Control.new()
 	rack.name = "RackDiagram"
 	rack.custom_minimum_size = Vector2(0, (118.0 if lms or size.x > size.y else 84.0) * _k)
@@ -312,7 +307,19 @@ func _show_detail() -> void:
 		if record.has("best"):
 			_pill(medals, "Best", str(int(record.best)), l.ink, true)
 	else:
-		line.text = "Build your rack. End the match with these pins standing."
+		var frames := int(puzzle.frames)
+		line.text = "%s · %d frames. Build your rack, then leave only these pins standing." % [TIER_NAMES.get(String(puzzle.get("tier", "")), "Pattern"), frames]
+		var medals := HFlowContainer.new()
+		medals.name = "Medals"
+		medals.alignment = FlowContainer.ALIGNMENT_CENTER
+		medals.add_theme_constant_override("h_separation", 8)
+		detail.add_child(medals)
+		var earned := Puzzles.rank(String(_record(puzzle).get("medal", "")))
+		for i in Puzzles.MEDALS.size():
+			var medal: String = Puzzles.MEDALS[i]
+			var within := int(puzzle.medals[medal])
+			if medal == "silver" and within == int(puzzle.medals.gold): continue # a two-frame puzzle: gold or bronze
+			_pill(medals, medal.capitalize(), "%d frame%s" % [within, "" if within == 1 else "s"], MEDAL_INK[medal], i <= earned)
 		if selected.get("locked", false):
 			var lock := _label(detail, "Locked", 17, l.accent)
 			lock.text = "Locked · Win more pins in the Leagues."
@@ -322,13 +329,174 @@ func _show_detail() -> void:
 	play_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	Clubhouse.primary_style(play_button, 26, Clubhouse.PUZZLE_ACTION)
 	play_button.add_theme_font_override("font", FONT)
+	play_button.text = "Play"
 	if lms:
-		play_button.text = "Play"
-		play_button.pressed.connect(func(): chosen.emit(String(puzzle.id)))
-	else:
-		play_button.text = "Coming Soon"
+		play_button.pressed.connect(func(): chosen.emit(String(puzzle.id), {}))
+	elif selected.get("locked", false):
+		play_button.text = "Locked"
 		play_button.disabled = true
+	else:
+		play_button.pressed.connect(open_build.bind(puzzle))
 	detail.add_child(play_button)
+
+## W20-24: the rack builder for a pattern puzzle, on the rack last built for it.
+func open_build(puzzle: Dictionary) -> void:
+	building = puzzle
+	built = racks.get(String(puzzle.id), {}).duplicate()
+	var tray: Array = puzzle.get("tray", [])
+	brush = String(tray[0]) if not tray.is_empty() else "pin.wood"
+	open("build")
+	tray_buttons[0].grab_focus()
+
+func _build_page() -> void:
+	var l := palette()
+	title.text = String(building.name)
+	caption.text = "Fill all ten spots from the tray. Ringed spots must stay standing."
+	tiles_box = VBoxContainer.new()
+	tiles_box.name = "BuildRack"
+	tiles_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	tiles_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tiles_box.add_theme_constant_override("separation", 6)
+	body.add_child(tiles_box)
+	for row in RACK_ROWS:
+		var line := HBoxContainer.new()
+		line.alignment = BoxContainer.ALIGNMENT_CENTER
+		line.add_theme_constant_override("separation", 6)
+		tiles_box.add_child(line)
+		for spot in row:
+			var button := Button.new()
+			button.name = "Spot%d" % spot
+			button.focus_mode = Control.FOCUS_ALL
+			_tile_style(button, false)
+			button.draw.connect(_draw_build_spot.bind(button, spot))
+			button.pressed.connect(place.bind(spot))
+			line.add_child(button)
+			spot_buttons[spot] = button
+	detail = VBoxContainer.new()
+	detail.name = "Builder"
+	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail.add_theme_constant_override("separation", 8)
+	body.add_child(detail)
+	var tray_title := _label(detail, "TrayTitle", 18, Color(l.edge, 0.9))
+	tray_title.text = "Tray · Tap a pin, then tap spots"
+	var tray := HFlowContainer.new()
+	tray.name = "Tray"
+	tray.alignment = FlowContainer.ALIGNMENT_CENTER
+	tray.add_theme_constant_override("h_separation", 8)
+	tray.add_theme_constant_override("v_separation", 8)
+	detail.add_child(tray)
+	for pin_id in building.get("tray", []):
+		var chip := Button.new()
+		chip.name = "Tray_" + String(pin_id).get_slice(".", 1)
+		chip.set_meta("pin", String(pin_id))
+		chip.focus_mode = Control.FOCUS_ALL
+		chip.text = _pin_name(String(pin_id))
+		chip.icon = Items.small_icon(String(pin_id))
+		chip.add_theme_font_override("font", FONT)
+		chip.add_theme_color_override("font_color", l.ink)
+		chip.add_theme_color_override("font_focus_color", l.ink)
+		chip.add_theme_color_override("font_hover_color", l.ink)
+		chip.add_theme_color_override("font_pressed_color", l.ink)
+		chip.pressed.connect(_set_brush.bind(String(pin_id)))
+		tray.add_child(chip)
+		tray_buttons.append(chip)
+	var tools := HBoxContainer.new()
+	tools.name = "Tools"
+	tools.alignment = BoxContainer.ALIGNMENT_CENTER
+	tools.add_theme_constant_override("separation", 10)
+	detail.add_child(tools)
+	for spec in [["FillEmpty", "Fill Empty", fill_empty], ["Clear", "Clear", clear_rack]]:
+		var button := Button.new()
+		button.name = spec[0]
+		button.text = spec[1]
+		_plate(button, false)
+		button.pressed.connect(spec[2])
+		tools.add_child(button)
+	start_button = Button.new()
+	start_button.name = "Start"
+	start_button.text = "Start"
+	start_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	Clubhouse.primary_style(start_button, 26, Clubhouse.PUZZLE_ACTION)
+	start_button.add_theme_font_override("font", FONT)
+	start_button.pressed.connect(start_built)
+	detail.add_child(start_button)
+	_refresh_build()
+
+func _pin_name(pin_id: String) -> String:
+	for item in catalogue.get("items", []):
+		if item.id == pin_id: return String(item.name).trim_suffix(" Pin")
+	return pin_id.get_slice(".", 1).capitalize()
+
+func _set_brush(pin_id: String) -> void:
+	brush = pin_id
+	_refresh_build()
+
+## Puts the tray's chosen pin in a spot (replacing what was there).
+func place(spot: int) -> void:
+	if page != "build" or brush.is_empty(): return
+	built[str(spot)] = brush
+	_refresh_build()
+
+func fill_empty() -> void:
+	for spot in range(1, 11):
+		if not built.has(str(spot)): built[str(spot)] = brush
+	_refresh_build()
+
+func clear_rack() -> void:
+	built = {}
+	_refresh_build()
+
+func rack_full() -> bool:
+	return range(1, 11).all(func(spot): return built.has(str(spot)))
+
+func start_built() -> void:
+	if not rack_full(): return
+	racks[String(building.id)] = built.duplicate()
+	chosen.emit(String(building.id), built.duplicate())
+
+func _refresh_build() -> void:
+	var l := palette()
+	for chip in tray_buttons:
+		var on: bool = chip.get_meta("pin") == brush
+		for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+			var box := StyleBoxFlat.new()
+			box.draw_center = state != "focus"
+			box.bg_color = Color(l.inner, 0.85) if on else Color(l.plate, 0.85)
+			box.border_color = l.edge if on or state == "focus" else Color(l.inner, 0.9)
+			box.set_border_width_all(3 if on or state == "focus" else 2)
+			box.set_corner_radius_all(10)
+			box.content_margin_left = 8
+			box.content_margin_right = 12
+			box.content_margin_top = 4
+			box.content_margin_bottom = 4
+			chip.add_theme_stylebox_override(state, box)
+	for spot in spot_buttons:
+		spot_buttons[spot].queue_redraw()
+	if start_button != null:
+		start_button.disabled = not rack_full()
+		start_button.text = "Start" if rack_full() else "Start · %d to fill" % (10 - built.size())
+
+## A build spot: its pin's art (or an empty socket), its number, a brass ring when
+## the pattern needs it standing.
+func _draw_build_spot(button: Button, spot: int) -> void:
+	var l := palette()
+	var r := Rect2(Vector2.ZERO, button.size)
+	var ringed: bool = spot in building.get("pattern", []).map(func(s): return int(s))
+	var c := r.get_center()
+	var radius := minf(r.size.x, r.size.y) * 0.36
+	if ringed:
+		button.draw_arc(c, radius, 0, TAU, 32, Color("f0c75e"), maxf(2.0, 3.5 * _k))
+	var pin_id := String(built.get(str(spot), ""))
+	if pin_id.is_empty():
+		button.draw_arc(c, radius * 0.5, 0, TAU, 20, Color(l.edge, 0.35), maxf(1.0, 1.5 * _k))
+	else:
+		var art := Items.small_icon(pin_id)
+		if art != null:
+			var h := radius * 1.6
+			var w := h * art.get_width() / maxf(1.0, art.get_height())
+			button.draw_texture_rect(art, Rect2(c - Vector2(w, h) * 0.5, Vector2(w, h)), false)
+	var fs := int(clampf(r.size.y * 0.2, 11, 22))
+	button.draw_string(FONT, Vector2(6 * _k, 4 * _k + fs), str(spot), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(l.ink, 0.8))
 
 func _pill(parent: Control, word: String, value: String, ink: Color, lit: bool) -> void:
 	var l := palette()
@@ -395,6 +563,21 @@ func _fit() -> void:
 		var room := Vector2(size.x * (0.5 if wide else 1.0) - 40 * _k, size.y * (0.62 if wide else 0.4))
 		var side := minf(room.x / 4.6, room.y / 4.4)
 		for tile in tiles: tile.custom_minimum_size = Vector2(side, side)
+	elif page == "build":
+		var room := Vector2(size.x * (0.5 if wide else 1.0) - 40 * _k, size.y * (0.66 if wide else 0.38))
+		var side := minf(room.x / 4.6, room.y / 4.4)
+		for spot in spot_buttons: spot_buttons[spot].custom_minimum_size = Vector2(side, side)
+		for chip in tray_buttons:
+			chip.custom_minimum_size = Vector2(0, 46 * _k)
+			chip.add_theme_font_size_override("font_size", int(18 * _k))
+			chip.add_theme_constant_override("icon_max_width", int(26 * _k))
+		for button in detail.get_node("Tools").get_children():
+			button.custom_minimum_size = Vector2(130, 44) * _k
+			button.add_theme_font_size_override("font_size", int(18 * _k))
+		start_button.custom_minimum_size = Vector2(240, 58) * _k
+		detail.size_flags_vertical = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_SHRINK_BEGIN
+		detail.alignment = BoxContainer.ALIGNMENT_CENTER
+		return
 	else:
 		(tiles_box as GridContainer).columns = 4 if wide else 4
 		var across := size.x * (0.55 if wide else 1.0) - 50 * _k
@@ -480,7 +663,7 @@ func _draw_tile(tile: Button) -> void:
 			var at := Vector2(x0 + pip + i * span / count, y)
 			if i < shades.size(): tile.draw_circle(at, pip, shades[i])
 			else: tile.draw_arc(at, pip - 1, 0, TAU, 16, Color(l.edge, 0.4), maxf(1.0, 1.5 * k))
-		var tally := "%d of %d solved" % [done.solved, count] if kind == "lms" else "%d patterns" % count
+		var tally := "%d of %d solved" % [done.solved, count]
 		tile.draw_string(FONT, Vector2(x0, y + pip + 20 * k), tally, HORIZONTAL_ALIGNMENT_LEFT, -1, int(15 * k), Color(l.edge, 0.75))
 		return
 	# A challenge: its number top left, its medal top right, its pattern below.

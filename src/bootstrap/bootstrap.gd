@@ -146,6 +146,7 @@ const PENDING_LEAGUES := [["foundry", "Foundry League"], ["nature", "Nature Leag
 var pending_cards: Array = [] # [look, name] shown after the live Leagues
 var _pending_card := -1 # the carousel's index while a pending card (or Puzzle Challenge) is in the middle
 var puzzle_menu: Control # W20-22: Puzzle Challenge's menu, while it is up
+var puzzle_racks := {} # W20-24: pattern puzzle id -> the rack the player last built (this session)
 var puzzle_card := false # W19-13h: Puzzle Challenge's card follows the Leagues on the carousel
 ## The Clubhouse (E16): the home screen; its League Board holds the panel below.
 var clubhouse: Clubhouse
@@ -481,7 +482,9 @@ func start_practice() -> void:
 ## screen, not after"): Play Puzzle opens the Puzzle Challenge menu (type, then
 ## challenge); the pick starts its puzzle here, behind the loading screen. Retry
 ## starts it again at once, with no loading screen.
-func start_puzzle(puzzle_id: String = Puzzles.FIRST) -> void:
+## W20-24: a pattern puzzle plays on the rack the player built (spot -> pin id); an
+## unbuilt one on its recorded solution's rack.
+func start_puzzle(puzzle_id: String = Puzzles.FIRST, built: Dictionary = {}) -> void:
 	var puzzle := Puzzles.find(puzzle_id)
 	if puzzle.is_empty():
 		push_error("Unknown puzzle: " + puzzle_id)
@@ -490,7 +493,7 @@ func start_puzzle(puzzle_id: String = Puzzles.FIRST) -> void:
 	content = ContentSet.load_set("practice")
 	content.puzzle_record = store.directory.path_join(PUZZLE_RECORD)
 	content.puzzle = puzzle
-	content.kits[0].pins = Puzzles.pins(puzzle)
+	content.kits[0].pins = Puzzles.built_pins(built) if Puzzles.is_pattern(puzzle) and not built.is_empty() else Puzzles.pins(puzzle)
 	content.divisions[0].frames_per_match = int(puzzle.frames)
 	_begin_attempt(1)
 
@@ -1378,10 +1381,11 @@ func _show_puzzle_menu() -> void:
 	puzzle_menu.unlocked = career.get("unlocked", [])
 	puzzle_menu.catalogue = content.catalogue
 	puzzle_menu.reduced = bool(throw_settings.get("reduced_motion", false))
+	puzzle_menu.racks = puzzle_racks # W20-24: each pattern's last rack, for this session
 	layer.add_child(puzzle_menu)
-	puzzle_menu.chosen.connect(func(id):
+	puzzle_menu.chosen.connect(func(id, built):
 		_close_puzzle_menu()
-		start_puzzle(id), CONNECT_DEFERRED)
+		start_puzzle(id, built), CONNECT_DEFERRED)
 	puzzle_menu.left.connect(func():
 		_close_puzzle_menu()
 		enter.grab_focus(), CONNECT_DEFERRED)
@@ -1397,8 +1401,8 @@ func back_to_puzzle_select() -> void:
 	exit_to_clubhouse()
 	_show_puzzle_menu()
 	puzzle_menu.open("lms" if family == "last_man_standing" else "pattern" if family == "pattern" else "types")
-	var tile: Button = puzzle_menu.tiles_box.find_child("Spot" + spot.get_slice(".", 2), true, false) if family == "last_man_standing" else null
-	if tile != null: tile.grab_focus()
+	for tile in puzzle_menu.tiles:
+		if tile.get_meta("entry").get("puzzle", {}).get("id", "") == spot: tile.grab_focus()
 
 func _close_puzzle_menu() -> void:
 	if puzzle_menu != null and is_instance_valid(puzzle_menu): puzzle_menu.queue_free()

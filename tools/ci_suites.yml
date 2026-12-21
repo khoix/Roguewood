@@ -148,6 +148,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey JTUT --rendered
       python3 tools/qa.py e2e --journey JPUZZLE
       xvfb-run -a python3 tools/qa.py e2e --journey JPUZZLE --rendered
+      python3 tools/qa.py e2e --journey JPATTERN
+      xvfb-run -a python3 tools/qa.py e2e --journey JPATTERN --rendered
       python3 tools/qa.py e2e --journey JSEED
       python3 tools/qa.py e2e --journey JDATA
       xvfb-run -a python3 tools/qa.py e2e --journey JDATA --rendered
