@@ -424,7 +424,7 @@ func _ready() -> void:
 		world_board.game = world
 		add_child(world_board)
 		assist_panel.position_slider.step = 0.01
-		if world.converting:
+		if world.pending_pins:
 			rack = world.rack.duplicate(true)
 			roll_index = 2
 	elif content.has("puzzle_record"):
@@ -1470,7 +1470,7 @@ func _advance() -> void:
 		if world.finished():
 			_world_result()
 			return
-		if world.converting:
+		if world.pending_pins:
 			roll_index = 2
 			rack = world.rack.duplicate(true)
 		else:

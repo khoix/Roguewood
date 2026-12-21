@@ -569,7 +569,7 @@ func _world_page() -> void:
 	body.add_child(detail)
 	var ink: Color = palette().ink
 	detail.add_theme_constant_override("separation", 6)
-	for rule in [["1–9","Leave that many pins"],["10","Strike"],["11–19","Leave 9 to 1, then spare"],["20","Strike"],["Bulls","Two strikes in a row"]]:
+	for rule in [["1–9","Leave that many in 1 or 2 rolls"],["10","Strike"],["11–19","Leave 9 to 1, then spare"],["20","Strike"],["Bulls","Two strikes in a row"]]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		detail.add_child(row)

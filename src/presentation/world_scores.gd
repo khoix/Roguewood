@@ -8,6 +8,7 @@ var entries := VBoxContainer.new()
 var initials: LineEdit
 var post: Button
 var trace := ""
+var legacy_throws := 0
 var submitted := false
 
 static func available() -> bool:
@@ -30,6 +31,7 @@ func setup(game) -> void:
 	request.request_completed.connect(_received)
 	if game.finished() and game.trace.length() <= 8000:
 		trace = game.trace
+		legacy_throws = game.legacy_throws
 		var row := Sheet.strip(self)
 		Sheet.plate(row, str(trace.length()))
 		initials = LineEdit.new()
@@ -55,7 +57,7 @@ func _send(posting: bool) -> void:
 		if tag.length()!=3 or not Array(tag.split("")).all(func(c): return c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"):
 			status.text = "Enter three letters or digits."
 			return
-		body = JSON.stringify({"initials":tag,"trace":trace})
+		body = JSON.stringify({"initials":tag,"trace":trace,"legacyThrows":legacy_throws})
 		status.text = "Posting…"
 	if post: post.disabled = true
 	var method := HTTPClient.METHOD_POST if posting else HTTPClient.METHOD_GET

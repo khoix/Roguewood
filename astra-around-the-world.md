@@ -10,14 +10,14 @@ Add **Around The World** to the existing Puzzle Challenge type selector. Anyone 
 
 | Target | First roll on a full rack | Second roll |
 | --- | --- | --- |
-| 1–9 | Leave exactly the target number standing, in any positions | None |
+| 1–9 | Leave exactly the target number standing, in any positions | If too many remain, finish the leave on the same rack |
 | 10 | Strike | None |
 | 11–19 | Leave exactly 20 minus the target standing | Clear the remaining rack |
 | 20 | Strike | None |
 | Outer bull | Strike on a fresh rack | None |
 | Inner bull | Strike again on the next fresh rack | None |
 
-Read the settled pin count before offering a second ball. A wrong leave, gutter or accidental strike on a leave target ends that attempt immediately. A failed conversion requires recreating the leave. Each miss costs the throws taken and preserves every completed number. There are unlimited retries. A miss on either bull sends the player to the outer bull. The strike at 20 never counts as a bull.
+Read the settled pin count before offering a second ball. At 1–9 an exact count advances immediately. Too many standing, even after a gutter, gives one more ball. Too few standing or a missed second ball resets the rack. At 11–19 a wrong first leave resets the rack immediately. A failed conversion requires recreating the leave. Each miss costs the throws taken and preserves every completed number. There are unlimited retries. A miss on either bull sends the player to the outer bull. The strike at 20 never counts as a bull.
 
 At 14 leave six pins, then clear those six with one ball. At 18, two neighboring pins and a 7–10 split both qualify. The first roll determines how hard the spare will be. At 9 and 11, knock over only one pin. Verify those edge shots on the physical lane before release.
 

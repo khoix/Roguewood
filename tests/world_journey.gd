@@ -1,5 +1,5 @@
 extends "res://tests/scoring_journey.gd"
-## Play a perfect circuit through the practice lane, including a mid-spare resume.
+## Play a circuit through the practice lane, including a mid-spare resume.
 const LINES := [[0.10,0.0,0.7],[-0.2,0.0,0.7],[-0.5,0.0,0.7],[-0.6,0.0,0.7],[-0.45,0.0,0.7],
 	[-0.8,0.0,0.7],[-0.75,0.0,0.7],[-0.7,0.0,0.7],[-0.48,2.25,0.6],[0.3,1.0,0.7]]
 
@@ -60,10 +60,25 @@ func _run() -> void:
 		_check(button.text != "Top 10", "Top 10 belongs on results only")
 	await _play()
 	await _both("opening")
+	var split_eight := "--world-server-test" in OS.get_cmdline_user_args()
+	var expected := 32 if split_eight else 31
 	for n in range(1,23):
 		var leave := n if n < 10 else (20-n if n>10 and n<20 else 0)
 		if n == 21: await _both("bull")
-		if not await _bowl(LINES[leave],leave):
+		var line: Array = LINES[leave]
+		if n == 8 and split_eight:
+			if not await _bowl(LINES[9],9):
+				quit(1)
+				return
+			await _both("second")
+			var saved: Dictionary = lab.rack.duplicate(true)
+			scene.open_menu()
+			await _focus_accept(scene.puzzle_select)
+			await _wait_for(func(): return scene.puzzle_menu != null,"Resume target 8")
+			await _play()
+			_check(lab.world.target == 8 and lab.rack == saved and lab.roll_index == 2,"Resume optional second ball")
+			line = [-0.78,-0.25,0.7]
+		if not await _bowl(line,leave):
 			quit(1)
 			return
 		if n>10 and n<20:
@@ -75,14 +90,14 @@ func _run() -> void:
 				await _wait_for(func(): return scene.puzzle_menu != null,"resume selector")
 				await _both("resume")
 				await _play()
-				_check(lab.rack==rack and lab.roll_index==2 and lab.world.trace.length()==11,"Resume exact leave")
+				_check(lab.rack==rack and lab.roll_index==2 and lab.world.trace.length()==expected-20,"Resume exact leave")
 			if not await _bowl([-0.1,0.0,0.7] if leave==3 else LINES[0],0):
 				quit(1)
 				return
 		_check(lab.world.target==n+1,"Target advances")
 	await _both("finish")
-	_check(lab.world.finished() and lab.world.best==31,"Perfect 31")
-	if "--world-server-test" in OS.get_cmdline_user_args():
+	_check(lab.world.finished() and lab.world.best==expected,"Expected throw count")
+	if split_eight:
 		await _choose("Top 10")
 		var panel = lab.get_node("EndlessBoard").find_child("WorldScores",true,false)
 		await _wait_for(func(): return not panel.post.disabled,"Score entry",600)
@@ -94,7 +109,7 @@ func _run() -> void:
 		await _choose("Back")
 	await _choose("Play Again")
 	await _wait_for(func(): return scene.lab != null and scene.lab.state=="aim","Play Again")
-	_check(scene.lab.world.target==1 and scene.lab.world.best==31,"Best survives replay")
+	_check(scene.lab.world.target==1 and scene.lab.world.best==expected,"Best survives replay")
 	scene.lab.settings.assist = false
 	scene.lab._apply_settings()
 	await _both("manual")

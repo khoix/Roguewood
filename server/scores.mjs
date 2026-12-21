@@ -53,21 +53,24 @@ export function makeValidator(specs) {
 export function validateWorld(card) {
   if (typeof card?.initials !== "string" || !/^[A-Z0-9]{3}$/.test(card.initials)
       || typeof card.trace !== "string" || !/^[0-9A]{31,8000}$/.test(card.trace)) return null;
-  let target = 1, spare = false;
-  for (const symbol of card.trace) {
+  const legacy = card.legacyThrows ?? 0;
+  if (!Number.isInteger(legacy) || legacy < 0 || legacy > card.trace.length) return null;
+  let target = 1, pending = 0;
+  for (let i = 0; i < card.trace.length; i++) {
     if (target > 22) return null;
-    const left = parseInt(symbol, 11);
-    if (spare) {
-      if (left > 20 - target) return null;
-      if (left === 0) target++;
-      spare = false;
+    const left = parseInt(card.trace[i], 11);
+    if (pending) {
+      if (left > pending) return null;
+      if (left === (target < 10 ? target : 0)) target++;
+      pending = 0;
     } else if (target < 10) {
       if (left === target) target++;
+      else if (left > target && i >= legacy) pending = left;
     } else if (target === 10 || target >= 20) {
       if (left === 0) target++;
       else if (target === 22) target = 21;
     } else {
-      spare = left === 20 - target;
+      if (left === 20 - target) pending = left;
     }
   }
   return target === 23 ? { initials: card.initials, throws: card.trace.length } : null;

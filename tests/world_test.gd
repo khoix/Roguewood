@@ -9,6 +9,17 @@ static func roll(game, count: int) -> void:
 
 static func run() -> Array[String]:
 	var errors: Array[String] = []
+	var leaves := Circuit.new()
+	for n in range(1,10):
+		roll(leaves,n-1)
+		if leaves.pending_pins or leaves.target != n: errors.append("Too few standing should reset immediately")
+		roll(leaves,n+1)
+		roll(leaves,n+1)
+		if leaves.pending_pins or leaves.target != n: errors.append("No third ball")
+		roll(leaves,n+1)
+		if leaves.pending_pins != n+1 or leaves.rack.standing.size() != n+1: errors.append("Keep the first leave")
+		roll(leaves,n)
+		if leaves.pending_pins or leaves.target != n+1: errors.append("Second roll should complete target %d" % n)
 	var game := Circuit.new()
 	roll(game,10)
 	roll(game,0)
@@ -18,13 +29,13 @@ static func run() -> Array[String]:
 	if game.target != 10: errors.append("10 requires a strike")
 	roll(game,0)
 	roll(game,0)
-	if game.target != 11 or game.converting: errors.append("Strike cannot replace a conversion")
+	if game.target != 11 or game.pending_pins: errors.append("Strike cannot replace a conversion")
 	roll(game,9)
 	roll(game,1)
-	if game.converting or game.target != 11 or not game.rack.is_empty(): errors.append("Missed spare must recreate the leave")
+	if game.pending_pins or game.target != 11 or not game.rack.is_empty(): errors.append("Missed spare must recreate the leave")
 	for n in range(9,0,-1):
 		roll(game,n)
-		if not game.converting or game.target != 20-n: errors.append("Wrong second roll for %d" % n)
+		if not game.pending_pins or game.target != 20-n: errors.append("Wrong second roll for %d" % n)
 		roll(game,0)
 	roll(game,0)
 	if game.target != 21: errors.append("20 is separate from bulls")

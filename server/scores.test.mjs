@@ -152,8 +152,8 @@ test("Around The World ranks completed circuits separately, fewest throws first"
   const db = join(tempDir(t), "scores.sqlite");
   const perfect = "1234567890908070605040302010000";
   let app = await start({ db });
-  const post = (trace, initials = "ABC") => fetch(app.api + "/world", {
-    method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({trace, initials})
+  const post = (trace, initials = "ABC", legacyThrows = 0) => fetch(app.api + "/world", {
+    method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({trace, initials, legacyThrows})
   });
   try {
     for (const bad of [perfect.slice(1), perfect + "0", perfect.slice(0,-1), perfect.slice(0,-1)+"90",
@@ -165,6 +165,11 @@ test("Around The World ranks completed circuits separately, fewest throws first"
     const recovered = perfect.replace("9080", "919080").slice(0, -1) + "300";
     const retry = await (await post(recovered)).json();
     assert.deepEqual(retry.scores, [{ initials: "ABC", throws: 35 }]);
+    assert.equal((await post("23" + perfect)).status, 400); // A second roll cannot add pins.
+    assert.equal((await post("23" + perfect, "ABC", 2)).status, 200); // Pre-update attempts.
+    assert.equal((await post("23" + perfect, "ABC", -1)).status, 400);
+    const split = await (await post(perfect.replace("78", "798"))).json();
+    assert.deepEqual(split.scores[0], { initials: "ABC", throws: 32 });
     for (let i=12; i>=0; i--) assert.equal((await post("A".repeat(i)+perfect)).status,200);
     const saved = await (await post(perfect)).json();
     assert.equal(saved.rank,1);
