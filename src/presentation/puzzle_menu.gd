@@ -803,7 +803,7 @@ func _world_page() -> void:
 	_balance_world.call_deferred()
 	var ink: Color = palette().ink
 	detail.add_theme_constant_override("separation", 6)
-	for rule in [["1–9","Leave that many standing"],["10","Strike"],["11–19","Leave 9 to 1, then clear them"],["20","Strike"],["Bulls","Two strikes in a row"]]:
+	for rule in [["1–9","Leave that many standing"],["10","Strike"],["11–19","Leave 9 to 1, then spare in one roll"],["20","Strike"],["Bulls","Two strikes in a row"]]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		detail.add_child(row)
