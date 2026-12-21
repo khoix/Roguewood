@@ -81,10 +81,10 @@ func _pick_spot(spot: int) -> void:
 		_check(menu.page == "pattern" and menu.tiles.size() == 20 and menu.title.text == "Pattern Recognition", "W20-22: Pattern Recognition lists twenty patterns")
 		var locked: Array = menu.tiles.filter(func(t): return t.get_meta("entry").get("locked", false)).map(func(t): return t.get_meta("entry").name)
 		_check(locked == ["Arrowhead", "Left Diamond", "Right Diamond", "Big Four"], "W20-22: a fresh Career's Phantom patterns are locked (%s)" % str(locked))
-		_check(menu.play_button.disabled and menu.play_button.text == "Coming Soon", "W20-22: pattern puzzles read Coming Soon until they land")
-		menu.tiles[17].grab_focus()
+		_check(not menu.play_button.disabled and menu.play_button.text == "Play" and menu.selected.name == "Front Pair", "W20-24: the first pattern is open to play (%s)" % menu.play_button.text)
+		menu.tiles.filter(func(t): return t.get_meta("entry").name == "Left Diamond")[0].grab_focus()
 		await process_frame
-		_check(menu.selected.name == "Left Diamond" and menu.detail.get_node("Locked").text.begins_with("Locked"), "W20-22: a locked pattern says so, not which pin")
+		_check(menu.selected.name == "Left Diamond" and menu.detail.get_node("Locked").text.begins_with("Locked") and menu.play_button.disabled, "W20-22: a locked pattern says so, not which pin, and cannot be played")
 		await _capture_both("picker_patterns")
 		await _action("ui_cancel")
 		_check(menu.page == "types" and (not is_instance_valid(pattern) or pattern.is_queued_for_deletion()) and menu.tiles_box.get_node("Type_pattern").has_focus(), "W20-22: Back returns to the types, on the one left")

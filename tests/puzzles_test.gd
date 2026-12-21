@@ -108,16 +108,16 @@ static func _patterns(data: Dictionary, catalogue: Dictionary) -> Array[String]:
 		if Puzzles.verdict(kite, c[0]) != c[1]: failures.append("W20-23: Diamond with %s standing is '%s' (%s)" % [str(c[0]), c[1], Puzzles.verdict(kite, c[0])])
 	if Puzzles.broken_spot(kite, [1, 2, 3, 7]) != 5: failures.append("W20-23: Diamond broken at spot 5")
 	# Frame medals: 4 frames gold in 2, silver 3, bronze 4; 2 frames gold in 1, bronze 2.
-	var four := patterns.filter(func(p): return int(p.frames) == 4)[0]
-	var two := patterns.filter(func(p): return int(p.frames) == 2)[0]
+	var four: Dictionary = patterns.filter(func(p): return int(p.frames) == 4)[0]
+	var two: Dictionary = patterns.filter(func(p): return int(p.frames) == 2)[0]
 	var want := [[four, 1, "gold"], [four, 2, "gold"], [four, 3, "silver"], [four, 4, "bronze"], [four, 5, ""], [two, 1, "gold"], [two, 2, "bronze"], [two, 0, ""]]
 	for w in want:
 		if Puzzles.pattern_medal(w[0], w[1]) != w[2]: failures.append("W20-23: %s solved in %d frames earns '%s'" % [w[0].id, w[1], w[2]])
-	if Puzzles.built_pins({"1": "pin.oak", "10": "pin.tin"}) != ["pin.oak"] + ["pin.wood"].repeat(8) + ["pin.tin"]:
+	if Puzzles.built_pins({"1": "pin.oak", "10": "pin.tin"}) != ["pin.oak", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.tin"]:
 		failures.append("W20-24: a built rack becomes the kit's ten pins")
 	# Validation of a pattern puzzle.
 	var bad: Dictionary = data.duplicate(true)
-	var at := bad.puzzles.find(bad.puzzles.filter(func(p): return p.family == "pattern")[0])
+	var at: int = bad.puzzles.find(bad.puzzles.filter(func(p): return p.family == "pattern")[0])
 	bad.puzzles[at].tray = ["pin.wood", "pin.wood", "charm.lone_survivor"]
 	bad.puzzles[at].rack = {"1": "pin.phantom"}
 	bad.puzzles[at].tier = "legend"

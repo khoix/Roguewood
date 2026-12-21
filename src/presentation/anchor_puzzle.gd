@@ -36,6 +36,7 @@ var frames_left := 0 # W20-23: this try's frames still to play
 var broken := 0 # W20-23: the pattern spot that fell (0: none)
 var _plate_caption: Label
 var _map: Control
+var _map_row: BoxContainer # the rack map beside its words (stacked in a narrow column)
 
 func _ready() -> void:
 	name = "AnchorPuzzle"
@@ -188,17 +189,24 @@ func _pattern_map() -> void:
 	tile.size_flags_horizontal = SIZE_EXPAND_FILL
 	tile.add_theme_stylebox_override("panel", UiTheme.frame("hud", 8, 8))
 	_bonuses.add_child(tile)
-	var row := VBoxContainer.new()
-	row.add_theme_constant_override("separation", 2)
-	tile.add_child(row)
+	_map_row = BoxContainer.new()
+	_map_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_map_row.add_theme_constant_override("separation", 10)
+	tile.add_child(_map_row)
 	_map = Control.new()
 	_map.name = "Rack"
-	_map.custom_minimum_size = Vector2(150, 96)
+	_map.custom_minimum_size = Vector2(120, 84)
 	_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_map.draw.connect(_draw_map)
-	row.add_child(_map)
-	_line(row, String(puzzle.get("name", "")), UiTheme.BRASS, 20)
-	_line(row, "Leave only the ringed pins", UiTheme.IVORY, 18)
+	_map_row.add_child(_map)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = SIZE_EXPAND_FILL
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_theme_constant_override("separation", 2)
+	_map_row.add_child(words)
+	_line(words, String(puzzle.get("name", "")), UiTheme.BRASS, 20)
+	var rule := _line(words, "Leave only the ringed pins", UiTheme.IVORY, 18)
+	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 const MAP_ROWS := [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]]
 func _draw_map() -> void:
@@ -314,6 +322,7 @@ func present(rect: Rect2, state: String) -> void:
 	_header.vertical = stack
 	_bonuses.vertical = stack
 	_hint_icon.visible = not stack # the side column keeps its width for the words
+	if _map_row != null: _map_row.vertical = stack
 	_target = Vector2(rect.size.x, minf(rect.size.y, 428.0 if stack else 300.0))
 	size = _target
 	position = rect.position
