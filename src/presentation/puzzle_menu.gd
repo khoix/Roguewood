@@ -392,7 +392,6 @@ func _build_page() -> void:
 		chip.focus_mode = Control.FOCUS_ALL
 		chip.text = _pin_name(String(pin_id))
 		chip.icon = Items.small_icon(String(pin_id))
-		chip.expand_icon = true
 		chip.add_theme_font_override("font", FONT)
 		chip.add_theme_color_override("font_color", l.ink)
 		chip.add_theme_color_override("font_focus_color", l.ink)
@@ -484,7 +483,7 @@ func _draw_build_spot(button: Button, spot: int) -> void:
 	var r := Rect2(Vector2.ZERO, button.size)
 	var ringed: bool = spot in building.get("pattern", []).map(func(s): return int(s))
 	var c := r.get_center()
-	var radius := minf(r.size.x, r.size.y) * 0.42
+	var radius := minf(r.size.x, r.size.y) * 0.36
 	if ringed:
 		button.draw_arc(c, radius, 0, TAU, 32, Color("f0c75e"), maxf(2.0, 3.5 * _k))
 	var pin_id := String(built.get(str(spot), ""))

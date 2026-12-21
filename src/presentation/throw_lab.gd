@@ -1456,7 +1456,12 @@ func _frame_inputs(preview: bool = false) -> Dictionary:
 		loadout["roll_growth"] = frame_growth.duplicate()
 	if pending and run.cards.has(armed_ball) and int(run.cards[armed_ball].get("growth", 0)) > 0:
 		loadout.get_or_add("roll_growth", {})[2] = int(run.cards[armed_ball].growth)
-	return {"loadout": loadout, "extras": extras, "context": RivalRules.frame_context(active_rules(), frame_context())}
+	var context: Dictionary = RivalRules.frame_context(active_rules(), frame_context())
+	# W20-23: a Pattern Recognition try that ends on roll 1 (solved or broken) banks that
+	# roll alone, as One and Done's frames do.
+	if not pattern_end.is_empty() and frame_reports.size() == 1:
+		context["single_roll"] = true
+	return {"loadout": loadout, "extras": extras, "context": context}
 
 ## Scores the completed frame from its roll reports and plays the explanation.
 func _score_frame() -> void:
