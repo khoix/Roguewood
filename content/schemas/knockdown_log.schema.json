@@ -193,6 +193,9 @@
     },
     "split": {
       "type": "boolean"
+    },
+    "braced": {
+      "type": "boolean"
     }
   },
   "required": [

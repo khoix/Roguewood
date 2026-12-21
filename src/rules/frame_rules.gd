@@ -161,6 +161,10 @@ extends RefCounted
 ## "rule" (`blocked`: how many fallen pins added no Value) after the pins. A roll with
 ## no `direct` list (a frame written before E18-C35) blocks nothing.
 ##
+## W20-9 (E18-C46) adds, optional: context `keg` (a rack spot, 1..10; the Powder Keg):
+## every Value that spot's pin adds this frame (its own effects, its modification's,
+## copies and retriggers) is 0, after Blast Doors; the event keeps `keg_from`.
+##
 ## E18-C42 (W20-5, Foundry's rule primitives; docs/handoffs/E18-C42.md) adds, all optional:
 ## - direct hits: per `direct` (on a roll's own effects, the pins that roll's ball knocked
 ##   down itself, its `direct`; elsewhere the frame's), condition `all_direct` (at least one
@@ -306,7 +310,7 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		"leave": 10 - rolls[0].fallen_positions.size(), "behind": match_target > 0 and int(context.get("match_score", 0)) * 2 < match_target,
 		"last_fallen": last_fallen, "last_item": "", "accurate": rolls.filter(func(r): return GRADES[r.accuracy] > 0).size(), "fallen_at": fallen,
 		"rolls": {}, "lane": lane_id(String(context.get("lane_condition", "lane.house"))), "pin_value_scale": float(context.get("pin_value_scale", 1.0)),
-		"modified": {}, "unscaled": {}, "rival_rules": context.get("rival_rules", []).duplicate(), "sold": int(context.get("sold_count", 0)), "money": int(context.get("money", 0)), "decree": int(context.get("decree", 0)),
+		"modified": {}, "unscaled": {}, "rival_rules": context.get("rival_rules", []).duplicate(), "sold": int(context.get("sold_count", 0)), "money": int(context.get("money", 0)), "decree": int(context.get("decree", 0)), "keg": int(context.get("keg", 0)),
 		"first_fallen": first_fallen, "first_item": "", "charm_count": frame.charms.size(), "added": {},
 		"faded": {}, "frozen": bool(context.get("charm_freeze", false))}
 	if bool(context.get("fading", false)): # E18-C34: the pins roll 1 knocked down
@@ -675,10 +679,14 @@ static func _topple(event: Dictionary, facts: Dictionary, source: String) -> voi
 		event["toppled_share"] = int(facts.toppled[source])
 		event.amount = floorf(float(event.amount) * float(facts.toppled[source]) / 100.0)
 
-## Blast Doors (E18-C41): a Value a pin another pin toppled adds is 0.
+## Blast Doors (E18-C41): a Value a pin another pin toppled adds is 0. W20-9: so is every
+## Value the Powder Keg's pin adds this frame (`keg_from`).
 static func _block(event: Dictionary, facts: Dictionary, source: String) -> void:
 	if facts.blocked.has(source):
 		event["blocked_from"] = event.amount
+		event.amount = 0.0
+	if int(facts.get("keg", 0)) > 0 and source == "pin:%d" % int(facts.keg) and float(event.amount) != 0.0:
+		event["keg_from"] = event.amount
 		event.amount = 0.0
 
 ## True for a Charm whose effect copies a neighbour Charm (right, or E18-C35's left).
@@ -937,7 +945,7 @@ static func _apply_effects(state: Dictionary, owner: Dictionary, trigger: String
 		if op == "add_value" and trigger == "fallen" and source.begins_with("pin:"):
 			# P4: what each pin added, before Dull Pins (a copy copies the full Value).
 			var spot := int(source.trim_prefix("pin:"))
-			state.facts.added[spot] = float(state.facts.added.get(spot, 0.0)) + float(event.get("dulled_from", event.get("faded_from", event.get("toppled_from", event.get("blocked_from", event.amount)))))
+			state.facts.added[spot] = float(state.facts.added.get(spot, 0.0)) + float(event.get("dulled_from", event.get("faded_from", event.get("toppled_from", event.get("blocked_from", event.get("keg_from", event.amount))))))
 		match op:
 			"add_value": state.value += event.amount
 			"add_mult": state.mult += event.amount
@@ -963,7 +971,7 @@ static func validate(frame: Dictionary) -> Array[String]:
 			errors.append("frame.context must be an object")
 		else:
 			_unknown_keys(context, ["match_frame", "strike_streak", "match_score", "match_target", "lane_condition", "pin_value_scale", "rival_rules", "sold_count", "money",
-				"decree", "single_roll", "first_pin_required", "mult_cap", "silence", "charm_freeze", "fading", "direct_only", "match_banks", "match_kind", "floor_used"], errors)
+				"decree", "single_roll", "first_pin_required", "mult_cap", "silence", "charm_freeze", "fading", "direct_only", "match_banks", "match_kind", "floor_used", "keg"], errors)
 			for key in ["single_roll", "first_pin_required", "silence", "charm_freeze", "fading", "direct_only", "floor_used"]:
 				if context.has(key) and typeof(context[key]) != TYPE_BOOL:
 					errors.append("context.%s must be a boolean" % key)
@@ -980,6 +988,8 @@ static func validate(frame: Dictionary) -> Array[String]:
 				errors.append("context.match_kind is opener, feature, boss, practice or checkpoint")
 			if context.has("decree") and not _integer_between(context.decree, 1, 10):
 				errors.append("context.decree is a rack spot, 1..10")
+			if context.has("keg") and not _integer_between(context.keg, 1, 10): # W20-9: the Powder Keg's spot
+				errors.append("context.keg is a rack spot, 1..10")
 			if context.has("rival_rules") and (not context.rival_rules is Array or not context.rival_rules.all(func(r): return _valid_id(r, "boss_rule."))):
 				errors.append("context.rival_rules lists boss rule ids")
 			if context.has("pin_value_scale") and not (_number(context.pin_value_scale) and float(context.pin_value_scale) > 0.0 and float(context.pin_value_scale) <= 1.0):

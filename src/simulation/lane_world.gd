@@ -49,6 +49,10 @@ var physics: Dictionary = {}
 ## all) and chain_blast (Chain Reaction: a blast that fells `min` or more pins sets off
 ## one more at the farthest of them; ItemPhysics.charm_rules leaves it out once the
 ## frame has had it). Each blast is {radius (m), impulse (N·s)}.
+## W20-9 (E18-C46) adds braced (Hard Hat): the standing pins stay fixed at the launch,
+## so other pins and blasts cannot move them, and each is let go just before the ball
+## (or a half) reaches it (`_unbrace`): only the ball can knock a pin down. A pin let go
+## that the ball then misses is fixed again once the ball is past and it is at rest.
 var rules: Dictionary = {}
 ## The rebound mirrors the ball's sideways speed, as a bumper does; this is the least
 ## it comes back with (m/s), so a ball creeping over the edge still returns.
@@ -95,6 +99,12 @@ const SPLIT_F := 4.572
 ## E18-C35: the pin a phasing ball passed through (0: none yet). The ball is never
 ## solid to that pin, or to a phantom pin, for the rest of the roll.
 var phased := 0
+## W20-9 (Hard Hat): the pins still braced this roll (position -> true), those let go
+## for the ball that it has not touched yet (`_loose`), and the pairs of pins kept from
+## meeting while one of them was loose (Vector2i(low, high) -> true).
+var _braced: Dictionary = {}
+var _loose: Dictionary = {}
+var _apart: Dictionary = {}
 ## How far ahead (in steps of travel) a phasing ball looks for the pin it will meet,
 ## and the gap that counts as meeting it.
 const PHASE_LOOKAHEAD := 2.0
@@ -325,9 +335,15 @@ func _apply_launch() -> void:
 	# E18-C41: a roll with too little side spin to hop them rides the Rolling Mill's grooves.
 	_rides = Lane.rides_grooves(float(launch.spin) * hook) and not bool(rules.get("mill_hold", false))
 	_riders[0].last_f = Lane.BALL_START_F
+	var brace := bool(rules.get("braced", false))
+	_braced.clear()
+	_loose.clear()
+	_apart.clear()
 	for position in pins:
 		pins[position].mass = _pin_mass(position) # E18-C41: the rules at the launch (a Rule Waiver lifts Heavy Set)
-		pins[position].freeze = false
+		pins[position].freeze = brace # W20-9: a braced pin waits for the ball (_unbrace)
+		if brace:
+			_braced[position] = true
 		if bool(physics.get("pins", {}).get(position, {}).get("phantom", false)):
 			ball.add_collision_exception_with(pins[position]) # E18-C35: a phantom pin
 	tracker = Tracker.new(pins.keys(), gutter_edge(), 1 if bool(rules.get("gutter_rebound", false)) else 0, ball_radius())
@@ -367,6 +383,7 @@ func _physics_process(_delta: float) -> void:
 		_finish()
 	if state == "rolling":
 		_phase(_delta)
+		_unbrace(_delta)
 		_rebound()
 		_rail()
 		for rider in _riders:
@@ -568,7 +585,7 @@ func _burst(kind: String, source: int, params: Dictionary, at: Vector3 = Vector3
 	var spots: Array = pins.keys()
 	spots.sort()
 	for position in spots:
-		if position == source or bool(tracker.pins[position].fallen):
+		if position == source or bool(tracker.pins[position].fallen) or _braced.has(position) or _loose.has(position): # W20-9: a braced pin takes no blast
 			continue
 		var body: RigidBody3D = pins[position]
 		var away := Vector3(body.global_position.x - centre.x, 0.0, body.global_position.z - centre.z)
@@ -653,6 +670,53 @@ func _phase(delta: float) -> void:
 		if half != null:
 			half.add_collision_exception_with(pins[best])
 
+## Hard Hat (W20-9): a braced pin is let go the step before the ball (or the split
+## ball's second half) would reach it, as phasing looks ahead, so the ball meets a pin
+## that moves; until then it is fixed and other pins and blasts bounce off it. While it
+## is loose and the ball has not touched it, the pins in motion pass through it (a pair
+## kept apart stays apart for the roll, so nothing jumps). A loose pin the ball has not
+## touched is fixed again once neither ball is about to reach it and it is at rest, so
+## a near miss leaves it braced. Deterministic.
+func _unbrace(delta: float) -> void:
+	if _braced.is_empty() and _loose.is_empty():
+		return
+	var reach := ball_radius() + Lane.PIN_BELLY_RADIUS + PHASE_GAP
+	var near := {}
+	for body in [ball, half]:
+		if body == null:
+			continue
+		var from := Vector2(body.global_position.x, body.global_position.z)
+		var travel := Vector2(body.linear_velocity.x, body.linear_velocity.z) * delta * PHASE_LOOKAHEAD
+		for position in _braced.keys() + _loose.keys():
+			var pin: RigidBody3D = pins[position]
+			var at := Vector2(pin.global_position.x, pin.global_position.z)
+			var t := 0.0 if travel.length_squared() < 1e-12 else clampf((at - from).dot(travel) / travel.length_squared(), 0.0, 1.0)
+			if (from + travel * t).distance_to(at) <= reach:
+				near[position] = true
+	var spots: Array = _braced.keys() + _loose.keys()
+	spots.sort()
+	for position in spots:
+		var pin: RigidBody3D = pins[position]
+		if _braced.has(position):
+			if near.has(position):
+				pin.freeze = false
+				_braced.erase(position)
+				_loose[position] = true
+		elif tracker.pins[position].cause == "ball" or bool(tracker.pins[position].fallen):
+			_loose.erase(position) # in play now
+		elif not near.has(position) and pin.linear_velocity.length() < Tracker.QUIET_LINEAR and pin.angular_velocity.length() < Tracker.QUIET_ANGULAR:
+			pin.freeze = true # the ball missed it: braced again
+			_loose.erase(position)
+			_braced[position] = true
+	var all: Array = pins.keys()
+	all.sort()
+	for position in _loose.keys(): # the pins in motion pass through a loose pin
+		for other in all:
+			var pair := Vector2i(mini(position, other), maxi(position, other))
+			if other != position and not _braced.has(other) and not _apart.has(pair):
+				pins[position].add_collision_exception_with(pins[other])
+				_apart[pair] = true
+
 ## Brass Inlay (E18-C29): on the strip the brass wipes the ball's side spin away (the
 ## spin about its line of travel), so it runs straight from there; its forward roll is
 ## kept. A ball that meets every lane as House Oil is untouched.
@@ -683,6 +747,8 @@ func observe() -> Dictionary:
 			contacts[position].append(token)
 			if typeof(token) == TYPE_INT:
 				contacts[token].append(position)
+	for position in _braced.keys() + _loose.keys():
+		contacts[position] = contacts[position].filter(func(token): return token is String and token == "ball") # W20-9: only the ball moves a braced pin
 	var seen := {}
 	for position in pins:
 		var pin: RigidBody3D = pins[position]
@@ -745,6 +811,8 @@ func _finish() -> void:
 		report.knockdown_log["left_side"] = true # likewise only when true
 	if phased != 0:
 		report.knockdown_log["phased"] = phased # E18-C35: the pin the ball passed through
+	if bool(rules.get("braced", false)):
+		report.knockdown_log["braced"] = true # W20-9 (Hard Hat): only the ball could knock a pin down
 	if lane_condition == Lane.GHOST_LINE:
 		report["ghost_path"] = _path.duplicate() # E18-C34: the next roll's Ghost Line
 	if lane_condition == Lane.SLAG_HEAP:

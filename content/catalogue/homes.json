@@ -258,6 +258,12 @@
     "charm.blast_radius": "foundry",
     "charm.dead_weight": "foundry",
     "charm.clean_hit": "foundry",
-    "charm.safety_valve": "foundry"
+    "charm.safety_valve": "foundry",
+    "consumable.powder_keg": "foundry",
+    "consumable.quench": "foundry",
+    "consumable.hard_hat": "foundry",
+    "consumable.blowdown": "foundry",
+    "shop_upgrade.smelter": "foundry",
+    "shop_upgrade.pattern_shop": "foundry"
   }
 }

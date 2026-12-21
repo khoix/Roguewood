@@ -26,7 +26,7 @@ const DECK_CAP := 16
 const CARD_COPIES := 2 # per reusable card identity, initially (design §15)
 ## Ledger kinds that count as earned income, and as spending.
 const INCOME := ["payout", "interest", "item_income"]
-const SPEND := ["purchase", "reroll", "removal"] # "removal": saves from before W19-12b retired the service (G17)
+const SPEND := ["purchase", "reroll", "removal", "tactic"] # "removal": saves from before W19-12b retired the service (G17); W20-9: "tactic", Blowdown's $2
 
 var money := 0
 var match_number := 1
@@ -339,7 +339,9 @@ func credit_frame(result: Dictionary, frame: Dictionary) -> int:
 ## `crack` and `lost`). An `uncrackable` pin (the Tempered Pin) draws for neither. Then
 ## every pin that fell releases its store and each `charge` adds to its standing pin's;
 ## the run's heat follows the frame's rolls, and a floored frame uses the match's floor.
-func apply_frame(result: Dictionary, frame: Dictionary, crack: int = 0) -> Array:
+## W20-9 (E18-C46): `quenched` (a Quench this match): no pin cracks or breaks into Wood,
+## so neither Brittle Rack, a `crack` effect nor a transform into Wood draws at all.
+func apply_frame(result: Dictionary, frame: Dictionary, crack: int = 0, quenched: bool = false) -> Array:
 	var grown: Array = []
 	for event in result.get("future_effects", []):
 		if event.op != "grow_value":
@@ -358,7 +360,7 @@ func apply_frame(result: Dictionary, frame: Dictionary, crack: int = 0) -> Array
 	# The pin keeps its rack slot and modification; its growth and paid price reset.
 	transformed = []
 	for event in result.get("future_effects", []):
-		if event.op != "transform":
+		if event.op != "transform" or (quenched and String(event.get("into", "")) == WOOD):
 			continue
 		var position := int(String(event.source).get_slice(":", 1))
 		var roll := _draw_effect(100)
@@ -370,7 +372,7 @@ func apply_frame(result: Dictionary, frame: Dictionary, crack: int = 0) -> Array
 			rack[position] = after
 			transformed.append({"position": position, "from": before.item_id, "into": after.item_id, "roll": roll})
 	for event in result.get("future_effects", []):
-		if event.op != "crack":
+		if event.op != "crack" or quenched:
 			continue
 		var position := int(String(event.source).get_slice(":", 1))
 		if not rack.has(position) or uncrackable(String(rack[position].item_id)):
@@ -384,7 +386,7 @@ func apply_frame(result: Dictionary, frame: Dictionary, crack: int = 0) -> Array
 	for frame_roll in frame.get("rolls", []):
 		for p in frame_roll.get("fallen_positions", []):
 			down[int(p)] = true
-	if crack > 0:
+	if crack > 0 and not quenched:
 		var spots: Array = down.keys()
 		spots.sort()
 		for position in spots:
@@ -603,6 +605,81 @@ func refit(from: int, to: int) -> Array[String]:
 		mod_links.erase(from)
 		if link != to and link in Rules.NEIGHBOURS.get(to, []):
 			mod_links[to] = link
+	return errors
+
+## W20-9 (E18-C46, the Smelter): takes an owned item out of the run for nothing (ledger
+## `melt`, no sale: nothing pays for it and it never rises again). A rack pin leaves a
+## Wood Pin in its spot, keeping the spot's modification and link, as a crack does; a
+## reserve pin leaves its slot empty; a modification (`mod-` + its host's ref) leaves its
+## host bare and drops its link. Returns the item melted ("" when there is none).
+func melt(ref: String) -> String:
+	if ref.begins_with(MOD_REF):
+		var host_ref := ref.trim_prefix(MOD_REF)
+		var host = entry_at(host_ref)
+		if host == null or String(host.mod).is_empty():
+			return ""
+		var mod_id: String = host.mod
+		host.mod = ""
+		host.mod_paid = 0
+		if host_ref.begins_with("rack:"):
+			mod_links.erase(int(host_ref.get_slice(":", 1)))
+		_record("melt", 0, mod_id)
+		return mod_id
+	var entry = entry_at(ref)
+	if entry == null or ref.begins_with("upgrade:"):
+		return ""
+	var id: String = entry.item_id
+	if ref.begins_with("rack:"):
+		var wood := _entry(WOOD, 0)
+		wood.mod = entry.mod
+		wood.mod_paid = entry.mod_paid
+		rack[int(ref.get_slice(":", 1))] = wood
+	else:
+		_drop(ref)
+	_record("melt", 0, id)
+	return id
+
+## W20-9 (the Smelter): puts `item_id` (paid nothing) where a melted item was: a Charm at
+## Charm slot `ref`'s index (or the end), a card into the deck, a pin into a rack spot
+## (taking over the spot's modification) or an empty reserve slot, a modification onto
+## the host `mod-` + ref names. Returns [] or errors (no change).
+func put(item_id: String, ref: String) -> Array[String]:
+	var errors: Array[String] = []
+	var kind := slot_kind(item(item_id).get("category", ""))
+	var parts := ref.trim_prefix(MOD_REF).split(":")
+	match kind:
+		"charm":
+			if charms.size() >= CHARM_SLOTS:
+				errors.append("no room for a Charm")
+			else:
+				charms.insert(clampi(int(parts[1]) - 1, 0, charms.size()) if parts[0] == "charm" else charms.size(), _entry(item_id, 0))
+		"card":
+			if cards.size() >= DECK_CAP:
+				errors.append("the deck is full")
+			else:
+				_add_card(item_id, 0)
+		"pin":
+			if parts[0] == "rack" and rack.has(int(parts[1])):
+				var placed := _entry(item_id, 0)
+				placed.mod = rack[int(parts[1])].mod
+				placed.mod_paid = rack[int(parts[1])].mod_paid
+				rack[int(parts[1])] = placed
+			elif parts[0] == "reserve" and int(parts[1]) - 1 < reserves.size() and reserves[int(parts[1]) - 1] == null:
+				reserves[int(parts[1]) - 1] = _entry(item_id, 0)
+			else:
+				errors.append("cannot put a pin at " + ref)
+		"mod":
+			var host_ref := ref.trim_prefix(MOD_REF)
+			if host_ref not in mod_hosts(item_id):
+				errors.append("%s cannot go on %s" % [item_id, host_ref])
+			else:
+				var host: Dictionary = entry_at(host_ref)
+				host.mod = item_id
+				host.mod_paid = 0
+				if host_ref.begins_with("card:"):
+					host.growth = int(host.get("growth", 0)) + 1
+		_:
+			errors.append("cannot put " + item_id)
 	return errors
 
 ## E18-C25: each owned Charm with a `sold` payout (Scrap Dealer) pays when an item is

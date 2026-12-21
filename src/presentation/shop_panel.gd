@@ -28,6 +28,8 @@ signal choice_made(index: int)
 signal choice_cancelled
 signal charm_reordered(from_slot: int, to_slot: int) # UI-32: 1-based Charm slots
 signal pins_opened(tile_name: String) # the slip's pins were tapped: "Pin_3", "Reserve_1" or ""
+signal smelt_pressed # W20-9: the Smelter
+signal cast_pressed # W20-9: the Pattern Shop
 
 var title: Label
 var summary: Label
@@ -83,6 +85,11 @@ var offer_buttons: Array = []
 var _main: VBoxContainer
 var _scroll: ScrollContainer
 var details_button: Button
+## W20-9 (Foundry): the owned workshop upgrades' own buttons, under Inventory and
+## Details: the Smelter and the Pattern Shop, each once a visit.
+var workshop_row: HBoxContainer
+var smelt_button: Button
+var cast_button: Button
 var _details_open := false
 var _landscape := false
 var _split: HBoxContainer
@@ -210,6 +217,20 @@ func _ready() -> void:
 	details_button.custom_minimum_size = Vector2(0, 56)
 	details_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	details_button.size_flags_stretch_ratio = 1.5
+	workshop_row = HBoxContainer.new()
+	workshop_row.name = "WorkshopTools"
+	workshop_row.add_theme_constant_override("separation", 8)
+	workshop_row.hide()
+	_main.add_child(workshop_row)
+	smelt_button = _button(workshop_row, "Smelt", func(): smelt_pressed.emit())
+	cast_button = _button(workshop_row, "Cast", func(): cast_pressed.emit())
+	for button in [smelt_button, cast_button]:
+		button.custom_minimum_size = Vector2(0, 56)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 20) # "Pattern Shop · Copy" whole in half a phone's row
+		button.clip_text = true # never wider than half the row, whatever it says
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		button.hide()
 	_main.move_child(summary, -1) # actions, message, Inventory and Details, then the payout
 	rack_label = _label(_main, "RackSummary", 20)
 	rack_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -728,7 +749,8 @@ func _button(parent: Control, node_name: String, action: Callable, flags: int = 
 ## rack, sellables: [{ref, label, item_id, mod, name, value,
 ## detail}] (Charms by their `charm:N` refs, in the Inventory's Charm row), payout and
 ## holdings (UI-32's slip, see _build_ledger), message, columns, vision (W19-9a:
-## Clairvoyance's line, "" for none)}.
+## Clairvoyance's line, "" for none), and (W20-9) smelter and pattern: {text, enabled}
+## for an owned Smelter or Pattern Shop (absent: not owned)}.
 ## Offer states: "buy", "poor" (unaffordable), "blocked", "sold", "empty".
 func show_view(view: Dictionary) -> void:
 	title.text = view.title
@@ -798,6 +820,13 @@ func show_view(view: Dictionary) -> void:
 		button.disabled = offer.state in ["sold", "empty"] or item_id.is_empty() or choice_sheet.visible
 	reroll_button.text = "Reroll $%d" % view.reroll_cost
 	reroll_button.disabled = not view.can_reroll or choice_sheet.visible
+	for pair in [[smelt_button, view.get("smelter", {})], [cast_button, view.get("pattern", {})]]: # W20-9
+		var button: Button = pair[0]
+		var tool: Dictionary = pair[1]
+		button.visible = not tool.is_empty()
+		button.text = String(tool.get("text", ""))
+		button.disabled = not bool(tool.get("enabled", false)) or choice_sheet.visible
+	workshop_row.visible = smelt_button.visible or cast_button.visible
 	vision.text = String(view.get("vision", ""))
 	vision.visible = not vision.text.is_empty()
 	continue_button.disabled = choice_sheet.visible

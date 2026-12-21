@@ -285,6 +285,10 @@ const SHORT := {
 	"consumable.ghost_step": {"detail": "First pin it meets"}, "consumable.changeling": {"hint": "Swap two Charms"},
 	# W19-9a (E18-C40)
 	"shop_upgrade.clairvoyance": {"hint": "Sees the reroll"}, "shop_upgrade.wake_the_dead": {"hint": "Sold items return"},
+	# W20-9 (E18-C46, DC-FO3): Foundry's tactical cards and shop upgrades.
+	"consumable.powder_keg": {"hint": "Bursts as it falls", "detail": "A pin, before roll 1"}, "consumable.quench": {"hint": "No pin cracks", "detail": "Rest of the match"},
+	"consumable.hard_hat": {"hint": "Braced pins", "detail": "+10 Value per hit"}, "consumable.blowdown": {"hint": "Gauge lifted", "detail": "This frame · $2"},
+	"shop_upgrade.smelter": {"hint": "Melt two", "detail": "Into one rarer"}, "shop_upgrade.pattern_shop": {"hint": "Copy an item", "detail": "Its price +$2"},
 	# E18-C39 (DC-SP4)
 	"pin.echo": {"detail": "The pin before it"}, "ball.ghost": {"detail": "Past the first pin"},
 	"charm.ember": {"detail": "Spare: per pin, roll 2"}, "charm.bell_tower": {"detail": "Per retrigger, max 3"},

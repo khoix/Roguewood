@@ -12,8 +12,11 @@ extends RefCounted
 ## rarity odds (Upgrades).
 ## W19-9a (Spectral): Wake the Dead's Risen shelf offers an item the run has sold, at
 ## half price, and Clairvoyance shows what the visit's first reroll would offer (vision).
+## W20-9 (Foundry): the Smelter melts two owned items into one rarer (smelt), and the
+## Pattern Shop casts another copy of an owned item (cast); each once a visit.
 const Economy = preload("res://src/rules/economy.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
+const RunInventory = preload("res://src/rules/run_inventory.gd")
 const SCHEMA_VERSION := 1
 const SLOTS := [["charm"], ["charm"], ["ball", "pin"], ["consumable"], ["pin_mod", "ball_mod"]]
 const EXTRA := 5 # Extra Shelf: any category the slots sell
@@ -25,6 +28,11 @@ const SLOT_NAMES := ["Charm", "Charm", "Equipment", "Tactical", "Workshop", "Ext
 ## Provisional ordinary-shop rarity weights (percent). Legendary is reward-only.
 const RARITY_WEIGHTS := {"common": 55, "uncommon": 30, "rare": 12, "epic": 3, "legendary": 0}
 const RARITIES := ["common", "uncommon", "rare", "epic", "legendary"]
+## W20-9: what the Smelter and the Pattern Shop work on (never a shop upgrade), and the
+## selection log's slots for their draws.
+const WORKED := ["charm", "ball", "pin", "consumable", "pin_mod", "ball_mod"]
+const SMELTER := 9
+const PATTERN := 10
 
 ## ASTRA-ENDLESS: each item's home League (content/catalogue/homes.json).
 const Homes = preload("res://content/catalogue/homes.json")
@@ -43,6 +51,8 @@ var specialists: Dictionary = {} # the League's {tags, weight} (E22-L02); conten
 var unlocked: Array = [] # unlock prerequisites already met (E15 supplies these)
 var selection_log: Array = []
 var risen: Array = [] # W19-9a: item ids bought back from the Risen shelf; each rises once a run
+var smelted := 0 # W20-9: the visit the Smelter last melted in (0: never)
+var cast_visit := 0 # W20-9: the visit the Pattern Shop last cast in (0: never)
 var rng_seed := 0
 var _rng := RandomNumberGenerator.new()
 var _catalogue: Dictionary = {}
@@ -246,6 +256,177 @@ func vision(inventory) -> Array:
 	_rng.state = kept.state
 	return seen
 
+# --- W20-9 (E18-C46): the Smelter and the Pattern Shop ---------------------------
+
+## The rarity one step up for the Smelter ("" when there is none the shop sells).
+static func next_rarity(rarity: String) -> String:
+	var at := RARITIES.find(rarity)
+	return RARITIES[at + 1] if at >= 0 and at + 1 < RARITIES.size() and RARITY_WEIGHTS[RARITIES[at + 1]] > 0 else ""
+
+## The item an owned ref holds (a modification for `mod-` refs).
+static func held(ref: String, inventory) -> String:
+	if ref.begins_with(RunInventory.MOD_REF):
+		var host = inventory.entry_at(ref.trim_prefix(RunInventory.MOD_REF))
+		return String(host.mod) if host != null else ""
+	var entry = inventory.entry_at(ref)
+	return String(entry.item_id) if entry != null else ""
+
+## What the Smelter can melt now, as owned refs: items of the worked categories with a
+## price and a rarer step, never a Wood Pin (the rack's base pin) or a ball card that
+## carries a modification (it would be lost with it). Empty without the upgrade or once
+## it has melted this visit.
+func meltable(inventory) -> Array:
+	var out: Array = []
+	if not Upgrades.owned(inventory, "smelt") or smelted == visit:
+		return out
+	for owned in inventory.entries():
+		var ref: String = owned.ref
+		if ref.begins_with("upgrade:"):
+			continue
+		var refs: Array = [ref]
+		if not String(owned.entry.mod).is_empty():
+			refs.append(RunInventory.MOD_REF + ref)
+		for r in refs:
+			var id := held(r, inventory)
+			var item: Dictionary = inventory.item(id)
+			if item.is_empty() or id == RunInventory.WOOD or item.category not in WORKED or int(item.get("purchase_price", 0)) <= 0 or next_rarity(item.rarity).is_empty():
+				continue
+			if r.begins_with("card:") and not String(owned.entry.mod).is_empty():
+				continue
+			out.append(r)
+	return out.filter(func(r): return out.any(func(o): return o != r and _alike(inventory, r, o) and not smelt_pool(inventory, r, o).is_empty()))
+
+## Two refs whose items share a category and a rarity.
+func _alike(inventory, a: String, b: String) -> bool:
+	var x: Dictionary = inventory.item(held(a, inventory))
+	var y: Dictionary = inventory.item(held(b, inventory))
+	return x.category == y.category and x.rarity == y.rarity
+
+## The owned refs `first` can melt with: the same category and rarity, and something the
+## shop could offer for the pair.
+func smelt_partners(inventory, first: String, among: Array = []) -> Array:
+	var out: Array = []
+	for r in among if not among.is_empty() else meltable(inventory):
+		if r != first and _alike(inventory, first, r) and not smelt_pool(inventory, first, r).is_empty():
+			out.append(r)
+	return out
+
+## What melting `first` and `second` could pour: the items of their category one rarity
+## up that the shop could offer the run once both are gone (League, pool, unlock,
+## Division, owned limit, a host, no incompatibility) and that can stand in the first
+## one's place.
+func smelt_pool(inventory, first: String, second: String) -> Array:
+	var first_item: Dictionary = inventory.item(held(first, inventory))
+	var rarity := next_rarity(String(first_item.get("rarity", "")))
+	if rarity.is_empty():
+		return []
+	var after = RunInventory.from_dict(inventory.to_dict(), _catalogue)
+	for r in _melt_order(first, second):
+		after.melt(r)
+	var place := first.trim_prefix(RunInventory.MOD_REF)
+	var out: Array = []
+	for item in _catalogue.get("items", []):
+		if item.category != first_item.category or item.rarity != rarity or not ineligibility(item, after).is_empty():
+			continue
+		if item.category == "pin" and place.begins_with("rack:"):
+			var mod_id: String = after.rack[int(place.get_slice(":", 1))].mod
+			if not mod_id.is_empty() and (item.id in after.item(mod_id).get("incompatibilities", []) or mod_id in item.get("incompatibilities", [])):
+				continue
+		if RunInventory.slot_kind(item.category) == "mod" and place not in after.mod_hosts(item.id):
+			continue
+		out.append(item)
+	return out
+
+## Charm slots shift when one is taken out, so the later slot melts first.
+static func _melt_order(first: String, second: String) -> Array:
+	if first.begins_with("charm:") and second.begins_with("charm:") and int(first.get_slice(":", 1)) < int(second.get_slice(":", 1)):
+		return [second, first]
+	return [first, second]
+
+## The Smelter: melts `first` and `second` (refs from meltable() and smelt_partners())
+## and pours one item of the pool, by pool weight on the shop's own stream, into the
+## first one's place. Once a visit. Returns {errors, item_id, melted: [ids]}.
+func smelt(first: String, second: String, inventory) -> Dictionary:
+	var errors: Array[String] = []
+	var among := meltable(inventory)
+	if not Upgrades.owned(inventory, "smelt"):
+		errors.append("no Smelter")
+	elif smelted == visit:
+		errors.append("the Smelter has melted this visit")
+	elif first not in among or second not in smelt_partners(inventory, first, among):
+		errors.append("those two cannot melt together")
+	if not errors.is_empty():
+		return {"errors": errors, "item_id": "", "melted": []}
+	var pool := smelt_pool(inventory, first, second)
+	var choice := _weighted(pool)
+	var melted: Array = [held(first, inventory), held(second, inventory)]
+	var slot := first
+	if first.begins_with("charm:") and second.begins_with("charm:") and int(second.get_slice(":", 1)) < int(first.get_slice(":", 1)):
+		slot = "charm:%d" % (int(first.get_slice(":", 1)) - 1) # the first's slot once the earlier one is gone
+	for r in _melt_order(first, second):
+		inventory.melt(r)
+	errors = inventory.put(choice.id, slot)
+	smelted = visit
+	selection_log.append({"visit": visit, "reroll": rerolls, "slot": SMELTER, "category": choice.category, "rarity": choice.rarity,
+		"eligible": pool.size(), "item_id": choice.id, "melted": melted.duplicate()})
+	reprice(inventory)
+	return {"errors": errors, "item_id": choice.id, "melted": melted}
+
+## The Pattern Shop's price for another copy: the shop's price (a Clearance Tag takes its
+## dollar) and the markup.
+func cast_price(item_id: String, inventory) -> int:
+	return Upgrades.price(int(inventory.item(item_id).get("purchase_price", 0)), inventory) + Upgrades.CAST_MARKUP
+
+## What the Pattern Shop can cast now: the run's own items (worked categories, with a
+## price, not legendary, never a Wood Pin) that it can take another copy of and has a
+## place for. Empty without the upgrade or once it has cast this visit.
+func castable(inventory) -> Array:
+	var out: Array = []
+	if not Upgrades.owned(inventory, "cast") or cast_visit == visit:
+		return out
+	for owned in inventory.entries():
+		for id in [String(owned.entry.item_id), String(owned.entry.mod)]:
+			var item: Dictionary = inventory.item(id)
+			if id.is_empty() or id == RunInventory.WOOD or id in out or item.is_empty() or item.category not in WORKED or item.rarity == "legendary" or int(item.get("purchase_price", 0)) <= 0:
+				continue
+			if inventory.owned_count(id) >= inventory.copy_limit(id) or inventory.placements(id).is_empty():
+				continue
+			out.append(id)
+	return out
+
+## Everything a cast would do, without doing it (as plan() does for an offer).
+func cast_plan(item_id: String, inventory) -> Dictionary:
+	if item_id not in castable(inventory):
+		return {"ok": false, "reason": "the Pattern Shop cannot cast that now"}
+	var price := cast_price(item_id, inventory)
+	if price > inventory.money:
+		return {"ok": false, "reason": "insufficient funds"}
+	return {"ok": true, "price": price, "item_id": item_id, "placements": inventory.placements(item_id)}
+
+## The Pattern Shop: pays and places another copy of `item_id` at `target` (a place from
+## cast_plan's placements). Once a visit. Refused requests change nothing.
+func cast(item_id: String, target: String, inventory) -> Array[String]:
+	var errors: Array[String] = []
+	var p := cast_plan(item_id, inventory)
+	if not p.ok:
+		errors.append(p.reason)
+		return errors
+	if not p.placements.any(func(o): return o.target == target):
+		errors.append("not a valid place: " + target)
+		return errors
+	errors = inventory.pay(p.price, "purchase", item_id)
+	if not errors.is_empty():
+		return errors
+	errors = inventory.place(item_id, p.price, target)
+	if not errors.is_empty():
+		inventory.credit(p.price, "refund", item_id)
+		return errors
+	cast_visit = visit
+	selection_log.append({"visit": visit, "reroll": rerolls, "slot": PATTERN, "category": inventory.item(item_id).category,
+		"rarity": inventory.item(item_id).rarity, "eligible": 1, "item_id": item_id})
+	reprice(inventory)
+	return errors
+
 ## Rarities with nothing eligible are dropped and the rest renormalized.
 func _roll_rarity(pool: Array, weights: Dictionary = RARITY_WEIGHTS) -> String:
 	var present := {}
@@ -353,7 +534,8 @@ func buy(index: int, target: String, inventory) -> Array[String]:
 func to_dict() -> Dictionary:
 	return {"schema_version": SCHEMA_VERSION, "offers": offers.duplicate(true), "visit": visit, "rerolls": rerolls, "division": division,
 		"unlocked": unlocked.duplicate(), "risen": risen.duplicate(), "selection_log": selection_log.duplicate(true), "seed": str(rng_seed), "rng_state": str(_rng.state)} \
-		.merged({"open_leagues": open_leagues.duplicate()} if not open_leagues.is_empty() else {})
+		.merged({"open_leagues": open_leagues.duplicate()} if not open_leagues.is_empty() else {}) \
+		.merged({"smelted": smelted} if smelted > 0 else {}).merged({"cast": cast_visit} if cast_visit > 0 else {}) # W20-9
 
 static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
 	var shop = create(catalogue, int(data.seed))
@@ -367,6 +549,8 @@ static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
 	shop.unlocked = data.unlocked.duplicate()
 	shop.open_leagues = data.get("open_leagues", []).duplicate()
 	shop.risen = data.get("risen", []).duplicate()
+	shop.smelted = int(data.get("smelted", 0)) # W20-9
+	shop.cast_visit = int(data.get("cast", 0))
 	shop.selection_log = data.selection_log.map(func(e):
 		var entry: Dictionary = e.duplicate()
 		for key in ["visit", "reroll", "slot", "eligible"]:

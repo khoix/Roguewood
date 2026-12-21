@@ -216,6 +216,7 @@ var _kept_last_frame := ""
 var frame_mods: Dictionary = {} # roll index -> ball modification of the thrown card
 var frame_growth: Dictionary = {} # E18-C22: roll index -> the thrown card's growth
 var match_mended := false # E18-C26: a Quick Fix lifted Rust for the rest of this match
+var match_quenched := false # W20-9: a Quench stopped every crack for the rest of this match
 ## E18-C34: the Ghost Line's previous line, the match's last roll on it (LaneSpec
 ## ghost samples); empty at a match's start, saved with the attempt.
 var ghost_path: Array = []
@@ -474,6 +475,8 @@ func _ready() -> void:
 	shop_panel.choice_cancelled.connect(_on_choice_cancelled)
 	shop_panel.charm_reordered.connect(_on_charm_reordered)
 	shop_panel.pins_opened.connect(open_shop_pins)
+	shop_panel.smelt_pressed.connect(_on_smelt) # W20-9
+	shop_panel.cast_pressed.connect(_on_cast)
 	shop_panel.hide()
 	add_child(shop_panel)
 	panels = MatchPanels.new()
@@ -646,7 +649,7 @@ func _refuse_tactic(reason: String) -> void:
 func _open_tactic(uid: String) -> void:
 	var item_id := _item_of(uid)
 	var reason := Tactics.blocked(item_id, {"roll_index": roll_index, "thrown": frame_reports.size(), "boss": division.is_boss(),
-		"rules": division.rules(), "rack": rack, "run": run, "actions": frame_actions, "mended": match_mended})
+		"rules": division.rules(), "rack": rack, "run": run, "actions": frame_actions, "mended": match_mended, "quenched": match_quenched})
 	if reason.is_empty() and roll_index in equipment.tactical_rolls:
 		reason = "One tactical card per roll."
 	if not reason.is_empty():
@@ -703,6 +706,22 @@ func _tactic_step() -> void:
 			_ask_pins("Royal Decree: Which pin's Value counts double this frame?", range(1, RunInventory.RACK_SIZE + 1), false,
 				"Tap a pin to read it, then Double.", "Double")
 			return
+		"keg": # W20-9
+			_ask_pins("Powder Keg: Which pin bursts when it falls this frame?", range(1, RunInventory.RACK_SIZE + 1), false,
+				"Tap a pin to read it, then Prime. It adds no Value this frame.", "Prime")
+			return
+		"quench":
+			text = "Quench: No pin cracks for the rest of this match. Pins already cracked stay Wood."
+			labels.append("Quench the rack")
+			values.append(true)
+		"brace":
+			text = "Hard Hat: On this roll only the ball can knock pins down, +10 Value for each it does."
+			labels.append("Brace the pins")
+			values.append(true)
+		"blowdown":
+			text = "Blowdown: Pressure Gauge is lifted for this frame, so it banks in full. It costs $%d now." % Tactics.BLOWDOWN_COST
+			labels.append("Blow down · $%d" % Tactics.BLOWDOWN_COST)
+			values.append(true)
 		"swap_charms": # E18-C38: two questions on the list sheet, a Charm each
 			var charm_label := func(slot): return "Charm %d: %s" % [slot, _names.get(run.charms[slot - 1].item_id, run.charms[slot - 1].item_id)]
 			if not _tactic.has("first"):
@@ -787,9 +806,9 @@ func _on_tactic_choice(index: int) -> void:
 				"displaced": run.rack[value].item_id, "restored": false})
 		"waive_rule":
 			_play_tactic({"rules": division.rules().duplicate()})
-		"mend_match", "second_roll":
+		"mend_match", "second_roll", "quench", "brace", "blowdown":
 			_play_tactic({})
-		"decree":
+		"decree", "keg":
 			_play_tactic({"position": value, "pin": run.rack[value].item_id})
 		"swap_charms":
 			if not _tactic.has("first"):
@@ -820,6 +839,12 @@ func _play_tactic(fields: Dictionary) -> void:
 			Tactics.swap_reserve(run, int(action.reserve), int(action.position))
 		"mend_match":
 			match_mended = true
+		"quench": # W20-9
+			match_quenched = true
+		"blowdown": # W20-9: paid as it is played; saved with the action below
+			var paid: Array[String] = run.pay(Tactics.BLOWDOWN_COST, "tactic", action.item_id)
+			if not paid.is_empty():
+				push_error("Blowdown not paid: " + str(paid))
 		"move_mod":
 			var moved: Array[String] = run.refit(int(action.position), int(action.to))
 			if not moved.is_empty():
@@ -830,7 +855,7 @@ func _play_tactic(fields: Dictionary) -> void:
 	_tactic = {}
 	tactic_sheet.hide()
 	_end_pick()
-	if action.kind in ["waive_rule", "mend_match", "second_roll", "decree", "swap_charms"]: # the rack is unchanged
+	if action.kind in ["waive_rule", "mend_match", "second_roll", "decree", "swap_charms", "keg", "quench", "brace", "blowdown"]: # the rack is unchanged
 		state = "aim"
 		_checkpoint("aim")
 		_update_status()
@@ -1227,6 +1252,11 @@ func blast_rules() -> Dictionary:
 	var out := {}
 	if had.call("fall"):
 		out["fall_burst_used"] = true
+	var keg := Tactics.keg(frame_actions) # W20-9: the Powder Keg's pin bursts as a Fuse Pin does
+	if keg > 0:
+		out["burst_spots"] = {keg: Tactics.KEG_BURST.duplicate()}
+	if Tactics.braced(frame_actions, frame_reports.size() + 1): # W20-9: Hard Hat's roll
+		out["braced"] = true
 	var charms := frame_charms()
 	if not charms.is_empty() and RivalRules.frozen(active_rules()):
 		charms = charms.slice(1)
@@ -1526,6 +1556,7 @@ func frame_context() -> Dictionary:
 		"sold_count": int(tour.get("old_sales",0))+run.ledger.filter(func(row): return row.kind == "sale").size(), # E18-C28: items sold or replaced this run
 		"money": run.money, # E18-C31: money held before this frame (the Coffer Pin)
 		"decree": Tactics.decree(frame_actions), # E18-C32: Royal Decree's spot this frame (0: none)
+		"keg": Tactics.keg(frame_actions), # W20-9: the Powder Keg's spot this frame (0: none)
 		"match_banks": division.match_points.duplicate(), "match_kind": String(division.current().get("kind", "")), # E18-C42: the previous frames' banks; the kind of match
 		"floor_used": run.floor_used} # E18-C42: a bank floor already used this match
 
@@ -1580,6 +1611,8 @@ func _score_frame() -> void:
 		steps.append({"phase": "rule", "symbol": "◆", "pin": 0, "text": Tactics.text(action, _names), "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": int(result.score)})
 	if match_mended and not frame_actions.any(func(a): return a.kind == "mend_match") and RivalRules.mods_off(division.rules()):
 		steps.append({"phase": "rule", "symbol": "◆", "pin": 0, "text": "Quick Fix: Rust is lifted for this match.", "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": int(result.score)})
+	if match_quenched and not frame_actions.any(func(a): return a.kind == "quench"): # W20-9
+		steps.append({"phase": "rule", "symbol": "◆", "pin": 0, "text": "Quench: No pin cracks for the rest of this match.", "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": int(result.score)})
 	var banked: Dictionary = RivalRules.bank(active_rules(), result)
 	if not tour.is_empty():
 		Tour.judge(tour,active_rules(),frame_reports,_handedness,banked,result)
@@ -1603,7 +1636,7 @@ func _score_frame() -> void:
 		for i in floori(run.charms.size()/2.0):
 			actions.append({"kind":"swap_charms","slots":[i+1,run.charms.size()-i]})
 	# Growth and the strike streak, banked with the frame (E18-C38: to the run's own Charm slots); E18-C41: Brittle Rack's cracks.
-	var grown: Array = run.apply_frame(Tactics.run_slots(result, actions), built.frame, RivalRules.crack_chance(active_rules()))
+	var grown: Array = run.apply_frame(Tactics.run_slots(result, actions), built.frame, RivalRules.crack_chance(active_rules()), match_quenched)
 	for change in run.transformed: # rolled once on the effects stream; saved with the frame below
 		var cracked := "%s at %d cracked: Now a %s." % [_names.get(change.from, change.from), int(change.position), _names.get(change.into, change.into)]
 		if change.get("crack", false) and not String(change.get("lost", "")).is_empty(): # E18-C42: a crack loses the modification
@@ -1757,6 +1790,7 @@ func _next_practice_game() -> void:
 	_advance_frame()
 	match_number += 1
 	match_mended = false
+	match_quenched = false
 	ghost_path = []
 	match_frame = 1
 	division.next_match()
@@ -1849,6 +1883,7 @@ func _start_next_match() -> void:
 	_advance_frame()
 	match_number += 1
 	match_mended = false
+	match_quenched = false
 	ghost_path = []
 	match_frame = 1
 	division.next_match()
@@ -2156,7 +2191,7 @@ func _checkpoint(phase: String) -> void:
 			"score": s.result.score, "income": s.income, "match_over": s.match_over, "match_won": s.match_won, "frame_number": s.frame_number}
 	var lab := {"frame_number": frame_number, "roll_index": roll_index, "match_number": match_number, "match_frame": match_frame,
 		"total_score": total_score, "launch_serial": _launch_serial, "rack": rack, "frame_reports": frame_reports,
-		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "match_mended": match_mended, "ghost_path": ghost_path, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
+		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "match_mended": match_mended, "match_quenched": match_quenched, "ghost_path": ghost_path, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
 		"settlement": settlement, "last_scored": last_scored, "pending": pending_launch if phase == "committed" else null,
 		"result": _result_view if phase == "division_over" else null}
 	lab["run_highlights"] = _run_highlights
@@ -2215,6 +2250,7 @@ func _restore(payload: Dictionary) -> void:
 	frame_mods = lab.frame_mods
 	frame_growth = lab.get("frame_growth", {})
 	match_mended = bool(lab.get("match_mended", false))
+	match_quenched = bool(lab.get("match_quenched", false))
 	ghost_path = lab.get("ghost_path", [])
 	_kept_last_frame = lab.kept_last_frame
 	_equipment_model = lab.equipment_model
@@ -2400,6 +2436,14 @@ func _on_choice(index: int) -> void:
 			if errors.is_empty():
 				_checkpoint("shop")
 			_refresh_shop()
+		"smelt": # W20-9: the first item picked; now its partner
+			_ask_smelt_partner(String(choice.targets[index]))
+		"smelt_with":
+			_finish_smelt(String(choice.first), String(choice.targets[index]))
+		"cast":
+			_ask_cast_place(String(choice.targets[index]).trim_prefix("cast:"))
+		"cast_place":
+			_finish_cast(String(choice.item_id), String(choice.targets[index]))
 		"mend":
 			var spot := int(String(choice.targets[index]).get_slice(":", 1))
 			run.mended_spot = spot
@@ -2426,8 +2470,165 @@ func _on_choice_cancelled() -> void:
 		shop_message = "%s works on the %d-pin alone for now; the next shop asks again." % [_names.get(mod_id, mod_id), int(cancelled.position)]
 	elif cancelled.get("kind", "") == "mend":
 		shop_message = "The Repair Bench mends nothing yet; the next shop asks again."
+	elif cancelled.get("kind", "") in ["smelt", "smelt_with"]: # W20-9
+		shop_message = "Nothing melted; the Smelter is still free this visit."
+	elif cancelled.get("kind", "") in ["cast", "cast_place"]:
+		shop_message = "Nothing cast; the Pattern Shop is still free this visit."
 	_refresh_shop()
 	shop_panel.continue_button.grab_focus()
+
+## W20-9 (E18-C46): the Smelter. Two questions on the placement sheet: the first item to
+## melt (pins on the rack map, the rest as tiles), then its partner of the same category
+## and rarity. The new item takes the first one's place; nothing changes until then.
+func _on_smelt() -> void:
+	if state != "shop" or not _choice.is_empty():
+		return
+	var refs: Array = shop.meltable(run)
+	if refs.is_empty():
+		shop_message = "The Smelter needs two items of one kind and rarity." if shop.smelted != shop.visit else "The Smelter has melted this visit."
+		_refresh_shop()
+		return
+	_choice = {"kind": "smelt", "targets": refs}
+	shop_panel.show_choices("Smelter: pick the first item to melt", refs.map(func(r): return _melt_label(r)),
+		refs.map(func(r): return _melt_visual(r, "")), _rack_art())
+	_refresh_shop()
+
+func _ask_smelt_partner(first: String) -> void:
+	var partners: Array = shop.smelt_partners(run, first)
+	if partners.is_empty():
+		shop_message = "Nothing melts with that."
+		_refresh_shop()
+		return
+	_choice = {"kind": "smelt_with", "first": first, "targets": partners}
+	var rack := _rack_art()
+	if first.begins_with("rack:"):
+		rack[int(first.get_slice(":", 1)) - 1]["host"] = true # the first stays bright on the map
+	var first_name: String = _names.get(Shop.held(first, run), Shop.held(first, run))
+	shop_panel.show_choices("Smelter: melt the %s with which?" % first_name, partners.map(func(r): return _melt_label(r)),
+		partners.map(func(r): return _melt_visual(r, first)), rack)
+	_refresh_shop()
+
+## A melt choice's tile: the item at its place, what it melts into.
+func _melt_visual(ref: String, first: String) -> Dictionary:
+	var id: String = Shop.held(ref, run)
+	var item: Dictionary = run.item(id)
+	var host_ref := ref.trim_prefix(RunInventory.MOD_REF)
+	var entry = run.entry_at(host_ref)
+	var is_mod := ref.begins_with(RunInventory.MOD_REF)
+	var caption: String = _melt_caption(ref)
+	var up: String = Shop.next_rarity(String(item.rarity)).capitalize()
+	var detail := "%s · %s\nMelt it with another %s %s for a random %s one" % [item.get("name", id), _melt_place(ref), String(item.rarity).capitalize(), _category_word(String(item.category)), up]
+	if not first.is_empty():
+		var first_id: String = Shop.held(first, run)
+		detail = "%s and %s melt together\nOut comes a random %s %s, where the %s was" % [_names.get(first_id, first_id), item.get("name", id), up, _category_word(String(item.category)), _names.get(first_id, first_id)]
+	return {"target": ref, "item_id": id if is_mod or entry == null else String(entry.item_id), "mod": "" if is_mod or entry == null else String(entry.mod), "caption": caption,
+		"detail": detail, "verb": "Melt" if not first.is_empty() else "Choose", "placing": "", "placing_mod": false,
+		"hint": "Tap an item to melt the %s with it." % _names.get(Shop.held(first, run), "") if not first.is_empty() else "Tap an item to melt. Two of one kind and rarity make one rarer."}
+
+func _melt_label(ref: String) -> String:
+	var id: String = Shop.held(ref, run)
+	return "%s · %s" % [_names.get(id, id), _melt_place(ref)]
+
+## Where an owned item is, in the sheet's words.
+func _melt_place(ref: String) -> String:
+	if ref.begins_with(RunInventory.MOD_REF):
+		var host_ref := ref.trim_prefix(RunInventory.MOD_REF)
+		var host = run.entry_at(host_ref)
+		return "On the " + _spot_name(host_ref) if host_ref.begins_with("rack:") else "On " + (_names.get(host.item_id, host.item_id) if host != null else host_ref)
+	if ref.begins_with("card:"):
+		return "In the deck"
+	return Sentence.cap(_spot_name(ref))
+
+func _melt_caption(ref: String) -> String:
+	var parts := ref.trim_prefix(RunInventory.MOD_REF).split(":")
+	if ref.begins_with(RunInventory.MOD_REF):
+		return "On %s" % parts[1] if parts[0] == "rack" else "On card"
+	match parts[0]:
+		"rack": return parts[1]
+		"reserve": return "R" + parts[1]
+	return _names.get(Shop.held(ref, run), "")
+
+static func _category_word(category: String) -> String:
+	return {"charm": "Charm", "ball": "ball", "pin": "pin", "consumable": "tactical card", "pin_mod": "pin modification", "ball_mod": "ball modification"}.get(category, category)
+
+func _finish_smelt(first: String, second: String) -> void:
+	var names := [_names.get(Shop.held(first, run), ""), _names.get(Shop.held(second, run), "")]
+	var result: Dictionary = shop.smelt(first, second, run)
+	if not result.errors.is_empty():
+		shop_message = "Can't melt those: %s." % Sentence.cap(", ".join(result.errors))
+		_refresh_shop()
+		return
+	shop_message = "Smelter: The %s and the %s melted down into the %s." % [names[0], names[1], _names.get(result.item_id, result.item_id)]
+	_checkpoint("shop") # both melted and the pour placed: one transaction
+	_refresh_shop()
+	var place := first.trim_prefix(RunInventory.MOD_REF)
+	if first.begins_with(RunInventory.MOD_REF) and place.begins_with("rack:") and run.reaches(String(result.item_id)):
+		_ask_link(int(place.get_slice(":", 1))) # a poured Spread or Rivet picks its neighbour
+
+## W20-9 (E18-C46): the Pattern Shop. The run's items that can take another copy, as
+## tiles with the copy's price; then where it goes (the placement sheet, as a purchase).
+func _on_cast() -> void:
+	if state != "shop" or not _choice.is_empty():
+		return
+	var ids: Array = shop.castable(run)
+	if ids.is_empty():
+		shop_message = "The Pattern Shop has nothing to copy." if shop.cast_visit != shop.visit else "The Pattern Shop has cast this visit."
+		_refresh_shop()
+		return
+	_choice = {"kind": "cast", "targets": ids.map(func(id): return "cast:" + id)}
+	shop_panel.show_choices("Pattern Shop: pick an item to copy", ids.map(func(id): return "%s · $%d" % [_names.get(id, id), shop.cast_price(id, run)]),
+		ids.map(func(id): return _cast_visual(id)), [])
+	_refresh_shop()
+
+func _cast_visual(item_id: String) -> Dictionary:
+	var item: Dictionary = run.item(item_id)
+	var price: int = shop.cast_price(item_id, run)
+	var short := "" if price <= run.money else " (can't afford)"
+	return {"target": "cast:" + item_id, "item_id": item_id, "mod": "", "caption": "$%d" % price,
+		"detail": "Cast another %s · $%d%s\nIts price, $%d more · You own %d of %d" % [item.get("name", item_id), price, short, Upgrades.CAST_MARKUP, run.owned_count(item_id), run.copy_limit(item_id)],
+		"verb": "Cast", "placing": "", "placing_mod": false, "hint": "Tap an item to cast another copy."}
+
+func _ask_cast_place(item_id: String) -> void:
+	var plan: Dictionary = shop.cast_plan(item_id, run)
+	if not plan.ok:
+		shop_message = "Can't cast that: %s." % Sentence.cap(String(plan.reason))
+		_refresh_shop()
+		return
+	var options: Array = plan.placements
+	if options.size() == 1 and options[0].replaces.is_empty() and options[0].moves_to.is_empty() and options[0].target.ends_with(":new"):
+		_finish_cast(item_id, options[0].target)
+		return
+	var item_name: String = _names.get(item_id, item_id)
+	var prompt := "Cast the %s · $%d: set it" % [item_name, plan.price]
+	if RunInventory.slot_kind(run.item(item_id).category) == "mod":
+		prompt = "Cast the %s · $%d: fit it" % [item_name, plan.price]
+	elif options.all(func(o): return not o.replaces.is_empty()):
+		prompt = "No room for the %s · $%d: pick one to sell" % [item_name, plan.price]
+	_choice = {"kind": "cast_place", "item_id": item_id, "targets": options.map(func(o): return o.target)}
+	shop_panel.show_choices(prompt, options.map(_placement_label), options.map(func(o): return _choice_visual(o, item_id)), _rack_art())
+	_refresh_shop()
+
+func _finish_cast(item_id: String, target: String) -> void:
+	var price: int = shop.cast_price(item_id, run)
+	var errors: Array[String] = shop.cast(item_id, target, run)
+	shop_message = ("Pattern Shop: Cast another %s for $%d." % [_names.get(item_id, item_id), price]) if errors.is_empty() else "Can't cast that: %s." % Sentence.cap(", ".join(errors))
+	if errors.is_empty():
+		_checkpoint("shop") # paid, cast and placed: one transaction
+	_refresh_shop()
+	if errors.is_empty() and target.begins_with("rack:") and run.reaches(item_id):
+		_ask_link(int(target.get_slice(":", 1))) # a copied Spread or Rivet picks its neighbour
+
+## W20-9: the shop's Smelter and Pattern Shop buttons ({} when the run has neither).
+func _workshop_tool(kind: String) -> Dictionary:
+	if not Upgrades.owned(run, kind):
+		return {}
+	if kind == "smelt":
+		var used: bool = shop.smelted == shop.visit
+		var ready: bool = not shop.meltable(run).is_empty() # empty once used this visit
+		return {"text": "Smelter · " + ("Used" if used else ("Melt two" if ready else "No pair")), "enabled": ready}
+	var cast_used: bool = shop.cast_visit == shop.visit
+	var can: bool = not shop.castable(run).is_empty() # empty once used this visit
+	return {"text": "Pattern Shop · " + ("Used" if cast_used else ("Copy" if can else "None")), "enabled": can}
 
 func _on_reroll() -> void:
 	if state != "shop" or not _choice.is_empty():
@@ -2737,7 +2938,8 @@ func _refresh_shop_view() -> void:
 	shop_panel.show_view({"title": "Pro Shop", "summary": summary, "preview": _next_match_preview(), "preview_short": _next_match_short(), "next": _next_match_parts(), "money": run.money, "offers": offers,
 		"reroll_cost": shop.reroll_cost(run), "can_reroll": run.money >= shop.reroll_cost(run),
 		"rack": rack_text, "sellables": sellables, "payout": payout, "holdings": holdings,
-		"message": shop_message, "message_serial": shop_message_serial, "columns": 3, "landscape": size.x > size.y, "vision": shop_vision()})
+		"message": shop_message, "message_serial": shop_message_serial, "columns": 3, "landscape": size.x > size.y, "vision": shop_vision(),
+		"smelter": _workshop_tool("smelt"), "pattern": _workshop_tool("cast")}) # W20-9
 	money_changed.emit(run.money)
 
 ## W19-9a (Clairvoyance): what the visit's first reroll would offer, as one line, or
@@ -3139,6 +3341,8 @@ func _refresh_hud() -> void:
 				view.badge = view.badge.replace(" ⓘ", " — waived this frame ⓘ")
 			elif match_mended:
 				view.badge = view.badge.replace(" ⓘ", " — Rust lifted ⓘ")
+			if frame_actions.any(func(a): return a.kind == "blowdown"): # W20-9
+				view.badge = view.badge.replace("Pressure Gauge", "Pressure Gauge lifted this frame")
 			if frame_actions.any(func(a): return a.kind == "second_roll"): # E18-C32
 				view.badge = view.badge.replace("One and Done", "One and Done lifted this frame")
 		else:
@@ -3558,7 +3762,7 @@ func _second_roll_preview() -> Dictionary:
 	if active_rules().any(func(r): return r in ["blind_rack","speed_limit","wrong_hand","called_shot","courtesy_pin"]): return {}
 	if state not in ["aim", "holding"] or roll_index != 2 or frame_reports.size() != 1:
 		return {}
-	var key := [armed_ball, armed_tactical, frame_actions.size(), match_mended]
+	var key := [armed_ball, armed_tactical, frame_actions.size(), match_mended, match_quenched]
 	if key == _preview_key: return _preview
 	_preview_key = key
 	var inputs := _frame_inputs(true)

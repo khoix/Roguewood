@@ -1,0 +1,132 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D38",
+ "status": "landed",
+ "note": "Foundry League items, batch 3 (DC-FO3, W20-9): the rest of the initial items. Six of Foundry's twenty initial items, written and landed together by E18-C46: the tactical cards Powder Keg, Quench, Hard Hat and Blowdown, and the shop upgrades Smelter and Pattern Shop (new patterns, D13: neither is a forced offer, a copy of a sale or a price change). They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until W20-12 sets their weights. Amounts and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "consumable.powder_keg",
+   "landed_in": "E18-C46",
+   "design": {
+    "trigger": "Play at the start of a frame, before roll 1: name one standing rack pin. This frame it bursts when it falls, as a Fuse Pin does (each standing pin within 0.3 m of it receives a 0.6 N·s horizontal impulse away from it; once a frame across every falling-pin burst), and it adds no Value of its own this frame. Exhausted for the run.",
+    "primitives": [
+     "tactical.keg",
+     "physics.burst_spots"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A powder keg with a lit fuse, set on the named pin while the frame lasts; the burst reads as a ring that does not hide pins. Reduced motion shows a static ring.",
+    "asset_ids": {
+     "icon": "icon.consumable.powder_keg",
+     "card": "card.consumable.powder_keg",
+     "rarity_treatment": "rarity_treatment.consumable.powder_keg",
+     "activation": "activation.consumable.powder_keg",
+     "sound": "sound.consumable.powder_keg",
+     "reduced_motion": "reduced_motion.consumable.powder_keg"
+    }
+   }
+  },
+  {
+   "id": "consumable.quench",
+   "landed_in": "E18-C46",
+   "design": {
+    "trigger": "Play before any roll: no pin cracks for the rest of the match. Brittle Rack, Hairline Crack and a Glass Pin's break draw nothing until the match ends; a pin already cracked stays Wood. Played once a match. Exhausted for the run.",
+    "primitives": [
+     "tactical.quench"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A hiss of steam over the rack as the pins are quenched; a small steam mark on the rack badge while the match lasts. Reduced motion shows the mark only.",
+    "asset_ids": {
+     "icon": "icon.consumable.quench",
+     "card": "card.consumable.quench",
+     "rarity_treatment": "rarity_treatment.consumable.quench",
+     "activation": "activation.consumable.quench",
+     "sound": "sound.consumable.quench",
+     "reduced_motion": "reduced_motion.consumable.quench"
+    }
+   }
+  },
+  {
+   "id": "consumable.hard_hat",
+   "landed_in": "E18-C46",
+   "design": {
+    "trigger": "Play before roll 2: for that roll the standing pins are braced. Only the ball (or its halves) can knock one down: other pins and blasts bounce off it until the ball touches it. +10 Value for each pin the ball knocks down itself that roll. Exhausted for the run.",
+    "primitives": [
+     "tactical.brace",
+     "physics.braced",
+     "rules.per_direct"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A hard hat over each standing pin while the roll is braced; a pin the ball touches loses its hat. Reduced motion shows the hats without the drop.",
+    "asset_ids": {
+     "icon": "icon.consumable.hard_hat",
+     "card": "card.consumable.hard_hat",
+     "rarity_treatment": "rarity_treatment.consumable.hard_hat",
+     "activation": "activation.consumable.hard_hat",
+     "sound": "sound.consumable.hard_hat",
+     "reduced_motion": "reduced_motion.consumable.hard_hat"
+    }
+   }
+  },
+  {
+   "id": "consumable.blowdown",
+   "landed_in": "E18-C46",
+   "design": {
+    "trigger": "Play before any roll of a frame in a match with Pressure Gauge, for $2 paid when it is played: this frame Pressure Gauge does not apply, so a frame under the needle banks in full. Once a frame. Exhausted for the run.",
+    "primitives": [
+     "tactical.blowdown"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "The gauge's needle drops and its valve blows off a plume of steam; the rule badge shows it lifted for the frame. Reduced motion shows the needle at rest.",
+    "asset_ids": {
+     "icon": "icon.consumable.blowdown",
+     "card": "card.consumable.blowdown",
+     "rarity_treatment": "rarity_treatment.consumable.blowdown",
+     "activation": "activation.consumable.blowdown",
+     "sound": "sound.consumable.blowdown",
+     "reduced_motion": "reduced_motion.consumable.blowdown"
+    }
+   }
+  },
+  {
+   "id": "shop_upgrade.smelter",
+   "landed_in": "E18-C46",
+   "design": {
+    "trigger": "Once each shop visit: melt two owned items of one category and rarity (each with a price, neither a shop upgrade) into one random item of that category and the next rarity up, drawn from what the shop could offer the run now. Both are lost; the new item takes the first one's place. The upgrade kind `smelt` (new).",
+    "primitives": [
+     "shop.smelt"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A crucible beside the shop's shelves: the two items drop in and the new one is poured out. Reduced motion shows the result without the pour.",
+    "asset_ids": {
+     "icon": "icon.shop_upgrade.smelter",
+     "card": "card.shop_upgrade.smelter",
+     "rarity_treatment": "rarity_treatment.shop_upgrade.smelter",
+     "activation": "activation.shop_upgrade.smelter",
+     "sound": "sound.shop_upgrade.smelter",
+     "reduced_motion": "reduced_motion.shop_upgrade.smelter"
+    }
+   }
+  },
+  {
+   "id": "shop_upgrade.pattern_shop",
+   "landed_in": "E18-C46",
+   "design": {
+    "trigger": "Once each shop visit: cast another copy of an item the run owns (one with a price, within its owned limit), without it being offered, at its price +$2 (a Clearance Tag still takes its dollar off the price). The upgrade kind `cast` (new).",
+    "primitives": [
+     "shop.cast"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A wooden pattern pressed into a sand mould at the end of the shop's shelves; the copy is cast from it. Reduced motion shows the copy without the pour.",
+    "asset_ids": {
+     "icon": "icon.shop_upgrade.pattern_shop",
+     "card": "card.shop_upgrade.pattern_shop",
+     "rarity_treatment": "rarity_treatment.shop_upgrade.pattern_shop",
+     "activation": "activation.shop_upgrade.pattern_shop",
+     "sound": "sound.shop_upgrade.pattern_shop",
+     "reduced_motion": "reduced_motion.shop_upgrade.pattern_shop"
+    }
+   }
+  }
+ ]
+}

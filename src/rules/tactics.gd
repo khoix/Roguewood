@@ -20,6 +20,18 @@ extends RefCounted
 ##   tactical.swap_charms (Changeling, E18-C38): before any roll, two Charms change
 ##     places for this frame's scoring (event order, copy targets, and which is leftmost
 ##     under Charm Freeze); the run's row is untouched. Played once a frame.
+## W20-9 (E18-C46, Foundry):
+##   tactical.keg (Powder Keg): before roll 1, a standing rack pin is named; this frame
+##     it bursts when it falls (LaneWorld `burst_spots`, a Fuse Pin's burst, once a frame
+##     with the others) and adds no Value (FrameRules context `keg`).
+##   tactical.quench (Quench): no pin cracks for the rest of the match (Brittle Rack,
+##     Hairline Crack and a Glass Pin's break draw nothing; RunInventory.apply_frame's
+##     `quenched`); the lab keeps it as match_quenched, saved with the attempt.
+##   tactical.brace (Hard Hat): before roll 2, that roll's standing pins are braced
+##     (LaneWorld `braced`): only the ball knocks one down. Its card's effect pays +10
+##     Value for each pin the ball knocks down itself.
+##   tactical.blowdown (Blowdown): in a match with Pressure Gauge, $2 paid when played:
+##     Pressure Gauge is lifted for the rest of the frame (active_rules). Once a frame.
 ## Every play is an action {kind, item_id, roll, ...} kept in the frame's actions and
 ## saved with the attempt, so a reload neither repeats nor loses one.
 const Lane = preload("res://src/simulation/lane_spec.gd")
@@ -27,7 +39,12 @@ const RivalRules = preload("res://src/rules/rival_rules.gd")
 const KINDS := {"consumable.nudge": "relocate_pin", "consumable.reserve_call": "reserve_swap", "consumable.rule_waiver": "waive_rule",
 	"consumable.quick_fix": "mend_match", "consumable.strip_and_refit": "move_mod",
 	"consumable.second_audience": "second_roll", "consumable.royal_decree": "decree", # E18-C32
-	"consumable.changeling": "swap_charms"} # E18-C38
+	"consumable.changeling": "swap_charms", # E18-C38
+	"consumable.powder_keg": "keg", "consumable.quench": "quench", "consumable.hard_hat": "brace", "consumable.blowdown": "blowdown"} # W20-9
+## W20-9: what Blowdown costs when it is played, and the Powder Keg's burst (the Fuse
+## Pin's, E17-D01: radius in m, impulse in N·s).
+const BLOWDOWN_COST := 2
+const KEG_BURST := {"radius": 0.3, "impulse": 0.6}
 ## Spots are adjacent when they are neighbours in the triangle (one pin spacing).
 const ADJACENT := Lane.PIN_SPACING * 1.05
 
@@ -45,10 +62,15 @@ static func describe(item_id: String) -> String:
 		"second_roll": return "One and Done: This frame gets its second roll"
 		"decree": return "Before roll 1: One rack pin's Value counts double this frame"
 		"swap_charms": return "Before a roll: Two Charms change places for this frame"
+		"keg": return "Before roll 1: A rack pin bursts when it falls, and adds no Value"
+		"quench": return "No pin cracks for the rest of the match"
+		"brace": return "Before roll 2: Only the ball knocks pins down"
+		"blowdown": return "Pressure Gauge match: This frame banks in full · $%d to play" % BLOWDOWN_COST
 	return ""
 
 ## Why a tactic cannot be played now ("" when it can). at: {roll_index, thrown (rolls
-## thrown this frame), boss, rules, rack, run, actions, mended (a Quick Fix this match)}.
+## thrown this frame), boss, rules, rack, run, actions, mended (a Quick Fix this match),
+## quenched (W20-9: a Quench this match)}.
 static func blocked(item_id: String, at: Dictionary) -> String:
 	match kind(item_id):
 		"relocate_pin":
@@ -95,6 +117,30 @@ static func blocked(item_id: String, at: Dictionary) -> String:
 				return "Changeling needs two Charms."
 			if at.actions.any(func(a): return a.kind == "swap_charms"):
 				return "Changeling: Two Charms already changed places this frame."
+		"keg": # W20-9
+			if int(at.roll_index) != 1 or int(at.thrown) > 0:
+				return "Powder Keg is played at the start of a frame, before roll 1."
+			if keg(at.actions) > 0:
+				return "Powder Keg: A pin is already primed this frame."
+		"quench":
+			if bool(at.get("quenched", false)):
+				return "Quench: No pin can crack for the rest of this match already."
+			if not can_crack(at.run, active_rules(at.rules, at.actions, bool(at.get("mended", false)))):
+				return "Quench is played when a pin can crack: Brittle Rack, Hairline Crack or a Glass Pin."
+		"brace":
+			if int(at.roll_index) != 2:
+				return "Hard Hat is played before roll 2."
+			if braced(at.actions, 2):
+				return "Hard Hat: The pins are already braced this roll."
+		"blowdown":
+			if not at.rules.any(func(r): return RivalRules.kind(r) == "min_bank"):
+				return "Blowdown is played in a match with Pressure Gauge."
+			if waived(at.actions):
+				return "Blowdown: The rules are already waived this frame."
+			if at.actions.any(func(a): return a.kind == "blowdown"):
+				return "Blowdown: Pressure Gauge is already lifted this frame."
+			if int(at.run.money) < BLOWDOWN_COST:
+				return "Blowdown costs $%d to play." % BLOWDOWN_COST
 		_:
 			return "not an instant tactic"
 	return ""
@@ -171,6 +217,35 @@ static func decree(actions: Array) -> int:
 			return int(action.position)
 	return 0
 
+## W20-9: the rack spot a Powder Keg primed this frame (0: none).
+static func keg(actions: Array) -> int:
+	for action in actions:
+		if action.kind == "keg":
+			return int(action.position)
+	return 0
+
+## W20-9: true when a Hard Hat braced roll `roll` of this frame.
+static func braced(actions: Array, roll: int) -> bool:
+	return actions.any(func(a): return a.kind == "brace" and int(a.roll) == roll)
+
+## W20-9 (Quench): true when a pin of the run's rack can crack under these rules: Brittle
+## Rack in force (a fallen pin other than Wood may crack), or a rack pin (or its
+## modification) that cracks or breaks into Wood (Hairline Crack, a Glass Pin).
+static func can_crack(run: RefCounted, rules: Array) -> bool:
+	if run == null:
+		return false
+	if RivalRules.crack_chance(rules) > 0 and run.rack.values().any(func(e): return e != null and String(e.item_id) != "pin.wood" and not run.uncrackable(String(e.item_id))):
+		return true
+	for entry in run.rack.values():
+		if entry == null:
+			continue
+		for id in [String(entry.item_id), String(entry.mod)]:
+			if id.is_empty() or run.uncrackable(String(entry.item_id)):
+				continue
+			if run.item(id).get("effects", []).any(func(e): return e is Dictionary and (e.get("op") == "crack" or (e.get("op") == "transform" and e.get("into") == "pin.wood"))):
+				return true
+	return false
+
 ## E18-C38 (Changeling): the frame's scoring loadout with each swap's two Charms (and
 ## their growth) changed places. The run's own row is never changed.
 static func swap_charms(loadout: Dictionary, actions: Array) -> Dictionary:
@@ -210,13 +285,15 @@ static func run_slots(result: Dictionary, actions: Array) -> Dictionary:
 	return out
 
 ## The rules in force: a Rule Waiver this frame suspends all of them; a Quick Fix
-## this match (mended) lifts Rust.
+## this match (mended) lifts Rust; W20-9: a Blowdown this frame lifts Pressure Gauge.
 static func active_rules(rules: Array, actions: Array, mended: bool = false) -> Array:
 	if waived(actions):
 		return []
 	var out := rules.filter(func(r): return RivalRules.kind(r) != "no_mods") if mended else rules
 	if actions.any(func(a): return a.kind == "second_roll"): # E18-C32: Second Audience
 		out = out.filter(func(r): return RivalRules.kind(r) != "single_roll")
+	if actions.any(func(a): return a.kind == "blowdown"): # W20-9: Blowdown
+		out = out.filter(func(r): return RivalRules.kind(r) != "min_bank")
 	return out
 
 ## One explanation line per action. names: item id -> name.
@@ -239,4 +316,12 @@ static func text(action: Dictionary, names: Dictionary) -> String:
 			return "Royal Decree: pin %d (%s) counted double this frame." % [int(action.position), names.get(action.pin, action.pin)]
 		"swap_charms": # E18-C38
 			return "Changeling: %s and %s changed places this frame." % [names.get(action.charms[0], action.charms[0]), names.get(action.charms[1], action.charms[1])]
+		"keg": # W20-9
+			return "Powder Keg: Pin %d (%s) was primed to burst as it fell, and added no Value this frame." % [int(action.position), names.get(action.pin, action.pin)]
+		"quench":
+			return "Quench: No pin cracks for the rest of this match."
+		"brace":
+			return "Hard Hat: Only the ball could knock pins down on roll %d, +10 Value for each." % int(action.roll)
+		"blowdown":
+			return "Blowdown: Pressure Gauge was lifted for this frame ($%d paid)." % BLOWDOWN_COST
 	return ""
