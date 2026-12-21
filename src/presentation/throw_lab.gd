@@ -22,6 +22,7 @@ signal frame_scored(scored: Dictionary)
 signal money_changed(money: int)
 signal attempt_finished(outcome: String)
 signal retry_requested
+signal next_puzzle_requested # owner's play notes, 2026-12-21: a finished puzzle's Next
 signal menu_requested
 signal checkpoint_written(phase: String)
 signal tactic_played(action: Dictionary)
@@ -82,6 +83,7 @@ const ItemPhysics = preload("res://src/simulation/item_physics.gd")
 const Tactics = preload("res://src/rules/tactics.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
 const LeagueTheme = preload("res://src/presentation/league_theme.gd")
+const LeagueSign = preload("res://assets/leagues/league_sign.gd") # the lane-end sign (play notes, 2026-12-21)
 const RunHighlights = preload("res://src/rules/run_highlights.gd")
 const RunAwards = preload("res://src/clubhouse/run_awards.gd")
 const TacticSheet = preload("res://src/presentation/tactic_sheet.gd")
@@ -119,6 +121,7 @@ var trial_log_path := "user://throw_trials.jsonl"
 var lane: LaneWorld
 var status: Label
 var next_rack: Button
+var next_puzzle: Button # a finished puzzle try's Next, beside its Retry (next_rack)
 const NEXT_RACK_HEIGHT := 72.0
 var _bar_extra := 0.0 # extra height of portrait's top bar (DivisionHud.bar_extra)
 var _score_top := 450.0 # where the frame review starts (set by the layout)
@@ -335,6 +338,16 @@ func _ready() -> void:
 	next_rack.pressed.connect(_next_rack)
 	next_rack.hide()
 	add_child(next_rack)
+	# Owner's play notes, 2026-12-21: "Instead of just prompting the user to try
+	# again, add a 'next' button on the same row for next puzzle. And change 'Try
+	# Again' to 'Retry'." It shows with Retry and leaves with it.
+	next_puzzle = Button.new()
+	next_puzzle.name = "NextPuzzle"
+	next_puzzle.text = "Next"
+	next_puzzle.pressed.connect(func(): if state == "frame_done": next_puzzle_requested.emit())
+	next_puzzle.hide()
+	add_child(next_puzzle)
+	next_rack.visibility_changed.connect(func(): if not next_rack.visible: next_puzzle.hide())
 	if content.is_empty():
 		content = ContentSet.load_set("lab")
 	if not content.errors.is_empty():
@@ -1577,7 +1590,8 @@ func _frame_done() -> void:
 	if division.match_over() and practice_lane():
 		if puzzle != null:
 			puzzle.finish(int(division.match_score), frame_reports[-1].knockdown_log.standing if not frame_reports.is_empty() else [], match_frame)
-			next_rack.text = "Try Again"
+			next_rack.text = "Retry"
+			next_puzzle.show()
 		else:
 			_practice_games.append(int(division.match_score))
 			next_rack.text = "Next Game"
@@ -2653,7 +2667,7 @@ func _over_ui(position: Vector2) -> bool:
 	var global := get_global_transform() * position
 	if puzzle != null and puzzle.visible and puzzle.get_global_rect().has_point(global):
 		return true
-	for control in [settings_panel, assist_panel, next_rack, card_hand, shop_panel, inspector] + chrome + (hud.blocking_controls() if hud else []) + (panels.blocking_controls() if panels else []):
+	for control in [settings_panel, assist_panel, next_rack, next_puzzle, card_hand, shop_panel, inspector] + chrome + (hud.blocking_controls() if hud else []) + (panels.blocking_controls() if panels else []):
 		if control.visible and control.get_global_rect().has_point(global):
 			return true
 	return false
@@ -3168,10 +3182,19 @@ func _layout_resolution() -> void:
 	shop_panel.offset_top = regions.top_bar.end.y + 12.0
 	if state == "shop" and shop_panel._shelf.visible != (not portrait):
 		_refresh_shop.call_deferred() # the shop reflows between its two layouts
+	if puzzle != null and not portrait:
+		action = Rect2(size.x / 2.0 - 260.0, action.position.y, 520.0, NEXT_RACK_HEIGHT) # room for Retry and Next
+	var half := action
+	if next_puzzle.visible: # Retry and Next share the row, equal halves
+		half.size.x = (action.size.x - 12.0) / 2.0
+		next_puzzle.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		next_puzzle.custom_minimum_size = half.size
+		next_puzzle.position = Vector2(action.end.x - half.size.x, action.position.y)
+		next_puzzle.size = half.size
 	next_rack.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	next_rack.custom_minimum_size = action.size
-	next_rack.position = action.position
-	next_rack.size = action.size
+	next_rack.custom_minimum_size = half.size
+	next_rack.position = half.position
+	next_rack.size = half.size
 	# The settings page fits the screen and scrolls (UI-3): the full width in
 	# portrait, a centred column in landscape, below the session menu button.
 	settings_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -3284,6 +3307,36 @@ func dress_stage(number: int, at_championship: bool) -> void:
 				share_shaders(alley)
 	if backdrop != null and backdrop.has_method("set_stage"):
 		backdrop.set_stage(number, at_championship)
+	_show_banner()
+
+## Owner's play notes, 2026-12-21: "The banner at the end of the lane should reflect
+## what's being played for all non-league modes, not just the league banner." The
+## sign's two lines for a mode other than a League run, or {} to keep the League's:
+## a mode may set its own (set_banner, or the content set's "banner": {title,
+## subtitle}); the puzzles, Practice and the tutorial name themselves.
+var banner_override: Dictionary = {}
+func banner_words() -> Dictionary:
+	if not banner_override.is_empty(): return banner_override
+	if content.get("banner") is Dictionary and not content.banner.is_empty(): return content.banner
+	if puzzle != null and puzzle.is_pattern():
+		return {"title": "Pattern Recognition", "subtitle": String(puzzle.puzzle.get("name", ""))}
+	if puzzle != null:
+		return {"title": "Last Man Standing", "subtitle": "Spot %d" % puzzle.spot()}
+	if practice_lane():
+		return {"title": "Practice", "subtitle": "Game %02d" % match_number}
+	if content.get("id", "") == "tutorial":
+		return {"title": "Tutorial", "subtitle": "How to Play"}
+	return {}
+
+## For modes that change their sign as they go (a tour's stop, a world's lane).
+func set_banner(title: String, subtitle: String) -> void:
+	banner_override = {"title": title, "subtitle": subtitle}
+	_show_banner()
+
+func _show_banner() -> void:
+	var words := banner_words()
+	if words.is_empty() or league_theme == null or league_theme.environment == null: return
+	LeagueSign.retitle(league_theme.environment, String(words.get("title", "")).to_upper(), String(words.get("subtitle", "")).to_upper())
 
 ## UI-A8: the backdrop's horizon follows the camera's eye line (a point far ahead at
 ## the camera's height), so the scenery beyond the colonnade lines up with its floor.

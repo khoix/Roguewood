@@ -40,7 +40,8 @@ var built: Dictionary = {} # W20-24: its rack so far, spot ("1".."10") -> pin id
 var brush := "" # W20-24: the tray's pin type being placed
 var spot_buttons: Dictionary = {} # W20-24: spot -> its Button on the build page
 var tray_buttons: Array[Button] = []
-var start_button: Button
+var start_button: Button # the action button on the build page
+var fill_note: Label # the build page's count of spots still empty
 var _k := 1.0
 var reduced := false # the player's Reduced Motion: the lights hold still
 ## Owner, 2026-12-18: "ambient blurred roaming bokeh lights in the background of the
@@ -55,7 +56,8 @@ var body: BoxContainer # tiles beside the detail in landscape, above it in portr
 var tiles_box: Control
 var detail: VBoxContainer
 var back_button: Button
-var play_button: Button
+var action_button: Button # the footer's Play (Start on the build page), beside Back
+var play_button: Button # the action button while a challenge page shows it
 var tiles: Array[Button] = []
 
 func _ready() -> void:
@@ -84,17 +86,27 @@ func _ready() -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 14)
 	column.add_child(body)
+	# Owner's play notes, 2026-12-21: Back and Play (Start on the build page) "at the
+	# bottom, on the same row, equal width, and spanning the screen width", on every page.
 	var footer := HBoxContainer.new()
 	footer.name = "Footer"
-	footer.alignment = BoxContainer.ALIGNMENT_CENTER
+	footer.add_theme_constant_override("separation", 12)
 	column.add_child(footer)
 	back_button = Button.new()
 	back_button.name = "Back"
 	back_button.text = "Back"
-	back_button.custom_minimum_size = Vector2(160, 54)
+	back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_plate(back_button, false)
 	back_button.pressed.connect(go_back)
 	footer.add_child(back_button)
+	action_button = Button.new()
+	action_button.name = "Play"
+	action_button.text = "Play"
+	action_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Clubhouse.primary_style(action_button, 26, Clubhouse.PUZZLE_ACTION)
+	action_button.add_theme_font_override("font", FONT)
+	action_button.pressed.connect(_on_action)
+	footer.add_child(action_button)
 	resized.connect(_fit)
 	_make_lights()
 	open("types")
@@ -131,6 +143,12 @@ func open(next: String) -> void:
 	spot_buttons = {}
 	tray_buttons.clear()
 	start_button = null
+	fill_note = null
+	play_button = null
+	# The action shows on challenge and build pages; the types page has Back alone.
+	action_button.visible = next != "types"
+	action_button.disabled = false
+	action_button.name = "Play"
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
@@ -169,22 +187,27 @@ func open(next: String) -> void:
 					if not puzzle.is_empty(): _tile(line, "Spot%d" % spot, {"puzzle": puzzle, "pattern": [spot], "label": str(spot)})
 			body.add_child(tiles_box)
 		else:
-			var scroll := ScrollContainer.new()
-			scroll.name = "Scroll"
-			scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-			scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			body.add_child(scroll)
+			# Owner's play notes, 2026-12-21: "instead of making the selection menu
+			# scrollable, better use the space so it doesn't need to be": the twenty
+			# tiles are sized to fit (_fit), the detail beside its rack in one row.
 			tiles_box = GridContainer.new()
 			tiles_box.name = "Patterns"
-			tiles_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			# Centred on the page (owner's play notes, 2026-12-21: "the selections aren't
+			# centered and they should be"); a grid packs its cells to the left when filled.
+			tiles_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			tiles_box.add_theme_constant_override("h_separation", 6)
 			tiles_box.add_theme_constant_override("v_separation", 6)
-			scroll.add_child(tiles_box)
-			for i in _patterns.size():
-				var puzzle: Dictionary = _patterns[i]
+			tiles_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			body.add_child(tiles_box)
+			# Owner's play notes, 2026-12-21: "Locked patterns should be at the bottom of
+			# the selection menu, not spread out." The open ones first, easiest first.
+			var open_ones: Array = _patterns.filter(func(p): return Puzzles.locked_pins(p, catalogue, unlocked).is_empty())
+			var listed: Array = open_ones + _patterns.filter(func(p): return p not in open_ones)
+			for i in listed.size():
+				var puzzle: Dictionary = listed[i]
 				_tile(tiles_box, "Pattern%d" % (i + 1), {"puzzle": puzzle, "pattern": puzzle.pattern.map(func(s): return int(s)), "label": str(i + 1), "name": puzzle.name,
-					"locked": not Puzzles.locked_pins(puzzle, catalogue, unlocked).is_empty()})
+					"locked": puzzle not in open_ones})
+
 		detail = VBoxContainer.new()
 		detail.name = "Detail"
 		detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -267,8 +290,6 @@ func _select(tile: Button) -> void:
 	var entry: Dictionary = tile.get_meta("entry")
 	if entry.has("kind"): return
 	selected = entry
-	var scroll := tile.get_parent().get_parent() as ScrollContainer
-	if scroll != null: scroll.ensure_control_visible.call_deferred(tile)
 	for other in tiles:
 		_tile_style(other, other == tile)
 		other.queue_redraw()
@@ -283,14 +304,34 @@ func _show_detail() -> void:
 	var l := palette()
 	var puzzle: Dictionary = selected.get("puzzle", {})
 	var lms := not Puzzles.is_pattern(puzzle)
-	var heading := _label(detail, "Name", 30, l.ink)
-	heading.text = String(puzzle.name)
+	# Owner's play notes, 2026-12-21: in portrait the name, its line and the medals
+	# sit in one row beside the rack, leaving the tiles the room; landscape stacks them.
+	var wide := size.x > size.y
+	var info: VBoxContainer = detail
 	var rack := Control.new()
 	rack.name = "RackDiagram"
-	rack.custom_minimum_size = Vector2(0, (118.0 if lms or size.x > size.y else 84.0) * _k)
 	rack.draw.connect(func(): _draw_rack(rack, Rect2(Vector2.ZERO, rack.size).grow(-4), selected.pattern, true))
-	detail.add_child(rack)
-	var line := _label(detail, "Line", 17, Color(l.edge, 0.9))
+	if wide:
+		rack.custom_minimum_size = Vector2(0, 118.0 * _k)
+	else:
+		var row := HBoxContainer.new()
+		row.name = "Row"
+		row.add_theme_constant_override("separation", int(12 * _k))
+		detail.add_child(row)
+		rack.custom_minimum_size = Vector2(118, 104) * _k
+		rack.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(rack)
+		info = VBoxContainer.new()
+		info.name = "Info"
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.alignment = BoxContainer.ALIGNMENT_CENTER
+		info.add_theme_constant_override("separation", int(6 * _k))
+		row.add_child(info)
+	var heading := _label(info, "Name", 30, l.ink)
+	heading.text = String(puzzle.name)
+	if wide:
+		detail.add_child(rack)
+	var line := _label(info, "Line", 17, Color(l.edge, 0.9))
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if lms:
 		line.text = "Leave only the Anchor standing. One frame."
@@ -298,7 +339,7 @@ func _show_detail() -> void:
 		medals.name = "Medals"
 		medals.alignment = FlowContainer.ALIGNMENT_CENTER
 		medals.add_theme_constant_override("h_separation", 8)
-		detail.add_child(medals)
+		info.add_child(medals)
 		var record := _record(puzzle)
 		var earned := Puzzles.rank(String(record.get("medal", "")))
 		for i in Puzzles.MEDALS.size():
@@ -313,7 +354,7 @@ func _show_detail() -> void:
 		medals.name = "Medals"
 		medals.alignment = FlowContainer.ALIGNMENT_CENTER
 		medals.add_theme_constant_override("h_separation", 8)
-		detail.add_child(medals)
+		info.add_child(medals)
 		var earned := Puzzles.rank(String(_record(puzzle).get("medal", "")))
 		for i in Puzzles.MEDALS.size():
 			var medal: String = Puzzles.MEDALS[i]
@@ -321,23 +362,22 @@ func _show_detail() -> void:
 			if medal == "silver" and within == int(puzzle.medals.gold): continue # a two-frame puzzle: gold or bronze
 			_pill(medals, medal.capitalize(), "%d frame%s" % [within, "" if within == 1 else "s"], MEDAL_INK[medal], i <= earned)
 		if selected.get("locked", false):
-			var lock := _label(detail, "Locked", 17, l.accent)
+			var lock := _label(info, "Locked", 17, l.accent)
 			lock.text = "Locked · Win more pins in the Leagues."
-	play_button = Button.new()
+	play_button = action_button
 	play_button.name = "Play"
-	play_button.custom_minimum_size = Vector2(220, 60)
-	play_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	Clubhouse.primary_style(play_button, 26, Clubhouse.PUZZLE_ACTION)
-	play_button.add_theme_font_override("font", FONT)
-	play_button.text = "Play"
-	if lms:
-		play_button.pressed.connect(func(): chosen.emit(String(puzzle.id), {}))
-	elif selected.get("locked", false):
-		play_button.text = "Locked"
-		play_button.disabled = true
-	else:
-		play_button.pressed.connect(open_build.bind(puzzle))
-	detail.add_child(play_button)
+	play_button.text = "Locked" if selected.get("locked", false) else "Play"
+	play_button.disabled = selected.get("locked", false)
+
+## The footer's action: Play on a challenge page, Start on the build page.
+func _on_action() -> void:
+	if page == "build":
+		start_built()
+		return
+	var puzzle: Dictionary = selected.get("puzzle", {})
+	if puzzle.is_empty() or selected.get("locked", false): return
+	if Puzzles.is_pattern(puzzle): open_build(puzzle)
+	else: chosen.emit(String(puzzle.id), {})
 
 ## W20-24: the rack builder for a pattern puzzle, on the rack last built for it.
 func open_build(puzzle: Dictionary) -> void:
@@ -412,14 +452,10 @@ func _build_page() -> void:
 		_plate(button, false)
 		button.pressed.connect(spec[2])
 		tools.add_child(button)
-	start_button = Button.new()
+	fill_note = _label(detail, "ToFill", 17, Color(l.edge, 0.85))
+	start_button = action_button
 	start_button.name = "Start"
 	start_button.text = "Start"
-	start_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	Clubhouse.primary_style(start_button, 26, Clubhouse.PUZZLE_ACTION)
-	start_button.add_theme_font_override("font", FONT)
-	start_button.pressed.connect(start_built)
-	detail.add_child(start_button)
 	_refresh_build()
 
 func _pin_name(pin_id: String) -> String:
@@ -474,7 +510,7 @@ func _refresh_build() -> void:
 		spot_buttons[spot].queue_redraw()
 	if start_button != null:
 		start_button.disabled = not rack_full()
-		start_button.text = "Start" if rack_full() else "Start · %d to fill" % (10 - built.size())
+		fill_note.text = "Rack full · Ready to start" if rack_full() else "%d spot%s to fill" % [10 - built.size(), "" if 10 - built.size() == 1 else "s"]
 
 ## A build spot: its pin's art (or an empty socket), its number, a brass ring when
 ## the pattern needs it standing.
@@ -553,8 +589,9 @@ func _fit() -> void:
 	margin.add_theme_constant_override("margin_bottom", int(14 * _k))
 	for label in [title, caption]:
 		label.add_theme_font_size_override("font_size", int(label.get_meta("font_size") * _k * (0.8 if wide else 1.0)))
-	back_button.custom_minimum_size = Vector2(160, 50) * _k
-	back_button.add_theme_font_size_override("font_size", int(22 * _k))
+	for button in [back_button, action_button]:
+		button.custom_minimum_size = Vector2(0, 56 * _k * (0.8 if wide else 1.0))
+		button.add_theme_font_size_override("font_size", int(24 * _k * (0.85 if wide else 1.0)))
 	body.vertical = not wide
 	if tiles_box == null: return
 	if page == "types":
@@ -574,18 +611,19 @@ func _fit() -> void:
 		for button in detail.get_node("Tools").get_children():
 			button.custom_minimum_size = Vector2(130, 44) * _k
 			button.add_theme_font_size_override("font_size", int(18 * _k))
-		start_button.custom_minimum_size = Vector2(240, 58) * _k
 		detail.size_flags_vertical = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_SHRINK_BEGIN
 		detail.alignment = BoxContainer.ALIGNMENT_CENTER
 		return
 	else:
-		(tiles_box as GridContainer).columns = 4 if wide else 4
+		# Sized to fit, no scrolling (owner's play notes, 2026-12-21): 4 across and 5 down
+		# in portrait, above the detail; 5 across and 4 down in landscape, beside it.
+		var cols := 5 if wide else 4
+		(tiles_box as GridContainer).columns = cols
 		var across := size.x * (0.55 if wide else 1.0) - 50 * _k
-		var side := across / 4.0 - 6
-		for tile in tiles: tile.custom_minimum_size = Vector2(side, side * 0.95)
-		var scroll: Control = tiles_box.get_parent()
-		scroll.custom_minimum_size = Vector2(0, 0 if wide else size.y * 0.36)
-		scroll.size_flags_stretch_ratio = 1.2
+		var down := size.y * (0.7 if wide else 0.48)
+		var w := across / cols - 6
+		var h := minf(w * 0.95, down / ceili(float(tiles.size()) / cols) - 6)
+		for tile in tiles: tile.custom_minimum_size = Vector2(minf(w, h / 0.8), h)
 	if detail != null:
 		detail.size_flags_vertical = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_SHRINK_BEGIN
 		detail.alignment = BoxContainer.ALIGNMENT_CENTER
