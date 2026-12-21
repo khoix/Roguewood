@@ -35,7 +35,7 @@ static func _at(x: float, f: float) -> Dictionary:
 static func _tracker(failures: Array[String]) -> void:
 	var edge := Lane.LANE_HALF_WIDTH
 	var plain := Tracker.new([])
-	plain.step(_at(edge + 0.01, 5.0))
+	plain.step(_at(edge + Lane.BALL_RADIUS + 0.01, 5.0))
 	_expect(plain.gutter and not plain.rebounded and plain.take_rebound() == 0.0, "without the modification a ball over the edge is a gutter ball", failures)
 	var guarded := Tracker.new([], edge, 1)
 	guarded.step(_at(0.3, 4.0))
@@ -47,11 +47,11 @@ static func _tracker(failures: Array[String]) -> void:
 	_expect(not guarded.gutter, "the ball may still be over the edge while it turns back", failures)
 	for i in Tracker.REBOUND_GRACE:
 		guarded.step(_at(0.2, 5.2 + i * 0.05))
-	guarded.step(_at(-edge - 0.01, 9.0))
+	guarded.step(_at(-edge - Lane.BALL_RADIUS - 0.01, 9.0))
 	_expect(guarded.gutter and guarded.rebounded and guarded.take_rebound() == 0.0, "it rebounds once: leaving the lane again is a gutter ball", failures)
 	var stuck := Tracker.new([], edge, 1)
 	for i in Tracker.REBOUND_GRACE + 2:
-		stuck.step(_at(-edge - 0.02, 5.0 + i * 0.05))
+		stuck.step(_at(-edge - Lane.BALL_RADIUS - 0.02, 5.0 + i * 0.05))
 	_expect(stuck.rebounded and stuck.gutter, "a ball still out after the grace is a gutter ball", failures)
 	var left := Tracker.new([], edge, 1)
 	left.step(_at(-edge - 0.002, 5.0))

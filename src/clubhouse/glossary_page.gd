@@ -169,9 +169,16 @@ func _build_overlay() -> void:
 	box.add_child(overlay_close)
 
 ## Opens one word large over the list.
+func discovered_rules(ids: Array) -> void:
+	_sections = Glossary.sections().duplicate(true)
+	var extra: Dictionary = preload("res://content/endless/endless.json").data.extra
+	for key in ids:
+		if key in extra:
+			_sections[0].terms.append({"id":"tour_"+key,"term":String(key).capitalize(),"text":extra[key]})
+
 func show_term(id: String) -> void:
 	var term: Dictionary = {}
-	for t in Glossary.terms():
+	for t in _sections[0].terms + Glossary.terms():
 		if t.id == id: term = t
 	if term.is_empty(): return
 	shown_term = id

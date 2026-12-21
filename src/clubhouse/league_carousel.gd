@@ -41,6 +41,8 @@ const LOOKS := {
 	# planned dress, under "Coming Soon". Their painted themes replace these.
 	"foundry": {"felt": Color("2a1a14"), "felt_dark": Color("150c08"), "edge": Color("e0612a"), "inner": Color("6e4a36"),
 		"ink": Color("f4e2cf"), "accent": Color("ffb347"), "plate": Color("2a140b"), "room": HOUSE_ROOM},
+	"endless": {"felt": Color("104952"), "felt_dark": Color("08212c"), "edge": Color("f2cb80"), "inner": Color("37a89f"),
+		"ink": Color("fff2d6"), "accent": Color("79efcf"), "plate": Color("09212a"), "room": Color("0a262b")},
 	# The Nature League (owner, 2026-12-17: "another Coming Soon card"): moss and leaf.
 	"nature": {"felt": Color("1f2e1a"), "felt_dark": Color("0f180c"), "edge": Color("9ccc5a"), "inner": Color("4a6b3a"),
 		"ink": Color("eef2dc"), "accent": Color("d9b44a"), "plate": Color("172312"), "room": HOUSE_ROOM},

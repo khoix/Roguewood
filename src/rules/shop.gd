@@ -26,6 +26,15 @@ const SLOT_NAMES := ["Charm", "Charm", "Equipment", "Tactical", "Workshop", "Ext
 const RARITY_WEIGHTS := {"common": 55, "uncommon": 30, "rare": 12, "epic": 3, "legendary": 0}
 const RARITIES := ["common", "uncommon", "rare", "epic", "legendary"]
 
+## ASTRA-ENDLESS: each item's home League (content/catalogue/homes.json).
+const Homes = preload("res://content/catalogue/homes.json")
+## The Leagues whose items this run may be offered, snapshot at its start (empty: no
+## filter, as in fixtures and runs saved before it). A League run lists the Leagues the
+## player has opened; a tour, the Leagues it visits.
+var open_leagues: Array = []
+## An Endless Tour's shop: the first reroll of a visit costs at most $1, and an extra
+## Equipment and Workshop offer.
+var tour := false
 var offers: Array = [] # {slot, item_id ("" = nothing eligible), price, sold}; the License offer also has division
 var visit := 0
 var rerolls := 0 # this visit
@@ -47,6 +56,8 @@ static func create(catalogue: Dictionary, shop_seed: int) -> RefCounted:
 
 ## Why an item cannot be offered to this run now, or "" when it can.
 func ineligibility(item: Dictionary, inventory) -> String:
+	if not open_leagues.is_empty() and Homes.data.homes.get(item.id, "") not in open_leagues:
+		return "League locked"
 	if float(item.pool_weight) <= 0.0 or item.rarity == "legendary":
 		return "not in the shop pool"
 	if item.unlock.kind != "initial" and not item.unlock.prerequisites.all(func(p): return p in unlocked):
@@ -111,6 +122,8 @@ func open_visit(inventory, at_division: int = 1) -> void:
 
 ## inventory: the run, for Punch Card (the first reroll in a visit is free).
 func reroll_cost(inventory = null) -> int:
+	if tour and rerolls == 0:
+		return mini(1, Upgrades.reroll_cost(rerolls, inventory))
 	return Upgrades.reroll_cost(rerolls, inventory)
 
 ## Replaces every offer, avoiding the previous items wherever the pool allows.
@@ -138,7 +151,7 @@ func _generate(inventory, previous: Array) -> void:
 
 ## The ordinary slots, plus Extra Shelf's.
 func _slots(inventory) -> Array:
-	return range(SLOTS.size()) + ([EXTRA] if Upgrades.owned(inventory, "extra_offer") else []) \
+	return range(SLOTS.size()) + ([2, 4] if tour else []) + ([EXTRA] if Upgrades.owned(inventory, "extra_offer") else []) \
 		+ ([SPECIALIST] if Upgrades.owned(inventory, "specialist_offer") and not specialists.get("tags", []).is_empty() else [])\
 		+ ([RISEN] if Upgrades.owned(inventory, "sold_return") and not returnable(inventory).is_empty() else [])
 
@@ -339,7 +352,8 @@ func buy(index: int, target: String, inventory) -> Array[String]:
 
 func to_dict() -> Dictionary:
 	return {"schema_version": SCHEMA_VERSION, "offers": offers.duplicate(true), "visit": visit, "rerolls": rerolls, "division": division,
-		"unlocked": unlocked.duplicate(), "risen": risen.duplicate(), "selection_log": selection_log.duplicate(true), "seed": str(rng_seed), "rng_state": str(_rng.state)}
+		"unlocked": unlocked.duplicate(), "risen": risen.duplicate(), "selection_log": selection_log.duplicate(true), "seed": str(rng_seed), "rng_state": str(_rng.state)} \
+		.merged({"open_leagues": open_leagues.duplicate()} if not open_leagues.is_empty() else {})
 
 static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
 	var shop = create(catalogue, int(data.seed))
@@ -351,6 +365,7 @@ static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
 	shop.rerolls = int(data.rerolls)
 	shop.division = int(data.division)
 	shop.unlocked = data.unlocked.duplicate()
+	shop.open_leagues = data.get("open_leagues", []).duplicate()
 	shop.risen = data.get("risen", []).duplicate()
 	shop.selection_log = data.selection_log.map(func(e):
 		var entry: Dictionary = e.duplicate()
@@ -359,3 +374,16 @@ static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
 		return entry)
 	shop._rng.state = int(data.rng_state)
 	return shop
+
+## ASTRA-ENDLESS (Gauntlet): the next shop holds a Rare or better offer when any can be
+## offered, replacing the first ordinary slot's.
+func guarantee_rare(inventory) -> void:
+	for offer in offers:
+		if inventory.item(offer.item_id).get("rarity","") in ["rare","epic"]: return
+	for slot in SLOTS.size():
+		var pool := _pool(SLOTS[slot],inventory,[]).filter(func(item): return item.rarity in ["rare","epic"])
+		if pool.is_empty(): continue
+		var chosen := _weighted(pool)
+		offers[slot].item_id = chosen.id
+		offers[slot].price = _price(chosen,inventory,slot)
+		return

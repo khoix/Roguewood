@@ -246,6 +246,7 @@ func _add_ball() -> void:
 	ball.angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 	ball.angular_damp = 0.04
 	var shape := CollisionShape3D.new()
+	shape.name = "Collision"
 	shape.shape = SphereShape3D.new()
 	shape.shape.radius = Lane.BALL_RADIUS
 	ball.add_child(shape)
@@ -266,6 +267,11 @@ func place_ball(start_x: float) -> void:
 ## the camera (ThrowLab._flat_held).
 func ball_scale() -> float:
 	return 1.0 if ball.get_parent() == self or not is_instance_valid(aim_ball) else aim_ball.basis.get_scale().x
+
+## ASTRA-GUTTER: the rolling ball's collision radius (a split half is a copy of it), for
+## the gutter rule's whole-ball line.
+func ball_radius() -> float:
+	return float((ball.get_node("Collision") as CollisionShape3D).shape.radius)
 
 func gutter_edge() -> float:
 	return float(rules.get("gutter_edge", Lane.LANE_HALF_WIDTH))
@@ -324,7 +330,7 @@ func _apply_launch() -> void:
 		pins[position].freeze = false
 		if bool(physics.get("pins", {}).get(position, {}).get("phantom", false)):
 			ball.add_collision_exception_with(pins[position]) # E18-C35: a phantom pin
-	tracker = Tracker.new(pins.keys(), gutter_edge(), 1 if bool(rules.get("gutter_rebound", false)) else 0)
+	tracker = Tracker.new(pins.keys(), gutter_edge(), 1 if bool(rules.get("gutter_rebound", false)) else 0, ball_radius())
 	# W20-6: whether anything in this roll can blast (otherwise no blast is looked for).
 	_fall_burst_done = bool(rules.get("fall_burst_used", false))
 	_blasting = profile.has("contact_burst") or rules.has("gutter_burst") or rules.has("chain_blast") or not Dictionary(rules.get("burst_spots", {})).is_empty() \
@@ -410,6 +416,8 @@ func _oil_pattern(rider: Dictionary) -> void:
 ## Grit and Warped Boards (E18-C20): the lane's push for this step (none on House
 ## Oil, or for a ball that meets every lane as House Oil).
 func _lane_push(rider: Dictionary) -> void:
+	if rules.has("crosswind"):
+		ball.apply_central_force(Vector3.RIGHT*ball.mass*float(rules.crosswind))
 	if bool(rules.get("oil_hold", false)):
 		return
 	if bool(rules.get("drift_hold", false)) and lane_condition == Lane.WARPED_BOARDS:

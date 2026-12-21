@@ -127,6 +127,7 @@ func run(tree: SceneTree, report_path: String) -> Array[String]:
 	await _foundry_mass(tree, fixtures)
 	await _cards(tree, fixtures)
 	await _puzzles(tree)
+	await _whole_ball(tree)
 	var report := {"engine": Engine.get_version_info().string, "physics_engine": ProjectSettings.get_setting("physics/3d/physics_engine"),
 		"ticks_per_second": Engine.physics_ticks_per_second, "simulations": results.size(), "elapsed_ms": Time.get_ticks_msec() - started,
 		"sensitivity": {"start_x_delta": 0.002, "nudged": nudged, "changed_outcome": changed},
@@ -685,6 +686,27 @@ func _check_report(fixture: Dictionary, report: Dictionary) -> void:
 ## no pattern pin falls on the way and exactly the pattern stands at the end. Then
 ## its last throw nudged one Assist step each way: at least the recorded `held` of
 ## the ten still leave the pattern (W20-21's measure). These runs stay out of the digest.
+## ASTRA-GUTTER: the gutter rule's whole-ball line, in real throws. Astra's reproduction
+## (House Ball, straight, 70%): from -0.40 at -1 degree the ball rides the left lip and
+## topples the 7 pin; from +0.40 at +1 degree, the 10 pin. The old centre rule voided both;
+## now each counts. A ball that drops into the channel is still a gutter ball before the pit.
+func _whole_ball(tree: SceneTree) -> void:
+	var full := rack_of(range(1, 11))
+	var seven := launch_of({"start_x": -0.40, "angle_deg": -1.0, "power": 0.7}, "lip_seven")
+	var ten := launch_of({"start_x": 0.40, "angle_deg": 1.0, "power": 0.7}, "lip_ten")
+	var gone := launch_of({"start_x": 0.40, "angle_deg": 2.0, "power": 0.7}, "into_channel")
+	await _run_jobs(tree, [["whole.seven", full, seven, 0], ["whole.ten", full, ten, 0], ["whole.channel", full, gone, 0]])
+	for job in [["whole.seven", 7], ["whole.ten", 10]]:
+		var r: Dictionary = results.get(job[0], {})
+		var log_: Dictionary = r.get("knockdown_log", {})
+		print("PHYSICS %s fallen=%s gutter=%s voided=%s" % [job[0], r.get("roll_result", {}).get("fallen_positions"), log_.get("gutter"), log_.get("voided_positions", [])])
+		_check(log_.get("gutter") == false and int(job[1]) in r.get("roll_result", {}).get("fallen_positions", []),
+			"a ball on the lip that topples the %d pin keeps it (whole-ball gutter line)" % job[1])
+	var channel: Dictionary = results.get("whole.channel", {})
+	print("PHYSICS whole.channel fallen=%s gutter=%s" % [channel.get("roll_result", {}).get("fallen_positions"), channel.get("knockdown_log", {}).get("gutter")])
+	_check(channel.get("knockdown_log", {}).get("gutter") == true and channel.get("roll_result", {}).get("fallen_positions", [1]).is_empty(),
+		"a ball that drops into the channel is still a gutter ball")
+
 func _puzzles(tree: SceneTree) -> void:
 	var catalogue: Dictionary = load("res://src/rules/content_set.gd").load_set("practice").catalogue
 	var all: Array = Puzzles.load_all()

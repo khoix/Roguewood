@@ -12,18 +12,19 @@ var _menu_seen := false
 var _menu_seen_loading := false
 var _picker_seen := false
 
-## W19-13h (owner, 2026-12-17): Puzzle Challenge is the carousel's last card, one
-## turn left of the House League, in its own crimson; Play Puzzle starts it.
+## W19-13h (owner, 2026-12-17): Puzzle Challenge is the card before Endless Tour, two
+## turns left of the House League, in its own crimson; Play Puzzle starts it.
 func _puzzle() -> void:
 	var c = scene.carousel
-	var index: int = c.entries.size() - 1
-	if c.selected != index:
+	var index: int = c.entries.size() - 2
+	for turn in 2:
+		if c.selected == index: break
 		c.grab_focus() # the cards turn with Left and Right, as a keyboard player turns them
 		await _action("ui_left")
-		await _wait_for(func(): return not c.sliding() and c.selected == index, "the Puzzle Challenge card")
+		await _wait_for(func(): return not c.sliding(), "the Puzzle Challenge card")
 		for i in 3: await process_frame
 	var card: Dictionary = c.entries[index]
-	_check(card.name == "Puzzle Challenge" and card.look == "puzzle" and card.numeral == "" and scene.on_puzzle_card(), "W19-13h: the last card is Puzzle Challenge (%s)" % card.name)
+	_check(card.name == "Puzzle Challenge" and card.look == "puzzle" and card.numeral == "" and scene.on_puzzle_card(), "W19-13h: the card before Endless Tour is Puzzle Challenge (%s)" % card.name)
 	_check(scene.enter.text == "Play Puzzle" and not scene.enter.disabled and not scene.continue_button.visible and not scene.kit.visible
 		and scene.details.text == scene.PUZZLE_LINE, "W19-13h: on its card the action is Play Puzzle, with no Kit or Continue (%s)" % scene.enter.text)
 	var plate: StyleBoxFlat = scene.enter.get_theme_stylebox("normal")
@@ -323,7 +324,9 @@ func _run() -> void:
 	await _leave()
 	_check(scene.on_puzzle_card() and not scene.continue_button.visible, "W19-13h: back on the board, the puzzle's card is still in the middle")
 	scene.carousel.grab_focus()
-	await _action("ui_right") # one turn right: the House League again
+	await _action("ui_right")
+	await _wait_for(func(): return scene.on_tour_card() and not scene.carousel.sliding(), "Endless Tour")
+	await _action("ui_right")
 	await _wait_for(func(): return not scene.carousel.sliding() and scene.carousel.selected == 0, "the House League's card")
 	_check(scene.enter.text == "New Run" and scene.kit.visible, "W19-13h: the House card brings back Kit and New Run")
 	# W20-20 (owner, 2026-12-18: medals "travel with Export Player Data"): the puzzle's

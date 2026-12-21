@@ -337,6 +337,7 @@ static func segment_style(button: Button) -> void:
 ## W19-13h (owner, 2026-12-17: "Color theme should be significantly different,
 ## also. Including a start button color change."): Puzzle Challenge's action, crimson
 ## with ivory words, in place of the brass.
+const TOUR_ACTION := {"fill": Color("79dfca"), "lip": Color("237667"), "hover": Color("9df2d9"), "pressed": Color("57baa8"), "ink": Color("09212a")}
 const PUZZLE_ACTION := {"fill": Color("c23a45"), "lip": Color("6e1820"), "hover": Color("d44e58"), "pressed": Color("a52f39"), "ink": Color("fff4e6")}
 
 ## The board's action: a brass plate with dark words and a pressed lip (or, given
