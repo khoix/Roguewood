@@ -293,6 +293,8 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		frame_context["money"] = int(context.money)
 	if int(context.get("decree", 0)) > 0: # E18-C32: Royal Decree's spot
 		frame_context["decree"] = int(context.decree)
+	if int(context.get("keg", 0)) > 0: # W20-9: the Powder Keg's spot
+		frame_context["keg"] = int(context.keg)
 	if context.has("lane_condition"):
 		frame_context["lane_condition"] = String(context.lane_condition)
 	if context.has("pin_value_scale") and float(context.pin_value_scale) < 1.0:

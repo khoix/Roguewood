@@ -160,6 +160,8 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 					step.text += " (toppled by another pin: %s of %s, rounded down)" % [share_text(int(event.get("toppled_share", 0))), _n(event.toppled_from)]
 				if event.has("blocked_from"):
 					step.text += " (Blast Doors: %s blocked, another pin toppled it)" % _n(event.blocked_from)
+				if event.has("keg_from"): # W20-9: the Powder Keg's pin
+					step.text += " (Powder Keg: %s lost in the burst)" % _n(event.keg_from)
 				if event.phase == "standing":
 					step.text += " (standing)"
 				if int(event.get("repeat", 0)) > 0:

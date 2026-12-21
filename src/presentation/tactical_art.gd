@@ -49,8 +49,14 @@ func _process(_delta: float) -> void:
 			"decree": lines.append("Royal Decree · Pin %d's Value ×2 · THIS FRAME ONLY" % int(action.position))
 			# W19-10 (AV-SP3): Changeling names the two Charms it swapped.
 			"swap_charms": lines.append("Changeling · Charms %d and %d swap · THIS FRAME ONLY" % [int(action.slots[0]), int(action.slots[1])])
+			# W20-9 (E18-C46): Foundry's tacticals, named for the frame or roll they shape.
+			"keg": lines.append("Powder Keg · Pin %d bursts as it falls · THIS FRAME ONLY" % int(action.position))
+			"brace": lines.append("Hard Hat · Pins braced · ROLL %d" % int(action.roll))
+			"blowdown": lines.append("Blowdown · Pressure Gauge lifted · THIS FRAME ONLY")
 	if lab.match_mended: # E18-C26: lasts the match, so it shows on every frame after
 		lines.append("Quick Fix · Rust lifted · THIS MATCH")
+	if lab.match_quenched: # W20-9: likewise
+		lines.append("Quench · No pin cracks · THIS MATCH")
 	marker.text = "\n".join(lines)
 	position = lab.card_hand.position + Vector2(0,-76)
 	marker.position = Vector2(56,0)

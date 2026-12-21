@@ -53,6 +53,8 @@ static func build(parts: Dictionary, content: Dictionary, content_set: String = 
 		lab["frame_growth"] = parts.lab.frame_growth.duplicate(true)
 	if bool(parts.lab.get("match_mended", false)):
 		lab["match_mended"] = true
+	if bool(parts.lab.get("match_quenched", false)): # W20-9: a Quench this match. Optional, like match_mended.
+		lab["match_quenched"] = true
 	# E18-C34: the Ghost Line's previous line this match. Optional, like match_mended.
 	if not parts.lab.get("ghost_path", []).is_empty():
 		lab["ghost_path"] = parts.lab.ghost_path.duplicate()
@@ -168,6 +170,7 @@ static func normalized_lab(lab: Dictionary) -> Dictionary:
 		growth[int(roll)] = int(out.frame_growth[roll])
 	out["frame_growth"] = growth
 	out["match_mended"] = bool(out.get("match_mended", false))
+	out["match_quenched"] = bool(out.get("match_quenched", false))
 	out["ghost_path"] = out.get("ghost_path", []).map(func(x): return float(x))
 	for report in out.frame_reports:
 		_int_launch(report.launch)

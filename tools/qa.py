@@ -260,6 +260,8 @@ CONTENT["J03C44"] = "foundry_c44"
 # E18-C45 (W20-8): Foundry's opening pool on its own fixture League.
 JOURNEYS["J03C45"] = ("res://tests/foundry_c45_journey.gd", "ROGUEWOOD_J03C45_OK", "artifacts/e18-c45", ("c45_hand", "c45_hand_landscape", "c45_blasts", "c45_shrapnel", "c45_valve", "c45_mill", "c45_rivet_pick", "c45_rivet_pick_landscape", "c45_slag", "c45_kole", "c45_kole_landscape"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C45"] = "foundry_c45"
+JOURNEYS["J03C46"] = ("res://tests/foundry_c46_journey.gd", "ROGUEWOOD_J03C46_OK", "artifacts/e18-c46", ("c46_keg_pick", "c46_keg_pick_landscape", "c46_hard_hat", "c46_hard_hat_landscape", "c46_keg", "c46_workshop", "c46_workshop_landscape", "c46_smelt_pick", "c46_smelt_pick_landscape", "c46_smelted", "c46_cast_place", "c46_cast_place_landscape", "c46_blowdown", "c46_blowdown_landscape", "c46_blown"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C46"] = "foundry_c46"
 JOURNEYS["J03C30"] = ("res://tests/royal_c30_journey.gd", "ROGUEWOOD_J03C30_OK", "artifacts/e18-c30", ("c30_lord_tally", "c30_herald", "c30_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C30"] = "royal_c29"
 JOURNEYS["J03C31"] = ("res://tests/royal_c31_journey.gd", "ROGUEWOOD_J03C31_OK", "artifacts/e18-c31", ("c31_lord_tally", "c31_herald", "c31_champion"), 900, ["--fixed-fps", "60"])

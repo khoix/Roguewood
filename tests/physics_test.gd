@@ -59,11 +59,16 @@ func _simulate(tree: SceneTree, key: String, rack: Dictionary, launch: Dictionar
 	var errors: Array[String] = world.commit(launch)
 	_check(errors.is_empty(), key + " launch accepted " + str(errors))
 	var ticks := 0
+	var met := 0 # W20-9: steps in which a pin in motion touched a loose pin (Hard Hat: never)
 	while errors.is_empty() and world.state != "finished" and ticks < ROLL_TICK_LIMIT:
 		await tree.physics_frame
 		ticks += 1
+		for position in world._loose:
+			met += world.touching(world.pins[position]).filter(func(token): return typeof(token) == TYPE_INT and not world._braced.has(token)).size()
 	_check(world.state == "finished", key + " finished within tick limit")
 	results[key] = world.report.duplicate(true)
+	if bool(rules.get("braced", false)):
+		results[key]["loose_met"] = met
 	if world.tracker != null: # E18-C20: when the ball first met a pin (not in the digest)
 		results[key]["first_contact_tick"] = world.tracker.first_contact_tick
 	viewport.queue_free()
@@ -125,6 +130,7 @@ func run(tree: SceneTree, report_path: String) -> Array[String]:
 	await _floating(tree, fixtures)
 	await _blasting(tree, fixtures)
 	await _foundry_mass(tree, fixtures)
+	await _braced(tree, fixtures)
 	await _cards(tree, fixtures)
 	await _puzzles(tree)
 	await _whole_ball(tree)
@@ -610,6 +616,48 @@ func _blasting(tree: SceneTree, fixtures: Array) -> void:
 	_check(not log_of.call("split.wide").has("split") and same.call("split.wide", "split.plain_wide"), "Splitter: a ball off the lane at the arrows does not split")
 	print("PHYSICS blasts light=%s spark=%s fuse=%s chain=%s shrapnel=%s · split pocket=%s light=%s" % [str(fell.call("blast.light")), str(fell.call("blast.spark")), str(fell.call("blast.fuse")),
 		str(fell.call("blast.chain")), str(fell.call("blast.shrapnel")), str(fell.call("split.pocket")), str(fell.call("split.light"))])
+
+## W20-9 (E18-C46): Hard Hat on a real lane (out of the digest, like every rule run). The
+## standing pins are braced: only the ball knocks pins down, so a strike throw fells fewer
+## and every knockdown is the ball's; blasts do not move a braced pin; it repeats exactly.
+func _braced(tree: SceneTree, fixtures: Array) -> void:
+	var by := {}
+	for fixture in fixtures:
+		by[fixture.id] = fixture
+	var full: Dictionary = rack_of(by.pocket.rack)
+	var pocket := launch_of(by.pocket, "p")
+	var light := launch_of(by.light_right, "light")
+	var braced := {"braced": true}
+	var spark := {"balls": {"ball.house": {"mass_scale": 1.0, "spin_response": 1.0, "contact_burst": {"radius": 0.35, "impulse": 0.9}}}}
+	await _run_jobs(tree, [
+		["brace.pocket", full, pocket, 0, braced],
+		["brace.pocket#1", full, pocket, 0, braced],
+		["brace.light", full, light, 0, braced],
+		["brace.keg", full, light, 0, braced.merged({"burst_spots": {3: {"radius": 0.3, "impulse": 0.6}}})],
+		["brace.spark", full, light, 0, braced, "lane.house", spark]])
+	var log_of := func(key: String) -> Dictionary: return results.get(key, {}).get("knockdown_log", {})
+	var fell := func(key: String) -> Array: return results.get(key, {}).get("roll_result", {}).get("fallen_positions", [])
+	var same := func(a: String, b: String) -> bool: return not results.get(a, {}).is_empty() and results.get(a, {}).get("final_state") == results.get(b, {}).get("final_state")
+	var valid := func(key: String) -> bool: return not log_of.call(key).is_empty() and Contracts.validate("knockdown_log", log_of.call(key)).is_empty() \
+		and Contracts.validate_log_for_result(results[key].roll_result, log_of.call(key)).is_empty()
+	var by_ball := func(key: String) -> bool: return log_of.call(key).get("knockdowns", []).all(func(k): return k.cause == "ball")
+	for key in ["brace.pocket", "brace.light", "brace.keg", "brace.spark"]:
+		_check(valid.call(key) and log_of.call(key).get("braced") == true, key + ": a valid log that says the pins were braced")
+		_check(not fell.call(key).is_empty() and by_ball.call(key), key + ": only the ball knocks pins down (%s)" % str(log_of.call(key).get("knockdowns", []).map(func(k): return [k.position, k.cause])))
+	_check(fell.call("brace.pocket").size() < fell.call("pocket#0").size(), "Hard Hat: the pocket throw fells fewer braced (%s against %s)" % [str(fell.call("brace.pocket")), str(fell.call("pocket#0"))])
+	_check(same.call("brace.pocket", "brace.pocket#1"), "a braced roll repeats exactly")
+	for key in ["brace.pocket", "brace.light", "brace.keg", "brace.spark"]:
+		_check(int(results.get(key, {}).get("loose_met", -1)) == 0, key + ": no pin in motion touches a pin let go for the ball (%s)" % str(results.get(key, {}).get("loose_met", -1)))
+	_check(not log_of.call("pocket#0").has("braced"), "a plain roll's log says nothing of bracing")
+	var moved := func(key: String) -> Array:
+		var out: Array = []
+		for blast in log_of.call(key).get("blasts", []):
+			out.append_array(blast.get("moved", []))
+		return out
+	_check(not log_of.call("brace.keg").get("blasts", []).is_empty() and not log_of.call("brace.spark").get("blasts", []).is_empty() and moved.call("brace.keg").is_empty() and moved.call("brace.spark").is_empty(),
+		"a blast (pin 3's fall, the Spark's contact) moves no braced pin (%s, %s)" % [str(log_of.call("brace.keg").get("blasts", [])), str(log_of.call("brace.spark").get("blasts", []))])
+	print("PHYSICS braced pocket=%s (plain %s) light=%s (plain %s) keg=%s spark=%s" % [str(fell.call("brace.pocket")), str(fell.call("pocket#0")), str(fell.call("brace.light")),
+		str(fell.call("blast.light")), str(fell.call("brace.keg")), str(fell.call("brace.spark"))])
 
 ## W20-6 (E18-C43): mass in play. The Counterweight's mass follows the rack (light on
 ## Wood, heavier for each heavy pin; Heavy Set makes every pin heavy); a slower roll meets

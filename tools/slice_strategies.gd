@@ -43,6 +43,14 @@ extends SceneTree
 ## spare_kit and curve_kit buy for both rolls, leave_kit aims for one survivor,
 ## echo_kit seeks retriggers, and order_kit and head_last target Last Rites.
 ## --career=<player-data export> uses that Career's shop gates and checks kit access.
+## W20-9 (E18-C46, G17): Foundry's workshop upgrades. smart_smelter and smart_pattern are
+## the smart buyer with the Smelter or the Pattern Shop bought at its price at the first
+## visit it can afford it; the _d2 arms buy it at the first Division 2 visit, and the
+## _free probes are given it at the first visit, so the tool's worth can be told from its
+## price's. smart_clearance_d2 and smart_punch_d2 buy a live upgrade the same way, as a
+## yardstick. The smart buyer uses either once owned (_smelt, _cast_choice). Compare with
+## --compare --only=smart,smart_smelter_d2,smart_pattern_d2,... (--upgrade-price=N
+## probes another price); handoffs/E18-C46.md has the measurement.
 const ContentSet = preload("res://src/rules/content_set.gd")
 const League = preload("res://src/rules/league_run.gd")
 const RunInventory = preload("res://src/rules/run_inventory.gd")
@@ -52,6 +60,8 @@ const Builder = preload("res://src/rules/frame_builder.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
 const Lane = preload("res://src/simulation/lane_spec.gd")
+const Upgrades = preload("res://src/rules/upgrades.gd")
+const Contracts = preload("res://src/contracts/contracts.gd")
 const ALL := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 ## Ordinary-player pinfall model (synthetic, provisional).
 const STRIKE := 0.28 # House ball, straight, at the pocket
@@ -202,7 +212,12 @@ static func comparison_strategies() -> Dictionary:
 	var order := SPECTRAL_STRATEGIES.spectral_order.merged({"forecast": true,
 		"charms": ["charm.last_rites", "charm.second_sight", "charm.vigil"]}, true)
 	var house := STRATEGIES.house_only.merged({"spin": true, "no_shop": true}, true)
-	return {"curve_house": house, "curve_score": house.merged({"fixed_pinfall": true}),
+	return {"smart_smelter": SMART.merged({"upgrade": "shop_upgrade.smelter"}), "smart_pattern": SMART.merged({"upgrade": "shop_upgrade.pattern_shop"}), # W20-9 (G17)
+		"smart_smelter_free": SMART.merged({"upgrade": "shop_upgrade.smelter", "upgrade_free": true}), "smart_pattern_free": SMART.merged({"upgrade": "shop_upgrade.pattern_shop", "upgrade_free": true}),
+		"smart_smelter_d2": SMART.merged({"upgrade": "shop_upgrade.smelter", "upgrade_division": 2}), "smart_pattern_d2": SMART.merged({"upgrade": "shop_upgrade.pattern_shop", "upgrade_division": 2}),
+		# the same measure for two live upgrades, as a yardstick
+		"smart_clearance_d2": SMART.merged({"upgrade": "shop_upgrade.clearance_tag", "upgrade_division": 2}), "smart_punch_d2": SMART.merged({"upgrade": "shop_upgrade.punch_card", "upgrade_division": 2}),
+		"curve_house": house, "curve_score": house.merged({"fixed_pinfall": true}),
 		"spare_kit": spare, "curve_kit": curve, "leave_kit": leave, "echo_kit": echo,
 		"order_kit": order, "head_last": order.merged({"head_last": true})}
 
@@ -252,6 +267,7 @@ func _init() -> void:
 		if arg.begins_with("--build-reroll-floor="): BUILD_REROLL_FLOOR = int(arg.get_slice("=", 1)) # probes
 		if arg.begins_with("--boss-prep="): PREP_WEIGHT = float(arg.get_slice("=", 1)) # probes: 0 is no preparation
 		if arg.begins_with("--first-seed="): FIRST_SEED = int(arg.get_slice("=", 1)) # W19-12b probes: held-out seeds
+		if arg.begins_with("--upgrade-price="): UPGRADE_PRICE = int(arg.get_slice("=", 1)) # W20-9 probes
 	if compare and (runs < 1 or FIRST_SEED < 1 or (RETURNING and unlocked) or set_id not in ContentSet.LEAGUES or not PROFILES.has(profile_name)
 			or not only.all(func(n): return strategies(set_id).has(n) or comparison_strategies().has(n))):
 		printerr("--compare requires a live League, known profile and policies, positive runs and seed, and at most one unlock option.")
@@ -360,6 +376,8 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 			"top_purchases": bought.slice(0, 6).map(func(id): return "%s×%d" % [id, stats.bought[id]]),
 			"ended_at": _sorted_counts(stats.ended, runs), "income_per_run": _per_run(stats.income, runs), "spend_per_run": _per_run(stats.spend, runs),
 			"items_bought_by_division": _per_run(stats.bought_by_division, runs),
+			# W20-9: the workshop's uses per run (upgrade bought, melts, casts)
+			"workshop_per_run": _per_run(stats.workshop, runs),
 			"best_frame_mean_by_division": _means(stats.best_frame_by_division),
 			# W19-12b: each Division's boss: [runs that reached it, share of those that cleared it, mean score / target]
 			"boss_by_division": _boss_table(stats.bosses),
@@ -387,7 +405,7 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 
 static func new_stats(match_count: int) -> Dictionary:
 	var stats := {"won": 0, "d1": 0, "matches": [], "frames": 0, "frame_scores": [], "non_strike_scores": [], "strike_scores": [],
-		"money_end": [], "bought": {}, "reached": [], "ended": {}, "offers": {}, "income": {}, "spend": {}, "bought_by_division": {}, "best_frame_by_division": {}, "bosses": {}, "by_seed": []}
+		"money_end": [], "bought": {}, "reached": [], "ended": {}, "offers": {}, "income": {}, "spend": {}, "bought_by_division": {}, "best_frame_by_division": {}, "bosses": {}, "by_seed": [], "workshop": {}}
 	stats.reached.resize(match_count + 1)
 	stats.reached.fill(0)
 	return stats
@@ -399,6 +417,10 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 	var policy := RandomNumberGenerator.new()
 	policy.seed = hash([seed_value, name])
 	var catalogue: Dictionary = content.catalogue
+	if strategy.has("upgrade") and not catalogue.items.any(func(i): return i.id == strategy.upgrade):
+		# W20-9: a pending Foundry upgrade joins this run's catalogue (never offered: pool weight 0)
+		catalogue = catalogue.duplicate()
+		catalogue["items"] = catalogue.items + [_workshop_item(strategy.upgrade)]
 	var run = RunInventory.create(catalogue, content.kit.pins, content.kit.deck, int(content.kit.money))
 	var shop = Shop.create(catalogue, hash([seed_value, "shop"]))
 	shop.specialists = content.get("specialists", {})
@@ -497,6 +519,9 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 		var coming: Dictionary = league.upcoming()
 		var prep := boss_rules(coming)
 		var forecast: Dictionary = strategy if strategy.get("forecast", false) else {}
+		if strategy.has("upgrade") and shop.division >= int(strategy.get("upgrade_division", 1)):
+			_buy_upgrade(run, String(strategy.upgrade), stats, bool(strategy.get("upgrade_free", false)))
+			shop.reprice(run) # a Clearance Tag's dollar off
 		if strategy.get("smart", false):
 			_smart_shop(run, shop, catalogue, stats, int(strategy.get("reserve", 0)), [], 3, prep, forecast)
 		elif not strategy.get("no_shop", false):
@@ -519,7 +544,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 	if league.outcome == "won":
 		stats.ended["title"] = int(stats.ended.get("title", 0)) + 1
 	for row in run.ledger:
-		var bucket: Dictionary = stats.income if int(row.amount) > 0 and row.kind not in ["purchase", "reroll", "removal"] else stats.spend
+		var bucket: Dictionary = stats.income if int(row.amount) > 0 and row.kind not in RunInventory.SPEND else stats.spend
 		bucket[row.kind] = int(bucket.get(row.kind, 0)) + absi(int(row.amount))
 
 ## The strategy's ball for this roll from the hand ({uid, item_id}); House if none.
@@ -901,6 +926,7 @@ static func _with(run, item_id: String, target: String) -> Dictionary:
 static func _smart_shop(run, shop, catalogue: Dictionary, stats: Dictionary, reserve: int = 0, protect: Array = [], attempts: int = 3, prep: Array = [], forecast: Dictionary = {}) -> void:
 	var normal := _deal(run, forecast, [])
 	var boss := _deal(run, forecast, prep)
+	_smelt(run, shop, catalogue, stats, prep, normal, boss)
 	for attempt in attempts:
 		var bought := false
 		var progress := true
@@ -944,9 +970,125 @@ static func _smart_shop(run, shop, catalogue: Dictionary, stats: Dictionary, res
 				progress = true
 				_order_charms(run)
 		if bought or attempt >= attempts - 1 or run.money - reserve < shop.reroll_cost(run) + 4:
+			if not bought:
+				_cast(run, shop, catalogue, stats, reserve, protect, prep, normal, boss)
 			break
 		shop.reroll(run)
 	_order_charms(run)
+
+## W20-9 (G17): the workshop item from the full catalogue (a pending Foundry item is not
+## in a live League's set until W20-12).
+static var _workshop_items := {}
+static func _workshop_item(item_id: String) -> Dictionary:
+	if _workshop_items.is_empty():
+		for item in Contracts.read_json("res://content/catalogue.json").items:
+			if String(item.category) == "shop_upgrade":
+				_workshop_items[item.id] = item
+	return _workshop_items.get(item_id, {})
+
+## A committed player's buy: the upgrade at its price, at the first visit it can be
+## afforded, before anything else (`free`, a probe: given at the first visit, so the
+## tool's worth can be told from its price's).
+static var UPGRADE_PRICE := -1 # --upgrade-price=N (probes): the upgrade at N instead of its price
+static func _buy_upgrade(run, item_id: String, stats: Dictionary, free := false) -> void:
+	if Upgrades.owned(run, Upgrades.kind(item_id)):
+		return
+	var price := 0 if free else (UPGRADE_PRICE if UPGRADE_PRICE >= 0 else int(run.item(item_id).get("purchase_price", 0)))
+	if (price <= 0 and not free) or run.money < price or (price > 0 and not run.pay(price, "purchase", item_id).is_empty()):
+		return
+	run.place(item_id, price, "upgrade:new")
+	stats.bought[item_id] = int(stats.bought.get(item_id, 0)) + 1
+	stats.workshop["bought"] = int(stats.workshop.get("bought", 0)) + 1
+
+## The Pattern Shop, as the smart buyer would use it: when the shelf (rerolled as the
+## buyer would) has nothing worth buying, the copy of an owned pin or pin modification
+## worth most per dollar at its cast price, if it adds CAST_GAIN of the frame.
+const CAST_GAIN := 0.05
+static func _cast(run, shop, catalogue: Dictionary, stats: Dictionary, reserve: int, protect: Array, prep: Array, normal: Dictionary, boss: Dictionary) -> void:
+	var base := _prepared_value(run, run.loadout(), catalogue, prep, normal, boss)
+	var copy := _cast_choice(run, shop, catalogue, reserve, protect, prep, normal, boss, base)
+	if not copy.is_empty() and shop.cast(copy.item_id, copy.target, run).is_empty():
+		stats.workshop["cast"] = int(stats.workshop.get("cast", 0)) + 1
+		stats.bought[copy.item_id] = int(stats.bought.get(copy.item_id, 0)) + 1
+static func _cast_choice(run, shop, catalogue: Dictionary, reserve: int, protect: Array, prep: Array, normal: Dictionary, boss: Dictionary, base: float) -> Dictionary:
+	var best := {}
+	for item_id in shop.castable(run):
+		if run.item(item_id).category not in ["pin", "pin_mod"]:
+			continue
+		var price: int = shop.cast_price(item_id, run)
+		if price > run.money - reserve:
+			continue
+		for option in run.placements(item_id):
+			if not protect.is_empty() and _displaces(run, item_id, option, protect):
+				continue
+			var loadout := _with(run, item_id, option.target)
+			if loadout.is_empty():
+				continue
+			var gain := _prepared_value(run, loadout, catalogue, prep, normal, boss) - base
+			var per_dollar := gain / maxf(1.0, float(price) - float(option.get("sale", 0)))
+			if gain > base * CAST_GAIN and (best.is_empty() or per_dollar > best.per_dollar):
+				best = {"item_id": item_id, "target": option.target, "per_dollar": per_dollar}
+	return best
+
+## The Smelter, as the smart buyer would use it, once a visit: in each category it values
+## (Charms, pins, pin modifications), the two of one rarity whose loss costs least melt
+## when the pour's mean value (over up to SMELT_SAMPLE of the pool, by pool weight)
+## beats keeping them.
+const SMELT_SAMPLE := 8
+static func _smelt(run, shop, catalogue: Dictionary, stats: Dictionary, prep: Array, normal: Dictionary, boss: Dictionary) -> void:
+	var among: Array = shop.meltable(run)
+	if among.is_empty():
+		return
+	var base := _prepared_value(run, run.loadout(), catalogue, prep, normal, boss)
+	var groups := {}
+	for ref in among:
+		var item: Dictionary = run.item(Shop.held(ref, run))
+		if item.category in ["charm", "pin", "pin_mod"]:
+			var key := "%s/%s" % [item.category, item.rarity]
+			groups[key] = groups.get(key, []) + [ref]
+	var best := {}
+	for key in groups:
+		var refs: Array = groups[key]
+		if refs.size() < 2:
+			continue
+		var loss := {}
+		for ref in refs:
+			var without = RunInventory.from_dict(run.to_dict(), catalogue)
+			without.melt(ref)
+			loss[ref] = base - _prepared_value(without, without.loadout(), catalogue, prep, normal, boss)
+		refs.sort_custom(func(a, b): return loss[a] < loss[b] or (loss[a] == loss[b] and a < b))
+		var first: String = refs[0]
+		var second: String = refs[1]
+		if second not in shop.smelt_partners(run, first, among):
+			continue
+		var pool: Array = shop.smelt_pool(run, first, second)
+		pool.sort_custom(func(a, b): return shop.pool_weight(a) > shop.pool_weight(b) or (shop.pool_weight(a) == shop.pool_weight(b) and String(a.id) < String(b.id)))
+		var total := 0.0
+		var weight := 0.0
+		for item in pool.slice(0, SMELT_SAMPLE):
+			var after = RunInventory.from_dict(run.to_dict(), catalogue)
+			var slot := first
+			if first.begins_with("charm:") and second.begins_with("charm:") and int(second.get_slice(":", 1)) < int(first.get_slice(":", 1)):
+				slot = "charm:%d" % (int(first.get_slice(":", 1)) - 1)
+			for r in Shop._melt_order(first, second):
+				after.melt(r)
+			if not after.put(item.id, slot).is_empty():
+				continue
+			var w := float(shop.pool_weight(item))
+			total += w * _prepared_value(after, after.loadout(), catalogue, prep, normal, boss)
+			weight += w
+		if weight <= 0.0:
+			continue
+		var gain := total / weight - base
+		if gain > base * 0.03 and (best.is_empty() or gain > best.gain):
+			best = {"first": first, "second": second, "gain": gain}
+	if best.is_empty():
+		return
+	var poured: Dictionary = shop.smelt(best.first, best.second, run)
+	if poured.errors.is_empty():
+		stats.workshop["smelt"] = int(stats.workshop.get("smelt", 0)) + 1
+		stats.bought[poured.item_id] = int(stats.bought.get(poured.item_id, 0)) + 1
+		_order_charms(run)
 
 ## Whether placing item_id by option would sell, move or cover one of `protect`.
 static func _displaces(run, item_id: String, option: Dictionary, protect: Array) -> bool:
