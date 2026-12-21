@@ -74,7 +74,7 @@ func _pick_spot(spot: int) -> void:
 		"W20-22: Play Puzzle opens the Puzzle Challenge menu first, before any loading screen")
 	var lms: Button = menu.tiles_box.get_node("Type_lms")
 	var pattern: Button = menu.tiles_box.get_node("Type_pattern")
-	_check(menu.title.text == "Puzzle Challenge" and lms.has_focus() and menu.tiles.size() == 2, "W20-22: it asks for the type, Last Man Standing focused")
+	_check(menu.title.text == "Puzzle Challenge" and lms.has_focus() and menu.tiles.size() == 3, "W20-22: it asks for the type, Last Man Standing focused")
 	if not _picker_seen:
 		_picker_seen = true
 		await _capture_both("picker_types")
