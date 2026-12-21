@@ -165,9 +165,9 @@ static func _rivet(loadout: Dictionary, catalogue: Dictionary, rolls: Array) -> 
 			last["riveted"] = last.get("riveted", []) + [other]
 			pulled = true
 
-static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, extras: Dictionary = {}, context: Dictionary = {}) -> Dictionary:
+static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, extras: Dictionary = {}, context: Dictionary = {}, reference_roll: Dictionary = {}) -> Dictionary:
 	var errors: Array[String] = []
-	if not is_complete(reports, bool(context.get("single_roll", false))):
+	if reference_roll.is_empty() and not is_complete(reports, bool(context.get("single_roll", false))):
 		errors.append("frame is not complete")
 	var pins: Array = []
 	var owners := {}
@@ -213,6 +213,7 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 			pins[-1]["unscaled"] = true
 	_spread(loadout, catalogue, pins, owners, errors)
 	var rolls: Array = []
+	if not reference_roll.is_empty(): rolls.append(reference_roll)
 	var heat := int(loadout.get("heat", 0)) # E18-C42: rolls in a row with a heat item
 	for report in reports:
 		var result: Dictionary = report.roll_result

@@ -42,7 +42,7 @@ const CROWN_JEWELS := ["pin.ruby", "pin.gold", "pin.throne"] # E18-C33: Crown Je
 
 static func fresh() -> Dictionary:
 	return {"first_clears": {}, "unlocked": [], "awards": {}, "intros_seen": {}, "attempts": 0, "championships": {},
-		"mastery": {}, "totals": {}, "tally": {}, "records": {}, "items": {}, "tracked": [], "tutorial": {}, "puzzles": {}}
+		"mastery": {}, "totals": {}, "tally": {}, "records": {}, "items": {}, "tracked": [], "tutorial": {}, "puzzles": {}, "endless": {}}
 
 ## Fills missing keys (and drops unknown ones) so older in-memory records fit.
 static func normalized(data: Dictionary) -> Dictionary:
@@ -66,7 +66,7 @@ static func validate(data: Variant) -> Array[String]:
 		errors.append("not a record")
 		return errors
 	for key in fresh():
-		if not data.has(key) and key not in ["tracked", "tutorial", "puzzles"]: # all arrived within schema 2 (E16, UI-13, W20-20)
+		if not data.has(key) and key not in ["tracked", "tutorial", "puzzles", "endless"]: # all arrived within schema 2 (E16, UI-13, W20-20)
 			errors.append("missing " + key)
 	return errors
 

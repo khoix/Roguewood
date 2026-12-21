@@ -18,6 +18,7 @@ const ThrowToasts = preload("res://src/presentation/throw_toasts.gd")
 ## applies it. Sell shows the owned items as tiles; a tap opens the item with a Sell
 ## confirmation. Keyboard and gamepad focus shows the same detail and accept applies,
 ## as before. The bowling triangle, back row first, as the player sees it down the lane.
+const TourBoard = preload("res://src/presentation/endless_board.gd") # ASTRA-ENDLESS: the next leg's targets and seals
 const RACK_ROWS := [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]]
 signal offer_pressed(index: int)
 signal reroll_pressed
@@ -1411,6 +1412,11 @@ func _show_next(next: Dictionary) -> void:
 	lines.add_child(head)
 	_ink(head, "NextTag", "NEXT", 16, UiTheme.BRASS).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_ink(head, "NextHeading", String(next.heading), 21, UiTheme.IVORY)
+	if next.has("tour"):
+		_next_chip(head,next.tour.source,UiTheme.SEA_GLASS)
+		TourBoard.targets(lines,next.tour)
+		TourBoard.seals(lines,next.tour)
+		return
 	if not rival.is_empty():
 		_ink(head, "Dot", "·", 21, Color(UiTheme.IVORY, 0.4))
 		_ink(head, "NextRival", rival, 21, UiTheme.SEA_GLASS)

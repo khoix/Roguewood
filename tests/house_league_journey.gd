@@ -86,6 +86,8 @@ func _division(division: int) -> void:
 			_check(lab.hud.intro_title.text.contains(rival.name), "Division %d: %s's introduction" % [division, rival.name])
 			await _focus_accept(lab.hud.intro_button)
 			await _aim()
+		if division == 8 and m.kind == "opener": # ASTRA-ENDLESS: reaching Division 8 opens the Tour
+			_check(scene._tour_unlocked(), "Entering Division 8 unlocks the Tour before the first throw")
 		var boss: bool = m.kind == "boss"
 		await _check_stage(division, m) # the Neon journey's waits a frame for the Charm rail
 		if division == 2 and index == 0 and tag == "J22L01":

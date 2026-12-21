@@ -12,13 +12,13 @@ extends RefCounted
 ## then the backup; an unreadable file is quarantined as <kind>.corrupt.json (never
 ## silently deleted) and the caller is told what happened.
 const FORMAT := "roguewood"
-const KINDS := ["attempt", "career"]
+const KINDS := ["attempt", "career", "endless"]
 
 var directory := ""
 ## kind -> {from_version: Callable(payload) -> payload}; each step moves one version up.
 var migrations: Dictionary = {}
 ## kind -> current schema version
-var versions: Dictionary = {"attempt": 2, "career": 2}
+var versions: Dictionary = {"attempt": 2, "career": 2, "endless": 1}
 
 ## A store with the game's migration chains (attempt v1 -> v2, ADR 008; Career
 ## v1 -> v2, ADR 010).
@@ -147,4 +147,6 @@ func migrate(kind: String, version: int, payload: Dictionary) -> Dictionary:
 			return {"ok": false, "error": "no migration from v%d" % version}
 		data = steps[version].call(data)
 		version += 1
+	if kind=="endless" and not load("res://src/rules/endless_run.gd").valid_save(data):
+		return {"ok":false,"error":"invalid tour checkpoint"}
 	return {"ok": true, "payload": data}

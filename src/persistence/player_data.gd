@@ -17,7 +17,7 @@ const CareerProfile = preload("res://src/persistence/career_profile.gd")
 ## The export's text from `store` (SaveStore) and the settings beside the saves.
 static func export_text(store: RefCounted, settings_dir: String) -> String:
 	var data := {"format": FORMAT, "version": VERSION, "exported": Time.get_datetime_string_from_system(true) + "Z"}
-	for kind in ["career", "attempt"]:
+	for kind in ["career", "attempt", "endless"]:
 		var read: Dictionary = store.read(kind)
 		if read.ok:
 			data[kind] = {"schema_version": int(store.versions[kind]), "payload": read.payload}
@@ -42,8 +42,8 @@ static func parse(text: String, store: RefCounted) -> Dictionary:
 		return {"ok": false, "error": "This is not a Roguewood player data file."}
 	if int(data.get("version", 0)) > VERSION:
 		return {"ok": false, "error": "This file is from a newer version of Roguewood. Update the game first."}
-	var result := {"ok": true, "error": "", "career": null, "attempt": null, "settings": null}
-	for kind in ["career", "attempt"]:
+	var result := {"ok": true, "error": "", "career": null, "attempt": null, "endless": null, "settings": null}
+	for kind in ["career", "attempt", "endless"]:
 		var part = data.get(kind)
 		if part == null: continue
 		if not part is Dictionary or not part.get("payload") is Dictionary:
@@ -72,6 +72,10 @@ static func apply(parsed: Dictionary, store: RefCounted, settings_dir: String) -
 		errors.append_array(store.write("attempt", parsed.attempt))
 	else:
 		store.clear("attempt")
+	if parsed.get("endless")!=null:
+		errors.append_array(store.write("endless",parsed.endless))
+	elif store.exists("endless"):
+		store.clear("endless")
 	if parsed.settings != null:
 		DirAccess.make_dir_recursive_absolute(settings_dir)
 		var file := FileAccess.open(settings_dir.path_join(SettingsName), FileAccess.WRITE)
