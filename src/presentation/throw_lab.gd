@@ -1495,6 +1495,8 @@ func _score_frame() -> void:
 		var cracked := "%s at %d cracked: Now a %s." % [_names.get(change.from, change.from), int(change.position), _names.get(change.into, change.into)]
 		if change.get("crack", false) and not String(change.get("lost", "")).is_empty(): # E18-C42: a crack loses the modification
 			cracked = cracked.trim_suffix(".") + ", and %s is lost." % _names.get(change.lost, change.lost)
+			if change.from == change.into: # E18-C45: a Wood Pin stays Wood; only its modification goes
+				cracked = "%s at %d cracked: %s is lost." % [_names.get(change.from, change.from), int(change.position), _names.get(change.lost, change.lost)]
 		steps.append({"phase": "rule", "symbol": "✕", "pin": int(change.position), "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": banked.score,
 			"text": ("%s: %s" % [_names.get(change.rule, "Brittle Rack"), cracked]) if change.has("rule") else cracked})
 		if change.has("rule") or change.get("crack", false):
@@ -2145,7 +2147,8 @@ func _finish_buy(index: int, target: String, link_to: int = 0) -> void:
 	if errors.is_empty() and link_to > 0:
 		var position := int(target.get_slice(":", 1))
 		if run.link_mod(position, link_to).is_empty():
-			shop_message = "Bought %s: it reaches from the %d-pin to the %d-pin." % [_names.get(item_id, item_id), position, link_to]
+			var said := "Bought %s: it holds the %d-pin and the %d-pin together." if bool(run.item(item_id).get("rivet", false)) else "Bought %s: it reaches from the %d-pin to the %d-pin."
+			shop_message = said % [_names.get(item_id, item_id), position, link_to]
 	if errors.is_empty():
 		_checkpoint("shop") # payment, the item, its link and the sold offer: one transaction
 	_refresh_shop()
@@ -2188,7 +2191,7 @@ func _ask_buy_link(index: int, target: String) -> void:
 	var rack := _rack_art()
 	rack[position - 1]["host"] = true
 	rack[position - 1]["mod"] = item_id # previewed on its pin
-	shop_panel.show_choices("%s on the %d-pin · $%d: pick the neighbour it reaches" % [_names.get(item_id, item_id), position, int(shop.offers[index].price)],
+	shop_panel.show_choices("%s on the %d-pin · $%d: %s" % [_names.get(item_id, item_id), position, int(shop.offers[index].price), _link_ask(item_id)],
 		targets.map(func(t): return _spot_name(t)), targets.map(func(t): return _link_visual(position, t, item_id)), rack)
 	_refresh_shop()
 
@@ -2211,12 +2214,21 @@ func _ask_link(position: int) -> void:
 	_choice = {"kind": "link", "position": position, "targets": targets}
 	var rack := _rack_art()
 	rack[position - 1]["host"] = true
-	shop_panel.show_choices("%s on the %d-pin: pick the neighbour it reaches" % [_names.get(mod_id, mod_id), position],
+	shop_panel.show_choices("%s on the %d-pin: %s" % [_names.get(mod_id, mod_id), position, _link_ask(mod_id)],
 		targets.map(func(t): return _spot_name(t)), targets.map(func(t): return _link_visual(position, t, mod_id)), rack)
+
+## W20-8 (E18-C45): what the neighbour pick asks for: the Rivet holds its pin to the
+## neighbour; Spread reaches it.
+func _link_ask(mod_id: String) -> String:
+	return "pick the neighbour to rivet it to" if bool(run.item(mod_id).get("rivet", false)) else "pick the neighbour it reaches"
 
 func _link_visual(position: int, target: String, mod_id: String) -> Dictionary:
 	var entry: Dictionary = run.entry_at(target)
 	var name: String = _names.get(mod_id, mod_id)
+	if bool(run.item(mod_id).get("rivet", false)):
+		return {"target": target, "item_id": entry.item_id, "mod": String(entry.mod), "caption": target.get_slice(":", 1),
+			"detail": "%s holds the %s to the %d-pin\nWhen either falls, the other falls too" % [name, _spot_name(target), position],
+			"verb": "Rivet", "placing": mod_id, "placing_mod": true, "hint": "Tap a neighbour to see the pair."}
 	return {"target": target, "item_id": entry.item_id, "mod": String(entry.mod), "caption": target.get_slice(":", 1),
 		"detail": "%s reaches the %s\nIt works on the %d-pin and this one" % [name, _spot_name(target), position],
 		"verb": "Reach", "placing": mod_id, "placing_mod": true, "hint": "Tap a neighbour to see the reach."}

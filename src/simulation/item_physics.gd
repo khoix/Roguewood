@@ -73,6 +73,11 @@ static func roll_rules(ball_item: Dictionary, mod_item: Dictionary = {}, rebound
 		out["mass_scale"] = float(mod.mass_scale)
 	if bool(mod.get("drift_hold", false)):
 		out["drift_hold"] = true
+	# W20-8 (E18-C45): the Flux Coat hops the Rolling Mill's grooves and rolls over the
+	# Slag Heap's lumps (LaneWorld's mill_hold and slag_hold, E18-C41).
+	for key in ["mill_hold", "slag_hold"]:
+		if bool(mod.get(key, false)):
+			out[key] = true
 	var tactic: Dictionary = tactic_item.get("physics", {})
 	if tactic.has("spin_response"):
 		out["spin_scale"] = float(out.get("spin_scale", 1.0)) * float(tactic.spin_response)

@@ -2,72 +2,8 @@
  "schema_version": 1,
  "batch": "E17-D01",
  "status": "authored",
- "note": "Authored definitions only; mechanics are E18-C work, briefs and art are Codex's. Nothing here is in content/catalogue.json or any shop pool until E18 moves it there. E18-C02 landed Glass Pin and E18-C03 Crown Pin; their design blocks stay under `landed`. E18-C39 landed the Echo Pin and Ghost Ball for Spectral's mastery goals (owner, 2026-12-11). E18-C44 landed the Splitter Ball as the Foundry title's reward (W20-7).",
+ "note": "Authored definitions only; mechanics are E18-C work, briefs and art are Codex's. Nothing here is in content/catalogue.json or any shop pool until E18 moves it there. E18-C02 landed Glass Pin and E18-C03 Crown Pin; their design blocks stay under `landed`. E18-C39 landed the Echo Pin and Ghost Ball for Spectral's mastery goals (owner, 2026-12-11). E18-C44 landed the Splitter Ball as the Foundry title's reward (W20-7). E18-C45 landed the Spark Ball in Foundry's opening pool (W20-8).",
  "definitions": [
-  {
-   "item": {
-    "id": "ball.spark",
-    "name": "Spark Ball",
-    "category": "ball",
-    "rarity": "uncommon",
-    "pool_weight": 1,
-    "unlock": {
-     "kind": "initial",
-     "prerequisites": []
-    },
-    "earliest_division": 1,
-    "purchase_price": 6,
-    "resale_price": 3,
-    "effects": [],
-    "limits": {
-     "max_owned": 2,
-     "charges": 0,
-     "exhaustion": "cycle"
-    },
-    "downside": "Its burst scatters pins you meant to leave standing, which spoils Anchor and Lone Survivor setups.",
-    "synergy_tags": [
-     "scatter",
-     "strike",
-     "physics"
-    ],
-    "incompatibilities": [],
-    "assets": {
-     "icon": "res://assets/items/d01/icon.ball.spark.tres",
-     "card": "res://assets/items/d01/card.ball.spark.tres",
-     "in_play": "res://assets/items/d01/in_play.ball.spark.tscn",
-     "rarity_treatment": "res://assets/items/d01/rarity_treatment.ball.spark.tres",
-     "activation": "",
-     "sound": "",
-     "reduced_motion": "res://assets/items/d01/reduced_motion.ball.spark.tres"
-    },
-    "completeness": {
-     "authored": true,
-     "mechanics": false,
-     "automated_validation": false,
-     "artwork": false,
-     "effects_audio": false,
-     "unlock_assigned": true,
-     "integrated": false
-    }
-   },
-   "design": {
-    "trigger": "On the ball's first direct contact with a standing pin in its roll, every other standing pin whose centre lies within 0.35 m of that pin receives one horizontal impulse of 0.9 N·s directed away from it. Once per roll. Pins it moves count for this roll through the existing impulse attribution, one credit per pin. Radius and impulse are provisional (E24).",
-    "primitives": [
-     "physics.impact_burst"
-    ],
-    "pool": "Shop Equipment slot; initial pool from Division 1.",
-    "presentation_needs": "While armed, show the 0.35 m burst radius on the pin deck. The burst reads as a ring that does not hide pins; reduced motion shows a static ring.",
-    "asset_ids": {
-     "icon": "icon.ball.spark",
-     "card": "card.ball.spark",
-     "in_play": "in_play.ball.spark",
-     "rarity_treatment": "rarity_treatment.ball.spark",
-     "activation": "activation.ball.spark",
-     "sound": "sound.ball.spark",
-     "reduced_motion": "reduced_motion.ball.spark"
-    }
-   }
-  },
   {
    "item": {
     "id": "pin.fuse",
@@ -324,6 +260,27 @@
      "activation": "activation.ball.splitter",
      "sound": "sound.ball.splitter",
      "reduced_motion": "reduced_motion.ball.splitter"
+    }
+   }
+  },
+  {
+   "id": "ball.spark",
+   "landed_in": "E18-C45",
+   "design": {
+    "trigger": "On the ball's first direct contact with a standing pin in its roll, every other standing pin whose centre lies within 0.35 m of that pin receives one horizontal impulse of 0.9 N·s directed away from it. Once per roll. Each pin the burst knocks down names it (cause blast), and so do the pins they topple. Radius and impulse are provisional (E24).",
+    "primitives": [
+     "physics.impact_burst"
+    ],
+    "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League. Landed by E18-C45 beside batch E17-D37 (W20-8).",
+    "presentation_needs": "While armed, show the 0.35 m burst radius on the pin deck. The burst reads as a ring that does not hide pins; reduced motion shows a static ring.",
+    "asset_ids": {
+     "icon": "icon.ball.spark",
+     "card": "card.ball.spark",
+     "in_play": "in_play.ball.spark",
+     "rarity_treatment": "rarity_treatment.ball.spark",
+     "activation": "activation.ball.spark",
+     "sound": "sound.ball.spark",
+     "reduced_motion": "reduced_motion.ball.spark"
     }
    }
   }
