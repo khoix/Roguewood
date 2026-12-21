@@ -1,9 +1,10 @@
 extends "res://tests/scoring_journey.gd"
 ## ASTRA-WORLD: play a circuit through the practice lane, with a mid-spare resume and
 ## Astra's target 8 corner case: a nine-pin leave, then a second ball along the left
-## edge that takes out the 7 pin, so the board closes in 32 throws. That ball stays on
-## the lane under either gutter line; physics_test's whole-ball checks are the ones
-## that need ASTRA-GUTTER.
+## edge that takes out the 7 pin. A gutter ball between them shows the rack carries
+## with no roll cap (owner, 2026-12-21), so the board closes in 33 throws. The corner
+## ball stays on the lane under either gutter line; physics_test's whole-ball checks
+## are the ones that need ASTRA-GUTTER.
 const LINES := [[0.10,0.0,0.7],[-0.2,0.0,0.7],[-0.5,0.0,0.7],[-0.6,0.0,0.7],[-0.45,0.0,0.7],
 	[-0.8,0.0,0.7],[-0.75,0.0,0.7],[-0.7,0.0,0.7],[-0.48,2.25,0.6],[0.3,1.0,0.7]]
 
@@ -65,7 +66,7 @@ func _run() -> void:
 		_check(button.text != "Top 10", "No Top 10 yet (it comes with W20-17)")
 	await _play()
 	await _both("opening")
-	var expected := 32
+	var expected := 33
 	for n in range(1,23):
 		var leave := n if n < 10 else (20-n if n>10 and n<20 else 0)
 		if n == 21: await _both("bull")
@@ -80,7 +81,13 @@ func _run() -> void:
 			await _focus_accept(scene.puzzle_select)
 			await _wait_for(func(): return scene.puzzle_menu != null,"Resume target 8")
 			await _play()
-			_check(lab.world.target == 8 and lab.rack == saved and lab.roll_index == 2,"Resume optional second ball")
+			_check(lab.world.target == 8 and lab.rack == saved and lab.roll_index == 2,"Resume the carried rack")
+			# Owner, 2026-12-21: no roll cap. A gutter ball keeps the nine and the
+			# same rack comes back for a third roll.
+			if not await _bowl([-1.0,-3.0,0.7],9):
+				quit(1)
+				return
+			_check(lab.world.target == 8 and lab.world.pending_pins == 9 and lab.roll_index == 2 and lab.history.back().knockdown_log.gutter, "A third roll on the same rack")
 			line = [-0.78,-0.25,0.7]
 		if not await _bowl(line,leave):
 			quit(1)
