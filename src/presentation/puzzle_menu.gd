@@ -142,6 +142,7 @@ func palette() -> Dictionary:
 
 ## A page: "types", "lms", "pattern", "world" or "build" (open_build).
 func open(next: String) -> void:
+	if body.resized.is_connected(_balance_world): body.resized.disconnect(_balance_world)
 	page = next
 	selected = {}
 	tiles.clear()
@@ -603,6 +604,7 @@ func _fit() -> void:
 		button.custom_minimum_size = Vector2(0, 56 * _k * (0.8 if wide else 1.0))
 		button.add_theme_font_size_override("font_size", int(24 * _k * (0.85 if wide else 1.0)))
 	body.vertical = not wide
+	if page == "world": _balance_world.call_deferred()
 	if tiles_box == null: return
 	if page == "types":
 		(tiles_box as BoxContainer).vertical = not wide
@@ -782,15 +784,23 @@ func _world_page() -> void:
 	caption.text = "Fewest throws wins · A perfect game takes 31"
 	tiles_box = null
 	var dial := Dial.new()
+	dial.name = "WorldDial"
 	dial.game = circuit
 	dial.dial_only = true
 	dial.size_flags_horizontal = SIZE_EXPAND_FILL
-	dial.size_flags_vertical = SIZE_EXPAND_FILL
 	body.add_child(dial)
+	var above := Control.new() # portrait: the space between the board and the rules
+	above.name = "WorldAbove"
+	body.add_child(above)
 	detail = VBoxContainer.new()
 	detail.alignment = BoxContainer.ALIGNMENT_CENTER
 	detail.size_flags_horizontal = SIZE_EXPAND_FILL
 	body.add_child(detail)
+	var below := Control.new() # portrait: the space between the rules and the buttons
+	below.name = "WorldBelow"
+	body.add_child(below)
+	body.resized.connect(_balance_world, CONNECT_DEFERRED)
+	_balance_world.call_deferred()
 	var ink: Color = palette().ink
 	detail.add_theme_constant_override("separation", 6)
 	for rule in [["1–9","Leave that many standing"],["10","Strike"],["11–19","Leave 9 to 1, then clear them"],["20","Strike"],["Bulls","Two strikes in a row"]]:
@@ -804,14 +814,63 @@ func _world_page() -> void:
 		instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		instruction.size_flags_horizontal = SIZE_EXPAND_FILL
 		instruction.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var progress_line := _label(detail, "Progress", 18, palette().edge)
-	progress_line.text = "No roll cap · Too many down resets the rack"
-	if circuit.best: progress_line.text += "\nBest · %d throws" % circuit.best
-	progress_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if circuit.best: # owner, 2026-12-21: no "no roll cap" notice; the best alone
+		var progress_line := _label(detail, "Progress", 18, palette().edge)
+		progress_line.text = "Best · %d throws" % circuit.best
 	# The footer's action, beside Back, as on the other challenge pages.
 	play_button = action_button
 	play_button.name = "PlayWorld"
 	play_button.text = "Play"
 	if circuit.finished(): play_button.text = "View Results"
-	elif not circuit.trace.is_empty(): play_button.text = "Resume · " + circuit.label()
+	elif not circuit.trace.is_empty(): play_button.text = "Resume" # equal halves with Back; the board shows the target
 	play_button.grab_focus.call_deferred()
+
+## Owner, 2026-12-21: "Equal the padding space above and below the instructions so
+## they aren't too close to the buttons." In portrait the board takes what the rules
+## leave, and the gap from the board's rim to the rules matches the gap from the
+## rules to the footer's band. In landscape the board and the rules sit side by side.
+func world_gaps() -> Vector2:
+	var dial: Control = body.get_node_or_null("WorldDial")
+	if dial == null or detail == null: return Vector2.ZERO
+	var r := dial.get_global_rect()
+	var rim := r.get_center().y + minf(r.size.x, r.size.y) * 0.49
+	var rules := detail.get_global_rect()
+	var band := back_button.get_global_rect().position.y - 10.0
+	return Vector2(rules.position.y - rim, band - rules.end.y)
+
+func _balance_world() -> void:
+	var dial: Control = body.get_node_or_null("WorldDial")
+	if dial == null or detail == null: return
+	var above: Control = body.get_node("WorldAbove")
+	var below: Control = body.get_node("WorldBelow")
+	var wide := size.x > size.y
+	above.visible = not wide
+	below.visible = not wide
+	if wide:
+		dial.custom_minimum_size = Vector2.ZERO
+		dial.size_flags_vertical = SIZE_EXPAND_FILL
+		detail.size_flags_vertical = SIZE_EXPAND_FILL
+		return
+	detail.size_flags_vertical = SIZE_SHRINK_BEGIN
+	dial.size_flags_vertical = SIZE_SHRINK_BEGIN
+	below.size_flags_vertical = SIZE_EXPAND_FILL
+	var sep := float(body.get_theme_constant("separation"))
+	var column: VBoxContainer = body.get_parent()
+	var to_band := float(column.get_theme_constant("separation")) - 10.0 # body's end to the band
+	var room := body.size.y - detail.get_combined_minimum_size().y - 4.0 * sep
+	var side := clampf(minf(body.size.x, room - 2.0 * 16.0 * _k), 60.0, body.size.x)
+	dial.custom_minimum_size = Vector2(0, side)
+	var slack := (side - minf(body.size.x, side) * 0.98) / 2.0 # inside the board's square
+	# rim gap = slack + 2 sep + above; footer gap = sep + below + to_band
+	above.custom_minimum_size.y = maxf(0.0, (room - side + to_band - slack) / 2.0)
+	if is_inside_tree() and not get_tree().process_frame.is_connected(_settle_world):
+		get_tree().process_frame.connect(_settle_world, CONNECT_ONE_SHOT)
+
+## After the containers sort: split whatever the estimate missed between the gaps.
+func _settle_world() -> void:
+	var above: Control = body.get_node_or_null("WorldAbove")
+	if above == null or not above.visible: return
+	var gaps := world_gaps()
+	if absf(gaps.y - gaps.x) > 1.0:
+		above.custom_minimum_size.y = maxf(0.0, above.custom_minimum_size.y + (gaps.y - gaps.x) / 2.0)
+

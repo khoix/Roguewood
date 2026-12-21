@@ -55,6 +55,9 @@ const Circuit = preload("res://src/rules/around_world.gd")
 const Dial = preload("res://src/presentation/world_board.gd")
 var world: Circuit
 var world_board: Dial
+const WORLD_DART = preload("res://assets/audio/world_dart.wav")
+var world_hit := 0 # the number just cleared, for the dart
+var world_darts := 0 # darts thrown (tests)
 const AnchorPuzzle = preload("res://src/presentation/anchor_puzzle.gd")
 const MatchPanels = preload("res://src/presentation/match_panels.gd")
 const SettingsPanel = preload("res://src/presentation/throw_settings_panel.gd")
@@ -1475,7 +1478,10 @@ func _cancel(reason: String) -> void:
 
 func _on_roll_finished(report: Dictionary) -> void:
 	frame_reports.append(report)
-	if world != null: world.settle(report.rack_after)
+	if world != null:
+		var before := world.target
+		world.settle(report.rack_after)
+		world_hit = before if world.target > before else 0 # ASTRA-WORLD-3: the dart flies on the next aim
 	if report.has("ghost_path"): # E18-C34: the next roll's Ghost Line
 		ghost_path = report.ghost_path.duplicate()
 	history.append(report)
@@ -1529,6 +1535,7 @@ func _advance() -> void:
 			_advance_frame()
 			equipment.start_frame()
 		_new_roll()
+		if world_hit: _world_dart(world_board)
 		return
 	var report: Dictionary = frame_reports[-1]
 	# W20-23: Pattern Recognition judges every roll. A pattern pin down breaks the try,
@@ -3990,6 +3997,7 @@ func _world_result() -> void:
 	dial.game = world
 	dial.custom_minimum_size.y = 188
 	sheet.rows.add_child(dial)
+	if world_hit: _world_dart(dial) # the inner bull closes the board
 	# Owner, 2026-12-21: puzzle buttons are standardized. The pair sits on the
 	# bottom action row, equal halves, as Retry and Next after a puzzle try.
 	var row := HBoxContainer.new()
@@ -4010,3 +4018,12 @@ func _world_result() -> void:
 	sheet.resized.connect(place)
 	place.call_deferred()
 	row.get_child(0).grab_focus.call_deferred()
+
+## ASTRA-WORLD-3: a dart into the number just cleared, with its sound.
+func _world_dart(board: Dial) -> void:
+	var reduced := bool(settings.get("reduced_motion", false))
+	board.throw_dart(world_hit, reduced)
+	world_hit = 0
+	world_darts += 1
+	if motion != null and motion.sound != null: motion.sound.cue("world.dart", WORLD_DART, 2)
+

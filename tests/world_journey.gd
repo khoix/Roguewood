@@ -62,6 +62,13 @@ func _run() -> void:
 	await _both("types")
 	await _tap(scene.puzzle_menu.tiles_box.get_node("Type_world"))
 	await _both("rules")
+	root.size = PORTRAIT
+	for i in 8: await process_frame
+	var gaps: Vector2 = scene.puzzle_menu.world_gaps()
+	print("WORLD gaps ", gaps)
+	_check(gaps.x > 8.0 and absf(gaps.x - gaps.y) <= 2.0, "Equal space above and below the rules (owner, 2026-12-21): %s" % gaps)
+	for label in scene.puzzle_menu.find_children("*", "Label", true, false):
+		_check(not "roll cap" in label.text.to_lower(), "No roll cap notice on the rules page (owner, 2026-12-21)")
 	for button in scene.puzzle_menu.find_children("*", "Button", true, false):
 		_check(button.text != "Top 10", "No Top 10 yet (it comes with W20-17)")
 	await _play()
@@ -100,12 +107,17 @@ func _run() -> void:
 				await _focus_accept(scene.puzzle_select)
 				await _wait_for(func(): return scene.puzzle_menu != null,"resume selector")
 				await _both("resume")
+				var menu = scene.puzzle_menu
+				_check(menu.play_button.text == "Resume" and absf(menu.back_button.size.x - menu.play_button.size.x) <= 1.0, "Back and Resume in equal halves")
 				await _play()
 				_check(lab.rack==rack and lab.roll_index==2 and lab.world.trace.length()==expected-20,"Resume exact leave")
 			if not await _bowl([-0.1,0.0,0.7] if leave==3 else LINES[0],0):
 				quit(1)
 				return
 		_check(lab.world.target==n+1,"Target advances")
+		if n == 1: # ASTRA-WORLD-3: a dart into the 1, with its sound
+			_check(lab.world_board.dart_number == 1 and lab.world_darts == 1, "A dart flies into the number just cleared")
+			await _both("dart")
 	await _both("finish")
 	_check(lab.world.finished() and lab.world.best==expected,"Expected throw count")
 	_check(lab.banner_words().get("subtitle") == "Board closed", "The sign follows the board to its close")
