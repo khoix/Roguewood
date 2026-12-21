@@ -73,6 +73,19 @@ static func run() -> Array[String]:
 	if CareerProfile.normalized(career).puzzles != career.puzzles:
 		failures.append("W20-20: normalized() keeps the medals")
 	failures.append_array(_patterns(data, catalogue))
+	# Owner's play notes, 2026-12-21: a finished puzzle's Next. The next spot (10 back
+	# to 1); the next open pattern, in the menu's order, skipping locked ones.
+	var nexts := {
+		"puzzle.lms.4": Puzzles.next_id(Puzzles.find("puzzle.lms.4"), catalogue, []),
+		"puzzle.lms.10": Puzzles.next_id(first, catalogue, []),
+		"puzzle.pattern.diamond": Puzzles.next_id(Puzzles.find("puzzle.pattern.diamond"), catalogue, []),
+	}
+	if nexts != {"puzzle.lms.4": "puzzle.lms.5", "puzzle.lms.10": "puzzle.lms.1", "puzzle.pattern.diamond": "puzzle.pattern.center_line"}:
+		failures.append("Play notes: Next goes to the next spot or pattern (%s)" % str(nexts))
+	var open_patterns: Array = all.filter(func(p): return p.family == "pattern" and Puzzles.locked_pins(p, catalogue, []).is_empty())
+	var last_open: Dictionary = open_patterns[-1]
+	if open_patterns.size() == all.filter(func(p): return p.family == "pattern").size() or Puzzles.next_id(last_open, catalogue, []) != open_patterns[0].id:
+		failures.append("Play notes: Next from the last open pattern wraps to the first, past the locked ones (%s)" % last_open.id)
 	return failures
 
 ## W20-23..25 (owner, 2026-12-19: "make it playable now"): Pattern Recognition's

@@ -85,7 +85,7 @@ func _pick_spot(spot: int) -> void:
 		_check(not menu.play_button.disabled and menu.play_button.text == "Play" and menu.selected.name == "Front Pair", "W20-24: the first pattern is open to play (%s)" % menu.play_button.text)
 		menu.tiles.filter(func(t): return t.get_meta("entry").name == "Left Diamond")[0].grab_focus()
 		await process_frame
-		_check(menu.selected.name == "Left Diamond" and menu.detail.get_node("Locked").text.begins_with("Locked") and menu.play_button.disabled, "W20-22: a locked pattern says so, not which pin, and cannot be played")
+		_check(menu.selected.name == "Left Diamond" and menu.detail.find_child("Locked", true, false).text.begins_with("Locked") and menu.play_button.disabled, "W20-22: a locked pattern says so, not which pin, and cannot be played")
 		await _capture_both("picker_patterns")
 		await _action("ui_cancel")
 		_check(menu.page == "types" and (not is_instance_valid(pattern) or pattern.is_queued_for_deletion()) and menu.tiles_box.get_node("Type_pattern").has_focus(), "W20-22: Back returns to the types, on the one left")
@@ -100,8 +100,9 @@ func _pick_spot(spot: int) -> void:
 	var tile: Button = menu.tiles_box.find_child("Spot%d" % spot, true, false)
 	tile.grab_focus()
 	await process_frame
-	_check(menu.selected.puzzle.id == "puzzle.lms.%d" % spot and menu.detail.get_node("Name").text == "Spot %d" % spot
-		and menu.detail.get_node("Medals").get_child_count() >= 3, "W20-22: a spot shows its medals beside the rack")
+	_check(menu.selected.puzzle.id == "puzzle.lms.%d" % spot and menu.detail.find_child("Name", true, false).text == "Spot %d" % spot
+		and menu.detail.find_child("Medals", true, false).get_child_count() >= 3, "W20-22: a spot shows its medals beside the rack")
+	await _footer_row("the Last Man Standing page")
 	if not _menu_seen_loading: await _capture_both("picker_spots")
 	await _tap(tile) # owner, 2026-12-19: a tap only selects, even on the chosen spot
 	await _focus_accept(tile)
@@ -111,6 +112,18 @@ func _pick_spot(spot: int) -> void:
 	await _focus_accept(menu.play_button)
 	await _wait_for(func(): return scene.puzzle_menu == null and scene.loading_shown(), "Play opens the loading screen")
 	_check(scene.content.puzzle.id == "puzzle.lms.%d" % spot, "W20-22: the spot picked is the puzzle played")
+
+## Owner's play notes, 2026-12-21: Back and the action (Play or Start) share the
+## bottom row, equal in width, spanning the screen (inside its margins).
+func _footer_row(where: String) -> void:
+	var menu = scene.puzzle_menu
+	for i in 2: await process_frame
+	var back: Rect2 = menu.back_button.get_global_rect()
+	var action: Rect2 = menu.action_button.get_global_rect()
+	var screen: Rect2 = menu.get_global_rect()
+	_check(menu.action_button.visible and absf(back.position.y - action.position.y) < 1.0 and absf(back.size.x - action.size.x) < 2.0
+		and back.position.x < action.position.x and back.position.x - screen.position.x < 40.0 and screen.end.x - action.end.x < 40.0
+		and screen.end.y - back.end.y < 40.0, "Play notes: on %s, Back and %s share the bottom row, equal and full width (%s, %s in %s)" % [where, menu.action_button.text, str(back), str(action), str(screen)])
 
 func _capture_both(label: String) -> void:
 	for i in 4: await process_frame
@@ -182,6 +195,8 @@ func _run() -> void:
 		and loadout.charms == ["charm.lone_survivor"], "fixed House loadout")
 	_check(lab.hud.title_label.text in ["Last Man Standing · Spot 10", "Spot 10"], "W20-22: the bar names the challenge (%s)" % lab.hud.title_label.text)
 	_check(scene.retry_button.visible and scene.menu_button.visible, "W20-22: Retry sits beside the menu in a puzzle")
+	var spot10: Array = ["HouseTitle", "DivisionTitle"].map(func(n): return lab.league_theme.environment.find_child(n, false, false).text)
+	_check(spot10 == ["LAST MAN STANDING", "SPOT 10"], "Play notes: the lane's sign names the puzzle, not the League (%s)" % str(spot10))
 	await _show("puzzle", PORTRAIT)
 	await _show("puzzle_phone", Vector2i(390, 844)) # the owner's phone, where Retry covered the score
 	await _show("puzzle_wide", LANDSCAPE)
@@ -216,7 +231,7 @@ func _run() -> void:
 	if not await _wait_for(func(): return lab.state == "frame_done", "strike finishes", ROLL_FRAMES):
 		quit(1)
 		return
-	_check(lab.puzzle.best == 600 and lab.next_rack.text == "Try Again" and lab.puzzle.hint_button.visible
+	_check(lab.puzzle.best == 600 and lab.next_rack.text == "Retry" and lab.next_puzzle.visible and lab.puzzle.hint_button.visible
 		and not lab.puzzle.hint.visible and not scene.career.get("puzzles", {}).has("puzzle.lms.10"), "a Clean strike falls short and offers a hint (and no medal)")
 	await _show("short_wide", LANDSCAPE)
 	await _show("short", PORTRAIT)
@@ -255,6 +270,7 @@ func _run() -> void:
 	await _show("solved", PORTRAIT)
 	_check(lab.panels.slip_total.text == "1200", "the slip excludes points from the previous try")
 	await _show("solved_wide", LANDSCAPE)
+	await _show("solved_phone", Vector2i(390, 844))
 	# W20-22 play notes (owner: "There no menu option to go back to the puzzle
 	# selection"): the menu's Puzzle Select reopens the puzzles, on Spot 10's page.
 	root.size = PORTRAIT
@@ -265,6 +281,31 @@ func _run() -> void:
 	_check(scene.screen == "menu" and scene.lab == null and menu.page == "lms" and menu.selected.get("puzzle", {}).get("id") == "puzzle.lms.10"
 		and menu.tiles_box.find_child("Spot10", true, false).has_focus(), "W20-22: Puzzle Select leaves the puzzle for Last Man Standing, Spot 10 chosen")
 	await _capture("puzzle_select")
+	# Next (owner's play notes, 2026-12-21): Spot 10's next is Spot 1, started at once.
+	await _focus_accept(menu.action_button)
+	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim" and scene.lab.content.puzzle.id == "puzzle.lms.10", "Spot 10 again", 600)
+	lab = scene.lab
+	lab.trial_log_path = ""
+	await _throw(0.10, 0.0, 0.7)
+	await _wait_for(func(): return lab.state == "frame_done", "a strike on Spot 10", ROLL_FRAMES)
+	var a: Rect2 = lab.next_rack.get_global_rect()
+	var b: Rect2 = lab.next_puzzle.get_global_rect()
+	_check(lab.next_puzzle.visible and absf(a.position.y - b.position.y) < 1.0 and absf(a.size.x - b.size.x) < 1.0 and a.end.x < b.position.x,
+		"Play notes: Retry and Next share a row, equal halves (%s, %s)" % [str(a), str(b)])
+	var was := lab.get_instance_id()
+	await _focus_accept(lab.next_puzzle)
+	await _wait_for(func(): return scene.lab != null and scene.lab.get_instance_id() != was and scene.lab.state == "aim", "Next starts Spot 1")
+	lab = scene.lab
+	lab.trial_log_path = ""
+	var sign: Array = ["HouseTitle", "DivisionTitle"].map(func(n): return lab.league_theme.environment.find_child(n, false, false).text)
+	_check(sign == ["LAST MAN STANDING", "SPOT 1"], "Play notes: the lane's sign follows Next to Spot 1 (%s)" % str(sign))
+	_check(lab.content.puzzle.id == "puzzle.lms.1" and not scene.loading_shown() and lab.match_number == 1 and lab.roll_index == 1,
+		"Play notes: Next on Spot 10 starts Spot 1 at once, no loading screen (%s)" % lab.content.puzzle.id)
+	await _focus_accept(scene.menu_button)
+	await _focus_accept(scene.puzzle_select)
+	await _wait_for(func(): return scene.puzzle_menu != null and scene.puzzle_menu.is_visible_in_tree(), "back to the puzzles")
+	menu = scene.puzzle_menu
+	for i in 3: await process_frame
 	await _action("ui_cancel")
 	await _action("ui_cancel")
 	await _wait_for(func(): return scene.puzzle_menu == null, "Back twice closes the puzzles")
@@ -278,6 +319,8 @@ func _run() -> void:
 	lab = scene.lab
 	_check(lab.puzzle == null and lab.run.loadout().pins.values().count("pin.wood") == 10
 		and lab.run.charms.is_empty() and lab.division.frames_left() == 10, "ordinary Practice stays unchanged")
+	sign = ["HouseTitle", "DivisionTitle"].map(func(n): return lab.league_theme.environment.find_child(n, false, false).text)
+	_check(sign == ["PRACTICE", "GAME 01"], "Play notes: Practice's sign names Practice, not the League (%s)" % str(sign))
 	await _leave()
 	_check(scene.on_puzzle_card() and not scene.continue_button.visible, "W19-13h: back on the board, the puzzle's card is still in the middle")
 	scene.carousel.grab_focus()

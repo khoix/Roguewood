@@ -490,7 +490,7 @@ func start_practice() -> void:
 ## starts it again at once, with no loading screen.
 ## W20-24: a pattern puzzle plays on the rack the player built (spot -> pin id); an
 ## unbuilt one on its recorded solution's rack.
-func start_puzzle(puzzle_id: String = Puzzles.FIRST, built: Dictionary = {}) -> void:
+func start_puzzle(puzzle_id: String = Puzzles.FIRST, built: Dictionary = {}, quick: bool = false) -> void:
 	var puzzle := Puzzles.find(puzzle_id)
 	if puzzle.is_empty():
 		push_error("Unknown puzzle: " + puzzle_id)
@@ -501,6 +501,7 @@ func start_puzzle(puzzle_id: String = Puzzles.FIRST, built: Dictionary = {}) -> 
 	content.puzzle = puzzle
 	content.kits[0].pins = Puzzles.built_pins(built) if Puzzles.is_pattern(puzzle) and not built.is_empty() else Puzzles.pins(puzzle)
 	content.divisions[0].frames_per_match = int(puzzle.frames)
+	if quick: content.puzzle_started = true # from a puzzle's Next: no loading screen, as Retry
 	_begin_attempt(1)
 
 ## W20-20: a solved puzzle's medal and score, kept in the Career (so Export Player
@@ -1357,6 +1358,7 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 		lab.restore_from = {}
 	lab.attempt_finished.connect(func(outcome): session.outcome = outcome)
 	lab.retry_requested.connect(func(): _begin_attempt(int(session.attempt) + 1), CONNECT_DEFERRED)
+	lab.next_puzzle_requested.connect(next_puzzle, CONNECT_DEFERRED) # owner's play notes, 2026-12-21
 	lab.menu_requested.connect(func(): exit_to_clubhouse(true), CONNECT_DEFERRED) # the result sheet (UI-46: it fades)
 	lab.frame_scored.connect(_on_frame_scored)
 	if lab.content.has("puzzle_record"):
@@ -1425,6 +1427,25 @@ func back_to_puzzle_select() -> void:
 	puzzle_menu.open("lms" if family == "last_man_standing" else "pattern" if family == "pattern" else "types")
 	for tile in puzzle_menu.tiles:
 		if tile.get_meta("entry").get("puzzle", {}).get("id", "") == spot: tile.grab_focus()
+
+## Owner's play notes, 2026-12-21: a finished puzzle's Next. The next Last Man
+## Standing spot starts at once; the next pattern opens its rack builder (its rack
+## must be built first).
+func next_puzzle() -> void:
+	if lab == null or not content.has("puzzle_record"): return
+	var puzzle: Dictionary = content.get("puzzle", {})
+	var next := Puzzles.next_id(puzzle, content.catalogue, career.get("unlocked", []))
+	if next.is_empty(): return
+	close_menu()
+	if not Puzzles.is_pattern(puzzle):
+		start_puzzle(next, {}, true)
+		return
+	exit_to_clubhouse()
+	_show_puzzle_menu()
+	puzzle_menu.open("pattern")
+	for tile in puzzle_menu.tiles:
+		if tile.get_meta("entry").get("puzzle", {}).get("id", "") == next: tile.grab_focus()
+	puzzle_menu.open_build(Puzzles.find(next))
 
 func _close_puzzle_menu() -> void:
 	if puzzle_menu != null and is_instance_valid(puzzle_menu): puzzle_menu.queue_free()

@@ -98,6 +98,20 @@ static func built_pins(built: Dictionary) -> Array:
 		out.append(String(built.get(str(spot), built.get(spot, "pin.wood"))))
 	return out
 
+## Owner's play notes, 2026-12-21: a finished puzzle's Next. Last Man Standing goes
+## to the next spot (10 back to 1); Pattern Recognition to the next open pattern in
+## the menu's order (easiest first), wrapping. "" when there is no other to go to.
+static func next_id(puzzle: Dictionary, catalogue: Dictionary, gates: Array, path: String = PATH) -> String:
+	var family := String(puzzle.get("family", ""))
+	var list: Array = load_all(path).filter(func(p): return p.family == family and locked_pins(p, catalogue, gates).is_empty())
+	if family == "last_man_standing":
+		list.sort_custom(func(a, b): return int(a.pattern[0]) < int(b.pattern[0]))
+	var at := -1
+	for i in list.size():
+		if list[i].id == puzzle.get("id", ""): at = i
+	if list.is_empty() or (list.size() == 1 and at == 0): return ""
+	return String(list[(at + 1) % list.size()].id)
+
 static func rank(medal_name: String) -> int:
 	return MEDALS.find(medal_name)
 

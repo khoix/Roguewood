@@ -129,10 +129,10 @@ JOURNEYS = {
                  tuple(name + suffix for name in ("club", "card_locked", "card", "card_resume", "session_menu", "game_settings", "locked", "kits", "opening", "pit_choice", "pit", "pit_pins", "checkpoint", "inspect", "routes", "tour_shop", "resume", "tour_end", "late_routes") for suffix in ("", "_wide")), 600, ["--fixed-fps", "60"]),
     # W19-13e (Astra's P2, review item 7): Leave One Standing, the Clubhouse puzzle.
     "JPUZZLE": ("res://tests/anchor_puzzle_journey.gd", "ROGUEWOOD_JPUZZLE_OK", "artifacts/anchor-puzzle",
-                ("puzzle_card", "puzzle_card_wide", "puzzle_loading", "puzzle_loading_wide", "puzzle", "puzzle_wide", "puzzle_menu", "puzzle_menu_wide", "puzzle_menu_settings", "puzzle_menu_settings_wide", "short", "short_wide", "hint_wide", "hint", "leave", "solved", "solved_wide"), 600, ["--fixed-fps", "60"]),
+                ("puzzle_card", "puzzle_card_wide", "puzzle_loading", "puzzle_loading_wide", "puzzle", "puzzle_wide", "puzzle_menu", "puzzle_menu_wide", "puzzle_menu_settings", "puzzle_menu_settings_wide", "short", "short_wide", "hint_wide", "hint", "leave", "solved", "solved_wide", "solved_phone"), 600, ["--fixed-fps", "60"]),
     # W20-23..25: Pattern Recognition, from the pattern page and rack builder to a solve.
     "JPATTERN": ("res://tests/pattern_journey.gd", "ROGUEWOOD_JPATTERN_OK", "artifacts/pattern-puzzle",
-                 ("pattern_list", "pattern_list_wide", "build_empty", "build_empty_wide", "build_full", "build_full_wide", "pattern_aim", "pattern_aim_phone", "pattern_aim_wide",
+                 ("pattern_list", "pattern_list_wide", "pattern_list_phone", "build_empty", "build_empty_wide", "build_full", "build_full_wide", "pattern_aim", "pattern_aim_phone", "pattern_aim_wide",
                   "pattern_roll2", "pattern_solved", "pattern_solved_wide", "pattern_broken", "pattern_broken_wide", "pattern_frame2", "puzzle_select_pattern"), 900, ["--fixed-fps", "60"]),
     "J02": ("res://tests/throw_journey.gd", "ROGUEWOOD_J02_OK", "artifacts/e04",
             ("aim", "cancelled", "rolling", "roll1", "roll2_aim", "frame", "gutter", "target", "magnifier", "curve_right_hold",
