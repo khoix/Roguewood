@@ -10,6 +10,76 @@ const TEAL := Color("46c6b1")
 const RED := Color("a03e4d")
 var game
 var dial_only := false
+## ASTRA-WORLD-3 (owner, 2026-12-21: "Maybe animate a dart hitting the dart board,
+## including the sound, when the player achieves the target."): a dart flies into the
+## number just cleared (the bull for the bulls), lands at FLIGHT, which is where
+## world_dart.wav (tools/author_world_sounds.py) hits, wobbles, then fades.
+const FLIGHT := 0.24
+const HOLD := 1.1
+const FADE := 0.35
+var dart_number := 0 # the number the dart is in, 0 for none
+var dart_clock := 0.0
+var dart_reduced := false
+var _disc := Rect2()
+
+## Throw a dart at `number` (1–20, 21 the outer bull, 22 the inner). Reduced motion:
+## it is already there.
+func throw_dart(number: int, reduced := false) -> void:
+	dart_number = number
+	dart_reduced = reduced
+	dart_clock = FLIGHT if reduced else 0.0
+	set_process(true)
+	queue_redraw()
+
+func _ready() -> void:
+	set_process(false)
+
+func _process(delta: float) -> void:
+	dart_clock += delta
+	if dart_clock >= FLIGHT + HOLD + FADE:
+		dart_number = 0
+		set_process(false)
+	queue_redraw()
+
+## Where a dart lands on a board drawn in `area`.
+static func dart_spot(area: Rect2, number: int) -> Vector2:
+	var r := minf(area.size.x, area.size.y) * 0.49
+	var c := area.get_center()
+	if number >= 22: return c
+	if number == 21: return c + Vector2.from_angle(-PI * 0.3) * r * 0.11
+	var i := ORDER.find(number)
+	return c + Vector2.from_angle(-PI/2 + TAU / 20 * i) * r * 0.625
+
+func _draw_dart(area: Rect2) -> void:
+	if dart_number == 0: return
+	var r := minf(area.size.x, area.size.y) * 0.49
+	var hit := dart_spot(area, dart_number)
+	var from := hit + Vector2(r * 1.5, -r * 1.3)
+	var along := (hit - from).normalized()
+	var tip := hit
+	var grow := 1.0
+	var alpha := 1.0
+	if dart_clock < FLIGHT:
+		var u := dart_clock / FLIGHT
+		u = u * u # it speeds up into the board
+		tip = from.lerp(hit, u)
+		grow = lerpf(1.7, 1.0, u)
+	else:
+		var after := dart_clock - FLIGHT
+		if not dart_reduced: along = along.rotated(sin(after * 42.0) * exp(-after * 7.0) * 0.12)
+		alpha = clampf(1.0 - (after - HOLD) / FADE, 0.0, 1.0)
+	var length := r * 0.62 * grow
+	var w := maxf(2.0, r * 0.036) * grow
+	var tail := tip - along * length
+	var side := along.orthogonal()
+	draw_line(tip, tip - along * length * 0.2, Color(Color("d8dde2"), alpha), w * 0.6, true) # the steel point
+	draw_line(tip - along * length * 0.2, tip - along * length * 0.55, Color(GOLD, alpha), w * 1.6, true) # the barrel
+	draw_line(tip - along * length * 0.55, tail, Color(Color("2b2b33"), alpha), w * 0.7, true) # the shaft
+	for flank in [-1.0, 1.0]: # the flights
+		draw_colored_polygon(PackedVector2Array([tail + along * length * 0.28, tail, tail + side * flank * length * 0.2 - along * length * 0.04]), Color(RED if flank < 0 else Color("dc8136"), alpha))
+	if dart_clock >= FLIGHT and dart_clock < FLIGHT + 0.18 and not dart_reduced: # a small burst where it lands
+		var k := (dart_clock - FLIGHT) / 0.18
+		draw_arc(hit, r * (0.05 + 0.12 * k), 0, TAU, 20, Color(GOLD, 0.8 * (1.0 - k)), maxf(1.0, r * 0.015), true)
 
 static func dial(canvas: Control, area: Rect2, target: int) -> void:
 	var r := minf(area.size.x, area.size.y) * 0.49
@@ -61,7 +131,9 @@ func _line(box: Rect2, value: String, y: float, fs: int, color: Color) -> void:
 func _draw() -> void:
 	if game == null: return
 	if dial_only:
-		dial(self, Rect2(Vector2.ZERO,size),game.target)
+		_disc = Rect2(Vector2.ZERO,size)
+		dial(self, _disc,game.target)
+		_draw_dart(_disc)
 		return
 	var area := Rect2(Vector2.ZERO,size)
 	draw_style_box(Ui.frame("menu",14,12),area)
@@ -78,13 +150,14 @@ func _draw() -> void:
 		area.position.x += side+8
 		area.size.x -= side+8
 	dial(self,disc,game.target)
+	_disc = disc
 	var plate := Rect2(area.get_center()-Vector2(78,78),Vector2(156,40))
 	draw_style_box(Score.plate_style(),plate)
 	_line(area,game.label(),-50,23,Ui.INK)
 	_line(area,game.objective(),-8,32,Ui.IVORY)
 	var detail := "One roll"
 	if game.converting:
-		detail = "Same rack · No roll cap"
+		detail = "Same rack · %d left" % game.pending_pins
 	elif game.target < 10 or game.target in range(11,20):
 		if game.pending_pins: detail = "Same rack · %d standing" % game.pending_pins
 		else: detail = "Roll on · Too many down resets" if game.target < 10 else "Then clear them"
@@ -93,3 +166,4 @@ func _draw() -> void:
 	_line(area,detail,19,19,Ui.SEA_GLASS)
 	draw_style_box(Score.inset_style(4),Rect2(area.position.x,area.get_center().y+33,area.size.x,39))
 	_line(area.grow(-7),game.feedback if game.feedback else "Perfect game · 31 throws",58,19,GOLD)
+	_draw_dart(_disc) # over the text, as it flies in from the right
