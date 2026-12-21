@@ -3,10 +3,14 @@ extends RefCounted
 ## One symbol per settled throw, including gutters (A = ten standing).
 ## The record replays independently of bowling scores and the Career.
 const ID := "puzzle.world.classic"
-const FILE := "around-world-v1.dat"
+## Owner, 2026-12-21: "No roll cap. Just reset the rack when the player goes over."
+## Version 2 replays traces by that rule; a version 1 file gives up only its best.
+const FILE := "around-world-v2.dat"
+const OLD_FILE := "around-world-v1.dat"
 const COUNTS := "0123456789A"
 var target := 1
-var pending_pins := 0 # Standing count carried into the second roll, zero on fresh racks.
+var pending_pins := 0 # Standing count carried into the next roll, zero on fresh racks.
+var converting := false # 11–19: the leave was exact; now clear the rack.
 var trace := ""
 var best := 0
 var feedback := ""
@@ -28,11 +32,15 @@ func label() -> String:
 
 func objective() -> String:
 	if finished(): return medal()
-	if pending_pins and target > 10:
-		return "Clear all %d" % (20 - target) if target != 19 else "Clear the last pin"
+	if converting:
+		return "Clear the last pin" if pending_pins == 1 else "Clear all %d" % pending_pins
 	if target == 10 or target >= 20: return "Bowl a strike"
-	var n := target if target < 10 else 20 - target
+	var n := leave()
 	return "Leave %d pin%s" % [n, "" if n == 1 else "s"]
+
+## The standing count a leave target asks for (1–9, then 9 down to 1).
+func leave() -> int:
+	return target if target < 10 else 20 - target
 
 func medal() -> String:
 	if not finished(): return ""
@@ -51,28 +59,37 @@ func settle(after: Dictionary) -> void:
 	rack = after.duplicate(true) if pending_pins else {}
 	save()
 
+## No roll cap: a leave target rolls on the same rack until exactly its count
+## stands; one pin too many down sends the next roll to a fresh rack. At 11–19 the
+## exact leave is then cleared, again in as many rolls as it takes. 10, 20 and the
+## bulls are strikes, one ball on a fresh rack.
 func _record(count: int) -> void:
 	trace += COUNTS[count]
-	var was_second := pending_pins > 0
 	pending_pins = 0
 	var hit := false
-	if target < 10:
-		hit = count == target
-		if not was_second and count > target:
-			pending_pins = count
-			var needed := count - target
-			feedback = "Knock down %d more" % needed
-			return
-	elif was_second:
+	if converting:
 		hit = count == 0
+		if not hit:
+			pending_pins = count
+			feedback = "Clear %d more" % count
+			return
 	elif target == 10 or target >= 20:
 		hit = count == 0
 		if target == 21: closing_attempts += 1
-	elif count == 20 - target:
+	elif count > leave():
 		pending_pins = count
-		conversions += 1
-		feedback = "Right leave · Convert now"
+		feedback = "Knock down %d more" % (count - leave())
 		return
+	elif count == leave():
+		if target < 10:
+			hit = true
+		else:
+			converting = true
+			pending_pins = count
+			conversions += 1
+			feedback = "Right leave · Clear them"
+			return
+	converting = false
 	if hit:
 		feedback = label() + " cleared"
 		target += 1
@@ -82,7 +99,8 @@ func _record(count: int) -> void:
 			best = trace.length()
 	else:
 		streak = 0
-		feedback = "Spare missed · Rebuild the leave" if was_second and target > 10 else "%d standing · Try again" % count
+		var strike := target == 10 or target >= 20
+		feedback = "%d standing · Try again" % count if strike else "Too many down · Fresh rack"
 		if target >= 21:
 			target = 21
 			feedback = "Miss · Bulls reset"
@@ -101,11 +119,11 @@ func save() -> void:
 
 func restore(location: String) -> void:
 	path = location
-	if not FileAccess.file_exists(path): return
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null: return
-	var data = file.get_var(false)
-	if not data is Array or data.size() != 3 or not data[0] is String or not data[1] is Dictionary or not data[2] is int: return
+	var data = _read(path)
+	if data == null:
+		var old = _read(path.get_base_dir().path_join(OLD_FILE))
+		if old != null and old[2] >= 31: best = old[2] # its trace followed the two-roll rule
+		return
 	if data[2] >= 31: best = data[2]
 	var replay = get_script().new()
 	for symbol in data[0]:
@@ -123,9 +141,18 @@ func restore(location: String) -> void:
 		rack = data[1]
 	target = replay.target
 	pending_pins = replay.pending_pins
+	converting = replay.converting
 	trace = replay.trace
 	streak = replay.streak
 	longest = replay.longest
 	conversions = replay.conversions
 	closing_attempts = replay.closing_attempts
 	feedback = replay.feedback
+
+static func _read(file_path: String):
+	if not FileAccess.file_exists(file_path): return null
+	var file := FileAccess.open(file_path, FileAccess.READ)
+	if file == null: return null
+	var data = file.get_var(false)
+	if not data is Array or data.size() != 3 or not data[0] is String or not data[1] is Dictionary or not data[2] is int: return null
+	return data

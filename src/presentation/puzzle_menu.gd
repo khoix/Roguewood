@@ -793,7 +793,7 @@ func _world_page() -> void:
 	body.add_child(detail)
 	var ink: Color = palette().ink
 	detail.add_theme_constant_override("separation", 6)
-	for rule in [["1–9","Leave that many in 1 or 2 rolls"],["10","Strike"],["11–19","Leave 9 to 1, then spare"],["20","Strike"],["Bulls","Two strikes in a row"]]:
+	for rule in [["1–9","Leave that many standing"],["10","Strike"],["11–19","Leave 9 to 1, then clear them"],["20","Strike"],["Bulls","Two strikes in a row"]]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		detail.add_child(row)
@@ -805,7 +805,9 @@ func _world_page() -> void:
 		instruction.size_flags_horizontal = SIZE_EXPAND_FILL
 		instruction.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var progress_line := _label(detail, "Progress", 18, palette().edge)
-	progress_line.text = "Best · %d throws" % circuit.best if circuit.best else "Unlimited retries"
+	progress_line.text = "No roll cap · Too many down resets the rack"
+	if circuit.best: progress_line.text += "\nBest · %d throws" % circuit.best
+	progress_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# The footer's action, beside Back, as on the other challenge pages.
 	play_button = action_button
 	play_button.name = "PlayWorld"
