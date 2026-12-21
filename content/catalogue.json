@@ -14029,6 +14029,533 @@
         "unlock_assigned": true,
         "integrated": false
       }
+    },
+    {
+      "id": "ball.cannonball",
+      "name": "Cannonball",
+      "category": "ball",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 2,
+      "purchase_price": 8,
+      "resale_price": 4,
+      "effects": [
+        {
+          "op": "multiply_mult",
+          "amount": 1.5,
+          "trigger": "ball",
+          "scope": "frame",
+          "condition": {
+            "category": [
+              "strike"
+            ]
+          }
+        }
+      ],
+      "limits": {
+        "max_owned": 2,
+        "charges": 0,
+        "exhaustion": "cycle"
+      },
+      "downside": "No hook at all and a slower roll: it cannot curve into the pocket, and it meets the pins late.",
+      "synergy_tags": [
+        "heavy",
+        "strike",
+        "mult"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "physics": {
+        "mass_scale": 2.0,
+        "spin_response": 0.0,
+        "speed_scale": 0.85
+      }
+    },
+    {
+      "id": "pin.fuse",
+      "name": "Fuse Pin",
+      "category": "pin",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 5,
+      "resale_price": 2,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 10,
+          "trigger": "fallen",
+          "scope": "frame"
+        }
+      ],
+      "limits": {
+        "max_owned": 12,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Chain reactions knock down pins you meant to keep standing.",
+      "synergy_tags": [
+        "chain",
+        "scatter",
+        "physics"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "res://assets/items/d01/icon.pin.fuse.tres",
+        "card": "res://assets/items/d01/card.pin.fuse.tres",
+        "in_play": "res://assets/items/d01/in_play.pin.fuse.tscn",
+        "rarity_treatment": "res://assets/items/d01/rarity_treatment.pin.fuse.tres",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": "res://assets/items/d01/reduced_motion.pin.fuse.tres"
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": true,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "physics": {
+        "burst": {
+          "radius": 0.3,
+          "impulse": 0.6
+        }
+      }
+    },
+    {
+      "id": "charm.momentum",
+      "name": "Momentum",
+      "category": "charm",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 8,
+      "resale_price": 4,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 40,
+          "trigger": "charm",
+          "scope": "frame",
+          "per": "mass_above"
+        },
+        {
+          "op": "lose_value",
+          "amount": 20,
+          "trigger": "charm",
+          "scope": "frame",
+          "per": "mass_below"
+        }
+      ],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "A light ball costs: −20 Value for each 0.1× of its mass below standard.",
+      "synergy_tags": [
+        "heavy",
+        "mass",
+        "value"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "charm.heavy_duty",
+      "name": "Heavy Duty",
+      "category": "charm",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 6,
+      "resale_price": 3,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 15,
+          "trigger": "charm",
+          "scope": "frame",
+          "per": "heavy_direct"
+        }
+      ],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Pays nothing for a standard or light ball, or for heavy pins another pin topples.",
+      "synergy_tags": [
+        "heavy",
+        "direct",
+        "value"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "charm.chain_reaction",
+      "name": "Chain Reaction",
+      "category": "charm",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 8,
+      "resale_price": 4,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Only a blast that knocks down three or more pins sets it off, and its blast can scatter pins you meant to keep.",
+      "synergy_tags": [
+        "blast",
+        "chain",
+        "physics"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "physics": {
+        "chain_blast": {
+          "radius": 0.35,
+          "impulse": 0.9,
+          "min": 3
+        }
+      }
+    },
+    {
+      "id": "charm.powder_room",
+      "name": "Powder Room",
+      "category": "charm",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 7,
+      "resale_price": 3,
+      "effects": [
+        {
+          "op": "add_mult",
+          "amount": 1,
+          "trigger": "charm",
+          "scope": "frame",
+          "per": "powder",
+          "per_max": 10
+        }
+      ],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "A frame without a blast takes one away, and the store holds ten at most.",
+      "synergy_tags": [
+        "blast",
+        "mult",
+        "run"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "charm.redline",
+      "name": "Redline",
+      "category": "charm",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 8,
+      "resale_price": 4,
+      "effects": [
+        {
+          "op": "multiply_mult",
+          "amount": 1.5,
+          "trigger": "charm",
+          "scope": "frame",
+          "condition": {
+            "prev_bank_min": 50
+          }
+        },
+        {
+          "op": "multiply_mult",
+          "amount": 0.5,
+          "trigger": "charm",
+          "scope": "frame",
+          "condition": {
+            "prev_bank_under": 20
+          }
+        }
+      ],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "×0.5 Mult when the previous frame banked under a fifth of the match target.",
+      "synergy_tags": [
+        "pressure",
+        "bank",
+        "mult"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "charm.pressure_cooker",
+      "name": "Pressure Cooker",
+      "category": "charm",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 7,
+      "resale_price": 3,
+      "effects": [
+        {
+          "op": "add_mult",
+          "amount": 1,
+          "trigger": "charm",
+          "scope": "frame",
+          "per": "bank_streak:20",
+          "per_max": 8
+        }
+      ],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "A frame that banks under a fifth of the match target starts the count again.",
+      "synergy_tags": [
+        "pressure",
+        "bank",
+        "streak"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "charm.overtime_shift",
+      "name": "Overtime Shift",
+      "category": "charm",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 6,
+      "resale_price": 3,
+      "effects": [
+        {
+          "op": "add_mult",
+          "amount": 2,
+          "trigger": "charm",
+          "scope": "frame",
+          "condition": {
+            "match_kind": [
+              "boss"
+            ]
+          }
+        },
+        {
+          "op": "lose_mult",
+          "amount": 1,
+          "trigger": "charm",
+          "scope": "frame",
+          "condition": {
+            "match_kind": [
+              "opener",
+              "feature",
+              "practice"
+            ]
+          }
+        }
+      ],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "−1 Mult in every frame outside a boss match.",
+      "synergy_tags": [
+        "boss",
+        "mult",
+        "pressure"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
     }
   ]
 }

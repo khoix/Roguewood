@@ -264,6 +264,15 @@
     "consumable.hard_hat": "foundry",
     "consumable.blowdown": "foundry",
     "shop_upgrade.smelter": "foundry",
-    "shop_upgrade.pattern_shop": "foundry"
+    "shop_upgrade.pattern_shop": "foundry",
+    "ball.cannonball": "foundry",
+    "pin.fuse": "foundry",
+    "charm.momentum": "foundry",
+    "charm.heavy_duty": "foundry",
+    "charm.chain_reaction": "foundry",
+    "charm.powder_room": "foundry",
+    "charm.redline": "foundry",
+    "charm.pressure_cooker": "foundry",
+    "charm.overtime_shift": "foundry"
   }
 }

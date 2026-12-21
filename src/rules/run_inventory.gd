@@ -51,6 +51,9 @@ var mended_spot := 0
 ## E18-C42 (W20-5): the run's rolls in a row thrown with a heat item (Hot Iron), as
 ## FrameBuilder counts them; a roll without one, or an overheat, starts it again.
 var heat := 0
+## W20-10 (E18-C47): the run's blast store (Powder Room): each blast adds one, at most
+## FrameRules.POWDER_MAX, and a frame without a blast takes one away (powder_after).
+var powder := 0
 ## E18-C42: a bank floor (Safety Valve) has raised a frame this match; cleared at its end.
 var floor_used := false
 var _catalogue: Dictionary = {}
@@ -410,8 +413,11 @@ func apply_frame(result: Dictionary, frame: Dictionary, crack: int = 0, quenched
 				rack[position]["charge"] = int(rack[position].get("charge", 0)) + int(event.amount)
 	var rolls: Array = frame.get("rolls", []).duplicate()
 	rolls.sort_custom(func(a, b): return int(a.roll_index) < int(b.roll_index))
+	var blasts := 0
 	for frame_roll in rolls: # E18-C42: as FrameBuilder counted it
 		heat = 0 if bool(frame_roll.get("overheat", false)) else int(frame_roll.get("heat", 0))
+		blasts += int(frame_roll.get("blasts", 0))
+	powder = Rules.powder_after(powder, blasts) # W20-10: as FrameRules reads it
 	if bool(result.get("floored", false)):
 		floor_used = true
 	strike_streak = int(result.get("strike_streak", 0))
@@ -813,6 +819,8 @@ func loadout() -> Dictionary:
 		out["pin_charge"] = stores
 	if heat > 0:
 		out["heat"] = heat
+	if powder > 0:
+		out["powder"] = powder # W20-10: the run's blast store
 	return out
 
 ## The deck's cards as uid -> item id.
@@ -845,6 +853,8 @@ func to_dict() -> Dictionary:
 		out["mended_spot"] = mended_spot # additive (E18-C27)
 	if heat > 0:
 		out["heat"] = heat # additive (E18-C42)
+	if powder > 0:
+		out["powder"] = powder # additive (W20-10)
 	if floor_used:
 		out["floor_used"] = true # additive (E18-C42)
 	return out
@@ -870,6 +880,7 @@ static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
 		inventory.mod_links[int(key)] = int(links[key])
 	inventory.mended_spot = int(data.get("mended_spot", 0))
 	inventory.heat = int(data.get("heat", 0))
+	inventory.powder = clampi(int(data.get("powder", 0)), 0, Rules.POWDER_MAX)
 	inventory.floor_used = bool(data.get("floor_used", false))
 	return inventory
 

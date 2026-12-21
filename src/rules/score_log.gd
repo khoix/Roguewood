@@ -135,6 +135,9 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 					"lose_mult":
 						step.text = "%s −%s Mult (never below 1)" % [owner, amount]
 						step.symbol = "−"
+					"lose_value": # W20-10 (Momentum)
+						step.text = "%s −%s Value (never below 0)" % [owner, amount]
+						step.symbol = "−"
 				if event.has("count") and _all_of(event) != "":
 					# E18-C32: one payment for a whole set of spots (Rear Guard, Sentries).
 					step.text += " (%s down)" % _all_of(event)
@@ -143,7 +146,8 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 					var unit: String = ("$%d held" % int(event.per_every)) if String(event.per) == "money" else "%d %s" % [int(event.per_every), _per_text(String(event.per), names).trim_prefix(" per ").replace("pin ", "pins ")]
 					step.text += " (%d × %s%s for every %s)" % [int(event.count), ADD, _n(event.base), unit]
 				elif event.has("count"):
-					step.text += " (%d × %s%s%s)" % [int(event.count), ADD if event.op != "multiply_mult" else TIMES, _n(event.base), _per_text(String(event.per), names)]
+					var mark: String = TIMES if event.op == "multiply_mult" else ("−" if event.op in ["lose_mult", "lose_value"] else ADD) # W20-10: a loss reads as one
+					step.text += " (%d × %s%s%s)" % [int(event.count), mark, _n(event.base), _per_text(String(event.per), names)]
 				if event.has("condition"):
 					step.text += " (%s)" % condition_text(event.condition, facts, names)
 				if event.has("copy_spot"):
@@ -272,6 +276,7 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 			"add_mult": text = "+%s Mult" % amount
 			"multiply_mult": text = "×%s Mult" % amount
 			"lose_mult": text = "−%s Mult" % amount # its floor follows its scaling and condition (W20-8)
+			"lose_value": text = "−%s Value" % amount # W20-10, as lose_mult
 			"payout": text = "+$%s" % amount
 			"retrigger": text = _retrigger_text(effect)
 			"retrigger_bonus": text = "its first retrigger each frame repeats %s more time%s" % [amount, "" if amount == "1" else "s"] # E18-C35
@@ -315,7 +320,11 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 			text += " (%s)" % condition_text(effect.condition)
 		if effect.op == "lose_mult":
 			text += ", never below 1" # W20-8: was "−1 Mult, never below 1," with a comma left hanging
+		elif effect.op == "lose_value":
+			text += ", never below 0" # W20-10
 		parts.append(text)
+		if String(effect.get("per", "")) == "powder": # W20-10: Powder Room's store
+			parts.append("each blast adds one to the store, and a frame without one takes one away")
 	# E18-C22: the rival rules it shrugs off.
 	for rule in item.get("resists", []):
 		parts.append("Dull Pins cannot dull it" if rule == "boss_rule.dull_pins" else ("Rust cannot switch it off" if rule == "boss_rule.rust" else "resists " + names.get(rule, rule)))
@@ -334,7 +343,7 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 		"neighbours": parts.append("its neighbours' modifications work through Rust")
 	var physics: Dictionary = item.get("physics", {})
 	if physics.has("spin_response"):
-		parts.append("hook ×%s" % String.num(physics.spin_response, 2))
+		parts.append("no hook at all" if float(physics.spin_response) == 0.0 else "hook ×%s" % String.num(physics.spin_response, 2)) # W20-10: the Cannonball's
 	if physics.has("mass_scale"):
 		parts.append("mass ×%s" % String.num(physics.mass_scale, 2))
 	if physics.has("bounce"):
@@ -480,6 +489,7 @@ static func _per_text(per: String, names: Dictionary) -> String:
 		"heavy_pins": return " per pin heavier than Wood on the rack"
 		"light_pins": return " per pin lighter than Wood on the rack"
 		"heavy_direct": return " per pin heavier than Wood a heavy ball knocks down itself"
+		"powder": return " per blast in the run's store" # W20-10 (item_text adds how the store fills and empties)
 		"bank_streak": return " per frame in a row that banked at least %s of the target" % share_text(int(per.get_slice(":", 1)))
 		"fallen_at":
 			var at := per.trim_prefix("fallen_at:")

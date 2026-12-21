@@ -181,8 +181,11 @@ static func _goals(failures: Array[String]) -> void:
 ## play under its rule or lane. A match ends when its target is met, so this is the
 ## upper bound, not what a player will see. Last Light asked five spares under Fading
 ## where a Spectral run has four such frames.
+## W20-10 (E18-C47) adds Foundry's Under Pressure: frames under Pressure Gauge, which a
+## Foundry run plays from its own League file until W20-12 binds it with its goals.
 const RULE_METRICS := {"fading_spares": "boss_rule.fading", "silence_strikes": "boss_rule.silence",
-	"one_and_done_strikes": "boss_rule.one_and_done", "rust_strikes": "boss_rule.rust", "two_tone_halves": "lane_condition.two_tone"}
+	"one_and_done_strikes": "boss_rule.one_and_done", "rust_strikes": "boss_rule.rust", "two_tone_halves": "lane_condition.two_tone",
+	"pressure_frames": "boss_rule.pressure_gauge"}
 
 static func _frames_under(league: Dictionary, rule: String) -> int:
 	var frames := 0
@@ -200,14 +203,20 @@ static func _frames_under(league: Dictionary, rule: String) -> int:
 static func _reachable(failures: Array[String]) -> void:
 	var registry: Dictionary = Contracts.read_json("res://content/career/unlocks.json")
 	var most := {}
-	for id in ContentSet.LEAGUES:
-		var league := ContentSet.load_set(id)
+	var leagues: Array = ContentSet.LEAGUES.map(func(id): return ContentSet.load_set(id))
+	var foundry: Dictionary = Contracts.read_json("res://content/leagues/foundry.json")
+	leagues.append({"divisions": ContentSet.assign_lanes(foundry.get("divisions", []))}) # W20-10: not live until W20-12
+	for league in leagues:
 		for metric in RULE_METRICS:
 			most[metric] = maxi(int(most.get(metric, 0)), _frames_under(league, RULE_METRICS[metric]))
-	_expect(most == {"fading_spares": 4, "silence_strikes": 8, "one_and_done_strikes": 6, "rust_strikes": 6, "two_tone_halves": 14},
+	_expect(most == {"fading_spares": 4, "silence_strikes": 8, "one_and_done_strikes": 6, "rust_strikes": 6, "two_tone_halves": 14, "pressure_frames": 6},
 		"the most frames a run plays under each rule: %s" % str(most), failures)
+	var goals: Array = registry.get("objectives", []).duplicate()
+	var d39: Variant = Contracts.read_json("res://content/catalogue/batches/E17-D39.json")
+	goals.append_array(d39.get("mastery_goals", []) if d39 is Dictionary else []) # W20-10: Foundry's, bound at W20-12
+	_expect(goals.any(func(g): return g.get("id", "") == "mastery.under_pressure"), "Foundry's Under Pressure is among the goals checked", failures)
 	var checked := 0
-	for goal in registry.get("objectives", []):
+	for goal in goals:
 		if goal.get("scope", "") != "attempt" or not RULE_METRICS.has(goal.get("metric", "")):
 			continue
 		checked += 1
@@ -216,7 +225,7 @@ static func _reachable(failures: Array[String]) -> void:
 			limit = mini(2, limit) # Only distinct sides count.
 		_expect(int(goal.threshold) <= limit,
 			"%s asks %d %s in one run; a run allows %d" % [goal.id, int(goal.threshold), goal.metric, limit], failures)
-	_expect(checked >= 4, "the per-run rule goals are checked (%d)" % checked, failures)
+	_expect(checked >= 5, "the per-run rule goals are checked (%d)" % checked, failures)
 
 static func _echo_pin(catalogue: Dictionary, failures: Array[String]) -> void:
 	var strike := [C36._report(1, ALL, ALL)]

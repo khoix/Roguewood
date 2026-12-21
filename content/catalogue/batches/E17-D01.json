@@ -2,80 +2,8 @@
  "schema_version": 1,
  "batch": "E17-D01",
  "status": "authored",
- "note": "Authored definitions only; mechanics are E18-C work, briefs and art are Codex's. Nothing here is in content/catalogue.json or any shop pool until E18 moves it there. E18-C02 landed Glass Pin and E18-C03 Crown Pin; their design blocks stay under `landed`. E18-C39 landed the Echo Pin and Ghost Ball for Spectral's mastery goals (owner, 2026-12-11). E18-C44 landed the Splitter Ball as the Foundry title's reward (W20-7). E18-C45 landed the Spark Ball in Foundry's opening pool (W20-8).",
- "definitions": [
-  {
-   "item": {
-    "id": "pin.fuse",
-    "name": "Fuse Pin",
-    "category": "pin",
-    "rarity": "uncommon",
-    "pool_weight": 1,
-    "unlock": {
-     "kind": "initial",
-     "prerequisites": []
-    },
-    "earliest_division": 1,
-    "purchase_price": 5,
-    "resale_price": 2,
-    "effects": [
-     {
-      "op": "add_value",
-      "amount": 10,
-      "trigger": "fallen",
-      "scope": "frame"
-     }
-    ],
-    "limits": {
-     "max_owned": 12,
-     "charges": 0,
-     "exhaustion": "none"
-    },
-    "downside": "Chain reactions knock down pins you meant to keep standing.",
-    "synergy_tags": [
-     "chain",
-     "scatter",
-     "physics"
-    ],
-    "incompatibilities": [],
-    "assets": {
-     "icon": "res://assets/items/d01/icon.pin.fuse.tres",
-     "card": "res://assets/items/d01/card.pin.fuse.tres",
-     "in_play": "res://assets/items/d01/in_play.pin.fuse.tscn",
-     "rarity_treatment": "res://assets/items/d01/rarity_treatment.pin.fuse.tres",
-     "activation": "",
-     "sound": "",
-     "reduced_motion": "res://assets/items/d01/reduced_motion.pin.fuse.tres"
-    },
-    "completeness": {
-     "authored": true,
-     "mechanics": false,
-     "automated_validation": false,
-     "artwork": false,
-     "effects_audio": false,
-     "unlock_assigned": true,
-     "integrated": false
-    }
-   },
-   "design": {
-    "trigger": "+10 Value when knocked down. The first time any Fuse pin falls in a frame, each standing pin within 0.3 m of it receives a 0.6 N·s horizontal impulse directed away from it. Once per frame across all Fuse pins. Pins it moves count for the roll that toppled the Fuse. Radius and impulse are provisional (E24).",
-    "primitives": [
-     "physics.pin_burst"
-    ],
-    "pool": "Shop Equipment slot; initial pool from Division 1.",
-    "presentation_needs": "A fuse mark readable in silhouette. One short local burst; reduced motion shows a static ring.",
-    "asset_ids": {
-     "icon": "icon.pin.fuse",
-     "card": "card.pin.fuse",
-     "in_play": "in_play.pin.fuse",
-     "rarity_treatment": "rarity_treatment.pin.fuse",
-     "activation": "activation.pin.fuse",
-     "sound": "sound.pin.fuse",
-     "reduced_motion": "reduced_motion.pin.fuse"
-    }
-   }
-  }
- ],
+ "note": "Authored definitions only; mechanics are E18-C work, briefs and art are Codex's. Nothing here is in content/catalogue.json or any shop pool until E18 moves it there. E18-C02 landed Glass Pin and E18-C03 Crown Pin; their design blocks stay under `landed`. E18-C39 landed the Echo Pin and Ghost Ball for Spectral's mastery goals (owner, 2026-12-11). E18-C44 landed the Splitter Ball as the Foundry title's reward (W20-7). E18-C45 landed the Spark Ball in Foundry's opening pool (W20-8). E18-C47 landed the Fuse Pin for Foundry's Demolition goal (W20-10); its design block stays under `landed`.",
+ "definitions": [],
  "landed": [
   {
    "id": "pin.glass",
@@ -281,6 +209,27 @@
      "activation": "activation.ball.spark",
      "sound": "sound.ball.spark",
      "reduced_motion": "reduced_motion.ball.spark"
+    }
+   }
+  },
+  {
+   "id": "pin.fuse",
+   "landed_in": "E18-C47",
+   "design": {
+    "trigger": "+10 Value when knocked down. The first time any Fuse pin falls in a frame, each standing pin within 0.3 m of it receives a 0.6 N·s horizontal impulse directed away from it. Once per frame across all Fuse pins. Pins it moves count for the roll that toppled the Fuse. Radius and impulse are provisional (E24).",
+    "primitives": [
+     "physics.pin_burst"
+    ],
+    "pool": "Mastery: Demolition, once Foundry goes live (W20-12 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League. Landed by E18-C47 beside batch E17-D39 (it was authored on the House initial pool; handoffs/E17-L06.md moves it to Demolition).",
+    "presentation_needs": "A fuse mark readable in silhouette. One short local burst; reduced motion shows a static ring.",
+    "asset_ids": {
+     "icon": "icon.pin.fuse",
+     "card": "card.pin.fuse",
+     "in_play": "in_play.pin.fuse",
+     "rarity_treatment": "rarity_treatment.pin.fuse",
+     "activation": "activation.pin.fuse",
+     "sound": "sound.pin.fuse",
+     "reduced_motion": "reduced_motion.pin.fuse"
     }
    }
   }

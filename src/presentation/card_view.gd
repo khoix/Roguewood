@@ -289,6 +289,12 @@ const SHORT := {
 	"consumable.powder_keg": {"hint": "Bursts as it falls", "detail": "A pin, before roll 1"}, "consumable.quench": {"hint": "No pin cracks", "detail": "Rest of the match"},
 	"consumable.hard_hat": {"hint": "Braced pins", "detail": "+10 Value per hit"}, "consumable.blowdown": {"hint": "Gauge lifted", "detail": "This frame · $2"},
 	"shop_upgrade.smelter": {"hint": "Melt two", "detail": "Into one rarer"}, "shop_upgrade.pattern_shop": {"hint": "Copy an item", "detail": "Its price +$2"},
+	# W20-10 (E18-C47, DC-FO4): Foundry's mastery items.
+	"ball.cannonball": {"hint": "×1.5 Mult strike", "detail": "Mass ×2 · No hook"}, "pin.fuse": {"hint": "+10 Value", "detail": "Bursts as it falls"},
+	"charm.momentum": {"hint": "+40 Value", "detail": "Per 0.1× mass"}, "charm.heavy_duty": {"hint": "+15 Value", "detail": "Heavy ball, heavy pin"},
+	"charm.chain_reaction": {"hint": "Chain blast", "detail": "When 3 pins blast"}, "charm.powder_room": {"hint": "+1 Mult", "detail": "Per blast stored"},
+	"charm.redline": {"hint": "×1.5 Mult", "detail": "After a big frame"}, "charm.pressure_cooker": {"hint": "+1 Mult", "detail": "Per steady frame"},
+	"charm.overtime_shift": {"hint": "+2 Mult", "detail": "In a boss match"},
 	# E18-C39 (DC-SP4)
 	"pin.echo": {"detail": "The pin before it"}, "ball.ghost": {"detail": "Past the first pin"},
 	"charm.ember": {"detail": "Spare: per pin, roll 2"}, "charm.bell_tower": {"detail": "Per retrigger, max 3"},

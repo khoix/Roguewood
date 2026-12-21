@@ -21,13 +21,12 @@ static func run() -> Array[String]:
 	var full: Dictionary = load("res://src/contracts/contracts.gd").read_json("res://content/catalogue.json")
 	_expect(_errors(batches, full).is_empty(), "the shipped batches validate: %s" % str(_errors(batches, full)), failures)
 	var d01: Array = batches[0].data.definitions
-	_expect(d01.size() == 1 and d01[0].item.id == "pin.fuse" and batches[0].data.landed.map(func(l): return l.id) == ["pin.glass", "pin.crown", "consumable.nudge", "consumable.reserve_call", "consumable.rule_waiver", "ball.gold", "pin.echo", "ball.ghost", "ball.splitter", "ball.spark"]
-		and d01.all(func(d): return d.item.completeness.mechanics == false),
-		"D01: the Fuse Pin authored; Glass Pin landed by E18-C02, Crown Pin by E18-C03, the three tactical cards by E18-C06, Gold Ball by E18-C24, Echo Pin and Ghost Ball by E18-C39, Splitter Ball by E18-C44, Spark Ball by E18-C45", failures)
+	_expect(d01.is_empty() and batches[0].data.landed.map(func(l): return l.id) == ["pin.glass", "pin.crown", "consumable.nudge", "consumable.reserve_call", "consumable.rule_waiver", "ball.gold", "pin.echo", "ball.ghost", "ball.splitter", "ball.spark", "pin.fuse"],
+		"D01: every definition landed: Glass Pin by E18-C02, Crown Pin by E18-C03, the three tactical cards by E18-C06, Gold Ball by E18-C24, Echo Pin and Ghost Ball by E18-C39, Splitter Ball by E18-C44, Spark Ball by E18-C45, Fuse Pin by E18-C47", failures)
 	var counts := Authored.counts(catalogue, batches)
 	_expect(counts.ball == {"implemented": 19, "authored": 0, "target": 24} and counts.consumable == {"implemented": 21, "authored": 0, "target": 25}
 		and counts.shop_upgrade == {"implemented": 14, "authored": 0, "target": 16} and counts.charm.target == 101, "counts per category against the targets", failures)
-	_expect(Authored.primitives(batches).has("physics.pin_burst") and not Authored.primitives(batches).has("physics.impact_burst") and not Authored.primitives(batches).has("physics.split_ball")
+	_expect(not Authored.primitives(batches).has("physics.pin_burst") and not Authored.primitives(batches).has("physics.impact_burst") and not Authored.primitives(batches).has("physics.split_ball")
 		and not Authored.primitives(batches).has("condition.last_fallen"), "the E18 primitive list holds only primitives still to build", failures)
 	var d02: Array = batches[1].data.definitions if batches.size() > 1 else []
 	_expect(d02.is_empty() and batches[1].data.landed.size() == 12 and batches[1].data.landed.filter(func(l): return l.landed_in == "E18-C03").size() == 5,
@@ -39,22 +38,40 @@ static func run() -> Array[String]:
 	_boss_rules(catalogue, batches, failures)
 	_modifications(catalogue, batches, failures)
 	_expect(not ContentSet.load_set("slice").catalogue.items.any(func(i): return i.id == "ball.spark"), "authored items stay out of the playable catalogue", failures)
-	# Each rule refuses a mutation. E18-C45 landed the Spark Ball, so E17-D01 holds one
-	# definition (the Fuse Pin); a refusal that needs a second adds a copy of it.
+	# Each rule refuses a mutation. E18-C47 landed the Fuse Pin, the last authored item
+	# definition, so each refusal first seeds E17-D01 with a probe made from it as it was
+	# authored (no mechanics yet, its design block, asset IDs under the probe's id); a
+	# refusal that needs a second adds a copy of it.
+	var fuse: Dictionary = full.items.filter(func(i): return i.id == "pin.fuse")[0].duplicate(true)
+	fuse.id = "pin.refusal_base"
+	fuse.pool_weight = 1
+	fuse.erase("physics")
+	for key in ["mechanics", "automated_validation", "artwork"]:
+		fuse.completeness[key] = false
+	var design: Dictionary = batches[0].data.landed.filter(func(l): return l.id == "pin.fuse")[0].design.duplicate(true)
+	for slot in design.asset_ids:
+		design.asset_ids[slot] = "%s.%s" % [slot, fuse.id]
+	var probe := {"item": fuse, "design": design}
+	var seeded := func(b: Array) -> void:
+		if b[0].data.definitions.is_empty():
+			b[0].data.definitions.append(probe.duplicate(true))
+	_expect(_errors_seeded(batches, catalogue, seeded).is_empty(), "the probe definition validates as authored: %s" % str(_errors_seeded(batches, catalogue, seeded)), failures)
 	var second := func(b: Array) -> Dictionary:
+		seeded.call(b)
 		var copy: Dictionary = b[0].data.definitions[0].duplicate(true)
 		copy.item.id = "pin.refusal_probe"
 		b[0].data.definitions.append(copy)
 		return copy
-	_refuses(func(b): b[0].data.definitions[0].item.purchase_price = 9; b[0].data.definitions[0].item.resale_price = 4, catalogue, "price $9 outside", "a price outside its rarity band", failures)
-	_refuses(func(b): b[0].data.definitions[0].item.resale_price = 1, catalogue, "resale is half the price", "resale not half the price", failures)
-	_refuses(func(b): b[0].data.definitions[0].item.id = "ball.echo", catalogue, "already in the catalogue", "an ID already in the catalogue", failures)
+	_refuses(func(b): seeded.call(b); b[0].data.definitions[0].item.purchase_price = 9; b[0].data.definitions[0].item.resale_price = 4, catalogue, "price $9 outside", "a price outside its rarity band", failures)
+	_refuses(func(b): seeded.call(b); b[0].data.definitions[0].item.resale_price = 1, catalogue, "resale is half the price", "resale not half the price", failures)
+	_refuses(func(b): seeded.call(b); b[0].data.definitions[0].item.id = "ball.echo", catalogue, "already in the catalogue", "an ID already in the catalogue", failures)
 	_refuses(func(b): second.call(b), catalogue, "a recolor is not a new type", "two pins with the same behaviour", failures)
-	_refuses(func(b): b[0].data.definitions[0].design.asset_ids.erase("in_play"), catalogue, "asset IDs for", "a missing asset slot", failures)
-	_refuses(func(b): b[0].data.definitions[0].item.completeness.mechanics = true, catalogue, "no mechanics or integration yet", "claiming mechanics before E18", failures)
-	_refuses(func(b): b[0].data.definitions[0].design.trigger = "Pays money.", catalogue, "needs an exact trigger", "a vague trigger", failures)
-	_refuses(func(b): b[0].data.definitions[0].item.downside = "", catalogue, "needs a real tradeoff", "a missing tradeoff", failures)
+	_refuses(func(b): seeded.call(b); b[0].data.definitions[0].design.asset_ids.erase("in_play"), catalogue, "asset IDs for", "a missing asset slot", failures)
+	_refuses(func(b): seeded.call(b); b[0].data.definitions[0].item.completeness.mechanics = true, catalogue, "no mechanics or integration yet", "claiming mechanics before E18", failures)
+	_refuses(func(b): seeded.call(b); b[0].data.definitions[0].design.trigger = "Pays money.", catalogue, "needs an exact trigger", "a vague trigger", failures)
+	_refuses(func(b): seeded.call(b); b[0].data.definitions[0].item.downside = "", catalogue, "needs a real tradeoff", "a missing tradeoff", failures)
 	_refuses(func(b):
+		seeded.call(b)
 		var extra: Array = []
 		for i in 2:
 			var copy: Dictionary = b[0].data.definitions[0].duplicate(true)
@@ -62,8 +79,8 @@ static func run() -> Array[String]:
 			copy.design.primitives = ["physics.extra_%d" % i]
 			extra.append(copy)
 		b[0].data.definitions.append_array(extra), catalogue, "1 to 12 definitions", "more than twelve definitions", failures)
-	_refuses(func(b): b[0].data.definitions[0].item.unlock.prerequisites = ["gate.nowhere"], catalogue, "requires undeclared gate gate.nowhere", "an unlock on an undeclared gate", failures)
-	_refuses(func(b): b[0].data.definitions[0].item.unlock = {"kind": "mastery", "prerequisites": ["gate.mastery_spare_hand"]}; b[0].data.definitions[0].item.incompatibilities = ["ball.nope"],
+	_refuses(func(b): seeded.call(b); b[0].data.definitions[0].item.unlock.prerequisites = ["gate.nowhere"], catalogue, "requires undeclared gate gate.nowhere", "an unlock on an undeclared gate", failures)
+	_refuses(func(b): seeded.call(b); b[0].data.definitions[0].item.unlock = {"kind": "mastery", "prerequisites": ["gate.mastery_spare_hand"]}; b[0].data.definitions[0].item.incompatibilities = ["ball.nope"],
 		catalogue, "invalid incompatibility ball.nope", "an incompatibility naming no item", failures)
 	_refuses(func(b): b[0].data.batch = "E17-1", catalogue, "batch id must be E17-Dxx", "a malformed batch id", failures)
 	return failures
@@ -189,6 +206,13 @@ static func _modifications(catalogue: Dictionary, batches: Array, failures: Arra
 static func _errors(batches: Array, catalogue: Dictionary) -> Array[String]:
 	var graph := ContentSet.career_graph(ContentSet.UNLOCKS, Authored.items(batches))
 	return Authored.validate(batches, catalogue, graph.errors)
+
+## E18-C47: the errors a seeded probe adds to the shipped batches' (none, if it is sound).
+static func _errors_seeded(batches: Array, catalogue: Dictionary, seed: Callable) -> Array:
+	var before := _errors(batches, catalogue)
+	var copy: Array = batches.duplicate(true)
+	seed.call(copy)
+	return _errors(copy, catalogue).filter(func(e): return e not in before)
 
 static func _refuses(change: Callable, catalogue: Dictionary, text: String, label: String, failures: Array[String]) -> void:
 	var batches: Array = Authored.load_all().duplicate(true)

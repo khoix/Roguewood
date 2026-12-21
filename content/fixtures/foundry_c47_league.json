@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "id": "league.foundry_c47",
+  "name": "Foundry League (E18-C47 fixture)",
+  "batch": "E18-C47",
+  "note": "Test fixture for J03C47 only (--content=foundry_c47): Foundry's nine mastery items in the real game. The kit racks Wood Pins with Oak Pins at 1 and 3 (heavy, for Heavy Duty) and Fuse Pins at 4 and 7, and deals two Cannonballs, a Spark Ball and a Gold Ball (lighter than the House Ball). The journey fits the Charms in logged steps, as if bought: Momentum, Heavy Duty, Chain Reaction, Powder Room and Overtime Shift for the opener and the feature, then Redline and Pressure Cooker in Heavy Duty's and Chain Reaction's slots for Gauge. One Division on House Oil, three frames a match: the opener's target is above its first two frames, so all three are played; the feature's is below one Cannonball strike; Gauge's sits so that a Cannonball strike banks at least half of it and two win. The rival is foundry.json's Gauge, without Career rewards. Not a League players see; the real Foundry League goes live in W20-12.",
+  "kit": {
+    "id": "kit.house",
+    "name": "House Kit",
+    "pins": [
+      "pin.oak",
+      "pin.wood",
+      "pin.oak",
+      "pin.fuse",
+      "pin.wood",
+      "pin.wood",
+      "pin.fuse",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood"
+    ],
+    "deck": [
+      "ball.cannonball",
+      "ball.cannonball",
+      "ball.spark",
+      "ball.gold"
+    ],
+    "money": 10
+  },
+  "divisions": [
+    {
+      "schema_version": 1,
+      "division": 1,
+      "name": "Foundry mastery fixture · Division 1",
+      "frames_per_match": 3,
+      "matches": [
+        {
+          "id": "match.c47_d1_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 2000
+        },
+        {
+          "id": "match.c47_d1_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 2500
+        },
+        {
+          "id": "match.c47_d1_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 9000,
+          "rival": "rival.gauge"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.gauge",
+          "name": "Gauge",
+          "initials": "GA",
+          "rule": "boss_rule.pressure_gauge",
+          "intro": "Gauge reads the boiler, never the bowler. Under Pressure Gauge a frame that banks less than a fifth of the boss target counts for nothing: Small frames don't move the needle. Build big, steady frames: Strike Mult, growth pins and Charms that pay every frame.",
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          },
+          "reactions": {
+            "entrance": "Pressure's up. Let's see if you hold it.",
+            "confident": "Needle didn't even twitch.",
+            "impressed": "Now that moved the needle.",
+            "threatened": "Pressure's climbing. Too fast.",
+            "defeated": "Gauge reads full. You've earned it.",
+            "victorious": "Needle's flat. Shift's over."
+          }
+        }
+      ]
+    }
+  ]
+}

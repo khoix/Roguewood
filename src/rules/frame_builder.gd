@@ -102,6 +102,8 @@ static func last_fallen(knockdown_log: Dictionary) -> int:
 ## modifications away); a link to a spot that is not a neighbour is an error.
 ## E18-C42 (W20-5): the loadout may also carry `heat` (the run's rolls in a row with a
 ## heat item before this frame) and `pin_charge` (position -> the store a pin holds).
+## W20-10 (E18-C47): and `powder` (the run's blast store before this frame), which
+## becomes the frame's context `powder`.
 static func _spread(loadout: Dictionary, catalogue: Dictionary, pins: Array, owners: Dictionary, errors: Array[String]) -> void:
 	var links: Dictionary = loadout.get("pin_mod_links", {})
 	var pin_mods: Dictionary = loadout.get("pin_mods", {})
@@ -295,6 +297,8 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		frame_context["decree"] = int(context.decree)
 	if int(context.get("keg", 0)) > 0: # W20-9: the Powder Keg's spot
 		frame_context["keg"] = int(context.keg)
+	if int(loadout.get("powder", 0)) > 0: # W20-10: the run's blast store (Powder Room)
+		frame_context["powder"] = int(loadout.powder)
 	if context.has("lane_condition"):
 		frame_context["lane_condition"] = String(context.lane_condition)
 	if context.has("pin_value_scale") and float(context.pin_value_scale) < 1.0:
