@@ -83,10 +83,11 @@ func _draw() -> void:
 	_line(area,game.label(),-50,23,Ui.INK)
 	_line(area,game.objective(),-8,32,Ui.IVORY)
 	var detail := "One roll"
-	if game.target < 10:
-		detail = "Roll 2 of 2" if game.pending_pins else "Up to 2 rolls"
-	elif game.target in range(11,20):
-		detail = "Spare ball" if game.pending_pins else "Then convert the spare"
+	if game.converting:
+		detail = "Same rack · No roll cap"
+	elif game.target < 10 or game.target in range(11,20):
+		if game.pending_pins: detail = "Same rack · %d standing" % game.pending_pins
+		else: detail = "Roll on · Too many down resets" if game.target < 10 else "Then clear them"
 	if game.target == 21: detail = "Two strikes in a row"
 	if game.target == 22: detail = "1 of 2 · One more strike"
 	_line(area,detail,19,19,Ui.SEA_GLASS)
