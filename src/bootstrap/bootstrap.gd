@@ -120,6 +120,18 @@ var data_import: Button
 var data_cancel: Button
 var _data_pending: Dictionary = {}
 var club_glossary: GlossaryPage
+## MUSIC-3 (owner, 2026-12-22): the Endless Tour's track: "only play this during the
+## endless selection screen, and at half volume during the loading screens between legs,
+## then fading it out and letting the league music play as it's playing now." Then: "play
+## endless at half volume during route choice and during the pit stop."
+const ENDLESS_HALF := 0.5
+const ENDLESS_EASE := 0.4 # seconds from silence to full, or from full to half
+const ENDLESS_FADE := 1.5 # seconds to fade out, and for the League's track to rise
+var endless_music: AudioStreamPlayer
+var endless_level := 0.0 # 0..1, easing to _endless_target()
+var _league_yields := false # the League's track is down for a stop within a leg
+var _endless_peak := 0.0 # the level it fades out from
+var _tour_board: Node # the Tour's own board (kits, then routes) while it is open
 var music_duck := 1.0 # the Clubhouse music eases to half under its Options
 ## UI-23 (owner, 2026-11-19): leaving a run for the Clubhouse is a slow fade: the
 ## screen and the run's music fade out together (EXIT_OUT). UI-25 (owner, the same
@@ -396,6 +408,60 @@ func _play_clubhouse_music() -> void:
 	if not clubhouse_music.playing:
 		clubhouse_music.play()
 
+## MUSIC-3: how loud the Endless track should be now: full on the Tour's selection
+## screen (its question, Abandon Tour?, included), half on a leg's loading screen, at a
+## Pit Stop and at the route choice after a Checkpoint.
+func _endless_target() -> float:
+	if is_instance_valid(_tour_board) and _tour_board.is_inside_tree(): return 1.0
+	if (loading != null and content.has("tour")) or _tour_stop(): return ENDLESS_HALF
+	if screen == "menu" and endless_level > 0.0 and on_tour_card() and confirm != null and confirm.is_open(): return 1.0
+	return 0.0
+
+## A stop within a leg: the Pit Stop (its rack too) or the route choice.
+func _tour_stop() -> bool:
+	return screen == "session" and loading == null and not exiting and content.has("tour") \
+		and lab != null and is_instance_valid(lab) and lab.state in ["pit", "routes"]
+
+## At a stop the League's track gives way, and rises again from where it is after it.
+func _yield_league() -> void:
+	var stopped := _tour_stop() and Soundtrack.has("endless")
+	if stopped == _league_yields: return
+	_league_yields = stopped
+	if screen != "session" or loading != null or exiting or lab == null or not is_instance_valid(lab): return
+	lab.motion.sound.fade_to(0.0 if stopped else 1.0, ENDLESS_EASE if stopped else ENDLESS_FADE)
+
+## Eases the Endless track to its target. On the Web it may still be on its way: the
+## Clubhouse's music plays on until it starts.
+func _mix_endless(delta: float) -> void:
+	_yield_league()
+	var target := _endless_target() if Soundtrack.has("endless") else 0.0
+	if target <= 0.0 and endless_level <= 0.0: return
+	if endless_music == null:
+		endless_music = AudioStreamPlayer.new()
+		endless_music.name = "EndlessMusic"
+		add_child(endless_music)
+	if target > 0.0:
+		if not endless_music.playing:
+			endless_music.stream = Soundtrack.stream("endless")
+			endless_music.volume_db = Soundtrack.level_db(throw_settings) + linear_to_db(0.0001)
+			endless_music.play()
+		_stop_clubhouse_music()
+		endless_level = move_toward(endless_level, target, delta / ENDLESS_EASE)
+		_endless_peak = endless_level
+	else:
+		endless_level = move_toward(endless_level, 0.0, delta * _endless_peak / ENDLESS_FADE)
+		if screen == "menu" and (clubhouse_music == null or not clubhouse_music.playing): _play_clubhouse_music()
+	endless_music.volume_db = Soundtrack.level_db(throw_settings) + linear_to_db(maxf(endless_level, 0.0001))
+	if endless_level <= 0.0: endless_music.stop()
+
+## The Endless track gives way to a leg's League track, which starts from its beginning.
+func _hand_over_to_league() -> void:
+	if not content.has("tour") or lab == null or not is_instance_valid(lab) or lab.motion == null or lab.motion.get("sound") == null: return
+	if endless_level <= 0.0 and lab.motion.sound.fade >= 1.0: return # it never played: the League's already does
+	lab.motion.sound.raise_music(ENDLESS_FADE)
+	var theme = lab.get("league_theme")
+	if theme != null and theme.music != null: theme.music.play()
+
 func _stop_clubhouse_music() -> void:
 	if clubhouse_music != null:
 		clubhouse_music.stop()
@@ -406,7 +472,10 @@ func _exit_tree() -> void:
 	if tap_sound != null:
 		tap_sound.stop()
 		tap_sound.stream = null
-	if clubhouse_music == null and tap_sound == null and ui_sounds.played == 0: return
+	if clubhouse_music == null and endless_music == null and tap_sound == null and ui_sounds.played == 0: return
+	if endless_music != null:
+		endless_music.stop()
+		endless_music.stream = null
 	if clubhouse_music != null:
 		clubhouse_music.stop()
 		clubhouse_music.stream = null
@@ -502,6 +571,7 @@ func start_puzzle(puzzle_id: String = Puzzles.FIRST, built: Dictionary = {}, qui
 		content.puzzle_record = store.directory.path_join(Circuit.FILE)
 		content.puzzle = {"id": Circuit.ID, "family": "world"}
 		content.world = true
+		content.music = "puzzle"
 		_begin_attempt(1)
 		return
 	var puzzle := Puzzles.find(puzzle_id)
@@ -512,6 +582,7 @@ func start_puzzle(puzzle_id: String = Puzzles.FIRST, built: Dictionary = {}, qui
 	content = ContentSet.load_set("practice")
 	content.puzzle_record = store.directory.path_join(PUZZLE_RECORD)
 	content.puzzle = puzzle
+	content.music = "puzzle" # MUSIC-2: every puzzle plays the puzzle track
 	content.kits[0].pins = Puzzles.built_pins(built) if Puzzles.is_pattern(puzzle) and not built.is_empty() else Puzzles.pins(puzzle)
 	content.divisions[0].frames_per_match = int(puzzle.frames)
 	if quick: content.puzzle_started = true # from a puzzle's Next: no loading screen, as Retry
@@ -1189,6 +1260,7 @@ func close_club_menu() -> void:
 ## does), and while Talk the Talk is (UI-24).
 func _process(delta: float) -> void:
 	if Engine.get_process_frames() % 30 == 0 and throw_settings.hash() != _settings_hash: save_settings()
+	_mix_endless(minf(delta, 0.1)) # one long frame, as a stage is built, is not a whole fade
 	if clubhouse_music == null or not clubhouse_music.playing: return
 	var dipped := (club_options != null and club_options.is_open()) or (club_glossary != null and club_glossary.is_open())
 	music_duck = move_toward(music_duck, 0.5 if dipped else 1.0, delta * 0.5 / 0.4)
@@ -1455,7 +1527,8 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 	lab.save_store = store
 	lab.restore_from = saved
 	if content.has("tour"):
-		lab.settings = throw_settings.duplicate(true)
+		# TOUR-SETTINGS (owner, 2026-12-22): the player's own settings, as in a League run,
+		# so a change made in one leg lasts. The two switches are test fixtures only.
 		lab.settings.practice = false
 		lab.settings.equipment = "deck"
 		lab.tour_next.connect(_tour_leg, CONNECT_DEFERRED)
@@ -1495,14 +1568,17 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 ## MUSIC-LOAD: the run's tracks, the League's first; then its loading screen.
 func _start_run_music() -> void:
 	var theme = lab.get("league_theme")
-	var key := String(theme.manifest.get("league_id", "")) if theme != null else ""
+	var key: String = theme.track_key() if theme != null else ""
 	if not key.is_empty(): music_fetch.want(key, true)
+	if content.has("tour"): music_fetch.want("endless") # MUSIC-3: for the next leg's screen, if it is not here yet
 	if theme != null and content.id in LOADING_SETS:
 		for later in ["championship", "awards"]: music_fetch.want(later)
 	var puzzle_opens: bool = content.has("puzzle_record") and not content.get("puzzle_started", false)
 	if content.has("puzzle_record"): content.puzzle_started = true # W20-22: Retry skips it
 	if (content.id in LOADING_SETS or puzzle_opens) and (OS.has_feature("web") or loading_always):
 		_show_loading(key) # W19-13h: Puzzle Challenge behind its own, in its card's crimson
+	else:
+		_hand_over_to_league() # MUSIC-3: natively a leg has no loading screen
 
 ## W20-22: the Puzzle Challenge menu, over the Clubhouse; a pick starts the puzzle,
 ## Back from its first page closes it.
@@ -1574,8 +1650,7 @@ func _on_track_arrived(_key: String) -> void:
 	var started: bool = lab.league_theme.track_arrived()
 	if started and loading == null and lab.motion != null and lab.motion.get("sound") != null:
 		# Late (after Play Now): it fades in.
-		lab.motion.sound.fade = 0.0
-		lab.motion.sound.create_tween().tween_property(lab.motion.sound, "fade", 1.0, 2.0)
+		lab.motion.sound.raise_music(2.0)
 
 func _show_loading(key: String) -> void:
 	_hide_loading()
@@ -1602,6 +1677,7 @@ func _show_loading(key: String) -> void:
 	lab.input_paused = true
 	menu_button.hide()
 	loading_log = {"league": key, "music": "resident" if not Soundtrack.remote(key) else "fetching", "drawn": 0, "seconds": 0.0, "revealed": "", "music_at_reveal": false}
+	_hold_music_level()
 	_run_loading(loading, key)
 
 func _run_loading(screen_node: LeagueLoading, key: String) -> void:
@@ -1643,8 +1719,11 @@ func _fetch_fraction() -> float:
 ## settings' level (the Music slider and Mute).
 func _hold_music_level() -> void:
 	var theme = lab.get("league_theme") if lab != null and is_instance_valid(lab) else null
+	# MUSIC-3: on a Tour leg's screen the Endless track plays; the League's waits, silent.
+	var waits := content.has("tour") and Soundtrack.has("endless")
+	if waits and lab != null and is_instance_valid(lab): lab.motion.sound.fade = 0.0
 	if theme != null and theme.music != null:
-		theme.music.volume_db = Soundtrack.level_db(throw_settings)
+		theme.music.volume_db = Soundtrack.level_db(throw_settings) + (linear_to_db(0.0001) if waits else 0.0)
 
 func _reveal(how: String) -> void:
 	if loading == null or loading.done: return
@@ -1652,6 +1731,7 @@ func _reveal(how: String) -> void:
 	loading_log.music_at_reveal = lab != null and lab.get("league_theme") != null and lab.league_theme.music != null and lab.league_theme.music.playing
 	loading.finish()
 	loading = null
+	_hand_over_to_league()
 	if lab != null and is_instance_valid(lab):
 		lab.input_paused = false
 		menu_button.show()
@@ -1766,6 +1846,7 @@ func _show_menu(turned: bool = false) -> void:
 	kit.disabled = _pending_card >= 0
 	var special := on_tour_card() or on_puzzle_card()
 	var tour_open := on_tour_card() and _tour_unlocked()
+	if tour_open: music_fetch.want("endless") # MUSIC-3: on its way before the Tour is opened
 	var resume_tour: bool = tour_open and store.exists("endless")
 	if special:
 		enter.disabled = false
@@ -1975,6 +2056,9 @@ func _tour_unlocked() -> bool:
 func open_tour() -> void:
 	var record: Dictionary = career.get("endless",{})
 	var board = Board.show_on(self, "Endless Tour")
+	if _tour_unlocked():
+		_tour_board = board # MUSIC-3: the Endless track plays while it is open
+		music_fetch.want("endless", true)
 	Board.tally(board.rows, ["Best leg", "Medal", "Points"], [record.get("leg",0), record.get("medal","—"), "%.1f"%(record.get("half_points",0)*0.5)])
 	var saved: Dictionary = store.read("endless")
 	if not _tour_unlocked():
@@ -2006,6 +2090,7 @@ func open_tour() -> void:
 
 func _tour_begin(id: String, opened: Array) -> void:
 	var board = Board.show_on(self,"Choose Your Route","First leg · Clear the Checkpoint to shop")
+	_tour_board = board
 	board.routes(Tour.offers(Tour.start(new_run_seed() if random_runs else 2,id,opened,career.unlocked),0), _tour_leg)
 	board.action("Back",open_tour)
 

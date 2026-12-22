@@ -31,6 +31,7 @@ var manifest: Dictionary = {}
 var stage_id := "" # the environment id on show
 var environment: Node3D
 var music: AudioStreamPlayer
+var track := "" # MUSIC-2: a Soundtrack track played instead of the League's (a puzzle's)
 var _championship := false # the stage on show is the Championship (its own track)
 
 ## A theme for the League, or null when it has none.
@@ -247,16 +248,21 @@ func play_music() -> void:
 	add_child(music)
 	music.play()
 
+## MUSIC-2: the Soundtrack track this run plays: its own when the content names one
+## (a puzzle borrows the House theme, never its music), else its League's.
+func track_key() -> String:
+	return track if not track.is_empty() else String(manifest.get("league_id", ""))
+
 ## The track for the stage on show: the owner's soundtrack first (the Championship
 ## has its own), else the theme's own loop.
 func _track() -> AudioStream:
 	if _championship and Soundtrack.has("championship"):
 		return Soundtrack.stream("championship")
-	var league := String(manifest.get("league_id", ""))
-	if Soundtrack.TRACKS.has(league):
+	var key := track_key()
+	if Soundtrack.TRACKS.has(key):
 		# MUSIC-LOAD: on the Web a League's track may not be fetched yet: silence until
 		# it arrives (track_arrived), never the theme's own loop (not in the Web pack).
-		return Soundtrack.stream(league)
+		return Soundtrack.stream(key)
 	return load(_asset(manifest.get("music", {}).get("asset_id", "")))
 
 ## MUSIC-LOAD: a fetched track arrived; starts the music, or swaps it in (the
