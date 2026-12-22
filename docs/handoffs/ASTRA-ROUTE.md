@@ -74,7 +74,7 @@ To measure again: `slice_strategies.gd --content=<league> --profile=<player> --o
 ## Verification
 - division_test, league_spec_test, endless_test and strategy_comparison_test: the offer, the pick, the lock, saves (pending, chosen, tampered, older, and from a League without the route), the pay, the refusals, both Divisions in every League against the balance file (and no other Division), the Tour, the simulator's judging. Twenty-six deliberate breaks of the rules and the data, all caught.
 - J22L01, headless and rendered: both Divisions' buttons, High Stakes through a resume, the HUD, the payout and the slip. J22L02–J22L06, rendered: both Divisions' buttons in each League's look, and a reroll taking Safe Lane.
-- `qa.py unit`, content, integration; `qa.py balance` in all six Leagues and every journey in CI (@CI@).
+- `qa.py unit`, content, integration; `qa.py balance` in all six Leagues and every journey in CI (CI #1010 PASS on `6993ab93`).
 - Captures (portrait and landscape, every League; shared, not committed): j22_routes, j22_high_stakes, j22_route_payout, each `_d3` and `_d6`.
 - **Not tested:** a real phone.
 
