@@ -2495,3 +2495,33 @@ identity 5: midnight indigo, a faint violet swirl and a frost-white rim, static)
 Art flags on for the 22 items and both kits. Every Spectral item now has its art; the
 Ghost Ball and the Echo Pin keep E17-D01's art. WebP 0.9 import (PACK-A rule); the Web
 pack grows 1.16 MB (index.pck 44.68 MB of the 50 MB soft limit).
+
+## W20-11 — Foundry League celebrations and stings (Claude, 2026-12-21)
+
+Twenty original code-drawn alley-screen storyboards on the UI-A9-H contract (252 × 90; play, skip, duration, finished; reduced motion holds the final tableau; reduced flash keeps every light steady, with no shake or flash), on a foundry floor on the night shift: a soot-dark brick wall warmed from below by the furnaces, a riveted girder with two cage lamps (left out behind a rival's name), riveted steel floor plates, embers drifting up, and a riveted steel frame with a hazard-striped plate at each corner.
+- **Strikes:** Drop Forge (the drop hammer's ram slams down on the rack), White Hot (the pins glow, then cool and smoke), Rolling Mill (a mill roller leaves every pin rolled flat), Steam Whistle, Blast (a powder keg blows the rack clear and leaves a scorch).
+- **Spares:** Sparks (the ball grinds in throwing sparks), Quench (red-hot pins hiss out in a water trough), Anvil (a sledgehammer rings twice on the anvil), Time Clock (a punch card is stamped, ka-chunk), Fuse.
+- **Rivals,** each turning the rival's rule on them:
+  - Gauge: Redline (his gauge runs off the dial and its glass cracks), Needle (it never moves at all);
+  - Iron Mae: Scale (outweighed by the ball), Drop (her own heavy pin is too heavy to hold);
+  - Glassjaw: Shatter, Wood (her glass pin cools into plain Wood);
+  - Foreman Kole: Door (his blast door shuts him out), Inspection (he fails his own);
+  - Iron Mae, Foundry Champion: Crown (her iron crown melts), Cast (a ladle pours, and the mould opens on a gold trophy), with a molten flourish.
+
+Geometry and motion are authored in `assets/ui/alley_screen/foundry/{foundry_kit,celebration}.gd`; each `.tscn` selects its variant from the script's `VARIANTS`. No external reference image, stock animation, borrowed gag layout or sample. Pixelify Sans and the RivalArt portraits are reused unchanged under their existing entries; Foundry's portraits are cut and wired in W20-12, and until then the frame shows a "?". Names come from context. The scene list (`celebrations.json`) is copied into Foundry's manifest when its theme is bound (W20-12).
+
+Three original deterministic PCM stings from `python3 tools/author_foundry_celebration_stings.py`: 44.1 kHz mono, signed 16-bit, peak at most -6 dBFS.
+- **Voices:** a drop hammer's thud, a struck anvil, a jet of steam, the works' steam whistle and the shift bell.
+- **Durations:** strike 0.85 s, spare 0.65 s, boss 1.25 s, the same as the other five sets.
+- **Loudness:** each -20.5 dBFS RMS after the Royal set's soft clip (peaks -6.1, -6.1, -6.2 dBFS).
+- **Not auditioned** by Claude (no listening); the owner reviews in play.
+
+| Source/output | SHA-256 |
+|---|---|
+| `assets/ui/alley_screen/foundry/foundry_kit.gd` | `cebcbe58a9b65c98a773b49b198dc3960fe88c5b680144f650028e084607e78f` |
+| `assets/ui/alley_screen/foundry/celebration.gd` | `f048678bc07779ff9cc800d6667048b5790ebf20acd0a5bff54379528575a9da` |
+| `assets/ui/alley_screen/foundry/celebrations.json` | `83d070d35117e50c0392f8a818d2cb572c085cf31173a3f224ffbd155465b813` |
+| `tools/author_foundry_celebration_stings.py` | `3be529cbe486f8e993eb135e423e8d50bab1efaeea485a0aa817412ebca50159` |
+| `assets/ui/alley_screen/foundry/strike.wav` | `c5aaed63f3a9df6f66d7e18a5e6a575f55d69a6519cfe9d5c95839621981399a` |
+| `assets/ui/alley_screen/foundry/spare.wav` | `b03643f795f6211e855e0df851dca157678a1559c23a55b352d5ae99af1323cc` |
+| `assets/ui/alley_screen/foundry/boss_defeated.wav` | `514001af2e3bf9cc4f3f7fa5d07410cf56ffb0c12dc84289c0656cb0e444ad97` |

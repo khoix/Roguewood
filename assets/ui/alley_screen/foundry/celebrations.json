@@ -1,0 +1,47 @@
+{
+  "note": "W20-11 (Claude, 2026-12-21): the Foundry League's celebrations and stings. Foundry is not live yet; when its theme is bound (W20-12, E22-L06), these three keys are copied into assets/leagues/foundry/manifest.json, which LeagueTheme reads.",
+  "celebrations": {
+    "strike": [
+      "res://assets/ui/alley_screen/foundry/strike_drop_forge.tscn",
+      "res://assets/ui/alley_screen/foundry/strike_white_hot.tscn",
+      "res://assets/ui/alley_screen/foundry/strike_rolling_mill.tscn",
+      "res://assets/ui/alley_screen/foundry/strike_steam_whistle.tscn",
+      "res://assets/ui/alley_screen/foundry/strike_blast.tscn"
+    ],
+    "spare": [
+      "res://assets/ui/alley_screen/foundry/spare_sparks.tscn",
+      "res://assets/ui/alley_screen/foundry/spare_quench.tscn",
+      "res://assets/ui/alley_screen/foundry/spare_anvil.tscn",
+      "res://assets/ui/alley_screen/foundry/spare_time_clock.tscn",
+      "res://assets/ui/alley_screen/foundry/spare_fuse.tscn"
+    ],
+    "boss_defeated": {
+      "rival.gauge": [
+        "res://assets/ui/alley_screen/foundry/boss_gauge_redline.tscn",
+        "res://assets/ui/alley_screen/foundry/boss_gauge_needle.tscn"
+      ],
+      "rival.iron_mae": [
+        "res://assets/ui/alley_screen/foundry/boss_iron_mae_scale.tscn",
+        "res://assets/ui/alley_screen/foundry/boss_iron_mae_drop.tscn"
+      ],
+      "rival.glassjaw": [
+        "res://assets/ui/alley_screen/foundry/boss_glassjaw_shatter.tscn",
+        "res://assets/ui/alley_screen/foundry/boss_glassjaw_wood.tscn"
+      ],
+      "rival.foreman_kole": [
+        "res://assets/ui/alley_screen/foundry/boss_foreman_kole_door.tscn",
+        "res://assets/ui/alley_screen/foundry/boss_foreman_kole_inspection.tscn"
+      ],
+      "rival.iron_mae_champion": [
+        "res://assets/ui/alley_screen/foundry/boss_iron_mae_champion_crown.tscn",
+        "res://assets/ui/alley_screen/foundry/boss_iron_mae_champion_cast.tscn"
+      ]
+    }
+  },
+  "celebration_sounds": {
+    "strike": "res://assets/ui/alley_screen/foundry/strike.wav",
+    "spare": "res://assets/ui/alley_screen/foundry/spare.wav",
+    "boss_defeated": "res://assets/ui/alley_screen/foundry/boss_defeated.wav"
+  },
+  "celebrations_complete": true
+}
