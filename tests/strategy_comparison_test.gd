@@ -136,6 +136,8 @@ static func _measured(failures: Array[String]) -> void:
 	var foundry: Dictionary = Sim.strategies("foundry")
 	for name in ["smart", "saver", "strike_chain", "foundry_pressure"]:
 		if foundry[name].balls.find("ball.wrecking") != 0: failures.append("%s leaves the Wrecking Ball in the hand" % name)
+	for name in ["smart", "saver", "strike_chain"]: # the Forge Kit's Counterweights: no measured strikes of their own, but heavier than a House Ball beside any heavy pin
+		if foundry[name].balls.slice(-2) != ["ball.counterweight", "ball.house"]: failures.append("%s leaves the Counterweight in the hand" % name)
 	if Sim.strategies("house").smart.balls != ["ball.hammer", "ball.house"] or Sim.strategies("house").strike_chain.balls != ["ball.hammer", "ball.hook", "ball.house"]:
 		failures.append("Foundry's ball order reached the House League")
 	for id in ["ball_mod.flux_coat", "ball_mod.shrapnel_coat", "pin_mod.rivet"]:

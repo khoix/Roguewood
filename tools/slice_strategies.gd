@@ -358,9 +358,9 @@ static func strategies(set_id: String) -> Dictionary:
 		out[name] = STRATEGIES[name]
 	out["smart"] = SMART
 	out["saver"] = SAVER
-	if set_id == "foundry": # W20-14: they throw the League's own heavy ball first
+	if set_id == "foundry": # W20-14: they throw the League's own heavy ball first, and the Forge Kit's Counterweight before the House Ball
 		for name in ["smart", "saver", "strike_chain"]:
-			out[name] = out[name].merged({"balls": ["ball.wrecking"] + out[name].balls}, true)
+			out[name] = out[name].merged({"balls": ["ball.wrecking"] + out[name].balls.filter(func(id): return id != "ball.house") + ["ball.counterweight", "ball.house"]}, true)
 	return out
 
 ## only: run just these strategies. targets_path: a JSON [[opener, feature, boss], …]

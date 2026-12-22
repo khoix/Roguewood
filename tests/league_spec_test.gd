@@ -297,8 +297,8 @@ static func _foundry(specs: Array, roster: Dictionary, ahead: Dictionary, catalo
 		and (kit.pins + kit.deck).all(func(id): return catalogue.items.any(func(i): return i.id == id and i.unlock.kind == "initial")),
 		"the Foundry Kit is initial and carries only items available from the start", failures)
 	var forge: Dictionary = foundry.kits[1]
-	_expect(forge.id == "kit.forge" and forge.unlock == "gate.foundry_champion" and items.get("kit.forge", {}).get("category") == "kit",
-		"the Forge Kit waits for the Foundry title (D6)", failures)
+	_expect(_title_kit(forge, "kit.forge", "gate.foundry_champion", ["gate.gauge_cleared", "gate.iron_mae_cleared", "gate.glassjaw_cleared", "gate.foreman_kole_cleared"], catalogue, items),
+		"the Forge Kit waits for the Foundry title, and carries only items its rivals unlock (KIT-FO)", failures)
 	for lane in ["lane_condition.rolling_mill", "lane_condition.slag_heap"]:
 		_expect(items.get(lane, {}).get("category") == "lane_condition" and "straight" in items[lane].synergy_tags,
 			"%s is an authored lane condition that changes a straight throw (D3)" % lane, failures)

@@ -6694,7 +6694,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "No ball for spares, and a pin another pin topples under a Wrecking Ball keeps half its Value. The Iron Pins pay little unless the ball hits them.",
+      "downside": "No ball for spares, and a pin another pin topples under a Wrecking Ball keeps half its Value. The Iron Pins pay little unless the ball hits one first.",
       "synergy_tags": [
         "power",
         "heavy",
@@ -6741,7 +6741,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Four ball cards instead of six, and a heavy rack: Oak at the head and Iron in the back corners fall less to other pins.",
+      "downside": "Four ball cards instead of six, all heavy, and only $6. As the Tempered Pins fall, the Counterweights lose their weight.",
       "synergy_tags": [
         "power",
         "heavy",
