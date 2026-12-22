@@ -161,7 +161,7 @@ var league_sets: Array = [] # content set behind each League choice
 ## Owner, 2026-12-06: Leagues still to come show on the board's carousel as
 ## "Coming Soon" cards after the live ones; none can be entered. A League that goes
 ## live moves from here to `league_sets`.
-const PENDING_LEAGUES := [["foundry", "Foundry League"], ["nature", "Nature League"]] # Nature: owner, 2026-12-17
+const PENDING_LEAGUES := [["nature", "Nature League"]] # Nature: owner, 2026-12-17 (Foundry went live in E22-L06)
 var pending_cards: Array = [] # [look, name] shown after the live Leagues
 var _pending_card := -1 # the carousel's index while a pending card (or Puzzle Challenge) is in the middle
 var puzzle_menu: Control # W20-22: Puzzle Challenge's menu, while it is up
@@ -191,7 +191,7 @@ var loading_log: Dictionary = {} # the last screen: what it waited for and how l
 const LOADING_MIN := 0.6 # seconds: the screen reads as a screen, not a flash
 const PLAY_NOW_AFTER := 5.0 # a slow track: offer to play without it
 const STAGE_FRAMES := 3 # frames drawn behind the screen before it lifts
-const LOADING_SETS := ["house", "neon", "salvage", "royal", "spectral"]
+const LOADING_SETS := ["house", "neon", "salvage", "royal", "spectral", "foundry"]
 
 func _ready() -> void:
 	_load_settings()
@@ -295,6 +295,8 @@ func _ready() -> void:
 		league_sets.append("royal")
 		league.add_item(ContentSet.load_set("spectral").get("name", "Spectral League")) # E22-L05 (any three of the first four titles)
 		league_sets.append("spectral")
+		league.add_item(ContentSet.load_set("foundry").get("name", "Foundry League")) # E22-L06 (any three of the first five titles, LEAGUE-ACCESS)
+		league_sets.append("foundry")
 		pending_cards = PENDING_LEAGUES
 	if content.id == "slice":
 		# The provisional seeded campaign (E14) is a test fixture, not a League: it is
@@ -1509,7 +1511,7 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 	_clear_lab()
 	# E22-L02: the League's frame kit for everything the attempt builds, and for the
 	# session menu over it. The lab's own Theme carries the kit to its buttons.
-	UiTheme.use_kit(String(content.get("league_id", "")) if content.id in ["house", "neon", "salvage", "royal", "spectral"] else "")
+	UiTheme.use_kit(String(content.get("league_id", "")) if content.id in ["house", "neon", "salvage", "royal", "spectral", "foundry"] else "")
 	_menu_sheet.add_theme_stylebox_override("panel", UiTheme.frame("menu", 20.0, 18.0))
 	# Throw lab (E04–E09); the lane draws beneath the session controls.
 	lab = ThrowLab.new()

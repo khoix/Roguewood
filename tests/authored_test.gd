@@ -24,8 +24,9 @@ static func run() -> Array[String]:
 	_expect(d01.is_empty() and batches[0].data.landed.map(func(l): return l.id) == ["pin.glass", "pin.crown", "consumable.nudge", "consumable.reserve_call", "consumable.rule_waiver", "ball.gold", "pin.echo", "ball.ghost", "ball.splitter", "ball.spark", "pin.fuse"],
 		"D01: every definition landed: Glass Pin by E18-C02, Crown Pin by E18-C03, the three tactical cards by E18-C06, Gold Ball by E18-C24, Echo Pin and Ghost Ball by E18-C39, Splitter Ball by E18-C44, Spark Ball by E18-C45, Fuse Pin by E18-C47", failures)
 	var counts := Authored.counts(catalogue, batches)
-	_expect(counts.ball == {"implemented": 19, "authored": 0, "target": 24} and counts.consumable == {"implemented": 21, "authored": 0, "target": 25}
-		and counts.shop_upgrade == {"implemented": 14, "authored": 0, "target": 16} and counts.charm.target == 101, "counts per category against the targets", failures)
+	_expect(counts.ball == {"implemented": 24, "authored": 0, "target": 24} and counts.consumable == {"implemented": 25, "authored": 0, "target": 25}
+		and counts.shop_upgrade == {"implemented": 16, "authored": 0, "target": 16} and counts.charm == {"implemented": 101, "authored": 0, "target": 101},
+		"counts per category against the targets: with Foundry live (W20-12) the playable catalogue meets each", failures)
 	_expect(not Authored.primitives(batches).has("physics.pin_burst") and not Authored.primitives(batches).has("physics.impact_burst") and not Authored.primitives(batches).has("physics.split_ball")
 		and not Authored.primitives(batches).has("condition.last_fallen"), "the E18 primitive list holds only primitives still to build", failures)
 	var d02: Array = batches[1].data.definitions if batches.size() > 1 else []
@@ -37,7 +38,8 @@ static func run() -> Array[String]:
 	_expressible(catalogue, batches, failures)
 	_boss_rules(catalogue, batches, failures)
 	_modifications(catalogue, batches, failures)
-	_expect(not ContentSet.load_set("slice").catalogue.items.any(func(i): return i.id == "ball.spark"), "authored items stay out of the playable catalogue", failures)
+	_expect(batches.all(func(b): return b.data.definitions.is_empty()) and ContentSet.load_set("slice").catalogue.items.any(func(i): return i.id == "ball.spark"),
+		"no authored item waits outside the playable catalogue: every definition has landed, and Foundry's are playable (W20-12)", failures)
 	# Each rule refuses a mutation. E18-C47 landed the Fuse Pin, the last authored item
 	# definition, so each refusal first seeds E17-D01 with a probe made from it as it was
 	# authored (no mechanics yet, its design block, asset IDs under the probe's id); a

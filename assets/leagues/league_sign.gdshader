@@ -4,7 +4,7 @@ shader_type spatial;
 // code on a pixel grid so it reads as the game's pixel art. Static: the room's
 // contract is no animated lighting (J22L02ENV), so bulbs and tubes are simply lit.
 // style: 0 House marquee, 1 Neon tubes, 2 Salvage plate, 3 Royal velvet (E22-L04),
-// 4 Spectral frost (E22-L05).
+// 4 Spectral frost (E22-L05), 5 Foundry cast iron (E22-L06).
 render_mode unshaded, cull_disabled;
 
 uniform int style = 0;
@@ -241,9 +241,42 @@ vec4 spectral(vec2 t, vec2 g) {
 	return vec4(col, 1.0);
 }
 
+// E22-L06 (W20-12): Foundry: a cast-iron plaque with a raised, bolted rim, the casting's
+// sand grain, a brass plate for the Division and the mould's heat still glowing along the
+// foot; the Championship rims it in molten orange.
+vec4 foundry(vec2 t, vec2 g) {
+	vec2 e = min(t, g - 1.0 - t);
+	float fe = min(e.x, e.y);
+	if (e.x + e.y < 4.0) return vec4(0.0); // the casting's rounded corners
+	float n = fbm(t * 0.12);
+	vec3 col = mix(hex(0x1c1a1a), hex(0x2c2828), n) * (0.92 + 0.12 * hash(t)); // iron, sand-cast
+	if (fe < 6.0) {
+		col = fe < 1.0 ? hex(0x0c0a0a) : fe < 2.0 ? hex(0x6a6466) : fe < 4.0 ? hex(0x3e3a3a) : hex(0x161414); // the raised rim
+		if (championship && fe >= 4.0) col = hex(0xff7a1a);
+	}
+	// bolts at the corners and halfway along the long sides
+	for (int i = 0; i < 6; i++) {
+		vec2 at = vec2(i % 3 == 0 ? 9.0 : i % 3 == 1 ? g.x * 0.5 : g.x - 10.0, i < 3 ? 9.0 : g.y - 10.0);
+		vec2 d = t - at;
+		if (length(d) < 2.2) col = (d.x < 0.0 && d.y < 0.0) ? hex(0x9a9496) : length(d) < 1.2 ? hex(0x5a5456) : hex(0x0c0a0a);
+	}
+	// the brass Division plate
+	float row = floor(g.y * subtitle_row);
+	vec2 plate_half = vec2(g.x * (subtitle_half + 0.03), 8.0);
+	float plate = rbox(t + 0.5, vec2(g.x * 0.5, row + 0.5), plate_half, 2.0);
+	if (plate < 0.0) {
+		col = championship ? hex(0xf0c060) : hex(0xc89a48);
+		if (fbm(t * 0.25 + 5.0) > 0.66) col = hex(0x9a7430); // worn
+		if (plate > -1.0) col = hex(0x3a2810);
+	}
+	// heat still in the foot of the casting: a molten seam under the rim
+	if (e.y >= 6.0 && t.y > g.y - 10.0 && t.y <= g.y - 8.0) col = mix(hex(0xff7a1a), hex(0xffd27a), step(0.7, hash(vec2(floor(t.x / 2.0), 9.0))));
+	return vec4(col, 1.0);
+}
+
 void fragment() {
 	vec2 t = floor(UV * grid);
-	vec4 c = style == 1 ? neon(t, grid) : style == 2 ? salvage(t, grid) : style == 3 ? royal(t, grid) : style == 4 ? spectral(t, grid) : house(t, grid);
+	vec4 c = style == 1 ? neon(t, grid) : style == 2 ? salvage(t, grid) : style == 3 ? royal(t, grid) : style == 4 ? spectral(t, grid) : style == 5 ? foundry(t, grid) : house(t, grid);
 	ALBEDO = c.rgb;
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5; // cut, not blended: the lettering sorts cleanly in front

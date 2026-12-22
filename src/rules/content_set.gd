@@ -18,6 +18,11 @@ extends RefCounted
 ##   League of content/leagues/spectral.json: the Hush, the Winter Widow and Wisp, the
 ##   Mirror and Ghost Lines, the Spectral and Séance Kits. Opened by any three of the
 ##   House, Neon, Salvage and Royal titles; fifth on the League Board.
+## - "foundry" (E22-L06, W20-12): the production catalogue and the eight-Division
+##   Foundry League of content/leagues/foundry.json: Gauge, Iron Mae, Glassjaw and
+##   Foreman Kole, the Rolling Mill and the Slag Heap, the Foundry and Forge Kits.
+##   Opened by any three of the House, Neon, Salvage, Royal and Spectral titles; sixth
+##   on the League Board.
 ## - "slice": the production catalogue with E13's two-Division House League in
 ##   content/slice/league.json, the vertical slice its journeys play. It has its own
 ##   unlock registry (production's with the slice as the House League).
@@ -46,6 +51,8 @@ const SETS := {
 	"royal": {"catalogue": "res://content/catalogue.json", "league": "res://content/leagues/royal.json", "unlocks": UNLOCKS},
 	# E22-L05: the eight-Division Spectral League of content/leagues/spectral.json.
 	"spectral": {"catalogue": "res://content/catalogue.json", "league": "res://content/leagues/spectral.json", "unlocks": UNLOCKS},
+	# E22-L06 (W20-12): the eight-Division Foundry League of content/leagues/foundry.json.
+	"foundry": {"catalogue": "res://content/catalogue.json", "league": "res://content/leagues/foundry.json", "unlocks": UNLOCKS},
 	"slice": {"catalogue": "res://content/catalogue.json", "league": "res://content/slice/league.json", "unlocks": SLICE_UNLOCKS},
 	"lab": {"catalogue": "res://content/fixtures/lab_catalogue.json", "division": "res://content/fixtures/lab_division.json", "unlocks": LAB_UNLOCKS},
 	# E18-C05 test fixture: the House champion and Old Lou on the production catalogue (J03C05 only).
@@ -76,7 +83,7 @@ const SETS := {
 	"foundry_c47": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/foundry_c47_league.json", "unlocks": "res://content/fixtures/foundry_c47_unlocks.json"},
 }
 ## KIT-1 (W18-7): the live Leagues whose kits can carry into one another, in board order.
-const LEAGUES := ["house", "neon", "salvage", "royal", "spectral"]
+const LEAGUES := ["house", "neon", "salvage", "royal", "spectral", "foundry"]
 
 ## A League's kits as its spec lists them (the first is its starter), without loading
 ## the whole set. [] for a set that is not a League.
@@ -102,15 +109,10 @@ static func find_kit(kit_id: String, set_id: String) -> Dictionary:
 ## leaves them out (no shop offers them, the collection does not list them), so House
 ## and Neon stay as they are (owner, 2026-11-23); that League's own sets, and its test
 ## fixtures (League ids that begin with its id), keep them. E22-L03 removed Salvage's
-## entry when it bound the League, E22-L04 Royal's (its 27 items, E18-C30 to E18-C33)
-## and E22-L05 Spectral's (its 30, E18-C36 to E18-C40); a later League lists its items
-## here until it is live. Foundry's (E18-C44 on) wait for W20-12.
-const PENDING := {"league.foundry": ["ball.counterweight", "pin.tempered", "pin.detonator", "pin.boiler", "charm.molten_core", "ball.splitter", "pin.crucible",
-	"ball.spark", "ball.wrecking", "ball_mod.lead_core", "ball_mod.hot_iron", "ball_mod.flux_coat", "ball_mod.shrapnel_coat", "pin_mod.lead_weight",
-	"pin_mod.rivet", "pin_mod.hairline_crack", "pin_mod.heat_sink", "charm.blast_radius", "charm.dead_weight", "charm.clean_hit", "charm.safety_valve",
-	"consumable.powder_keg", "consumable.quench", "consumable.hard_hat", "consumable.blowdown", "shop_upgrade.smelter", "shop_upgrade.pattern_shop",
-	"ball.cannonball", "pin.fuse", "charm.momentum", "charm.heavy_duty", "charm.chain_reaction", "charm.powder_room", "charm.redline", # W20-10: the mastery items
-	"charm.pressure_cooker", "charm.overtime_shift"]}
+## entry when it bound the League, E22-L04 Royal's (its 27 items, E18-C30 to E18-C33),
+## E22-L05 Spectral's (its 30, E18-C36 to E18-C40) and E22-L06 Foundry's (its 36,
+## E18-C44 to E18-C47); a later League lists its items here until it is live.
+const PENDING := {}
 
 ## The catalogue without the items of Leagues not yet live, unless `league_id` is one.
 static func without_pending(catalogue: Dictionary, league_id: String) -> Dictionary:

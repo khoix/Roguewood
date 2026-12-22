@@ -47,7 +47,7 @@ static func run() -> Array[String]:
 	_expect(spectral.errors.is_empty() and spectral.league_id == "league.spectral" and spectral.name == "Spectral League" and spectral.divisions.size() == 8
 		and spectral.unlocks == ContentSet.UNLOCKS and spectral.catalogue.items.size() == house.catalogue.items.size() and spectral.opens == "",
 		"the Spectral League (eight Divisions) loads on the production catalogue and registry, and opens nothing alone: %s" % str(spectral.errors), failures)
-	_expect(ContentSet.PENDING.keys() == ["league.foundry"] and "spectral" in ContentSet.LEAGUES, "no Spectral item is pending (only Foundry's wait, E18-C44); Spectral's kits carry like the other Leagues' (KIT-1)", failures)
+	_expect(ContentSet.PENDING.is_empty() and "spectral" in ContentSet.LEAGUES, "no Spectral item is pending (nor any League's since Foundry went live, W20-12); Spectral's kits carry like the other Leagues' (KIT-1)", failures)
 	var targets := func(set_data): return set_data.divisions.map(func(d): return d.matches.map(func(m): return int(m.target)))
 	_expect(targets.call(spectral) == targets.call(house), "its provisional targets follow E24a's curve", failures)
 	_expect(spectral.divisions.all(func(d): return not d.matches[0].has("lane_condition")), "openers keep House Oil", failures)
