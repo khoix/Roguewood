@@ -4008,14 +4008,18 @@ func _world_result() -> void:
 	dial.game = world
 	dial.custom_minimum_size.y = 188
 	sheet.rows.add_child(dial)
+	# Owner, 2026-12-22: "Dart should stay on the bullseye for the end screen."
+	dial.dart_stays = true
 	if world_hit: _world_dart(dial) # the inner bull closes the board
+	else: dial.throw_dart(22, true) # a closed board reopened: the dart is already there
 	# Owner, 2026-12-21: puzzle buttons are standardized. The pair sits on the
 	# bottom action row, equal halves, as Retry and Next after a puzzle try.
+	# Owner, 2026-12-22: "Change “puzzle select” to “Return”".
 	var row := HBoxContainer.new()
 	row.name = "WorldActions"
 	row.add_theme_constant_override("separation", 12)
 	sheet.add_child(row)
-	for pair in [["Play Again", world_again.emit], ["Puzzle Select", world_left.emit]]:
+	for pair in [["Play Again", world_again.emit], ["Return", world_left.emit]]:
 		var button := Button.new()
 		button.text = pair[0]
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL

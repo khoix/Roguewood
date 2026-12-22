@@ -815,14 +815,13 @@ func _world_page() -> void:
 		instruction.size_flags_horizontal = SIZE_EXPAND_FILL
 		instruction.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if circuit.best: # owner, 2026-12-21: no "no roll cap" notice; the best alone
-		var progress_line := _label(detail, "Progress", 18, palette().edge)
-		progress_line.text = "Best · %d throws" % circuit.best
+		_pill(detail, "Best", "%d throws" % circuit.best, palette().ink, true) # owner, 2026-12-22: a pill
+		detail.get_child(-1).size_flags_horizontal = SIZE_SHRINK_CENTER
 	# The footer's action, beside Back, as on the other challenge pages.
 	play_button = action_button
 	play_button.name = "PlayWorld"
-	play_button.text = "Play"
-	if circuit.finished(): play_button.text = "View Results"
-	elif not circuit.trace.is_empty(): play_button.text = "Resume" # equal halves with Back; the board shows the target
+	play_button.text = "Play" # a closed board was restarted on the way in
+	if not circuit.trace.is_empty(): play_button.text = "Resume" # equal halves with Back; the board shows the target
 	play_button.grab_focus.call_deferred()
 
 ## Owner, 2026-12-21: "Equal the padding space above and below the instructions so
