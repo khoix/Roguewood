@@ -502,6 +502,7 @@ func start_puzzle(puzzle_id: String = Puzzles.FIRST, built: Dictionary = {}, qui
 		content.puzzle_record = store.directory.path_join(Circuit.FILE)
 		content.puzzle = {"id": Circuit.ID, "family": "world"}
 		content.world = true
+		content.music = "puzzle"
 		_begin_attempt(1)
 		return
 	var puzzle := Puzzles.find(puzzle_id)
@@ -512,6 +513,7 @@ func start_puzzle(puzzle_id: String = Puzzles.FIRST, built: Dictionary = {}, qui
 	content = ContentSet.load_set("practice")
 	content.puzzle_record = store.directory.path_join(PUZZLE_RECORD)
 	content.puzzle = puzzle
+	content.music = "puzzle" # MUSIC-2: every puzzle plays the puzzle track
 	content.kits[0].pins = Puzzles.built_pins(built) if Puzzles.is_pattern(puzzle) and not built.is_empty() else Puzzles.pins(puzzle)
 	content.divisions[0].frames_per_match = int(puzzle.frames)
 	if quick: content.puzzle_started = true # from a puzzle's Next: no loading screen, as Retry
@@ -1495,7 +1497,7 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 ## MUSIC-LOAD: the run's tracks, the League's first; then its loading screen.
 func _start_run_music() -> void:
 	var theme = lab.get("league_theme")
-	var key := String(theme.manifest.get("league_id", "")) if theme != null else ""
+	var key: String = theme.track_key() if theme != null else ""
 	if not key.is_empty(): music_fetch.want(key, true)
 	if theme != null and content.id in LOADING_SETS:
 		for later in ["championship", "awards"]: music_fetch.want(later)

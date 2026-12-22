@@ -376,6 +376,7 @@ func _ready() -> void:
 		if league_theme != null:
 			_dressing.league_room = true # E22-L03: no fallback mural in front of the League's room
 			add_child(league_theme)
+			league_theme.track = String(content.get("music", "")) # MUSIC-2: a puzzle's own track
 			league_theme.play_music()
 			# A League's own backdrop replaces the House sky behind the lane.
 			var flank: Control = league_theme.flank()

@@ -102,6 +102,7 @@ func _run() -> void:
 	await _focus_accept(menu.start_button)
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim" and not scene.loading_shown(), "the pattern puzzle starts", 600)
 	lab = scene.lab
+	_check(lab.league_theme.music.playing and lab.league_theme.music.stream.resource_path == "res://assets/audio/music/puzzle.ogg", "MUSIC-2: a pattern plays the puzzle track")
 	lab.trial_log_path = ""
 	var loadout: Dictionary = lab.run.loadout()
 	_check(lab.puzzle != null and lab.puzzle.is_pattern() and loadout.pins.values().count("pin.wood") == 10 and loadout.charms.is_empty()

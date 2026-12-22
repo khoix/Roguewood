@@ -194,6 +194,7 @@ func _run() -> void:
 		and loadout.pins[10] == "pin.anchor" and loadout.pins.values().count("pin.wood") == 9
 		and loadout.charms == ["charm.lone_survivor"], "fixed House loadout")
 	_check(lab.hud.title_label.text in ["Last Man Standing · Spot 10", "Spot 10"], "W20-22: the bar names the challenge (%s)" % lab.hud.title_label.text)
+	_check(lab.league_theme.music.playing and lab.league_theme.music.stream.resource_path == "res://assets/audio/music/puzzle.ogg", "MUSIC-2: a puzzle plays the puzzle track")
 	_check(scene.retry_button.visible and scene.menu_button.visible, "W20-22: Retry sits beside the menu in a puzzle")
 	var spot10: Array = ["HouseTitle", "DivisionTitle"].map(func(n): return lab.league_theme.environment.find_child(n, false, false).text)
 	_check(spot10 == ["LAST MAN STANDING", "SPOT 10"], "Play notes: the lane's sign names the puzzle, not the League (%s)" % str(spot10))
@@ -344,6 +345,7 @@ func _run() -> void:
 	_check(lab.puzzle == null and lab.run.loadout().pins.values().count("pin.wood") == 10
 		and lab.run.charms.is_empty() and lab.division.frames_left() == 10, "ordinary Practice stays unchanged")
 	sign = ["HouseTitle", "DivisionTitle"].map(func(n): return lab.league_theme.environment.find_child(n, false, false).text)
+	_check(lab.league_theme.music.stream.resource_path == "res://assets/audio/music/house.ogg", "MUSIC-2: Practice keeps the House track")
 	_check(sign == ["PRACTICE", "GAME 01"], "Play notes: Practice's sign names Practice, not the League (%s)" % str(sign))
 	await _leave()
 	_check(scene.on_puzzle_card() and not scene.continue_button.visible, "W19-13h: back on the board, the puzzle's card is still in the middle")

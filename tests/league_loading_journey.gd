@@ -12,7 +12,10 @@ extends "res://tests/slice_journey.gd"
 ##   2 offline: the track fails, and the screen offers
 ##     Play Now once the stage is drawn, waiting for the player; Play Now starts the run in silence, and the
 ##     track arriving later fades in (the run's mixer from 0 up);
-##   3 rendered only: the screen of each live League, captured.
+##   3 a puzzle (MUSIC-2; owner, 2026-12-22: "puzzle should also preload during the game
+##     loading screen and play then"): its screen waits for its own track, and only that
+##     one is fetched; it lifts with the track playing, and Retry keeps it playing;
+##   4 rendered only: the screen of each live League, captured.
 const Soundtrack = preload("res://src/presentation/soundtrack.gd")
 const LeagueLoading = preload("res://src/presentation/league_loading.gd")
 
@@ -30,6 +33,7 @@ func _run() -> void:
 	_check(Soundtrack.remote("league.house") and not Soundtrack.remote("clubhouse"), "as on the Web, the League tracks are fetched and the Clubhouse's is in the game")
 	await _arrives()
 	await _offline()
+	await _puzzle()
 	await _gallery()
 	if lab != null and lab.league_theme != null and lab.league_theme.music != null: lab.league_theme.music.stop()
 	for i in 4: await process_frame
@@ -109,6 +113,34 @@ func _offline() -> void:
 	_check(lab.league_theme.music != null and lab.league_theme.music.playing and fade < 0.6, "the track arriving later fades in (mixer at %.2f)" % fade)
 	for i in 30: await process_frame
 	_check(lab.motion.sound.fade > fade, "and keeps rising (%.2f)" % lab.motion.sound.fade)
+
+func _puzzle() -> void:
+	scene.exit_to_clubhouse()
+	await _wait_for(func(): return scene.screen == "menu", "the Clubhouse again")
+	Soundtrack.fetched.clear()
+	scene.music_fetch.state.clear()
+	scene.music_fetch.fake = _bytes()
+	scene.music_fetch.hold = true
+	scene.start_puzzle("puzzle.lms.10")
+	await _wait_for(func(): return scene.loading_shown(), "the puzzle's loading screen")
+	lab = scene.lab
+	for i in 90: await process_frame # 1.5 s, as for a League's
+	_check(scene.loading_shown() and scene.loading.look == "puzzle" and scene.loading_log.league == "puzzle" and scene.loading_log.music == "fetching"
+		and lab.input_paused and (lab.league_theme.music == null or not lab.league_theme.music.playing),
+		"MUSIC-2: the puzzle's screen waits for the puzzle track (%s)" % str(scene.loading_log))
+	scene.music_fetch.release()
+	await _wait_for(func(): return not scene.loading_shown(), "the puzzle's screen lifts", 600)
+	_check(scene.loading_log.revealed == "ready" and scene.loading_log.music_at_reveal, "MUSIC-2: it lifts with the music playing (%s)" % str(scene.loading_log))
+	_check(lab.league_theme.music != null and lab.league_theme.music.playing and Soundtrack.fetched.has("puzzle") and lab.league_theme.music.stream == Soundtrack.fetched.get("puzzle"),
+		"MUSIC-2: the fetched puzzle track plays")
+	for i in 30: await process_frame
+	_check(Soundtrack.fetched.keys() == ["puzzle"], "MUSIC-2: a puzzle fetches its own track only (%s)" % str(Soundtrack.fetched.keys()))
+	var before: int = lab.get_instance_id()
+	scene.retry_puzzle()
+	await _wait_for(func(): return scene.lab != null and scene.lab.get_instance_id() != before and scene.lab.state == "aim", "Retry")
+	lab = scene.lab
+	_check(not scene.loading_shown() and lab.league_theme.music != null and lab.league_theme.music.playing and lab.league_theme.music.stream == Soundtrack.fetched.get("puzzle"),
+		"MUSIC-2: Retry plays it again at once, with no loading screen")
 
 func _gallery() -> void:
 	if artifact_dir.is_empty() or DisplayServer.get_name() == "headless": return

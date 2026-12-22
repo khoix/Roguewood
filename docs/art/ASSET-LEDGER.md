@@ -1649,6 +1649,15 @@ The owner's Suno track `assets/audio/music/source/foundry.mp3`, converted with t
 |---|---|
 | `assets/audio/music/foundry.ogg` | `b4e90704ee5ed23de5298fcae54461d051775f1794395726d51b75dfd82be984` |
 
+## Puzzle Challenge and Nature League music (owner's tracks; converted 2026-12-22, MUSIC-2)
+
+The owner's Suno tracks `assets/audio/music/source/puzzle.mp3` and `source/nature.mp3`. `tools/author_soundtrack.py` (MUSIC-1's method: cut 3.5 s before the end, 2 s crossfade into the start): Vorbis q5, 44.1 kHz, 2 min 23 s and 2 min 49 s, imported looping. Loudness as delivered (-14.3 and -15.0 LUFS). `Soundtrack.TRACKS["puzzle"]` plays in every Puzzle Challenge; `Soundtrack.TRACKS["league.nature"]` waits for the Nature League, as Foundry's did for its own. Both are fetched on the Web (Soundtrack.WEB_ONLY) and left out of the pack (tools/web_textures.py, the export filter).
+
+| Source/output | SHA-256 |
+|---|---|
+| `assets/audio/music/puzzle.ogg` | `685da6f9b0d1d94eaec49d1212e8c9eb141f5c6c78b3fd961fb91fbfa0153683` |
+| `assets/audio/music/nature.ogg` | `42ae5bf0ea5252b1965217bdd6977bb4c6f87016caa060518f93cd3a0c7da367` |
+
 ## E21-R10 — Scrapjack and champion (2026-11-30, DONE)
 
 Original OpenAI generated art and reference edits; no external donor assets.
