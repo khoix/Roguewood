@@ -88,7 +88,7 @@ How the deck plays:
 
 An entry is `{item_id, paid, mod, mod_paid}`. `paid` is the price actually paid (0 for the kit), and sale values derive from it. `mod` is the attached modification ("" for none), at most one per pin or ball card.
 
-Places are refs: `rack:N`, `reserve:N`, `charm:N`, `card:<uid>`. Purchases go through `placements(item_id)`, which lists each possible target with what it would displace (`moves_to`) or replace and sell (`replaces`, `sale`). `place` accepts only a listed target, so nothing is dropped silently. A pin placed where a modified pin stands takes over its modification (`keeps_mod`, UI-30), with what was paid for it, unless the new pin and the modification exclude each other; the old pin then moves or sells without it (its `sale` leaves the modification out).
+Places are refs: `rack:N`, `reserve:N`, `charm:N`, `card:<uid>`. Purchases go through `placements(item_id)`, which lists each possible target with what it would displace (`moves_to`) or replace and sell (`replaces`, `sale`). `place` accepts only a listed target, so nothing is dropped silently. PIN-KEEP (owner, 2026-12-22): plain Wood (a Wood Pin with no modification, or one handing its own on) never holds a reserve slot and is never sold: a pin placed over it just takes its spot. Any other replaced rack pin goes to a free reserve; with none free, its placement carries `gives_up`, the reserves whose pin could be sold for the slot, and `place(item_id, paid, target, give_up)` (as `Shop.buy` and `Shop.cast`) sells that one instead of the replaced pin. The lab asks before anything is paid. `RunInventory.tidy_reserves()` clears plain Wood from the reserves after a swap, a sale, a Smelter pour, a Reserve Call and a match, and when a shop, Pit Stop or route choice is restored. A pin placed where a modified pin stands takes over its modification (`keeps_mod`, UI-30), with what was paid for it, unless the new pin and the modification exclude each other; the old pin then moves or sells without it (its `sale` leaves the modification out).
 
 `Shop` (`src/rules/shop.gd`, schema 1) saves its offers, visit, rerolls this visit, Division, unlocked prerequisites, selection log, seed and RNG state, with seed and state as decimal strings. `ineligibility(item, inventory)` is the executable eligibility rule. `plan(index, inventory)` previews a purchase without changing anything. `buy` and `remove_card` refuse without changing state.
 
@@ -475,7 +475,7 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 
 **UI-86 (rack editing in the shop):**
 - **`RunInventory.swap_pins(a, b)`** takes rack spots 1–10 and reserve slots 1…N only; any other place is refused, and swapping a place with itself changes nothing.
-- A rack spot is never left empty: a swap with an empty reserve is refused.
+- A rack spot is never left empty: a pin moved to an empty reserve leaves a Wood Pin in its spot (PIN-KEEP). A plain Wood moved to an empty reserve is refused, and one swapped off the rack is not kept.
 - A modification moves with its pin. A Spread's link (`mod_links`) follows its pin to a rack spot that still borders the linked neighbour. Otherwise it drops, as with `refit`, and the next shop asks again. A pin sent to the reserves takes no link.
 - The Repair Bench's spot stays where it is.
 - **`PinsView.open(rack, reserves, hint, managing)`:** with `managing`, Move and Sell show. The view emits `swap_requested(from_tile, to_tile)` (deferred) and `sell_requested(tile)`; the lab applies them and saves.

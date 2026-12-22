@@ -215,11 +215,29 @@ func carried_mod(item_id: String, target: String) -> String:
 		return ""
 	return mod_id
 
+## PIN-KEEP (owner, 2026-12-22): a Wood Pin with no modification of its own to keep
+## (`hands_on`: its modification goes to the pin that replaces it). Plain Wood is the
+## lane's, in endless supply: it fills any rack spot left empty, never holds a reserve
+## slot, and is neither kept nor sold when a pin takes its spot.
+static func plain_wood(entry: Variant, hands_on: bool = false) -> bool:
+	return entry != null and entry.item_id == WOOD and (hands_on or String(entry.mod).is_empty())
+
+## Clears plain Wood out of the reserves (a run saved before PIN-KEEP, or a Wood that
+## lost its modification there). Never called while a Reserve Call is out: its slot
+## holds the rack's own pin for the frame.
+func tidy_reserves() -> void:
+	for i in reserves.size():
+		if plain_wood(reserves[i]):
+			reserves[i] = null
+
 ## Ways to take a new item: [{target, replaces (ref or ""), sale, moves_to,
 ## keeps_mod}]. A full slot is offered only as an explicit replacement that sells
 ## what it replaces; nothing is ever dropped silently. keeps_mod names a
 ## modification the new pin takes over (UI-30); the replaced pin then sells or
-## moves without it.
+## moves without it. PIN-KEEP: a plain Wood on the rack just makes way. Any other
+## replaced rack pin goes to a free reserve; with none free, `gives_up` lists the
+## reserve pins that could be sold for its slot instead of the replaced pin itself
+## (place()'s give_up), and the player is asked.
 func placements(item_id: String) -> Array:
 	var out: Array = []
 	match slot_kind(item(item_id).get("category", "")):
@@ -242,10 +260,15 @@ func placements(item_id: String) -> Array:
 			for position in range(1, RACK_SIZE + 1):
 				var ref := "rack:%d" % position
 				var keeps := carried_mod(item_id, ref)
-				if free >= 0:
+				if plain_wood(rack[position], not keeps.is_empty()):
+					out.append({"target": ref, "replaces": "", "sale": 0, "moves_to": "", "keeps_mod": keeps})
+				elif free >= 0:
 					out.append({"target": ref, "replaces": "", "sale": 0, "moves_to": "reserve:%d" % (free + 1), "keeps_mod": keeps})
 				else:
-					out.append({"target": ref, "replaces": ref, "sale": sale_value(ref, keeps.is_empty()), "moves_to": "", "keeps_mod": keeps})
+					out.append({"target": ref, "replaces": ref, "sale": sale_value(ref, keeps.is_empty()), "moves_to": "", "keeps_mod": keeps,
+						"gives_up": range(1, reserves.size() + 1).map(func(n): return "reserve:%d" % n)})
+			if item_id == WOOD:
+				return out # plain Wood holds no reserve slot
 			for i in reserves.size():
 				var ref := "reserve:%d" % (i + 1)
 				if reserves[i] == null:
@@ -461,6 +484,7 @@ func settle_match(frames_used: int, frozen: bool = false, route_bonus: int = 0) 
 		if entry != null:
 			entry.erase("charge")
 	floor_used = false
+	tidy_reserves()
 	return summary
 
 ## Gross income, sales, spend, net and savings, for the run or one match.
@@ -509,8 +533,10 @@ func link_mod(position: int, neighbour: int) -> Array[String]:
 	return errors
 
 ## Puts a newly bought item at a target from placements(); the caller has already
-## paid. A replaced item is sold for its sale value. Returns [] or errors (no change).
-func place(item_id: String, paid: int, target: String) -> Array[String]:
+## paid. A replaced item is sold for its sale value. `give_up` (PIN-KEEP) is a reserve
+## from the placement's `gives_up`: its pin is sold and the replaced one takes its slot.
+## Returns [] or errors (no change).
+func place(item_id: String, paid: int, target: String, give_up: String = "") -> Array[String]:
 	var errors: Array[String] = []
 	var plan := {}
 	for option in placements(item_id):
@@ -519,6 +545,13 @@ func place(item_id: String, paid: int, target: String) -> Array[String]:
 	if plan.is_empty():
 		errors.append("cannot place %s at %s" % [item_id, target])
 		return errors
+	if not give_up.is_empty():
+		if give_up not in plan.get("gives_up", []):
+			errors.append("cannot give up " + give_up)
+			return errors
+		plan.replaces = give_up
+		plan.sale = sale_value(give_up)
+		plan.moves_to = give_up
 	if slot_kind(item(item_id).get("category", "")) == "mod":
 		var host: Dictionary = entry_at(target)
 		host.mod = item_id
@@ -583,6 +616,7 @@ func sell(ref: String) -> Array[String]:
 		if host_ref.begins_with("rack:"):
 			mod_links.erase(int(host_ref.get_slice(":", 1)))
 		_on_sold(mod_id)
+		tidy_reserves()
 		return errors
 	var entry: Dictionary = entry_at(ref)
 	credit(sale_value(ref), "sale", entry.item_id)
@@ -722,7 +756,9 @@ func drop_consumed(uids: Array) -> void:
 	for uid in uids:
 		cards.erase(uid)
 
-## Rack editing between matches: swap two pin places (rack or reserve).
+## Rack editing between matches: swap two pin places (rack or reserve). PIN-KEEP: a pin
+## moved from the rack to an empty reserve leaves a Wood Pin in its spot, and a plain
+## Wood swapped off the rack is not kept.
 func swap_pins(a: String, b: String) -> Array[String]:
 	var errors: Array[String] = []
 	for ref in [a, b]:
@@ -733,11 +769,15 @@ func swap_pins(a: String, b: String) -> Array[String]:
 		return errors
 	var first = entry_at(a)
 	var second = entry_at(b)
-	if (a.begins_with("rack:") and second == null) or (b.begins_with("rack:") and first == null):
-		errors.append("a rack position cannot be left empty")
-		return errors
 	if a == b:
 		return errors
+	if (first == null and plain_wood(second)) or (second == null and plain_wood(first)):
+		errors.append("a Wood Pin needs no reserve slot")
+		return errors
+	if a.begins_with("rack:") and second == null:
+		second = _entry(WOOD, 0)
+	if b.begins_with("rack:") and first == null:
+		first = _entry(WOOD, 0)
 	# A reaching modification (Spread) keeps its neighbour when the pin moves to a
 	# rack spot that still borders it; otherwise the link drops and the next shop
 	# asks again (as refit does). A pin moved to the reserves takes no link.
@@ -753,6 +793,7 @@ func swap_pins(a: String, b: String) -> Array[String]:
 			mod_links[to] = int(links[ref])
 	_set_pin(a, second)
 	_set_pin(b, first)
+	tidy_reserves()
 	return errors
 
 ## Charm order between matches (design §4): Charm `slot` (1-based) moves one place

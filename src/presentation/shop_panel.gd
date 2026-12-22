@@ -1062,6 +1062,19 @@ func select_choice(index: int) -> void:
 	choice_detail.text = String(_choice_visuals[index].get("detail", _choice_labels[index]))
 	choice_confirm.text = String(_choice_visuals[index].get("verb", "Confirm"))
 	choice_confirm.disabled = false
+	_grow_choices.call_deferred()
+
+## PIN-KEEP: a swap's text that wraps makes the sheet taller, downwards, so the tiles
+## stay under the finger and Cancel and Confirm stay whole.
+func _grow_choices() -> void:
+	await get_tree().process_frame
+	if not is_inside_tree() or not choice_sheet.visible: return
+	var viewport_size := get_viewport_rect().size
+	var content: Control = choice_sheet.get_child(0).get_child(0)
+	var needed := minf(content.get_combined_minimum_size().y + 40.0, viewport_size.y - 48.0)
+	if needed > choice_sheet.size.y:
+		choice_sheet.size.y = needed
+		choice_sheet.position.y = floorf(minf(choice_sheet.position.y, viewport_size.y - 24.0 - needed))
 
 ## UI-13 (owner, 2026-11-17): the picked place shows what is about to go there: a
 ## modification's badge on the pin, or the new item's art in the place. A new pin

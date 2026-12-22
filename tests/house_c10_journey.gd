@@ -133,8 +133,8 @@ func _buy_items() -> void:
 		await process_frame
 	print("J03C10 bought: %s" % str(bought.keys()))
 	_check(bought.size() == ITEMS.size(), "all six items offered and bought (%d)" % bought.size())
-	_check(lab.run.rack[1].item_id == "pin.oak" and lab.run.rack[6].item_id == "pin.tin" and lab.run.reserves.all(func(e): return e != null and e.item_id == "pin.wood"),
-		"Oak at 1 and Tin at 6, their Wood Pins in reserve")
+	_check(lab.run.rack[1].item_id == "pin.oak" and lab.run.rack[6].item_id == "pin.tin" and lab.run.reserves.all(func(e): return e == null),
+		"Oak at 1 and Tin at 6, the reserves still free (PIN-KEEP: plain Wood is not kept)")
 
 ## Arms `ball` (a real tap; "" throws House) before the last shot, then checks the frame.
 func _armed_frame(ball: String, shots: Array, label: String) -> Dictionary:

@@ -416,6 +416,7 @@ func _ready() -> void:
 			run = RunInventory.from_dict(content.carry.run,_catalogue)
 			shop = Shop.from_dict(content.carry.shop,_catalogue)
 			shop.specialists = content.specialists
+			run.tidy_reserves() # PIN-KEEP: carried from a shop saved before it
 			content.carry = {}
 		_tour_shop_setup()
 	divisions = content.divisions
@@ -2243,6 +2244,8 @@ func _restore(payload: Dictionary) -> void:
 		_save_career()
 	run = parts.run
 	shop = parts.shop
+	if String(payload.get("phase", "")) in ["shop", "pit", "routes"]:
+		run.tidy_reserves() # PIN-KEEP: a run saved before it, between matches (no Reserve Call is out)
 	shop.specialists = content.get("specialists", {})
 	if not tour.is_empty():
 		target_x = tour.get("locked_x",target_x)
@@ -2326,7 +2329,7 @@ func _on_offer(index: int) -> void:
 		_finish_buy(index, options[0].target)
 		return
 	var item_name: String = _names.get(plan.item_id, plan.item_id)
-	var full: bool = options.all(func(o): return not o.replaces.is_empty())
+	var full: bool = options.all(func(o): return not o.replaces.is_empty() and not o.has("gives_up"))
 	# UI-51 (owner, 2026-11-25): "make it less redundant and more thematically aligned".
 	var prompt := "Set the %s · $%d" % [item_name, plan.price]
 	if full:
@@ -2339,10 +2342,11 @@ func _on_offer(index: int) -> void:
 
 ## link_to: the neighbour a reaching modification (Spread) was given before it was
 ## bought; it is linked in the same transaction.
-func _finish_buy(index: int, target: String, link_to: int = 0) -> void:
+func _finish_buy(index: int, target: String, link_to: int = 0, give_up: String = "") -> void:
 	var item_id: String = shop.offers[index].item_id
-	var errors: Array[String] = shop.buy(index, target, run)
-	shop_message = ("Bought %s." % _names.get(item_id, item_id)) if errors.is_empty() else "Can't buy that: %s." % Sentence.cap(", ".join(errors))
+	var fate := _fate_note(item_id, target, give_up)
+	var errors: Array[String] = shop.buy(index, target, run, give_up)
+	shop_message = ("Bought %s.%s" % [_names.get(item_id, item_id), fate]) if errors.is_empty() else "Can't buy that: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty() and link_to > 0:
 		var position := int(target.get_slice(":", 1))
 		if run.link_mod(position, link_to).is_empty():
@@ -2394,6 +2398,42 @@ func _ask_buy_link(index: int, target: String) -> void:
 		targets.map(func(t): return _spot_name(t)), targets.map(func(t): return _link_visual(position, t, item_id)), rack)
 	_refresh_shop()
 
+## PIN-KEEP: the reserves that could make room for the pin `item_id` would replace at
+## `target` ([] when nobody needs asking).
+func _gives_up(item_id: String, target: String) -> Array:
+	for option in run.placements(item_id):
+		if option.target == target:
+			return option.get("gives_up", [])
+	return []
+
+## PIN-KEEP (owner, 2026-12-22: "If a pin is in the reserve slot with none free, prompt
+## the user on selling the reserved one to free up that slot"): a pin bought (or cast)
+## over a rack pin with the reserves full asks which pin is sold, on the same sheet,
+## before anything is paid: a reserve, whose slot the replaced pin takes, or the
+## replaced pin itself. Cancel goes back to the pin picker. `deal` is {item_id, price}
+## and, for a purchase, the offer's `index`.
+func _ask_give_up(deal: Dictionary, target: String) -> void:
+	var targets: Array = _gives_up(deal.item_id, target) + [target]
+	_choice = {"kind": "give_up", "item_id": deal.item_id, "target": target, "targets": targets}
+	if deal.has("index"): _choice["index"] = deal.index
+	shop_panel.show_choices("Reserves are full: Pick a pin to sell", targets.map(func(t): return _sold_text(t, deal.item_id, target).get_slice("\n", 0)),
+		targets.map(func(t): return _give_up_visual(t, deal.item_id, target)), _rack_art())
+	_refresh_shop()
+
+func _sold_text(sold: String, item_id: String, target: String) -> String:
+	var old: String = _names.get(run.entry_at(target).item_id, "")
+	if sold == target:
+		return "Sell the %s for $%d\nThe reserves stay as they are" % [old, run.sale_value(target, run.carried_mod(item_id, target).is_empty())]
+	var held: Dictionary = run.entry_at(sold)
+	var with_mod: String = "" if String(held.mod).is_empty() else " + " + _names.get(held.mod, held.mod)
+	return "Sell the %s%s for $%d\n%s goes to %s" % [_names.get(held.item_id, held.item_id), with_mod, run.sale_value(sold), old, _spot_name(sold)]
+
+func _give_up_visual(sold: String, item_id: String, target: String) -> Dictionary:
+	var entry: Dictionary = run.entry_at(sold)
+	return {"target": sold, "item_id": entry.item_id, "mod": String(entry.mod), "caption": ("R" if sold.begins_with("reserve:") else "") + sold.get_slice(":", 1),
+		"detail": _sold_text(sold, item_id, target), "verb": "Sell", "placing": "", "placing_mod": false,
+		"hint": "Tap a pin to see what it sells for."}
+
 ## PROX-1: the first rack spot whose reaching modification (Spread) has no neighbour.
 func _unlinked_spread() -> int:
 	for position in range(1, RunInventory.RACK_SIZE + 1):
@@ -2441,6 +2481,8 @@ func _on_choice(index: int) -> void:
 			var target: String = choice.targets[index]
 			if target.begins_with("rack:") and not run.reach_choices(int(target.get_slice(":", 1)), shop.offers[choice.index].item_id).is_empty():
 				_ask_buy_link(choice.index, target)
+			elif not _gives_up(shop.offers[choice.index].item_id, target).is_empty():
+				_ask_give_up({"index": choice.index, "item_id": shop.offers[choice.index].item_id, "price": int(shop.offers[choice.index].price)}, target)
 			else:
 				_finish_buy(choice.index, target)
 		"buy_link":
@@ -2460,7 +2502,17 @@ func _on_choice(index: int) -> void:
 		"cast":
 			_ask_cast_place(String(choice.targets[index]).trim_prefix("cast:"))
 		"cast_place":
-			_finish_cast(String(choice.item_id), String(choice.targets[index]))
+			if not _gives_up(String(choice.item_id), String(choice.targets[index])).is_empty():
+				_ask_give_up({"item_id": choice.item_id, "price": shop.cast_price(String(choice.item_id), run)}, String(choice.targets[index]))
+			else:
+				_finish_cast(String(choice.item_id), String(choice.targets[index]))
+		"give_up":
+			var sold: String = choice.targets[index]
+			var give_up := "" if sold == choice.target else sold
+			if choice.has("index"):
+				_finish_buy(int(choice.index), choice.target, 0, give_up)
+			else:
+				_finish_cast(String(choice.item_id), choice.target, give_up)
 		"mend":
 			var spot := int(String(choice.targets[index]).get_slice(":", 1))
 			run.mended_spot = spot
@@ -2480,6 +2532,13 @@ func _on_choice_cancelled() -> void:
 		_on_offer(int(cancelled.index))
 		if _choice.get("kind", "") == "buy":
 			shop_message = "Nothing bought yet: pick the pin for the %s, or Cancel." % _names.get(item_id, item_id)
+			_refresh_shop()
+		return
+	if cancelled.get("kind", "") == "give_up": # PIN-KEEP: back to the pin picker
+		if cancelled.has("index"): _on_offer(int(cancelled.index))
+		else: _ask_cast_place(String(cancelled.item_id))
+		if not _choice.is_empty():
+			shop_message = "Nothing sold or bought: pick a spot for the %s, or Cancel." % _names.get(cancelled.item_id, cancelled.item_id)
 			_refresh_shop()
 		return
 	if cancelled.get("kind", "") == "link":
@@ -2619,16 +2678,17 @@ func _ask_cast_place(item_id: String) -> void:
 	var prompt := "Cast the %s · $%d: set it" % [item_name, plan.price]
 	if RunInventory.slot_kind(run.item(item_id).category) == "mod":
 		prompt = "Cast the %s · $%d: fit it" % [item_name, plan.price]
-	elif options.all(func(o): return not o.replaces.is_empty()):
+	elif options.all(func(o): return not o.replaces.is_empty() and not o.has("gives_up")):
 		prompt = "No room for the %s · $%d: pick one to sell" % [item_name, plan.price]
 	_choice = {"kind": "cast_place", "item_id": item_id, "targets": options.map(func(o): return o.target)}
 	shop_panel.show_choices(prompt, options.map(_placement_label), options.map(func(o): return _choice_visual(o, item_id)), _rack_art())
 	_refresh_shop()
 
-func _finish_cast(item_id: String, target: String) -> void:
+func _finish_cast(item_id: String, target: String, give_up: String = "") -> void:
 	var price: int = shop.cast_price(item_id, run)
-	var errors: Array[String] = shop.cast(item_id, target, run)
-	shop_message = ("Pattern Shop: Cast another %s for $%d." % [_names.get(item_id, item_id), price]) if errors.is_empty() else "Can't cast that: %s." % Sentence.cap(", ".join(errors))
+	var fate := _fate_note(item_id, target, give_up)
+	var errors: Array[String] = shop.cast(item_id, target, run, give_up)
+	shop_message = ("Pattern Shop: Cast another %s for $%d.%s" % [_names.get(item_id, item_id), price, fate]) if errors.is_empty() else "Can't cast that: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty():
 		_checkpoint("shop") # paid, cast and placed: one transaction
 	_refresh_shop()
@@ -2794,10 +2854,31 @@ For good; no refund" % old
 	var fate := "An open spot" if entry == null else ""
 	if not String(option.get("moves_to", "")).is_empty():
 		fate = "%s goes to %s" % [old, _spot_name(option.moves_to)]
+	elif option.has("gives_up"): # PIN-KEEP: asked next
+		fate = "Reserves are full: Pick a pin to sell"
 	elif not String(option.get("replaces", "")).is_empty():
 		fate = "%s is sold for $%d" % [old if not old.is_empty() else _ref_label(option.replaces), int(option.get("sale", 0))]
+	elif target.begins_with("rack:") and RunInventory.slot_kind(String(run.item(item_id).get("category", ""))) == "pin":
+		fate = "In place of a Wood Pin"
 	return first + ("
 " + fate if not fate.is_empty() else "")
+
+## PIN-KEEP: after a pin is bought, its notice says where the pin it replaced went, and
+## what was sold for it (" Ruby Pin goes to Reserve 1."); "" when it replaced plain Wood
+## or nothing. Read before the purchase, from the same plan.
+func _fate_note(item_id: String, target: String, give_up: String = "") -> String:
+	if RunInventory.slot_kind(String(run.item(item_id).get("category", ""))) != "pin" or run.entry_at(target) == null:
+		return ""
+	for option in run.placements(item_id):
+		if option.target != target or (option.replaces.is_empty() and option.moves_to.is_empty()):
+			continue
+		var old: String = _names.get(run.entry_at(target).item_id, "")
+		if not give_up.is_empty():
+			return " Sold %s for $%d; %s goes to %s." % [_names.get(run.entry_at(give_up).item_id, ""), run.sale_value(give_up), old, _spot_name(give_up)]
+		if not option.moves_to.is_empty():
+			return " %s goes to %s." % [old, _spot_name(option.moves_to)]
+		return " Sold %s for $%d." % [old, int(option.sale)]
+	return ""
 
 ## A place in bowling words: the 1-pin, Reserve 2, Charm slot 3, the deck.
 func _spot_name(ref: String) -> String:
@@ -2832,9 +2913,11 @@ func _placement_label(option: Dictionary) -> String:
 	var tail := ", keeping the %s" % _names.get(keeps, keeps) if not keeps.is_empty() else ""
 	if not String(option.get("moves_to", "")).is_empty():
 		return "%s · %s to %s%s" % [spot, old, _spot_name(option.moves_to), tail]
+	if option.has("gives_up"):
+		return "%s · %s, pick a pin to sell%s" % [spot, old, tail]
 	if not String(option.get("replaces", "")).is_empty():
 		return "%s · Sell %s (+$%d)%s" % [spot, old, int(option.get("sale", 0)), tail]
-	return "%s · %s" % [spot, old]
+	return "%s · %s%s" % [spot, old, tail]
 
 func _refresh_shop() -> void:
 	if shop_panel == null or state != "shop":
@@ -3476,9 +3559,15 @@ func _on_pins_swap(from_tile: String, to_tile: String) -> void:
 	var other = run.entry_at(to)
 	var errors: Array[String] = run.swap_pins(from, to)
 	if errors.is_empty():
+		if RunInventory.plain_wood(moved) and other != null and to.begins_with("reserve:"): # the reserve's pin is what moved
+			moved = other
+			other = null
+			to = from
+		elif RunInventory.plain_wood(other) and from.begins_with("reserve:"):
+			other = null
 		var moved_name: String = _names.get(moved.item_id, moved.item_id)
 		shop_message = ("Swapped %s and %s: the %s goes to the %s." % [moved_name, _names.get(other.item_id, other.item_id), moved_name, _spot_name(to)]) if other != null \
-			else "Moved %s to %s." % [moved_name, _spot_name(to)]
+			else "Moved %s to %s." % [moved_name, ("the " if to.begins_with("rack:") else "") + _spot_name(to)]
 		_checkpoint("shop")
 	else:
 		shop_message = "Can't move that: %s." % Sentence.cap(", ".join(errors))
