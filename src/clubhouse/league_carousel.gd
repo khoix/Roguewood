@@ -37,12 +37,13 @@ const LOOKS := {
 	# E22-L05: Spectral, live, in its midnight teal and moonlit silver.
 	"spectral": {"felt": Color("132a2e"), "felt_dark": Color("08171a"), "edge": Color("8fd8c8"), "inner": Color("4f7f86"),
 		"ink": Color("e0f4ef"), "accent": Color("a6b8ff"), "plate": Color("0c1d20"), "room": Color("0c1424")},
-	# Leagues still to come (owner, 2026-12-06): placeholder cards in a hint of their
-	# planned dress, under "Coming Soon". Their painted themes replace these.
+	# E22-L06: Foundry, live, in its soot and molten orange.
 	"foundry": {"felt": Color("2a1a14"), "felt_dark": Color("150c08"), "edge": Color("e0612a"), "inner": Color("6e4a36"),
-		"ink": Color("f4e2cf"), "accent": Color("ffb347"), "plate": Color("2a140b"), "room": HOUSE_ROOM},
+		"ink": Color("f4e2cf"), "accent": Color("ffb347"), "plate": Color("2a140b"), "room": Color("1a120e")},
 	"endless": {"felt": Color("104952"), "felt_dark": Color("08212c"), "edge": Color("f2cb80"), "inner": Color("37a89f"),
 		"ink": Color("fff2d6"), "accent": Color("79efcf"), "plate": Color("09212a"), "room": Color("0a262b")},
+	# Leagues still to come (owner, 2026-12-06): placeholder cards in a hint of their
+	# planned dress, under "Coming Soon". Their painted themes replace these.
 	# The Nature League (owner, 2026-12-17: "another Coming Soon card"): moss and leaf.
 	"nature": {"felt": Color("1f2e1a"), "felt_dark": Color("0f180c"), "edge": Color("9ccc5a"), "inner": Color("4a6b3a"),
 		"ink": Color("eef2dc"), "accent": Color("d9b44a"), "plate": Color("172312"), "room": HOUSE_ROOM},

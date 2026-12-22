@@ -42,7 +42,7 @@ static func run() -> Array[String]:
 	_expect(royal.errors.is_empty() and royal.league_id == "league.royal" and royal.name == "Royal League" and royal.divisions.size() == 8
 		and royal.unlocks == ContentSet.UNLOCKS and royal.catalogue.items.size() == house.catalogue.items.size() and royal.opens == "",
 		"the Royal League (eight Divisions) loads on the production catalogue and registry, and opens nothing: %s" % str(royal.errors), failures)
-	_expect(not ContentSet.PENDING.has("league.royal") and ContentSet.PENDING.keys().all(func(l): return l == "league.foundry"), "no Royal item is pending; only Foundry's wait (E18-C44)", failures)
+	_expect(not ContentSet.PENDING.has("league.royal") and ContentSet.PENDING.is_empty(), "no Royal item is pending, nor any League's since Foundry went live (W20-12)", failures)
 	var targets := func(set_data): return set_data.divisions.map(func(d): return d.matches.map(func(m): return int(m.target)))
 	_expect(targets.call(royal) == targets.call(house), "its provisional targets follow the House League's", failures)
 	_expect(royal.divisions.all(func(d): return not d.matches[0].has("lane_condition")), "openers keep House Oil", failures)
@@ -102,7 +102,7 @@ static func run() -> Array[String]:
 		and UnlockGraph.opened_by_reach(graph, [], {"league.neon": {"best_division": 8}}, "league.neon", 7).is_empty()
 		and UnlockGraph.opened_by_reach(graph, ["gate.salvage_champion"], two, "league.neon", 7).is_empty(),
 		"the lab says Royal is open when a run first reaches Division 8 in the second League, not the first, nor again, nor once a title had opened it", failures)
-	_expect(Clubhouse.gate_rewards(graph, ["gate.neon_champion"]).ends_with("the Royal League and a step toward the Spectral League."), "the Neon title's sheet: %s" % Clubhouse.gate_rewards(graph, ["gate.neon_champion"]), failures)
+	_expect(Clubhouse.gate_rewards(graph, ["gate.neon_champion"]).ends_with("the Royal League and a step toward the Spectral League and Foundry League."), "the Neon title's sheet: %s" % Clubhouse.gate_rewards(graph, ["gate.neon_champion"]), failures)
 	crowned.unlocked = ["gate.house_champion_cleared", "gate.royal_champion", "gate.spectral_champion"]
 	_expect(not UnlockGraph.league_access(graph, crowned, "league.royal").is_empty(), "other gates do not count toward it", failures)
 	for gate in REWARDS.values():

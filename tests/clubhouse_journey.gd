@@ -549,7 +549,7 @@ func _back_to_clubhouse() -> void:
 func _stage_one_clubhouse() -> void:
 	var club = scene.clubhouse
 	await _tab("binder", true)
-	_check(club.binder_counts.text == "69 Locked · 135 Available · 0 Discovered · 0 Mastered", "a fresh binder: %s" % club.binder_counts.text)
+	_check(club.binder_counts.text == "86 Locked · 156 Available · 0 Discovered · 0 Mastered", "a fresh binder: %s" % club.binder_counts.text)
 	var tiles: Array = club.binder_stats.get_children().map(func(t): return t.get_child(0).get_child(0).text + " " + t.get_child(0).get_child(1).text)
 	_check(" · ".join(tiles) == club.binder_counts.text, "the binder's tiles show the same counts: %s" % str(tiles))
 	var cards: Array = club.binder_grid.get_children()
@@ -570,7 +570,7 @@ func _stage_one_clubhouse() -> void:
 	root.size = PORTRAIT
 	for i in 6: await process_frame
 	await _focus_accept(club.filter_button("charm"))
-	_check(club.category == "charm" and club.binder_grid.get_child_count() == 89, "the Charms filter shows the eighty-nine Charms (Salvage's, Royal's and Spectral's included, E22-L05)")
+	_check(club.category == "charm" and club.binder_grid.get_child_count() == 101, "the Charms filter shows the hundred and one Charms (Salvage's, Royal's, Spectral's and Foundry's included, E22-L06)")
 	# UI-90: the cards near the screen get their pictures a few a frame; those far
 	# down the page wait until they are scrolled near.
 	for i in 12: await process_frame

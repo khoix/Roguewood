@@ -12,8 +12,8 @@ extends RefCounted
 ## - Molten Core (the champion's): ×2 Mult on a heavy ball's strike, ×0.5 on any other;
 ## - Splitter Ball (the title's; E17-D01): splits in two at 15 ft, 1° each way;
 ## - Crucible Pin (the title's): +15 Value per pin a blast knocked down this frame.
-## They stay out of every League but Foundry's own sets and fixtures (ContentSet.PENDING)
-## until Foundry goes live (W20-12).
+## They stayed out of every League but Foundry's own sets and fixtures (ContentSet.PENDING)
+## until Foundry went live (W20-12).
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Builder = preload("res://src/rules/frame_builder.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
@@ -30,6 +30,9 @@ const C43 = preload("res://tests/mechanics_c43_test.gd")
 const ALL := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const IDS := ["ball.counterweight", "pin.tempered", "pin.detonator", "pin.boiler", "charm.molten_core", "ball.splitter", "pin.crucible"]
 const BLAST_DOORS := "boss_rule.blast_doors"
+## W20-12: the gate that offers each (E17-L06's spine).
+const SPINE := {"ball.counterweight": "gate.iron_mae_cleared", "pin.tempered": "gate.glassjaw_cleared", "pin.detonator": "gate.foreman_kole_cleared", "pin.boiler": "gate.gauge_cleared",
+	"charm.molten_core": "gate.foundry_champion_cleared", "ball.splitter": "gate.foundry_champion", "pin.crucible": "gate.foundry_champion"}
 
 static func run() -> Array[String]:
 	var failures: Array[String] = []
@@ -38,8 +41,8 @@ static func run() -> Array[String]:
 	var items := {}
 	for item in catalogue.items:
 		items[item.id] = item
-	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 0.0 and items[id].unlock.kind == "initial"),
-		"the seven are in the Foundry spine fixture's catalogue (J03C44), implemented, not yet offered", failures)
+	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) > 0.0 and items[id].unlock.prerequisites == [SPINE[id]]),
+		"the seven are in the Foundry spine fixture's catalogue (J03C44), implemented, offered once their gate is held (W20-12)", failures)
 	_pending(failures)
 	if not IDS.all(func(id): return items.has(id)):
 		return failures
@@ -81,15 +84,14 @@ static func _all(id: String) -> Array:
 	for i in 10: out.append(id)
 	return out
 
-## W20-12: Foundry goes live. Until then only its own sets and fixtures hold them.
+## W20-12 (E22-L06): Foundry is live, and its items are shared once unlocked (as Spectral's).
 static func _pending(failures: Array[String]) -> void:
-	for set_id in ["house", "neon", "salvage", "royal", "spectral", "slice"]:
+	for set_id in ["house", "neon", "salvage", "royal", "spectral", "foundry", "slice"]:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(not IDS.any(func(id): return id in ids), "%s leaves the seven out" % set_id, failures)
-	_expect(ContentSet.PENDING.get("league.foundry", []).slice(0, IDS.size()) == IDS and ContentSet.PENDING.size() == 1,
-		"ContentSet.PENDING lists the seven first among Foundry's (E18-C45 adds the opening pool), and no other League's", failures)
+		_expect(IDS.all(func(id): return id in ids), "%s: all seven are in its catalogue" % set_id, failures)
+	_expect(ContentSet.PENDING.is_empty(), "ContentSet.PENDING no longer lists Foundry", failures)
 	var graph: Dictionary = ContentSet.career_graph()
-	_expect(graph.errors.is_empty() and not graph.catalogue.items.any(func(i): return i.id in IDS), "the production Career graph leaves them out", failures)
+	_expect(graph.errors.is_empty() and IDS.all(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph has them", failures)
 
 static func _counterweight(items: Dictionary, failures: Array[String]) -> void:
 	var profile: Dictionary = ItemPhysics.ball(items["ball.counterweight"])

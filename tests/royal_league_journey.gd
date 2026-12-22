@@ -43,7 +43,7 @@ func _run() -> void:
 	root.add_child(scene)
 	await process_frame
 	await _wait_for(func(): return scene.enter.has_focus(), "menu focus")
-	_check(scene.content.id == "house" and scene.league.item_count == 5 and scene.league.get_item_text(ROYAL_INDEX) == "Royal League" and scene.league.is_item_disabled(ROYAL_INDEX),
+	_check(scene.content.id == "house" and scene.league.item_count == 6 and scene.league.get_item_text(ROYAL_INDEX) == "Royal League" and scene.league.is_item_disabled(ROYAL_INDEX),
 		"the board lists the Royal League fourth, locked for a new Career")
 	var carousel: Control = scene.carousel
 	await _show_carousel()

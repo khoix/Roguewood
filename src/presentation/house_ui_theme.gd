@@ -8,6 +8,7 @@ const KIT := "res://assets/ui/house/"
 ## E22-L02: a League may bring its own frame kit (the same five frames by name).
 ## The kit in use is chosen before an attempt's screens are built and put back to
 ## the House kit when the attempt's lab is cleared; the Clubhouse is always House.
+## Salvage, Royal, Spectral and Foundry (E22-L06, D9) wear House's frames.
 const KITS := {"league.house": KIT, "league.neon": "res://assets/ui/neon/"}
 static var kit := KIT
 

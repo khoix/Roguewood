@@ -78,7 +78,7 @@ func _run() -> void:
 func _fixture() -> void:
 	var run = lab.run
 	var items: Array = lab.content.catalogue.items.filter(func(i): return i.id in FIRST + SWAP.values() + ["ball.cannonball", "pin.fuse"])
-	_check(items.size() == 9 and items.all(func(i): return float(i.pool_weight) == 0.0), "the fixture's catalogue has the nine, not yet offered")
+	_check(items.size() == 9 and items.all(func(i): return i.unlock.kind == "mastery"), "the fixture's catalogue has the nine, each behind its goal since W20-12, so a fresh Career's shop does not offer them")
 	for id in FIRST:
 		_check(run.place(id, 0, "charm:new").is_empty(), "%s joins the Charms" % id)
 	_check(run.charms.map(func(c): return c.item_id) == FIRST, "the Charms, in order: %s" % str(run.charms.map(func(c): return c.item_id)))

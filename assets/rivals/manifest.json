@@ -200,5 +200,35 @@
     "rule": "boss_rule.charm_freeze",
     "reward": "",
     "lane": ""
+  },
+  "rival.gauge": {
+    "source": "res://assets/rivals/gauge.png",
+    "rule": "boss_rule.pressure_gauge",
+    "reward": "",
+    "lane": ""
+  },
+  "rival.iron_mae": {
+    "source": "res://assets/rivals/iron_mae.png",
+    "rule": "boss_rule.heavy_set",
+    "reward": "",
+    "lane": ""
+  },
+  "rival.glassjaw": {
+    "source": "res://assets/rivals/glassjaw.png",
+    "rule": "boss_rule.brittle_rack",
+    "reward": "",
+    "lane": ""
+  },
+  "rival.foreman_kole": {
+    "source": "res://assets/rivals/foreman_kole.png",
+    "rule": "boss_rule.blast_doors",
+    "reward": "",
+    "lane": ""
+  },
+  "rival.iron_mae_champion": {
+    "source": "res://assets/rivals/iron_mae_champion.png",
+    "rule": "boss_rule.heavy_set",
+    "reward": "",
+    "lane": ""
   }
 }

@@ -2,135 +2,8 @@
   "schema_version": 1,
   "batch": "E17-D35",
   "status": "authored",
-  "note": "The definitions the Foundry League spec (E17-L06, W20-2) needs: its two lane conditions, the Rolling Mill (lane.groove_track) and the Slag Heap (lane.slag_lumps), both changing a straight throw (owner, 2026-12-17, D3), and its two kits (D6), the Foundry Kit (initial) and the Forge Kit (the Foundry title), with interim loadouts from shipped items. The lanes' mechanics land with Foundry's rules and lanes (W20-3); the kits land when the League goes live (W20-12). Its four boss rules were written in E17-D03 (Heavy Set) and E17-D05 (Brittle Rack, Blast Doors, Pressure Gauge). E18-C41 (W20-3) landed the two lanes.",
-  "definitions": [
-    {
-      "item": {
-        "id": "kit.foundry",
-        "name": "Foundry Kit",
-        "category": "kit",
-        "rarity": "common",
-        "pool_weight": 0,
-        "unlock": {
-          "kind": "initial",
-          "prerequisites": []
-        },
-        "earliest_division": 1,
-        "purchase_price": 0,
-        "resale_price": 0,
-        "effects": [],
-        "limits": {
-          "max_owned": 1,
-          "charges": 0,
-          "exhaustion": "none"
-        },
-        "downside": "Heavy balls carry through, but Iron Pins in the back corners score little unless the ball hits them first.",
-        "synergy_tags": [
-          "power",
-          "heavy",
-          "foundry"
-        ],
-        "incompatibilities": [],
-        "assets": {
-          "icon": "",
-          "card": "",
-          "in_play": "",
-          "rarity_treatment": "",
-          "activation": "",
-          "sound": "",
-          "reduced_motion": ""
-        },
-        "completeness": {
-          "authored": true,
-          "mechanics": false,
-          "automated_validation": false,
-          "artwork": false,
-          "effects_audio": false,
-          "unlock_assigned": true,
-          "integrated": false
-        }
-      },
-      "design": {
-        "trigger": "Start a Foundry League attempt with Iron Pins at 7 and 10 and eight Wood pins, a deck of two Hammer Balls, two Workhorse Balls and two Spare Balls (the House Ball is always available) and $6. Interim loadout from shipped items (D6); W20-14 rebuilds it from Foundry's own items, and the loadout is the owner's.",
-        "primitives": [
-          "kit.loadout"
-        ],
-        "pool": "Starting kit: chosen on the League Board for the Foundry League; available when the League opens (any three of the House, Neon, Salvage, Royal and Spectral titles).",
-        "presentation_needs": "A kit card of a soot-black rack with iron-banded corner pins and heavy balls under molten-orange light; the binder shows its loadout.",
-        "asset_ids": {
-          "icon": "icon.kit.foundry",
-          "card": "card.kit.foundry",
-          "rarity_treatment": "rarity_treatment.kit.foundry",
-          "activation": "activation.kit.foundry",
-          "sound": "sound.kit.foundry",
-          "reduced_motion": "reduced_motion.kit.foundry"
-        }
-      }
-    },
-    {
-      "item": {
-        "id": "kit.forge",
-        "name": "Forge Kit",
-        "category": "kit",
-        "rarity": "common",
-        "pool_weight": 0,
-        "unlock": {
-          "kind": "initial",
-          "prerequisites": []
-        },
-        "earliest_division": 1,
-        "purchase_price": 0,
-        "resale_price": 0,
-        "effects": [],
-        "limits": {
-          "max_owned": 1,
-          "charges": 0,
-          "exhaustion": "none"
-        },
-        "downside": "Four ball cards instead of six, and a heavy rack: Oak at the head and Iron in the back corners fall less to other pins.",
-        "synergy_tags": [
-          "power",
-          "heavy",
-          "foundry"
-        ],
-        "incompatibilities": [],
-        "assets": {
-          "icon": "",
-          "card": "",
-          "in_play": "",
-          "rarity_treatment": "",
-          "activation": "",
-          "sound": "",
-          "reduced_motion": ""
-        },
-        "completeness": {
-          "authored": true,
-          "mechanics": false,
-          "automated_validation": false,
-          "artwork": false,
-          "effects_audio": false,
-          "unlock_assigned": true,
-          "integrated": false
-        }
-      },
-      "design": {
-        "trigger": "Start a Foundry League attempt with an Oak Pin at the head, Iron Pins at 7 and 10 and seven Wood pins, a deck of two Hammer Balls and two Workhorse Balls and $10. Interim loadout: W20-14 racks the rivals' unlocked items (D6), as KIT-2 and W19-12 did for the other title kits, and the loadout is the owner's.",
-        "primitives": [
-          "kit.loadout"
-        ],
-        "pool": "Starting kit: unlocked by the Foundry League title (gate.foundry_champion). Marked initial here until W20-12 registers the gate; the League spec names it.",
-        "presentation_needs": "A kit card of a forge with an anvil and a glowing ingot beside a heavy rack; the binder shows its loadout.",
-        "asset_ids": {
-          "icon": "icon.kit.forge",
-          "card": "card.kit.forge",
-          "rarity_treatment": "rarity_treatment.kit.forge",
-          "activation": "activation.kit.forge",
-          "sound": "sound.kit.forge",
-          "reduced_motion": "reduced_motion.kit.forge"
-        }
-      }
-    }
-  ],
+  "note": "The definitions the Foundry League spec (E17-L06, W20-2) needs: its two lane conditions, the Rolling Mill (lane.groove_track) and the Slag Heap (lane.slag_lumps), both changing a straight throw (owner, 2026-12-17, D3), and its two kits (D6), the Foundry Kit (initial) and the Forge Kit (the Foundry title), with interim loadouts from shipped items. The lanes' mechanics land with Foundry's rules and lanes (W20-3); the kits land when the League goes live (W20-12). Its four boss rules were written in E17-D03 (Heavy Set) and E17-D05 (Brittle Rack, Blast Doors, Pressure Gauge). E18-C41 (W20-3) landed the two lanes. E22-L06 (W20-12) landed the two kits when the League went live (the Forge Kit behind gate.foundry_champion), with their interim loadouts until W20-14.",
+  "definitions": [],
   "landed": [
     {
       "id": "lane_condition.rolling_mill",
@@ -169,6 +42,46 @@
           "activation": "activation.lane_condition.slag_heap",
           "sound": "sound.lane_condition.slag_heap",
           "reduced_motion": "reduced_motion.lane_condition.slag_heap"
+        }
+      }
+    },
+    {
+      "id": "kit.foundry",
+      "landed_in": "E22-L06",
+      "design": {
+        "trigger": "Start a Foundry League attempt with Iron Pins at 7 and 10 and eight Wood pins, a deck of two Hammer Balls, two Workhorse Balls and two Spare Balls (the House Ball is always available) and $6. Interim loadout from shipped items (D6); W20-14 rebuilds it from Foundry's own items, and the loadout is the owner's.",
+        "primitives": [
+          "kit.loadout"
+        ],
+        "pool": "Starting kit: chosen on the League Board for the Foundry League; available when the League opens (any three of the House, Neon, Salvage, Royal and Spectral titles).",
+        "presentation_needs": "A kit card of a soot-black rack with iron-banded corner pins and heavy balls under molten-orange light; the binder shows its loadout.",
+        "asset_ids": {
+          "icon": "icon.kit.foundry",
+          "card": "card.kit.foundry",
+          "rarity_treatment": "rarity_treatment.kit.foundry",
+          "activation": "activation.kit.foundry",
+          "sound": "sound.kit.foundry",
+          "reduced_motion": "reduced_motion.kit.foundry"
+        }
+      }
+    },
+    {
+      "id": "kit.forge",
+      "landed_in": "E22-L06",
+      "design": {
+        "trigger": "Start a Foundry League attempt with an Oak Pin at the head, Iron Pins at 7 and 10 and seven Wood pins, a deck of two Hammer Balls and two Workhorse Balls and $10. Interim loadout: W20-14 racks the rivals' unlocked items (D6), as KIT-2 and W19-12 did for the other title kits, and the loadout is the owner's.",
+        "primitives": [
+          "kit.loadout"
+        ],
+        "pool": "Starting kit: unlocked by the Foundry League title (gate.foundry_champion); E22-L06 registered the gate.",
+        "presentation_needs": "A kit card of a forge with an anvil and a glowing ingot beside a heavy rack; the binder shows its loadout.",
+        "asset_ids": {
+          "icon": "icon.kit.forge",
+          "card": "card.kit.forge",
+          "rarity_treatment": "rarity_treatment.kit.forge",
+          "activation": "activation.kit.forge",
+          "sound": "sound.kit.forge",
+          "reduced_motion": "reduced_motion.kit.forge"
         }
       }
     }
