@@ -15,7 +15,13 @@ extends "res://tests/slice_journey.gd"
 ##   3 a puzzle (MUSIC-2; owner, 2026-12-22: "puzzle should also preload during the game
 ##     loading screen and play then"): its screen waits for its own track, and only that
 ##     one is fetched; it lifts with the track playing, and Retry keeps it playing;
-##   4 rendered only: the screen of each live League, captured.
+##   4 the Endless Tour (MUSIC-3; owner, 2026-12-22: "only play this during the endless
+##     selection screen, and at half volume during the loading screens between legs, then
+##     fading it out and letting the league music play"): its track is fetched while the
+##     Clubhouse's plays on, then plays on the kit and route boards; at half on a leg's
+##     loading screen, the League's silent under it; as the screen lifts it fades out and
+##     the League's rises. Leg 2 the same. Leaving brings the Clubhouse's back;
+##   5 rendered only: the screen of each live League, captured.
 const Soundtrack = preload("res://src/presentation/soundtrack.gd")
 const LeagueLoading = preload("res://src/presentation/league_loading.gd")
 
@@ -34,6 +40,7 @@ func _run() -> void:
 	await _arrives()
 	await _offline()
 	await _puzzle()
+	await _endless()
 	await _gallery()
 	if lab != null and lab.league_theme != null and lab.league_theme.music != null: lab.league_theme.music.stop()
 	for i in 4: await process_frame
@@ -141,6 +148,80 @@ func _puzzle() -> void:
 	lab = scene.lab
 	_check(not scene.loading_shown() and lab.league_theme.music != null and lab.league_theme.music.playing and lab.league_theme.music.stream == Soundtrack.fetched.get("puzzle"),
 		"MUSIC-2: Retry plays it again at once, with no loading screen")
+
+func _press(prefix: String) -> void:
+	for button in scene.get_node("EndlessBoard").find_children("*", "Button", true, false):
+		if button.text.begins_with(prefix):
+			await _focus_accept(button)
+			return
+	_check(false, "Missing button " + prefix)
+
+## The Endless track's drawn level against the settings' (0 when it is not playing).
+func _endless_heard() -> float:
+	var player: AudioStreamPlayer = scene.endless_music
+	if player == null or not player.playing: return 0.0
+	return db_to_linear(player.volume_db - Soundtrack.level_db(scene.throw_settings))
+
+func _endless_leg(name: String) -> void:
+	await _wait_for(func(): return scene.loading_shown(), name + "'s loading screen")
+	lab = scene.lab
+	for i in 90: await process_frame # 1.5 s: the League's track is still coming
+	_check(scene.loading_shown() and absf(_endless_heard() - 0.5) < 0.01, "MUSIC-3: %s's loading screen plays the Endless track at half (%.2f)" % [name, _endless_heard()])
+	scene.music_fetch.release()
+	await _wait_for(func(): return lab.league_theme.music != null and lab.league_theme.music.playing, name + "'s League track")
+	if scene.loading_shown():
+		await process_frame
+		if scene.loading_shown(): _check(lab.motion.sound.fade < 0.01, "MUSIC-3: the League's track is silent under %s's screen (%.2f)" % [name, lab.motion.sound.fade])
+	await _wait_for(func(): return not scene.loading_shown(), name + "'s screen lifts", 600)
+	for i in 30: await process_frame
+	var heard := _endless_heard()
+	_check(heard > 0.01 and heard < 0.49 and lab.motion.sound.fade > 0.01 and lab.motion.sound.fade < 0.99,
+		"MUSIC-3: %s's Endless track fades out as the League's rises (%.2f, %.2f)" % [name, heard, lab.motion.sound.fade])
+	for i in 90: await process_frame
+	_check(not scene.endless_music.playing and lab.motion.sound.fade > 0.99 and lab.league_theme.music.playing
+		and lab.league_theme.music.stream == Soundtrack.fetched.get("league." + lab.content.id), "MUSIC-3: then %s has the League's track alone" % name)
+
+func _endless() -> void:
+	scene.exit_to_clubhouse()
+	await _wait_for(func(): return scene.screen == "menu", "the Clubhouse before the Tour")
+	Soundtrack.fetched.clear()
+	scene.music_fetch.state.clear()
+	scene.music_fetch.fake = _bytes()
+	scene.music_fetch.hold = true
+	scene.open_tour()
+	for i in 10: await process_frame
+	_check(scene.clubhouse_music.playing and _endless_heard() == 0.0 and not scene.music_fetch.state.has("endless"), "MUSIC-3: a locked Tour keeps the Clubhouse's music")
+	await _press("Clubhouse")
+	scene.career.records["league.house"] = {"best_division": 8}
+	scene.open_tour()
+	for i in 10: await process_frame
+	_check(scene.clubhouse_music.playing and _endless_heard() == 0.0 and scene.music_fetch.state.get("endless") == "fetching", "MUSIC-3: the Clubhouse's music plays on while the Endless track comes")
+	scene.music_fetch.release()
+	await _wait_for(func(): return _endless_heard() > 0.99, "the Endless track", 120)
+	_check(_endless_heard() > 0.99 and not scene.clubhouse_music.playing and scene.endless_music.stream == Soundtrack.fetched.get("endless"), "MUSIC-3: the Endless selection screen plays its own track")
+	await _press("House")
+	await process_frame
+	_check(_endless_heard() > 0.99, "MUSIC-3: and the route board after it, without a break (%.2f)" % _endless_heard())
+	scene.music_fetch.hold = true
+	await _press("Safe Lane")
+	await _endless_leg("leg 1")
+	var Tour := preload("res://src/rules/endless_run.gd")
+	Soundtrack.fetched.erase("league.house")
+	for league in ["neon", "salvage"]: Soundtrack.fetched.erase("league." + league)
+	scene.music_fetch.hold = true
+	lab.tour_next.emit(Tour.offers(lab.tour, 0)[0], {"run": lab.run.to_dict(), "shop": lab.shop.to_dict()})
+	for i in 3: await process_frame
+	await _endless_leg("leg 2")
+	_check(int(lab.tour.leg) == 2, "MUSIC-3: that was leg 2")
+	scene.exit_to_clubhouse()
+	await _wait_for(func(): return scene.screen == "menu", "the Clubhouse after the Tour")
+	_check(scene.clubhouse_music.playing and _endless_heard() == 0.0, "MUSIC-3: leaving the Tour brings the Clubhouse's music back")
+	scene.open_tour()
+	await _wait_for(func(): return _endless_heard() > 0.99, "the Endless track again", 120)
+	await _press("Clubhouse")
+	_check(scene.clubhouse_music.playing, "MUSIC-3: so does leaving its board")
+	for i in 120: await process_frame
+	_check(_endless_heard() == 0.0 and scene.clubhouse_music.playing, "MUSIC-3: the Endless track has faded out")
 
 func _gallery() -> void:
 	if artifact_dir.is_empty() or DisplayServer.get_name() == "headless": return

@@ -1,4 +1,4 @@
-# Agent task handoff — MUSIC-2, the puzzle and Nature tracks
+# Agent task handoff — MUSIC-2 and MUSIC-3, the puzzle, Nature and Endless tracks
 
 ## Assignment
 - **Objective:** two new tracks from the owner (Suno): one for the puzzles, one for the Nature League.
@@ -12,13 +12,22 @@
 - **Every puzzle plays `puzzle`:** Last Man Standing, Pattern Recognition and Around The World. `start_puzzle` names it on the content (`content.music`), the lab hands it to the theme (`LeagueTheme.track`), and `track_key()` gives the track a run plays. A puzzle still borrows the House League's room, never its music. Practice and the tutorial keep the House track.
 - **Preloaded on the loading screen:** on the Web, Puzzle Challenge's loading screen fetches `puzzle` first and lifts once it plays, with MUSIC-LOAD's rules (Play Now after 5 s or when it fails; a late track fades in). A puzzle fetches only that track.
 - **Nature waits for its League:** `Soundtrack.TRACKS["league.nature"]` is mapped, versioned and served beside the page, but nothing asks for it until the League exists, as with Foundry's (LEAGUE-CHECKLIST §8's music line is done for Nature).
-- **Web:** both are in `WEB_ONLY`, `VERSIONS`, `WEB_EXCLUDE` and the export filter. index.pck is 41.78 MB; the ten tracks beside it are 28.91 MB.
+- **Web:** both are in `WEB_ONLY`, `VERSIONS`, `WEB_EXCLUDE` and the export filter. index.pck is 41.78 MB; the eleven tracks beside it are about 31.6 MB.
+
+## MUSIC-3, the Endless Tour's track
+- **Owner, 2026-12-22:** "Unlike any of the other music, only play this during the endless selection screen, and at half volume during the loading screens between legs, then fading it out and letting the league music play as it's playing now."
+- **The selection screen (Claude's reading):** the Tour's board from the Clubhouse (kits, or Resume and Abandon) and the first route board after it. The route board after each Checkpoint opens inside a leg, so the League's track plays on there. A locked Tour's details keep the Clubhouse's music.
+- **Loading screens:** half volume on every leg's, the first and a resumed one included. The League's track is held silent under it, then starts from its beginning as the screen lifts, rising over 1.5 s while Endless fades out.
+- **On the Web:** fetched in the background once an open Tour's card is on show, first when its board opens. Until it arrives the Clubhouse's music plays on. If it is not here, a leg's screen plays the League's track as before.
+- **Natively** a leg has no loading screen, so Endless goes straight from the board into the same hand-over.
+- **Where:** `bootstrap.gd` (`_endless_target`, `_mix_endless`, `_hand_over_to_league`), `presentation_audio.gd` (`raise_music`; the newest fade replaces an older one).
 
 ## Tests
 - music_load_test: both tracks are fetched on the Web and match their versions; a puzzle is silent until its own track arrives, then plays it; without one a theme plays its League's.
 - JLOAD: the puzzle's screen waits on a held fetch, lifts with the track playing, fetches nothing else, and Retry plays it at once with no screen.
 - JPUZZLE, JPATTERN, JWORLD: each kind of puzzle plays the puzzle track; Practice after a puzzle plays the House track.
-- The puzzle checks were seen failing without the change; Practice's is a guard.
+- JLOAD, the Tour: a locked Tour, the wait for the track, both boards without a break, legs 1 and 2 (half on the screen, the League's silent, the hand-over, then the League's alone), leaving a leg and leaving the board. JENDLESS: the same natively, with no loading screen.
+- The puzzle and Endless checks were seen failing without the change; Practice's is a guard.
 
 ## Not done / for the owner
 - Judged by measurement (levels and the loop's joint), not by ear.

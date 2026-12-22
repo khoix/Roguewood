@@ -80,12 +80,17 @@ func _run() -> void:
 	_check(scene.enter.text == "Join Tour", "Unlocked Tour card invites the player to join")
 	await _screens("card")
 	await _focus_accept(scene.enter)
+	await _wait_for(func(): return scene.endless_level > 0.99, "the Endless track", 60)
+	_check(scene.endless_music != null and scene.endless_music.playing and not scene.clubhouse_music.playing
+		and scene.endless_music.stream.resource_path == "res://assets/audio/music/endless.ogg", "MUSIC-3: the selection screen plays the Endless track")
 	await _screens("kits")
 	await _press(scene,"House")
 	await _screens("opening")
 	await _press(scene,"Safe Lane")
 	lab = scene.lab
 	_check(lab.tour.leg==1 and lab.shop.visit==0,"Start without shop")
+	await _wait_for(func(): return not scene.endless_music.playing and lab.motion.sound.fade > 0.99, "the Endless track fades out", 240)
+	_check(not scene.endless_music.playing and lab.league_theme.music.playing and lab.motion.sound.fade > 0.99, "MUSIC-3: the leg plays its League's track")
 	await _focus_accept(scene.menu_button)
 	await _screens("session_menu")
 	await _focus_accept(scene.settings_entry)
