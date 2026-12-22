@@ -13,7 +13,7 @@ var focused := false
 var max_width := 694.0
 var rows := VBoxContainer.new()
 
-static func show_on(host: Node, heading: String, caption := ""):
+static func show_on(host: Node, heading: String, caption := "", art: Texture2D = CYCLE):
 	var board = load("res://src/presentation/endless_board.gd").new()
 	board.name = "EndlessBoard"
 	board.color = Ui.SCRIM
@@ -39,7 +39,7 @@ static func show_on(host: Node, heading: String, caption := ""):
 	fit.call()
 	var title := strip(board.rows)
 	title.alignment = BoxContainer.ALIGNMENT_CENTER
-	icon(title, CYCLE, 32)
+	icon(title, art, 32)
 	ink(title, heading, 29, Ui.BRASS, false)
 	if not caption.is_empty(): board.line(caption)
 	return board
@@ -171,7 +171,7 @@ func action(label: String, callback: Callable, locked := false, parent: Control 
 		hide()
 		get_parent().remove_child(self)
 		queue_free()
-		callback.call())
+		callback.call(), CONNECT_DEFERRED) # the viewport is still handling the press
 	if not locked and not focused:
 		button.grab_focus()
 		focused = true
@@ -184,6 +184,17 @@ func kit_tile(parent: Control, league: String, kit: Dictionary, best: int, avail
 	if available: plate(head, "Best %d"%best if best>0 else "New")
 	else: ink(head, "Win the title", 17, Ui.BRASS)
 	action(kit.name, callback, not available, box, Art.slot(kit.id,"icon") if available else LOCK)
+
+## W20-13: a League feature's two lanes (DivisionRun.route_preview), Safe Lane first.
+func lanes(route: Dictionary, condition: String, callback: Callable) -> void:
+	if not condition.is_empty(): line("Lane · " + condition)
+	var row := strip(rows) # side by side on a phone too: the two compare at a glance
+	row.add_theme_constant_override("separation", 10)
+	for high in [false, true]:
+		var box := inset(row)
+		tally(box, ["Target", "Pay"], [str(int(route.high if high else route.normal)), "$%d" % int(route.high_pay if high else route.base_pay)])
+		action("High Stakes" if high else "Safe Lane", callback.bind(high), false, box).name = "HighRoute" if high else "SafeRoute"
+	line("A missed target ends the run.")
 
 func routes(cards: Array, callback: Callable) -> void:
 	if cards.size()==3: max_width = 1060.0

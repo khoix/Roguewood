@@ -113,6 +113,8 @@ func _division(division: int) -> void:
 			await _seat_build()
 		if division == 8 and boss:
 			return
+		if tag == "J22L01" and division == 6 and index == 0:
+			lab.run.rack[5].mod = "pin_mod.spread" # fixture: a Spread with no neighbour yet, which the next shop asks about
 		await _to_shop("Division %d %s" % [division, m.kind])
 		var stakes: Dictionary = lab.division.spec.matches[1].get("high_stakes", {})
 		_check(stakes.is_empty() == (division not in [3, 6]), "Division %d %s High Stakes" % [division, "has" if division in [3, 6] else "has no"])
@@ -280,31 +282,51 @@ func _seat_build() -> void:
 		lab.run.rack[position] = Inventory._entry("pin.ruby", 0)
 	print("%s fixture: seated %s and a Ruby rack through the inventory API" % [tag, str(BUILD)])
 
-## W20-13: the route's two buttons, then High Stakes (the House journey) or Safe Lane by
-## rerolling first (the other Leagues'), kept through a resume.
+## W20-13: the lane is picked before the shop opens (owner, 2026-12-22): High Stakes in the
+## House journey, kept through a resume; Safe Lane in the other Leagues'.
 func _high_stakes(division: int, stakes: Dictionary) -> void:
 	var normal := int(lab.division.spec.matches[1].target)
-	var box: Control = lab.shop_panel.next_box
-	var safe: Button = box.find_child("SafeRoute", true, false)
-	var high: Button = box.find_child("HighRoute", true, false)
-	_check(safe != null and high != null and safe.text == "Safe Lane\nTarget %d · $3 base" % normal and high.text == "High Stakes\nTarget %d · $%d base" % [int(stakes.target), 3 + int(stakes.pay)],
-		"%s: the shop offers both routes with their targets and pay (%s)" % [tag, "none" if high == null else high.text])
-	if high == null:
+	var board: Control = lab.get_node_or_null("EndlessBoard")
+	_check(board != null and _veiled(), "%s: the lane is asked for over a shop that can't be read or used" % tag)
+	if board == null:
 		return
+	var words: Array = board.find_children("*", "Label", true, false).map(func(l): return l.text)
+	var safe: Button = board.find_child("SafeRoute", true, false)
+	var high: Button = board.find_child("HighRoute", true, false)
+	_check(["Division %d Feature" % division, str(normal), str(int(stakes.target)), "$3", "$%d" % (3 + int(stakes.pay)), "A missed target ends the run."].all(func(w): return w in words)
+		and safe.text == "Safe Lane" and high.text == "High Stakes", "%s: both lanes with their targets and pay: %s" % [tag, str(words)])
 	await _both_ways("j22_routes_d%d" % division)
-	if tag != "J22L01":
-		await _tap(lab.shop_panel.reroll_button)
-		_check(lab.division.active.feature_route == "safe" and lab.division.upcoming().match.target == normal and box.find_child("HighRoute", true, false) == null,
-			"%s: shopping before a pick takes Safe Lane" % tag)
-		return
+	if tag == "J22L01":
+		await _resume_shop(division)
+		_check(lab.get_node_or_null("EndlessBoard") != null and _veiled() and lab.division.active.feature_route == "pending", "a resume asks for the lane again")
+	board = lab.get_node("EndlessBoard")
 	var money: int = lab.run.money
-	await _tap(box.find_child("HighRoute", true, false)) # turning the phone rebuilt the buttons
-	await _wait_for(func(): return lab.division.upcoming().match.target == int(stakes.target), "High Stakes raises the next target")
-	_check(lab.run.money == money and box.find_child("SafeRoute", true, false) == null and box.find_child("NextRoute", true, false) != null, "the pick pays nothing yet, and the Next line names it")
+	# Nothing in the shop answers behind the pane: a tap where Next Match is, or the arrow keys.
+	await _tap(lab.shop_panel.continue_button)
+	board.find_child("HighRoute", true, false).grab_focus()
+	for i in 3: await _action("ui_down")
+	_check(lab.state == "shop" and lab.division.active.feature_route == "pending" and lab.shop_panel.continue_button.get_focus_mode_with_override() == Control.FOCUS_NONE
+		and board.is_ancestor_of(root.gui_get_focus_owner()), "%s: the shop behind the pane takes no tap and no focus" % tag)
+	var asked: bool = not lab._choice.is_empty()
+	await _tap(board.find_child("SafeRoute" if tag != "J22L01" else "HighRoute", true, false))
+	await _wait_for(func(): return not _veiled(), "the shop opens after the pick")
+	if tag == "J22L01" and division == 6:
+		_check(not asked and lab._choice.get("kind", "") == "link" and lab.shop_panel.choice_sheet.visible, "the Spread's neighbour is asked for after the lane, not under its pane")
+		await _tap(lab.shop_panel.cancel_choice)
+		lab.run.rack[5].mod = "" # fixture cleanup, saved for the resume below
+		lab._checkpoint("shop")
+	await _wait_for(func(): return lab.shop_panel.continue_button.has_focus(), "Next Match has the focus once the shop is open")
+	var wanted := normal if tag != "J22L01" else int(stakes.target)
+	_check(lab.division.active.feature_route == ("safe" if tag != "J22L01" else "high") and lab.division.upcoming().match.target == wanted and lab.run.money == money
+		and lab.get_node_or_null("EndlessBoard") == null and lab.shop_panel.next_box.find_child("NextRoute", true, false) != null, "%s: the pick sets the next target, pays nothing yet, and the Next line names it" % tag)
+	if tag != "J22L01":
+		return
 	await _both_ways("j22_high_stakes_d%d" % division)
 	await _resume_shop(division)
-	_check(lab.division.upcoming().match.target == int(stakes.target) and lab.shop_panel.next_box.find_child("SafeRoute", true, false) == null,
-		"a resume keeps High Stakes")
+	_check(lab.division.upcoming().match.target == wanted and lab.get_node_or_null("EndlessBoard") == null and not _veiled(), "a resume keeps High Stakes and does not ask again")
+
+func _veiled() -> bool:
+	return lab.shop_panel.visible and lab.shop_panel.find_child("Veil", true, false).visible
 
 func _both_ways(shot: String) -> void:
 	for i in 32: await process_frame # the offer cards settle

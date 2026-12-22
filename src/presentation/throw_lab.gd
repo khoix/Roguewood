@@ -472,7 +472,6 @@ func _ready() -> void:
 	shop_panel.offset_bottom = -12.0
 	shop_panel.offer_pressed.connect(_on_offer)
 	shop_panel.reroll_pressed.connect(_on_reroll)
-	shop_panel.route_pressed.connect(_on_route) # W20-13
 	shop_panel.sell_pressed.connect(_on_sell)
 	shop_panel.continue_pressed.connect(func():
 		var at := Time.get_ticks_usec()
@@ -935,6 +934,7 @@ func _refresh_hand() -> void:
 		header = "Bag · House always ready · Specials %d uses left this match" % counts.special_uses
 	var choosing: bool = state == "aim" or (state == "frame_done" and equipment.can_retain() and not division.match_over())
 	card_hand.reduced_motion = settings.reduced_motion
+	shop_panel.reduced_motion = settings.reduced_motion
 	# UI-2: portrait fans the hand at the thumbs (above the score once a frame is
 	# done); landscape lays it in the hand flank, folded away on narrow screens.
 	var portrait := size.y >= size.x
@@ -1857,11 +1857,27 @@ func _open_shop() -> void:
 	_checkpoint("shop")
 	next_rack.hide()
 	score_panel.hide()
-	shop_panel.show()
-	_refresh_shop()
-	shop_panel.continue_button.grab_focus()
+	_enter_shop()
 	_update_status()
 	money_changed.emit(run.money)
+	if division.active.feature_route != "pending": _shop_asks()
+
+## The shop's cards, or first the lane while the next match has two (W20-13; owner,
+## 2026-12-22: picked before the shop opens, as the Tour's routes are).
+func _enter_shop() -> void:
+	var picking: bool = division.active.route_preview().get("choice", "") == "pending"
+	shop_panel.show()
+	shop_panel.veil(picking)
+	_refresh_shop()
+	if picking:
+		var board = Board.show_on(self, "Division %d Feature" % division.division_number(), "Pick a lane before shopping.", Board.TARGET)
+		board.color.a = 0.4 # the blurred shop shows behind the pane
+		board.lanes(division.active.route_preview(), String(_next_match_parts().lane), _on_route)
+		return
+	shop_panel.continue_button.grab_focus()
+
+## What a rack item still needs once the shop opens.
+func _shop_asks() -> void:
 	# PROX-1: a Spread on the rack with no neighbour yet (moved, or its pick cancelled)
 	# asks again when the shop opens.
 	var unlinked := _unlinked_spread()
@@ -2304,9 +2320,7 @@ func _restore(payload: Dictionary) -> void:
 			score_panel.skip()
 		"shop":
 			state = "shop"
-			shop_panel.show()
-			_refresh_shop()
-			shop_panel.continue_button.grab_focus()
+			_enter_shop()
 		"intro":
 			_show_intro()
 		"division_over":
@@ -2355,7 +2369,7 @@ func _finish_buy(index: int, target: String, link_to: int = 0, give_up: String =
 			var said := "Bought %s: it holds the %d-pin and the %d-pin together." if bool(run.item(item_id).get("rivet", false)) else "Bought %s: it reaches from the %d-pin to the %d-pin."
 			shop_message = said % [_names.get(item_id, item_id), position, link_to]
 	if errors.is_empty():
-		_commit_trade() # payment, the item, its link and the sold offer: one transaction
+		_checkpoint("shop") # payment, the item, its link and the sold offer: one transaction
 	_refresh_shop()
 	# PROX-1 (owner, 2026-11-23): Spread fitted to a rack pin asks which neighbour it reaches.
 	# (PLAY-SPREAD: one bought from the shop has its neighbour already, link_to.)
@@ -2637,7 +2651,7 @@ func _finish_smelt(first: String, second: String) -> void:
 		_refresh_shop()
 		return
 	shop_message = "Smelter: The %s and the %s melted down into the %s." % [names[0], names[1], _names.get(result.item_id, result.item_id)]
-	_commit_trade() # both melted and the pour placed: one transaction
+	_checkpoint("shop") # both melted and the pour placed: one transaction
 	_refresh_shop()
 	var place := first.trim_prefix(RunInventory.MOD_REF)
 	if first.begins_with(RunInventory.MOD_REF) and place.begins_with("rack:") and run.reaches(String(result.item_id)):
@@ -2692,7 +2706,7 @@ func _finish_cast(item_id: String, target: String, give_up: String = "") -> void
 	var errors: Array[String] = shop.cast(item_id, target, run, give_up)
 	shop_message = ("Pattern Shop: Cast another %s for $%d.%s" % [_names.get(item_id, item_id), price, fate]) if errors.is_empty() else "Can't cast that: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty():
-		_commit_trade() # paid, cast and placed: one transaction
+		_checkpoint("shop") # paid, cast and placed: one transaction
 	_refresh_shop()
 	if errors.is_empty() and target.begins_with("rack:") and run.reaches(item_id):
 		_ask_link(int(target.get_slice(":", 1))) # a copied Spread or Rivet picks its neighbour
@@ -2709,18 +2723,12 @@ func _workshop_tool(kind: String) -> Dictionary:
 	var can: bool = not shop.castable(run).is_empty() # empty once used this visit
 	return {"text": "Pattern Shop · " + ("Used" if cast_used else ("Copy" if can else "None")), "enabled": can}
 
-## W20-13 (D11): the feature's route, picked in the shop before it.
+## W20-13 (D11): the feature's lane is picked; the shop opens.
 func _on_route(high: bool) -> void:
-	if state != "shop" or not _choice.is_empty() or not division.active.choose_feature_route(high):
-		return
-	_checkpoint("shop")
-	_refresh_shop()
-	shop_panel.continue_button.grab_focus()
-
-## A finished trade, saved. Shopping before picking a route is Safe Lane.
-func _commit_trade() -> void:
-	division.active.choose_feature_route(false)
-	_checkpoint("shop")
+	if division.active.choose_feature_route(high):
+		_checkpoint("shop")
+	_enter_shop()
+	_shop_asks()
 
 func _on_reroll() -> void:
 	if state != "shop" or not _choice.is_empty():
@@ -2728,7 +2736,7 @@ func _on_reroll() -> void:
 	var errors: Array[String] = shop.reroll(run)
 	shop_message = "New offers." if errors.is_empty() else "Can't reroll: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty():
-		_commit_trade() # paid and drawn: reloading cannot undo or repeat a reroll
+		_checkpoint("shop") # paid and drawn: reloading cannot undo or repeat a reroll
 	_refresh_shop()
 
 func _on_sell(ref: String) -> void:
@@ -2741,7 +2749,7 @@ func _on_sell(ref: String) -> void:
 	var errors: Array[String] = run.sell(ref)
 	shop_message = ("Sold %s for $%d." % [label, value]) if errors.is_empty() else "Can't sell: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty():
-		_commit_trade()
+		_checkpoint("shop")
 	_refresh_shop()
 	if errors.is_empty() and not sold_mod.is_empty():
 		mod_sold.emit(ref, sold_mod, value)
