@@ -137,7 +137,9 @@ static func _patterns(data: Dictionary, catalogue: Dictionary) -> Array[String]:
 	bad.puzzles[at].charms = ["charm.lone_survivor"]
 	bad.puzzles[at].medals = {"bronze": 3, "silver": 2, "gold": 3}
 	bad.puzzles[at + 1].tray = ["pin.wood", "pin.boiler"]
-	var problems := Puzzles.validate(bad, catalogue)
+	# W20-12: Foundry is live and no League waits, so a League still to come is passed in.
+	var problems := Puzzles.validate(bad, catalogue, {"league.next": ["pin.boiler"]})
+	if Puzzles.validate(bad, catalogue).any(func(p): return "still to come" in p): failures.append("W20-12: the Boiler Pin is live with Foundry")
 	for needle in ["a tray of different pins", "not in the tray", "tier must", "without Charms", "frame medals", "still to come"]:
 		if not problems.any(func(p): return needle in p): failures.append("W20-23: validation reports '%s' (%s)" % [needle, str(problems)])
 	# A practice match ends early (a try solved or broken); a League's cannot.

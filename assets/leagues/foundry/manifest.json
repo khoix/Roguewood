@@ -1,0 +1,197 @@
+{
+ "schema_version": 1,
+ "pin_deck": "res://assets/leagues/foundry/pin_deck.tres",
+ "league_id": "league.foundry",
+ "delivery_status": "integrated",
+ "source": "source.environment.png",
+ "stages": [
+  {
+   "division": 1,
+   "championship": false,
+   "name": "Foundry League · Division 1",
+   "environment_id": "environment.league.foundry.division_01",
+   "signage_id": "signage.league.foundry.division_01",
+   "backdrop_id": "backdrop.league.foundry.division_01",
+   "art_intent": "Gatehouse · open riveted iron doors, a time clock and caged lamps"
+  },
+  {
+   "division": 2,
+   "championship": false,
+   "name": "Foundry League · Division 2",
+   "environment_id": "environment.league.foundry.division_02",
+   "signage_id": "signage.league.foundry.division_02",
+   "backdrop_id": "backdrop.league.foundry.division_02",
+   "art_intent": "Pattern shop · wooden patterns of pins and balls on pegboard"
+  },
+  {
+   "division": 3,
+   "championship": false,
+   "name": "Foundry League · Division 3",
+   "environment_id": "environment.league.foundry.division_03",
+   "signage_id": "signage.league.foundry.division_03",
+   "backdrop_id": "backdrop.league.foundry.division_03",
+   "art_intent": "Cupola hall · two cupola furnaces with glowing tap holes"
+  },
+  {
+   "division": 4,
+   "championship": false,
+   "name": "Foundry League · Division 4",
+   "environment_id": "environment.league.foundry.division_04",
+   "signage_id": "signage.league.foundry.division_04",
+   "backdrop_id": "backdrop.league.foundry.division_04",
+   "art_intent": "Rolling mill · steel rollers feeding a glowing sheet"
+  },
+  {
+   "division": 5,
+   "championship": false,
+   "name": "Foundry League · Division 5",
+   "environment_id": "environment.league.foundry.division_05",
+   "signage_id": "signage.league.foundry.division_05",
+   "backdrop_id": "backdrop.league.foundry.division_05",
+   "art_intent": "Slag yard · slag ladles and glowing slag heaps"
+  },
+  {
+   "division": 6,
+   "championship": false,
+   "name": "Foundry League · Division 6",
+   "environment_id": "environment.league.foundry.division_06",
+   "signage_id": "signage.league.foundry.division_06",
+   "backdrop_id": "backdrop.league.foundry.division_06",
+   "art_intent": "Boiler room · riveted boilers, brass gauges and red valve wheels"
+  },
+  {
+   "division": 7,
+   "championship": false,
+   "name": "Foundry League · Division 7",
+   "environment_id": "environment.league.foundry.division_07",
+   "signage_id": "signage.league.foundry.division_07",
+   "backdrop_id": "backdrop.league.foundry.division_07",
+   "art_intent": "Cooling floor · racks of amber glass pins cooling"
+  },
+  {
+   "division": 8,
+   "championship": false,
+   "name": "Foundry League · Division 8",
+   "environment_id": "environment.league.foundry.division_08",
+   "signage_id": "signage.league.foundry.division_08",
+   "backdrop_id": "backdrop.league.foundry.division_08",
+   "art_intent": "Blast door bay · hazard-striped blast doors and red lamps"
+  },
+  {
+   "division": 8,
+   "championship": true,
+   "name": "Foundry Championship",
+   "environment_id": "environment.league.foundry.championship",
+   "signage_id": "signage.league.foundry.championship",
+   "backdrop_id": "backdrop.league.foundry.championship",
+   "art_intent": "Championship casting hall · a crucible pouring molten iron under a gantry crane"
+  }
+ ],
+ "lanes": [
+  {
+   "condition_id": "lane_condition.house_oil",
+   "visual_id": "lane_visual.lane_condition.house_oil",
+   "name": "House Oil",
+   "oil_end_f": 12.192,
+   "deck_start_f": 17.288
+  },
+  {
+   "condition_id": "lane_condition.rolling_mill",
+   "visual_id": "lane_visual.lane_condition.rolling_mill",
+   "name": "Rolling Mill",
+   "oil_end_f": 12.192,
+   "deck_start_f": 17.288
+  },
+  {
+   "condition_id": "lane_condition.slag_heap",
+   "visual_id": "lane_visual.lane_condition.slag_heap",
+   "name": "Slag Heap",
+   "oil_end_f": 12.192,
+   "deck_start_f": 17.288
+  }
+ ],
+ "flank": {
+  "normal": "backdrop.ui.foundry.normal",
+  "reduced": "backdrop.ui.foundry.reduced"
+ },
+ "assets": {
+  "environment.league.foundry.division_01": "res://assets/leagues/foundry/environment.league.foundry.division_01.tscn",
+  "signage.league.foundry.division_01": "res://assets/leagues/foundry/signage.league.foundry.division_01.tres",
+  "backdrop.league.foundry.division_01": "res://assets/leagues/foundry/backdrop.league.foundry.division_01.tres",
+  "environment.league.foundry.division_02": "res://assets/leagues/foundry/environment.league.foundry.division_02.tscn",
+  "signage.league.foundry.division_02": "res://assets/leagues/foundry/signage.league.foundry.division_02.tres",
+  "backdrop.league.foundry.division_02": "res://assets/leagues/foundry/backdrop.league.foundry.division_02.tres",
+  "environment.league.foundry.division_03": "res://assets/leagues/foundry/environment.league.foundry.division_03.tscn",
+  "signage.league.foundry.division_03": "res://assets/leagues/foundry/signage.league.foundry.division_03.tres",
+  "backdrop.league.foundry.division_03": "res://assets/leagues/foundry/backdrop.league.foundry.division_03.tres",
+  "environment.league.foundry.division_04": "res://assets/leagues/foundry/environment.league.foundry.division_04.tscn",
+  "signage.league.foundry.division_04": "res://assets/leagues/foundry/signage.league.foundry.division_04.tres",
+  "backdrop.league.foundry.division_04": "res://assets/leagues/foundry/backdrop.league.foundry.division_04.tres",
+  "environment.league.foundry.division_05": "res://assets/leagues/foundry/environment.league.foundry.division_05.tscn",
+  "signage.league.foundry.division_05": "res://assets/leagues/foundry/signage.league.foundry.division_05.tres",
+  "backdrop.league.foundry.division_05": "res://assets/leagues/foundry/backdrop.league.foundry.division_05.tres",
+  "environment.league.foundry.division_06": "res://assets/leagues/foundry/environment.league.foundry.division_06.tscn",
+  "signage.league.foundry.division_06": "res://assets/leagues/foundry/signage.league.foundry.division_06.tres",
+  "backdrop.league.foundry.division_06": "res://assets/leagues/foundry/backdrop.league.foundry.division_06.tres",
+  "environment.league.foundry.division_07": "res://assets/leagues/foundry/environment.league.foundry.division_07.tscn",
+  "signage.league.foundry.division_07": "res://assets/leagues/foundry/signage.league.foundry.division_07.tres",
+  "backdrop.league.foundry.division_07": "res://assets/leagues/foundry/backdrop.league.foundry.division_07.tres",
+  "environment.league.foundry.division_08": "res://assets/leagues/foundry/environment.league.foundry.division_08.tscn",
+  "signage.league.foundry.division_08": "res://assets/leagues/foundry/signage.league.foundry.division_08.tres",
+  "backdrop.league.foundry.division_08": "res://assets/leagues/foundry/backdrop.league.foundry.division_08.tres",
+  "environment.league.foundry.championship": "res://assets/leagues/foundry/environment.league.foundry.championship.tscn",
+  "signage.league.foundry.championship": "res://assets/leagues/foundry/signage.league.foundry.championship.tres",
+  "backdrop.league.foundry.championship": "res://assets/leagues/foundry/backdrop.league.foundry.championship.tres",
+  "lane_visual.lane_condition.house_oil": "res://assets/leagues/foundry/lane_visual.lane_condition.house_oil.tres",
+  "lane_visual.lane_condition.rolling_mill": "res://assets/leagues/foundry/lane_visual.lane_condition.rolling_mill.tres",
+  "lane_visual.lane_condition.slag_heap": "res://assets/leagues/foundry/lane_visual.lane_condition.slag_heap.tres",
+  "backdrop.ui.foundry.normal": "res://assets/ui/backdrops/foundry_normal.tscn",
+  "backdrop.ui.foundry.reduced": "res://assets/ui/backdrops/foundry_reduced.tscn",
+  "trophy.foundry": "res://assets/clubhouse/trophy.foundry.png"
+ },
+ "note": "E22-L06 (W20-12): Foundry's live theme. The nine painted rooms, the trophy, the rivals and their plaques are Nano art (docs/art/briefs/FOUNDRY-NANO-prompts.md). The lane finishes (House Oil, the Rolling Mill, the Slag Heap; assets/leagues/foundry/lane.gdshader), the pin deck, the flank backdrop (assets/ui/backdrops/foundry_works.gd), the celebrations and the stings (W20-11) are Claude's, drawn in code. The music is the owner's Foundry track.",
+ "celebrations": {
+  "strike": [
+   "res://assets/ui/alley_screen/foundry/strike_drop_forge.tscn",
+   "res://assets/ui/alley_screen/foundry/strike_white_hot.tscn",
+   "res://assets/ui/alley_screen/foundry/strike_rolling_mill.tscn",
+   "res://assets/ui/alley_screen/foundry/strike_steam_whistle.tscn",
+   "res://assets/ui/alley_screen/foundry/strike_blast.tscn"
+  ],
+  "spare": [
+   "res://assets/ui/alley_screen/foundry/spare_sparks.tscn",
+   "res://assets/ui/alley_screen/foundry/spare_quench.tscn",
+   "res://assets/ui/alley_screen/foundry/spare_anvil.tscn",
+   "res://assets/ui/alley_screen/foundry/spare_time_clock.tscn",
+   "res://assets/ui/alley_screen/foundry/spare_fuse.tscn"
+  ],
+  "boss_defeated": {
+   "rival.gauge": [
+    "res://assets/ui/alley_screen/foundry/boss_gauge_redline.tscn",
+    "res://assets/ui/alley_screen/foundry/boss_gauge_needle.tscn"
+   ],
+   "rival.iron_mae": [
+    "res://assets/ui/alley_screen/foundry/boss_iron_mae_scale.tscn",
+    "res://assets/ui/alley_screen/foundry/boss_iron_mae_drop.tscn"
+   ],
+   "rival.glassjaw": [
+    "res://assets/ui/alley_screen/foundry/boss_glassjaw_shatter.tscn",
+    "res://assets/ui/alley_screen/foundry/boss_glassjaw_wood.tscn"
+   ],
+   "rival.foreman_kole": [
+    "res://assets/ui/alley_screen/foundry/boss_foreman_kole_door.tscn",
+    "res://assets/ui/alley_screen/foundry/boss_foreman_kole_inspection.tscn"
+   ],
+   "rival.iron_mae_champion": [
+    "res://assets/ui/alley_screen/foundry/boss_iron_mae_champion_crown.tscn",
+    "res://assets/ui/alley_screen/foundry/boss_iron_mae_champion_cast.tscn"
+   ]
+  }
+ },
+ "celebration_sounds": {
+  "strike": "res://assets/ui/alley_screen/foundry/strike.wav",
+  "spare": "res://assets/ui/alley_screen/foundry/spare.wav",
+  "boss_defeated": "res://assets/ui/alley_screen/foundry/boss_defeated.wav"
+ },
+ "celebrations_complete": true
+}

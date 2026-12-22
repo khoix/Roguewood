@@ -27,7 +27,7 @@ func _screens(label: String) -> void:
 	for i in 6: await process_frame
 
 ## MUSIC-3 (owner, 2026-12-22: "play endless at half volume during route choice and
-## during the pit stop"): the Endless track at half with the League's silent, or the
+## during the pit stop", then "I want endless.mp3 also playing in the shop"): the Endless track at half with the League's silent, or the
 ## League's alone.
 func _music(endless: bool, where: String) -> void:
 	var heard := func() -> float:
@@ -181,7 +181,7 @@ func _run() -> void:
 	var after: int = lab.run.money
 	var next: String = lab.destination.league
 	_check(lab.state=="shop" and lab.shop.visit==1 and next!=lab.content.id,"First visit")
-	await _music(false, "the shop after it")
+	await _music(true, "the shop after it")
 	for i in 65: await process_frame
 	await _screens("tour_shop")
 	await _focus_accept(lab.shop_panel.reroll_button)
@@ -212,10 +212,12 @@ func _run() -> void:
 	await _press(scene,"Resume")
 	lab = scene.lab
 	_check(lab.state=="shop" and lab.run.money==after and lab.destination.league==next and lab.shop.offers==offers,"Resume settled shop")
+	await _music(true, "a resumed shop")
 	await _focus_accept(lab.shop_panel.continue_button)
 	await _wait_for(func(): return scene.lab.content.id==next,"Change League")
 	lab = scene.lab
 	_kept_settings("leg 2")
+	await _music(false, "leg 2")
 	_check(lab.run.money==after and lab.tour.leg==2 and lab.run.charms.any(func(entry): return entry.item_id==charm.item_id),"Carry inventory")
 	for frame in 2:
 		for roll in 2:

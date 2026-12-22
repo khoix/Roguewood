@@ -15,9 +15,9 @@ extends RefCounted
 ## - Charms: Blast Radius (+15 per pin a blast fells), Dead Weight (+1 Mult per heavy pin,
 ##   −1 per light one), Clean Hit (+3 Mult when every pin fell to the ball itself) and
 ##   the Safety Valve (once a match a small frame banks a fifth; −1 Mult every frame).
-## Each is the primitive W20-5 or W20-6 built and tested on its fixture item. They stay
+## Each is the primitive W20-5 or W20-6 built and tested on its fixture item. They stayed
 ## out of every League but Foundry's own sets and fixtures (ContentSet.PENDING) until
-## Foundry goes live (W20-12).
+## Foundry went live (W20-12).
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Builder = preload("res://src/rules/frame_builder.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
@@ -52,8 +52,8 @@ static func run() -> Array[String]:
 	var items := {}
 	for item in catalogue.items:
 		items[item.id] = item
-	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 0.0 and items[id].unlock.kind == "initial"),
-		"the fourteen are in the opening-pool fixture's catalogue (J03C45), implemented, initial, not yet offered: %s" % str(content.errors), failures)
+	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) > 0.0 and items[id].unlock.kind == "initial"),
+		"the fourteen are in the opening-pool fixture's catalogue (J03C45), implemented, initial, offered (W20-12): %s" % str(content.errors), failures)
 	_pending(failures)
 	if not IDS.all(func(id): return items.has(id)):
 		return failures
@@ -140,18 +140,14 @@ static func _plain(value: Variant) -> Variant:
 static func _events(result: Dictionary, source: String) -> Array:
 	return result.get("events", []).filter(func(e): return String(e.get("source", "")) == source)
 
-## W20-12: Foundry goes live. Until then only its own sets and fixtures hold them.
+## W20-12 (E22-L06): Foundry is live, and its items are shared once unlocked (as Spectral's).
 static func _pending(failures: Array[String]) -> void:
-	for set_id in ["house", "neon", "salvage", "royal", "spectral", "slice"]:
+	for set_id in ["house", "neon", "salvage", "royal", "spectral", "foundry", "slice"]:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(not IDS.any(func(id): return id in ids), "%s leaves the fourteen out" % set_id, failures)
-	for set_id in ["foundry_c41", "foundry_c44"]:
-		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(IDS.all(func(id): return id in ids), "Foundry's fixture %s keeps them" % set_id, failures)
-	var pending: Array = ContentSet.PENDING.get("league.foundry", [])
-	_expect(IDS.all(func(id): return id in pending) and ContentSet.PENDING.size() == 1, "ContentSet.PENDING lists the fourteen for Foundry, and no other League's", failures)
+		_expect(IDS.all(func(id): return id in ids), "%s: all fourteen are in its catalogue" % set_id, failures)
+	_expect(ContentSet.PENDING.is_empty(), "ContentSet.PENDING no longer lists Foundry", failures)
 	var graph: Dictionary = ContentSet.career_graph()
-	_expect(graph.errors.is_empty() and not graph.catalogue.items.any(func(i): return i.id in IDS), "the production Career graph leaves them out", failures)
+	_expect(graph.errors.is_empty() and IDS.all(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph has them", failures)
 
 ## E17-D37 lands the eleven new ones; E17-D01 and E17-D04 the three written before.
 static func _batches(failures: Array[String]) -> void:

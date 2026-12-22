@@ -84,6 +84,25 @@
       }
     },
     {
+      "id": "league.foundry",
+      "name": "Foundry League",
+      "content_set": "foundry",
+      "access": [
+        "gate.house_champion",
+        "gate.neon_champion",
+        "gate.salvage_champion",
+        "gate.royal_champion",
+        "gate.spectral_champion"
+      ],
+      "access_count": 3,
+      "championship": {
+        "gates": [
+          "gate.foundry_champion"
+        ],
+        "text": "Foundry League champion trophy for the Clubhouse shelf."
+      }
+    },
+    {
       "id": "league.house_campaign",
       "name": "House Campaign",
       "content_set": "campaign",
@@ -246,6 +265,36 @@
       "name": "Spectral League champion"
     },
     {
+      "id": "gate.gauge_cleared",
+      "kind": "boss",
+      "name": "Gauge cleared"
+    },
+    {
+      "id": "gate.iron_mae_cleared",
+      "kind": "boss",
+      "name": "Iron Mae cleared"
+    },
+    {
+      "id": "gate.glassjaw_cleared",
+      "kind": "boss",
+      "name": "Glassjaw cleared"
+    },
+    {
+      "id": "gate.foreman_kole_cleared",
+      "kind": "boss",
+      "name": "Foreman Kole cleared"
+    },
+    {
+      "id": "gate.foundry_champion_cleared",
+      "kind": "boss",
+      "name": "The Foundry champion cleared"
+    },
+    {
+      "id": "gate.foundry_champion",
+      "kind": "championship",
+      "name": "Foundry League champion"
+    },
+    {
       "id": "gate.mastery_spare_hand",
       "kind": "mastery",
       "name": "Spare Hand"
@@ -319,6 +368,21 @@
       "id": "gate.mastery_last_light",
       "kind": "mastery",
       "name": "Last Light"
+    },
+    {
+      "id": "gate.mastery_heavy_hitter",
+      "kind": "mastery",
+      "name": "Heavy Hitter"
+    },
+    {
+      "id": "gate.mastery_demolition",
+      "kind": "mastery",
+      "name": "Demolition"
+    },
+    {
+      "id": "gate.mastery_under_pressure",
+      "kind": "mastery",
+      "name": "Under Pressure"
     }
   ],
   "objectives": [
@@ -516,6 +580,45 @@
         "gate.mastery_last_light"
       ],
       "reward": "Last Light ribbon for the trophy shelf; the Ghost Ball, Ember and Wick join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.heavy_hitter",
+      "name": "Heavy Hitter",
+      "text": "Strike 15 times with a heavy ball across your Career.",
+      "metric": "heavy_strikes",
+      "threshold": 15,
+      "scope": "career",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_heavy_hitter"
+      ],
+      "reward": "Heavy Hitter ribbon for the trophy shelf; the Cannonball, Momentum and Heavy Duty join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.demolition",
+      "name": "Demolition",
+      "text": "Knock down 30 pins with blasts across your Career.",
+      "metric": "blast_pins",
+      "threshold": 30,
+      "scope": "career",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_demolition"
+      ],
+      "reward": "Demolition ribbon for the trophy shelf; the Fuse Pin, Chain Reaction and Powder Room join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.under_pressure",
+      "name": "Under Pressure",
+      "text": "Bank half the boss target in one frame under Pressure Gauge, three times in one run.",
+      "metric": "pressure_frames",
+      "threshold": 3,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_under_pressure"
+      ],
+      "reward": "Under Pressure ribbon for the trophy shelf; Redline, Pressure Cooker and Overtime Shift join the shop pool from your next run."
     }
   ],
   "counters": {

@@ -15,9 +15,9 @@ extends RefCounted
 ## Two rules are new: op `lose_value` (Momentum's −20 Value for each tenth of mass below
 ## standard, never below 0) and the run's blast store (Powder Room: context and per
 ## `powder`; RunInventory.powder, saved with the run). Each item carries the primitive
-## W20-5 or W20-6 tested on its fixture. The items stay out of every League but Foundry's
+## W20-5 or W20-6 tested on its fixture. The items stayed out of every League but Foundry's
 ## own sets and fixtures (ContentSet.PENDING), and the goals out of the Career graph,
-## until Foundry goes live (W20-12).
+## until Foundry went live (W20-12).
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Builder = preload("res://src/rules/frame_builder.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
@@ -52,8 +52,9 @@ static func run() -> Array[String]:
 	var items := {}
 	for item in catalogue.items:
 		items[item.id] = item
-	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 0.0 and items[id].unlock.kind == "initial"),
-		"the nine are in the mastery fixture's catalogue (J03C47), implemented, initial, not yet offered: %s" % str(content.errors), failures)
+	var offered := func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) > 0.0 and items[id].unlock.kind == "mastery" and GOALS.keys().any(func(g): return id in GOALS[g][3] and items[id].unlock.prerequisites == ["gate.mastery_" + g.trim_prefix("mastery.")])
+	_expect(content.errors.is_empty() and IDS.all(offered),
+		"the nine are in the mastery fixture's catalogue (J03C47), implemented, offered once their goal is met (W20-12): %s" % str(content.errors), failures)
 	_pending(failures)
 	if not IDS.all(func(id): return items.has(id)):
 		return failures
@@ -120,19 +121,15 @@ static func _sum(result: Dictionary, op: String, phase: String = "charm") -> flo
 static func _plain(value: Variant) -> Variant:
 	return JSON.parse_string(JSON.stringify(value))
 
-## W20-12: Foundry goes live. Until then only its own sets and fixtures hold them.
+## W20-12 (E22-L06): Foundry is live, and its items are shared once unlocked (as Spectral's).
 static func _pending(failures: Array[String]) -> void:
-	for set_id in ["house", "neon", "salvage", "royal", "spectral", "slice"]:
+	for set_id in ["house", "neon", "salvage", "royal", "spectral", "foundry", "slice"]:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(not IDS.any(func(id): return id in ids), "%s leaves the nine out" % set_id, failures)
-	for set_id in ["foundry_c41", "foundry_c44", "foundry_c45", "foundry_c46", "foundry_c47"]:
-		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(IDS.all(func(id): return id in ids), "Foundry's fixture %s keeps them" % set_id, failures)
-	var pending: Array = ContentSet.PENDING.get("league.foundry", [])
-	_expect(IDS.all(func(id): return id in pending) and ContentSet.PENDING.size() == 1, "ContentSet.PENDING lists the nine for Foundry, and no other League's", failures)
+		_expect(IDS.all(func(id): return id in ids), "%s: all nine are in its catalogue" % set_id, failures)
+	_expect(ContentSet.PENDING.is_empty(), "ContentSet.PENDING no longer lists Foundry", failures)
 	var graph: Dictionary = ContentSet.career_graph()
-	_expect(graph.errors.is_empty() and not graph.catalogue.items.any(func(i): return i.id in IDS), "the production Career graph leaves them out", failures)
-	_expect(not graph.get("objectives", []).any(func(o): return String(o.id) in GOALS), "and the three goals: W20-12 binds them", failures)
+	_expect(graph.errors.is_empty() and IDS.all(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph has them", failures)
+	_expect(GOALS.keys().all(func(g): return graph.get("objectives", []).any(func(o): return String(o.id) == g)), "and the three goals: W20-12 bound them", failures)
 
 ## E17-D39 lands the eight new ones with the goals; E17-D01 the Fuse Pin, its last definition.
 static func _batches(failures: Array[String]) -> void:
@@ -313,7 +310,7 @@ static func _blast_items(catalogue: Dictionary, items: Dictionary, failures: Arr
 	var chain: Dictionary = items["charm.chain_reaction"]
 	_expect(_plain(ItemPhysics.charm_rules([chain])) == _plain({"chain_blast": {"radius": 0.35, "impulse": 0.9, "min": 3}}) and ItemPhysics.charm_rules([chain], true).is_empty() and chain.effects.is_empty(),
 		"Chain Reaction brings its chain blast to the lane (once a frame) and scores nothing itself", failures)
-	_expect(fuse.unlock.kind == "initial" and float(fuse.pool_weight) == 0.0 and fuse.id in ContentSet.PENDING["league.foundry"], "the Fuse Pin waits for Demolition (W20-12), out of every live pool", failures)
+	_expect(fuse.unlock.kind == "mastery" and fuse.unlock.prerequisites == ["gate.mastery_demolition"] and float(fuse.pool_weight) > 0.0 and ContentSet.PENDING.is_empty(), "the Fuse Pin is Demolition's (W20-12), in the pool once that goal is met", failures)
 
 ## Powder Room: the run's blast store (+1 a blast, at most 10; −1 on a frame without one).
 static func _powder(catalogue: Dictionary, failures: Array[String]) -> void:

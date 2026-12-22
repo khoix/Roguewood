@@ -461,6 +461,17 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **assets/items/spectral/spectral_identity.gdshader:** `identity` 0 Frost Pin, 1 Phantom Pin, 2 Bell Pin, 3 Revenant Ball, 4 Spectre Ball.
 - **tools/slice_strategies.gd** takes `--content=spectral` (SPECTRAL_STRATEGIES, SPECTRAL_MODEL, SPECTRAL_GATES); `_pinfall` takes the Ghost Line's last first roll (`ghost`: 1, -1 or 0). `qa.py balance` checks all five live Leagues; content/balance/E24a.json's `leagues` lists `league.spectral`.
 
+**E22-L06 (the Foundry League live, W20-12):**
+- **Content set `foundry`:** content/leagues/foundry.json on the production catalogue and registry (`league.foundry`, sixth on the board; `access` the five earlier titles with `access_count` 3, LEAGUE-ACCESS; its title is `gate.foundry_champion`). `ContentSet.LEAGUES` adds it; `ContentSet.PENDING` is empty; `Bootstrap.PENDING_LEAGUES` holds only the Nature League.
+- **Gates:** `gate.gauge_cleared`, `gate.iron_mae_cleared`, `gate.glassjaw_cleared`, `gate.foreman_kole_cleared`, `gate.foundry_champion_cleared`, `gate.foundry_champion`, and the three mastery gates (`gate.mastery_heavy_hitter`, `gate.mastery_demolition`, `gate.mastery_under_pressure`) with their goals. Every fixture registry mirrors them (lab excepted).
+- **Items:** all 36 at shop weight 1; the seven rival and title rewards and the nine mastery items on their gates; `content/catalogue/homes.json` homes `kit.foundry` and `kit.forge` in Foundry.
+- **The Foundry and Forge Kits** landed from E17-D35 (`landed_in` E22-L06); `kit.forge` is a championship item on `gate.foundry_champion`. Interim loadouts until W20-14.
+- **`Puzzles.validate(data, catalogue, pending = ContentSet.PENDING)`:** the pending items a pattern may not use are an argument (puzzles_test passes its own).
+- **League sign style 5** (`foundry`) in assets/leagues/league_sign.gd and .gdshader.
+- **`LeagueTheme.FIXTURE_THEMES`** maps `league.foundry_c41` to `league.foundry`.
+- **assets/items/foundry/foundry_identity.gdshader:** `identity` 0 Tempered Pin, 1 Detonator Pin, 2 Boiler Pin, 3 Crucible Pin, 4 Counterweight.
+- **tools/slice_strategies.gd** takes `--content=foundry` (FOUNDRY_STRATEGIES, FOUNDRY_THEME, FOUNDRY_GATES; the builds `foundry_heavy`, `foundry_blast`, `foundry_pressure` and the theme buyer `foundry_first`). Its report carries `knockdown_log.mass` (`_thrown_mass`) and the roll's `blasts` (`_bursts`: the Spark Ball's contact burst, each falling Fuse Pin), omitted when empty as the contract asks. FOUNDRY_MODEL, measured (handoffs/E22-L06.md): `blast_third` 0.7 (2.7 direct hits a strike), `heavy_set_by_mass` [[1.0, 0.15], [1.15, 0.65], [1.35, 0.94]] (interpolated, held beyond), and on the Rolling Mill and the Slag Heap every strategy but the random buyer hooks, at the ball's effective spin (spin × `spin_response`). `qa.py balance` checks all six live Leagues; content/balance/E24a.json's `leagues` lists `league.foundry` and `builds.strategies.foundry` its five builds (not in `enforce`). Its Division measures (`D1`, `D2`, `D3`) count each seed's `matches_won_by_seed` (3n matches won clears Division n), not the sum of `matches_won_distribution`'s shares, which the report rounds to 0.001.
+
 **E24a (balance data):**
 - **content/balance/E24a.json:** the balance version.
   - `targets`: [[opener, feature, boss], …] for each of eight Divisions, the curve for every League it lists.

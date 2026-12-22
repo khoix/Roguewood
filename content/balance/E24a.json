@@ -206,6 +206,13 @@
           "spectral_order",
           "spectral_first",
           "strike_chain"
+        ],
+        "foundry": [
+          "foundry_heavy",
+          "foundry_blast",
+          "foundry_pressure",
+          "foundry_first",
+          "strike_chain"
         ]
       },
       "enforce": ["house", "salvage", "royal"]

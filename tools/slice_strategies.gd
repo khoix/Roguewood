@@ -33,9 +33,15 @@ extends SceneTree
 ## model, from the physics measured in handoffs/E18-C41.md (only when they are in play,
 ## so no other League's numbers move); Brittle Rack cracks pins through the run
 ## inventory and Blast Doors reads the report's direct hits, as the lab does.
+## E22-L06 (W20-12): `--content=foundry` plays the Foundry League with the Foundry Kit
+## and its builds (heavy, blast, pressure and the theme buyer). The report carries the
+## thrown ball's mass (ball, modification and the Counterweight's rack) and the roll's
+## blasts (a Spark Ball's burst, each Fuse Pin that falls; FOUNDRY_MODEL), so the mass
+## and blast items pay as in the lab; Heavy Set spares a heavier ball by its mass, and on
+## the Rolling Mill and the Slag Heap every build but the random buyer hooks (measured).
 ## KIT-1 (W18-7): `--kit=<kit id>` starts every attempt with that kit, from any live
 ## League (ContentSet.find_kit), for `qa.py kits`' kit and League pairings.
-## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon|salvage|royal|spectral] [--profile=average] [--kit=kit.neon]
+## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon|salvage|royal|spectral|foundry] [--profile=average] [--kit=kit.neon]
 ## --compare runs matched-seed kit probes outside E24a (House by default). Example:
 ## --content=neon --compare --only=house_only,curve_score,curve_house --runs=500
 ## The first --only policy is the reference. Per-boss success is conditional
@@ -59,6 +65,7 @@ const Deck = preload("res://src/rules/card_deck.gd")
 const Builder = preload("res://src/rules/frame_builder.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
+const ItemPhysics = preload("res://src/simulation/item_physics.gd")
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
 const Contracts = preload("res://src/contracts/contracts.gd")
@@ -195,8 +202,39 @@ const SPECTRAL_MODEL := {"mirror_curve_scale": 0.0, "ghost_follow": 0.05}
 ## ball 0.45 of its strikes and a heavy one 0.65; under Blast Doors the ball itself fells
 ## two pins of a roll, three about one roll in three (the rest fall to other pins). A
 ## ball wearing the Flux Coat (W20-8) meets neither lane's scale.
+## W20-12: a blast in the model takes some of the roll's fallen pins as its own (it adds
+## none): a Spark Ball's burst one to three (handoffs/E18-C45.md), a Fuse Pin's smaller
+## burst none to two of the pins after it.
+## W20-12 measured it again on 60 seeded pocket throws a cell (handoffs/E22-L06.md): Blast
+## Doors' direct hits average 2.7 a strike, and Heavy Set keeps a strike by the thrown
+## ball's mass, 0.15 of the House Ball's, 0.65 at x1.15 and 0.94 at x1.35 (straight and
+## hooked together; interpolated between, held beyond).
 const FOUNDRY_MODEL := {"mill_straight_scale": 0.5, "slag_straight_scale": 0.5, "slag_curve_scale": 0.85,
-	"heavy_set_scale": 0.45, "heavy_set_heavy_scale": 0.65, "blast_direct": 2, "blast_third": 0.3}
+	"heavy_set_by_mass": [[1.0, 0.15], [1.15, 0.65], [1.35, 0.94]], "blast_direct": 2, "blast_third": 0.7,
+	"spark_moves": [1, 3], "fuse_moves": [0, 2]}
+## Foundry builds (E22-L06; E17-L06's three committed builds, W20-12): a heavy rack thrown
+## straight (heavy balls, Lead Core, Oak and Iron Pins, Dead Weight, Momentum, Heavy Duty);
+## a blast rack (the Spark Ball, Fuse and Crucible Pins, Heat Sink, Blast Radius, Chain
+## Reaction, Powder Room); and big frames for Pressure Gauge (Hot Iron, Redline, Pressure
+## Cooker, Safety Valve, Overtime Shift with the House strike Charms). The mastery and
+## boss rewards among them (Counterweight, Cannonball, Momentum, Heavy Duty, Fuse, Crucible,
+## Chain Reaction, Powder Room, Redline, Pressure Cooker, Overtime Shift) are bought only
+## once unlocked; `foundry_first` is the theme buyer, as `spectral_first`.
+const FOUNDRY_THEME := ["ball.counterweight", "pin.tempered", "pin.detonator", "pin.boiler", "charm.molten_core", "ball.splitter", "pin.crucible", "ball.spark", "ball.wrecking", "ball_mod.lead_core", "ball_mod.hot_iron", "ball_mod.flux_coat", "ball_mod.shrapnel_coat", "pin_mod.lead_weight", "pin_mod.rivet", "pin_mod.hairline_crack", "pin_mod.heat_sink", "charm.blast_radius", "charm.dead_weight", "charm.clean_hit", "charm.safety_valve", "ball.cannonball", "pin.fuse", "charm.momentum", "charm.heavy_duty", "charm.chain_reaction", "charm.powder_room", "charm.redline", "charm.pressure_cooker", "charm.overtime_shift"]
+const FOUNDRY_STRATEGIES := {
+	"foundry_heavy": {"pins": {"pin.oak": [1, 2, 3], "pin.iron": [4, 6]}, "ball_mods": ["ball_mod.lead_core"],
+		"charms": ["charm.dead_weight", "charm.momentum", "charm.heavy_duty", "charm.flat_bonus", "charm.finisher"],
+		"balls": ["ball.cannonball", "ball.counterweight", "ball.wrecking", "ball.hammer", "ball.workhorse", "ball.house"], "spin": false, "plan": "strike"},
+	"foundry_blast": {"pins": {"pin.fuse": [2, 3, 5], "pin.crucible": [1]}, "mods": {"pin_mod.heat_sink": [4, 6, 8, 9]},
+		"charms": ["charm.blast_radius", "charm.chain_reaction", "charm.powder_room", "charm.flat_bonus", "charm.finisher"],
+		"balls": ["ball.spark", "ball.hammer", "ball.house"], "spin": false, "plan": "strike"},
+	"foundry_pressure": {"pins": {"pin.ruby": [1, 2, 3]}, "ball_mods": ["ball_mod.hot_iron"],
+		"charms": ["charm.redline", "charm.pressure_cooker", "charm.safety_valve", "charm.overtime_shift", "charm.turkey_club"],
+		"balls": ["ball.hammer", "ball.workhorse", "ball.house"], "spin": false, "plan": "strike"},
+	"foundry_first": {"theme": FOUNDRY_THEME, "pins": {}, "charms": [], "balls": ["ball.wrecking", "ball.spark", "ball.counterweight", "ball.hammer", "ball.house"], "spin": false, "plan": "strike"},
+}
+const FOUNDRY_SHARED := ["strike_chain", "house_only", "random_buyer"]
+const FOUNDRY_GATES := ["gate.gauge_cleared", "gate.iron_mae_cleared", "gate.glassjaw_cleared", "gate.foreman_kole_cleared", "gate.foundry_champion_cleared", "gate.foundry_champion"]
 const SPECTRAL_GATES := ["gate.hush_cleared", "gate.winter_widow_cleared", "gate.wisp_cleared", "gate.spectral_champion_cleared", "gate.spectral_champion"]
 
 ## P1. A probe buys its specified cards and build pieces, then fills from the
@@ -297,14 +335,14 @@ func _init() -> void:
 	quit(0)
 
 static func strategies(set_id: String) -> Dictionary:
-	if set_id not in ["neon", "salvage", "royal", "spectral"]:
+	if set_id not in ["neon", "salvage", "royal", "spectral", "foundry"]:
 		var house: Dictionary = STRATEGIES.duplicate()
 		house["smart"] = SMART
 		house["saver"] = SAVER
 		return house
-	var own: Dictionary = {"neon": NEON_STRATEGIES, "salvage": SALVAGE_STRATEGIES, "royal": ROYAL_STRATEGIES, "spectral": SPECTRAL_STRATEGIES}[set_id]
+	var own: Dictionary = {"neon": NEON_STRATEGIES, "salvage": SALVAGE_STRATEGIES, "royal": ROYAL_STRATEGIES, "spectral": SPECTRAL_STRATEGIES, "foundry": FOUNDRY_STRATEGIES}[set_id]
 	var out: Dictionary = own.duplicate()
-	for name in {"neon": NEON_SHARED, "salvage": SALVAGE_SHARED, "royal": ROYAL_SHARED, "spectral": SPECTRAL_SHARED}[set_id]:
+	for name in {"neon": NEON_SHARED, "salvage": SALVAGE_SHARED, "royal": ROYAL_SHARED, "spectral": SPECTRAL_SHARED, "foundry": FOUNDRY_SHARED}[set_id]:
 		out[name] = STRATEGIES[name]
 	out["smart"] = SMART
 	out["saver"] = SAVER
@@ -343,6 +381,9 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 	if set_id == "spectral":
 		summary["content"] = set_id
 		summary["spectral_model"] = SPECTRAL_MODEL
+	if set_id == "foundry":
+		summary["content"] = set_id
+		summary["foundry_model"] = FOUNDRY_MODEL
 	var all: Dictionary = strategies(set_id)
 	if compare:
 		var probes := comparison_strategies()
@@ -427,7 +468,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 	if RETURNING:
 		shop.unlocked = returning_gates(content.divisions)
 	if unlocked:
-		shop.unlocked = {"neon": NEON_GATES, "salvage": SALVAGE_GATES, "royal": ROYAL_GATES, "spectral": SPECTRAL_GATES}.get(content.id, ["gate.surveyor_cleared", "gate.custodian_cleared"]).duplicate()
+		shop.unlocked = {"neon": NEON_GATES, "salvage": SALVAGE_GATES, "royal": ROYAL_GATES, "spectral": SPECTRAL_GATES, "foundry": FOUNDRY_GATES}.get(content.id, ["gate.surveyor_cleared", "gate.custodian_cleared"]).duplicate()
 	if stats.has("gates"): shop.unlocked = stats.gates.duplicate()
 	var deck = Deck.create_with(run.deck_cards(), seed_value)
 	var league = League.create(content.divisions)
@@ -445,7 +486,11 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 			var rack: Array = ALL.duplicate()
 			for roll_index in [1, 2]:
 				var ball := _pick_ball(strategy, deck, policy, league.rules(), roll_index)
-				var spin: float = 0.6 if (strategy.spin or ball.item_id == "ball.hook") else 0.0
+				var lane := String(league.current_match().get("lane_condition", ""))
+				# W20-12: on Foundry's lanes a thinking player hooks (measured: a hook hops the
+				# Mill's grooves and rolls past the Slag Heap's lumps; handoffs/E22-L06.md).
+				var foundry_lane: bool = lane in [Lane.ROLLING_MILL, Lane.SLAG_HEAP] and not strategy.get("random", false)
+				var spin: float = 0.6 if (strategy.spin or ball.item_id == "ball.hook" or foundry_lane) else 0.0
 				spin = RivalRules.constrain_launch(league.rules(), {"spin": spin}).spin
 				if not ball.uid.is_empty():
 					deck.play(ball.uid, roll_index)
@@ -454,15 +499,16 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 					plan = "strike" # nothing pays for a leave yet
 				if RivalRules.bank(league.rules(), {"score": 1, "category": "open"}).score == 0:
 					plan = "strike" # Clean Sweep: a leave banks nothing, so clear the rack
-				var lane := String(league.current_match().get("lane_condition", ""))
 				var card_mod: String = run.card_mod(ball.uid) if not ball.uid.is_empty() else ""
 				var model_spin := 0.0 if strategy.get("fixed_pinfall", false) else spin
+				if lane in [Lane.ROLLING_MILL, Lane.SLAG_HEAP]: # the lanes read the ball's effective spin (a Cannonball cannot hook)
+					model_spin *= float(ItemPhysics.ball(run.item(ball.item_id)).get("spin_response", 1.0))
 				var fallen := _pinfall(rng, roll_index, rack, ball.item_id, model_spin, plan, run, league.rules(), lane, card_mod, ghost, strategy.get("head_last", false))
 				if stats.has("play"):
 					stats.play.balls[ball.item_id] = int(stats.play.balls.get(ball.item_id, 0)) + 1
 				if roll_index == 1 and lane == Lane.GHOST_LINE:
 					ghost = 1 if fallen.size() == ALL.size() else -1
-				reports.append(_report(roll_index, fallen, rack, ball.item_id, spin, rng, league.rules()))
+				reports.append(_report(roll_index, fallen, rack, ball.item_id, spin, rng, league.rules(), _thrown_mass(run, ball.item_id, card_mod, league.rules(), rack), _bursts(run, ball.item_id, fallen)))
 				rack = rack.filter(func(p): return p not in fallen)
 				if rack.is_empty() or roll_index == 2 or RivalRules.single_roll(league.rules()): # E18-C29: One and Done
 					break
@@ -612,8 +658,8 @@ static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, b
 			chance *= FOUNDRY_MODEL.mill_straight_scale
 		if lane == Lane.SLAG_HEAP and not flux:
 			chance *= FOUNDRY_MODEL.slag_curve_scale if curved else FOUNDRY_MODEL.slag_straight_scale
-		if "boss_rule.heavy_set" in rules:
-			chance *= FOUNDRY_MODEL.heavy_set_heavy_scale if ball in SALVAGE_MODEL.heavy_balls else FOUNDRY_MODEL.heavy_set_scale
+		if "boss_rule.heavy_set" in rules: # W20-12: any ball heavier than the House Ball (its modification and the Counterweight's rack too)
+			chance *= _heavy_set_scale(_thrown_mass(run, ball, card_mod, rules, rack))
 		if ball == "ball.hook" and curved and rng.randf() < HOOK_OVERCURVE:
 			return order.slice(0, rng.randi_range(3, 6))
 		if plan == "strike" and rng.randf() < chance:
@@ -628,7 +674,42 @@ static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, b
 static func _anchor(run, position: int) -> int:
 	return 1 if run.rack[position].item_id == "pin.anchor" else 0
 
-static func _report(roll_index: int, fallen: Array, racked: Array, ball: String, spin: float, rng: RandomNumberGenerator, rules: Array = []) -> Dictionary:
+## W20-12: what Heavy Set leaves of a ball's strike odds, by its thrown mass (FOUNDRY_MODEL).
+static func _heavy_set_scale(mass: float) -> float:
+	var points: Array = FOUNDRY_MODEL.heavy_set_by_mass
+	if mass <= float(points[0][0]):
+		return float(points[0][1])
+	for i in range(1, points.size()):
+		if mass <= float(points[i][0]):
+			return lerpf(float(points[i - 1][1]), float(points[i][1]), (mass - float(points[i - 1][0])) / (float(points[i][0]) - float(points[i - 1][0])))
+	return float(points[-1][1])
+
+## W20-12: the thrown ball's mass against the House Ball's, as LaneWorld reports it: the
+## ball's, its modification's (unless rules turn modifications off) and, for the
+## Counterweight, ×(1 + per_heavy) for each standing pin heavier than Wood (all_wood when
+## every one is Wood's weight).
+static func _thrown_mass(run, ball: String, card_mod: String, rules: Array, rack: Array) -> float:
+	var profile := ItemPhysics.ball(run.item(ball))
+	var mass := float(profile.mass_scale)
+	if not card_mod.is_empty() and not RivalRules.mods_off(rules):
+		mass *= float(run.item(card_mod).get("physics", {}).get("mass_scale", 1.0))
+	if profile.has("rack_mass"):
+		var heavy := 0
+		var wood := not rack.is_empty()
+		for position in rack:
+			var scale := float(ItemPhysics.pin(run.item(run.rack[position].item_id), run.item(String(run.rack[position].mod)) if not String(run.rack[position].mod).is_empty() else {}).mass_scale)
+			heavy += 1 if scale > 1.0 + 1e-6 else 0
+			wood = wood and absf(scale - 1.0) <= 1e-6
+		mass *= float(profile.rack_mass.get("all_wood", 1.0)) if wood else 1.0 + float(profile.rack_mass.get("per_heavy", 0.0)) * heavy
+	return mass
+
+## W20-12: what can blast this roll: the ball's contact burst (the Spark Ball) and the
+## racked pins that burst as they fall (the Fuse Pin).
+static func _bursts(run, ball: String, fallen: Array) -> Dictionary:
+	return {"contact": ItemPhysics.ball(run.item(ball)).has("contact_burst"),
+		"pins": fallen.filter(func(p): return ItemPhysics.pin(run.item(run.rack[p].item_id)).has("burst"))}
+
+static func _report(roll_index: int, fallen: Array, racked: Array, ball: String, spin: float, rng: RandomNumberGenerator, rules: Array = [], mass: float = 1.0, bursts: Dictionary = {}) -> Dictionary:
 	var id := "sim-%d-%d" % [roll_index, fallen.size()]
 	var knockdowns: Array = []
 	var direct := 1
@@ -637,15 +718,34 @@ static func _report(roll_index: int, fallen: Array, racked: Array, ball: String,
 	for i in fallen.size():
 		knockdowns.append({"position": fallen[i], "sequence": i + 1, "tick": 100 + i, "cause": "ball" if i < direct else "pin",
 			"source_position": 0 if i < direct else fallen[0], "chain_depth": 1 if i < direct else 2, "reason": "tilt"})
+	# W20-12: the roll's blasts take pins the ball did not hit itself (FOUNDRY_MODEL).
+	var blasts: Array = []
+	var sources: Array = ([["contact", int(fallen[0]), FOUNDRY_MODEL.spark_moves]] if bool(bursts.get("contact", false)) and fallen.size() > direct else []) \
+		+ fallen.filter(func(p): return p in bursts.get("pins", [])).map(func(p): return ["fall", int(p), FOUNDRY_MODEL.fuse_moves])
+	for source in sources: # the Spark's burst at the pin it met first; a Fuse Pin's where it fell
+		var moves := rng.randi_range(int(source[2][0]), int(source[2][1]))
+		var moved: Array = []
+		for entry in knockdowns:
+			if moved.size() >= moves: break
+			if entry.cause != "pin" or entry.has("blast") or int(entry.position) == int(source[1]): continue
+			entry.cause = "blast"
+			entry.source_position = int(source[1])
+			entry.chain_depth = 1
+			entry["blast"] = blasts.size() + 1
+			moved.append(int(entry.position))
+		blasts.append({"kind": source[0], "source_position": int(source[1]), "moved": moved})
 	var accuracy: String = profile.grades[rng.randi_range(0, profile.grades.size() - 1)]
 	if "boss_rule.strobe" in rules: # one step worse under Strobe
 		accuracy = GRADE_ORDER[maxi(GRADE_ORDER.find(accuracy) - 1, 0)]
-	return {"launch": {"schema_version": 1, "launch_id": id, "ball_id": ball, "roll_index": roll_index, "start_x": 0.0, "direction_x": 0.0,
+	var out := {"launch": {"schema_version": 1, "launch_id": id, "ball_id": ball, "roll_index": roll_index, "start_x": 0.0, "direction_x": 0.0,
 			"direction_forward": 1.0, "power": 0.5, "spin": spin, "target_x": 0.11, "ring_radius": 0.3},
 		"roll_result": {"schema_version": 1, "launch_id": id, "ball_id": ball, "roll_index": roll_index, "fallen_positions": fallen, "accuracy": accuracy},
-		"knockdown_log": {"schema_version": 1, "launch_id": id, "ball_id": ball, "roll_index": roll_index, "knockdowns": knockdowns,
+		"knockdown_log": {"schema_version": 1, "launch_id": id, "ball_id": ball, "roll_index": roll_index, "knockdowns": knockdowns, "mass": mass,
 			"standing": racked.filter(func(p): return p not in fallen), "gutter": false, "voided_positions": [], "target_crossed": true,
 			"target_offset": 0.05, "settle": "settled", "ticks": 500}}
+	if not blasts.is_empty(): # the contract wants a roll's blasts listed only when it had any
+		out.knockdown_log["blasts"] = blasts
+	return out
 
 ## Buys towards the build: wanted Charms (into free slots), wanted pins (onto their
 ## preferred Wood spots), then one reroll if nothing wanted was on offer. Charms are
@@ -712,6 +812,10 @@ static func _target(strategy: Dictionary, run, item_id: String, policy: RandomNu
 			if not String(o.replaces).is_empty() and run.entry_at(o.replaces).item_id not in strategy.charms:
 				return o.target
 		return ""
+	if category == "ball_mod" and item_id in strategy.get("ball_mods", []): # W20-12: on the build's best ball without one
+		var hosts: Array = options.map(func(o): return o.target).filter(func(ref): return run.entry_at(ref).item_id in strategy.balls)
+		hosts.sort_custom(func(a, b): return strategy.balls.find(run.entry_at(a).item_id) < strategy.balls.find(run.entry_at(b).item_id))
+		return "" if hosts.is_empty() else hosts[0]
 	if category == "pin_mod" and strategy.get("mods", {}).has(item_id):
 		for spot in strategy.mods[item_id]:
 			for o in options:
@@ -740,7 +844,7 @@ static func committed(name: String, strategy: Dictionary) -> bool:
 	return name != "house_only" and not strategy.get("smart", false) and not strategy.get("random", false)
 
 static func build_items(strategy: Dictionary) -> Array:
-	return strategy.get("charms", []) + strategy.get("pins", {}).keys() + strategy.get("mods", {}).keys() + strategy.get("theme", [])
+	return strategy.get("charms", []) + strategy.get("pins", {}).keys() + strategy.get("mods", {}).keys() + strategy.get("ball_mods", []) + strategy.get("theme", [])
 
 ## Additions (+Value, +Mult) before multipliers, as the design's 3360 vs 2800 shows.
 static func _order_charms(run) -> void:
