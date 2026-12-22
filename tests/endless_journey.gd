@@ -37,6 +37,15 @@ func _music(endless: bool, where: String) -> void:
 	_check(absf(heard.call() - (0.5 if endless else 0.0)) < 0.01 and absf(league - (0.0 if endless else 1.0)) < 0.01 and lab.league_theme.music.playing,
 		"MUSIC-3: %s plays %s (Endless %.2f, League %.2f)" % [where, "Endless at half" if endless else "the League's track", heard.call(), league])
 
+## TOUR-SETTINGS: a change made in one leg is still there in the next, on its pages and
+## in the player's own settings (each leg used to start from a copy taken before it).
+func _kept_settings(where: String) -> void:
+	var sound = lab.motion.sound
+	_check(is_equal_approx(sound.music_volume, 0.5) and is_equal_approx(sound.music_slider.value, 0.5) and sound.muted and sound.mute_button.button_pressed
+		and lab.settings.get("reduced_flash", false) and is_equal_approx(float(scene.throw_settings.get("music_volume", 1.0)), 0.5)
+		and scene.throw_settings.get("sound_muted", false) and scene.throw_settings.get("reduced_flash", false),
+		"TOUR-SETTINGS: %s keeps the Music slider, Mute and Reduced Flash (%.2f, %s)" % [where, sound.music_volume, sound.muted])
+
 func _resume_board(phase: String) -> void:
 	var balance: int = lab.run.money
 	var points: int = lab.tour.half_points
@@ -133,7 +142,9 @@ func _run() -> void:
 				await _music(true, "the Pit Stop")
 				lab.motion.sound.music_slider.value = 0.5
 				await _music(true, "the Pit Stop with the Music slider at half")
-				lab.motion.sound.music_slider.value = 1.0
+				# TOUR-SETTINGS (owner, 2026-12-22): kept for the rest of the Tour, and after it.
+				lab.motion.sound.mute_button.button_pressed = true
+				lab.settings_panel._store("reduced_flash", true)
 				await _screens("pit")
 				await _press(lab,"Manage pins")
 				_check(lab.pins_view.visible and not lab.pins_view.sell_button.visible,"Pit rack excludes sales")
@@ -147,6 +158,7 @@ func _run() -> void:
 				await _focus_accept(lab.pins_view.close_button)
 				await _resume_board("pit")
 				await _music(true, "a resumed Pit Stop")
+				_kept_settings("a resumed Tour")
 				await _press(lab,"Play")
 				await _music(false, "the match after the Pit Stop")
 			else:
@@ -203,6 +215,7 @@ func _run() -> void:
 	await _focus_accept(lab.shop_panel.continue_button)
 	await _wait_for(func(): return scene.lab.content.id==next,"Change League")
 	lab = scene.lab
+	_kept_settings("leg 2")
 	_check(lab.run.money==after and lab.tour.leg==2 and lab.run.charms.any(func(entry): return entry.item_id==charm.item_id),"Carry inventory")
 	for frame in 2:
 		for roll in 2:

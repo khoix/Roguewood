@@ -436,8 +436,6 @@ func _mix_endless(delta: float) -> void:
 	_yield_league()
 	var target := _endless_target() if Soundtrack.has("endless") else 0.0
 	if target <= 0.0 and endless_level <= 0.0: return
-	# A Tour leg's lab holds its own copy of the settings: its Music slider and Mute count.
-	var settings: Dictionary = lab.settings if screen == "session" and content.has("tour") and lab != null and is_instance_valid(lab) else throw_settings
 	if endless_music == null:
 		endless_music = AudioStreamPlayer.new()
 		endless_music.name = "EndlessMusic"
@@ -445,7 +443,7 @@ func _mix_endless(delta: float) -> void:
 	if target > 0.0:
 		if not endless_music.playing:
 			endless_music.stream = Soundtrack.stream("endless")
-			endless_music.volume_db = Soundtrack.level_db(settings) + linear_to_db(0.0001)
+			endless_music.volume_db = Soundtrack.level_db(throw_settings) + linear_to_db(0.0001)
 			endless_music.play()
 		_stop_clubhouse_music()
 		endless_level = move_toward(endless_level, target, delta / ENDLESS_EASE)
@@ -453,7 +451,7 @@ func _mix_endless(delta: float) -> void:
 	else:
 		endless_level = move_toward(endless_level, 0.0, delta * _endless_peak / ENDLESS_FADE)
 		if screen == "menu" and (clubhouse_music == null or not clubhouse_music.playing): _play_clubhouse_music()
-	endless_music.volume_db = Soundtrack.level_db(settings) + linear_to_db(maxf(endless_level, 0.0001))
+	endless_music.volume_db = Soundtrack.level_db(throw_settings) + linear_to_db(maxf(endless_level, 0.0001))
 	if endless_level <= 0.0: endless_music.stop()
 
 ## The Endless track gives way to a leg's League track, which starts from its beginning.
@@ -1529,7 +1527,8 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 	lab.save_store = store
 	lab.restore_from = saved
 	if content.has("tour"):
-		lab.settings = throw_settings.duplicate(true)
+		# TOUR-SETTINGS (owner, 2026-12-22): the player's own settings, as in a League run,
+		# so a change made in one leg lasts. The two switches are test fixtures only.
 		lab.settings.practice = false
 		lab.settings.equipment = "deck"
 		lab.tour_next.connect(_tour_leg, CONNECT_DEFERRED)

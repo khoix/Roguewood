@@ -24,6 +24,9 @@
 - **Natively** a leg has no loading screen, so Endless goes straight from the board into the same hand-over.
 - **Where:** `bootstrap.gd` (`_endless_target`, `_mix_endless`, `_tour_stop`, `_yield_league`, `_hand_over_to_league`), `presentation_audio.gd` (`raise_music`, `fade_to`; the newest fade replaces an older one).
 
+## TOUR-SETTINGS, settings changed in a Tour last
+Found while building MUSIC-3; the owner asked for the fix (2026-12-22). `_begin_attempt` gave each Tour leg a copy of the settings, so a change made on the run's Sound & Effects or Throw Settings page was lost at the next leg, on resuming, and in the Clubhouse, and was never saved. The copy guarded two test-fixture switches (`practice`, `equipment`), which are session-only and which a Tour sets itself. A leg now shares the player's settings, as a League run does. JENDLESS changes Music, Mute and Reduced Flash at the Pit Stop and finds them after a resume and in leg 2.
+
 ## Tests
 - music_load_test: both tracks are fetched on the Web and match their versions; a puzzle is silent until its own track arrives, then plays it; without one a theme plays its League's.
 - JLOAD: the puzzle's screen waits on a held fetch, lifts with the track playing, fetches nothing else, and Retry plays it at once with no screen.
