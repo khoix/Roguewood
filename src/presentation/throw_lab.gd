@@ -211,6 +211,7 @@ var frame_actions: Array = [] # E18-C06: instant tactics played this frame (Tact
 var tactic_sheet: Control
 var _tactic: Dictionary = {} # the instant tactic being chosen: {uid, item_id, kind, values, ...}
 var _tactic_note := ""
+var _league_note := "" # LEAGUE-ACCESS: a League this roll's Division opened, told while aiming
 var league_theme: Node # E22-L01: the League's environment, lane surfaces, music and backdrop (House and Neon)
 var match_number := 1
 var match_frame := 1
@@ -1077,12 +1078,19 @@ static func kept_shader_count() -> int:
 ## A fresh lane for the next roll; saves the aim checkpoint unless a restore is
 ## rebuilding a lane for a state that is already saved.
 func _new_roll(save: bool = true) -> void:
+	_league_note = ""
 	# A player can return to the board before banking the first frame in D8.
 	if division.division_number() == Tour.UNLOCK_DIVISION and not division.practice and tour.is_empty():
 		var record: Dictionary = career.records.get(_league_key(), {})
 		if not record.is_empty() and int(record.best_division) < Tour.UNLOCK_DIVISION:
+			var before := int(record.best_division)
 			record.best_division = Tour.UNLOCK_DIVISION
 			_save_career()
+			# LEAGUE-ACCESS (owner, 2026-12-22: "two D8s" open Royal): reaching it says so.
+			var opened: Array = UnlockGraph.opened_by_reach(career_graph, career.get("unlocked", []), career.records, _league_key(), before)
+			if not opened.is_empty():
+				_league_note = "Division %d reached: The %s %s open." % [Tour.UNLOCK_DIVISION, ClubhouseModel._listed(opened.map(func(id): return String(career_graph.leagues[id].get("name", id)))),
+					"is" if opened.size() == 1 else "are"]
 	_preview_key = []
 	_preview = {}
 	var started := Time.get_ticks_usec()
@@ -2099,9 +2107,9 @@ func _kept_awards() -> Dictionary:
 	var opened: Array = []
 	var seen := {}
 	var earned := CareerProfile.gates_from(career, career_attempt)
-	# KIT-1 (owner, 2026-12-09: Royal opens on "any 2 of the first 3 titles"): a League
-	# is opened by this run when its access is met now and was not without its gates.
-	for league_id in UnlockGraph.opened_by(career_graph, career.get("unlocked", []), earned):
+	# KIT-1 (owner, 2026-12-09): a League is opened by this run when its access is met
+	# now and was not without its gates (one its reach route opened was told at the time).
+	for league_id in UnlockGraph.opened_by(career_graph, career.get("unlocked", []), earned, career.get("records", {})):
 		opened.append({"kind": "league", "name": String(career_graph.leagues[league_id].get("name", league_id))})
 	for gate in earned:
 		for item_id in career_graph.get("items_by_gate", {}).get(gate, []):
@@ -3245,6 +3253,8 @@ func _compose_status(relayout: bool = true) -> void:
 					status.text += "\n" + (said[0] + ": " + Sentence.cap(said[1]) if said.size() == 2 else said[0])
 			if lane != null and lane.lane_condition.begins_with("lane_condition.") and lane.lane_condition != "lane_condition.house_oil":
 				status.text += "\nLane: %s" % _lane_text(lane.lane_condition)
+			if not _league_note.is_empty():
+				status.text += "\n" + _league_note
 			for action in frame_actions:
 				status.text += "\n" + Tactics.text(action, _names)
 			if last_cancel == "house_rules":

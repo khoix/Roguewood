@@ -35,9 +35,17 @@ static func _fresh(graph: Dictionary, failures: Array[String]) -> void:
 	_expect(rows.size() == 6 and rows[0].id == "league.house" and rows[0].access.is_empty() and Model.record_line(rows[0]) == "House League · Not played yet"
 		and rows[1].id == "league.neon" and rows[1].access.is_empty() and Model.record_line(rows[1]) == "Neon League · Not played yet"
 		and rows[2].id == "league.salvage" and rows[2].access.is_empty() and Model.record_line(rows[2]) == "Salvage League · Not played yet"
-		and rows[3].id == "league.royal" and rows[3].access == "Locked: 2 of these: Win the House League; Win the Neon League; Win the Salvage League"
-		and rows[4].id == "league.spectral" and rows[4].access == "Locked: 3 of these: Win the House League; Win the Neon League; Win the Salvage League; Win the Royal League",
-		"a fresh board: the House, Neon, Salvage and campaign Leagues open, Royal locked behind two of their titles (KIT-1), Spectral behind three of four (E22-L05), nothing played: %s / %s" % [rows[3].access, rows[4].access], failures)
+		and rows[3].id == "league.royal" and rows[3].access == "Locked: 1 of these: Win the House League; Win the Neon League; Win the Salvage League; or reach Division 8 in any 2 of the House League, the Neon League and the Salvage League"
+		and rows[4].id == "league.spectral" and rows[4].access == "Locked: 2 of these: Win the House League; Win the Neon League; Win the Salvage League; Win the Royal League",
+		"a fresh board: the House, Neon, Salvage and campaign Leagues open, Royal locked behind one of their titles or Division 8 in two of them, Spectral behind two of four (LEAGUE-ACCESS), nothing played: %s / %s" % [rows[3].access, rows[4].access], failures)
+	# LEAGUE-ACCESS (owner, 2026-12-22): Division 8 reached in one League; the Board asks for one more of the others.
+	var deep := Career.fresh()
+	deep.records["league.neon"] = {"best_division": 8}
+	var royal_row: Dictionary = Model.board(deep, graph)[3]
+	_expect(royal_row.access == "Locked: 1 of these: Win the House League; Win the Neon League; Win the Salvage League; or reach Division 8 in 1 more of the House League and the Salvage League",
+		"Division 8 in the Neon League: one more of the other two: %s" % royal_row.access, failures)
+	deep.records["league.salvage"] = {"best_division": 8}
+	_expect(Model.board(deep, graph)[3].access.is_empty(), "and in the Salvage League too: Royal is open", failures)
 	var binder := Model.binder(career, graph, graph.catalogue)
 	var counts := Model.binder_counts(binder)
 	_expect(binder.size() == 204 and counts.locked == 69 and counts.available == 135 and counts.discovered == 0, "a fresh binder: 69 Locked, 135 Available (boss rules excluded; E22-L04 adds Royal's 29, KIT-2 two title kits, E22-L05 Spectral's 32)", failures)

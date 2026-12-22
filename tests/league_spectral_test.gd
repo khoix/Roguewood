@@ -1,6 +1,6 @@
 extends RefCounted
 ## E22-L05 (W19-11): the Spectral League is live, fifth on the League Board, opened by any
-## three of the House, Neon, Salvage and Royal titles (owner, 2026-12-12).
+## two of the House, Neon, Salvage and Royal titles (owner, 2026-12-22, LEAGUE-ACCESS).
 ## - The `spectral` content set loads content/leagues/spectral.json on the production
 ##   catalogue and registry: eight Divisions, E24a's targets, recurring rivals.
 ## - Openers keep House Oil; features from Division 2 and bosses from Division 3 play the
@@ -82,31 +82,36 @@ static func run() -> Array[String]:
 	_theme(spectral, failures)
 	return failures
 
-## The registry: any three of the four titles open it; the Board says so (G4).
+## The registry: any two of the four titles open it (LEAGUE-ACCESS); the Board says so (G4).
 static func _registry(failures: Array[String]) -> void:
 	var graph: Dictionary = ContentSet.career_graph()
 	_expect(graph.get("errors", []).is_empty() and graph.leagues.has("league.spectral") and graph.get("league_of_set", {}).get("spectral", "") == "league.spectral",
 		"the registry lists the Spectral League: %s" % str(graph.get("errors", [])), failures)
 	var fresh := {"unlocked": [], "first_clears": {}, "championships": {}, "mastery": {}, "records": {}}
-	_expect(UnlockGraph.league_access(graph, fresh, "league.spectral") == "Locked: Needs 3 of: House League champion, Neon League champion, Salvage League champion, Royal League champion",
+	_expect(UnlockGraph.league_access(graph, fresh, "league.spectral") == "Locked: Needs 2 of: House League champion, Neon League champion, Salvage League champion, Royal League champion",
 		"it is locked for a new Career, naming the four titles: %s" % UnlockGraph.league_access(graph, fresh, "league.spectral"), failures)
 	var row: Dictionary = Clubhouse.board(fresh, graph).filter(func(r): return r.id == "league.spectral")[0]
-	_expect(row.access == "Locked: 3 of these: Win the House League; Win the Neon League; Win the Salvage League; Win the Royal League",
-		"the League Board's lock text names three of the four titles (G4): %s" % row.access, failures)
+	_expect(row.access == "Locked: 2 of these: Win the House League; Win the Neon League; Win the Salvage League; Win the Royal League",
+		"the League Board's lock text names two of the four titles (G4): %s" % row.access, failures)
+	# LEAGUE-ACCESS (owner, 2026-12-22: "Two titles unlock Spectral"): any two of the four.
 	var crowned := fresh.duplicate(true)
 	for k in TITLES.size():
-		var two: Array = TITLES.filter(func(t): return t != TITLES[k] and t != TITLES[(k + 1) % 4])
-		crowned.unlocked = two
+		var one: String = TITLES[k]
+		crowned.unlocked = [one]
 		var text := UnlockGraph.league_access(graph, crowned, "league.spectral")
-		_expect(text.begins_with("Locked: Needs 1 more of: ") and not two.any(func(t): return text.contains(graph.gates[t].name)), "%s alone do not open it, and are not asked for again: %s" % [" and ".join(two), text], failures)
-		var three: Array = TITLES.filter(func(t): return t != TITLES[k])
-		crowned.unlocked = three
-		_expect(UnlockGraph.league_access(graph, crowned, "league.spectral").is_empty(), "%s open it" % " and ".join(three), failures)
-	_expect(UnlockGraph.opened_by(graph, TITLES.slice(0, 3), [TITLES[2]]) == ["league.spectral"]
-		and not UnlockGraph.opened_by(graph, TITLES.slice(0, 2), [TITLES[1]]).has("league.spectral")
-		and not UnlockGraph.opened_by(graph, TITLES, [TITLES[3]]).has("league.spectral"),
-		"the award page names Spectral for the run whose title is the third, not the second or fourth", failures)
-	crowned.unlocked = ["gate.house_champion", "gate.neon_champion", "gate.spectral_champion", "gate.hush_cleared"]
+		_expect(text.begins_with("Locked: Needs 1 more of: ") and not text.contains(graph.gates[one].name), "%s alone does not open it, and is not asked for again: %s" % [one, text], failures)
+		var two: Array = [one, TITLES[(k + 1) % 4]]
+		crowned.unlocked = two
+		_expect(UnlockGraph.league_access(graph, crowned, "league.spectral").is_empty(), "%s open it" % " and ".join(two), failures)
+	crowned.unlocked = []
+	crowned.records = {"league.house": {"best_division": 8}, "league.neon": {"best_division": 8}, "league.salvage": {"best_division": 8}, "league.royal": {"best_division": 8}}
+	_expect(not UnlockGraph.league_access(graph, crowned, "league.spectral").is_empty(), "reaching Division 8 does not open it (Royal's route only)", failures)
+	_expect(UnlockGraph.opened_by(graph, TITLES.slice(0, 2), [TITLES[1]]) == ["league.spectral"]
+		and not UnlockGraph.opened_by(graph, TITLES.slice(0, 1), [TITLES[0]]).has("league.spectral")
+		and not UnlockGraph.opened_by(graph, TITLES.slice(0, 3), [TITLES[2]]).has("league.spectral"),
+		"the award page names Spectral for the run whose title is the second, not the first or third", failures)
+	crowned.records = {}
+	crowned.unlocked = ["gate.house_champion", "gate.spectral_champion", "gate.hush_cleared", "gate.royal_champion_cleared"]
 	_expect(not UnlockGraph.league_access(graph, crowned, "league.spectral").is_empty(), "other gates do not count toward it", failures)
 	for gate in REWARDS.values():
 		_expect(graph.gates.has(gate), "%s is registered" % gate, failures)

@@ -488,7 +488,7 @@
             "unlocks": [
               "gate.house_champion_cleared"
             ],
-            "text": "The House champion's plaque goes on your shelf; the League title opens the Tournament Kit and counts toward the Royal League (any two of the House, Neon and Salvage titles)."
+            "text": "The House champion's plaque goes on your shelf; the League title opens the Tournament Kit and the Royal League (any one of the House, Neon and Salvage titles opens it)."
           },
           "reactions": {
             "entrance": "Mind the corners. I only count what's cleared.",

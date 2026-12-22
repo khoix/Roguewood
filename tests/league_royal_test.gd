@@ -1,5 +1,7 @@
 extends RefCounted
-## E22-L04: the Royal League is live, fourth on the League Board, opened by the House title.
+## E22-L04: the Royal League is live, fourth on the League Board, opened by any one of the
+## House, Neon and Salvage titles or by reaching Division 8 in two of those Leagues
+## (owner, 2026-12-22, LEAGUE-ACCESS).
 ## - The `royal` content set loads content/leagues/royal.json on the production
 ##   catalogue and registry: eight Divisions, the House League's targets, recurring rivals.
 ## - Openers keep House Oil; features and bosses play their listed lane.
@@ -72,23 +74,36 @@ static func run() -> Array[String]:
 	_expect(graph.get("errors", []).is_empty() and graph.leagues.has("league.royal") and graph.get("league_of_set", {}).get("royal", "") == "league.royal",
 		"the registry lists the Royal League: %s" % str(graph.get("errors", [])), failures)
 	var fresh := {"unlocked": [], "first_clears": {}, "championships": {}, "mastery": {}, "records": {}}
-	_expect(UnlockGraph.league_access(graph, fresh, "league.royal") == "Locked: Needs 2 of: House League champion, Neon League champion, Salvage League champion",
-		"it is locked for a new Career, naming the three titles: %s" % UnlockGraph.league_access(graph, fresh, "league.royal"), failures)
-	# KIT-1 (owner, 2026-12-09): "any 2 of the first 3 titles", not the House title alone.
+	_expect(UnlockGraph.league_access(graph, fresh, "league.royal") == "Locked: Needs 1 of: House League champion, Neon League champion, Salvage League champion; or Division 8 reached in 2 of: House League, Neon League, Salvage League",
+		"it is locked for a new Career, naming the three titles and the reach route: %s" % UnlockGraph.league_access(graph, fresh, "league.royal"), failures)
+	# LEAGUE-ACCESS (owner, 2026-12-22: "One title (or two D8s) unlocks Royal"; "not
+	# clearing D8s, getting to D8"): any one of the first three titles opens it ...
 	var crowned := fresh.duplicate(true)
 	for one in ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion"]:
 		crowned.unlocked = [one]
-		var text := UnlockGraph.league_access(graph, crowned, "league.royal")
-		_expect(text.begins_with("Locked: Needs 1 more of: ") and not text.contains(graph.gates[one].name), "%s alone does not open it, and is not asked for again: %s" % [one, text], failures)
-	for pair in [["gate.house_champion", "gate.neon_champion"], ["gate.house_champion", "gate.salvage_champion"], ["gate.neon_champion", "gate.salvage_champion"]]:
-		crowned.unlocked = pair
-		_expect(UnlockGraph.league_access(graph, crowned, "league.royal").is_empty(), "%s open it" % " and ".join(pair), failures)
-	_expect(UnlockGraph.opened_by(graph, ["gate.house_champion", "gate.neon_champion"], ["gate.neon_champion"]) == ["league.royal"]
-		and UnlockGraph.opened_by(graph, ["gate.house_champion"], ["gate.house_champion"]).is_empty()
-		and not UnlockGraph.opened_by(graph, ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion"], ["gate.salvage_champion"]).has("league.royal"),
-		"the award page names Royal for the run whose title is the second, not the first or third", failures)
-	_expect(Clubhouse.gate_rewards(graph, ["gate.neon_champion"]).ends_with("a step toward the Royal League and Spectral League."), "the Neon title's sheet (Spectral too from E22-L05): %s" % Clubhouse.gate_rewards(graph, ["gate.neon_champion"]), failures)
-	crowned.unlocked = ["gate.house_champion", "gate.house_champion_cleared", "gate.royal_champion"]
+		_expect(UnlockGraph.league_access(graph, crowned, "league.royal").is_empty(), "%s alone opens it" % one, failures)
+	# ... or reaching Division 8 (the record's best Division) in two of those Leagues.
+	var reach := func(records: Dictionary) -> String:
+		var career := fresh.duplicate(true)
+		for id in records: career.records[id] = {"best_division": records[id]}
+		return UnlockGraph.league_access(graph, career, "league.royal")
+	_expect(reach.call({"league.house": 8}) == "Locked: Needs 1 of: House League champion, Neon League champion, Salvage League champion; or Division 8 reached in 1 more of: Neon League, Salvage League",
+		"Division 8 in one League: one more to go, and that League is not asked for again: %s" % reach.call({"league.house": 8}), failures)
+	_expect(not reach.call({"league.house": 8, "league.neon": 7}).is_empty() and not reach.call({"league.house": 8, "league.spectral": 8, "league.royal": 8}).is_empty(),
+		"Division 7 is not enough, and only the House, Neon and Salvage Leagues count", failures)
+	for pair in [["league.house", "league.neon"], ["league.house", "league.salvage"], ["league.neon", "league.salvage"]]:
+		_expect(reach.call({pair[0]: 8, pair[1]: 8}).is_empty(), "Division 8 in the %s and %s Leagues opens it" % pair, failures)
+	_expect(UnlockGraph.opened_by(graph, ["gate.house_champion"], ["gate.house_champion"]) == ["league.royal"]
+		and not UnlockGraph.opened_by(graph, ["gate.house_champion", "gate.neon_champion"], ["gate.neon_champion"]).has("league.royal")
+		and not UnlockGraph.opened_by(graph, ["gate.house_champion"], ["gate.house_champion"], {"league.neon": {"best_division": 8}, "league.salvage": {"best_division": 8}}).has("league.royal"),
+		"the award page names Royal for the run whose title is the first, not a later one, nor when Division 8 had opened it already", failures)
+	var two := {"league.house": {"best_division": 8}, "league.neon": {"best_division": 8}}
+	_expect(UnlockGraph.opened_by_reach(graph, [], two, "league.neon", 7) == ["league.royal"] and UnlockGraph.opened_by_reach(graph, [], two, "league.neon", 8).is_empty()
+		and UnlockGraph.opened_by_reach(graph, [], {"league.neon": {"best_division": 8}}, "league.neon", 7).is_empty()
+		and UnlockGraph.opened_by_reach(graph, ["gate.salvage_champion"], two, "league.neon", 7).is_empty(),
+		"the lab says Royal is open when a run first reaches Division 8 in the second League, not the first, nor again, nor once a title had opened it", failures)
+	_expect(Clubhouse.gate_rewards(graph, ["gate.neon_champion"]).ends_with("the Royal League and a step toward the Spectral League."), "the Neon title's sheet: %s" % Clubhouse.gate_rewards(graph, ["gate.neon_champion"]), failures)
+	crowned.unlocked = ["gate.house_champion_cleared", "gate.royal_champion", "gate.spectral_champion"]
 	_expect(not UnlockGraph.league_access(graph, crowned, "league.royal").is_empty(), "other gates do not count toward it", failures)
 	for gate in REWARDS.values():
 		_expect(graph.gates.has(gate), "%s is registered" % gate, failures)

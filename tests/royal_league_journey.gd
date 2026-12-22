@@ -8,8 +8,9 @@ extends "res://tests/neon_league_journey.gd"
 ## Marble Pins behind), since Lord Tally's Mult Cap stops a Mult-only build, as his
 ## introduction says; everything else is real play.
 ##   menu:      the production board lists House, Neon, Salvage and Royal; Royal is
-##              locked for a new Career and names the three titles; one title is not
-##              enough; with two it opens (KIT-1, owner 2026-12-09); choosing it offers
+##              locked for a new Career and names the three titles and the Division 8
+##              route; Division 8 in one League is not enough; one title opens it
+##              (LEAGUE-ACCESS, owner 2026-12-22); choosing it offers
 ##              the Royal Kit and the Court Kit, the latter locked as "win the Royal
 ##              League title" (KIT-FIX), then the two titles' carried kits;
 ##   Divisions: the HUD "Dn/8"; every match on its lane (openers on House Oil, features
@@ -50,27 +51,35 @@ func _run() -> void:
 		and not carousel.entries[ROYAL_INDEX].get("pending", false) and carousel.entries[ROYAL_INDEX].room != null,
 		"its card is live (its first room) and barred, not a Coming Soon card")
 	await _to_royal_card()
-	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 2 of: House League champion, Neon League champion, Salvage League champion",
-		"a locked Royal cannot be entered, and names the three titles (%s)" % scene.details.text)
+	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 1 of: House League champion, Neon League champion, Salvage League champion; or Division 8 reached in 2 of: House League, Neon League, Salvage League",
+		"a locked Royal cannot be entered, and names the three titles and the Division 8 route (%s)" % scene.details.text)
 	await _board_capture("j22r_locked")
-	# Logged fixture steps: two titles (KIT-1, owner 2026-12-09: "any 2 of the first 3
-	# titles"), as J22L01 and J22L02 earn them for real. One is not enough.
-	scene.career.unlocked.append("gate.house_champion")
+	# Logged fixture steps (LEAGUE-ACCESS, owner 2026-12-22: "One title (or two D8s)
+	# unlocks Royal"): Division 8 reached in one League is not enough (J22L02 reaches a
+	# second in play); then one title, as J22L01 earns it for real, opens it.
+	scene.career.records["league.house"] = {"attempts": 1, "practice_attempts": 0, "best_division": 8, "best_total": 0, "best_frame": 0, "practice_best_frame": 0}
 	scene._save_career()
 	scene._show_menu()
 	await _wait_for(func(): return scene.screen == "menu" and not scene.carousel.sliding(), "the board again")
 	await _to_royal_card()
-	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 1 more of: Neon League champion, Salvage League champion",
-		"one title is not enough: Royal asks for one more (%s)" % scene.details.text)
-	scene.career.unlocked.append("gate.neon_champion")
+	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 1 of: House League champion, Neon League champion, Salvage League champion; or Division 8 reached in 1 more of: Neon League, Salvage League",
+		"Division 8 in the House League is not enough: Royal asks for one title or one more League's Division 8 (%s)" % scene.details.text)
+	scene.career.unlocked.append("gate.house_champion")
 	scene._save_career()
-	print("%s fixture: granted gate.house_champion and gate.neon_champion through the Career API (J22L01 and J22L02 earn them in play)" % tag)
+	print("%s fixture: set the House League's best Division to 8 and granted gate.house_champion through the Career API (J22L01 earns both in play)" % tag)
 	scene._show_menu()
 	await _wait_for(func(): return scene.screen == "menu" and not scene.carousel.sliding(), "the board again")
 	await _to_royal_card()
 	await _wait_for(func(): return scene.clubhouse.room_color.is_equal_approx(carousel.LOOKS.royal.room), "the Clubhouse in Royal's colours")
 	_check(not scene.enter.disabled and scene.content.id == "royal" and scene.details.text == "The lanes are waiting." and carousel.entries[ROYAL_INDEX].subtitle == "New League",
-		"with the House and Neon titles the Royal League opens (%s)" % scene.details.text)
+		"with the House title alone the Royal League opens (%s)" % scene.details.text)
+	# The Neon title too (J22L02 earns it in play), so two Leagues' kits carry in.
+	scene.career.unlocked.append("gate.neon_champion")
+	scene._save_career()
+	print("%s fixture: granted gate.neon_champion through the Career API (J22L02 earns it in play)" % tag)
+	scene._show_menu()
+	await _wait_for(func(): return scene.screen == "menu" and not scene.carousel.sliding(), "the board again")
+	await _to_royal_card()
 	_check(scene.content.divisions.size() == 8 and scene.kit.item_count == 6 and scene.kit.get_item_text(0) == "Royal Kit" and not scene.kit.is_item_disabled(0)
 		and scene.kit.get_item_text(1) == "Court Kit · Win the Royal League title" and scene.kit.is_item_disabled(1),
 		"KIT-FIX: the Royal Kit is open; the Court Kit names its own gate (%s)" % scene.kit.get_item_text(1))

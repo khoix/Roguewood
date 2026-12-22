@@ -12,7 +12,7 @@ The detail behind docs/ROADMAP.md, "Building a League, step by step" (its number
 - [ ] **The kit count:** two per League from Spectral on.
 - [ ] **The champion:** which rival, and its compatible two-rule set (Foundry's was asked before its wave, W19-13g).
 - [ ] **The music track** in `assets/audio/music/source/`. Missed before: Royal played the House track until W18-8. Spectral wired it in its spec step (E17-L05); it can land there or at go-live (step 8, "Music").
-- [ ] **What opens it** (`access` and `access_count` in `content/leagues/<id>.json`; the earlier title's `opens` must agree), and **what its title opens**. Owner, 2026-12-12: each League from Royal on needs one more title than the last: Royal any two of the first three titles, Spectral any three of the first four, Foundry any four of the first five.
+- [ ] **What opens it** (`access` and `access_count` in `content/leagues/<id>.json`; the earlier title's `opens` must agree), and **what its title opens**. Owner, 2026-12-22 (LEAGUE-ACCESS; it replaced the 2026-12-12 rule of two, three and four): "One title (or two D8s) unlocks Royal. Two titles unlock Spectral. 3 for Foundry. 4 for Nature when it lands." So Royal any one of the first three titles or Division 8 reached in two of those Leagues (`access_reach`), Spectral any two of the first four, Foundry any three of the first five, Nature any four of the first six.
 - [ ] **New ideas, not reused patterns** (owner, 2026-12-12, W19-9a). Shop upgrades and Charms should be new and fit the theme, not a reskin of an earlier League's (Royal Warrant's forced offer, Salvage's copy).
 - [ ] **Catalogue totals:** the release counts are minimums, not limits (owner, 2026-12-12): 101 Charms and 25 tacticals since W19-9a. Say what the League's items do to the remaining Leagues' share, and update `Authored.TARGETS` (`src/content/authored_batches.gd`) and docs/ROADMAP.md's table when a count moves.
 
@@ -82,7 +82,7 @@ The batches, in order:
 - [ ] Gates: each first clear, the title, and the goals.
 - [ ] `content/career/unlocks.json`.
 - [ ] Fixture registries mirrored (every `content/fixtures/*_unlocks.json`); `qa.py content` passes.
-- [ ] **League Board:** its position, its lock text naming its own gate (KIT-FIX), and its access rule (`src/clubhouse/clubhouse_model.gd`; ROYAL-ACCESS's `access_count`).
+- [ ] **League Board:** its position, its lock text naming its own gate (KIT-FIX), and its access rule (`src/clubhouse/clubhouse_model.gd`; ROYAL-ACCESS's `access_count`, LEAGUE-ACCESS's `access_reach`).
 - [ ] Bootstrap's League list (out of `PENDING_LEAGUES`) and `LOADING_SETS` (`src/bootstrap/bootstrap.gd`); `HouseUiTheme.KITS` in `src/presentation/house_ui_theme.gd` (frames: its own, or House's, as Salvage and Royal use).
 
 **The theme manifest** (`assets/leagues/<id>/manifest.json`)

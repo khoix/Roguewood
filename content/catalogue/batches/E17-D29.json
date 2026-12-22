@@ -53,7 +53,7 @@
     "primitives": [
      "kit.loadout"
     ],
-    "pool": "Starting kit: chosen on the League Board for the Spectral League; available when the League opens (any three of the House, Neon, Salvage and Royal titles).",
+    "pool": "Starting kit: chosen on the League Board for the Spectral League; available when the League opens (any two of the House, Neon, Salvage and Royal titles).",
     "presentation_needs": "A kit card of a pale rack with Wraith Balls and echo rings; the binder shows its loadout.",
     "asset_ids": {
      "icon": "icon.kit.spectral",

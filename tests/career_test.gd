@@ -129,6 +129,38 @@ static func _graph_refusals(failures: Array[String]) -> void:
 	_expect(not Graph.league_open(b, ["gate.x"]) and Graph.league_open(b, ["gate.x", "gate.z"]) and Graph.league_open({"access": []}, [])
 		and not Graph.league_open({"access": ["gate.x", "gate.y"]}, ["gate.x"]) and Graph.access_needed({"access": ["gate.x", "gate.y"]}) == 2,
 		"league_open: two of three, any League with no gates, and all of them without a count", failures)
+	# LEAGUE-ACCESS (owner, 2026-12-22: "One title (or two D8s) unlocks Royal"): a League
+	# may also open on a Division reached in enough of the Leagues its reach route names.
+	var reach_of := func(reach: Variant) -> Array:
+		return _errors_for(func(w):
+			w.registry.gates.append({"id": "gate.b_champion", "kind": "championship", "name": "B champion"})
+			w.registry.leagues.append({"id": "league.b", "name": "B", "content_set": "b", "access": ["gate.a_champion"], "access_reach": reach,
+				"championship": {"gates": ["gate.b_champion"], "text": "b"}})
+			w.sources["league.b"] = {"rivals": [], "bosses": [], "kit": {}})
+	_expect(reach_of.call({"leagues": ["league.a"], "division": 8, "count": 1}).is_empty(), "a reach route validates: %s" % str(reach_of.call({"leagues": ["league.a"], "division": 8, "count": 1})), failures)
+	var routed_plan := {"objectives": [], "leagues": {"league.a": {"access": [], "championship": {"gates": ["gate.a"]}},
+		"league.b": {"access": ["gate.z"], "access_reach": {"leagues": ["league.a"], "division": 8, "count": 1}, "championship": {"gates": ["gate.b"]}}}}
+	var gated_only := routed_plan.duplicate(true)
+	gated_only.leagues["league.b"].erase("access_reach")
+	_expect(Graph.reachable(routed_plan, {}, {}).has("gate.b") and not Graph.reachable(gated_only, {}, {}).has("gate.b"),
+		"reachability counts a League open by reaching Division 8 in a League a fresh Career can play, and not without the route", failures)
+	for bad in [{"leagues": [], "division": 8, "count": 1}, {"leagues": ["league.a"], "division": 9, "count": 1}, {"leagues": ["league.a"], "division": 8, "count": 2},
+			{"leagues": ["league.a"], "division": 8, "count": 0}, {"leagues": ["league.a"], "division": 8.5, "count": 1}, "league.a"]:
+		_expect(_has(reach_of.call(bad), "league.b: access_reach needs leagues, a division from 1 to 8 and a count from 1 to its leagues"), "a reach route %s is refused" % str(bad), failures)
+	_expect(_has(reach_of.call({"leagues": ["league.nowhere"], "division": 8, "count": 1}), "league.b: access_reach names league.nowhere, not another League in the registry")
+		and _has(reach_of.call({"leagues": ["league.b"], "division": 8, "count": 1}), "access_reach names league.b"), "a reach route must name other registered Leagues", failures)
+	var routed := {"access": ["gate.x", "gate.y"], "access_count": 1, "access_reach": {"leagues": ["league.p", "league.q", "league.r"], "division": 8, "count": 2}}
+	var at := func(divisions: Array) -> Dictionary:
+		var records := {}
+		for k in divisions.size(): records[["league.p", "league.q", "league.r"][k]] = {"best_division": divisions[k]}
+		return records
+	_expect(Graph.league_open(routed, ["gate.y"]) and not Graph.league_open(routed, [], at.call([8, 7, 0])) and Graph.league_open(routed, [], at.call([8, 0, 8]))
+		and Graph.league_open(routed, [], at.call([8, 8, 8])) and not Graph.league_open(routed, [], {"league.s": {"best_division": 8}, "league.p": {"best_division": 8}})
+		and Graph.reached(routed, at.call([8, 7, 9])) == ["league.p", "league.r"],
+		"league_open: a title, or Division 8 (or deeper) in two of its three Leagues; Division 7 and other Leagues do not count", failures)
+	var looped := {"objectives": [], "leagues": {"league.a": {"access": ["gate.b"], "access_reach": {"leagues": ["league.b"], "division": 8, "count": 1}, "championship": {"gates": ["gate.a"]}},
+		"league.b": {"access": ["gate.a"], "access_reach": {"leagues": ["league.a"], "division": 8, "count": 1}, "championship": {"gates": ["gate.b"]}}}}
+	_expect(Graph.reachable(looped, {}, {}).is_empty(), "two Leagues that each need the other are never entered", failures)
 	# Self-unlock: three materials in one attempt with only two pins outside the reward.
 	var self_unlock := _errors_for(func(w):
 		w.registry.gates.append({"id": "gate.mix", "kind": "mastery", "name": "Mix"})

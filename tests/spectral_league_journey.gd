@@ -7,8 +7,8 @@ extends "res://tests/royal_league_journey.gd"
 ## assist strikes can reach the provisional targets: J22L04's Charms on its value rack
 ## (Ruby Pins at 1 to 4, Marble Pins behind); everything else is real play.
 ##   menu:      the production board lists House, Neon, Salvage, Royal and Spectral;
-##              Spectral is locked for a new Career and names the four titles (G4: any
-##              three, owner 2026-12-12); two titles are not enough; with three it opens;
+##              Spectral is locked for a new Career and names the four titles (any two,
+##              owner 2026-12-22, LEAGUE-ACCESS); one title is not enough; with two it opens;
 ##              choosing it offers the Spectral Kit and the Séance Kit, the latter locked
 ##              as "Win the Spectral League title", then the three titles' carried kits;
 ##   Divisions: the HUD "Dn/8"; every match on its lane (openers on House Oil, features
@@ -52,24 +52,27 @@ func _run() -> void:
 		and carousel.entries.slice(5).map(func(e): return e.name) == ["Foundry League", "Nature League", "Puzzle Challenge", "Endless Tour"],
 		"its card is live (its first room) and barred, not a Coming Soon card; the Foundry and Nature Leagues are still to come")
 	await _to_spectral_card()
-	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 3 of: " + ALL_TITLES,
+	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 2 of: " + ALL_TITLES,
 		"a locked Spectral cannot be entered, and names the four titles (%s)" % scene.details.text)
 	await _board_capture("j22s_locked")
-	# Logged fixture steps: three titles (owner, 2026-12-12: "Spectral should require 3"),
-	# as J22L01, J22L02 and J22L04 earn them for real. Two are not enough.
+	# Logged fixture steps: two titles (LEAGUE-ACCESS, owner 2026-12-22: "Two titles
+	# unlock Spectral"), as J22L01 and J22L02 earn them for real. One is not enough.
 	scene.career.unlocked.append("gate.house_champion")
+	scene._save_career()
+	await _back_to_board()
+	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 1 more of: Neon League champion, Salvage League champion, Royal League champion",
+		"one title is not enough: Spectral asks for one more (%s)" % scene.details.text)
 	scene.career.unlocked.append("gate.neon_champion")
 	scene._save_career()
 	await _back_to_board()
-	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 1 more of: Salvage League champion, Royal League champion",
-		"two titles are not enough: Spectral asks for one more (%s)" % scene.details.text)
+	await _wait_for(func(): return scene.clubhouse.room_color.is_equal_approx(carousel.LOOKS.spectral.room), "the Clubhouse in Spectral's colours")
+	_check(not scene.enter.disabled and scene.content.id == "spectral" and scene.details.text == "The lanes are waiting." and carousel.entries[SPECTRAL_INDEX].subtitle == "New League",
+		"with the House and Neon titles the Spectral League opens (%s)" % scene.details.text)
+	# The Royal title too (J22L04 earns it in play), so three Leagues' kits carry in.
 	scene.career.unlocked.append("gate.royal_champion")
 	scene._save_career()
 	print("%s fixture: granted gate.house_champion, gate.neon_champion and gate.royal_champion through the Career API (J22L01, J22L02 and J22L04 earn them in play)" % tag)
 	await _back_to_board()
-	await _wait_for(func(): return scene.clubhouse.room_color.is_equal_approx(carousel.LOOKS.spectral.room), "the Clubhouse in Spectral's colours")
-	_check(not scene.enter.disabled and scene.content.id == "spectral" and scene.details.text == "The lanes are waiting." and carousel.entries[SPECTRAL_INDEX].subtitle == "New League",
-		"with the House, Neon and Royal titles the Spectral League opens (%s)" % scene.details.text)
 	_check(scene.content.divisions.size() == 8 and scene.kit.item_count == 8 and scene.kit.get_item_text(0) == "Spectral Kit" and not scene.kit.is_item_disabled(0)
 		and scene.kit.get_item_text(1) == "Séance Kit · Win the Spectral League title" and scene.kit.is_item_disabled(1),
 		"KIT-FIX: the Spectral Kit is open; the Séance Kit names its own gate (%s)" % scene.kit.get_item_text(1))
