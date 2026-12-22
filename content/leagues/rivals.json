@@ -2,7 +2,7 @@
   "schema_version": 1,
   "batch": "E17-L01",
   "status": "authored",
-  "note": "The roster of all 20 rivals: one per boss rule, assigned to the six Leagues (docs/ROADMAP.md). Names are working character names (design §18). Full identities (intro, reactions, first clear) are written in each League's spec; portraits, colours and presentation are Codex's E21 work.",
+  "note": "The roster of all 24 rivals: one per boss rule, assigned to the seven Leagues (docs/ROADMAP.md; Nature's four since E17-L07). Names are working character names (design §18). Full identities (intro, reactions, first clear) are written in each League's spec; portraits, colours and presentation are Codex's E21 work.",
   "rivals": [
     {
       "id": "rival.surveyor",
@@ -163,6 +163,38 @@
       "rule": "boss_rule.pressure_gauge",
       "league": "league.foundry",
       "signature": "Small frames don't move the needle."
+    },
+    {
+      "id": "rival.wren",
+      "name": "Wren",
+      "initials": "WR",
+      "rule": "boss_rule.migration",
+      "league": "league.nature",
+      "signature": "Every pin moves one spot along after each frame."
+    },
+    {
+      "id": "rival.briar",
+      "name": "Briar",
+      "initials": "BI",
+      "rule": "boss_rule.overgrowth",
+      "league": "league.nature",
+      "signature": "One fallen pin grows back before roll 2."
+    },
+    {
+      "id": "rival.queenie",
+      "name": "Queenie",
+      "initials": "QN",
+      "rule": "boss_rule.honeytrap",
+      "league": "league.nature",
+      "signature": "Every pin left after roll 1 turns sticky."
+    },
+    {
+      "id": "rival.burl",
+      "name": "Burl",
+      "initials": "BU",
+      "rule": "boss_rule.hibernation",
+      "league": "league.nature",
+      "signature": "Your best Charm sleeps through frame 2."
     }
   ]
 }
