@@ -195,7 +195,7 @@
           "target": 2200,
           "high_stakes": {
             "target": 7600,
-            "pay": 10
+            "pay": 20
           }
         },
         {
@@ -359,7 +359,7 @@
           "target": 8500,
           "high_stakes": {
             "target": 16500,
-            "pay": 10
+            "pay": 20
           }
         },
         {

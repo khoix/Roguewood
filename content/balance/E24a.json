@@ -48,7 +48,7 @@
   "high_stakes": [
     {
       "division": 3,
-      "pay": 10,
+      "pay": 20,
       "targets": {
         "league.house": 7600,
         "league.neon": 6500,
@@ -60,7 +60,7 @@
     },
     {
       "division": 6,
-      "pay": 10,
+      "pay": 20,
       "targets": {
         "league.house": 16500,
         "league.neon": 14000,

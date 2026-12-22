@@ -76,12 +76,12 @@ static func run() -> Array[String]:
 	return failures
 
 ## W20-13: the simulated players' route. A careful player takes High Stakes when the opener's
-## points a frame, over a whole match, are half as much again as its target.
+## points a frame, over a whole match, are twice its target.
 static func _routes(failures: Array[String]) -> void:
 	var previous := Sim.ROUTE
 	var spec: Dictionary = Sim.ContentSet.load_set("house").divisions[2]
 	var target := int(spec.matches[1].high_stakes.target)
-	var strong := ceili(target * 0.75) # a frame of it
+	var strong := target # in one frame of two
 	for case in [["think", [strong], true], ["think", [strong - 1], false], ["think", [strong, 0], true], ["think", [1699, strong], false],
 			["safe", [target], false], ["high", [1700], true]]:
 		var league = Sim.League.create([spec])

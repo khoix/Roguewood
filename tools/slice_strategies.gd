@@ -613,7 +613,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 ## the opener just won: High Stakes when its points a frame, over a whole match, reach THINK
 ## times its target. A miss ends the run, so a careful player wants room (handoffs/ASTRA-ROUTE.md).
 static var ROUTE := "safe"
-static var THINK := 1.5 # --think=
+static var THINK := 2.0 # --think=
 static var HIGH_TARGETS: Array = [] # probes: the League's own without them
 static var HIGH_PAY := 0
 static func _route_high(strategy: Dictionary, league, seed_value: int, name: String) -> bool:
