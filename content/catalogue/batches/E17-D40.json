@@ -1,0 +1,519 @@
+{
+  "schema_version": 1,
+  "batch": "E17-D40",
+  "status": "authored",
+  "note": "The definitions the Nature League spec (E17-L07; owner, 2026-12-22) needs: its four boss rules (Migration, Overgrowth, Honeytrap, Hibernation), its two lane conditions, Rainfall (lane.oil_wash, fights hooks) and Moss (lane.moss_growth, fights repeating a line), and its two kits, the Meadow Kit (initial) and the Grove Kit (the Nature title), with interim loadouts from shipped items. The rules and lanes land with Nature's rivals and lanes, after the honey and regrowth primitives; the kits land when the League goes live (E22-L07).",
+  "definitions": [
+    {
+      "item": {
+        "id": "boss_rule.migration",
+        "name": "Migration",
+        "category": "boss_rule",
+        "rarity": "common",
+        "pool_weight": 0,
+        "unlock": {
+          "kind": "initial",
+          "prerequisites": []
+        },
+        "earliest_division": 1,
+        "purchase_price": 0,
+        "resale_price": 0,
+        "effects": [],
+        "limits": {
+          "max_owned": 1,
+          "charges": 0,
+          "exhaustion": "none"
+        },
+        "downside": "After each frame every pin moves one spot along, and spot 10 wraps around to spot 1.",
+        "synergy_tags": [
+          "rack",
+          "positional",
+          "nature"
+        ],
+        "incompatibilities": [],
+        "assets": {
+          "icon": "",
+          "card": "",
+          "in_play": "",
+          "rarity_treatment": "",
+          "activation": "",
+          "sound": "",
+          "reduced_motion": ""
+        },
+        "completeness": {
+          "authored": true,
+          "mechanics": false,
+          "automated_validation": false,
+          "artwork": false,
+          "effects_audio": false,
+          "unlock_assigned": true,
+          "integrated": false
+        }
+      },
+      "design": {
+        "trigger": "In the boss match, after each frame banks, every pin moves one rack spot along with its modification and its stored state: 1 to 2, 2 to 3 and so on, and 10 wraps to 1. A two-frame match therefore plays frame 2 on a rack one spot out. The rack returns to the player's own order when the match ends. Pins that count frames in one spot (Ivy) see the move; links between neighbours (Rivet, Chain) follow their pins and hold only while the two are still neighbours.",
+        "primitives": [
+          "rule.rack_shift"
+        ],
+        "pool": "Boss rule: never in a shop; used by its rival in the Nature League spec (docs/ROADMAP.md).",
+        "counterplay": "Pins that pay on any spot, plain Value and Mult Charms, and a deck that does not lean on one position.",
+        "presentation_needs": "Between frames the pins hop one spot along in the rack diagram, in order, with arrows that read without colour; the rule badge shows a bird over a curved arrow; reduced motion swaps the rack in place.",
+        "asset_ids": {
+          "icon": "icon.boss_rule.migration",
+          "card": "card.boss_rule.migration",
+          "rarity_treatment": "rarity_treatment.boss_rule.migration",
+          "activation": "activation.boss_rule.migration",
+          "sound": "sound.boss_rule.migration",
+          "reduced_motion": "reduced_motion.boss_rule.migration"
+        }
+      }
+    },
+    {
+      "item": {
+        "id": "boss_rule.overgrowth",
+        "name": "Overgrowth",
+        "category": "boss_rule",
+        "rarity": "common",
+        "pool_weight": 0,
+        "unlock": {
+          "kind": "initial",
+          "prerequisites": []
+        },
+        "earliest_division": 1,
+        "purchase_price": 0,
+        "resale_price": 0,
+        "effects": [],
+        "limits": {
+          "max_owned": 1,
+          "charges": 0,
+          "exhaustion": "none"
+        },
+        "downside": "One pin that fell on roll 1 grows back before roll 2, unless you strike.",
+        "synergy_tags": [
+          "spare",
+          "regrowth",
+          "nature"
+        ],
+        "incompatibilities": [],
+        "assets": {
+          "icon": "",
+          "card": "",
+          "in_play": "",
+          "rarity_treatment": "",
+          "activation": "",
+          "sound": "",
+          "reduced_motion": ""
+        },
+        "completeness": {
+          "authored": true,
+          "mechanics": false,
+          "automated_validation": false,
+          "artwork": false,
+          "effects_audio": false,
+          "unlock_assigned": true,
+          "integrated": false
+        }
+      },
+      "design": {
+        "trigger": "In each frame of the boss match, if roll 1 leaves at least one pin standing and fells at least one, one of the fallen pins, chosen on the attempt's effects stream, stands back up in its spot before roll 2. It can fall again and then pays again in full. A strike ends the frame, so nothing grows back. The frame is a spare only if every standing pin falls, the regrown one included.",
+        "primitives": [
+          "rule.regrow"
+        ],
+        "pool": "Boss rule: never in a shop; used by its rival in the Nature League spec (docs/ROADMAP.md).",
+        "counterplay": "Strike builds end the frame before anything grows; spare builds rack pins worth felling twice.",
+        "presentation_needs": "A shoot pushes the pin upright between the rolls, with a leaf mark on its spot in the rack diagram that reads without colour; the rule badge shows a pin with a sprout; reduced motion fades the pin in.",
+        "asset_ids": {
+          "icon": "icon.boss_rule.overgrowth",
+          "card": "card.boss_rule.overgrowth",
+          "rarity_treatment": "rarity_treatment.boss_rule.overgrowth",
+          "activation": "activation.boss_rule.overgrowth",
+          "sound": "sound.boss_rule.overgrowth",
+          "reduced_motion": "reduced_motion.boss_rule.overgrowth"
+        }
+      }
+    },
+    {
+      "item": {
+        "id": "boss_rule.honeytrap",
+        "name": "Honeytrap",
+        "category": "boss_rule",
+        "rarity": "common",
+        "pool_weight": 0,
+        "unlock": {
+          "kind": "initial",
+          "prerequisites": []
+        },
+        "earliest_division": 1,
+        "purchase_price": 0,
+        "resale_price": 0,
+        "effects": [],
+        "limits": {
+          "max_owned": 1,
+          "charges": 0,
+          "exhaustion": "none"
+        },
+        "downside": "Every pin left standing after roll 1 is sticky: Only a square hit frees it, and the trap pays no bonus.",
+        "synergy_tags": [
+          "precision",
+          "honey",
+          "nature"
+        ],
+        "incompatibilities": [],
+        "assets": {
+          "icon": "",
+          "card": "",
+          "in_play": "",
+          "rarity_treatment": "",
+          "activation": "",
+          "sound": "",
+          "reduced_motion": ""
+        },
+        "completeness": {
+          "authored": true,
+          "mechanics": false,
+          "automated_validation": false,
+          "artwork": false,
+          "effects_audio": false,
+          "unlock_assigned": true,
+          "integrated": false
+        }
+      },
+      "design": {
+        "trigger": "In each frame of the boss match, every pin still standing after roll 1 is coated in honey before roll 2 and becomes sticky: It falls only when the ball's line passes within 8 cm of its centre, so glancing balls and sliding pins leave it standing. The trap's honey adds no Value of its own; honey from the player's items keeps its bonus, and the pin gets no stickier. Honey washes off when the frame ends. The 8 cm is measured again with more throws when the rule is built.",
+        "primitives": [
+          "rule.sticky_leave"
+        ],
+        "pool": "Boss rule: never in a shop; used by its rival in the Nature League spec (docs/ROADMAP.md).",
+        "counterplay": "Strikes send no bees; accurate spare balls, Beeswax or a Smoker free the leave.",
+        "presentation_needs": "Bees cross to each standing pin and honey runs down it, solid and glossy, with a drip mark in the rack diagram that reads without colour; the rule badge shows a pin in a honey drop; reduced motion sets the honey without the flight.",
+        "asset_ids": {
+          "icon": "icon.boss_rule.honeytrap",
+          "card": "card.boss_rule.honeytrap",
+          "rarity_treatment": "rarity_treatment.boss_rule.honeytrap",
+          "activation": "activation.boss_rule.honeytrap",
+          "sound": "sound.boss_rule.honeytrap",
+          "reduced_motion": "reduced_motion.boss_rule.honeytrap"
+        }
+      }
+    },
+    {
+      "item": {
+        "id": "boss_rule.hibernation",
+        "name": "Hibernation",
+        "category": "boss_rule",
+        "rarity": "common",
+        "pool_weight": 0,
+        "unlock": {
+          "kind": "initial",
+          "prerequisites": []
+        },
+        "earliest_division": 1,
+        "purchase_price": 0,
+        "resale_price": 0,
+        "effects": [],
+        "limits": {
+          "max_owned": 1,
+          "charges": 0,
+          "exhaustion": "none"
+        },
+        "downside": "The Charm that added the most in frame 1 sleeps through frame 2.",
+        "synergy_tags": [
+          "mult",
+          "charm",
+          "nature"
+        ],
+        "incompatibilities": [],
+        "assets": {
+          "icon": "",
+          "card": "",
+          "in_play": "",
+          "rarity_treatment": "",
+          "activation": "",
+          "sound": "",
+          "reduced_motion": ""
+        },
+        "completeness": {
+          "authored": true,
+          "mechanics": false,
+          "automated_validation": false,
+          "artwork": false,
+          "effects_audio": false,
+          "unlock_assigned": true,
+          "integrated": false
+        }
+      },
+      "design": {
+        "trigger": "In the boss match, when frame 1 banks, the Charm whose effects added the most to that frame's points (its Value and Mult as the calculation shows them; the leftmost on a tie) falls asleep and does nothing in frame 2. If no Charm added anything, none sleeps. It wakes when the match ends. How a Charm's share of the points is measured is settled in the rules step, and the score log names the sleeping Charm.",
+        "primitives": [
+          "rule.sleep_top_charm"
+        ],
+        "pool": "Boss rule: never in a shop; used by its rival in the Nature League spec (docs/ROADMAP.md).",
+        "counterplay": "Spread the scoring over several Charms, or lean on pins, balls and modifications that pay on their own.",
+        "presentation_needs": "The sleeping Charm's card dims under a drift of snow with a small Z mark that reads without colour; the rule badge shows a curled bear; reduced motion keeps the snow still.",
+        "asset_ids": {
+          "icon": "icon.boss_rule.hibernation",
+          "card": "card.boss_rule.hibernation",
+          "rarity_treatment": "rarity_treatment.boss_rule.hibernation",
+          "activation": "activation.boss_rule.hibernation",
+          "sound": "sound.boss_rule.hibernation",
+          "reduced_motion": "reduced_motion.boss_rule.hibernation"
+        }
+      }
+    },
+    {
+      "item": {
+        "id": "lane_condition.rainfall",
+        "name": "Rainfall",
+        "category": "lane_condition",
+        "rarity": "common",
+        "pool_weight": 0,
+        "unlock": {
+          "kind": "initial",
+          "prerequisites": []
+        },
+        "earliest_division": 1,
+        "purchase_price": 0,
+        "resale_price": 0,
+        "effects": [],
+        "limits": {
+          "max_owned": 1,
+          "charges": 0,
+          "exhaustion": "none"
+        },
+        "downside": "Rain washes about 3 ft off the end of the oil with every roll of the match, so the same hook breaks earlier each time.",
+        "synergy_tags": [
+          "curve",
+          "hook",
+          "lane",
+          "nature"
+        ],
+        "incompatibilities": [],
+        "assets": {
+          "icon": "",
+          "card": "",
+          "in_play": "",
+          "rarity_treatment": "",
+          "activation": "",
+          "sound": "",
+          "reduced_motion": ""
+        },
+        "completeness": {
+          "authored": true,
+          "mechanics": false,
+          "automated_validation": false,
+          "artwork": false,
+          "effects_audio": false,
+          "unlock_assigned": true,
+          "integrated": false
+        }
+      },
+      "design": {
+        "trigger": "The oil ends at 40 ft (12.19 m) for the match's first roll, and 3 ft (0.91 m) sooner for each roll already thrown in the match: 37, 34, then 31 ft on the fourth. A charged spin therefore hooks earlier with every roll. Straight throws are unaffected, and the backend's friction is unchanged. The roll count is kept with the match, so it survives a save and resume. The 3 ft is provisional: the lane step tunes it by measurement with the straight and the curved House ball (a curve must change, a straight throw must not) and models the lane in tools/slice_strategies.gd. It fights hooks.",
+        "primitives": [
+          "lane.oil_wash"
+        ],
+        "pool": "Lane condition: never in a shop; listed in a League's lane pool (Nature League spec).",
+        "presentation_needs": "The oil's far edge creeps toward the bowler roll by roll, with a wet, puddled strip where it used to be and light rain through the broken roof, readable from the bowler's view and in the Lane view without colour. The HUD and the shop's next-match preview name it, and the aim preview reflects the earlier hook; reduced motion keeps the rain still.",
+        "asset_ids": {
+          "icon": "icon.lane_condition.rainfall",
+          "card": "card.lane_condition.rainfall",
+          "rarity_treatment": "rarity_treatment.lane_condition.rainfall",
+          "activation": "activation.lane_condition.rainfall",
+          "sound": "sound.lane_condition.rainfall",
+          "reduced_motion": "reduced_motion.lane_condition.rainfall"
+        }
+      }
+    },
+    {
+      "item": {
+        "id": "lane_condition.moss",
+        "name": "Moss",
+        "category": "lane_condition",
+        "rarity": "common",
+        "pool_weight": 0,
+        "unlock": {
+          "kind": "initial",
+          "prerequisites": []
+        },
+        "earliest_division": 1,
+        "purchase_price": 0,
+        "resale_price": 0,
+        "effects": [],
+        "limits": {
+          "max_owned": 1,
+          "charges": 0,
+          "exhaustion": "none"
+        },
+        "downside": "Moss grows over every line already rolled this match. Roll the same line again and the ball drags and hits softer.",
+        "synergy_tags": [
+          "straight",
+          "curve",
+          "lane",
+          "nature"
+        ],
+        "incompatibilities": [],
+        "assets": {
+          "icon": "",
+          "card": "",
+          "in_play": "",
+          "rarity_treatment": "",
+          "activation": "",
+          "sound": "",
+          "reduced_motion": ""
+        },
+        "completeness": {
+          "authored": true,
+          "mechanics": false,
+          "automated_validation": false,
+          "artwork": false,
+          "effects_audio": false,
+          "unlock_assigned": true,
+          "integrated": false
+        }
+      },
+      "design": {
+        "trigger": "Each roll's path is kept for the match as a strip a few boards wide. While a later ball rolls over any earlier roll's strip between 10 and 45 ft (3.05 to 13.72 m), the moss drags on it, so it arrives slower and hits softer; off the strips the lane plays as House Oil. The match's first roll meets no moss. The strips are sampled paths kept with the match, so they survive a save and resume. Strip width and drag are provisional: the lane step tunes them by measurement (repeating a line must cost carry, moving a few boards must not) and models the lane in tools/slice_strategies.gd. It fights repetition, straight or curved.",
+        "primitives": [
+          "lane.moss_growth"
+        ],
+        "pool": "Lane condition: never in a shop; listed in a League's lane pool (Nature League spec).",
+        "presentation_needs": "A raised green strip grows along each line already rolled, textured so it reads from the bowler's view and in the Lane view without colour, with clean boards between. The HUD and the shop's next-match preview name it; reduced motion shows the moss already grown.",
+        "asset_ids": {
+          "icon": "icon.lane_condition.moss",
+          "card": "card.lane_condition.moss",
+          "rarity_treatment": "rarity_treatment.lane_condition.moss",
+          "activation": "activation.lane_condition.moss",
+          "sound": "sound.lane_condition.moss",
+          "reduced_motion": "reduced_motion.lane_condition.moss"
+        }
+      }
+    },
+    {
+      "item": {
+        "id": "kit.meadow",
+        "name": "Meadow Kit",
+        "category": "kit",
+        "rarity": "common",
+        "pool_weight": 0,
+        "unlock": {
+          "kind": "initial",
+          "prerequisites": []
+        },
+        "earliest_division": 1,
+        "purchase_price": 0,
+        "resale_price": 0,
+        "effects": [],
+        "limits": {
+          "max_owned": 1,
+          "charges": 0,
+          "exhaustion": "none"
+        },
+        "downside": "Slow to start: Its pins pay off only if you keep them for many frames.",
+        "synergy_tags": [
+          "growth",
+          "spare",
+          "nature"
+        ],
+        "incompatibilities": [],
+        "assets": {
+          "icon": "",
+          "card": "",
+          "in_play": "",
+          "rarity_treatment": "",
+          "activation": "",
+          "sound": "",
+          "reduced_motion": ""
+        },
+        "completeness": {
+          "authored": true,
+          "mechanics": false,
+          "automated_validation": false,
+          "artwork": false,
+          "effects_audio": false,
+          "unlock_assigned": true,
+          "integrated": false
+        }
+      },
+      "design": {
+        "trigger": "Start a Nature League attempt with Grower Pins at 1, 4 and 6 and seven Wood pins, a deck of two Workhorse Balls, two Hook Balls and two Spare Balls (the House Ball is always available) and $6. Interim loadout from shipped items; the kit step rebuilds it from Nature's own (a Honeycomb Pin at the head spot, two Clover Pins and an Acorn Ball), and the loadout is the owner's.",
+        "primitives": [
+          "kit.loadout"
+        ],
+        "pool": "Starting kit: chosen on the League Board for the Nature League; available when the League opens (any four of the first six titles).",
+        "presentation_needs": "A kit card of a wildflower meadow with a honeycomb-patterned pin at the front of the rack, in late golden light; the binder shows its loadout.",
+        "asset_ids": {
+          "icon": "icon.kit.meadow",
+          "card": "card.kit.meadow",
+          "rarity_treatment": "rarity_treatment.kit.meadow",
+          "activation": "activation.kit.meadow",
+          "sound": "sound.kit.meadow",
+          "reduced_motion": "reduced_motion.kit.meadow"
+        }
+      }
+    },
+    {
+      "item": {
+        "id": "kit.grove",
+        "name": "Grove Kit",
+        "category": "kit",
+        "rarity": "common",
+        "pool_weight": 0,
+        "unlock": {
+          "kind": "initial",
+          "prerequisites": []
+        },
+        "earliest_division": 1,
+        "purchase_price": 0,
+        "resale_price": 0,
+        "effects": [],
+        "limits": {
+          "max_owned": 1,
+          "charges": 0,
+          "exhaustion": "none"
+        },
+        "downside": "Four ball cards instead of six, and an Anchor Pin at the head makes strikes come less easily.",
+        "synergy_tags": [
+          "growth",
+          "standing",
+          "nature"
+        ],
+        "incompatibilities": [],
+        "assets": {
+          "icon": "",
+          "card": "",
+          "in_play": "",
+          "rarity_treatment": "",
+          "activation": "",
+          "sound": "",
+          "reduced_motion": ""
+        },
+        "completeness": {
+          "authored": true,
+          "mechanics": false,
+          "automated_validation": false,
+          "artwork": false,
+          "effects_audio": false,
+          "unlock_assigned": true,
+          "integrated": false
+        }
+      },
+      "design": {
+        "trigger": "Start a Nature League attempt with an Anchor Pin at the head, Grower Pins at 2, 3 and 5 and six Wood pins, a deck of two Echo Balls and two Workhorse Balls and $10. Interim loadout from shipped items; the kit step racks Orchard and Mushroom Pins with a Homing Ball, and the loadout is the owner's.",
+        "primitives": [
+          "kit.loadout"
+        ],
+        "pool": "Starting kit: unlocked by the Nature League title (gate.nature_champion). Marked initial here until the League goes live and the registry declares the gate; the League spec names it.",
+        "presentation_needs": "A kit card of an old orchard under a great oak, with fruit and mushrooms round the rack; the binder shows its loadout.",
+        "asset_ids": {
+          "icon": "icon.kit.grove",
+          "card": "card.kit.grove",
+          "rarity_treatment": "rarity_treatment.kit.grove",
+          "activation": "activation.kit.grove",
+          "sound": "sound.kit.grove",
+          "reduced_motion": "reduced_motion.kit.grove"
+        }
+      }
+    }
+  ],
+  "landed": []
+}

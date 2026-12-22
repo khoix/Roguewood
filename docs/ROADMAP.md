@@ -23,6 +23,7 @@ Updated 2026-11-25, Wave 15 open (Waves 1–14 merged; Wave 14 closed by PR #69,
   - **Salvage:** complete (live in Wave 15, its item art finished in Wave 17): 33 items, three rivals and the champion, painted rooms and trophy, code-drawn theme, two kits.
   - **Royal:** complete (Wave 18): 8 Divisions, 27 items, 3 rivals and a champion, theme, music, 18 celebrations, two kits.
   - **Spectral:** complete (Wave 19, closed 2026-12-17): 8 Divisions, 30 items, 3 rivals and a champion, theme, music, 18 celebrations, two kits; it opens on any three of the first four titles. **Foundry:** Wave 20 (docs/AI-HANDOFF.md, "Wave 20 claims"); its spec is done (E17-L06, W20-2, 2026-12-18; handoffs/E17-L06.md): 36 items planned, four rivals and Iron Mae as champion, the Rolling Mill and the Slag Heap; it opens on four of the first five titles; pending until W20-12.
+  - **Nature** (a seventh League; owner, 2026-12-22): its spec is done (E17-L07; handoffs/E17-L07.md): 31 items planned, four rivals and Briar as champion, Rainfall and Moss; it opens on any four of the first six titles; pending behind its Coming Soon card. The code starts when Foundry closes.
 - **Catalogue (2026-11-25):** 123 entries, all playable: 104 items (10 balls, 13 pins, 52 Charms, 7 ball and 5 pin modifications, 9 tactical cards, 8 shop upgrades), 10 boss rules, 6 lane conditions and 3 kits. 107 have final artwork, and 105 have effects and sound.
 - **Merged (PR #70):** UI-A8, the League backdrops and the 3D alley around the lane, every Division dressed; UI-51, the pin placement sheet.
 - **Also merged:** UI-A8b (PR #71), UI-A8c, the House moon's arch (PR #72).
@@ -70,24 +71,24 @@ Updated 2026-11-25, Wave 15 open (Waves 1–14 merged; Wave 14 closed by PR #69,
 5. **Batch limits** stay as written in the execution plan: 12 definitions, 6 mechanics items, 4 identity sets, 3 abilities per session. They are never raised to save sessions.
 
 ## How the remaining content is split
-The full release is 270 definitions plus 6 League specs (design §15–§16); 272 since W19-9a added two Spectral items (owner, 2026-12-12). The items still to finish are split into the League bundles below. Each League keeps its theme's specialist items; House carries the broad pool and the systems every League uses. Item counts are targets for the bundles; a League spec may move a few items between bundles. The per-category totals are minimums, not limits (owner, 2026-12-12).
+The full release is 270 definitions plus 6 League specs (design §15–§16); 272 since W19-9a added two Spectral items (owner, 2026-12-12); 313 with twelve kits and the Nature League, a seventh spec (owner, 2026-12-22). The items still to finish are split into the League bundles below. Each League keeps its theme's specialist items; House carries the broad pool and the systems every League uses. Item counts are targets for the bundles; a League spec may move a few items between bundles. The per-category totals are minimums, not limits (owner, 2026-12-12). Total counts what was left to build in Wave 5 for the first six Leagues; the last column is the whole release, Nature included.
 
-| Remaining | House | Neon | Salvage | Royal | Spectral | Foundry | Total |
-|---|---|---|---|---|---|---|---|
-| Balls (4 of 24 playable) | 2 | 4 | 2 (incl. Gold Ball) | 3 | 4 (incl. Ghost) | 5 (incl. Spark, Splitter) | 20 |
-| Pins (8 of 32) | 2 | 3 | 5 | 5 | 4 (incl. Echo Pin) | 5 (incl. Fuse) | 24 |
-| Ball modifications (0 of 16) | 4 (Chalk Grip, Spin Wax, Coin Slot, Echo Charge) | 3 (incl. Bumper Guard) | 3 | 0 | 2 | 4 (incl. Lead Core) | 16 |
-| Pin modifications (0 of 16) | 4 (Brass Cap, Gilt Leaf, Lantern, Keystone) | 1 | 5 | 2 (incl. Spearhead) | 0 | 4 (incl. Lead Weight) | 16 |
-| Charms (24 of 101) | 16 | 12 | 12 | 12 | 13 | 12 | 77 |
-| Tactical cards (0 of 25) | 6 (incl. Nudge, Reserve Call, Rule Waiver) | 3 | 4 | 3 | 5 | 4 | 25 |
-| Shop upgrades (0 of 16) | 6 (and the system) | 2 | 2 | 2 | 2 | 2 | 16 |
-| **Items** | **40** | **28** | **33** | **27** | **30** | **36** | **194** |
-| Boss rules and rivals (2 of 20) | 4: Dead Straight ✓, Clean Sweep ✓, House Rules, +1 new | 3: Oil Slick, Narrow Lane, +1 | 3: Frugal House, Dull Pins, +1 | 3: One and Done, Mult Cap, +1 | 3: Charm Freeze, +2 | 4: Heavy Set, +3 | 20 |
-| Lane conditions (0 of 12) | 2 (House oil, Dry backend) | 2 | 2 | 2 | 2 | 2 | 12 |
-| Kits (1 of 10; 12 since 2026-12-11, owner: two per League) | 2 (House ✓, +1) | 1 | 2 | 2 | 2 | 2 | 12 |
+| Remaining | House | Neon | Salvage | Royal | Spectral | Foundry | Total | Nature | Release total with Nature |
+|---|---|---|---|---|---|---|---|---|---|
+| Balls (4 of 24 playable) | 2 | 4 | 2 (incl. Gold Ball) | 3 | 4 (incl. Ghost) | 5 (incl. Spark, Splitter) | 20 | 4 | 28 |
+| Pins (8 of 32) | 2 | 3 | 5 | 5 | 4 (incl. Echo Pin) | 5 (incl. Fuse) | 24 | 6 (incl. Honeycomb) | 38 |
+| Ball modifications (0 of 16) | 4 (Chalk Grip, Spin Wax, Coin Slot, Echo Charge) | 3 (incl. Bumper Guard) | 3 | 0 | 2 | 4 (incl. Lead Core) | 16 | 3 | 19 |
+| Pin modifications (0 of 16) | 4 (Brass Cap, Gilt Leaf, Lantern, Keystone) | 1 | 5 | 2 (incl. Spearhead) | 0 | 4 (incl. Lead Weight) | 16 | 4 | 20 |
+| Charms (24 of 101) | 16 | 12 | 12 | 12 | 13 | 12 | 77 | 9 | 110 |
+| Tactical cards (0 of 25) | 6 (incl. Nudge, Reserve Call, Rule Waiver) | 3 | 4 | 3 | 5 | 4 | 25 | 4 (incl. Tanglevine) | 29 |
+| Shop upgrades (0 of 16) | 6 (and the system) | 2 | 2 | 2 | 2 | 2 | 16 | 1 | 17 |
+| **Items** | **40** | **28** | **33** | **27** | **30** | **36** | **194** | **31** | **261** |
+| Boss rules and rivals (2 of 20) | 4: Dead Straight ✓, Clean Sweep ✓, House Rules, +1 new | 3: Oil Slick, Narrow Lane, +1 | 3: Frugal House, Dull Pins, +1 | 3: One and Done, Mult Cap, +1 | 3: Charm Freeze, +2 | 4: Heavy Set, +3 | 20 | 4: Migration, Overgrowth, Honeytrap, Hibernation | 24 |
+| Lane conditions (0 of 12) | 2 (House oil, Dry backend) | 2 | 2 | 2 | 2 | 2 | 12 | 2 | 14 |
+| Kits (1 of 10; 12 since 2026-12-11, owner: two per League) | 2 (House ✓, +1) | 1 | 2 | 2 | 2 | 2 | 12 | 2 | 14 |
 
 - **Spectral's bundle is 30 items since W19-9a** (owner, 2026-12-12: the Ouija Ball, a thirteenth Charm, and Apparition, a fifth tactical card). The totals are minimums (owner, 2026-12-12: "those weren't hard limits, they were minimums"), so the release now has 101 Charms and 25 tactical cards, and Foundry's bundle is unchanged.
-- **Rivals:** each boss rule has one rival (20 in all, design §18). A League's champion is its final-Division boss: one of its own rivals with a compatible two-rule set, which adds no new mechanic. Wave 5 writes the full roster (names, rules, Leagues), so Codex can plan rival art early.
+- **Rivals:** each boss rule has one rival (20 in all, design §18; 24 with Nature's four, owner, 2026-12-22). A League's champion is its final-Division boss: one of its own rivals with a compatible two-rule set, which adds no new mechanic. Wave 5 writes the full roster (names, rules, Leagues), so Codex can plan rival art early.
 - **Unlocks:** each League spec assigns its items to initial, boss, championship and mastery unlocks. Across all bundles they must meet the design's availability targets (12/24 balls, 16/32 pins and 60/100 Charms available at the start). `qa.py content` checks the graph.
 
 ## Phases

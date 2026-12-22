@@ -1,0 +1,543 @@
+{
+  "schema_version": 1,
+  "id": "league.nature",
+  "name": "Nature League",
+  "batch": "E17-L07",
+  "status": "authored",
+  "note": "Nature League spec (E17-L07; owner, 2026-12-22: \"Yes, all of it\"): eight Divisions, opened by any four of the House, Neon, Salvage, Royal, Spectral and Foundry titles (owner, 2026-12-22, LEAGUE-ACCESS). An abandoned alley the forest has grown through. Seasons and regrowth lead; bees and honey support (owner: \"I do want bees and honey to be supplemental to it\"). Four rivals recur, as in the House League: Wren's Migration moves every pin one spot along after each frame, Briar's Overgrowth grows back one pin that fell on roll 1, Queenie's Honeytrap makes every pin left after roll 1 sticky, and Burl's Hibernation puts frame 1's best Charm to sleep for frame 2. The champion is Briar with Overgrowth plus Hibernation on the Moss lane. Targets follow E24a's curve and are provisional; High Stakes' own targets (Divisions 3 and 6) are measured when the League goes live, so content/balance/E24a.json does not list this League yet. Openers keep House Oil; features from Division 2 and bosses from Division 3 play a Nature lane: Rainfall (each roll washes the end of the oil away, so a hook breaks earlier) and Moss (it grows over every line already rolled this match). Pending: no content set and not in the unlock registry until E22-L07; the League Board shows its Coming Soon card. The item plan is in handoffs/E17-L07.md.",
+  "access": [
+    "gate.house_champion",
+    "gate.neon_champion",
+    "gate.salvage_champion",
+    "gate.royal_champion",
+    "gate.spectral_champion",
+    "gate.foundry_champion"
+  ],
+  "access_count": 4,
+  "rivals_recur": true,
+  "lanes": [
+    "lane_condition.house_oil",
+    "lane_condition.rainfall",
+    "lane_condition.moss"
+  ],
+  "specialists": {
+    "tags": [
+      "season",
+      "regrowth",
+      "honey",
+      "growth"
+    ],
+    "weight": 2,
+    "note": "Provisional until E24: an item with one of these tags counts twice in the shop's pick within its category and rarity. Nothing is excluded."
+  },
+  "kits": [
+    {
+      "id": "kit.meadow",
+      "name": "Meadow Kit",
+      "unlock": "initial",
+      "pins": [
+        "pin.grower",
+        "pin.wood",
+        "pin.wood",
+        "pin.grower",
+        "pin.wood",
+        "pin.grower",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood"
+      ],
+      "deck": [
+        "ball.workhorse",
+        "ball.workhorse",
+        "ball.hook",
+        "ball.hook",
+        "ball.spare_ball",
+        "ball.spare_ball"
+      ],
+      "money": 6,
+      "note": "Interim loadout from shipped items: Grower Pins at 1, 4 and 6, two Workhorse, two Hook and two Spare Balls, $6. The planned loadout is a Honeycomb Pin at the head spot, two Clover Pins, seven Wood and an Acorn Ball; the kit step builds it from Nature's own items, and the loadout is the owner's."
+    },
+    {
+      "id": "kit.grove",
+      "name": "Grove Kit",
+      "unlock": "gate.nature_champion",
+      "pins": [
+        "pin.anchor",
+        "pin.grower",
+        "pin.grower",
+        "pin.wood",
+        "pin.grower",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood",
+        "pin.wood"
+      ],
+      "deck": [
+        "ball.echo",
+        "ball.echo",
+        "ball.workhorse",
+        "ball.workhorse"
+      ],
+      "money": 10,
+      "note": "Nature's title kit. Interim loadout from shipped items: an Anchor Pin at the head, Grower Pins at 2, 3 and 5, two Echo and two Workhorse Balls, $10. The planned loadout racks Orchard and Mushroom Pins with a Homing Ball; the loadout is the owner's."
+    }
+  ],
+  "championship": {
+    "gates": [
+      "gate.nature_champion"
+    ]
+  },
+  "divisions": [
+    {
+      "schema_version": 1,
+      "division": 1,
+      "name": "Nature League · Division 1",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.nature_d1_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 200
+        },
+        {
+          "id": "match.nature_d1_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 350
+        },
+        {
+          "id": "match.nature_d1_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 600,
+          "rival": "rival.wren",
+          "lanes": [
+            "lane_condition.house_oil"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.wren",
+          "name": "Wren",
+          "initials": "WR",
+          "rule": "boss_rule.migration",
+          "intro": "Wren watches the birds and knows when they leave. Under Migration every pin moves one spot along after each frame, and spot 10 wraps around to spot 1: The rack you built for frame 1 is not the one you meet in frame 2. Bring pins that pay on any spot, and Charms that don't mind where they stand.",
+          "first_clear": {
+            "unlocks": [
+              "gate.wren_cleared"
+            ],
+            "text": "A Nature item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Hush. They're about to fly.",
+            "confident": "Your best pin just flew south.",
+            "impressed": "Oh! I'm writing that one down.",
+            "threatened": "You're scaring off the whole flock.",
+            "defeated": "First one I've seen in years. Yours.",
+            "victorious": "They always leave. So did your lead."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 2,
+      "name": "Nature League · Division 2",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.nature_d2_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 750
+        },
+        {
+          "id": "match.nature_d2_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 1100,
+          "lanes": [
+            "lane_condition.rainfall"
+          ]
+        },
+        {
+          "id": "match.nature_d2_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 1500,
+          "rival": "rival.briar",
+          "lanes": [
+            "lane_condition.house_oil"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.briar",
+          "name": "Briar",
+          "initials": "BI",
+          "rule": "boss_rule.overgrowth",
+          "intro": "Briar kept these grounds for twenty years, then put down the shears and let it all grow. Under Overgrowth one pin that fell on roll 1 grows back before roll 2, unless you strike. It pays again if you knock it down again. Strike and nothing returns, or make the regrown pin a good one and collect twice.",
+          "first_clear": {
+            "unlocks": [
+              "gate.briar_cleared"
+            ],
+            "text": "A Nature item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "I stopped pruning. You'll see why.",
+            "confident": "Cut it down. It comes back.",
+            "impressed": "Not one left to grow. Impressive.",
+            "threatened": "You're clearing faster than I can grow.",
+            "defeated": "Well. You found the path through.",
+            "victorious": "Everything here outlasts you."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 3,
+      "name": "Nature League · Division 3",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.nature_d3_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 1700
+        },
+        {
+          "id": "match.nature_d3_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 2200,
+          "lanes": [
+            "lane_condition.moss"
+          ]
+        },
+        {
+          "id": "match.nature_d3_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 2800,
+          "rival": "rival.queenie",
+          "lanes": [
+            "lane_condition.moss"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.queenie",
+          "name": "Queenie",
+          "initials": "QN",
+          "rule": "boss_rule.honeytrap",
+          "intro": "Queenie keeps the hives behind the pin deck, and the bees do as they're told. Under Honeytrap every pin left standing after roll 1 is coated in honey: Only a square hit frees it, and the trap pays no honey bonus of its own. Strike and the bees stay home. Otherwise aim for the middle of the pin.",
+          "first_clear": {
+            "unlocks": [
+              "gate.queenie_cleared"
+            ],
+            "text": "A Nature item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Do come in, dear. Mind the bees.",
+            "confident": "Stuck fast. Sweet, isn't it?",
+            "impressed": "Oh, lovely. They never left the hive.",
+            "threatened": "You're making my girls nervous.",
+            "defeated": "Take a jar with you. You've earned it.",
+            "victorious": "Sticky end, I'm afraid, dear."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 4,
+      "name": "Nature League · Division 4",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.nature_d4_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 3100
+        },
+        {
+          "id": "match.nature_d4_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 3800,
+          "lanes": [
+            "lane_condition.rainfall"
+          ]
+        },
+        {
+          "id": "match.nature_d4_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 4500,
+          "rival": "rival.burl",
+          "lanes": [
+            "lane_condition.rainfall"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.burl",
+          "name": "Burl",
+          "initials": "BU",
+          "rule": "boss_rule.hibernation",
+          "intro": "Burl eats all autumn and sleeps all winter, and expects your Charms to do the same. Under Hibernation the Charm that added the most in frame 1 sleeps through frame 2. Spread the scoring over several Charms, or bring pins and balls that pay on their own, so one nap doesn't sink you.",
+          "first_clear": {
+            "unlocks": [
+              "gate.burl_cleared"
+            ],
+            "text": "A Nature item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Yawn. Let's get this done by winter.",
+            "confident": "Shh. Your best one's asleep.",
+            "impressed": "Huh. That woke me up.",
+            "threatened": "Too loud. Can't sleep through this.",
+            "defeated": "All right, you win. I'm off to bed.",
+            "victorious": "Told you. Everybody sleeps in the end."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 5,
+      "name": "Nature League · Division 5",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.nature_d5_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 4750
+        },
+        {
+          "id": "match.nature_d5_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 6000,
+          "lanes": [
+            "lane_condition.moss"
+          ]
+        },
+        {
+          "id": "match.nature_d5_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 7000,
+          "rival": "rival.wren",
+          "lanes": [
+            "lane_condition.moss"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.wren",
+          "name": "Wren",
+          "initials": "WR",
+          "rule": "boss_rule.migration",
+          "intro": "Wren watches the birds and knows when they leave. Under Migration every pin moves one spot along after each frame, and spot 10 wraps around to spot 1: The rack you built for frame 1 is not the one you meet in frame 2. Bring pins that pay on any spot, and Charms that don't mind where they stand.",
+          "first_clear": {
+            "unlocks": [
+              "gate.wren_cleared"
+            ],
+            "text": "A Nature item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Hush. They're about to fly.",
+            "confident": "Your best pin just flew south.",
+            "impressed": "Oh! I'm writing that one down.",
+            "threatened": "You're scaring off the whole flock.",
+            "defeated": "First one I've seen in years. Yours.",
+            "victorious": "They always leave. So did your lead."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 6,
+      "name": "Nature League · Division 6",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.nature_d6_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 7250
+        },
+        {
+          "id": "match.nature_d6_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 8500,
+          "lanes": [
+            "lane_condition.rainfall"
+          ]
+        },
+        {
+          "id": "match.nature_d6_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 10000,
+          "rival": "rival.queenie",
+          "lanes": [
+            "lane_condition.rainfall"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.queenie",
+          "name": "Queenie",
+          "initials": "QN",
+          "rule": "boss_rule.honeytrap",
+          "intro": "Queenie keeps the hives behind the pin deck, and the bees do as they're told. Under Honeytrap every pin left standing after roll 1 is coated in honey: Only a square hit frees it, and the trap pays no honey bonus of its own. Strike and the bees stay home. Otherwise aim for the middle of the pin.",
+          "first_clear": {
+            "unlocks": [
+              "gate.queenie_cleared"
+            ],
+            "text": "A Nature item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Do come in, dear. Mind the bees.",
+            "confident": "Stuck fast. Sweet, isn't it?",
+            "impressed": "Oh, lovely. They never left the hive.",
+            "threatened": "You're making my girls nervous.",
+            "defeated": "Take a jar with you. You've earned it.",
+            "victorious": "Sticky end, I'm afraid, dear."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 7,
+      "name": "Nature League · Division 7",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.nature_d7_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 10100
+        },
+        {
+          "id": "match.nature_d7_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 11500,
+          "lanes": [
+            "lane_condition.moss"
+          ]
+        },
+        {
+          "id": "match.nature_d7_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 13500,
+          "rival": "rival.burl",
+          "lanes": [
+            "lane_condition.moss"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.burl",
+          "name": "Burl",
+          "initials": "BU",
+          "rule": "boss_rule.hibernation",
+          "intro": "Burl eats all autumn and sleeps all winter, and expects your Charms to do the same. Under Hibernation the Charm that added the most in frame 1 sleeps through frame 2. Spread the scoring over several Charms, or bring pins and balls that pay on their own, so one nap doesn't sink you.",
+          "first_clear": {
+            "unlocks": [
+              "gate.burl_cleared"
+            ],
+            "text": "A Nature item joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Yawn. Let's get this done by winter.",
+            "confident": "Shh. Your best one's asleep.",
+            "impressed": "Huh. That woke me up.",
+            "threatened": "Too loud. Can't sleep through this.",
+            "defeated": "All right, you win. I'm off to bed.",
+            "victorious": "Told you. Everybody sleeps in the end."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 8,
+      "name": "Nature League · Division 8",
+      "frames_per_match": 2,
+      "matches": [
+        {
+          "id": "match.nature_d8_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 13600
+        },
+        {
+          "id": "match.nature_d8_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 15500,
+          "lanes": [
+            "lane_condition.rainfall"
+          ]
+        },
+        {
+          "id": "match.nature_d8_boss",
+          "kind": "boss",
+          "name": "Championship",
+          "target": 18000,
+          "rival": "rival.briar_champion",
+          "lanes": [
+            "lane_condition.moss"
+          ]
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.briar_champion",
+          "name": "Briar, Nature Champion",
+          "initials": "BI",
+          "rule": "boss_rule.overgrowth",
+          "extra_rules": [
+            "boss_rule.hibernation"
+          ],
+          "of": "rival.briar",
+          "intro": "Briar holds the Nature title under the great oak, with the moss thick on the boards and Burl's winter on the way. Under Overgrowth a pin that fell on roll 1 grows back before roll 2, unless you strike. Under Hibernation the Charm that added the most in frame 1 sleeps through frame 2. Keep changing your line, and spread your scoring.",
+          "first_clear": {
+            "unlocks": [
+              "gate.nature_champion_cleared"
+            ],
+            "text": "A Nature reward joins the shop pool from your next run."
+          },
+          "reactions": {
+            "entrance": "Title night. The oak is watching.",
+            "confident": "It grew back. Your Charm didn't wake.",
+            "impressed": "Even the oak shook at that.",
+            "threatened": "The roots are coming loose.",
+            "defeated": "The crown's yours. Wear it wild.",
+            "victorious": "The wood keeps its own."
+          }
+        }
+      ]
+    }
+  ]
+}

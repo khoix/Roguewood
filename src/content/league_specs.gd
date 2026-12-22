@@ -2,8 +2,8 @@ extends RefCounted
 ## E17-L League specs (content/leagues/<league>.json) and the rival roster
 ## (content/leagues/rivals.json), written ahead of their integration (E22-Lxx).
 ##
-## The roster names one rival per boss rule (20 in all) and assigns each to one of
-## the six Leagues, in the counts docs/ROADMAP.md sets. A League spec holds eight
+## The roster names one rival per boss rule (24 in all) and assigns each to one of
+## the seven Leagues, in the counts docs/ROADMAP.md sets. A League spec holds eight
 ## Divisions in the slice's Division format (DivisionRun.validate_spec), each boss
 ## with its compatible lane conditions, the League's lane pool, its kits and its
 ## championship. Division 8's boss is the League champion: one of the League's own
@@ -19,7 +19,7 @@ const DIRECTORY := "res://content/leagues/"
 const ROSTER := "res://content/leagues/rivals.json"
 const DIVISIONS := 8
 ## Rivals per League (docs/ROADMAP.md, "How the remaining content is split").
-const PER_LEAGUE := {"league.house": 4, "league.neon": 3, "league.salvage": 3, "league.royal": 3, "league.spectral": 3, "league.foundry": 4}
+const PER_LEAGUE := {"league.house": 4, "league.neon": 3, "league.salvage": 3, "league.royal": 3, "league.spectral": 3, "league.foundry": 4, "league.nature": 4}
 const REACTIONS := ["entrance", "confident", "impressed", "threatened", "defeated", "victorious"]
 
 static func roster() -> Dictionary:

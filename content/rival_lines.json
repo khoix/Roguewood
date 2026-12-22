@@ -1289,6 +1289,226 @@
         "Back to the cooling floor with you.",
         "Title stays cast in iron."
       ]
+    },
+    "rival.wren": {
+      "entrance": [
+        "Quiet feet, please. The rack is roosting.",
+        "Every flock has a route. Learn this one.",
+        "Nothing on this rack stays put.",
+        "I've counted ten. They'll all move.",
+        "Watch the pins, not me."
+      ],
+      "confident": [
+        "Wrong spot. It moved, remember?",
+        "They've flown past you.",
+        "You're aiming at yesterday's nest.",
+        "Not even a feather.",
+        "I'll log that as a near sighting."
+      ],
+      "impressed": [
+        "The whole flock, in one go!",
+        "Ten for ten. That goes in the book.",
+        "A rare one. I nearly dropped my notes.",
+        "They never saw you coming.",
+        "Now that's a clean flight."
+      ],
+      "threatened": [
+        "You've worked out the route, haven't you?",
+        "My flock is thinning out.",
+        "Slow down, I can't keep count.",
+        "You're reading them better than I do.",
+        "That's too close to the nest."
+      ],
+      "defeated": [
+        "You found them wherever they landed.",
+        "I'll save you a page in my book.",
+        "The birds picked you. Fair enough.",
+        "Good eyes. Good arm, too.",
+        "Go on through. Mind the nests."
+      ],
+      "victorious": [
+        "Next season, perhaps.",
+        "You kept looking where they used to be.",
+        "Gone by morning, the lot of them.",
+        "The flock flies on without you.",
+        "Patience. That's all birding is."
+      ]
+    },
+    "rival.briar": {
+      "entrance": [
+        "Mind the roots. They mind you.",
+        "Nothing I plant stays down.",
+        "The shears are in the shed. They'll stay there.",
+        "Knock one over. I've got more coming.",
+        "This alley's better wild."
+      ],
+      "confident": [
+        "There it is again. Did you miss it?",
+        "Weeds, one. Bowler, nil.",
+        "It grew back while you were blinking.",
+        "You left me a seed. That's enough.",
+        "Slow work, clearing a wood."
+      ],
+      "impressed": [
+        "Clean to the soil. Respect.",
+        "Ten down, and nothing left to sprout.",
+        "You'd have made a fine groundskeeper.",
+        "That's one way to weed.",
+        "Not a stem standing."
+      ],
+      "threatened": [
+        "Leave me something to grow.",
+        "You're down to bare earth.",
+        "Careful. That's twenty years of growth.",
+        "I may need those shears.",
+        "The vines are losing their grip."
+      ],
+      "defeated": [
+        "You cut a path. Walk it.",
+        "Even brambles give way sometimes.",
+        "Fair clearing. I'll grow it back.",
+        "The gate's open. It never was locked.",
+        "You've earned some shade."
+      ],
+      "victorious": [
+        "Back to the brambles with you.",
+        "The wood closes behind you.",
+        "One pin too many. There always is.",
+        "Give it a year. You'll be ivy.",
+        "I didn't lift a finger. It grew."
+      ]
+    },
+    "rival.queenie": {
+      "entrance": [
+        "Don't swat, dear. It upsets them.",
+        "Whatever you leave, we keep.",
+        "The hives are full and so is my tea.",
+        "Honey first. Manners second.",
+        "A strike's the only polite way through."
+      ],
+      "confident": [
+        "A glancing blow won't do, dear.",
+        "It wobbled. It didn't let go.",
+        "That one's ours now.",
+        "You've left us quite a spread.",
+        "Square on, dear. Square on."
+      ],
+      "impressed": [
+        "Not one left for the girls!",
+        "Right down the middle, like a spoon.",
+        "My, that came unstuck nicely.",
+        "The hive is humming about that one.",
+        "Beautifully done, dear."
+      ],
+      "threatened": [
+        "Someone fetch my smoker.",
+        "The hive's gone very quiet.",
+        "You're getting into the good jars.",
+        "Easy, dear. That's next year's honey.",
+        "They don't like losing. Nor do I."
+      ],
+      "defeated": [
+        "No sting in it. Well played, dear.",
+        "You kept your hands clean. Clever.",
+        "The girls send their regards.",
+        "Off you go, before I change my mind.",
+        "The sweetest loss I've had all year."
+      ],
+      "victorious": [
+        "Honey always holds, dear.",
+        "You were stuck from the start.",
+        "Come back when you can hit one straight.",
+        "The girls did all the work.",
+        "There, there. Have a biscuit."
+      ]
+    },
+    "rival.burl": {
+      "entrance": [
+        "You brought a lot of Charms. Tired ones.",
+        "Big supper. Long nap. Then bowling.",
+        "Keep it down in frame 2.",
+        "I only get up for good bowling.",
+        "Pick a favourite. I'll tuck it in."
+      ],
+      "confident": [
+        "That one dozed off early.",
+        "Snore.",
+        "Leaned on one Charm, did you?",
+        "I've seen livelier logs.",
+        "Wake me if you hit something."
+      ],
+      "impressed": [
+        "Now that's a thump.",
+        "Shook the snow off the roof.",
+        "I felt that in my den.",
+        "Good swing. Bear approved.",
+        "Well, I'm wide awake now."
+      ],
+      "threatened": [
+        "Who's making all this noise?",
+        "You're eating my winter stores.",
+        "Can't a bear rest?",
+        "All your Charms are up. That's not fair.",
+        "I'm going to need a bigger blanket."
+      ],
+      "defeated": [
+        "Good match. Good night.",
+        "You kept them all awake. Smart.",
+        "Take the den. I'll find another.",
+        "No hard feelings. Just soft pillows.",
+        "That's me done until spring."
+      ],
+      "victorious": [
+        "Nap time. For you.",
+        "Frame 1 was nice. Then it got dark.",
+        "One Charm asleep, and down you went.",
+        "Winter wins. It usually does.",
+        "See you in the spring."
+      ]
+    },
+    "rival.briar_champion": {
+      "entrance": [
+        "Old roots, new moss, and one of you.",
+        "The oak's seen every champion fall.",
+        "What you cut grows back. What you love sleeps.",
+        "I let this place grow for tonight.",
+        "Winter's coming up the lane."
+      ],
+      "confident": [
+        "Your best Charm's under the snow.",
+        "Back up it comes. Every time.",
+        "You've walked that line before. So has the moss.",
+        "The oak hardly noticed.",
+        "Grown over already."
+      ],
+      "impressed": [
+        "That's a strike with roots.",
+        "You cleared the whole grove.",
+        "Nothing left to grow. Nothing left to say.",
+        "A champion's swing, that.",
+        "The leaves came down with the pins."
+      ],
+      "threatened": [
+        "The oak is creaking.",
+        "Twenty years of growth, and you brought an axe.",
+        "It's not growing fast enough.",
+        "Winter's turning on me.",
+        "You've found daylight. Too much of it."
+      ],
+      "defeated": [
+        "The wood knows you now.",
+        "Take the title. Plant something.",
+        "I'll keep the gate open for you.",
+        "You came through the thorns. Few do.",
+        "Nature Champion. It grows on you."
+      ],
+      "victorious": [
+        "The oak stands. You don't.",
+        "Moss on your line, snow on your Charms.",
+        "The wild keeps its title.",
+        "Lie down a while. You'll sprout.",
+        "Come back when the seasons turn."
+      ]
     }
   }
 }

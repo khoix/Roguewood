@@ -7,7 +7,7 @@ extends RefCounted
 ## The D05 boss rules' counter tags are met by an initially available item.
 ## E17-L02 adds the Neon League spec (_neon); E17-L03 the Salvage League spec (_salvage);
 ## E17-L04 the Royal League spec (_royal); E17-L05 the Spectral League spec (_spectral);
-## E17-L06 the Foundry League spec (_foundry).
+## E17-L06 the Foundry League spec (_foundry); E17-L07 the Nature League spec (_nature).
 const Leagues = preload("res://src/content/league_specs.gd")
 const Authored = preload("res://src/content/authored_batches.gd")
 const ContentSet = preload("res://src/rules/content_set.gd")
@@ -22,7 +22,7 @@ static func run() -> Array[String]:
 	var specs: Array = Leagues.load_all()
 	var house: Dictionary = specs.filter(func(s): return s.data.get("id") == "league.house")[0].data if specs.any(func(s): return s.data.get("id") == "league.house") else {}
 	_expect(Leagues.validate_roster(roster, ahead).is_empty(), "the roster validates: %s" % str(Leagues.validate_roster(roster, ahead)), failures)
-	_expect(roster.rivals.size() == 20 and ahead.items.filter(func(i): return i.category == "boss_rule").size() == 20, "20 rivals for 20 boss rules", failures)
+	_expect(roster.rivals.size() == 24 and ahead.items.filter(func(i): return i.category == "boss_rule").size() == 24, "24 rivals for 24 boss rules", failures)
 	_expect(not house.is_empty() and Leagues.validate_spec(house, roster, ahead, "house.json").is_empty(), "the House spec validates: %s" % str(Leagues.validate_spec(house, roster, ahead, "house.json")), failures)
 	if house.is_empty():
 		return failures
@@ -51,6 +51,7 @@ static func run() -> Array[String]:
 	_royal(specs, roster, ahead, catalogue, failures)
 	_spectral(specs, roster, ahead, catalogue, failures)
 	_foundry(specs, roster, ahead, catalogue, failures)
+	_nature(specs, roster, ahead, catalogue, failures)
 	return failures
 
 ## E17-L02: the Neon League spec. Eight Divisions, open from the start, its three
@@ -323,6 +324,70 @@ static func _foundry(specs: Array, roster: Dictionary, ahead: Dictionary, catalo
 static func _expect(condition: bool, label: String, failures: Array[String]) -> void:
 	if not condition:
 		failures.append(label)
+
+## E17-L07 (owner, 2026-12-22): the Nature League spec. Eight Divisions, opened by any
+## four of the first six titles; four rivals recur as the House League's do, and Briar is
+## champion with Overgrowth plus Hibernation on the Moss lane; Rainfall and Moss on
+## features from Division 2 and bosses from Division 3; bees stay supplemental (one rival
+## of four, not the champion); two kits, the initial one racking only shipped initial
+## items; pending: no content set and not in the registry until E22-L07.
+static func _nature(specs: Array, roster: Dictionary, ahead: Dictionary, catalogue: Dictionary, failures: Array[String]) -> void:
+	var found: Array = specs.filter(func(s): return s.data.get("id") == "league.nature")
+	_expect(found.size() == 1, "content/leagues/nature.json is the Nature League spec", failures)
+	if found.is_empty():
+		return
+	var nature: Dictionary = found[0].data
+	var errors := Leagues.validate_spec(nature, roster, ahead, "nature.json")
+	_expect(errors.is_empty(), "the Nature spec validates: %s" % str(errors), failures)
+	var bosses: Array = nature.divisions.map(func(d): return String(d.matches[2].rival))
+	_expect(bosses == ["rival.wren", "rival.briar", "rival.queenie", "rival.burl", "rival.wren", "rival.queenie", "rival.burl", "rival.briar_champion"],
+		"Wren, Briar, Queenie and Burl recur in the House League's order, and Briar is the champion: %s" % str(bosses), failures)
+	var champion: Dictionary = nature.divisions[7].rivals[0]
+	_expect(champion.rule == "boss_rule.overgrowth" and champion.extra_rules == ["boss_rule.hibernation"] and champion.of == "rival.briar"
+		and nature.divisions[7].matches[2].name == "Championship" and nature.divisions[7].matches[2].lanes == ["lane_condition.moss"],
+		"the champion plays Overgrowth plus Hibernation on the Moss lane in the Championship", failures)
+	var honey: Array = nature.divisions.filter(func(d): return "boss_rule.honeytrap" in [d.rivals[0].rule] + d.rivals[0].get("extra_rules", []))
+	_expect(honey.map(func(d): return int(d.division)) == [3, 6], "owner, 2026-12-22: bees are supplemental, so only Queenie's two matches play Honeytrap", failures)
+	var foundry: Dictionary = specs.filter(func(s): return s.data.id == "league.foundry")[0].data
+	_expect(nature.access == ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion", "gate.royal_champion", "gate.spectral_champion", "gate.foundry_champion"] and int(nature.access_count) == 4
+		and not nature.has("access_reach") and not foundry.championship.has("opens") and nature.championship.gates == ["gate.nature_champion"] and not nature.championship.has("opens"),
+		"LEAGUE-ACCESS (owner, 2026-12-22): Nature opens on any four of the first six titles; its title opens nothing", failures)
+	_expect(nature.lanes == ["lane_condition.house_oil", "lane_condition.rainfall", "lane_condition.moss"]
+		and nature.divisions.slice(1).all(func(d): return d.matches[1].has("lanes")) and nature.divisions.all(func(d): return not d.matches[0].has("lanes"))
+		and not nature.divisions[0].matches[1].has("lanes") and nature.divisions.slice(2).all(func(d): return d.matches[2].lanes[0] != "lane_condition.house_oil"),
+		"Rainfall and Moss join House Oil; features from Division 2 and bosses from Division 3 play a Nature lane, openers keep House Oil", failures)
+	var house: Dictionary = specs.filter(func(s): return s.data.id == "league.house")[0].data
+	_expect(nature.divisions.map(func(d): return d.matches.map(func(m): return int(m.target))) == house.divisions.map(func(d): return d.matches.map(func(m): return int(m.target))),
+		"Nature's targets follow E24a's curve (provisional until E24; High Stakes' are measured at go-live)", failures)
+	var items := {}
+	for item in ahead.items:
+		items[item.id] = item
+	var kit: Dictionary = nature.kits[0]
+	_expect(nature.kits.size() == 2 and kit.id == "kit.meadow" and kit.unlock == "initial" and items.get("kit.meadow", {}).get("category") == "kit"
+		and kit.pins.size() == 10 and int(kit.money) == 6
+		and (kit.pins + kit.deck).all(func(id): return catalogue.items.any(func(i): return i.id == id and i.unlock.kind == "initial")),
+		"the Meadow Kit is initial and carries only items available from the start (interim until the kit step)", failures)
+	var grove: Dictionary = nature.kits[1]
+	_expect(grove.id == "kit.grove" and grove.unlock == "gate.nature_champion" and items.get("kit.grove", {}).get("category") == "kit",
+		"the Grove Kit waits for the Nature title", failures)
+	_expect(items.get("lane_condition.rainfall", {}).get("category") == "lane_condition" and "hook" in items["lane_condition.rainfall"].synergy_tags and "straight" not in items["lane_condition.rainfall"].synergy_tags,
+		"Rainfall is an authored lane condition that fights hooks", failures)
+	_expect(items.get("lane_condition.moss", {}).get("category") == "lane_condition" and ["straight", "curve"].all(func(t): return t in items["lane_condition.moss"].synergy_tags),
+		"Moss is an authored lane condition that answers a repeated line, straight or curved", failures)
+	for rule in ["boss_rule.migration", "boss_rule.overgrowth", "boss_rule.honeytrap", "boss_rule.hibernation"]:
+		_expect(items.get(rule, {}).get("category") == "boss_rule", "%s is an authored boss rule" % rule, failures)
+	var graph: Dictionary = ContentSet.career_graph()
+	_expect(not ContentSet.SETS.has("nature") and "nature" not in ContentSet.LEAGUES and not graph.leagues.has("league.nature")
+		and preload("res://src/bootstrap/bootstrap.gd").PENDING_LEAGUES.any(func(p): return p[0] == "nature"),
+		"Nature is pending until E22-L07: no content set, not in the registry, a Coming Soon card on the Board", failures)
+	_expect(preload("res://src/presentation/soundtrack.gd").TRACKS.get("league.nature", "") == "res://assets/audio/music/nature.ogg",
+		"MUSIC-2: the owner's Nature track is wired", failures)
+	var copy: Dictionary = nature.duplicate(true)
+	copy.divisions[7].rivals[0].extra_rules = ["boss_rule.pressure_gauge"]
+	_expect(not Leagues.validate_spec(copy, roster, ahead, "nature.json").is_empty(), "a Nature champion with another League's rule is refused", failures)
+	copy = nature.duplicate(true)
+	copy.divisions[3].matches[2].lanes = ["lane_condition.slag_heap"]
+	_expect(not Leagues.validate_spec(copy, roster, ahead, "nature.json").is_empty(), "a Nature boss on another League's lane is refused", failures)
 
 static func _roster_refusals(roster: Dictionary, ahead: Dictionary, failures: Array[String]) -> void:
 	var refuses := func(change: Callable, text: String, label: String) -> void:
