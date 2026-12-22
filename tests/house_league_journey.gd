@@ -12,7 +12,7 @@ extends "res://tests/charm_c01_journey.gd"
 ##              boss on its lane with that lane's surface, the Championship stage for
 ##              the final boss, and the music loop; every bank equals an independent
 ##              resolution under the rules in force (House Pins scores the rack as Wood);
-##   route:     W20-13: the shop after Division 3's opener offers Safe Lane or High Stakes;
+##   route:     W20-13: the shop after Division 3's and 6's opener offers Safe Lane or High Stakes;
 ##              High Stakes raises the feature's target through a resume, adds its pay to
 ##              the feature's payout once, and shopping first would have been Safe Lane;
 ##   save:      the attempt is left and resumed in Division 5's opener shop;
@@ -115,16 +115,17 @@ func _division(division: int) -> void:
 			return
 		await _to_shop("Division %d %s" % [division, m.kind])
 		var stakes: Dictionary = lab.division.spec.matches[1].get("high_stakes", {})
-		if division == 3 and index == 0:
-			await _high_stakes(stakes)
-		elif division == 3 and index == 1 and tag == "J22L01":
+		_check(stakes.is_empty() == (division not in [3, 6]), "Division %d %s High Stakes" % [division, "has" if division in [3, 6] else "has no"])
+		if division in [3, 6] and index == 0:
+			await _high_stakes(division, stakes)
+		elif division in [3, 6] and index == 1 and tag == "J22L01":
 			_check(lab.division.results[-1].target == int(stakes.target) and lab.settlement.route_bonus == int(stakes.pay)
 				and lab.settlement.payout == 3 + int(stakes.pay) + 2 - int(lab.division.results[-1].frames), "High Stakes adds its pay to the feature's payout, once")
 			_check(lab.hud.info.text.contains("Feature 2/3 · Target %d" % int(stakes.target)), "the HUD names the feature with High Stakes' target (%s)" % lab.hud.info.text)
 			_check(lab.shop_panel.summary.text.contains("High Stakes: $%d of the payout" % int(stakes.pay)) and lab.shop_panel.next_box.find_child("HighRoute", true, false) == null,
 				"the slip names High Stakes' pay, and the boss has no route")
 			await _tap(lab.shop_panel.details_button)
-			await _both_ways("j22_route_payout")
+			await _both_ways("j22_route_payout_d%d" % division)
 			await _tap(lab.shop_panel.details_button)
 		if division == 5 and index == 0:
 			await _save_and_resume()
@@ -281,26 +282,27 @@ func _seat_build() -> void:
 
 ## W20-13: the route's two buttons, then High Stakes (the House journey) or Safe Lane by
 ## rerolling first (the other Leagues'), kept through a resume.
-func _high_stakes(stakes: Dictionary) -> void:
+func _high_stakes(division: int, stakes: Dictionary) -> void:
+	var normal := int(lab.division.spec.matches[1].target)
 	var box: Control = lab.shop_panel.next_box
 	var safe: Button = box.find_child("SafeRoute", true, false)
 	var high: Button = box.find_child("HighRoute", true, false)
-	_check(safe != null and high != null and safe.text == "Safe Lane\nTarget 2200 · $3 base" and high.text == "High Stakes\nTarget %d · $%d base" % [int(stakes.target), 3 + int(stakes.pay)],
+	_check(safe != null and high != null and safe.text == "Safe Lane\nTarget %d · $3 base" % normal and high.text == "High Stakes\nTarget %d · $%d base" % [int(stakes.target), 3 + int(stakes.pay)],
 		"%s: the shop offers both routes with their targets and pay (%s)" % [tag, "none" if high == null else high.text])
 	if high == null:
 		return
-	await _both_ways("j22_routes")
+	await _both_ways("j22_routes_d%d" % division)
 	if tag != "J22L01":
 		await _tap(lab.shop_panel.reroll_button)
-		_check(lab.division.active.feature_route == "safe" and lab.division.upcoming().match.target == 2200 and box.find_child("HighRoute", true, false) == null,
+		_check(lab.division.active.feature_route == "safe" and lab.division.upcoming().match.target == normal and box.find_child("HighRoute", true, false) == null,
 			"%s: shopping before a pick takes Safe Lane" % tag)
 		return
 	var money: int = lab.run.money
 	await _tap(box.find_child("HighRoute", true, false)) # turning the phone rebuilt the buttons
 	await _wait_for(func(): return lab.division.upcoming().match.target == int(stakes.target), "High Stakes raises the next target")
 	_check(lab.run.money == money and box.find_child("SafeRoute", true, false) == null and box.find_child("NextRoute", true, false) != null, "the pick pays nothing yet, and the Next line names it")
-	await _both_ways("j22_high_stakes")
-	await _resume_shop(3)
+	await _both_ways("j22_high_stakes_d%d" % division)
+	await _resume_shop(division)
 	_check(lab.division.upcoming().match.target == int(stakes.target) and lab.shop_panel.next_box.find_child("SafeRoute", true, false) == null,
 		"a resume keeps High Stakes")
 

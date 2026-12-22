@@ -194,7 +194,7 @@
           "name": "Feature",
           "target": 2200,
           "high_stakes": {
-            "target": 7300,
+            "target": 7600,
             "pay": 10
           }
         },
@@ -356,7 +356,11 @@
           "id": "match.house_d6_feature",
           "kind": "feature",
           "name": "Feature",
-          "target": 8500
+          "target": 8500,
+          "high_stakes": {
+            "target": 16500,
+            "pay": 10
+          }
         },
         {
           "id": "match.house_d6_boss",

@@ -213,7 +213,7 @@
             "lane_condition.warped_boards"
           ],
           "high_stakes": {
-            "target": 7300,
+            "target": 7700,
             "pay": 10
           }
         },
@@ -383,7 +383,11 @@
           "target": 8500,
           "lanes": [
             "lane_condition.grit"
-          ]
+          ],
+          "high_stakes": {
+            "target": 18000,
+            "pay": 10
+          }
         },
         {
           "id": "match.salvage_d6_boss",

@@ -213,7 +213,7 @@
             "lane_condition.two_tone"
           ],
           "high_stakes": {
-            "target": 6300,
+            "target": 6500,
             "pay": 10
           }
         },
@@ -383,7 +383,11 @@
           "target": 8500,
           "lanes": [
             "lane_condition.long_oil"
-          ]
+          ],
+          "high_stakes": {
+            "target": 14000,
+            "pay": 10
+          }
         },
         {
           "id": "match.neon_d6_boss",

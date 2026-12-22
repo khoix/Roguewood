@@ -475,7 +475,7 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 **E24a (balance data):**
 - **content/balance/E24a.json:** the balance version.
   - `targets`: [[opener, feature, boss], …] for each of eight Divisions, the curve for every League it lists.
-  - `high_stakes` (W20-13): {`division`, `pay`, `targets`: {league id: points}}, High Stakes in each League.
+  - `high_stakes` (W20-13): [{`division`, `pay`, `targets`: {league id: points}}, …], High Stakes in each League's Divisions 3 and 6.
   - `previous_targets` and `prices` ({item: [before, after]}): the history.
   - `budgets`: the intended difficulty that `qa.py balance` checks.
 - **tools/apply_balance.py** writes the curve and High Stakes into the League specs; `--check` and league_spec_test refuse a League that differs. Prices live in content/catalogue.json.
@@ -509,7 +509,7 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **Puzzle Challenge menu:** the `world` page uses the footer's action (Play or Resume; a closed board is `restart()`ed when the menu opens) beside Back, and shows the best as a `PillBest`. The finish puts Play Again and Return (`WorldActions`) on the bottom action row, the size and place of Retry and Next.
 
 **W20-13 (ASTRA-ROUTE, the feature's route):**
-- **A feature match's `high_stakes`** {`target`, `pay`} (optional; refused on any other match, with a target no higher than the match's own, or with a pay below 1). Every League's Division 3 feature has it, written from content/balance/E24a.json.
+- **A feature match's `high_stakes`** {`target`, `pay`} (optional; refused on any other match, with a target no higher than the match's own, or with a pay below 1). Every League's Division 3 and Division 6 features have it, written from content/balance/E24a.json. A miss loses the match, so the run, as any other does.
 - **`DivisionRun.feature_route`**: `""` (none), `"pending"` (on offer), `"safe"` or `"high"`.
   - `offer_feature_route()` opens it once the opener is won; `ThrowLab._open_shop` calls it (League runs). The Endless Tour drops `high_stakes` from its legs (`EndlessRun.spec`) and keeps its own per-leg routes.
   - `choose_feature_route(high)`: the first choice sticks. A purchase, sale, reroll, melt or cast (`ThrowLab._commit_trade`) and `next_match()` take Safe Lane when none was made.
@@ -518,4 +518,4 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
   - `route_bonus()`: the extra pay once the feature is won on High Stakes; `RunInventory.settle_match`'s third argument, kept in the settlement as `route_bonus`.
 - **Save:** the Division's `feature_route: {"choice": …}` alone; the target and pay are the League's. A run saved before W20-13, in that shop too, has no route.
 - **Shop panel:** `next.route` is `route_preview()`; `SafeRoute` and `HighRoute` in the Next box emit `route_pressed(high)`; `NextRoute` is the chosen route's pill.
-- **tools/slice_strategies.gd:** `--route=safe|high|random|think` (`safe` by default; `think` takes High Stakes when the opener's points a frame, over a whole match, reach its target; the random buyer flips a coin); `--high-target=` and `--high-pay=` for probes; `routes` in the report: {route: [times chosen, features won]}.
+- **tools/slice_strategies.gd:** `--route=safe|high|random|think` (`safe` by default; `think` takes High Stakes when the opener's points a frame, over a whole match, reach `--think=` (1.5) times its target; the random buyer flips a coin); `--high-targets=<D3>,<D6>` and `--high-pay=` for probes; `routes` in the report: {route: [times chosen, features won]}.

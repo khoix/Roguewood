@@ -45,18 +45,32 @@
       18000
     ]
   ],
-  "high_stakes": {
-    "division": 3,
-    "pay": 10,
-    "targets": {
-      "league.house": 7300,
-      "league.neon": 6300,
-      "league.salvage": 7300,
-      "league.royal": 7600,
-      "league.spectral": 6700,
-      "league.foundry": 5900
+  "high_stakes": [
+    {
+      "division": 3,
+      "pay": 10,
+      "targets": {
+        "league.house": 7600,
+        "league.neon": 6500,
+        "league.salvage": 7700,
+        "league.royal": 8000,
+        "league.spectral": 7100,
+        "league.foundry": 6000
+      }
+    },
+    {
+      "division": 6,
+      "pay": 10,
+      "targets": {
+        "league.house": 16500,
+        "league.neon": 14000,
+        "league.salvage": 18000,
+        "league.royal": 21500,
+        "league.spectral": 16000,
+        "league.foundry": 15500
+      }
     }
-  },
+  ],
   "previous_targets": [
     [
       300,

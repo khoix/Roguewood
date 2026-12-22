@@ -307,7 +307,8 @@ func _init() -> void:
 		if arg.begins_with("--first-seed="): FIRST_SEED = int(arg.get_slice("=", 1)) # W19-12b probes: held-out seeds
 		if arg.begins_with("--upgrade-price="): UPGRADE_PRICE = int(arg.get_slice("=", 1)) # W20-9 probes
 		if arg.begins_with("--route="): ROUTE = arg.get_slice("=", 1) # W20-13: safe, high, random or think
-		if arg.begins_with("--high-target="): HIGH_TARGET = int(arg.get_slice("=", 1)) # W20-13 probes: High Stakes'
+		if arg.begins_with("--think="): THINK = float(arg.get_slice("=", 1))
+		if arg.begins_with("--high-targets="): HIGH_TARGETS = Array(arg.get_slice("=", 1).split(",")).map(func(t): return int(t)) # W20-13 probes: High Stakes', one for each Division that has it
 		if arg.begins_with("--high-pay="): HIGH_PAY = int(arg.get_slice("=", 1))
 	if compare and (runs < 1 or FIRST_SEED < 1 or (RETURNING and unlocked) or set_id not in ContentSet.LEAGUES or not PROFILES.has(profile_name)
 			or not only.all(func(n): return strategies(set_id).has(n) or comparison_strategies().has(n))):
@@ -364,9 +365,10 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 		for d in mini(curve.size(), content.divisions.size()):
 			for m in 3:
 				content.divisions[d].matches[m].target = int(curve[d][m])
-	if HIGH_TARGET > 0 or HIGH_PAY > 0: # W20-13 probes
-		for m in content.divisions.map(func(d): return d.matches[1]).filter(func(m): return m.has("high_stakes")):
-			m.high_stakes = {"target": HIGH_TARGET if HIGH_TARGET > 0 else int(m.high_stakes.target), "pay": HIGH_PAY if HIGH_PAY > 0 else int(m.high_stakes.pay)}
+	var stakes: Array = content.divisions.map(func(d): return d.matches[1]).filter(func(m): return m.has("high_stakes")).map(func(m): return m.high_stakes)
+	for i in stakes.size(): # W20-13 probes
+		if i < HIGH_TARGETS.size(): stakes[i].target = HIGH_TARGETS[i]
+		if HIGH_PAY > 0: stakes[i].pay = HIGH_PAY
 	var match_count := 0
 	for d in content.divisions:
 		match_count += d.matches.size()
@@ -432,7 +434,7 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 			"offers": _offer_table(stats.offers),
 			# W19-12b: matches won on each seed, in order, for paired comparisons in tuning
 			"matches_won_by_seed": stats.by_seed,
-			# W20-13: Division 3's route: choice -> [times chosen, features won on it]
+			# W20-13: the features' routes: choice -> [times chosen, features won on it]
 			"routes": stats.routes}
 		if compare:
 			summary.strategies[name]["play"] = stats.play
@@ -568,7 +570,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 		if league.active.match_index == 1 and league.active.feature_route != "": # W20-13: the feature won
 			stats.routes[league.active.feature_route][1] += 1
 		run.settle_match(int(league.results[-1].frames), RivalRules.frozen(league.rules()), league.active.route_bonus()) # E18-C34: Charm Freeze; W20-13: High Stakes
-		league.active.offer_feature_route() # W20-13: after Division 3's opener
+		league.active.offer_feature_route() # W20-13: before a feature with High Stakes
 		if league.active.choose_feature_route(_route_high(strategy, league, seed_value, name)):
 			stats.routes[league.active.feature_route][0] += 1
 		shop.open_visit(run, league.division_number() + (1 if cleared else 0))
@@ -606,12 +608,13 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 		var bucket: Dictionary = stats.income if int(row.amount) > 0 and row.kind not in RunInventory.SPEND else stats.spend
 		bucket[row.kind] = int(bucket.get(row.kind, 0)) + absi(int(row.amount))
 
-## W20-13 (D11): the route a player takes after Division 3's opener. ROUTE (--route=) or
-## the strategy's own `route`: "safe" or "high" always; "random" a coin; "think" judges by
-## the opener just won: High Stakes when its points a frame, over a whole match, reach the
-## High Stakes target.
+## W20-13 (D11): the route a player takes before a feature with High Stakes. ROUTE (--route=)
+## or the strategy's own `route`: "safe" or "high" always; "random" a coin; "think" judges by
+## the opener just won: High Stakes when its points a frame, over a whole match, reach THINK
+## times its target. A miss ends the run, so a careful player wants room (handoffs/ASTRA-ROUTE.md).
 static var ROUTE := "safe"
-static var HIGH_TARGET := 0 # probes: 0 keeps the League's own
+static var THINK := 1.5 # --think=
+static var HIGH_TARGETS: Array = [] # probes: the League's own without them
 static var HIGH_PAY := 0
 static func _route_high(strategy: Dictionary, league, seed_value: int, name: String) -> bool:
 	if league.active.route_preview().is_empty():
@@ -624,7 +627,7 @@ static func _route_high(strategy: Dictionary, league, seed_value: int, name: Str
 	if policy_name == "think":
 		var opener: Dictionary = league.results[-1]
 		var preview: Dictionary = league.active.route_preview()
-		return float(opener.score) / maxf(1.0, float(opener.frames)) * league.active.frames_per_match() >= float(preview.high)
+		return float(opener.score) / maxf(1.0, float(opener.frames)) * league.active.frames_per_match() >= THINK * float(preview.high)
 	return policy_name == "high"
 
 ## The strategy's ball for this roll from the hand ({uid, item_id}); House if none.

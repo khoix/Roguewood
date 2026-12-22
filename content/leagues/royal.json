@@ -226,7 +226,7 @@
             "lane_condition.crowned"
           ],
           "high_stakes": {
-            "target": 7600,
+            "target": 8000,
             "pay": 10
           }
         },
@@ -396,7 +396,11 @@
           "target": 8500,
           "lanes": [
             "lane_condition.inlay"
-          ]
+          ],
+          "high_stakes": {
+            "target": 21500,
+            "pay": 10
+          }
         },
         {
           "id": "match.royal_d6_boss",
