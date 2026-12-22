@@ -204,19 +204,43 @@ func _run() -> void:
 	var fading: Array = scene.find_children("*", "Control", true, false).filter(func(n): return n.get_script() == scene.LeagueLoading)
 	await _wait_for(func(): return fading.all(func(n): return not is_instance_valid(n)), "the loading screen has faded", 300)
 	# Play notes (owner, 2026-12-18: "All hamburger menus should use the same layout as
-	# the Clubhouse one"): Sound & Effects, then Game Settings with Throw Settings and
-	# Graphics on its own page, as in the Clubhouse's menu.
+	# the Clubhouse one"; 2026-12-22: "Make the hamburger menu consistent throughout the
+	# whole game. For example, About and Manage Data aren't here in puzzle challenge."):
+	# the Clubhouse's entries and its very pages, with the run's own around them.
 	await _focus_accept(scene.menu_button)
 	var entries: Array = scene.menu_list.get_children().filter(func(c): return c is Button and c.visible).map(func(c): return c.text)
-	_check(entries == ["Resume", "Sound & Effects", "Game Settings", "Clubhouse", "Puzzle Select", "Restart Puzzle"] and scene.resume.has_focus(),
-		"Play notes: a puzzle's menu has the Clubhouse's layout (%s)" % str(entries))
+	_check(entries == ["Resume", "How to Play", "Sound & Effects", "Game Settings", "Clubhouse", "Puzzle Select", "Restart Puzzle"] and scene.resume.has_focus(),
+		"Play notes: a puzzle's menu has the Clubhouse's entries (%s)" % str(entries))
 	await _capture_both("puzzle_menu")
+	await _focus_accept(scene.how_entry)
+	_check(scene.club_how_list.is_visible_in_tree() and scene._menu_sheet.is_ancestor_of(scene.club_how_list) and not scene.menu_list.visible
+		and scene.club_how_list.get_node("ClubPlayTutorial").has_focus(), "Play notes: How to Play opens the Clubhouse's own page in the run's menu")
+	await _capture_both("puzzle_menu_how")
+	await _focus_accept(scene.club_how_list.get_node("ClubTalkTheTalk"))
+	_check(scene.club_glossary.is_open() and not scene.session_menu.visible and lab.input_paused, "Play notes: Talk the Talk opens over the paused puzzle")
+	await _action("ui_cancel")
+	await _wait_for(func(): return not scene.club_glossary.is_open(), "Talk the Talk closes", 120)
+	_check(scene.session_menu.visible and scene.club_how_list.is_visible_in_tree() and scene.club_how_list.get_node("ClubTalkTheTalk").has_focus(),
+		"Play notes: closing Talk the Talk returns to the run's How to Play")
+	await _action("ui_cancel")
+	_check(scene.menu_list.visible and not scene.club_how_list.is_visible_in_tree() and scene.how_entry.has_focus(), "Play notes: Escape on How to Play goes back to the entries")
 	await _focus_accept(scene.settings_entry)
 	var settings: Array = scene.settings_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
 	var club: Array = scene.club_settings_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
-	_check(settings == ["Throw Settings", "Graphics", "Back"] and not scene.menu_list.visible and scene.options.has_focus()
-		and club.slice(0, 2) == settings.slice(0, 2), "Play notes: Game Settings opens its page, as the Clubhouse's (%s)" % str(settings))
+	_check(settings == ["Throw Settings", "Graphics", "Manage Data", "About", "Back"] and settings == club and not scene.menu_list.visible and scene.options.has_focus(),
+		"Play notes: Game Settings holds the Clubhouse's very entries (%s)" % str(settings))
 	await _capture_both("puzzle_menu_settings")
+	await _focus_accept(scene.data_entry)
+	_check(scene.club_data_list.is_visible_in_tree() and scene._menu_sheet.is_ancestor_of(scene.club_data_list) and not scene.settings_list.visible
+		and scene.club_data_list.get_node("ExportPlayerData").has_focus(), "Play notes: Manage Data opens in the run's menu")
+	await _capture_both("puzzle_menu_data")
+	await _focus_accept(scene.club_data_list.get_node("PlayerDataBack"))
+	_check(scene.settings_list.visible and not scene.club_data_list.is_visible_in_tree() and scene.data_entry.has_focus(), "Play notes: Manage Data's Back returns to Game Settings")
+	await _focus_accept(scene.about_entry)
+	_check(scene.club_about.is_visible_in_tree() and scene._menu_sheet.is_ancestor_of(scene.club_about), "Play notes: About opens in the run's menu")
+	await _capture_both("puzzle_menu_about")
+	await _action("ui_cancel")
+	_check(scene.settings_list.visible and not scene.club_about.is_visible_in_tree() and scene.about_entry.has_focus(), "Play notes: Escape on About returns to Game Settings")
 	await _action("ui_cancel")
 	_check(scene.session_menu.visible and scene.menu_list.visible and not scene.settings_list.visible and scene.settings_entry.has_focus(),
 		"Play notes: Escape on Game Settings goes back to the menu's entries")
