@@ -45,7 +45,7 @@ static func run() -> Array[String]:
 ## E17-L02: the Neon League spec. Eight Divisions, open from the start, its three
 ## rivals recurring and DJ Flicker as champion with Strobe plus Oil Slick; its two
 ## lanes (Long Oil, Two-Tone) on features and bosses; the Neon Kit racks only items
-## available from the start; the title opens the Spectral League.
+## available from the start; the title opens the Royal League and counts toward Spectral.
 static func _neon(specs: Array, roster: Dictionary, ahead: Dictionary, catalogue: Dictionary, failures: Array[String]) -> void:
 	var found: Array = specs.filter(func(s): return s.data.get("id") == "league.neon")
 	_expect(found.size() == 1, "content/leagues/neon.json is the Neon League spec", failures)
@@ -152,9 +152,13 @@ static func _royal(specs: Array, roster: Dictionary, ahead: Dictionary, catalogu
 		and royal.divisions[7].matches[2].lanes == ["lane_condition.crowned"],
 		"the champion plays One and Done plus Court Order on the Crowned Lane in the Championship", failures)
 	var house: Dictionary = specs.filter(func(s): return s.data.id == "league.house")[0].data
-	_expect(royal.access == ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion"] and int(royal.access_count) == 2 and not house.championship.has("opens")
+	_expect(royal.access == ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion"] and int(royal.access_count) == 1 and not house.championship.has("opens")
+		and royal.access_reach.leagues == ["league.house", "league.neon", "league.salvage"] and int(royal.access_reach.division) == 8 and int(royal.access_reach.count) == 2
 		and royal.championship.gates == ["gate.royal_champion"] and not royal.championship.has("opens"),
-		"KIT-1: any two of the House, Neon and Salvage titles open Royal; Royal's title is a branch's end and opens nothing", failures)
+		"LEAGUE-ACCESS (owner, 2026-12-22): any one of the House, Neon and Salvage titles opens Royal, or Division 8 reached in two of those Leagues; Royal's title is a branch's end and opens nothing", failures)
+	var registered: Dictionary = ContentSet.career_graph().leagues.get("league.royal", {})
+	_expect(registered.get("access", []) == royal.access and int(registered.get("access_count", 0)) == 1 and str(registered.get("access_reach", {})) == str(royal.access_reach),
+		"the registry's Royal access matches its spec", failures)
 	_expect(royal.lanes == ["lane_condition.house_oil", "lane_condition.inlay", "lane_condition.crowned"]
 		and royal.divisions.slice(1).all(func(d): return d.matches[1].has("lanes")) and royal.divisions.all(func(d): return not d.matches[0].has("lanes"))
 		and royal.divisions.slice(2).all(func(d): return d.matches[2].lanes[0] != "lane_condition.house_oil"),
@@ -202,9 +206,9 @@ static func _spectral(specs: Array, roster: Dictionary, ahead: Dictionary, catal
 		and spectral.divisions[7].matches[2].name == "Championship" and spectral.divisions[7].matches[2].lanes == ["lane_condition.ghost_line"],
 		"the champion plays Charm Freeze plus Silence on the Ghost Line in the Championship", failures)
 	var neon: Dictionary = specs.filter(func(s): return s.data.id == "league.neon")[0].data
-	_expect(spectral.access == ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion", "gate.royal_champion"] and int(spectral.access_count) == 3 and not neon.championship.has("opens")
-		and spectral.championship.gates == ["gate.spectral_champion"] and not spectral.championship.has("opens"),
-		"W19-9b (owner, 2026-12-12): Spectral opens on any three of the House, Neon, Salvage and Royal titles; its own title opens nothing alone and counts toward Foundry's four", failures)
+	_expect(spectral.access == ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion", "gate.royal_champion"] and int(spectral.access_count) == 2 and not neon.championship.has("opens")
+		and spectral.championship.gates == ["gate.spectral_champion"] and not spectral.championship.has("opens") and not spectral.has("access_reach"),
+		"LEAGUE-ACCESS (owner, 2026-12-22): Spectral opens on any two of the House, Neon, Salvage and Royal titles (no Division route); its own title opens nothing alone and counts toward Foundry's three", failures)
 	_expect(spectral.lanes == ["lane_condition.house_oil", "lane_condition.mirror", "lane_condition.ghost_line"]
 		and spectral.divisions.slice(1).all(func(d): return d.matches[1].has("lanes")) and spectral.divisions.all(func(d): return not d.matches[0].has("lanes"))
 		and not spectral.divisions[0].matches[1].has("lanes") and spectral.divisions.slice(2).all(func(d): return d.matches[2].lanes[0] != "lane_condition.house_oil"),
@@ -229,7 +233,7 @@ static func _spectral(specs: Array, roster: Dictionary, ahead: Dictionary, catal
 		_expect(items.get(rule, {}).get("category") == "boss_rule", "%s is an authored boss rule" % rule, failures)
 	var graph: Dictionary = ContentSet.career_graph()
 	_expect(ContentSet.SETS.has("spectral") and "spectral" in ContentSet.LEAGUES and graph.leagues.has("league.spectral")
-		and graph.leagues["league.spectral"].get("access", []) == spectral.access and int(graph.leagues["league.spectral"].get("access_count", 0)) == 3,
+		and graph.leagues["league.spectral"].get("access", []) == spectral.access and int(graph.leagues["league.spectral"].get("access_count", 0)) == 2,
 		"Spectral is live (E22-L05): its content set, a carried League for kits, and in the registry with its access", failures)
 	var copy: Dictionary = spectral.duplicate(true)
 	copy.divisions[7].rivals[0].extra_rules = ["boss_rule.court_order"]
@@ -257,9 +261,9 @@ static func _foundry(specs: Array, roster: Dictionary, ahead: Dictionary, catalo
 		and foundry.divisions[7].matches[2].name == "Championship" and foundry.divisions[7].matches[2].lanes == ["lane_condition.slag_heap"],
 		"D5: the champion plays Heavy Set plus Pressure Gauge on the Slag Heap in the Championship", failures)
 	var spectral: Dictionary = specs.filter(func(s): return s.data.id == "league.spectral")[0].data
-	_expect(foundry.access == ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion", "gate.royal_champion", "gate.spectral_champion"] and int(foundry.access_count) == 4
-		and not spectral.championship.has("opens") and foundry.championship.gates == ["gate.foundry_champion"] and not foundry.championship.has("opens"),
-		"owner, 2026-12-12: Foundry opens on any four of the first five titles; its title opens nothing (D8: Nature stays a Coming Soon card)", failures)
+	_expect(foundry.access == ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion", "gate.royal_champion", "gate.spectral_champion"] and int(foundry.access_count) == 3
+		and not foundry.has("access_reach") and not spectral.championship.has("opens") and foundry.championship.gates == ["gate.foundry_champion"] and not foundry.championship.has("opens"),
+		"LEAGUE-ACCESS (owner, 2026-12-22): Foundry opens on any three of the first five titles; its title opens nothing (D8: Nature stays a Coming Soon card)", failures)
 	_expect(foundry.lanes == ["lane_condition.house_oil", "lane_condition.rolling_mill", "lane_condition.slag_heap"]
 		and foundry.divisions.slice(1).all(func(d): return d.matches[1].has("lanes")) and foundry.divisions.all(func(d): return not d.matches[0].has("lanes"))
 		and not foundry.divisions[0].matches[1].has("lanes") and foundry.divisions.slice(2).all(func(d): return d.matches[2].lanes[0] != "lane_condition.house_oil"),

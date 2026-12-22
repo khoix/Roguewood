@@ -82,6 +82,12 @@ func _run() -> void:
 		and lab.next_rack.get_theme_stylebox("normal").texture.resource_path == "res://assets/ui/neon/shop.svg",
 		"the attempt's bar, review, slip, hand and buttons wear the Neon frames (%s, %s)" % [_frame(lab.hud.bar), _frame(lab.card_hand)])
 	for division in range(1, 9):
+		if division == 7:
+			# LEAGUE-ACCESS (owner, 2026-12-22: "two D8s" open Royal): a logged fixture
+			# step, the House League's Division 8 reached (J22L01 reaches it in play), so
+			# this run's own first roll in Division 8 opens the Royal League.
+			scene.career.records["league.house"] = {"attempts": 1, "practice_attempts": 0, "best_division": 8, "best_total": 0, "best_frame": 0, "practice_best_frame": 0}
+			print("%s fixture: the House League's best Division set to 8 through the Career API (J22L01 reaches it in play)" % tag)
 		await _division(division)
 	await _title()
 	await _next_attempt()
@@ -275,6 +281,9 @@ func _title() -> void:
 	_check(RULES.keys().all(func(r): return career.first_clears.has(r)), "Slick, Laser Lena, DJ Flicker and the champion are first clears")
 	_check(GATES.all(func(g): return g in career.unlocked) and int(career.championships.get("league.neon", {}).get("wins", 0)) == 1
 		and not career.championships.has("league.house"), "the four rival gates and the Neon title are in the Career; the House title is not")
+	var opened: Array = lab._pending_awards.get("awards", {}).get("kept", {}).get("opened", []).map(func(o): return "%s:%s" % [o.kind, o.name])
+	_check("league:Royal League" not in opened and "kit:Afterglow Kit" in opened,
+		"LEAGUE-ACCESS: the awards do not name the Royal League again (Division 8 opened it), only the Afterglow Kit (%s)" % str(opened))
 	await _capture("j22n_title")
 
 ## UI-65 (owner, 2026-12-04): only the matches scroll, sideways, in their own frame.

@@ -48,7 +48,16 @@
         "gate.neon_champion",
         "gate.salvage_champion"
       ],
-      "access_count": 2,
+      "access_count": 1,
+      "access_reach": {
+        "leagues": [
+          "league.house",
+          "league.neon",
+          "league.salvage"
+        ],
+        "division": 8,
+        "count": 2
+      },
       "championship": {
         "gates": [
           "gate.royal_champion"
@@ -66,7 +75,7 @@
         "gate.salvage_champion",
         "gate.royal_champion"
       ],
-      "access_count": 3,
+      "access_count": 2,
       "championship": {
         "gates": [
           "gate.spectral_champion"

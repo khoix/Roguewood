@@ -88,15 +88,24 @@ static func board(career: Dictionary, graph: Dictionary, sets: Array = []) -> Ar
 
 static func _access(career: Dictionary, graph: Dictionary, league_id: String) -> String:
 	var league: Dictionary = graph.leagues[league_id]
-	if UnlockGraph.league_open(league, career.unlocked):
+	var records: Dictionary = career.get("records", {})
+	if UnlockGraph.league_open(league, career.unlocked, records):
 		return ""
 	var missing: Array = league.access.filter(func(g): return g not in career.unlocked)
 	var needed := UnlockGraph.access_needed(league)
-	if needed == league.access.size():
-		return "Locked: " + "; ".join(missing.map(func(g): return _sources_text(graph, g)))
-	# KIT-1: "any 2 of the first 3 titles": how many more, then the choices.
-	var held: int = league.access.size() - missing.size()
-	return "Locked: %d %sof these: %s" % [needed - held, "more " if held > 0 else "", "; ".join(missing.map(func(g): return _sources_text(graph, g)))]
+	var text := "Locked: " + "; ".join(missing.map(func(g): return _sources_text(graph, g)))
+	if needed < league.access.size():
+		# KIT-1: "any 2 of the first 3 titles": how many more, then the choices.
+		var held: int = league.access.size() - missing.size()
+		text = "Locked: %d %sof these: %s" % [needed - held, "more " if held > 0 else "", "; ".join(missing.map(func(g): return _sources_text(graph, g)))]
+	# LEAGUE-ACCESS (owner, 2026-12-22): or reach a Division in enough of its Leagues.
+	var reach: Dictionary = league.get("access_reach", {})
+	if not reach.is_empty():
+		var done := UnlockGraph.reached(league, records)
+		var left: Array = reach.leagues.filter(func(id): return id not in done)
+		text += "; or reach Division %d in %s%d %sof %s" % [int(reach.division), "any " if done.is_empty() else "", int(reach.count) - done.size(), "more " if not done.is_empty() else "",
+			_listed(left.map(func(id): return "the " + String(graph.leagues.get(id, {}).get("name", id))))]
+	return text
 
 ## One line per League for the board.
 static func record_line(row: Dictionary) -> String:

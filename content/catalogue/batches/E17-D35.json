@@ -55,7 +55,7 @@
         "primitives": [
           "kit.loadout"
         ],
-        "pool": "Starting kit: chosen on the League Board for the Foundry League; available when the League opens (any four of the House, Neon, Salvage, Royal and Spectral titles).",
+        "pool": "Starting kit: chosen on the League Board for the Foundry League; available when the League opens (any three of the House, Neon, Salvage, Royal and Spectral titles).",
         "presentation_needs": "A kit card of a soot-black rack with iron-banded corner pins and heavy balls under molten-orange light; the binder shows its loadout.",
         "asset_ids": {
           "icon": "icon.kit.foundry",

@@ -12,7 +12,8 @@ extends RefCounted
 ## - no circular prerequisite (a League needing its own championship, an objective
 ##   needing its own gate, or any longer loop);
 ## - everything locked is reachable from a fresh Career by playing: a fixpoint over
-##   accessible Leagues, their rivals and championships, and available objectives.
+##   accessible Leagues, their rivals and championships, and available objectives
+##   (a League's reach route, LEAGUE-ACCESS, counts once enough of its Leagues are);
 ##   A pin-material objective is feasible only with enough pins reachable without
 ##   its own reward, so no item is needed to unlock itself;
 ## - every initially accessible League offers, from its first boss Division, a
@@ -74,10 +75,19 @@ static func build(registry: Dictionary, catalogue: Dictionary, sources: Dictiona
 		if not (count is float or count is int) or float(count) != floorf(float(count)) or int(count) < mini(1, league.access.size()) or int(count) > league.access.size():
 			errors.append(league.id + ": access_count must be a whole number from 1 to its access gates")
 			continue
+		var reach: Variant = league.get("access_reach")
+		if reach != null and not (reach is Dictionary and reach.get("leagues") is Array and not reach.leagues.is_empty()
+				and _whole(reach.get("division"), 1, 8) and _whole(reach.get("count"), 1, reach.leagues.size())):
+			errors.append(league.id + ": access_reach needs leagues, a division from 1 to 8 and a count from 1 to its leagues")
+			continue
 		graph.leagues[league.id] = league
 		graph.league_of_set[league.content_set] = league.id
 		if not sources.has(league.id):
 			errors.append(league.id + ": its content set %s did not load" % league.content_set)
+	for league_id in graph.leagues:
+		for other in graph.leagues[league_id].get("access_reach", {}).get("leagues", []):
+			if not graph.leagues.has(other) or other == league_id:
+				errors.append("%s: access_reach names %s, not another League in the registry" % [league_id, str(other)])
 	for objective in registry.get("objectives", []):
 		if not objective is Dictionary or not claim.call(objective.get("id"), "mastery.", "objective"):
 			continue
@@ -186,7 +196,7 @@ static func reachable(graph: Dictionary, items: Dictionary, sources: Dictionary,
 				flag.changed = true
 		for league_id in graph.leagues:
 			var league: Dictionary = graph.leagues[league_id]
-			if not access_met(league, func(g): return met.has(g)):
+			if not access_met(league, func(g): return met.has(g), _played(graph, met)):
 				continue
 			for gate in league.championship.gates:
 				gain.call(gate)
@@ -213,7 +223,7 @@ static func _reachability(graph: Dictionary, items: Dictionary, sources: Diction
 	var errors: Array = []
 	var met := reachable(graph, items, sources)
 	for league_id in graph.leagues:
-		if not access_met(graph.leagues[league_id], func(g): return met.has(g)):
+		if not access_met(graph.leagues[league_id], func(g): return met.has(g), _played(graph, met)):
 			errors.append("League %s can never be entered" % league_id)
 	for objective in graph.objectives:
 		if not objective.gates.all(func(g): return met.has(g)):
@@ -230,7 +240,7 @@ static func _reachability(graph: Dictionary, items: Dictionary, sources: Diction
 static func _cycles(graph: Dictionary, items: Dictionary) -> Array:
 	var edges := {}
 	for league_id in graph.leagues:
-		edges[league_id] = graph.leagues[league_id].access.duplicate()
+		edges[league_id] = graph.leagues[league_id].access.duplicate() + graph.leagues[league_id].get("access_reach", {}).get("leagues", []) # a reach route through itself is a loop too
 	for objective in graph.objectives:
 		edges[objective.id] = objective.prerequisites.duplicate()
 	for gate_id in graph.gates:
@@ -301,21 +311,62 @@ static func availability(catalogue: Dictionary) -> Dictionary:
 static func access_needed(league: Dictionary) -> int:
 	return int(league.get("access_count", league.get("access", []).size()))
 
-## Whether `has` (gate -> bool) holds enough of the League's access gates.
-static func access_met(league: Dictionary, has: Callable) -> bool:
-	return league.get("access", []).filter(func(g): return has.call(g)).size() >= access_needed(league)
+## Whether `has` (gate -> bool) holds enough of the League's access gates or, by its
+## reach route (LEAGUE-ACCESS, owner 2026-12-22: "One title (or two D8s) unlocks
+## Royal"), `records` (League id -> the Career's record) shows that Division reached
+## in enough of its Leagues.
+static func access_met(league: Dictionary, has: Callable, records: Dictionary = {}) -> bool:
+	if league.get("access", []).filter(func(g): return has.call(g)).size() >= access_needed(league):
+		return true
+	var reach: Dictionary = league.get("access_reach", {})
+	return not reach.is_empty() and reached(league, records).size() >= int(reach.count)
 
-## Whether a Career holding `unlocked` may enter the League.
-static func league_open(league: Dictionary, unlocked: Array) -> bool:
-	return access_met(league, func(g): return g in unlocked)
+## The reach route's Leagues where `records` shows its Division reached (as the
+## Endless Tour reads it: the record's best Division, set from the first roll there).
+static func reached(league: Dictionary, records: Dictionary) -> Array:
+	var reach: Dictionary = league.get("access_reach", {})
+	return reach.get("leagues", []).filter(func(id): return int(records.get(id, {}).get("best_division", 0)) >= int(reach.get("division", 9)))
+
+## Whether a Career holding `unlocked`, with `records`, may enter the League.
+static func league_open(league: Dictionary, unlocked: Array, records: Dictionary = {}) -> bool:
+	return access_met(league, func(g): return g in unlocked, records)
 
 ## The Leagues with access gates that `earned` opened: open with `unlocked` (which
-## holds `earned`) and not without them. For the award page (UI-44).
-static func opened_by(graph: Dictionary, unlocked: Array, earned: Array) -> Array:
+## holds `earned`) and not without them. For the award page (UI-44). A League already
+## open by its reach route (`records`) was not opened by them.
+static func opened_by(graph: Dictionary, unlocked: Array, earned: Array, records: Dictionary = {}) -> Array:
 	var before: Array = unlocked.filter(func(g): return g not in earned)
 	return graph.get("leagues", {}).keys().filter(func(id):
 		var league: Dictionary = graph.leagues[id]
-		return not league.get("access", []).is_empty() and league_open(league, unlocked) and not league_open(league, before))
+		return not league.get("access", []).is_empty() and league_open(league, unlocked, records) and not league_open(league, before, records))
+
+## The Leagues that reaching `division` in `league_id` opens now: open by their reach
+## route with `records` and not before it (`before`, the League's best Division until
+## now). The lab says so when a run first reaches it.
+static func opened_by_reach(graph: Dictionary, unlocked: Array, records: Dictionary, league_id: String, before: int) -> Array:
+	var earlier := records.duplicate(true)
+	if earlier.has(league_id):
+		earlier[league_id]["best_division"] = before
+	return graph.get("leagues", {}).keys().filter(func(id):
+		var league: Dictionary = graph.leagues[id]
+		return league_id in league.get("access_reach", {}).get("leagues", []) and league_open(league, unlocked, records) and not league_open(league, unlocked, earlier))
+
+## Every League the graph lets a fresh Career play, given the gates met so far: a
+## reach route needs only its Leagues to be playable (each can be played to any
+## Division), so they count as reached.
+static func _played(graph: Dictionary, met: Dictionary) -> Dictionary:
+	var open := {}
+	var grown := true
+	while grown:
+		grown = false
+		for id in graph.leagues:
+			if not open.has(id) and access_met(graph.leagues[id], func(g): return met.has(g), open):
+				open[id] = {"best_division": 8}
+				grown = true
+	return open
+
+static func _whole(value: Variant, low: int, high: int) -> bool:
+	return (value is float or value is int) and float(value) == floorf(float(value)) and int(value) >= low and int(value) <= high
 
 ## "" when the Career may enter the League, else why not.
 static func league_access(graph: Dictionary, career: Dictionary, league_id: String) -> String:
@@ -323,12 +374,20 @@ static func league_access(graph: Dictionary, career: Dictionary, league_id: Stri
 	if league.is_empty():
 		return "unknown League"
 	var unlocked: Array = career.get("unlocked", [])
-	if league_open(league, unlocked):
+	var records: Dictionary = career.get("records", {})
+	if league_open(league, unlocked, records):
 		return ""
 	var missing: Array = league.access.filter(func(g): return g not in unlocked)
 	var names := ", ".join(missing.map(func(g): return graph.gates.get(g, {}).get("name", g)))
 	var needed := access_needed(league)
-	if needed == league.access.size():
-		return "Locked: Needs " + names
-	var held: int = league.access.size() - missing.size()
-	return "Locked: Needs %d %sof: %s" % [needed - held, "more " if held > 0 else "", names]
+	var text := "Locked: Needs " + names
+	if needed < league.access.size():
+		var held: int = league.access.size() - missing.size()
+		text = "Locked: Needs %d %sof: %s" % [needed - held, "more " if held > 0 else "", names]
+	var reach: Dictionary = league.get("access_reach", {})
+	if not reach.is_empty():
+		var done := reached(league, records)
+		var left: Array = reach.leagues.filter(func(id): return id not in done)
+		text += "; or Division %d reached in %d %sof: %s" % [int(reach.division), int(reach.count) - done.size(), "more " if not done.is_empty() else "",
+			", ".join(left.map(func(id): return String(graph.leagues.get(id, {}).get("name", id))))]
+	return text

@@ -4,7 +4,7 @@
   "name": "Foundry League",
   "batch": "E17-L06",
   "status": "authored",
-  "note": "Foundry League spec (E17-L06, W20-2): eight Divisions, opened by any four of the House, Neon, Salvage, Royal and Spectral titles (owner, 2026-12-12; design: \"Heavy, fragile, and explosive interactions with explicit tradeoffs\"). Four rivals recur, as in the House League: Gauge's Pressure Gauge zeroes a frame that banks under a fifth of the boss target, Iron Mae's Heavy Set makes every pin two and a half times as heavy, Glassjaw's Brittle Rack cracks fallen pins into Wood, and Foreman Kole's Blast Doors lets only the ball's own hits add Value. The champion is Iron Mae with Heavy Set plus Pressure Gauge on the Slag Heap (D5). Targets follow E24a's curve and are provisional until E24. Openers keep House Oil; features from Division 2 and bosses from Division 3 play a Foundry lane: the Rolling Mill (a straight ball rides a groove) and the Slag Heap (slag lumps knock a ball aside, a heavier one less), both changing a straight throw (owner, 2026-12-17, D3). Pending until W20-12: no content set, not in the registry. The rivals' first-clear items are chosen in Foundry's item batches (handoffs/E17-L06.md).",
+  "note": "Foundry League spec (E17-L06, W20-2): eight Divisions, opened by any three of the House, Neon, Salvage, Royal and Spectral titles (owner, 2026-12-22, LEAGUE-ACCESS; any four from 2026-12-12; design: \"Heavy, fragile, and explosive interactions with explicit tradeoffs\"). Four rivals recur, as in the House League: Gauge's Pressure Gauge zeroes a frame that banks under a fifth of the boss target, Iron Mae's Heavy Set makes every pin two and a half times as heavy, Glassjaw's Brittle Rack cracks fallen pins into Wood, and Foreman Kole's Blast Doors lets only the ball's own hits add Value. The champion is Iron Mae with Heavy Set plus Pressure Gauge on the Slag Heap (D5). Targets follow E24a's curve and are provisional until E24. Openers keep House Oil; features from Division 2 and bosses from Division 3 play a Foundry lane: the Rolling Mill (a straight ball rides a groove) and the Slag Heap (slag lumps knock a ball aside, a heavier one less), both changing a straight throw (owner, 2026-12-17, D3). Pending until W20-12: no content set, not in the registry. The rivals' first-clear items are chosen in Foundry's item batches (handoffs/E17-L06.md).",
   "access": [
     "gate.house_champion",
     "gate.neon_champion",
@@ -12,7 +12,7 @@
     "gate.royal_champion",
     "gate.spectral_champion"
   ],
-  "access_count": 4,
+  "access_count": 3,
   "rivals_recur": true,
   "lanes": [
     "lane_condition.house_oil",

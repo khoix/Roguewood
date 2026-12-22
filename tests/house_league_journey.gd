@@ -18,6 +18,7 @@ extends "res://tests/charm_c01_journey.gd"
 ##              Tournament Kit, which the menu then offers; a new attempt with it starts
 ##              with four ball cards and $10.
 ## Run with --fixed-fps 60.
+const AccessGraph = preload("res://src/career/unlock_graph.gd") # LEAGUE-ACCESS
 const RivalRules = preload("res://src/rules/rival_rules.gd")
 const Inventory = preload("res://src/rules/run_inventory.gd")
 ## Additions before multipliers (Charms resolve left to right): Trophy Case first.
@@ -88,6 +89,18 @@ func _division(division: int) -> void:
 			await _aim()
 		if division == 8 and m.kind == "opener": # ASTRA-ENDLESS: reaching Division 8 opens the Tour
 			_check(scene._tour_unlocked(), "Entering Division 8 unlocks the Tour before the first throw")
+			# LEAGUE-ACCESS (owner, 2026-12-22): Division 8 in a second of the first three
+			# Leagues opens Royal, and the lab says so while aiming (J22L02 has the House
+			# League's seeded); the first League's says nothing.
+			var note := "Division 8 reached: The Royal League is open."
+			if tag == "J22L02":
+				await _wait_for(func(): return note in lab.toasts.texts(), "the Royal League's notice")
+				_check(lab.status.text.contains(note) and note in lab.toasts.texts() and AccessGraph.league_access(scene.career_graph, scene.career, "league.royal").is_empty(),
+					"the first roll in Neon's Division 8, with the House League's reached, opens Royal and a notice says so (%s)" % str(lab.toasts.texts()))
+				await _capture("j22n_royal_open")
+			elif tag == "J22L01":
+				_check(not lab.status.text.contains(note) and not AccessGraph.league_access(scene.career_graph, scene.career, "league.royal").is_empty(),
+					"the House League's Division 8 alone does not open Royal, and nothing says so")
 		var boss: bool = m.kind == "boss"
 		await _check_stage(division, m) # the Neon journey's waits a frame for the Charm rail
 		if division == 2 and index == 0 and tag == "J22L01":
@@ -290,10 +303,10 @@ func _title() -> void:
 		and not lab.hud.result_body.text.contains("Rule in force"),
 		"UI-40: the sheet has no Kept or Goals, and a bar of rivals defeated (%s, headings %s)" % [str(rivals), str(headings)])
 	# UI-44: what the run opened, as pieces for the award page: the items that join
-	# the pool, and the kit the title opens. KIT-1 (owner, 2026-12-09): the Royal League
-	# needs two of the first three titles, so the House title alone does not open it.
-	_check(["charm.house_special", "charm.wood_grain"].all(func(i): return i in kept_items) and "league:Royal League" not in opened and "kit:Tournament Kit" in opened,
-		"UI-44: the awards will show the unlocked items and the Tournament Kit, not yet the Royal League (%s, %s)" % [str(kept_items), str(opened)])
+	# the pool, the kit the title opens and the League. LEAGUE-ACCESS (owner, 2026-12-22):
+	# "One title ... unlocks Royal", so the House title opens it.
+	_check(["charm.house_special", "charm.wood_grain"].all(func(i): return i in kept_items) and "league:Royal League" in opened and "kit:Tournament Kit" in opened,
+		"UI-44: the awards will show the unlocked items, the Tournament Kit and the Royal League (%s, %s)" % [str(kept_items), str(opened)])
 	# UI-A9-H live (owner, 2026-11-24: enable the celebrations once viable): real
 	# strikes and the champion's defeat play the House manifest's own scenes.
 	var played: Array = lab.alley_screen.played
