@@ -472,6 +472,7 @@ func _ready() -> void:
 	shop_panel.offset_bottom = -12.0
 	shop_panel.offer_pressed.connect(_on_offer)
 	shop_panel.reroll_pressed.connect(_on_reroll)
+	shop_panel.route_pressed.connect(_on_route) # W20-13
 	shop_panel.sell_pressed.connect(_on_sell)
 	shop_panel.continue_pressed.connect(func():
 		var at := Time.get_ticks_usec()
@@ -1847,7 +1848,8 @@ func _open_shop() -> void:
 			_save_career()
 			shop_message += " First clear: " + rival.first_clear.text
 	run.drop_consumed(equipment.exhausted.duplicate())
-	settlement = run.settle_match(int(division.results[-1].frames), RivalRules.frozen(division.rules())) # E18-C34: Charm Freeze
+	settlement = run.settle_match(int(division.results[-1].frames), RivalRules.frozen(division.rules()), division.active.route_bonus()) # E18-C34: Charm Freeze; W20-13: High Stakes
+	division.active.offer_feature_route() # W20-13: before a feature with High Stakes
 	shop.open_visit(run, division.division_number() + (1 if division.division_cleared() else 0))
 	if shop.visit == 1 and content.has("tutorial_offers"):
 		_fix_offers(content.tutorial_offers)
@@ -2353,7 +2355,7 @@ func _finish_buy(index: int, target: String, link_to: int = 0, give_up: String =
 			var said := "Bought %s: it holds the %d-pin and the %d-pin together." if bool(run.item(item_id).get("rivet", false)) else "Bought %s: it reaches from the %d-pin to the %d-pin."
 			shop_message = said % [_names.get(item_id, item_id), position, link_to]
 	if errors.is_empty():
-		_checkpoint("shop") # payment, the item, its link and the sold offer: one transaction
+		_commit_trade() # payment, the item, its link and the sold offer: one transaction
 	_refresh_shop()
 	# PROX-1 (owner, 2026-11-23): Spread fitted to a rack pin asks which neighbour it reaches.
 	# (PLAY-SPREAD: one bought from the shop has its neighbour already, link_to.)
@@ -2635,7 +2637,7 @@ func _finish_smelt(first: String, second: String) -> void:
 		_refresh_shop()
 		return
 	shop_message = "Smelter: The %s and the %s melted down into the %s." % [names[0], names[1], _names.get(result.item_id, result.item_id)]
-	_checkpoint("shop") # both melted and the pour placed: one transaction
+	_commit_trade() # both melted and the pour placed: one transaction
 	_refresh_shop()
 	var place := first.trim_prefix(RunInventory.MOD_REF)
 	if first.begins_with(RunInventory.MOD_REF) and place.begins_with("rack:") and run.reaches(String(result.item_id)):
@@ -2690,7 +2692,7 @@ func _finish_cast(item_id: String, target: String, give_up: String = "") -> void
 	var errors: Array[String] = shop.cast(item_id, target, run, give_up)
 	shop_message = ("Pattern Shop: Cast another %s for $%d.%s" % [_names.get(item_id, item_id), price, fate]) if errors.is_empty() else "Can't cast that: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty():
-		_checkpoint("shop") # paid, cast and placed: one transaction
+		_commit_trade() # paid, cast and placed: one transaction
 	_refresh_shop()
 	if errors.is_empty() and target.begins_with("rack:") and run.reaches(item_id):
 		_ask_link(int(target.get_slice(":", 1))) # a copied Spread or Rivet picks its neighbour
@@ -2707,13 +2709,26 @@ func _workshop_tool(kind: String) -> Dictionary:
 	var can: bool = not shop.castable(run).is_empty() # empty once used this visit
 	return {"text": "Pattern Shop · " + ("Used" if cast_used else ("Copy" if can else "None")), "enabled": can}
 
+## W20-13 (D11): the feature's route, picked in the shop before it.
+func _on_route(high: bool) -> void:
+	if state != "shop" or not _choice.is_empty() or not division.active.choose_feature_route(high):
+		return
+	_checkpoint("shop")
+	_refresh_shop()
+	shop_panel.continue_button.grab_focus()
+
+## A finished trade, saved. Shopping before picking a route is Safe Lane.
+func _commit_trade() -> void:
+	division.active.choose_feature_route(false)
+	_checkpoint("shop")
+
 func _on_reroll() -> void:
 	if state != "shop" or not _choice.is_empty():
 		return
 	var errors: Array[String] = shop.reroll(run)
 	shop_message = "New offers." if errors.is_empty() else "Can't reroll: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty():
-		_checkpoint("shop") # paid and drawn: reloading cannot undo or repeat a reroll
+		_commit_trade() # paid and drawn: reloading cannot undo or repeat a reroll
 	_refresh_shop()
 
 func _on_sell(ref: String) -> void:
@@ -2726,7 +2741,7 @@ func _on_sell(ref: String) -> void:
 	var errors: Array[String] = run.sell(ref)
 	shop_message = ("Sold %s for $%d." % [label, value]) if errors.is_empty() else "Can't sell: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty():
-		_checkpoint("shop")
+		_commit_trade()
 	_refresh_shop()
 	if errors.is_empty() and not sold_mod.is_empty():
 		mod_sold.emit(ref, sold_mod, value)
@@ -2770,7 +2785,7 @@ func _next_match_parts() -> Dictionary:
 	var next: Dictionary = division.upcoming()
 	var lane_id := String(next.match.get("lane_condition", ""))
 	return {"heading": ("Division %d " % int(next.division) if division.division_count() > 1 else "") + String(next.match.name),
-		"target": int(next.match.target), "rival": String(next.rival.get("name", "")) if not next.rival.is_empty() else "",
+		"route": division.active.route_preview(), "target": int(next.match.target), "rival": String(next.rival.get("name", "")) if not next.rival.is_empty() else "",
 		"lane": _lane_text(lane_id) if lane_id.begins_with("lane_condition.") and lane_id != "lane_condition.house_oil" else ""}
 
 func _next_match_short() -> String:
@@ -3022,6 +3037,9 @@ func _refresh_shop_view() -> void:
 	var summary := "Match %d paid: Payout $%d · Interest $%d (on $%d held) · Item income $%d" % [settlement.match, settlement.payout,
 		settlement.interest, settlement.balance_before, settlement.item_income]
 	var notes: Array = []
+	if int(settlement.get("route_bonus", 0)) > 0: # W20-13
+		summary += " · High Stakes: $%d of the payout" % int(settlement.route_bonus)
+		notes.append("High Stakes: $%d of the payout" % int(settlement.route_bonus))
 	if Upgrades.owned(run, "interest_cap"):
 		summary += " · Savings Book: Interest cap $%d" % (Economy.INTEREST_CAP + Upgrades.INTEREST_BONUS)
 		notes.append("Savings Book: Interest cap $%d" % (Economy.INTEREST_CAP + Upgrades.INTEREST_BONUS))
@@ -3423,7 +3441,7 @@ func _refresh_hud() -> void:
 		view.title = "Practice · No unlocks"
 		view.score = ScoreLog._n(shown)
 	else:
-		var index: int = division.spec.matches.find(m) + 1
+		var index: int = division.match_index + 1
 		view.text = "%s %d/3 · Target %d · Score %d · %s" % [m.name, index, division.target(), shown, frames]
 		view.title = "%s %d/3" % [m.name, index]
 		view.short_title = view.title # the roll view's slim bar has no room for the Division or the rival

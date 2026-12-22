@@ -216,7 +216,11 @@
           "target": 2200,
           "lanes": [
             "lane_condition.ghost_line"
-          ]
+          ],
+          "high_stakes": {
+            "target": 7100,
+            "pay": 20
+          }
         },
         {
           "id": "match.spectral_d3_boss",
@@ -384,7 +388,11 @@
           "target": 8500,
           "lanes": [
             "lane_condition.mirror"
-          ]
+          ],
+          "high_stakes": {
+            "target": 16000,
+            "pay": 20
+          }
         },
         {
           "id": "match.spectral_d6_boss",

@@ -1,8 +1,9 @@
 extends RefCounted
 ## E09 Division loop: the fixture spec, match targets and budgets, early victory,
 ## loss, boss victory, practice mode, Clean Sweep banking, reaction precedence and
-## cooldown, and save round trips.
+## cooldown, save round trips, and (W20-13) the feature's route.
 const Division = preload("res://src/rules/division_run.gd")
+const League = preload("res://src/rules/league_run.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
 const Reactions = preload("res://src/presentation/rival_reactions.gd")
 const Contracts = preload("res://src/contracts/contracts.gd")
@@ -19,6 +20,7 @@ static func run() -> Array[String]:
 	_expect(Division.validate_spec(spec, catalogue).is_empty(), "lab Division spec validates: %s" % str(Division.validate_spec(spec, catalogue)), failures)
 	_spec_refusals(spec, catalogue, failures)
 	_flow(spec, failures)
+	_routes(failures)
 	_practice(spec, failures)
 	_marks(spec, failures)
 	_clean_sweep(catalogue, failures)
@@ -38,6 +40,77 @@ static func _spec_refusals(spec: Dictionary, catalogue: Dictionary, failures: Ar
 	bad = spec.duplicate(true)
 	bad.matches.reverse()
 	_expect(not Division.validate_spec(bad, catalogue).is_empty(), "opener, feature, boss order", failures)
+
+## W20-13 (D11): the feature's route. A match's `high_stakes` {target, pay} is the harder
+## game offered after the opener; made-up numbers here, the Leagues' own in league_spec_test.
+static func _routes(failures: Array[String]) -> void:
+	var spec: Dictionary = Contracts.read_json("res://content/leagues/house.json").divisions[2]
+	spec.matches[1].high_stakes = {"target": 5000, "pay": 7}
+	var d = Division.create(spec)
+	d.offer_feature_route()
+	_expect(d.route_preview().is_empty(), "no route before the opener win", failures)
+	d.record_frame(d.target())
+	var old_save: Dictionary = d.to_dict()
+	d.offer_feature_route()
+	var pending: Dictionary = JSON.parse_string(JSON.stringify(d.to_dict()))
+	var restored = Division.from_dict(pending, spec)
+	_expect(restored.route_preview() == {"choice": "pending", "normal": 2200, "high": 5000, "base_pay": 3, "high_pay": 10}, "the pending choice survives a save: %s" % str(restored.route_preview()), failures)
+	_expect(restored.choose_feature_route(true) and not restored.choose_feature_route(false), "the first selection sticks", failures)
+	_expect(restored.route_preview() == {"choice": "high", "normal": 2200, "high": 5000, "base_pay": 3, "high_pay": 10}, "the chosen route still shows both sides", failures)
+	_expect(restored.route_bonus() == 0 and spec.matches[1].target == 2200, "no early bonus or change to another attempt", failures)
+	restored.next_match()
+	var locked: Dictionary = JSON.parse_string(JSON.stringify(restored.to_dict()))
+	_expect(locked.feature_route == {"choice": "high"}, "a save holds the choice alone", failures)
+	var high = Division.from_dict(locked, spec)
+	_expect(high.target() == 5000 and high.route_preview().is_empty(), "the harder target survives a mid-match save", failures)
+	high.record_frame(2200)
+	_expect(not high.match_over() and high.route_bonus() == 0, "a normal clear is short on High Stakes", failures)
+	high.record_frame(2800)
+	_expect(high.route_bonus() == 7 and high.results[-1].target == 5000, "the harder win earns the bonus and records its target", failures)
+	high.next_match()
+	high.record_frame(high.target())
+	_expect(high.route_bonus() == 0 and high.current() == spec.matches[2], "no bonus or change to the boss", failures)
+	locked.feature_route.bonus = 900
+	locked.feature_route.target = 1
+	var loss = Division.from_dict(locked, spec)
+	loss.record_frame(2200)
+	loss.record_frame(0)
+	_expect(loss.outcome == "lost" and loss.route_bonus() == 0, "no bonus on a loss or imported target override", failures)
+	for option in ["safe", "default", "legacy"]:
+		var safe = Division.from_dict(old_save if option == "legacy" else pending, spec)
+		if option == "safe":
+			_expect(safe.choose_feature_route(false) and not safe.choose_feature_route(true), "Safe Lane locks too", failures)
+		safe.next_match()
+		safe.record_frame(2200)
+		_expect(safe.results[-1].won and safe.target() == 2200 and safe.route_bonus() == 0, "%s keeps the original rules" % option, failures)
+		if option == "default":
+			_expect(safe.feature_route == "safe", "playing on without a choice takes Safe Lane", failures)
+	var plain: Dictionary = spec.duplicate(true)
+	plain.matches[1].erase("high_stakes")
+	var none = Division.create(plain)
+	none.record_frame(none.target())
+	none.offer_feature_route()
+	_expect(none.route_preview().is_empty(), "a feature without High Stakes offers no route", failures)
+	var orphan = Division.from_dict(locked, plain)
+	_expect(orphan.target() == 2200 and orphan.route_bonus() == 0, "a saved route the League no longer has plays the normal target", failures)
+	var league = League.create([spec]) # the shop's preview reads the League, the match reads the Division
+	league.record_frame(league.target())
+	league.active.offer_feature_route()
+	_expect(league.upcoming().match.target == 2200, "the shop previews the normal target until a choice", failures)
+	league.active.choose_feature_route(true)
+	_expect(league.upcoming().match.target == 5000 and league.upcoming().boss.target == 2800, "then High Stakes' target, with the boss's unchanged", failures)
+	var practice = Division.create(spec, true)
+	practice.record_frame(4000)
+	practice.record_frame(4000)
+	practice.offer_feature_route()
+	_expect(practice.route_preview().is_empty(), "practice has no route", failures)
+	var catalogue: Dictionary = Contracts.read_json("res://content/catalogue.json")
+	_expect(Division.validate_spec(spec, catalogue).is_empty(), "a feature may carry High Stakes: %s" % str(Division.validate_spec(spec, catalogue)), failures)
+	for broken in [[1, {"target": 2200, "pay": 7}, "a target no harder than the normal one"], [1, {"target": 5000, "pay": 0}, "no extra pay"],
+			[1, {"target": 5000}, "a missing pay"], [1, 5000, "a bare number"], [0, {"target": 5000, "pay": 7}, "an opener"], [2, {"target": 5000, "pay": 7}, "a boss"]]:
+		var bad: Dictionary = plain.duplicate(true)
+		bad.matches[broken[0]].high_stakes = broken[1]
+		_expect(not Division.validate_spec(bad, catalogue).is_empty(), "High Stakes refuses " + broken[2], failures)
 
 static func _flow(spec: Dictionary, failures: Array[String]) -> void:
 	var d = Division.create(spec)

@@ -217,7 +217,11 @@
           "target": 2200,
           "lanes": [
             "lane_condition.slag_heap"
-          ]
+          ],
+          "high_stakes": {
+            "target": 6000,
+            "pay": 20
+          }
         },
         {
           "id": "match.foundry_d3_boss",
@@ -385,7 +389,11 @@
           "target": 8500,
           "lanes": [
             "lane_condition.rolling_mill"
-          ]
+          ],
+          "high_stakes": {
+            "target": 15500,
+            "pay": 20
+          }
         },
         {
           "id": "match.foundry_d6_boss",
