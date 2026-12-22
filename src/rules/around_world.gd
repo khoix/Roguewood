@@ -61,18 +61,16 @@ func settle(after: Dictionary) -> void:
 
 ## No roll cap: a leave target rolls on the same rack until exactly its count
 ## stands; one pin too many down sends the next roll to a fresh rack. At 11–19 the
-## exact leave is then cleared, again in as many rolls as it takes. 10, 20 and the
+## exact leave is then cleared with one roll (owner, 2026-12-21: "you should only
+## get one roll for the spare conversion. Failure means re-rack."). 10, 20 and the
 ## bulls are strikes, one ball on a fresh rack.
 func _record(count: int) -> void:
 	trace += COUNTS[count]
 	pending_pins = 0
 	var hit := false
-	if converting:
+	var was_converting := converting
+	if converting: # owner, 2026-12-21: "only get one roll for the spare conversion"
 		hit = count == 0
-		if not hit:
-			pending_pins = count
-			feedback = "Clear %d more" % count
-			return
 	elif target == 10 or target >= 20:
 		hit = count == 0
 		if target == 21: closing_attempts += 1
@@ -87,7 +85,7 @@ func _record(count: int) -> void:
 			converting = true
 			pending_pins = count
 			conversions += 1
-			feedback = "Right leave · Clear them"
+			feedback = "Right leave · One roll to clear"
 			return
 	converting = false
 	if hit:
@@ -101,6 +99,7 @@ func _record(count: int) -> void:
 		streak = 0
 		var strike := target == 10 or target >= 20
 		feedback = "%d standing · Try again" % count if strike else "Too many down · Fresh rack"
+		if was_converting: feedback = "Spare missed · Fresh rack"
 		if target >= 21:
 			target = 21
 			feedback = "Miss · Bulls reset"
