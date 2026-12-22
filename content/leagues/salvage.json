@@ -211,7 +211,11 @@
           "target": 2200,
           "lanes": [
             "lane_condition.warped_boards"
-          ]
+          ],
+          "high_stakes": {
+            "target": 7300,
+            "pay": 10
+          }
         },
         {
           "id": "match.salvage_d3_boss",

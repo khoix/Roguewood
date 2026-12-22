@@ -103,13 +103,13 @@ JOURNEYS = {
     "J03C09": ("res://tests/house_c09_journey.gd", "ROGUEWOOD_J03C09_OK", "artifacts/e18-c09", ("c09_shop", "c09_rally", "c09_pickup"), 900, ["--fixed-fps", "60"]),
     "J03C10": ("res://tests/house_c10_journey.gd", "ROGUEWOOD_J03C10_OK", "artifacts/e18-c10", ("c10_shop", "c10_strike", "c10_spare", "c10_open", "c10_jar"), 900, ["--fixed-fps", "60"]),
     "J03C11": ("res://tests/house_c11_journey.gd", "ROGUEWOOD_J03C11_OK", "artifacts/e18-c11", ("c11_shop", "c11_called_shot", "c11_double_take", "c11_spare", "c11_lucky_seven"), 900, ["--fixed-fps", "60"]),
-    "J22L01": ("res://tests/house_league_journey.gd", "ROGUEWOOD_J22L01_OK", "artifacts/e22-l01", ("j22_champion", "j22_title", "j22_awards_kept", "j22_awards_kept_end", "j22_tournament"), 1800, ["--fixed-fps", "60"]),
-    "J22L02": ("res://tests/neon_league_journey.gd", "ROGUEWOOD_J22L02_OK", "artifacts/e22-l02", ("j22n_champion", "j22n_title", "j22n_attempt2"), 1800, ["--fixed-fps", "60"]),
-    "J22L03": ("res://tests/salvage_league_journey.gd", "ROGUEWOOD_J22L03_OK", "artifacts/e22-l03", ("j22s_d2_grit", "j22s_d3_warped_boards", "j22s_champion", "j22s_title", "j22s_attempt2"), 1800, ["--fixed-fps", "60"]),
+    "J22L01": ("res://tests/house_league_journey.gd", "ROGUEWOOD_J22L01_OK", "artifacts/e22-l01", ("j22_routes", "j22_routes_landscape", "j22_high_stakes", "j22_route_payout", "j22_champion", "j22_title", "j22_awards_kept", "j22_awards_kept_end", "j22_tournament"), 1800, ["--fixed-fps", "60"]),
+    "J22L02": ("res://tests/neon_league_journey.gd", "ROGUEWOOD_J22L02_OK", "artifacts/e22-l02", ("j22_routes", "j22_routes_landscape", "j22n_champion", "j22n_title", "j22n_attempt2"), 1800, ["--fixed-fps", "60"]),
+    "J22L03": ("res://tests/salvage_league_journey.gd", "ROGUEWOOD_J22L03_OK", "artifacts/e22-l03", ("j22s_d2_grit", "j22s_d3_warped_boards", "j22_routes", "j22_routes_landscape", "j22s_champion", "j22s_title", "j22s_attempt2"), 1800, ["--fixed-fps", "60"]),
     # E22-L04: the full Royal League, opened by the House title (KIT-FIX on its board).
-    "J22L04": ("res://tests/royal_league_journey.gd", "ROGUEWOOD_J22L04_OK", "artifacts/e22-l04", ("j22r_locked", "j22r_board", "j22r_lord_tally", "j22r_d2_inlay", "j22r_d3_crowned", "j22r_champion", "j22r_title", "j22r_attempt2"), 1800, ["--fixed-fps", "60"]),
-    "J22L05": ("res://tests/spectral_league_journey.gd", "ROGUEWOOD_J22L05_OK", "artifacts/e22-l05", ("j22s_locked", "j22s_board", "j22s_hush", "j22s_d2_mirror", "j22s_d3_ghost_line", "j22s_champion", "j22s_title", "j22s_attempt2"), 1800, ["--fixed-fps", "60"]),
-    "J22L06": ("res://tests/foundry_league_journey.gd", "ROGUEWOOD_J22L06_OK", "artifacts/e22-l06", ("j22f_locked", "j22f_board", "j22f_gauge", "j22f_d2_rolling_mill", "j22f_d3_slag_heap", "j22f_kole", "j22f_champion", "j22f_title", "j22f_attempt2"), 1800, ["--fixed-fps", "60"]),
+    "J22L04": ("res://tests/royal_league_journey.gd", "ROGUEWOOD_J22L04_OK", "artifacts/e22-l04", ("j22r_locked", "j22r_board", "j22r_lord_tally", "j22r_d2_inlay", "j22r_d3_crowned", "j22_routes", "j22_routes_landscape", "j22r_champion", "j22r_title", "j22r_attempt2"), 1800, ["--fixed-fps", "60"]),
+    "J22L05": ("res://tests/spectral_league_journey.gd", "ROGUEWOOD_J22L05_OK", "artifacts/e22-l05", ("j22s_locked", "j22s_board", "j22s_hush", "j22s_d2_mirror", "j22s_d3_ghost_line", "j22_routes", "j22_routes_landscape", "j22s_champion", "j22s_title", "j22s_attempt2"), 1800, ["--fixed-fps", "60"]),
+    "J22L06": ("res://tests/foundry_league_journey.gd", "ROGUEWOOD_J22L06_OK", "artifacts/e22-l06", ("j22f_locked", "j22f_board", "j22f_gauge", "j22f_d2_rolling_mill", "j22f_d3_slag_heap", "j22_routes", "j22_routes_landscape", "j22f_kole", "j22f_champion", "j22f_title", "j22f_attempt2"), 1800, ["--fixed-fps", "60"]),
     "J03C04": ("res://tests/mods_c04_journey.gd", "ROGUEWOOD_J03C04_OK", "artifacts/e18-c04", ("c04_shop", "c04_strike", "c04_open"), 900, ["--fixed-fps", "60"]),
     "J03C03": ("res://tests/crown_c03_journey.gd", "ROGUEWOOD_J03C03_OK", "artifacts/e18-c03", ("c03_split", "c03_strike"), 600, ["--fixed-fps", "60"]),
     "J03C01": ("res://tests/charm_c01_journey.gd", "ROGUEWOOD_J03C01_OK", "artifacts/e18-c01", ("c01_strike", "c01_streak", "c01_spare", "c01_open"), 600, ["--fixed-fps", "60"]),
@@ -939,6 +939,7 @@ def _dispatch(args):
             # W19-12b: a committed build plays builds.runs seeds (60 cannot tell 0.02 from 0.075).
             runs = builds.get("runs", budgets["runs"]) if len(only) == 1 and only[0] in builds_for(league, kit, profile) else budgets["runs"]
             run([exe, "--headless", "--path", str(ROOT), "--script", "res://tools/slice_strategies.gd", "--", "--runs=%d" % runs,
+                 "--route=think", # W20-13: players judge Division 3's route, the random buyer flips a coin
                  "--content=" + league, "--profile=" + profile, "--only=" + ",".join(only), "--out=" + str(report),
                  *(["--kit=" + kit] if kit else [])],
                 "ROGUEWOOD_SLICE_SIM_OK", artifact_dir / (stem + ".log"), timeout=3600)

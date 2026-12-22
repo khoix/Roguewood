@@ -32,6 +32,16 @@ static func run() -> Array[String]:
 	_expect(house.divisions[7].matches[2].rival == "rival.custodian_champion" and house.divisions.map(func(d): return d.matches.map(func(m): return int(m.target))) == curve
 		and house.divisions.map(func(d): return int(d.matches[2].target)) == [600, 1500, 2800, 4500, 7000, 10000, 13500, 18000],
 		"eight Divisions on E24a's target curve; Division 8 is the championship", failures)
+	# W20-13 (D11): High Stakes is Division 3's feature alone, in every League, with E24a.json's
+	# target for that League and the one extra pay.
+	var stakes: Dictionary = balance.get("high_stakes", {})
+	for league_id in balance.leagues:
+		var found := []
+		for d in specs.filter(func(s): return s.data.id == league_id)[0].data.divisions:
+			for m in d.matches.filter(func(m): return m.has("high_stakes")):
+				found.append([int(d.division), m.kind, int(m.high_stakes.target), int(m.high_stakes.pay)])
+		_expect(not stakes.is_empty() and found == [[int(stakes.division), "feature", int(stakes.targets[league_id]), int(stakes.pay)]],
+			"%s offers High Stakes as the balance file sets it: %s" % [league_id, str(found)], failures)
 	_roster_refusals(roster, ahead, failures)
 	_spec_refusals(house, roster, ahead, failures)
 	_counters(catalogue, failures)

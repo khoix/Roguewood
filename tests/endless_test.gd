@@ -16,6 +16,9 @@ static func run() -> Array[String]:
 	if choices[0].targets!=[150,225,350] or choices[1].targets!=[188,282,438] or choices[0].league!=choices[1].league:
 		errors.append("First leg and premium")
 	if choices!=Tour.offers(old,0) or old.leg!=0: errors.append("Preview consumes a draw")
+	for league in opened: # W20-13: a leg built on a League's Division 3 keeps the Tour's own routes
+		var third: Dictionary = choices[0].merged({"leg":3,"league":league},true)
+		if Tour.spec(third).matches.any(func(m): return m.has("high_stakes")): errors.append("%s's leg 3 carries the League's High Stakes"%league)
 	if Tour.requirement(9,18000,40000).base!=30000: errors.append("Adaptive build pressure")
 	if Tour.requirement(44,0,0).base<1400000000: errors.append("Floor past one billion")
 	var shot := {"launch":{"roll_index":1,"spin":-0.25,"power":0.75},"roll_result":{"fallen_positions":[3,6]}}

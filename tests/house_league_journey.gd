@@ -12,6 +12,9 @@ extends "res://tests/charm_c01_journey.gd"
 ##              boss on its lane with that lane's surface, the Championship stage for
 ##              the final boss, and the music loop; every bank equals an independent
 ##              resolution under the rules in force (House Pins scores the rack as Wood);
+##   route:     W20-13: the shop after Division 3's opener offers Safe Lane or High Stakes;
+##              High Stakes raises the feature's target through a resume, adds its pay to
+##              the feature's payout once, and shopping first would have been Safe Lane;
 ##   save:      the attempt is left and resumed in Division 5's opener shop;
 ##   title:     the League victory banks the title, the first clears of The Proprietor
 ##              and Old Lou (House Special and Wood Grain join the pool) and the
@@ -111,6 +114,18 @@ func _division(division: int) -> void:
 		if division == 8 and boss:
 			return
 		await _to_shop("Division %d %s" % [division, m.kind])
+		var stakes: Dictionary = lab.division.spec.matches[1].get("high_stakes", {})
+		if division == 3 and index == 0:
+			await _high_stakes(stakes)
+		elif division == 3 and index == 1 and tag == "J22L01":
+			_check(lab.division.results[-1].target == int(stakes.target) and lab.settlement.route_bonus == int(stakes.pay)
+				and lab.settlement.payout == 3 + int(stakes.pay) + 2 - int(lab.division.results[-1].frames), "High Stakes adds its pay to the feature's payout, once")
+			_check(lab.hud.info.text.contains("Feature 2/3 · Target %d" % int(stakes.target)), "the HUD names the feature with High Stakes' target (%s)" % lab.hud.info.text)
+			_check(lab.shop_panel.summary.text.contains("High Stakes: $%d of the payout" % int(stakes.pay)) and lab.shop_panel.next_box.find_child("HighRoute", true, false) == null,
+				"the slip names High Stakes' pay, and the boss has no route")
+			await _tap(lab.shop_panel.details_button)
+			await _both_ways("j22_route_payout")
+			await _tap(lab.shop_panel.details_button)
 		if division == 5 and index == 0:
 			await _save_and_resume()
 		await _leave_shop()
@@ -264,7 +279,44 @@ func _seat_build() -> void:
 		lab.run.rack[position] = Inventory._entry("pin.ruby", 0)
 	print("%s fixture: seated %s and a Ruby rack through the inventory API" % [tag, str(BUILD)])
 
+## W20-13: the route's two buttons, then High Stakes (the House journey) or Safe Lane by
+## rerolling first (the other Leagues'), kept through a resume.
+func _high_stakes(stakes: Dictionary) -> void:
+	var box: Control = lab.shop_panel.next_box
+	var safe: Button = box.find_child("SafeRoute", true, false)
+	var high: Button = box.find_child("HighRoute", true, false)
+	_check(safe != null and high != null and safe.text == "Safe Lane\nTarget 2200 · $3 base" and high.text == "High Stakes\nTarget %d · $%d base" % [int(stakes.target), 3 + int(stakes.pay)],
+		"%s: the shop offers both routes with their targets and pay (%s)" % [tag, "none" if high == null else high.text])
+	if high == null:
+		return
+	await _both_ways("j22_routes")
+	if tag != "J22L01":
+		await _tap(lab.shop_panel.reroll_button)
+		_check(lab.division.active.feature_route == "safe" and lab.division.upcoming().match.target == 2200 and box.find_child("HighRoute", true, false) == null,
+			"%s: shopping before a pick takes Safe Lane" % tag)
+		return
+	var money: int = lab.run.money
+	await _tap(box.find_child("HighRoute", true, false)) # turning the phone rebuilt the buttons
+	await _wait_for(func(): return lab.division.upcoming().match.target == int(stakes.target), "High Stakes raises the next target")
+	_check(lab.run.money == money and box.find_child("SafeRoute", true, false) == null and box.find_child("NextRoute", true, false) != null, "the pick pays nothing yet, and the Next line names it")
+	await _both_ways("j22_high_stakes")
+	await _resume_shop(3)
+	_check(lab.division.upcoming().match.target == int(stakes.target) and lab.shop_panel.next_box.find_child("SafeRoute", true, false) == null,
+		"a resume keeps High Stakes")
+
+func _both_ways(shot: String) -> void:
+	for i in 32: await process_frame # the offer cards settle
+	await _capture(shot)
+	root.size = Vector2i(1280, 720)
+	for i in 12: await process_frame
+	await _capture(shot + "_landscape")
+	root.size = PORTRAIT
+	for i in 12: await process_frame
+
 func _save_and_resume() -> void:
+	await _resume_shop(5)
+
+func _resume_shop(division: int) -> void:
 	var money: int = lab.run.money
 	await _focus_accept(scene.back)
 	# UI-46 (owner, 2026-11-23): leaving mid-run from the menu has no slow fade; only
@@ -272,11 +324,11 @@ func _save_and_resume() -> void:
 	_check(not scene.transition_playing() and not scene.exiting and scene.screen == "menu", "UI-46: the menu's Clubhouse goes there at once, without the fade")
 	await _wait_for(func(): return scene.screen == "menu" and scene.continue_button.visible and scene.continue_button.has_focus(), "Continue Attempt offered")
 	await _action("ui_accept")
-	await _wait_for(func(): return scene.lab != null and scene.lab.state == "shop", "the attempt resumes in Division 5's shop")
+	await _wait_for(func(): return scene.lab != null and scene.lab.state == "shop", "the attempt resumes in Division %d's shop" % division)
 	lab = scene.lab
 	lab.trial_log_path = ""
-	_check(lab.division.division_number() == 5 and lab.run.money == money and lab.run.charms.size() == BUILD.size() and _resumed_ok(),
-		"the resumed attempt is in Division 5 with its build and theme")
+	_check(lab.division.division_number() == division and lab.run.money == money and lab.run.charms.size() == BUILD.size() and _resumed_ok(),
+		"the resumed attempt is in Division %d with its build and theme" % division)
 
 func _title() -> void:
 	_check(lab.division.outcome == "won" and lab.next_rack.text == "Division Result", "the House champion is beaten: the League is won")

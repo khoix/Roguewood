@@ -211,7 +211,11 @@
           "target": 2200,
           "lanes": [
             "lane_condition.two_tone"
-          ]
+          ],
+          "high_stakes": {
+            "target": 6300,
+            "pay": 10
+          }
         },
         {
           "id": "match.neon_d3_boss",

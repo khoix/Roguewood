@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""E24a: writes a balance version's target curve into every League spec it names.
+"""E24a: writes a balance version's target curve, and (W20-13) High Stakes' target for
+each League and its pay, into every League spec it names.
 
 Usage: python3 tools/apply_balance.py [content/balance/E24a.json] [--check]
---check reports any League whose targets differ and exits 1 (qa.py content runs the
+--check reports any League that differs and exits 1 (qa.py content runs the
 same comparison in league_spec_test). Prices live in content/catalogue.json; the
 balance file records them for the history only.
 """
@@ -14,23 +15,25 @@ def main():
     path = ROOT / (args[0] if args else "content/balance/E24a.json")
     balance = json.loads(path.read_text())
     curve = balance["targets"]
+    stakes = balance["high_stakes"]
     bad = []
     for league in balance["leagues"]:
         spec_path = ROOT / "content/leagues" / (league.split(".", 1)[1] + ".json")
         raw = spec_path.read_text()
         spec = json.loads(raw)
-        current = [[m["target"] for m in d["matches"]] for d in spec["divisions"]]
-        if current == curve:
+        for d, row in zip(spec["divisions"], curve):
+            for m, target in zip(d["matches"], row):
+                m["target"] = int(target)
+                m.pop("high_stakes", None)
+        spec["divisions"][stakes["division"] - 1]["matches"][1]["high_stakes"] = {"target": stakes["targets"][league], "pay": stakes["pay"]}
+        if spec == json.loads(raw):
             continue
         if "--check" in sys.argv:
             bad.append(league)
             continue
-        for d, row in zip(spec["divisions"], curve):
-            for m, target in zip(d["matches"], row):
-                m["target"] = int(target)
         spec_path.write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n")
-        print("targets set:", league)
+        print("balance set:", league)
     if bad:
-        print("targets differ from %s: %s" % (path.name, ", ".join(bad)))
+        print("differs from %s: %s" % (path.name, ", ".join(bad)))
         sys.exit(1)
 main()

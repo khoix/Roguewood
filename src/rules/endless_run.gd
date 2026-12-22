@@ -133,6 +133,7 @@ static func spec(card: Dictionary) -> Dictionary:
 	for i in 3:
 		var m: Dictionary = d.matches[i]
 		m.target = int(card.targets[i])
+		m.erase("high_stakes") # W20-13: the Leagues' route; the Tour has its own
 		if i==0: m.lane_condition = "lane_condition.house_oil"
 		if i==1:
 			var lanes: Array = []

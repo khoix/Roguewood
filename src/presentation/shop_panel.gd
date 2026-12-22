@@ -30,6 +30,7 @@ signal charm_reordered(from_slot: int, to_slot: int) # UI-32: 1-based Charm slot
 signal pins_opened(tile_name: String) # the slip's pins were tapped: "Pin_3", "Reserve_1" or ""
 signal smelt_pressed # W20-9: the Smelter
 signal cast_pressed # W20-9: the Pattern Shop
+signal route_pressed(high: bool) # W20-13: Safe Lane or High Stakes
 
 var title: Label
 var summary: Label
@@ -1429,6 +1430,9 @@ func _chip(parent: Control, text: String) -> void:
 ## under the name. With only a target, its pill ends the one line.
 func _show_next(next: Dictionary) -> void:
 	for child in next_box.get_children(): child.free()
+	# W20-13: while a route is on offer nothing has sold, so SOLD's room goes to the choice.
+	var route: Dictionary = next.get("route", {})
+	_main.get_node("TabRoom").visible = route.get("choice", "") != "pending"
 	next_box.visible = not next.is_empty()
 	preview_short.visible = next.is_empty()
 	if next.is_empty(): return
@@ -1459,10 +1463,15 @@ func _show_next(next: Dictionary) -> void:
 		TourBoard.targets(lines,next.tour)
 		TourBoard.seals(lines,next.tour)
 		return
+	if route.get("choice", "") == "pending":
+		style.content_margin_bottom = 10
+		if not lane.is_empty(): _next_chip(head, lane, UiTheme.SEA_GLASS)
+		_route_choices(lines, route)
+		return
 	if not rival.is_empty():
 		_ink(head, "Dot", "·", 21, Color(UiTheme.IVORY, 0.4))
 		_ink(head, "NextRival", rival, 21, UiTheme.SEA_GLASS)
-	if rival.is_empty() and lane.is_empty():
+	if rival.is_empty() and lane.is_empty() and route.is_empty():
 		if not target.is_empty(): _next_chip(head, target, TARGET_INK)
 		return
 	style.content_margin_bottom = 10
@@ -1476,11 +1485,25 @@ func _show_next(next: Dictionary) -> void:
 	chips.add_theme_constant_override("v_separation", 6)
 	indent.add_child(chips)
 	if not target.is_empty(): _next_chip(chips, target, TARGET_INK)
+	if not route.is_empty(): _next_chip(chips, "High Stakes · $%d base" % int(route.high_pay) if route.choice == "high" else "Safe Lane", UiTheme.SEA_GLASS).name = "NextRoute"
 	if not lane.is_empty(): _next_chip(chips, lane, UiTheme.SEA_GLASS)
+
+## W20-13 (D11): Safe Lane and High Stakes, side by side.
+func _route_choices(parent: Control, route: Dictionary) -> void:
+	_ink(parent, "RouteHint", "Pick one. Shopping first takes Safe Lane.", 17, UiTheme.SEA_GLASS).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	parent.add_child(row)
+	for high in [false, true]:
+		var button := _button(row, "HighRoute" if high else "SafeRoute", route_pressed.emit.bind(high), CONNECT_DEFERRED) # the pick rebuilds this row
+		button.custom_minimum_size = Vector2(0, 68)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 18)
+		button.text = "%s\nTarget %d · $%d base" % (["High Stakes", int(route.high), int(route.high_pay)] if high else ["Safe Lane", int(route.normal), int(route.base_pay)])
 
 const TARGET_INK := Color(1.0, 0.85, 0.35)
 
-func _next_chip(parent: Control, text: String, color: Color) -> void:
+func _next_chip(parent: Control, text: String, color: Color) -> PanelContainer:
 	var chip := PanelContainer.new()
 	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var style := StyleBoxFlat.new()
@@ -1495,3 +1518,4 @@ func _next_chip(parent: Control, text: String, color: Color) -> void:
 	chip.add_theme_stylebox_override("panel", style)
 	parent.add_child(chip)
 	_ink(chip, "Text", text, 17, color)
+	return chip

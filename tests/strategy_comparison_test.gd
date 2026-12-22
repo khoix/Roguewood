@@ -70,6 +70,31 @@ static func run() -> Array[String]:
 	career.unlocked = ["gate.house_champion", "gate.neon_champion", "gate.royal_champion"]
 	var ready := Sim.career_gates(JSON.stringify(data), "spectral", "kit.tournament")
 	if ready.get("gates", []) != career.unlocked: failures.append("Career cannot carry an earned kit into an unlocked League")
+	_routes(failures)
 	Sim.profile = previous_profile
 	Sim.FIRST_SEED = previous_seed
 	return failures
+
+## W20-13: the simulated players' route. A judging player takes High Stakes when the opener's
+## points a frame, over a whole match, reach its target.
+static func _routes(failures: Array[String]) -> void:
+	var previous := Sim.ROUTE
+	var spec: Dictionary = Sim.ContentSet.load_set("house").divisions[2]
+	var target := int(spec.matches[1].high_stakes.target)
+	for case in [["think", [target / 2], true], ["think", [target / 2 - 1], false], ["think", [target / 2, 0], true], ["think", [1699, target / 2], false],
+			["safe", [target], false], ["high", [1700], true]]:
+		var league = Sim.League.create([spec])
+		for banked in case[1]:
+			if not league.match_over(): league.record_frame(banked)
+		if Sim._route_high({}, league, 1, "smart"): failures.append("A route before one is offered")
+		league.active.offer_feature_route()
+		Sim.ROUTE = case[0]
+		if Sim._route_high({}, league, 1, "smart") != case[2]: failures.append("Route %s after an opener of %s" % [case[0], str(case[1])])
+	Sim.ROUTE = "think"
+	var coins := range(40).map(func(seed_value):
+		var league = Sim.League.create([spec])
+		league.record_frame(1700)
+		league.active.offer_feature_route()
+		return Sim._route_high({"random": true}, league, seed_value, "random_buyer"))
+	if coins.count(true) < 10 or coins.count(true) > 30: failures.append("The random buyer's coin is not fair: %d of 40" % coins.count(true))
+	Sim.ROUTE = previous

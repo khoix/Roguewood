@@ -45,6 +45,18 @@
       18000
     ]
   ],
+  "high_stakes": {
+    "division": 3,
+    "pay": 10,
+    "targets": {
+      "league.house": 7300,
+      "league.neon": 6300,
+      "league.salvage": 7300,
+      "league.royal": 7600,
+      "league.spectral": 6700,
+      "league.foundry": 5900
+    }
+  },
   "previous_targets": [
     [
       300,

@@ -192,7 +192,11 @@
           "id": "match.house_d3_feature",
           "kind": "feature",
           "name": "Feature",
-          "target": 2200
+          "target": 2200,
+          "high_stakes": {
+            "target": 7300,
+            "pay": 10
+          }
         },
         {
           "id": "match.house_d3_boss",

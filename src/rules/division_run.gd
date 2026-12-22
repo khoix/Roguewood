@@ -8,6 +8,7 @@ extends RefCounted
 ## the schedule never ends. Pure and JSON-serializable for saves (E10).
 const SCHEMA_VERSION := 1
 const KINDS := ["opener", "feature", "boss"]
+const Economy = preload("res://src/rules/economy.gd")
 
 var spec: Dictionary = {}
 var practice := false
@@ -18,6 +19,7 @@ var match_marks: Array = [] # the current match's frame marks so far (UI-64)
 var match_points: Array = [] # and each marked frame's banked points (W19-13: the slip's frame boxes)
 var results: Array = [] # {id, kind, target, score, frames, won, marks}
 var outcome := "" # "", "won" (boss defeated) or "lost"
+var feature_route := "" # W20-13: the feature's route: "" (none), "pending" (on offer), "safe" or "high"
 var started := 1 # matches started so far
 
 static func create(division_spec: Dictionary, practice_mode: bool = false) -> RefCounted:
@@ -56,6 +58,10 @@ static func validate_spec(data: Variant, catalogue: Dictionary) -> Array[String]
 			errors.append("the boss match needs a known rival")
 		if m.get("kind", "") != "boss" and m.has("rival"):
 			errors.append("only the boss has a rival")
+		if m.has("high_stakes"): # W20-13
+			var high: Variant = m.high_stakes
+			if m.get("kind", "") != "feature" or not high is Dictionary or int(high.get("target", 0)) <= target or int(high.get("pay", 0)) < 1:
+				errors.append("high_stakes is a feature's {target above its own, pay above 0}: %s" % m.get("id", "?"))
 	return errors
 
 static func _item(catalogue: Dictionary, item_id: String) -> Dictionary:
@@ -72,7 +78,12 @@ func frames_per_match() -> int:
 func current() -> Dictionary:
 	if practice:
 		return {"id": "match.practice", "kind": "practice", "name": "Practice", "target": 0}
-	return spec.matches[match_index]
+	return match_at(match_index)
+
+## A match of the schedule as it plays: the feature with High Stakes' target once chosen.
+func match_at(index: int) -> Dictionary:
+	var m: Dictionary = spec.matches[index]
+	return m.merged({"target": int(m.high_stakes.target)}, true) if index == 1 and feature_route == "high" else m
 
 func target() -> int:
 	return int(current().target)
@@ -141,6 +152,36 @@ func record_frame(banked: int, mark: String = "") -> Dictionary:
 func is_finished() -> bool:
 	return outcome != ""
 
+## W20-13 (D11, from Astra's P2): after the opener, the shop offers a feature with
+## `high_stakes` {target, pay} as Safe Lane (as it is) or High Stakes (that target, and
+## that much more pay on a win). Saves from before it keep the standard schedule.
+func offer_feature_route() -> void:
+	if practice or match_index != 0 or not match_over() or is_finished() or feature_route != "" or _high_stakes().is_empty():
+		return
+	feature_route = "pending"
+
+func _high_stakes() -> Dictionary:
+	return spec.matches[1].get("high_stakes", {})
+
+## The route for the shop before the feature, both sides of it: {choice, normal, high,
+## base_pay, high_pay}; {} with none.
+func route_preview() -> Dictionary:
+	if feature_route == "" or match_index != 0:
+		return {}
+	return {"choice": feature_route, "normal": int(spec.matches[1].target), "high": int(_high_stakes().target),
+		"base_pay": Economy.MATCH_PAYOUT, "high_pay": Economy.MATCH_PAYOUT + int(_high_stakes().pay)}
+
+## The first choice sticks. Buying, selling, rerolling or playing on chooses Safe Lane.
+func choose_feature_route(high: bool) -> bool:
+	if match_index != 0 or feature_route != "pending":
+		return false
+	feature_route = "high" if high else "safe"
+	return true
+
+## High Stakes' extra pay, once the feature is won; 0 otherwise.
+func route_bonus() -> int:
+	return int(_high_stakes().pay) if feature_route == "high" and match_index == 1 and match_over() and results[-1].won else 0
+
 ## W20-23: a practice match ends before its last frame (a Pattern Recognition try
 ## solved or broken early); its frames so far are its result. Refused outside practice.
 func end_match() -> Array[String]:
@@ -162,6 +203,7 @@ func next_match() -> Array[String]:
 	if not errors.is_empty():
 		return errors
 	if not practice:
+		choose_feature_route(false) # W20-13: playing on without a choice is Safe Lane
 		match_index += 1
 	started += 1
 	match_score = 0
@@ -171,8 +213,11 @@ func next_match() -> Array[String]:
 	return errors
 
 func to_dict() -> Dictionary:
-	return {"schema_version": SCHEMA_VERSION, "practice": practice, "match_index": match_index, "match_score": match_score,
+	var data := {"schema_version": SCHEMA_VERSION, "practice": practice, "match_index": match_index, "match_score": match_score,
 		"frames_played": frames_played, "match_marks": match_marks.duplicate(), "match_points": match_points.duplicate(), "results": results.duplicate(true), "outcome": outcome, "started": started}
+	if feature_route != "":
+		data.feature_route = {"choice": feature_route} # W20-13: the target and pay stay the schedule's
+	return data
 
 static func from_dict(data: Dictionary, division_spec: Dictionary) -> RefCounted:
 	var run = create(division_spec, bool(data.practice))
@@ -185,4 +230,7 @@ static func from_dict(data: Dictionary, division_spec: Dictionary) -> RefCounted
 		"marks": Array(r.get("marks", [])).map(func(m): return String(m))})
 	run.outcome = data.outcome
 	run.started = int(data.started)
+	var route: Variant = data.get("feature_route") # W20-13
+	if route is Dictionary and route.get("choice") in ["pending", "safe", "high"] and not run.practice and not run._high_stakes().is_empty():
+		run.feature_route = String(route.choice)
 	return run

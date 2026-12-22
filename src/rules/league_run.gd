@@ -166,7 +166,7 @@ func upcoming() -> Dictionary:
 		number += 1
 	if spec_next.is_empty() or m_index >= spec_next.matches.size():
 		return {}
-	var m: Dictionary = spec_next.matches[m_index]
+	var m: Dictionary = spec_next.matches[m_index] if division_cleared() else active.match_at(m_index) # W20-13: on High Stakes, its target
 	var boss_match: Dictionary = spec_next.matches.filter(func(x): return x.kind == "boss")[0]
 	var find := func(match_dict: Dictionary) -> Dictionary:
 		for r in spec_next.get("rivals", []):

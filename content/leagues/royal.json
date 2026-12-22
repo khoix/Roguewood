@@ -224,7 +224,11 @@
           "target": 2200,
           "lanes": [
             "lane_condition.crowned"
-          ]
+          ],
+          "high_stakes": {
+            "target": 7600,
+            "pay": 10
+          }
         },
         {
           "id": "match.royal_d3_boss",
