@@ -53,20 +53,14 @@ static func _inventory(cat: Dictionary, failures: Array[String]) -> void:
 	_expect(not inv.can_sell("rack:1") and not inv.sell("rack:1").is_empty() and inv.money == 6, "rack pins cannot be sold empty", failures)
 	_expect(inv.owned_count("ball.lab_value") == 2 and inv.copy_limit("ball.lab_value") == 2 and inv.copy_limit("pin.wood") == 12, "copy limits per identity", failures)
 	_expect(inv.sell("card:card-1").is_empty() and inv.money == 8 and not inv.cards.has("card-1"), "a free starter card sells for its base value", failures)
-	# Pins: a free reserve takes the displaced pin; full reserves turn placement into a sale.
+	# Pins: plain Wood makes way; any other displaced pin takes a free reserve (PIN-KEEP).
 	var options: Array = inv.placements("pin.lab_gold")
-	_expect(options.size() == 12 and options[0].moves_to == "reserve:1" and options[0].replaces.is_empty(), "a new pin can displace a rack pin into a free reserve", failures)
+	_expect(options.size() == 12 and options[0].moves_to.is_empty() and options[0].replaces.is_empty() and options[0].sale == 0, "a new pin takes a plain Wood's spot for nothing", failures)
 	_expect(inv.pay(4, "purchase", "pin.lab_gold").is_empty() and inv.place("pin.lab_gold", 4, "rack:1").is_empty(), "place a pin", failures)
-	_expect(inv.rack[1].item_id == "pin.lab_gold" and inv.reserves[0].item_id == "pin.wood", "displaced Wood waits in reserve", failures)
-	inv.reserves[1] = Inventory._entry("pin.wood", 0)
-	var full: Array = inv.placements("pin.lab_gold")
-	_expect(full.all(func(o): return not o.replaces.is_empty() and o.sale >= 0), "with reserves full every pin placement is an explicit replacement", failures)
-	var before: int = inv.money
+	_expect(inv.rack[1].item_id == "pin.lab_gold" and inv.reserves == [null, null], "the displaced Wood holds no reserve slot", failures)
 	inv.place("pin.lab_gold", 4, "rack:2")
-	_expect(inv.money == before + 1 and inv.rack[2].item_id == "pin.lab_gold", "replacing a Wood pin sells it for $1", failures)
-	_expect(inv.swap_pins("rack:1", "reserve:1").is_empty() and inv.rack[1].item_id == "pin.wood" and inv.reserves[0].item_id == "pin.lab_gold", "rack editing swaps rack and reserve", failures)
-	inv.reserves[1] = null
-	_expect(not inv.swap_pins("rack:3", "reserve:2").is_empty(), "a rack position cannot be emptied", failures)
+	_expect(inv.swap_pins("rack:1", "reserve:1").is_empty() and inv.rack[1].item_id == "pin.wood" and inv.reserves[0].item_id == "pin.lab_gold", "a pin moved to a reserve leaves Wood in its spot", failures)
+	_expect(not inv.swap_pins("rack:3", "reserve:2").is_empty() and inv.reserves[1] == null, "a plain Wood is not moved to a reserve", failures)
 	# Shop play notes (2026-12-06): the Pins view moves pins on the rack; a Spread's
 	# link follows its pin to a spot that still borders the neighbour, else drops.
 	_expect(inv.swap_pins("rack:2", "rack:7").is_empty() and inv.rack[7].item_id == "pin.lab_gold" and inv.rack[2].item_id == "pin.wood", "rack editing swaps two rack spots", failures)
@@ -76,6 +70,7 @@ static func _inventory(cat: Dictionary, failures: Array[String]) -> void:
 	_expect(inv.swap_pins("rack:3", "rack:7").is_empty() and inv.mod_links.is_empty(), "a link drops where the neighbour is too far", failures)
 	inv.mod_links = {4: 5}
 	_expect(inv.swap_pins("rack:4", "reserve:1").is_empty() and inv.mod_links.is_empty(), "a pin sent to the reserves takes no link", failures)
+	_expect(inv.rack[4].item_id == "pin.lab_gold" and inv.reserves[0] == null, "a reserve pin swapped for plain Wood frees its slot", failures)
 	# Charms: five ordered slots, then explicit replacement.
 	for id in ["charm.lab_tally", "charm.lab_purse", "charm.lab_crown", "charm.lab_double", "charm.lab_tally"]:
 		inv.place(id, 4, "charm:new")
@@ -97,8 +92,9 @@ static func _inventory(cat: Dictionary, failures: Array[String]) -> void:
 	_expect(mods.sale_value("card:card-3") == 2 + 2, "a modded card sells with its modification", failures)
 	mods.place("pin.lab_gold", 4, "rack:5")
 	_expect("rack:5" not in mods.mod_hosts("pin_mod.lab_gilded") and "rack:4" in mods.mod_hosts("pin_mod.lab_gilded"), "incompatible hosts are excluded", failures)
-	_expect(not mods.incompatible("pin.lab_gold") and mods.mod_hosts("pin_mod.lab_gilded").size() == 10, "mod incompatibility is per host, not global", failures)
+	_expect(not mods.incompatible("pin.lab_gold") and mods.mod_hosts("pin_mod.lab_gilded").size() == 9, "mod incompatibility is per host, not global", failures)
 	_carried_mods(cat, failures)
+	_kept_pins(cat, failures)
 	_charm_order(cat, failures)
 
 ## UI-32 (owner, 2026-11-20): the Inventory's Charm row reorders by drag and drop.
@@ -113,6 +109,37 @@ static func _charm_order(cat: Dictionary, failures: Array[String]) -> void:
 	_expect(inv.move_charm(2, 2).is_empty() and ids.call() == before, "a Charm dropped on its own slot stays", failures)
 	_expect(not inv.move_charm(0, 1).is_empty() and not inv.move_charm(1, 5).is_empty() and ids.call() == before, "a move outside the Charm slots is refused and changes nothing", failures)
 
+## PIN-KEEP (owner, 2026-12-22: "Plain wood should never hold a reserve slot. ... If a
+## pin is in the reserve slot with none free, prompt the user on selling the reserved
+## one to free up that slot"; "Wooden pins should automatically fill empty rack slots").
+static func _kept_pins(cat: Dictionary, failures: Array[String]) -> void:
+	var at := func(inv, target: String) -> Dictionary: return inv.placements("pin.lab_lead").filter(func(o): return o.target == target)[0]
+	var inv = fresh(cat)
+	inv.rack[1] = Inventory._entry("pin.lab_gold", 4)
+	_expect(at.call(inv, "rack:1").moves_to == "reserve:1" and not at.call(inv, "rack:1").has("gives_up"), "a free reserve takes the replaced pin; nobody is asked", failures)
+	inv.reserves = [Inventory._entry("pin.lab_lead", 6), Inventory._entry("pin.lab_gold", 4)]
+	var option: Dictionary = at.call(inv, "rack:1")
+	_expect(option.gives_up == ["reserve:1", "reserve:2"] and option.replaces == "rack:1" and option.moves_to == "", "with the reserves full, the placement names the reserves that could be sold", failures)
+	_expect(not at.call(inv, "rack:2").has("gives_up"), "a plain Wood's spot asks nothing", failures)
+	var money: int = inv.money
+	_expect(not inv.place("pin.lab_lead", 4, "rack:1", "reserve:3").is_empty() and not inv.place("pin.lab_lead", 4, "rack:2", "reserve:1").is_empty() and inv.money == money and inv.rack[1].item_id == "pin.lab_gold",
+		"a reserve that was not offered is refused and changes nothing", failures)
+	var other = Inventory.from_dict(inv.to_dict(), cat)
+	_expect(inv.place("pin.lab_lead", 4, "rack:1", "reserve:1").is_empty() and inv.rack[1].item_id == "pin.lab_lead" and inv.rack[1].paid == 4 and inv.reserves[0].item_id == "pin.lab_gold" and inv.reserves[0].paid == 4
+		and inv.reserves[1].item_id == "pin.lab_gold" and inv.money == money + 3, "the reserve given up is sold for $3 and the replaced pin takes its slot", failures)
+	_expect(other.place("pin.lab_lead", 4, "rack:1").is_empty() and other.reserves[0].item_id == "pin.lab_lead" and other.money == money + 2, "or the replaced pin itself is sold for $2", failures)
+	# A Wood that keeps its own modification (the new pin excludes it) is worth a slot,
+	# until it loses it.
+	var wood = fresh(cat)
+	wood.place("pin_mod.lab_gilded", 3, "rack:2")
+	wood.place("pin.lab_gold", 4, "rack:2")
+	_expect(wood.reserves[0].item_id == "pin.wood" and wood.reserves[0].mod == "pin_mod.lab_gilded", "a modified Wood is kept", failures)
+	wood.reserves[0].mod = ""
+	wood.reserves[1] = Inventory._entry("pin.wood", 0)
+	wood.settle_match(2)
+	_expect(wood.reserves == [null, null] and not wood.entries().any(func(e): return e.ref.begins_with("reserve:")), "plain Wood left in a reserve is cleared when the match settles", failures)
+	_expect(not wood.placements("pin.wood").any(func(o): return o.target.begins_with("reserve:")), "Wood is never placed in a reserve", failures)
+
 ## UI-30 (owner, 2026-11-20): a new pin placed on a modified pin takes over its
 ## modification; the old pin moves or sells without it. A modification the new pin
 ## excludes stays with the old pin.
@@ -120,15 +147,18 @@ static func _carried_mods(cat: Dictionary, failures: Array[String]) -> void:
 	var inv = fresh(cat)
 	inv.place("pin_mod.lab_oak", 3, "rack:3")
 	var option: Dictionary = inv.placements("pin.lab_lead").filter(func(o): return o.target == "rack:3")[0]
-	_expect(option.keeps_mod == "pin_mod.lab_oak" and option.moves_to == "reserve:1", "a pin offered for a modified place keeps its modification", failures)
+	_expect(option.keeps_mod == "pin_mod.lab_oak" and option.moves_to.is_empty() and option.replaces.is_empty(), "a pin offered for a modified place keeps its modification", failures)
 	_expect(inv.placements("pin.lab_lead").filter(func(o): return o.target == "rack:4")[0].keeps_mod == "", "an unmodified place carries nothing", failures)
 	_expect(inv.place("pin.lab_lead", 4, "rack:3").is_empty(), "the pin is placed", failures)
 	_expect(inv.rack[3].item_id == "pin.lab_lead" and inv.rack[3].mod == "pin_mod.lab_oak" and inv.rack[3].mod_paid == 3 and inv.rack[3].paid == 4,
 		"the new pin carries the modification and what was paid for it", failures)
-	_expect(inv.reserves[0].item_id == "pin.wood" and inv.reserves[0].mod == "" and inv.reserves[0].mod_paid == 0, "the displaced pin moves to a reserve without it", failures)
+	_expect(inv.reserves == [null, null], "a Wood that hands its modification on is not kept", failures)
+	inv.place("pin.lab_gold", 4, "rack:3")
+	_expect(inv.reserves[0].item_id == "pin.lab_lead" and inv.reserves[0].mod == "" and inv.reserves[0].mod_paid == 0 and inv.rack[3].mod == "pin_mod.lab_oak", "a displaced pin moves to a reserve without it", failures)
 	_expect(inv.owned_count("pin_mod.lab_oak") == 1, "the modification is not duplicated", failures)
 	# Replacement with reserves full: the old pin sells without the modification.
-	inv.reserves[1] = Inventory._entry("pin.wood", 0)
+	inv.reserves[1] = Inventory._entry("pin.lab_gold", 4)
+	inv.rack[6] = Inventory._entry("pin.lab_gold", 4)
 	inv.place("pin_mod.lab_oak", 3, "rack:6")
 	var with_mod: int = inv.sale_value("rack:6")
 	var without: int = inv.sale_value("rack:6", false)

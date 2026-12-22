@@ -228,7 +228,7 @@ CONTENT["JUI61"] = "house"
 # UI-94: the Inventory's Charm tiles, names only and fitted, in three window sizes.
 JOURNEYS["JUI94"] = ("res://tests/charm_tiles_journey.gd", "ROGUEWOOD_UI94_OK", "artifacts/ui-94", ("ui94_450x800", "ui94_390x844", "ui94_844x390"), 900, ["--fixed-fps", "60"])
 CONTENT["JUI94"] = "house"
-JOURNEYS["JUI86"] = ("res://tests/shop_notes_journey.gd", "ROGUEWOOD_UI86_OK", "artifacts/ui-86", ("ui86_header", "ui86_toast", "ui86_slip", "ui86_manage", "ui86_landscape"), 900, ["--fixed-fps", "60"])
+JOURNEYS["JUI86"] = ("res://tests/shop_notes_journey.gd", "ROGUEWOOD_UI86_OK", "artifacts/ui-86", ("ui86_header", "ui86_toast", "ui86_slip", "ui86_manage", "ui86_landscape", "ui86_give_up_landscape", "ui86_give_up", "ui86_kept"), 900, ["--fixed-fps", "60"])
 CONTENT["JUI86"] = "house"
 JOURNEYS["JUI87"] = ("res://tests/install_guide_journey.gd", "ROGUEWOOD_UI87_OK", "artifacts/ui-87", ("ui87_title", "ui87_android", "ui87_ios", "ui87_landscape"), 300, [])
 CONTENT["JUI87"] = "house"

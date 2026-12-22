@@ -206,6 +206,7 @@ static func restore_swaps(run: RefCounted, actions: Array) -> void:
 		if action.kind == "reserve_swap" and not action.get("restored", false):
 			swap_reserve(run, int(action.reserve), int(action.position))
 			action.restored = true
+			run.tidy_reserves() # PIN-KEEP: a called pin that broke into Wood is not kept
 
 static func waived(actions: Array) -> bool:
 	return actions.any(func(a): return a.kind == "waive_rule")

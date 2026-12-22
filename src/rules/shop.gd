@@ -366,6 +366,7 @@ func smelt(first: String, second: String, inventory) -> Dictionary:
 	for r in _melt_order(first, second):
 		inventory.melt(r)
 	errors = inventory.put(choice.id, slot)
+	inventory.tidy_reserves() # PIN-KEEP: a reserve Wood whose modification melted
 	smelted = visit
 	selection_log.append({"visit": visit, "reroll": rerolls, "slot": SMELTER, "category": choice.category, "rarity": choice.rarity,
 		"eligible": pool.size(), "item_id": choice.id, "melted": melted.duplicate()})
@@ -405,7 +406,7 @@ func cast_plan(item_id: String, inventory) -> Dictionary:
 
 ## The Pattern Shop: pays and places another copy of `item_id` at `target` (a place from
 ## cast_plan's placements). Once a visit. Refused requests change nothing.
-func cast(item_id: String, target: String, inventory) -> Array[String]:
+func cast(item_id: String, target: String, inventory, give_up: String = "") -> Array[String]:
 	var errors: Array[String] = []
 	var p := cast_plan(item_id, inventory)
 	if not p.ok:
@@ -417,7 +418,7 @@ func cast(item_id: String, target: String, inventory) -> Array[String]:
 	errors = inventory.pay(p.price, "purchase", item_id)
 	if not errors.is_empty():
 		return errors
-	errors = inventory.place(item_id, p.price, target)
+	errors = inventory.place(item_id, p.price, target, give_up)
 	if not errors.is_empty():
 		inventory.credit(p.price, "refund", item_id)
 		return errors
@@ -507,9 +508,9 @@ func plan(index: int, inventory) -> Dictionary:
 		return {"ok": false, "reason": "no place for it"}
 	return {"ok": true, "price": offer.price, "item_id": offer.item_id, "placements": options}
 
-## Buys an offer into a target chosen from plan().placements. Refused requests
+## Buys an offer into a target chosen from plan().placements (give_up: see place()). Refused requests
 ## change nothing; cancelling is simply not calling this.
-func buy(index: int, target: String, inventory) -> Array[String]:
+func buy(index: int, target: String, inventory, give_up: String = "") -> Array[String]:
 	var errors: Array[String] = []
 	var p := plan(index, inventory)
 	if not p.ok:
@@ -521,7 +522,7 @@ func buy(index: int, target: String, inventory) -> Array[String]:
 	errors = inventory.pay(p.price, "purchase", p.item_id)
 	if not errors.is_empty():
 		return errors
-	errors = inventory.place(p.item_id, p.price, target)
+	errors = inventory.place(p.item_id, p.price, target, give_up)
 	if not errors.is_empty(): # cannot happen after plan(); refund so state stays whole
 		inventory.credit(p.price, "refund", p.item_id)
 		return errors

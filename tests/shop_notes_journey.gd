@@ -11,8 +11,12 @@ extends "res://tests/slice_journey.gd"
 ##   a tap on the slip's pins opens the Pins view to manage them, the pin tapped
 ##   selected: Move swaps it with the next place tapped (rack or reserve, a
 ##   modification goes with its pin), a refused move says why in an alert toast, and
-##   Sell opens the pin's sale.
-## A logged fixture step puts a Grower Pin on the 1-pin (its Wood goes to Reserve 1)
+##   Sell opens the pin's sale;
+##   PIN-KEEP (owner, 2026-12-22): plain Wood never holds a reserve slot or an Inventory
+##   tile; with both reserves full, a pin bought over the rack's Grower Pin asks which
+##   pin to sell before anything is paid. Cancel goes back to the pin picker; selling
+##   a reserve's pin puts the Grower in its slot, and it is there after a reload.
+## A logged fixture step puts a Grower Pin on the 1-pin (its Wood makes way)
 ## and a Brass Cap on the 3-pin; another sets a Ruby Pin in the first offer, whose
 ## placement sheet the toast's Cancel closes (Remove a Card's sheet until W19-12b).
 
@@ -33,11 +37,12 @@ func _run() -> void:
 	await _focus_accept(lab.settings_panel.assist)
 	await _focus_accept(lab.settings_panel.close);await _focus_accept(scene.resume)
 	_check(lab.run.place("pin.grower", 0, "rack:1").is_empty() and lab.run.place("pin_mod.brass_cap", 0, "rack:3").is_empty(), "fixture placements")
-	print("JUI86 fixture: a Grower Pin on the 1-pin (its Wood to Reserve 1), a Brass Cap on the 3-pin")
+	print("JUI86 fixture: a Grower Pin on the 1-pin (its Wood makes way), a Brass Cap on the 3-pin")
 	await _header()
 	await _shop()
 	await _manage()
 	await _landscape()
+	await _keep()
 	if "--inject-failure" in OS.get_cmdline_user_args(): _check(false, "Injected diagnostic failure")
 	if failures.is_empty(): print("ROGUEWOOD_UI86_OK")
 	quit(0 if failures.is_empty() else 1)
@@ -132,18 +137,20 @@ func _manage() -> void:
 		"a Move rebuilds only the two tiles that changed, in their places")
 	_check(lab._shop_stale and not shop.rack_label.text.contains("5 Grower Pin"), "the shop waits for the view to close before it rebuilds")
 	await _capture("ui86_manage")
-	# The Wood in Reserve 1 onto the 3-pin: the capped Wood goes to the reserve with its cap.
-	await _tap_view(view.tile("Reserve_1"))
-	await _tap_view(view.move_button)
+	# The capped Wood on the 3-pin to the empty Reserve 1: it goes with its cap, and a
+	# plain Wood fills the spot (PIN-KEEP).
 	await _tap_view(view.tile("Pin_3"))
+	await _tap_view(view.move_button)
+	await _tap_view(view.tile("Reserve_1"))
 	for i in 2: await process_frame
-	_check(run.rack[3].item_id == "pin.wood" and String(run.rack[3].mod).is_empty() and run.reserves[0].mod == "pin_mod.brass_cap", "a reserve swaps onto the rack; the modification goes with its pin")
-	# A rack pin cannot leave its spot empty.
+	_check(run.rack[3].item_id == "pin.wood" and String(run.rack[3].mod).is_empty() and run.reserves[0].mod == "pin_mod.brass_cap", "a pin moves to an empty reserve with its modification; Wood fills its spot")
+	_check(lab.shop_message == "Moved Wood Pin to Reserve 1.", "and the toast says so: " + lab.shop_message)
+	# Plain Wood holds no reserve slot.
 	await _tap_view(view.tile("Pin_7"))
 	await _tap_view(view.move_button)
 	await _tap_view(view.tile("Reserve_2"))
 	for i in 2: await process_frame
-	_check(run.rack[7] != null and run.reserves[1] == null and lab.shop_message.begins_with("Can't move that") and shop.toasts.texts().front() == lab.shop_message, "a refused move changes nothing and says why first (%s; %s; %s)" % [lab.shop_message, str(shop.toasts.texts()), str(run.reserves)])
+	_check(run.rack[7] != null and run.reserves[1] == null and lab.shop_message == "Can't move that: A Wood Pin needs no reserve slot." and shop.toasts.texts().front() == lab.shop_message, "a refused move changes nothing and says why first (%s; %s; %s)" % [lab.shop_message, str(shop.toasts.texts()), str(run.reserves)])
 	# Sell the reserve's pin from the view.
 	await _tap_view(view.tile("Reserve_1"))
 	_check(not view.sell_button.disabled and view.sell_button.text.begins_with("Sell +$"), "Sell names the pin's price")
@@ -170,3 +177,73 @@ func _landscape() -> void:
 	for i in 4: await process_frame
 	await _spans("landscape")
 	await _capture("ui86_landscape")
+
+## PIN-KEEP: the reserves are full, so the player picks which pin is sold.
+func _keep() -> void:
+	var shop = lab.shop_panel
+	var run = lab.run
+	# A run saved before PIN-KEEP holds plain Wood; the shop clears it when it opens.
+	run.reserves = [run._entry("pin.wood", 0), run._entry("pin.wood", 0)]
+	lab._checkpoint("shop")
+	await _reload()
+	shop = lab.shop_panel
+	run = lab.run
+	_check(run.reserves == [null, null] and shop.sell_button("reserve:1") == null and shop.sell_button("reserve:2") == null, "plain Wood holds no reserve slot and no Inventory tile")
+	run.reserves = [run._entry("pin.iron", 5), run._entry("pin.oak", 5)]
+	run.rack[4] = run._entry("pin.grower", 5)
+	run.credit(20, "fixture: a Ruby Pin over a Grower Pin")
+	lab.shop.offers[0] = {"slot": lab.shop.offers[0].slot, "item_id": "pin.ruby", "price": 5, "sold": false}
+	lab._refresh_shop()
+	print("JUI86 fixture: $20, an Iron and an Oak Pin in reserve, a Grower Pin on the 4-pin and a Ruby Pin in the first offer")
+	var money: int = run.money
+	for dimensions in [Vector2i(844, 390), PORTRAIT]:
+		root.size = dimensions
+		for i in 6: await process_frame
+		await _wait_for(func(): return shop.toasts.texts().is_empty(), "the earlier toasts leave", 900)
+		await _focus_accept(shop.offer_buttons[0])
+		await _sheet("the pin picker")
+		_check(shop.choice_label(0) == "1-pin · Wood Pin" and shop.choice_label(3) == "4-pin · Grower Pin, pick a pin to sell", "the picker's places: %s; %s" % [shop.choice_label(0), shop.choice_label(3)])
+		await _select(3)
+		_check(shop.choice_detail.text.ends_with("Reserves are full: Pick a pin to sell"), "the picker says the reserves are full: " + shop.choice_detail.text)
+		await _whole("the picker")
+		await _focus_accept(shop.choice_confirm)
+		await _sheet("which pin to sell")
+		_check(lab._choice.get("kind", "") == "give_up" and shop.choice_count() == 3 and run.money == money and not lab.shop.offers[0].sold, "both reserves or the replaced pin can be sold; nothing is paid yet")
+		await _select(0)
+		_check(shop.choice_detail.text == "Sell the Iron Pin for $2\nGrower Pin goes to Reserve 1" and shop.choice_confirm.text == "Sell", "what a sale does: " + shop.choice_detail.text)
+		await _whole("the sale")
+		await _capture("ui86_give_up" if dimensions == PORTRAIT else "ui86_give_up_landscape")
+		if dimensions == PORTRAIT: break
+		await _focus_accept(shop.cancel_choice)
+		await _sheet("the picker again")
+		_check(lab._choice.get("kind", "") == "buy" and run.money == money and run.reserves[0].item_id == "pin.iron", "Cancel goes back to the pin picker; nothing changed")
+		await _focus_accept(shop.cancel_choice)
+	await _focus_accept(shop.choice_confirm)
+	for i in 3: await process_frame
+	_check(run.rack[4].item_id == "pin.ruby" and run.reserves[0].item_id == "pin.grower" and run.reserves[1].item_id == "pin.oak" and run.money == money - 5 + 2, "the Iron Pin is sold and the Grower Pin takes Reserve 1")
+	_check(lab.shop_message == "Bought Ruby Pin. Sold Iron Pin for $2; Grower Pin goes to Reserve 1.", "the toast says so: " + lab.shop_message)
+	await _wait_for(func(): return shop.toasts.texts().has(lab.shop_message), "the purchase's toast", 900)
+	await _capture("ui86_kept")
+	await _reload()
+	_check(lab.run.reserves[0] != null and lab.run.reserves[0].item_id == "pin.grower", "the kept pin is still there after a reload")
+
+func _sheet(label: String) -> void:
+	await _wait_for(func(): return lab.shop_panel.choice_sheet.visible, label)
+	for i in 4: await process_frame
+
+func _select(index: int) -> void:
+	lab.shop_panel.choice_button(index).grab_focus()
+	lab.shop_panel.select_choice(index)
+	for i in 4: await process_frame
+
+## The sheet holds its actions and the screen holds the sheet.
+func _whole(label: String) -> void:
+	var sheet: Rect2 = lab.shop_panel.choice_sheet.get_global_rect()
+	_check(sheet.encloses(lab.shop_panel.choice_confirm.get_global_rect()) and root.get_visible_rect().encloses(sheet), "%s: the actions stay whole (%s in %s)" % [label, str(lab.shop_panel.choice_confirm.get_global_rect()), str(sheet)])
+
+func _reload() -> void:
+	scene.exit_to_clubhouse()
+	await process_frame
+	await _focus_accept(scene.continue_button if scene.continue_button.visible else scene.enter)
+	await _wait_for(func(): return scene.lab != null and scene.lab.state == "shop", "the shop again")
+	lab = scene.lab

@@ -5,7 +5,7 @@ extends SceneTree
 ## - five eligible offers in their slots; buying into a free slot; a sold offer;
 ## - insufficient funds (disabled offer and reroll, no state change);
 ## - an escalating reroll that replaces the offers;
-## - a pin placement that moves the displaced pin to a reserve, and a workshop
+## - a pin placed over plain Wood (the reserves stay free), and a workshop
 ##   modification attached to a chosen host;
 ## - a full slot: Cancel changes nothing, then an explicit replacement sells the old item;
 ## - selling (W19-12b retired the removal service);
@@ -414,7 +414,7 @@ func _placements() -> void:
 	if pin >= 0:
 		var pin_id: String = shop.offers[pin].item_id
 		await _focus_accept(lab.shop_panel.button_for_offer(pin))
-		_check(lab.shop_panel.choice_sheet.visible and lab.shop_panel.choice_label(0).contains("to Reserve 1"), "a pin purchase asks where to place it (%s)" % lab.shop_panel.choice_label(0))
+		_check(lab.shop_panel.choice_sheet.visible and lab.shop_panel.choice_label(0).begins_with("1-pin · Wood") and not lab.shop_panel.choice_label(0).contains("Reserve"), "a pin purchase asks where to place it (%s)" % lab.shop_panel.choice_label(0))
 		# UI-51 (owner, 2026-11-25): each pin tile has its number in the top-left
 		# corner and is shorter than it is wide.
 		var first: Button = lab.shop_panel.choice_button(0)
@@ -424,8 +424,8 @@ func _placements() -> void:
 		await _capture("place_pin")
 		var money: int = run.money
 		await _focus_accept(lab.shop_panel.choice_button(0))
-		_check(run.rack[1].item_id == pin_id and run.reserves[0] != null and run.reserves[0].item_id == "pin.wood" and run.money == money - shop.offers[pin].price,
-			"the new pin takes rack 1 and Wood moves to a reserve")
+		_check(run.rack[1].item_id == pin_id and run.reserves == [null, null] and run.money == money - shop.offers[pin].price,
+			"the new pin takes rack 1; its plain Wood holds no reserve slot")
 	var mod := _offer_of(["pin_mod", "ball_mod"])
 	_check(mod >= 0, "a workshop modification is on offer")
 	if mod >= 0:
@@ -449,6 +449,7 @@ func _carried_mod() -> void:
 	# Fixture setup: an Oak modification on that pin, and money for one more pin.
 	run.rack[place].mod = "pin_mod.lab_oak"
 	run.rack[place].mod_paid = 3
+	run.rack[place].item_id = "pin.lab_lead" # PIN-KEEP: plain Wood would not be kept
 	var old_pin: String = run.rack[place].item_id
 	_grant(20)
 	var other := func() -> int:
