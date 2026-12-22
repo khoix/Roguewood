@@ -89,19 +89,19 @@
           "id": "match.c45_d2_opener",
           "kind": "opener",
           "name": "Opener",
-          "target": 2500
+          "target": 5300
         },
         {
           "id": "match.c45_d2_feature",
           "kind": "feature",
           "name": "Feature",
-          "target": 2600
+          "target": 5400
         },
         {
           "id": "match.c45_d2_boss",
           "kind": "boss",
           "name": "Boss",
-          "target": 2700,
+          "target": 5500,
           "rival": "rival.gauge"
         }
       ],

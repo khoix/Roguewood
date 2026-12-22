@@ -15,7 +15,7 @@ extends "res://tests/foundry_c41_journey.gd"
 ##   Division 1 feature (Slag Heap): the House Ball meets a lump, the Flux Coat's ball
 ##            rolls over the lumps on its line;
 ##   Foreman Kole (Blast Doors) on the Slag Heap: the Hot Iron Wrecking Ball's own hits
-##            pay their +10 Value;
+##            pay their +20 Value;
 ##   a second logged step coats the lead-cored Spark with the Shrapnel Coat instead;
 ##   Division 2 opener (House Oil): the Spark Ball bursts at the first pin it meets; Blast
 ##            Radius and the Heat Sinks pay for the pins blasts fell; Hot Iron heats over
@@ -24,7 +24,7 @@ extends "res://tests/foundry_c41_journey.gd"
 ##            then a slow House Ball angled onto pin 10 knocks down only that pin, so
 ##            Clean Hit pays;
 ##   Gauge (Pressure Gauge): a small House frame, the Rivet pulling its pin down, is
-##            floored by the Safety Valve to a fifth of the target, so it clears the needle.
+##            floored by the Safety Valve to half the target, so it clears the needle.
 ## In every frame: the bank equals an independent resolution (with the cards' ball
 ## modifications); Lead Weight, Hairline Crack, Heat Sink, the Rivet, Dead Weight, Clean
 ## Hit, Blast Radius, the Safety Valve's cost, Hot Iron's heat, each ball's weight and the
@@ -208,8 +208,8 @@ func _blast_doors() -> void:
 	var own: Array = Builder.knockdown_order(report.knockdown_log, report.roll_result.fallen_positions, true)
 	var per_hit: Array = _events(frame.result, "roll:1").filter(func(e): return e.get("op", "") == "add_value" and e.get("per", "") == "direct")
 	print("J03C45 Kole own=%s fallen=%s per_hit=%s" % [str(own), str(report.roll_result.fallen_positions), str(per_hit)])
-	_check(not own.is_empty() and per_hit.size() == 1 and int(per_hit[0].count) == own.size() and float(per_hit[0].amount) == 10.0 * own.size(),
-		"under Blast Doors the Wrecking Ball's %d own hits pay +10 Value each" % own.size())
+	_check(not own.is_empty() and per_hit.size() == 1 and int(per_hit[0].count) == own.size() and float(per_hit[0].amount) == 20.0 * own.size(),
+		"under Blast Doors the Wrecking Ball's %d own hits pay +20 Value each" % own.size())
 	await _capture("c45_kole")
 	root.size = LANDSCAPE
 	for i in 4: await process_frame
@@ -272,9 +272,10 @@ func _gauge() -> void:
 	var small := await _c45_frame([["", RIGHT_EDGE, 0.0], ["", GUTTER, 0.0]], "Gauge, a small House frame")
 	var floor_lines: Array = small.lines.filter(func(l): return l.begins_with("Safety Valve: Banks "))
 	print("J03C45 valve: target=%d needle=%d score=%d banked=%d floored=%s lines=%s" % [target, needle, int(small.result.score), small.banked, str(small.result.get("floored")), str(floor_lines)])
-	_check(bool(small.result.get("floored", false)) and int(small.result.score) == needle and small.banked == needle and lab.run.floor_used,
-		"the Safety Valve floors the frame to a fifth of %d (%d), which clears the needle at %d" % [target, int(small.result.score), needle])
-	_check(floor_lines.size() == 1 and floor_lines[0].contains("a fifth of the target %d" % target) and small.lines.has("Pressure Gauge: %d cleared the needle at %d" % [needle, needle]),
+	var floored := floori(target / 2.0) # W20-14: half the target; a fifth, the needle itself, before it
+	_check(bool(small.result.get("floored", false)) and int(small.result.score) == floored and small.banked == floored and floored > needle and lab.run.floor_used,
+		"the Safety Valve floors the frame to half of %d (%d), which clears the needle at %d" % [target, int(small.result.score), needle])
+	_check(floor_lines.size() == 1 and floor_lines[0].contains("half of the target %d" % target) and small.lines.has("Pressure Gauge: %d cleared the needle at %d" % [floored, needle]),
 		"the log names the Safety Valve's floor, and Pressure Gauge judges the raised score: %s" % str(floor_lines))
 	await _capture("c45_valve")
 	var last := small
@@ -394,19 +395,19 @@ func _pool_checks(label: String, result: Dictionary, expected: Dictionary, frame
 		_check(other in frame.rolls[-1].get("riveted", []) and down.has(other) and lines.has("Rivet: Pin %d falls too, held to a pin that fell" % other),
 			"%s: the Rivet pulls pin %d down with its partner, and the log says so" % [label, other])
 		pulls += 1
-	# Blast Radius: +15 Value per pin a blast knocked down.
+	# Blast Radius: +30 Value per pin a blast knocked down.
 	var radius: float = _sum(result, "charm:1", "add_value")
-	_check(radius == 15.0 * blasted.size(), "%s: Blast Radius pays %s for %d blasted pins" % [label, radius, blasted.size()])
-	# Dead Weight: +1 Mult per heavy pin on the rack (the Oak Pin and Lead Weight's), -1 per light one.
+	_check(radius == 30.0 * blasted.size(), "%s: Blast Radius pays %s for %d blasted pins" % [label, radius, blasted.size()])
+	# Dead Weight: +2 Mult per heavy pin on the rack (the Oak Pin and Lead Weight's), -1 per light one.
 	var heavy: int = [2, 8].filter(func(p): return rack[p].item_id == "pin.oak" or String(rack[p].mod) == "pin_mod.lead_weight").size()
 	var dead: float = _sum(result, "charm:2", "add_mult") - _sum(result, "charm:2", "lose_mult")
-	_check(dead == float(heavy), "%s: Dead Weight nets %s Mult for %d heavy pins" % [label, dead, heavy])
+	_check(dead == 2.0 * heavy, "%s: Dead Weight nets %s Mult for %d heavy pins" % [label, dead, heavy])
 	# Clean Hit: +3 Mult when every fallen pin was the ball's own hit.
 	var clean: float = _sum(result, "charm:3", "add_mult")
 	_check(clean == (3.0 if all_direct and not down.is_empty() else 0.0), "%s: Clean Hit pays %s (all the ball's own: %s)" % [label, clean, all_direct])
 	# The Safety Valve: -1 Mult every frame.
 	_check(_sum(result, "charm:4", "lose_mult") == 1.0, "%s: the Safety Valve costs 1 Mult" % label)
-	# Hot Iron: +2 Mult per roll in a row with it; the fourth overheats for nothing.
+	# Hot Iron: +4 Mult per roll in a row with it; the fourth overheats for nothing.
 	for roll in frame.rolls:
 		var index := int(roll.roll_index)
 		var hot: bool = HOT_IRON in extras.get(index, [])
@@ -417,13 +418,13 @@ func _pool_checks(label: String, result: Dictionary, expected: Dictionary, frame
 			continue
 		heat += 1
 		var over: bool = heat >= HEAT_LIMIT
-		_check(int(roll.get("heat", 0)) == heat and bool(roll.get("overheat", false)) == over and mult == (0.0 if over else 2.0 * heat),
+		_check(int(roll.get("heat", 0)) == heat and bool(roll.get("overheat", false)) == over and mult == (0.0 if over else 4.0 * heat),
 			"%s, roll %d: Hot Iron at heat %d%s pays %s Mult" % [label, index, heat, " (overheated)" if over else "", mult])
 		if over:
 			overheats += 1
 			heat = 0
 	_check(lab.run.heat == heat, "%s: the run's heat follows the rolls (%d vs %d)" % [label, lab.run.heat, heat])
-	# The Wrecking Ball: +10 Value per pin it hits itself, at 1.6 House Balls; Lead Core
+	# The Wrecking Ball: +20 Value per pin it hits itself, at 1.6 House Balls; Lead Core
 	# weighs its ball 1.2 times more.
 	for r in reports:
 		var index := int(r.roll_result.roll_index)
@@ -435,7 +436,7 @@ func _pool_checks(label: String, result: Dictionary, expected: Dictionary, frame
 		var own: Array = Builder.knockdown_order(r.knockdown_log, r.roll_result.fallen_positions, true)
 		var hits: Array = _events(result, "roll:%d" % index).filter(func(e): return e.get("op", "") == "add_value" and e.get("per", "") == "direct")
 		var paid: float = 0.0 if hits.is_empty() else float(hits[0].amount)
-		_check(paid == 10.0 * own.size(), "%s, roll %d: the Wrecking Ball pays %s for its %d own hits" % [label, index, paid, own.size()])
+		_check(paid == 20.0 * own.size(), "%s, roll %d: the Wrecking Ball pays %s for its %d own hits" % [label, index, paid, own.size()])
 	# Every crack draw, in the resolver's order, checked against an independent draw.
 	var expected_cracks: Array = []
 	for e in expected.get("future_effects", []):

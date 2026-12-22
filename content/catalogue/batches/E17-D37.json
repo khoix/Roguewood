@@ -9,7 +9,7 @@
    "id": "ball.wrecking",
    "landed_in": "E18-C45",
    "design": {
-    "trigger": "+10 Value for each pin the ball itself knocks down in its roll (its direct hits). A pin another pin knocks down in its roll keeps half its Value (rounded down). It weighs 1.6 House Balls and hooks half as much.",
+    "trigger": "+20 Value (W20-14; +10 at first) for each pin the ball itself knocks down in its roll (its direct hits). A pin another pin knocks down in its roll keeps half its Value (rounded down). It weighs 1.6 House Balls and hooks half as much.",
     "primitives": [
      "rules.per_direct",
      "rules.toppled_value",
@@ -154,7 +154,7 @@
    "id": "charm.blast_radius",
    "landed_in": "E18-C45",
    "design": {
-    "trigger": "+15 Value for each pin a blast knocked down this frame (every roll). A frame with no blast pays nothing.",
+    "trigger": "+30 Value (W20-14; +15 at first) for each pin a blast knocked down this frame (every roll). A frame with no blast pays nothing.",
     "primitives": [
      "rules.per_blasted"
     ],
@@ -174,7 +174,7 @@
    "id": "charm.dead_weight",
    "landed_in": "E18-C45",
    "design": {
-    "trigger": "+1 Mult for each racked pin heavier than Wood (its material, its modification and Heavy Set all count); −1 Mult for each lighter one. A rack of Wood pays nothing.",
+    "trigger": "+2 Mult (W20-14; +1 at first) for each racked pin heavier than Wood (its material, its modification and Heavy Set all count); −1 Mult for each lighter one. A rack of Wood pays nothing.",
     "primitives": [
      "rules.per_heavy_pins",
      "rules.per_light_pins"

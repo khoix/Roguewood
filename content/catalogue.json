@@ -13150,7 +13150,7 @@
       "effects": [
         {
           "op": "add_value",
-          "amount": 10,
+          "amount": 20,
           "trigger": "ball",
           "scope": "frame",
           "per": "direct"
@@ -13264,7 +13264,7 @@
       "effects": [
         {
           "op": "add_mult",
-          "amount": 2,
+          "amount": 4,
           "trigger": "ball",
           "scope": "frame",
           "per": "heat",
@@ -13649,7 +13649,7 @@
       "effects": [
         {
           "op": "add_value",
-          "amount": 15,
+          "amount": 30,
           "trigger": "charm",
           "scope": "frame",
           "per": "blasted"
@@ -13701,7 +13701,7 @@
       "effects": [
         {
           "op": "add_mult",
-          "amount": 1,
+          "amount": 2,
           "trigger": "charm",
           "scope": "frame",
           "per": "heavy_pins"
@@ -13816,7 +13816,7 @@
       "effects": [
         {
           "op": "bank_floor",
-          "amount": 20,
+          "amount": 50,
           "trigger": "charm",
           "scope": "frame"
         },
