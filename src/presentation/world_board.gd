@@ -20,6 +20,7 @@ const FADE := 0.35
 var dart_number := 0 # the number the dart is in, 0 for none
 var dart_clock := 0.0
 var dart_reduced := false
+var dart_stays := false # owner, 2026-12-22: on the finish, the dart stays in the bull
 var _disc := Rect2()
 
 ## Throw a dart at `number` (1–20, 21 the outer bull, 22 the inner). Reduced motion:
@@ -36,7 +37,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	dart_clock += delta
-	if dart_clock >= FLIGHT + HOLD + FADE:
+	if dart_stays and dart_clock >= FLIGHT + HOLD:
+		dart_clock = FLIGHT + HOLD
+		set_process(false)
+	elif dart_clock >= FLIGHT + HOLD + FADE:
 		dart_number = 0
 		set_process(false)
 	queue_redraw()

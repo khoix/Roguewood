@@ -12,7 +12,8 @@ extends "res://tests/slice_journey.gd"
 ##     (Continue Run 1) and the setting are this game's;
 ##   3 restart: the imported Career, run and setting are still there. UI-67: Reset
 ##     My Data asks in a pop-up (it fits in landscape); Cancel changes nothing;
-##     Reset deletes the Career, the run and the settings;
+##     Reset deletes the Career, the run and the settings (pressed in the resumed
+##     run's own menu, which leaves the run first);
 ##   4 restart: still a fresh Career, no run, default settings.
 ## The Web's download and file picker are the browser's (src/platform/data_files.gd).
 var stage := 1
@@ -181,7 +182,22 @@ func _stage_three() -> void:
 	_check(buttons.all(func(b): return screen.encloses(b.get_global_rect())) and about.get_global_rect().end.y <= buttons[0].get_global_rect().position.y,
 		"landscape: the Player Data page fits, its note above the buttons (%s; %s)" % [str(about.get_global_rect()), str(buttons.map(func(b): return b.get_global_rect()))])
 	await _capture("jdata_landscape")
+	# Play notes (owner, 2026-12-22: "Make the hamburger menu consistent throughout the
+	# whole game. For example, About and Manage Data aren't here in puzzle challenge."):
+	# a run's menu holds Manage Data too; its reset leaves the run, and nothing of the
+	# run is written after the data are gone.
+	scene.close_club_menu()
+	await _focus_accept(scene.continue_button)
+	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "the run resumes for its own menu", ROLL_FRAMES)
+	lab = scene.lab
+	await _focus_accept(scene.menu_button)
+	await _focus_accept(scene.settings_entry)
+	await _focus_accept(scene.data_entry)
+	_check(scene.club_data_list.is_visible_in_tree() and scene._menu_sheet.is_ancestor_of(scene.club_data_list) and lab.input_paused,
+		"Play notes: Manage Data opens in the run's menu, over the paused lane")
+	await _capture("jdata_run_page")
 	await _reset_data()
+	_check(scene.lab == null and scene.session.is_empty() and not scene.session_menu.visible, "Play notes: the reset in a run leaves the run first")
 
 ## UI-67: Reset My Data, asked in a pop-up over the page.
 func _reset_data() -> void:

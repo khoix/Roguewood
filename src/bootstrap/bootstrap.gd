@@ -97,6 +97,10 @@ var graphics_entry: Button # PERF-1: the session menu's Graphics (on its Game Se
 var settings_entry: Button # the session menu's Game Settings, as the Clubhouse's
 var settings_list: VBoxContainer # the session menu's Game Settings page
 var settings_back: Button # that page's Back, to the menu's entries
+var how_entry: Button # the session menu's How to Play, as the Clubhouse's
+var data_entry: Button # Game Settings' Manage Data in a run
+var about_entry: Button # Game Settings' About in a run
+var _club_sheet: PanelContainer # the Clubhouse menu's sheet; its shared pages return here
 var _menu_page := "" # the session menu's page that is open: "throw", "sound" or ""
 var club_menu: Control
 var club_menu_list: VBoxContainer
@@ -116,6 +120,18 @@ var data_import: Button
 var data_cancel: Button
 var _data_pending: Dictionary = {}
 var club_glossary: GlossaryPage
+## MUSIC-3 (owner, 2026-12-22): the Endless Tour's track: "only play this during the
+## endless selection screen, and at half volume during the loading screens between legs,
+## then fading it out and letting the league music play as it's playing now." Then: "play
+## endless at half volume during route choice and during the pit stop."
+const ENDLESS_HALF := 0.5
+const ENDLESS_EASE := 0.4 # seconds from silence to full, or from full to half
+const ENDLESS_FADE := 1.5 # seconds to fade out, and for the League's track to rise
+var endless_music: AudioStreamPlayer
+var endless_level := 0.0 # 0..1, easing to _endless_target()
+var _league_yields := false # the League's track is down for a stop within a leg
+var _endless_peak := 0.0 # the level it fades out from
+var _tour_board: Node # the Tour's own board (kits, then routes) while it is open
 var music_duck := 1.0 # the Clubhouse music eases to half under its Options
 ## UI-23 (owner, 2026-11-19): leaving a run for the Clubhouse is a slow fade: the
 ## screen and the run's music fade out together (EXIT_OUT). UI-25 (owner, the same
@@ -394,6 +410,60 @@ func _play_clubhouse_music() -> void:
 	if not clubhouse_music.playing:
 		clubhouse_music.play()
 
+## MUSIC-3: how loud the Endless track should be now: full on the Tour's selection
+## screen (its question, Abandon Tour?, included), half on a leg's loading screen, at a
+## Pit Stop and at the route choice after a Checkpoint.
+func _endless_target() -> float:
+	if is_instance_valid(_tour_board) and _tour_board.is_inside_tree(): return 1.0
+	if (loading != null and content.has("tour")) or _tour_stop(): return ENDLESS_HALF
+	if screen == "menu" and endless_level > 0.0 and on_tour_card() and confirm != null and confirm.is_open(): return 1.0
+	return 0.0
+
+## A stop within a leg: the Pit Stop (its rack too) or the route choice.
+func _tour_stop() -> bool:
+	return screen == "session" and loading == null and not exiting and content.has("tour") \
+		and lab != null and is_instance_valid(lab) and lab.state in ["pit", "routes"]
+
+## At a stop the League's track gives way, and rises again from where it is after it.
+func _yield_league() -> void:
+	var stopped := _tour_stop() and Soundtrack.has("endless")
+	if stopped == _league_yields: return
+	_league_yields = stopped
+	if screen != "session" or loading != null or exiting or lab == null or not is_instance_valid(lab): return
+	lab.motion.sound.fade_to(0.0 if stopped else 1.0, ENDLESS_EASE if stopped else ENDLESS_FADE)
+
+## Eases the Endless track to its target. On the Web it may still be on its way: the
+## Clubhouse's music plays on until it starts.
+func _mix_endless(delta: float) -> void:
+	_yield_league()
+	var target := _endless_target() if Soundtrack.has("endless") else 0.0
+	if target <= 0.0 and endless_level <= 0.0: return
+	if endless_music == null:
+		endless_music = AudioStreamPlayer.new()
+		endless_music.name = "EndlessMusic"
+		add_child(endless_music)
+	if target > 0.0:
+		if not endless_music.playing:
+			endless_music.stream = Soundtrack.stream("endless")
+			endless_music.volume_db = Soundtrack.level_db(throw_settings) + linear_to_db(0.0001)
+			endless_music.play()
+		_stop_clubhouse_music()
+		endless_level = move_toward(endless_level, target, delta / ENDLESS_EASE)
+		_endless_peak = endless_level
+	else:
+		endless_level = move_toward(endless_level, 0.0, delta * _endless_peak / ENDLESS_FADE)
+		if screen == "menu" and (clubhouse_music == null or not clubhouse_music.playing): _play_clubhouse_music()
+	endless_music.volume_db = Soundtrack.level_db(throw_settings) + linear_to_db(maxf(endless_level, 0.0001))
+	if endless_level <= 0.0: endless_music.stop()
+
+## The Endless track gives way to a leg's League track, which starts from its beginning.
+func _hand_over_to_league() -> void:
+	if not content.has("tour") or lab == null or not is_instance_valid(lab) or lab.motion == null or lab.motion.get("sound") == null: return
+	if endless_level <= 0.0 and lab.motion.sound.fade >= 1.0: return # it never played: the League's already does
+	lab.motion.sound.raise_music(ENDLESS_FADE)
+	var theme = lab.get("league_theme")
+	if theme != null and theme.music != null: theme.music.play()
+
 func _stop_clubhouse_music() -> void:
 	if clubhouse_music != null:
 		clubhouse_music.stop()
@@ -404,7 +474,10 @@ func _exit_tree() -> void:
 	if tap_sound != null:
 		tap_sound.stop()
 		tap_sound.stream = null
-	if clubhouse_music == null and tap_sound == null and ui_sounds.played == 0: return
+	if clubhouse_music == null and endless_music == null and tap_sound == null and ui_sounds.played == 0: return
+	if endless_music != null:
+		endless_music.stop()
+		endless_music.stream = null
 	if clubhouse_music != null:
 		clubhouse_music.stop()
 		clubhouse_music.stream = null
@@ -500,6 +573,7 @@ func start_puzzle(puzzle_id: String = Puzzles.FIRST, built: Dictionary = {}, qui
 		content.puzzle_record = store.directory.path_join(Circuit.FILE)
 		content.puzzle = {"id": Circuit.ID, "family": "world"}
 		content.world = true
+		content.music = "puzzle"
 		_begin_attempt(1)
 		return
 	var puzzle := Puzzles.find(puzzle_id)
@@ -510,6 +584,7 @@ func start_puzzle(puzzle_id: String = Puzzles.FIRST, built: Dictionary = {}, qui
 	content = ContentSet.load_set("practice")
 	content.puzzle_record = store.directory.path_join(PUZZLE_RECORD)
 	content.puzzle = puzzle
+	content.music = "puzzle" # MUSIC-2: every puzzle plays the puzzle track
 	content.kits[0].pins = Puzzles.built_pins(built) if Puzzles.is_pattern(puzzle) and not built.is_empty() else Puzzles.pins(puzzle)
 	content.divisions[0].frames_per_match = int(puzzle.frames)
 	if quick: content.puzzle_started = true # from a puzzle's Next: no loading screen, as Retry
@@ -630,6 +705,12 @@ func _build_session_menu() -> void:
 	# one"): Sound & Effects, then Game Settings, its own page with Throw Settings and
 	# Graphics (W19-13h's grouping); each page's Back returns to where it was opened.
 	resume = add_menu_entry("Resume", "ResumeSession", func(): pass)
+	# Play notes (owner, 2026-12-22: "Make the hamburger menu consistent throughout the
+	# whole game. For example, About and Manage Data aren't here in puzzle challenge."):
+	# How to Play, and every Game Settings entry, as in the Clubhouse; the pages are the
+	# Clubhouse's own, moved into this sheet while a run's menu shows them.
+	how_entry = add_menu_entry("How to Play", "HowToPlay", func(): pass, false)
+	how_entry.pressed.connect(show_session_how)
 	sound_entry = add_menu_entry("Sound & Effects", "SoundOptions", func(): pass, false)
 	sound_entry.pressed.connect(func(): _open_page("sound"))
 	settings_entry = add_menu_entry("Game Settings", "GameSettings", func(): pass, false)
@@ -660,6 +741,14 @@ func _build_session_menu() -> void:
 	# PERF-1 (owner, 2026-11-21): resolution, texture detail and the performance log.
 	graphics_entry = _button(settings_list, "Graphics", "GraphicsOptions", 320)
 	graphics_entry.pressed.connect(func(): _open_page("graphics"))
+	data_entry = _button(settings_list, "Manage Data", "ManageData", 320)
+	data_entry.pressed.connect(func():
+		_adopt_pages(_menu_sheet)
+		show_player_data())
+	about_entry = _button(settings_list, "About", "AboutGame", 320)
+	about_entry.pressed.connect(func():
+		_adopt_pages(_menu_sheet)
+		show_about())
 	settings_back = _button(settings_list, "Back", "GameSettingsBack", 320)
 	settings_back.pressed.connect(session_settings_back)
 
@@ -675,15 +764,63 @@ func session_settings_back() -> void:
 	menu_list.show()
 	settings_entry.grab_focus()
 
-## UI-67: "Leave the run?" Its run is saved, so Continue picks it up.
-func ask_leave_run() -> void:
+## True while a run (a League, the Tour, Practice, the tutorial or a puzzle) is on.
+func in_run() -> bool:
+	return screen == "session"
+
+## The Clubhouse menu's How to Play, Manage Data and About pages, moved into `sheet`
+## (the run's menu or the Clubhouse's), so both menus show the very same pages.
+func _adopt_pages(sheet: Control) -> void:
+	for page in [club_how_list, club_data_list, club_about]:
+		if page != null and sheet != null and page.get_parent() != sheet: page.reparent(sheet, false)
+
+## The run's menu's How to Play page, its focus on `focus`.
+func show_session_how(focus: String = "ClubPlayTutorial") -> void:
+	_adopt_pages(_menu_sheet)
+	menu_list.hide()
+	settings_list.hide()
+	club_how_list.show()
+	club_how_list.get_node(focus).grab_focus()
+
+## Manage Data's and About's Back: Game Settings, in whichever menu they are shown.
+func _shared_page_back(page: String) -> void:
+	if not in_run():
+		show_game_settings("ClubPlayerData" if page == "data" else "ClubAbout")
+		return
+	club_data_list.hide()
+	_data_reset()
+	club_about.close()
+	show_session_settings(data_entry if page == "data" else about_entry)
+
+## In a run, How to Play's Play Tutorial and Practice ask to leave the run first (it is
+## saved, as Clubhouse's entry leaves it); in the Clubhouse they start at once.
+func _from_how_to_play(start: Callable) -> void:
+	if not in_run():
+		club_menu.hide()
+		_show_club_entries()
+		start.call()
+		return
+	ask_leave_run(start)
+
+## Manage Data's import and reset replace the run in play too: in a run, the game
+## first goes back to the Clubhouse without saving anything more, then writes.
+func _leave_run_for_data() -> void:
+	if not in_run(): return
+	session_menu.hide()
+	_close_puzzle_menu()
+	_show_menu()
+
+## UI-67: "Leave the run?" Its run is saved, so Continue picks it up. `then` runs in
+## the Clubhouse once the run has left (How to Play's Play Tutorial and Practice).
+func ask_leave_run(then: Callable = Callable()) -> void:
 	var saved: bool = content.id not in ["tutorial", "practice"]
 	var title := "Leave Puzzle?" if content.has("puzzle_record") else "Leave Practice?"
 	_ask("Leave This Run?" if saved else title,
 		"Your run is saved. Continue it from the Clubhouse." if saved else "Head back to the Clubhouse.",
 		"Leave", func():
 			close_menu()
-			exit_to_clubhouse())
+			await exit_to_clubhouse()
+			if then.is_valid() and screen == "menu": then.call())
 
 ## UI-67: "Restart the run?" The run in progress is discarded.
 func ask_restart_run() -> void:
@@ -729,7 +866,7 @@ func _restart_world() -> void:
 	var fresh := Circuit.new()
 	fresh.best = lab.world.best
 	fresh.path = content.puzzle_record
-	fresh.save()
+	fresh.restart()
 	_start_session()
 
 ## W20-22: Retry, the puzzle again from its first roll.
@@ -796,6 +933,7 @@ func _build_club_menu() -> void:
 	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	club_menu.add_child(centre)
 	var sheet := PanelContainer.new()
+	_club_sheet = sheet
 	sheet.add_theme_stylebox_override("panel", UiTheme.frame("menu", 20.0, 18.0))
 	centre.add_child(sheet)
 	club_menu_list = VBoxContainer.new()
@@ -827,8 +965,7 @@ func _build_club_menu() -> void:
 	club_about.build()
 	club_about.hide()
 	sheet.add_child(club_about)
-	club_about.back_pressed.connect(func():
-		show_game_settings("ClubAbout"))
+	club_about.back_pressed.connect(_shared_page_back.bind("about"))
 	club_about.updating.connect(save_settings)
 	club_options = ClubOptions.new()
 	club_options.settings = throw_settings
@@ -888,17 +1025,11 @@ func _build_how_to_play(sheet: Control) -> void:
 	heading.add_theme_font_size_override("font_size", 30)
 	club_how_list.add_child(heading)
 	var tutorial := _button(club_how_list, "Play Tutorial", "ClubPlayTutorial", 320)
-	tutorial.pressed.connect(func():
-		club_menu.hide()
-		_show_club_entries()
-		start_tutorial(false))
+	tutorial.pressed.connect(_from_how_to_play.bind(start_tutorial.bind(false)))
 	_how_caption("A guided practice lane")
 	# UI-39 (owner, 2026-11-21): free practice: the House Ball, endless games.
 	var practice := _button(club_how_list, "Practice", "ClubPractice", 320)
-	practice.pressed.connect(func():
-		club_menu.hide()
-		_show_club_entries()
-		start_practice())
+	practice.pressed.connect(_from_how_to_play.bind(start_practice))
 	_how_caption("The House Ball, no items, endless games")
 	var talk := _button(club_how_list, "Talk the Talk", "ClubTalkTheTalk", 320)
 	talk.pressed.connect(open_glossary)
@@ -908,6 +1039,11 @@ func _build_how_to_play(sheet: Control) -> void:
 	club_glossary = GlossaryPage.new()
 	add_child(club_glossary)
 	club_glossary.closed.connect(func():
+		if in_run() and _menu_page == "glossary": # a run's How to Play
+			_menu_page = ""
+			open_menu()
+			show_session_how("ClubTalkTheTalk")
+			return
 		if screen != "menu": return
 		club_menu.show()
 		show_how_to_play("ClubTalkTheTalk"))
@@ -952,8 +1088,7 @@ func _build_player_data(sheet: Control) -> void:
 	data_status.hide()
 	club_data_list.move_child(data_status, about.get_index() + 1) # what happened, read before the buttons
 	var back_button := _button(club_data_list, "Back", "PlayerDataBack", 320)
-	back_button.pressed.connect(func():
-		show_game_settings("ClubPlayerData"))
+	back_button.pressed.connect(_shared_page_back.bind("data"))
 	data_files = DataFiles.new()
 	data_files.name = "DataFiles"
 	add_child(data_files)
@@ -975,6 +1110,7 @@ func _data_caption(text: String) -> Label:
 
 func show_player_data() -> void:
 	club_settings_list.hide()
+	if settings_list != null: settings_list.hide()
 	_data_reset()
 	club_data_list.show()
 	club_data_list.get_node("ExportPlayerData").grab_focus()
@@ -1014,6 +1150,7 @@ func _import_read(text: String, error: String) -> void:
 func _apply_import() -> void:
 	var parsed := _data_pending
 	_data_reset()
+	_leave_run_for_data()
 	var errors := PlayerData.apply(parsed, store, _settings_dir)
 	if not errors.is_empty():
 		_data_say("Could not import: %s." % errors[0], true)
@@ -1031,6 +1168,7 @@ func ask_reset_player_data() -> void:
 
 ## UI-67: a fresh start on this device. Graphics stay, as they do on import.
 func reset_player_data() -> void:
+	_leave_run_for_data()
 	var record: String = store.directory.path_join(PUZZLE_RECORD)
 	if FileAccess.file_exists(record): DirAccess.remove_absolute(record)
 	store.clear("career")
@@ -1076,12 +1214,18 @@ func show_how_to_play(focus: String = "ClubPlayTutorial") -> void:
 	club_how_list.get_node(focus).grab_focus()
 
 func how_to_play_back() -> void:
+	if in_run():
+		club_how_list.hide()
+		menu_list.show()
+		how_entry.grab_focus()
+		return
 	_show_club_entries()
 	club_menu_list.get_node("ClubHowToPlay").grab_focus()
 
 ## ABOUT-1: the About page, which checks for a newer build as it opens.
 func show_about() -> void:
 	club_settings_list.hide()
+	if settings_list != null: settings_list.hide()
 	club_about.open()
 
 func _show_club_entries() -> void:
@@ -1095,11 +1239,15 @@ func _show_club_entries() -> void:
 
 func open_glossary() -> void:
 	club_menu.hide()
+	if in_run():
+		session_menu.hide() # the lane stays paused under it, as under a run's other pages
+		_menu_page = "glossary"
 	club_glossary.discovered_rules(career.get("endless",{}).get("seen",[]))
 	club_glossary.open(throw_settings)
 
 func open_club_menu() -> void:
 	if screen != "menu": return
+	_adopt_pages(_club_sheet)
 	_show_club_entries()
 	club_menu.show()
 	club_menu_list.get_node("ClubHowToPlay").grab_focus()
@@ -1114,6 +1262,7 @@ func close_club_menu() -> void:
 ## does), and while Talk the Talk is (UI-24).
 func _process(delta: float) -> void:
 	if Engine.get_process_frames() % 30 == 0 and throw_settings.hash() != _settings_hash: save_settings()
+	_mix_endless(minf(delta, 0.1)) # one long frame, as a stage is built, is not a whole fade
 	if clubhouse_music == null or not clubhouse_music.playing: return
 	var dipped := (club_options != null and club_options.is_open()) or (club_glossary != null and club_glossary.is_open())
 	music_duck = move_toward(music_duck, 0.5 if dipped else 1.0, delta * 0.5 / 0.4)
@@ -1163,6 +1312,11 @@ func open_menu() -> void:
 	reset.text = "Restart Tour" if content.has("tour") else ("Restart Puzzle" if content.has("puzzle_record") else "Restart Run")
 	puzzle_select.visible = content.has("puzzle_record")
 	settings_list.hide()
+	_adopt_pages(_menu_sheet)
+	club_how_list.hide()
+	club_data_list.hide()
+	_data_reset()
+	club_about.close()
 	menu_list.show()
 	session_menu.show()
 	if lab: lab.input_paused = true
@@ -1177,12 +1331,19 @@ func close_menu() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# UI-15: Escape on a page goes back to its menu; on a menu, closes it.
 	if _menu_page != "" and lab != null and event.is_action_pressed("ui_cancel"):
-		if _menu_page == "sound": lab.motion.sound.go_back()
+		if _menu_page == "glossary": club_glossary.go_back()
+		elif _menu_page == "sound": lab.motion.sound.go_back()
 		elif _menu_page == "graphics": graphics().go_back()
 		else: lab.settings_panel.go_back()
 		get_viewport().set_input_as_handled()
 	elif session_menu != null and session_menu.visible and settings_list.visible and event.is_action_pressed("ui_cancel"):
 		session_settings_back() # Game Settings goes back to the menu's entries, as the Clubhouse's
+		get_viewport().set_input_as_handled()
+	elif session_menu != null and session_menu.visible and club_how_list.is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
+		how_to_play_back() # a run's How to Play goes back to the menu's entries
+		get_viewport().set_input_as_handled()
+	elif session_menu != null and session_menu.visible and (club_data_list.is_visible_in_tree() or club_about.is_visible_in_tree()) and event.is_action_pressed("ui_cancel"):
+		_shared_page_back("data" if club_data_list.visible else "about") # and Manage Data and About to Game Settings
 		get_viewport().set_input_as_handled()
 	elif session_menu != null and session_menu.visible and event.is_action_pressed("ui_cancel"):
 		close_menu()
@@ -1368,7 +1529,8 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 	lab.save_store = store
 	lab.restore_from = saved
 	if content.has("tour"):
-		lab.settings = throw_settings.duplicate(true)
+		# TOUR-SETTINGS (owner, 2026-12-22): the player's own settings, as in a League run,
+		# so a change made in one leg lasts. The two switches are test fixtures only.
 		lab.settings.practice = false
 		lab.settings.equipment = "deck"
 		lab.tour_next.connect(_tour_leg, CONNECT_DEFERRED)
@@ -1408,14 +1570,17 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 ## MUSIC-LOAD: the run's tracks, the League's first; then its loading screen.
 func _start_run_music() -> void:
 	var theme = lab.get("league_theme")
-	var key := String(theme.manifest.get("league_id", "")) if theme != null else ""
+	var key: String = theme.track_key() if theme != null else ""
 	if not key.is_empty(): music_fetch.want(key, true)
+	if content.has("tour"): music_fetch.want("endless") # MUSIC-3: for the next leg's screen, if it is not here yet
 	if theme != null and content.id in LOADING_SETS:
 		for later in ["championship", "awards"]: music_fetch.want(later)
 	var puzzle_opens: bool = content.has("puzzle_record") and not content.get("puzzle_started", false)
 	if content.has("puzzle_record"): content.puzzle_started = true # W20-22: Retry skips it
 	if (content.id in LOADING_SETS or puzzle_opens) and (OS.has_feature("web") or loading_always):
 		_show_loading(key) # W19-13h: Puzzle Challenge behind its own, in its card's crimson
+	else:
+		_hand_over_to_league() # MUSIC-3: natively a leg has no loading screen
 
 ## W20-22: the Puzzle Challenge menu, over the Clubhouse; a pick starts the puzzle,
 ## Back from its first page closes it.
@@ -1429,6 +1594,7 @@ func _show_puzzle_menu() -> void:
 		add_child(layer)
 	puzzle_menu = PuzzleMenu.new()
 	puzzle_menu.circuit.restore(store.directory.path_join(Circuit.FILE))
+	if puzzle_menu.circuit.finished(): puzzle_menu.circuit.restart() # a closed board starts over
 	puzzle_menu.records = career.get("puzzles", {})
 	puzzle_menu.unlocked = career.get("unlocked", [])
 	puzzle_menu.catalogue = content.catalogue
@@ -1486,8 +1652,7 @@ func _on_track_arrived(_key: String) -> void:
 	var started: bool = lab.league_theme.track_arrived()
 	if started and loading == null and lab.motion != null and lab.motion.get("sound") != null:
 		# Late (after Play Now): it fades in.
-		lab.motion.sound.fade = 0.0
-		lab.motion.sound.create_tween().tween_property(lab.motion.sound, "fade", 1.0, 2.0)
+		lab.motion.sound.raise_music(2.0)
 
 func _show_loading(key: String) -> void:
 	_hide_loading()
@@ -1514,6 +1679,7 @@ func _show_loading(key: String) -> void:
 	lab.input_paused = true
 	menu_button.hide()
 	loading_log = {"league": key, "music": "resident" if not Soundtrack.remote(key) else "fetching", "drawn": 0, "seconds": 0.0, "revealed": "", "music_at_reveal": false}
+	_hold_music_level()
 	_run_loading(loading, key)
 
 func _run_loading(screen_node: LeagueLoading, key: String) -> void:
@@ -1555,8 +1721,11 @@ func _fetch_fraction() -> float:
 ## settings' level (the Music slider and Mute).
 func _hold_music_level() -> void:
 	var theme = lab.get("league_theme") if lab != null and is_instance_valid(lab) else null
+	# MUSIC-3: on a Tour leg's screen the Endless track plays; the League's waits, silent.
+	var waits := content.has("tour") and Soundtrack.has("endless")
+	if waits and lab != null and is_instance_valid(lab): lab.motion.sound.fade = 0.0
 	if theme != null and theme.music != null:
-		theme.music.volume_db = Soundtrack.level_db(throw_settings)
+		theme.music.volume_db = Soundtrack.level_db(throw_settings) + (linear_to_db(0.0001) if waits else 0.0)
 
 func _reveal(how: String) -> void:
 	if loading == null or loading.done: return
@@ -1564,6 +1733,7 @@ func _reveal(how: String) -> void:
 	loading_log.music_at_reveal = lab != null and lab.get("league_theme") != null and lab.league_theme.music != null and lab.league_theme.music.playing
 	loading.finish()
 	loading = null
+	_hand_over_to_league()
 	if lab != null and is_instance_valid(lab):
 		lab.input_paused = false
 		menu_button.show()
@@ -1678,6 +1848,7 @@ func _show_menu(turned: bool = false) -> void:
 	kit.disabled = _pending_card >= 0
 	var special := on_tour_card() or on_puzzle_card()
 	var tour_open := on_tour_card() and _tour_unlocked()
+	if tour_open: music_fetch.want("endless") # MUSIC-3: on its way before the Tour is opened
 	var resume_tour: bool = tour_open and store.exists("endless")
 	if special:
 		enter.disabled = false
@@ -1887,6 +2058,9 @@ func _tour_unlocked() -> bool:
 func open_tour() -> void:
 	var record: Dictionary = career.get("endless",{})
 	var board = Board.show_on(self, "Endless Tour")
+	if _tour_unlocked():
+		_tour_board = board # MUSIC-3: the Endless track plays while it is open
+		music_fetch.want("endless", true)
 	Board.tally(board.rows, ["Best leg", "Medal", "Points"], [record.get("leg",0), record.get("medal","—"), "%.1f"%(record.get("half_points",0)*0.5)])
 	var saved: Dictionary = store.read("endless")
 	if not _tour_unlocked():
@@ -1918,6 +2092,7 @@ func open_tour() -> void:
 
 func _tour_begin(id: String, opened: Array) -> void:
 	var board = Board.show_on(self,"Choose Your Route","First leg · Clear the Checkpoint to shop")
+	_tour_board = board
 	board.routes(Tour.offers(Tour.start(new_run_seed() if random_runs else 2,id,opened,career.unlocked),0), _tour_leg)
 	board.action("Back",open_tour)
 

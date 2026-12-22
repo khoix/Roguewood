@@ -104,6 +104,21 @@ func _record(count: int) -> void:
 			target = 21
 			feedback = "Miss · Bulls reset"
 
+## Owner, 2026-12-22: "After returning from a win, the selection menu should behave
+## like it's a new game." A fresh circuit on the same save, keeping the best.
+func restart() -> void:
+	target = 1
+	pending_pins = 0
+	converting = false
+	trace = ""
+	feedback = ""
+	rack = {}
+	streak = 0
+	longest = 0
+	conversions = 0
+	closing_attempts = 0
+	save()
+
 func save() -> void:
 	if path.is_empty(): return
 	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)

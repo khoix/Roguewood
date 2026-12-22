@@ -26,6 +26,26 @@ func _screens(label: String) -> void:
 	root.size = PORTRAIT
 	for i in 6: await process_frame
 
+## MUSIC-3 (owner, 2026-12-22: "play endless at half volume during route choice and
+## during the pit stop"): the Endless track at half with the League's silent, or the
+## League's alone.
+func _music(endless: bool, where: String) -> void:
+	var heard := func() -> float:
+		return db_to_linear(scene.endless_music.volume_db - scene.Soundtrack.level_db(lab.settings)) if scene.endless_music.playing else 0.0
+	for i in 120: await process_frame # past either fade
+	var league: float = lab.motion.sound.fade
+	_check(absf(heard.call() - (0.5 if endless else 0.0)) < 0.01 and absf(league - (0.0 if endless else 1.0)) < 0.01 and lab.league_theme.music.playing,
+		"MUSIC-3: %s plays %s (Endless %.2f, League %.2f)" % [where, "Endless at half" if endless else "the League's track", heard.call(), league])
+
+## TOUR-SETTINGS: a change made in one leg is still there in the next, on its pages and
+## in the player's own settings (each leg used to start from a copy taken before it).
+func _kept_settings(where: String) -> void:
+	var sound = lab.motion.sound
+	_check(is_equal_approx(sound.music_volume, 0.5) and is_equal_approx(sound.music_slider.value, 0.5) and sound.muted and sound.mute_button.button_pressed
+		and lab.settings.get("reduced_flash", false) and is_equal_approx(float(scene.throw_settings.get("music_volume", 1.0)), 0.5)
+		and scene.throw_settings.get("sound_muted", false) and scene.throw_settings.get("reduced_flash", false),
+		"TOUR-SETTINGS: %s keeps the Music slider, Mute and Reduced Flash (%.2f, %s)" % [where, sound.music_volume, sound.muted])
+
 func _resume_board(phase: String) -> void:
 	var balance: int = lab.run.money
 	var points: int = lab.tour.half_points
@@ -80,12 +100,17 @@ func _run() -> void:
 	_check(scene.enter.text == "Join Tour", "Unlocked Tour card invites the player to join")
 	await _screens("card")
 	await _focus_accept(scene.enter)
+	await _wait_for(func(): return scene.endless_level > 0.99, "the Endless track", 60)
+	_check(scene.endless_music != null and scene.endless_music.playing and not scene.clubhouse_music.playing
+		and scene.endless_music.stream.resource_path == "res://assets/audio/music/endless.ogg", "MUSIC-3: the selection screen plays the Endless track")
 	await _screens("kits")
 	await _press(scene,"House")
 	await _screens("opening")
 	await _press(scene,"Safe Lane")
 	lab = scene.lab
 	_check(lab.tour.leg==1 and lab.shop.visit==0,"Start without shop")
+	await _wait_for(func(): return not scene.endless_music.playing and lab.motion.sound.fade > 0.99, "the Endless track fades out", 240)
+	_check(not scene.endless_music.playing and lab.league_theme.music.playing and lab.motion.sound.fade > 0.99, "MUSIC-3: the leg plays its League's track")
 	await _focus_accept(scene.menu_button)
 	await _screens("session_menu")
 	await _focus_accept(scene.settings_entry)
@@ -114,9 +139,16 @@ func _run() -> void:
 			_check(lab.tour.half_points == 2 * (i + 1), "Settle either choice once")
 			if i == 0:
 				_check(lab.state == "pit", "Pit Stop opens rack management")
+				await _music(true, "the Pit Stop")
+				lab.motion.sound.music_slider.value = 0.5
+				await _music(true, "the Pit Stop with the Music slider at half")
+				# TOUR-SETTINGS (owner, 2026-12-22): kept for the rest of the Tour, and after it.
+				lab.motion.sound.mute_button.button_pressed = true
+				lab.settings_panel._store("reduced_flash", true)
 				await _screens("pit")
 				await _press(lab,"Manage pins")
 				_check(lab.pins_view.visible and not lab.pins_view.sell_button.visible,"Pit rack excludes sales")
+				await _music(true, "the Pit Stop's rack")
 				await _screens("pit_pins")
 				await _focus_accept(lab.pins_view.tile("Pin_1"))
 				await _focus_accept(lab.pins_view.move_button)
@@ -125,10 +157,14 @@ func _run() -> void:
 				_check(lab.pins_view._selected=="Pin_2" and lab.state=="pit","Swap from the visual rack")
 				await _focus_accept(lab.pins_view.close_button)
 				await _resume_board("pit")
+				await _music(true, "a resumed Pit Stop")
+				_kept_settings("a resumed Tour")
 				await _press(lab,"Play")
+				await _music(false, "the match after the Pit Stop")
 			else:
 				_check(lab.division.match_index == 2, "Continue goes straight to Checkpoint")
 				_check(lab.division.rival().is_empty() and not lab.division.rules().is_empty(),"Rival-free")
+				await _music(false, "Continue past the Pit Stop")
 				await _screens("checkpoint")
 				await _press(lab,"Bowl")
 				await _focus_accept(lab.hud.badge)
@@ -138,12 +174,14 @@ func _run() -> void:
 	if lab.state!="routes":
 		quit(1)
 		return
+	await _music(true, "the route choice")
 	await _screens("routes")
 	await _resume_board("routes")
 	await _press(lab,"Safe Lane")
 	var after: int = lab.run.money
 	var next: String = lab.destination.league
 	_check(lab.state=="shop" and lab.shop.visit==1 and next!=lab.content.id,"First visit")
+	await _music(false, "the shop after it")
 	for i in 65: await process_frame
 	await _screens("tour_shop")
 	await _focus_accept(lab.shop_panel.reroll_button)
@@ -177,6 +215,7 @@ func _run() -> void:
 	await _focus_accept(lab.shop_panel.continue_button)
 	await _wait_for(func(): return scene.lab.content.id==next,"Change League")
 	lab = scene.lab
+	_kept_settings("leg 2")
 	_check(lab.run.money==after and lab.tour.leg==2 and lab.run.charms.any(func(entry): return entry.item_id==charm.item_id),"Carry inventory")
 	for frame in 2:
 		for roll in 2:

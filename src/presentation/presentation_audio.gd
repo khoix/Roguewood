@@ -136,8 +136,19 @@ func _mix_music() -> void:
 
 ## UI-23: fades the League's music to silence over `seconds` (leaving for the Clubhouse).
 func fade_music(seconds: float) -> void:
-	var t := create_tween()
-	t.tween_property(self, "fade", 0.0, seconds)
+	fade_to(0.0, seconds)
+
+## Brings the League's music up from silence over `seconds`: a track that arrived late
+## (MUSIC-LOAD), or one that follows the Endless Tour's (MUSIC-3).
+func raise_music(seconds: float) -> void:
+	fade = 0.0
+	fade_to(1.0, seconds)
+
+var _fading: Tween # the newest fade is the one that counts
+func fade_to(level: float, seconds: float) -> void:
+	if _fading != null: _fading.kill()
+	_fading = create_tween()
+	_fading.tween_property(self, "fade", level, seconds)
 
 func cue(id: String, stream: AudioStream, priority: int = 1) -> void:
 	var now := int(clock_ms)

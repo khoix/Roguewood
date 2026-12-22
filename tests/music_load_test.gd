@@ -27,6 +27,22 @@ static func run() -> Array[String]:
 	if theme._track() != track:
 		failures.append("MUSIC-LOAD: once fetched, the theme plays the League's track")
 	theme.free()
+	# MUSIC-2 (owner, 2026-12-22): Puzzle Challenge's own track over the House theme it
+	# borrows, fetched as a League's is; the Nature League's waits for its League.
+	for key in ["puzzle", "league.nature"]:
+		if not Soundtrack.remote(key):
+			failures.append("MUSIC-2: %s is a track the Web build fetches" % key)
+	var borrowed: Node = LeagueTheme.for_league("league.house")
+	borrowed.track = "puzzle"
+	if borrowed.track_key() != "puzzle" or borrowed._track() != null:
+		failures.append("MUSIC-2: a puzzle is silent until its own track arrives, never the House League's")
+	var puzzle_track := Soundtrack.from_bytes("puzzle", FileAccess.get_file_as_bytes("res://assets/audio/music/puzzle.ogg"))
+	if puzzle_track == null or borrowed._track() != puzzle_track:
+		failures.append("MUSIC-2: once fetched, a puzzle plays its own track")
+	borrowed.track = ""
+	if borrowed.track_key() != "league.house":
+		failures.append("MUSIC-2: without its own track a theme plays its League's (%s)" % borrowed.track_key())
+	borrowed.free()
 	# The fetcher: an urgent track goes first, the rest wait in order.
 	Soundtrack.fetched.clear()
 	var fetch: Node = load("res://src/platform/music_fetch.gd").new()
