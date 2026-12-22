@@ -131,7 +131,7 @@ JOURNEYS = {
     "JWORLD": ("res://tests/world_journey.gd", "ROGUEWOOD_JWORLD_OK", "artifacts/around-world",
                tuple(name + suffix for name in ("types", "rules", "opening", "dart", "second", "spare", "resume", "bull", "finish", "manual") for suffix in ("", "_wide")), 600, ["--fixed-fps", "60"]),
     "JPUZZLE": ("res://tests/anchor_puzzle_journey.gd", "ROGUEWOOD_JPUZZLE_OK", "artifacts/anchor-puzzle",
-                ("puzzle_card", "puzzle_card_wide", "puzzle_loading", "puzzle_loading_wide", "puzzle", "puzzle_wide", "puzzle_menu", "puzzle_menu_wide", "puzzle_menu_settings", "puzzle_menu_settings_wide", "short", "short_wide", "hint_wide", "hint", "leave", "solved", "solved_wide", "solved_phone"), 600, ["--fixed-fps", "60"]),
+                ("puzzle_card", "puzzle_card_wide", "puzzle_loading", "puzzle_loading_wide", "puzzle", "puzzle_wide", "puzzle_menu", "puzzle_menu_wide", "puzzle_menu_how", "puzzle_menu_how_wide", "puzzle_menu_settings", "puzzle_menu_settings_wide", "puzzle_menu_data", "puzzle_menu_data_wide", "puzzle_menu_about", "puzzle_menu_about_wide", "short", "short_wide", "hint_wide", "hint", "leave", "solved", "solved_wide", "solved_phone"), 600, ["--fixed-fps", "60"]),
     # W20-23..25: Pattern Recognition, from the pattern page and rack builder to a solve.
     "JPATTERN": ("res://tests/pattern_journey.gd", "ROGUEWOOD_JPATTERN_OK", "artifacts/pattern-puzzle",
                  ("pattern_list", "pattern_list_wide", "pattern_list_phone", "build_empty", "build_empty_wide", "build_full", "build_full_wide", "pattern_aim", "pattern_aim_phone", "pattern_aim_wide",

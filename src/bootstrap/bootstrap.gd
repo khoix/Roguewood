@@ -97,6 +97,10 @@ var graphics_entry: Button # PERF-1: the session menu's Graphics (on its Game Se
 var settings_entry: Button # the session menu's Game Settings, as the Clubhouse's
 var settings_list: VBoxContainer # the session menu's Game Settings page
 var settings_back: Button # that page's Back, to the menu's entries
+var how_entry: Button # the session menu's How to Play, as the Clubhouse's
+var data_entry: Button # Game Settings' Manage Data in a run
+var about_entry: Button # Game Settings' About in a run
+var _club_sheet: PanelContainer # the Clubhouse menu's sheet; its shared pages return here
 var _menu_page := "" # the session menu's page that is open: "throw", "sound" or ""
 var club_menu: Control
 var club_menu_list: VBoxContainer
@@ -628,6 +632,12 @@ func _build_session_menu() -> void:
 	# one"): Sound & Effects, then Game Settings, its own page with Throw Settings and
 	# Graphics (W19-13h's grouping); each page's Back returns to where it was opened.
 	resume = add_menu_entry("Resume", "ResumeSession", func(): pass)
+	# Play notes (owner, 2026-12-22: "Make the hamburger menu consistent throughout the
+	# whole game. For example, About and Manage Data aren't here in puzzle challenge."):
+	# How to Play, and every Game Settings entry, as in the Clubhouse; the pages are the
+	# Clubhouse's own, moved into this sheet while a run's menu shows them.
+	how_entry = add_menu_entry("How to Play", "HowToPlay", func(): pass, false)
+	how_entry.pressed.connect(show_session_how)
 	sound_entry = add_menu_entry("Sound & Effects", "SoundOptions", func(): pass, false)
 	sound_entry.pressed.connect(func(): _open_page("sound"))
 	settings_entry = add_menu_entry("Game Settings", "GameSettings", func(): pass, false)
@@ -658,6 +668,14 @@ func _build_session_menu() -> void:
 	# PERF-1 (owner, 2026-11-21): resolution, texture detail and the performance log.
 	graphics_entry = _button(settings_list, "Graphics", "GraphicsOptions", 320)
 	graphics_entry.pressed.connect(func(): _open_page("graphics"))
+	data_entry = _button(settings_list, "Manage Data", "ManageData", 320)
+	data_entry.pressed.connect(func():
+		_adopt_pages(_menu_sheet)
+		show_player_data())
+	about_entry = _button(settings_list, "About", "AboutGame", 320)
+	about_entry.pressed.connect(func():
+		_adopt_pages(_menu_sheet)
+		show_about())
 	settings_back = _button(settings_list, "Back", "GameSettingsBack", 320)
 	settings_back.pressed.connect(session_settings_back)
 
@@ -673,15 +691,63 @@ func session_settings_back() -> void:
 	menu_list.show()
 	settings_entry.grab_focus()
 
-## UI-67: "Leave the run?" Its run is saved, so Continue picks it up.
-func ask_leave_run() -> void:
+## True while a run (a League, the Tour, Practice, the tutorial or a puzzle) is on.
+func in_run() -> bool:
+	return screen == "session"
+
+## The Clubhouse menu's How to Play, Manage Data and About pages, moved into `sheet`
+## (the run's menu or the Clubhouse's), so both menus show the very same pages.
+func _adopt_pages(sheet: Control) -> void:
+	for page in [club_how_list, club_data_list, club_about]:
+		if page != null and sheet != null and page.get_parent() != sheet: page.reparent(sheet, false)
+
+## The run's menu's How to Play page, its focus on `focus`.
+func show_session_how(focus: String = "ClubPlayTutorial") -> void:
+	_adopt_pages(_menu_sheet)
+	menu_list.hide()
+	settings_list.hide()
+	club_how_list.show()
+	club_how_list.get_node(focus).grab_focus()
+
+## Manage Data's and About's Back: Game Settings, in whichever menu they are shown.
+func _shared_page_back(page: String) -> void:
+	if not in_run():
+		show_game_settings("ClubPlayerData" if page == "data" else "ClubAbout")
+		return
+	club_data_list.hide()
+	_data_reset()
+	club_about.close()
+	show_session_settings(data_entry if page == "data" else about_entry)
+
+## In a run, How to Play's Play Tutorial and Practice ask to leave the run first (it is
+## saved, as Clubhouse's entry leaves it); in the Clubhouse they start at once.
+func _from_how_to_play(start: Callable) -> void:
+	if not in_run():
+		club_menu.hide()
+		_show_club_entries()
+		start.call()
+		return
+	ask_leave_run(start)
+
+## Manage Data's import and reset replace the run in play too: in a run, the game
+## first goes back to the Clubhouse without saving anything more, then writes.
+func _leave_run_for_data() -> void:
+	if not in_run(): return
+	session_menu.hide()
+	_close_puzzle_menu()
+	_show_menu()
+
+## UI-67: "Leave the run?" Its run is saved, so Continue picks it up. `then` runs in
+## the Clubhouse once the run has left (How to Play's Play Tutorial and Practice).
+func ask_leave_run(then: Callable = Callable()) -> void:
 	var saved: bool = content.id not in ["tutorial", "practice"]
 	var title := "Leave Puzzle?" if content.has("puzzle_record") else "Leave Practice?"
 	_ask("Leave This Run?" if saved else title,
 		"Your run is saved. Continue it from the Clubhouse." if saved else "Head back to the Clubhouse.",
 		"Leave", func():
 			close_menu()
-			exit_to_clubhouse())
+			await exit_to_clubhouse()
+			if then.is_valid() and screen == "menu": then.call())
 
 ## UI-67: "Restart the run?" The run in progress is discarded.
 func ask_restart_run() -> void:
@@ -794,6 +860,7 @@ func _build_club_menu() -> void:
 	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	club_menu.add_child(centre)
 	var sheet := PanelContainer.new()
+	_club_sheet = sheet
 	sheet.add_theme_stylebox_override("panel", UiTheme.frame("menu", 20.0, 18.0))
 	centre.add_child(sheet)
 	club_menu_list = VBoxContainer.new()
@@ -825,8 +892,7 @@ func _build_club_menu() -> void:
 	club_about.build()
 	club_about.hide()
 	sheet.add_child(club_about)
-	club_about.back_pressed.connect(func():
-		show_game_settings("ClubAbout"))
+	club_about.back_pressed.connect(_shared_page_back.bind("about"))
 	club_about.updating.connect(save_settings)
 	club_options = ClubOptions.new()
 	club_options.settings = throw_settings
@@ -886,17 +952,11 @@ func _build_how_to_play(sheet: Control) -> void:
 	heading.add_theme_font_size_override("font_size", 30)
 	club_how_list.add_child(heading)
 	var tutorial := _button(club_how_list, "Play Tutorial", "ClubPlayTutorial", 320)
-	tutorial.pressed.connect(func():
-		club_menu.hide()
-		_show_club_entries()
-		start_tutorial(false))
+	tutorial.pressed.connect(_from_how_to_play.bind(start_tutorial.bind(false)))
 	_how_caption("A guided practice lane")
 	# UI-39 (owner, 2026-11-21): free practice: the House Ball, endless games.
 	var practice := _button(club_how_list, "Practice", "ClubPractice", 320)
-	practice.pressed.connect(func():
-		club_menu.hide()
-		_show_club_entries()
-		start_practice())
+	practice.pressed.connect(_from_how_to_play.bind(start_practice))
 	_how_caption("The House Ball, no items, endless games")
 	var talk := _button(club_how_list, "Talk the Talk", "ClubTalkTheTalk", 320)
 	talk.pressed.connect(open_glossary)
@@ -906,6 +966,11 @@ func _build_how_to_play(sheet: Control) -> void:
 	club_glossary = GlossaryPage.new()
 	add_child(club_glossary)
 	club_glossary.closed.connect(func():
+		if in_run() and _menu_page == "glossary": # a run's How to Play
+			_menu_page = ""
+			open_menu()
+			show_session_how("ClubTalkTheTalk")
+			return
 		if screen != "menu": return
 		club_menu.show()
 		show_how_to_play("ClubTalkTheTalk"))
@@ -950,8 +1015,7 @@ func _build_player_data(sheet: Control) -> void:
 	data_status.hide()
 	club_data_list.move_child(data_status, about.get_index() + 1) # what happened, read before the buttons
 	var back_button := _button(club_data_list, "Back", "PlayerDataBack", 320)
-	back_button.pressed.connect(func():
-		show_game_settings("ClubPlayerData"))
+	back_button.pressed.connect(_shared_page_back.bind("data"))
 	data_files = DataFiles.new()
 	data_files.name = "DataFiles"
 	add_child(data_files)
@@ -973,6 +1037,7 @@ func _data_caption(text: String) -> Label:
 
 func show_player_data() -> void:
 	club_settings_list.hide()
+	if settings_list != null: settings_list.hide()
 	_data_reset()
 	club_data_list.show()
 	club_data_list.get_node("ExportPlayerData").grab_focus()
@@ -1012,6 +1077,7 @@ func _import_read(text: String, error: String) -> void:
 func _apply_import() -> void:
 	var parsed := _data_pending
 	_data_reset()
+	_leave_run_for_data()
 	var errors := PlayerData.apply(parsed, store, _settings_dir)
 	if not errors.is_empty():
 		_data_say("Could not import: %s." % errors[0], true)
@@ -1029,6 +1095,7 @@ func ask_reset_player_data() -> void:
 
 ## UI-67: a fresh start on this device. Graphics stay, as they do on import.
 func reset_player_data() -> void:
+	_leave_run_for_data()
 	var record: String = store.directory.path_join(PUZZLE_RECORD)
 	if FileAccess.file_exists(record): DirAccess.remove_absolute(record)
 	store.clear("career")
@@ -1074,12 +1141,18 @@ func show_how_to_play(focus: String = "ClubPlayTutorial") -> void:
 	club_how_list.get_node(focus).grab_focus()
 
 func how_to_play_back() -> void:
+	if in_run():
+		club_how_list.hide()
+		menu_list.show()
+		how_entry.grab_focus()
+		return
 	_show_club_entries()
 	club_menu_list.get_node("ClubHowToPlay").grab_focus()
 
 ## ABOUT-1: the About page, which checks for a newer build as it opens.
 func show_about() -> void:
 	club_settings_list.hide()
+	if settings_list != null: settings_list.hide()
 	club_about.open()
 
 func _show_club_entries() -> void:
@@ -1093,11 +1166,15 @@ func _show_club_entries() -> void:
 
 func open_glossary() -> void:
 	club_menu.hide()
+	if in_run():
+		session_menu.hide() # the lane stays paused under it, as under a run's other pages
+		_menu_page = "glossary"
 	club_glossary.discovered_rules(career.get("endless",{}).get("seen",[]))
 	club_glossary.open(throw_settings)
 
 func open_club_menu() -> void:
 	if screen != "menu": return
+	_adopt_pages(_club_sheet)
 	_show_club_entries()
 	club_menu.show()
 	club_menu_list.get_node("ClubHowToPlay").grab_focus()
@@ -1161,6 +1238,11 @@ func open_menu() -> void:
 	reset.text = "Restart Tour" if content.has("tour") else ("Restart Puzzle" if content.has("puzzle_record") else "Restart Run")
 	puzzle_select.visible = content.has("puzzle_record")
 	settings_list.hide()
+	_adopt_pages(_menu_sheet)
+	club_how_list.hide()
+	club_data_list.hide()
+	_data_reset()
+	club_about.close()
 	menu_list.show()
 	session_menu.show()
 	if lab: lab.input_paused = true
@@ -1175,12 +1257,19 @@ func close_menu() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# UI-15: Escape on a page goes back to its menu; on a menu, closes it.
 	if _menu_page != "" and lab != null and event.is_action_pressed("ui_cancel"):
-		if _menu_page == "sound": lab.motion.sound.go_back()
+		if _menu_page == "glossary": club_glossary.go_back()
+		elif _menu_page == "sound": lab.motion.sound.go_back()
 		elif _menu_page == "graphics": graphics().go_back()
 		else: lab.settings_panel.go_back()
 		get_viewport().set_input_as_handled()
 	elif session_menu != null and session_menu.visible and settings_list.visible and event.is_action_pressed("ui_cancel"):
 		session_settings_back() # Game Settings goes back to the menu's entries, as the Clubhouse's
+		get_viewport().set_input_as_handled()
+	elif session_menu != null and session_menu.visible and club_how_list.is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
+		how_to_play_back() # a run's How to Play goes back to the menu's entries
+		get_viewport().set_input_as_handled()
+	elif session_menu != null and session_menu.visible and (club_data_list.is_visible_in_tree() or club_about.is_visible_in_tree()) and event.is_action_pressed("ui_cancel"):
+		_shared_page_back("data" if club_data_list.visible else "about") # and Manage Data and About to Game Settings
 		get_viewport().set_input_as_handled()
 	elif session_menu != null and session_menu.visible and event.is_action_pressed("ui_cancel"):
 		close_menu()

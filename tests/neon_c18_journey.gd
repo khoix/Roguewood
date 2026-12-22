@@ -191,7 +191,7 @@ func _sound_sliders() -> void:
 	# the Clubhouse menu's layout, Throw Settings and Graphics under Game Settings.
 	await _focus_accept(scene.menu_button)
 	var entries: Array = scene.menu_list.get_children().filter(func(c): return c is Button and c.visible).map(func(c): return c.text) # W20-22: Puzzle Select shows in puzzles only
-	_check(entries == ["Resume", "Sound & Effects", "Game Settings", "Clubhouse", "Restart Run"], "UI-15: the match menu's entries (%s)" % str(entries))
+	_check(entries == ["Resume", "How to Play", "Sound & Effects", "Game Settings", "Clubhouse", "Restart Run"], "UI-15: the match menu's entries (%s)" % str(entries))
 	await _focus_accept(scene.options)
 	var panel = lab.settings_panel
 	_check(panel.visible and not scene.session_menu.visible and panel.find_child("Haptics", true, false) == null and panel.find_child("SoundAndEffects", true, false) == null
