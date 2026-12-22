@@ -793,7 +793,7 @@ func _restart_world() -> void:
 	var fresh := Circuit.new()
 	fresh.best = lab.world.best
 	fresh.path = content.puzzle_record
-	fresh.save()
+	fresh.restart()
 	_start_session()
 
 ## W20-22: Retry, the puzzle again from its first roll.
@@ -1516,6 +1516,7 @@ func _show_puzzle_menu() -> void:
 		add_child(layer)
 	puzzle_menu = PuzzleMenu.new()
 	puzzle_menu.circuit.restore(store.directory.path_join(Circuit.FILE))
+	if puzzle_menu.circuit.finished(): puzzle_menu.circuit.restart() # a closed board starts over
 	puzzle_menu.records = career.get("puzzles", {})
 	puzzle_menu.unlocked = career.get("unlocked", [])
 	puzzle_menu.catalogue = content.catalogue
