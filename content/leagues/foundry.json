@@ -47,15 +47,15 @@
         "pin.iron"
       ],
       "deck": [
+        "ball.wrecking",
+        "ball.wrecking",
         "ball.hammer",
         "ball.hammer",
-        "ball.workhorse",
-        "ball.workhorse",
-        "ball.spare_ball",
-        "ball.spare_ball"
+        "ball.spark",
+        "ball.spark"
       ],
       "money": 6,
-      "note": "Interim loadout from shipped items (D6): Iron Pins at 7 and 10, two Hammer, two Workhorse and two Spare Balls, $6. W20-14 rebuilds it from Foundry's own items from Claude's probes; the loadout is the owner's."
+      "note": "Iron Pins at 7 and 10, two Wrecking, two Hammer and two Spark Balls, $6 (W20-14, KIT-FO; the owner's pick from Claude's probes, handoffs/KIT-FO.md). The Iron Pins pay for the pins the heavy balls hit themselves; the Spark Balls open the blast build."
     },
     {
       "id": "kit.forge",

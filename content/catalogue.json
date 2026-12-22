@@ -6694,7 +6694,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Heavy balls carry through, but Iron Pins in the back corners score little unless the ball hits them first.",
+      "downside": "No ball for spares, and a pin another pin topples under a Wrecking Ball keeps half its Value. The Iron Pins pay little unless the ball hits them.",
       "synergy_tags": [
         "power",
         "heavy",
@@ -14065,7 +14065,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Both items are lost, and what comes out is random. Kept for the run; cannot be sold.",
+      "downside": "The item is lost, and what comes out is random. Kept for the run; cannot be sold.",
       "synergy_tags": [
         "shop",
         "upgrade",
@@ -14110,7 +14110,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Every copy costs $2 more than its price, and only one each visit. Kept for the run; cannot be sold.",
+      "downside": "Every copy is paid for, and only one each visit. Kept for the run; cannot be sold.",
       "synergy_tags": [
         "shop",
         "upgrade",

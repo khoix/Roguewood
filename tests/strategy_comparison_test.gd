@@ -72,6 +72,7 @@ static func run() -> Array[String]:
 	if ready.get("gates", []) != career.unlocked: failures.append("Career cannot carry an earned kit into an unlocked League")
 	_routes(failures)
 	_measured(failures)
+	_melts_one(failures)
 	Sim.profile = previous_profile
 	Sim.FIRST_SEED = previous_seed
 	return failures
@@ -143,3 +144,21 @@ static func _measured(failures: Array[String]) -> void:
 	if not Sim.MEASURED_HITS: failures.append("The Foundry League does not count the measured hits")
 	Sim.simulate(1, false, "house", "novice", ["house_only"])
 	if Sim.MEASURED_HITS: failures.append("Another League counts Foundry's measured hits")
+
+## W20-14: the Smelter takes one item, so the buyer melts the least of a mixed row, once a
+## visit; without the Smelter it melts nothing.
+static func _melts_one(failures: Array[String]) -> void:
+	var content := Sim.ContentSet.load_set("foundry")
+	var run = Sim.RunInventory.create(content.catalogue, content.kit.pins, ["ball.house"], 40)
+	for id in ["charm.spare_change", "charm.finisher"]: # a common Charm that adds no score, an uncommon one that does
+		if not run.place(id, 4, "charm:new").is_empty(): failures.append("%s has no slot" % id)
+	var shop = Sim.Shop.create(content.catalogue, 7)
+	shop.open_visit(run, 1)
+	var stats := {"workshop": {}, "bought": {}}
+	Sim._smelt(run, shop, content.catalogue, stats, [], {}, {})
+	if not stats.workshop.is_empty(): failures.append("The buyer melted without a Smelter")
+	run.place("shop_upgrade.smelter", 6, "upgrade:new")
+	for i in 2: Sim._smelt(run, shop, content.catalogue, stats, [], {}, {})
+	var held: Array = run.charms.map(func(c): return c.item_id)
+	if stats.workshop.get("smelt", 0) != 1 or "charm.spare_change" in held or "charm.finisher" not in held or held.size() != 2:
+		failures.append("The buyer did not melt the lone Spare Change, once: %s, %s" % [str(stats.workshop), str(held)])

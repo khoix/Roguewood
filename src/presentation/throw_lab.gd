@@ -2511,10 +2511,8 @@ func _on_choice(index: int) -> void:
 			if errors.is_empty():
 				_checkpoint("shop")
 			_refresh_shop()
-		"smelt": # W20-9: the first item picked; now its partner
-			_ask_smelt_partner(String(choice.targets[index]))
-		"smelt_with":
-			_finish_smelt(String(choice.first), String(choice.targets[index]))
+		"smelt": # W20-9
+			_finish_smelt(String(choice.targets[index]))
 		"cast":
 			_ask_cast_place(String(choice.targets[index]).trim_prefix("cast:"))
 		"cast_place":
@@ -2562,60 +2560,38 @@ func _on_choice_cancelled() -> void:
 		shop_message = "%s works on the %d-pin alone for now; the next shop asks again." % [_names.get(mod_id, mod_id), int(cancelled.position)]
 	elif cancelled.get("kind", "") == "mend":
 		shop_message = "The Repair Bench mends nothing yet; the next shop asks again."
-	elif cancelled.get("kind", "") in ["smelt", "smelt_with"]: # W20-9
+	elif cancelled.get("kind", "") == "smelt": # W20-9
 		shop_message = "Nothing melted; the Smelter is still free this visit."
 	elif cancelled.get("kind", "") in ["cast", "cast_place"]:
 		shop_message = "Nothing cast; the Pattern Shop is still free this visit."
 	_refresh_shop()
 	shop_panel.continue_button.grab_focus()
 
-## W20-9 (E18-C46): the Smelter. Two questions on the placement sheet: the first item to
-## melt (pins on the rack map, the rest as tiles), then its partner of the same category
-## and rarity. The new item takes the first one's place; nothing changes until then.
+## W20-9 (E18-C46): the Smelter. The item to melt is picked and confirmed on the
+## placement sheet (pins on the rack map, the rest as tiles); a rarer one of its kind
+## takes its place. Nothing changes until then.
 func _on_smelt() -> void:
 	if state != "shop" or not _choice.is_empty():
 		return
 	var refs: Array = shop.meltable(run)
 	if refs.is_empty():
-		shop_message = "The Smelter needs two items of one kind and rarity." if shop.smelted != shop.visit else "The Smelter has melted this visit."
+		shop_message = "The Smelter has nothing to melt." if shop.smelted != shop.visit else "The Smelter has melted this visit."
 		_refresh_shop()
 		return
 	_choice = {"kind": "smelt", "targets": refs}
-	shop_panel.show_choices("Smelter: pick the first item to melt", refs.map(func(r): return _melt_label(r)),
-		refs.map(func(r): return _melt_visual(r, "")), _rack_art())
-	_refresh_shop()
-
-func _ask_smelt_partner(first: String) -> void:
-	var partners: Array = shop.smelt_partners(run, first)
-	if partners.is_empty():
-		shop_message = "Nothing melts with that."
-		_refresh_shop()
-		return
-	_choice = {"kind": "smelt_with", "first": first, "targets": partners}
-	var rack := _rack_art()
-	if first.begins_with("rack:"):
-		rack[int(first.get_slice(":", 1)) - 1]["host"] = true # the first stays bright on the map
-	var first_name: String = _names.get(Shop.held(first, run), Shop.held(first, run))
-	shop_panel.show_choices("Smelter: melt the %s with which?" % first_name, partners.map(func(r): return _melt_label(r)),
-		partners.map(func(r): return _melt_visual(r, first)), rack)
+	shop_panel.show_choices("Smelter: pick an item to melt", refs.map(func(r): return _melt_label(r)),
+		refs.map(func(r): return _melt_visual(r)), _rack_art())
 	_refresh_shop()
 
 ## A melt choice's tile: the item at its place, what it melts into.
-func _melt_visual(ref: String, first: String) -> Dictionary:
+func _melt_visual(ref: String) -> Dictionary:
 	var id: String = Shop.held(ref, run)
 	var item: Dictionary = run.item(id)
-	var host_ref := ref.trim_prefix(RunInventory.MOD_REF)
-	var entry = run.entry_at(host_ref)
+	var entry = run.entry_at(ref.trim_prefix(RunInventory.MOD_REF))
 	var is_mod := ref.begins_with(RunInventory.MOD_REF)
-	var caption: String = _melt_caption(ref)
-	var up: String = Shop.next_rarity(String(item.rarity)).capitalize()
-	var detail := "%s · %s\nMelt it with another %s %s for a random %s one" % [item.get("name", id), _melt_place(ref), String(item.rarity).capitalize(), _category_word(String(item.category)), up]
-	if not first.is_empty():
-		var first_id: String = Shop.held(first, run)
-		detail = "%s and %s melt together\nOut comes a random %s %s, where the %s was" % [_names.get(first_id, first_id), item.get("name", id), up, _category_word(String(item.category)), _names.get(first_id, first_id)]
-	return {"target": ref, "item_id": id if is_mod or entry == null else String(entry.item_id), "mod": "" if is_mod or entry == null else String(entry.mod), "caption": caption,
-		"detail": detail, "verb": "Melt" if not first.is_empty() else "Choose", "placing": "", "placing_mod": false,
-		"hint": "Tap an item to melt the %s with it." % _names.get(Shop.held(first, run), "") if not first.is_empty() else "Tap an item to melt. Two of one kind and rarity make one rarer."}
+	return {"target": ref, "item_id": id if is_mod or entry == null else String(entry.item_id), "mod": "" if is_mod or entry == null else String(entry.mod), "caption": _melt_caption(ref),
+		"detail": "%s · %s\nMelts into a random %s %s" % [item.get("name", id), _melt_place(ref), Shop.next_rarity(String(item.rarity)).capitalize(), _category_word(String(item.category))],
+		"verb": "Melt", "placing": "", "placing_mod": false, "hint": "Tap an item to melt. A random rarer one takes its place."}
 
 func _melt_label(ref: String) -> String:
 	var id: String = Shop.held(ref, run)
@@ -2643,18 +2619,18 @@ func _melt_caption(ref: String) -> String:
 static func _category_word(category: String) -> String:
 	return {"charm": "Charm", "ball": "ball", "pin": "pin", "consumable": "tactical card", "pin_mod": "pin modification", "ball_mod": "ball modification"}.get(category, category)
 
-func _finish_smelt(first: String, second: String) -> void:
-	var names := [_names.get(Shop.held(first, run), ""), _names.get(Shop.held(second, run), "")]
-	var result: Dictionary = shop.smelt(first, second, run)
+func _finish_smelt(ref: String) -> void:
+	var lost: String = _names.get(Shop.held(ref, run), "")
+	var result: Dictionary = shop.smelt(ref, run)
 	if not result.errors.is_empty():
-		shop_message = "Can't melt those: %s." % Sentence.cap(", ".join(result.errors))
+		shop_message = "Can't melt that: %s." % Sentence.cap(", ".join(result.errors))
 		_refresh_shop()
 		return
-	shop_message = "Smelter: The %s and the %s melted down into the %s." % [names[0], names[1], _names.get(result.item_id, result.item_id)]
-	_checkpoint("shop") # both melted and the pour placed: one transaction
+	shop_message = "Smelter: The %s melted down into the %s." % [lost, _names.get(result.item_id, result.item_id)]
+	_checkpoint("shop") # melted and the pour placed: one transaction
 	_refresh_shop()
-	var place := first.trim_prefix(RunInventory.MOD_REF)
-	if first.begins_with(RunInventory.MOD_REF) and place.begins_with("rack:") and run.reaches(String(result.item_id)):
+	var place := ref.trim_prefix(RunInventory.MOD_REF)
+	if ref.begins_with(RunInventory.MOD_REF) and place.begins_with("rack:") and run.reaches(String(result.item_id)):
 		_ask_link(int(place.get_slice(":", 1))) # a poured Spread or Rivet picks its neighbour
 
 ## W20-9 (E18-C46): the Pattern Shop. The run's items that can take another copy, as
@@ -2677,7 +2653,7 @@ func _cast_visual(item_id: String) -> Dictionary:
 	var price: int = shop.cast_price(item_id, run)
 	var short := "" if price <= run.money else " (can't afford)"
 	return {"target": "cast:" + item_id, "item_id": item_id, "mod": "", "caption": "$%d" % price,
-		"detail": "Cast another %s · $%d%s\nIts price, $%d more · You own %d of %d" % [item.get("name", item_id), price, short, Upgrades.CAST_MARKUP, run.owned_count(item_id), run.copy_limit(item_id)],
+		"detail": "Cast another %s · $%d%s\n$%d under its price · You own %d of %d" % [item.get("name", item_id), price, short, Upgrades.CAST_DISCOUNT, run.owned_count(item_id), run.copy_limit(item_id)],
 		"verb": "Cast", "placing": "", "placing_mod": false, "hint": "Tap an item to cast another copy."}
 
 func _ask_cast_place(item_id: String) -> void:
@@ -2718,7 +2694,7 @@ func _workshop_tool(kind: String) -> Dictionary:
 	if kind == "smelt":
 		var used: bool = shop.smelted == shop.visit
 		var ready: bool = not shop.meltable(run).is_empty() # empty once used this visit
-		return {"text": "Smelter · " + ("Used" if used else ("Melt two" if ready else "No pair")), "enabled": ready}
+		return {"text": "Smelter · " + ("Used" if used else ("Melt one" if ready else "None")), "enabled": ready}
 	var cast_used: bool = shop.cast_visit == shop.visit
 	var can: bool = not shop.castable(run).is_empty() # empty once used this visit
 	return {"text": "Pattern Shop · " + ("Used" if cast_used else ("Copy" if can else "None")), "enabled": can}

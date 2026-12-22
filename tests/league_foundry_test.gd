@@ -64,12 +64,12 @@ static func run() -> Array[String]:
 	var forge: Dictionary = foundry.kits[1]
 	_expect(foundry.kits.size() == 2 and foundry.kit.id == "kit.foundry" and foundry.kit.unlock == "initial"
 		and foundry.kit.pins == ["pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.iron", "pin.wood", "pin.wood", "pin.iron"]
-		and foundry.kit.deck.count("ball.hammer") == 2 and foundry.kit.deck.count("ball.workhorse") == 2 and foundry.kit.deck.count("ball.spare_ball") == 2 and int(foundry.kit.money) == 6
+		and foundry.kit.deck.count("ball.wrecking") == 2 and foundry.kit.deck.count("ball.hammer") == 2 and foundry.kit.deck.count("ball.spark") == 2 and foundry.kit.deck.size() == 6 and int(foundry.kit.money) == 6
 		and forge.id == "kit.forge" and forge.unlock == "gate.foundry_champion"
 		and forge.pins == ["pin.oak", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.iron", "pin.wood", "pin.wood", "pin.iron"]
 		and forge.deck.count("ball.hammer") == 2 and forge.deck.count("ball.workhorse") == 2 and forge.deck.size() == 4 and int(forge.money) == 10
 		and foundry.kits.all(func(k): return ContentSet.validate_kit(k, foundry.catalogue).is_empty()),
-		"D6: the Foundry Kit (Iron Pins at 7 and 10; two Hammer, Workhorse and Spare Balls; $6) is initial and the Forge Kit (an Oak head pin; two Hammer and two Workhorse Balls; $10) waits for the title", failures)
+		"KIT-FO: the Foundry Kit (Iron Pins at 7 and 10; two Wrecking, Hammer and Spark Balls; $6) is initial and the Forge Kit (an Oak head pin; two Hammer and two Workhorse Balls; $10) waits for the title", failures)
 	var items := {}
 	for item in foundry.catalogue.items:
 		items[item.id] = item

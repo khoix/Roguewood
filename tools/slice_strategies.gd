@@ -1198,49 +1198,34 @@ static func _cast_choice(run, shop, catalogue: Dictionary, reserve: int, protect
 				best = {"item_id": item_id, "target": option.target, "per_dollar": per_dollar}
 	return best
 
-## The Smelter, as the smart buyer would use it, once a visit: in each category it values
-## (Charms, pins, pin modifications), the two of one rarity whose loss costs least melt
-## when the pour's mean value (over up to SMELT_SAMPLE of the pool, by pool weight)
-## beats keeping them.
+## The Smelter, as the smart buyer would use it, once a visit: of the Charms, pins and
+## pin modifications it can melt, the SMELT_TRIES whose loss costs least are weighed
+## against the pour's mean value (over up to SMELT_SAMPLE of the pool, by pool weight);
+## the best melts if it adds SMELT_GAIN of the frame.
+const SMELT_TRIES := 4
 const SMELT_SAMPLE := 8
+const SMELT_GAIN := 0.03
 static func _smelt(run, shop, catalogue: Dictionary, stats: Dictionary, prep: Array, normal: Dictionary, boss: Dictionary) -> void:
-	var among: Array = shop.meltable(run)
+	var among: Array = shop.meltable(run).filter(func(ref): return run.item(Shop.held(ref, run)).category in ["charm", "pin", "pin_mod"])
 	if among.is_empty():
 		return
 	var base := _prepared_value(run, run.loadout(), catalogue, prep, normal, boss)
-	var groups := {}
+	var kept := {}
 	for ref in among:
-		var item: Dictionary = run.item(Shop.held(ref, run))
-		if item.category in ["charm", "pin", "pin_mod"]:
-			var key := "%s/%s" % [item.category, item.rarity]
-			groups[key] = groups.get(key, []) + [ref]
+		var without = RunInventory.from_dict(run.to_dict(), catalogue)
+		without.melt(ref)
+		kept[ref] = _prepared_value(without, without.loadout(), catalogue, prep, normal, boss)
+	among.sort_custom(func(a, b): return kept[a] > kept[b] or (kept[a] == kept[b] and a < b))
 	var best := {}
-	for key in groups:
-		var refs: Array = groups[key]
-		if refs.size() < 2:
-			continue
-		var loss := {}
-		for ref in refs:
-			var without = RunInventory.from_dict(run.to_dict(), catalogue)
-			without.melt(ref)
-			loss[ref] = base - _prepared_value(without, without.loadout(), catalogue, prep, normal, boss)
-		refs.sort_custom(func(a, b): return loss[a] < loss[b] or (loss[a] == loss[b] and a < b))
-		var first: String = refs[0]
-		var second: String = refs[1]
-		if second not in shop.smelt_partners(run, first, among):
-			continue
-		var pool: Array = shop.smelt_pool(run, first, second)
+	for ref in among.slice(0, SMELT_TRIES):
+		var pool: Array = shop.smelt_pool(run, ref)
 		pool.sort_custom(func(a, b): return shop.pool_weight(a) > shop.pool_weight(b) or (shop.pool_weight(a) == shop.pool_weight(b) and String(a.id) < String(b.id)))
 		var total := 0.0
 		var weight := 0.0
 		for item in pool.slice(0, SMELT_SAMPLE):
 			var after = RunInventory.from_dict(run.to_dict(), catalogue)
-			var slot := first
-			if first.begins_with("charm:") and second.begins_with("charm:") and int(second.get_slice(":", 1)) < int(first.get_slice(":", 1)):
-				slot = "charm:%d" % (int(first.get_slice(":", 1)) - 1)
-			for r in Shop._melt_order(first, second):
-				after.melt(r)
-			if not after.put(item.id, slot).is_empty():
+			after.melt(ref)
+			if not after.put(item.id, ref).is_empty():
 				continue
 			var w := float(shop.pool_weight(item))
 			total += w * _prepared_value(after, after.loadout(), catalogue, prep, normal, boss)
@@ -1248,11 +1233,11 @@ static func _smelt(run, shop, catalogue: Dictionary, stats: Dictionary, prep: Ar
 		if weight <= 0.0:
 			continue
 		var gain := total / weight - base
-		if gain > base * 0.03 and (best.is_empty() or gain > best.gain):
-			best = {"first": first, "second": second, "gain": gain}
+		if gain > base * SMELT_GAIN and (best.is_empty() or gain > best.gain):
+			best = {"ref": ref, "gain": gain}
 	if best.is_empty():
 		return
-	var poured: Dictionary = shop.smelt(best.first, best.second, run)
+	var poured: Dictionary = shop.smelt(best.ref, run)
 	if poured.errors.is_empty():
 		stats.workshop["smelt"] = int(stats.workshop.get("smelt", 0)) + 1
 		stats.bought[poured.item_id] = int(stats.bought.get(poured.item_id, 0)) + 1

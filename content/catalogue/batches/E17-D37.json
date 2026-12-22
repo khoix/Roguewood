@@ -32,7 +32,7 @@
    "id": "ball_mod.hot_iron",
    "landed_in": "E18-C45",
    "design": {
-    "trigger": "Each roll in a row thrown with it counts one more (heat 1, 2, 3): +2 Mult for each. The fourth in a row overheats: no Mult from it, and the count starts again. Any roll thrown without it ends the count.",
+    "trigger": "Each roll in a row thrown with it counts one more (heat 1, 2, 3): +4 Mult for each (W20-14; +2 at first). The fourth in a row overheats: no Mult from it, and the count starts again. Any roll thrown without it ends the count.",
     "primitives": [
      "rules.heat"
     ],
@@ -215,7 +215,7 @@
    "id": "charm.safety_valve",
    "landed_in": "E18-C45",
    "design": {
-    "trigger": "Once a match, a frame that would bank under a fifth of the match target banks a fifth instead (so Pressure Gauge passes it). −1 Mult on every frame.",
+    "trigger": "Once a match, a frame that would bank under half of the match target banks half instead (W20-14; a fifth at first) (so Pressure Gauge passes it). −1 Mult on every frame.",
     "primitives": [
      "rules.bank_floor"
     ],

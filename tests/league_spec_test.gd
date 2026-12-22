@@ -293,9 +293,9 @@ static func _foundry(specs: Array, roster: Dictionary, ahead: Dictionary, catalo
 		items[item.id] = item
 	var kit: Dictionary = foundry.kits[0]
 	_expect(foundry.kits.size() == 2 and kit.id == "kit.foundry" and kit.unlock == "initial" and items.get("kit.foundry", {}).get("category") == "kit"
-		and kit.pins.size() == 10 and int(kit.money) == 6
+		and kit.pins.size() == 10 and int(kit.money) == 6 and kit.deck.count("ball.wrecking") == 2 and kit.deck.count("ball.spark") == 2
 		and (kit.pins + kit.deck).all(func(id): return catalogue.items.any(func(i): return i.id == id and i.unlock.kind == "initial")),
-		"the Foundry Kit is initial and carries only items available from the start (D6: interim until W20-14)", failures)
+		"the Foundry Kit is initial and carries only items available from the start", failures)
 	var forge: Dictionary = foundry.kits[1]
 	_expect(forge.id == "kit.forge" and forge.unlock == "gate.foundry_champion" and items.get("kit.forge", {}).get("category") == "kit",
 		"the Forge Kit waits for the Foundry title (D6)", failures)

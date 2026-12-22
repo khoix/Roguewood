@@ -260,6 +260,7 @@ func _ready() -> void:
 	_dim.name = "SheetDim"
 	_dim.color = UiTheme.SCRIM
 	_dim.top_level = true
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT) # the whole screen, as it turns
 	_dim.hide()
 	_dim.gui_input.connect(func(event): # a tap outside closes the top sheet only
 		# A tap arrives twice, as touch and as its emulated mouse (or the reverse): once a frame.
@@ -487,8 +488,6 @@ func _restack_dim() -> void:
 	var top: Control = open[0]
 	for sheet in open:
 		if sheet.get_index() > top.get_index(): top = sheet
-	_dim.position = Vector2.ZERO
-	_dim.size = get_viewport_rect().size
 	_dim.show()
 	move_child(_dim, top.get_index() - (1 if _dim.get_index() < top.get_index() else 0))
 
