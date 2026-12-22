@@ -121,9 +121,24 @@ func _run() -> void:
 	await _both("finish")
 	_check(lab.world.finished() and lab.world.best==expected,"Expected throw count")
 	_check(lab.banner_words().get("subtitle") == "Board closed", "The sign follows the board to its close")
-	await _choose("Play Again")
-	await _wait_for(func(): return scene.lab != null and scene.lab.state=="aim","Play Again")
-	_check(scene.lab.world.target==1 and scene.lab.world.best==expected,"Best survives replay")
+	# Owner, 2026-12-22 play notes: the dart stays in the bull on the finish; "Return"
+	# goes back to the menu, which then reads as a new game, with the best in a pill.
+	var finish_dial = lab.get_node("EndlessBoard").find_children("*", "Control", true, false).filter(func(c): return c.get_script() == lab.world_board.get_script())
+	for i in 120: await process_frame # past the dart's flight, hold and fade
+	_check(finish_dial.size() == 1 and finish_dial[0].dart_number == 22 and finish_dial[0].dart_stays, "The dart stays in the bull on the finish")
+	await _both("finish_dart")
+	await _choose("Return")
+	await _wait_for(func(): return scene.puzzle_menu != null and scene.puzzle_menu.page == "world", "Return opens Around The World")
+	for i in 4: await process_frame
+	var fresh = scene.puzzle_menu
+	var pill: Control = fresh.detail.find_child("PillBest", true, false)
+	_check(fresh.play_button.text == "Play" and fresh.circuit.target == 1 and fresh.circuit.trace.is_empty() and fresh.circuit.best == expected, "After a win the menu reads as a new game")
+	_check(pill != null and (pill.get_child(0) as Label).text == "Best · %d throws" % expected, "The best is a pill")
+	await _both("after_win")
+	var fresh_gaps: Vector2 = fresh.world_gaps()
+	_check(absf(fresh_gaps.x - fresh_gaps.y) <= 2.0, "Equal gaps with the best pill: %s" % fresh_gaps)
+	await _play()
+	_check(lab.world.target==1 and lab.world.trace.is_empty() and lab.world.best==expected,"Play after a win starts a new game")
 	scene.lab.settings.assist = false
 	scene.lab._apply_settings()
 	await _both("manual")

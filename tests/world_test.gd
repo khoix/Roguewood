@@ -90,6 +90,17 @@ static func run() -> Array[String]:
 	bad.restore(path)
 	if bad.target != 1 or not bad.trace.is_empty(): errors.append("A bad trace starts fresh")
 	DirAccess.remove_absolute(path)
+	# Owner, 2026-12-22: a closed board starts over as a new game, keeping its best.
+	var closed = Circuit.new()
+	closed.path = saved.path
+	closed.best = 33
+	closed.trace = "9A"
+	closed.target = 23
+	closed.restart()
+	var reopened = Circuit.new()
+	reopened.restore(saved.path)
+	if closed.target != 1 or not closed.trace.is_empty() or closed.best != 33 or reopened.target != 1 or reopened.best != 33 or not reopened.trace.is_empty(): errors.append("Restart a closed board, keeping the best")
+	DirAccess.remove_absolute(path)
 	# A version 1 file (two-roll rule) gives the new circuit only its best.
 	var dir := OS.get_user_data_dir().path_join("world_test_v1")
 	DirAccess.make_dir_recursive_absolute(dir)
