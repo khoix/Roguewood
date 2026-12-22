@@ -123,7 +123,8 @@ var club_glossary: GlossaryPage
 ## MUSIC-3 (owner, 2026-12-22): the Endless Tour's track: "only play this during the
 ## endless selection screen, and at half volume during the loading screens between legs,
 ## then fading it out and letting the league music play as it's playing now." Then: "play
-## endless at half volume during route choice and during the pit stop."
+## endless at half volume during route choice and during the pit stop", and "I want
+## endless.mp3 also playing in the shop" (the Tour's: a League's keeps its League's).
 const ENDLESS_HALF := 0.5
 const ENDLESS_EASE := 0.4 # seconds from silence to full, or from full to half
 const ENDLESS_FADE := 1.5 # seconds to fade out, and for the League's track to rise
@@ -410,17 +411,17 @@ func _play_clubhouse_music() -> void:
 
 ## MUSIC-3: how loud the Endless track should be now: full on the Tour's selection
 ## screen (its question, Abandon Tour?, included), half on a leg's loading screen, at a
-## Pit Stop and at the route choice after a Checkpoint.
+## Pit Stop, at the route choice after a Checkpoint and in the shop after that.
 func _endless_target() -> float:
 	if is_instance_valid(_tour_board) and _tour_board.is_inside_tree(): return 1.0
 	if (loading != null and content.has("tour")) or _tour_stop(): return ENDLESS_HALF
 	if screen == "menu" and endless_level > 0.0 and on_tour_card() and confirm != null and confirm.is_open(): return 1.0
 	return 0.0
 
-## A stop within a leg: the Pit Stop (its rack too) or the route choice.
+## A stop within a leg: the Pit Stop (its rack too), the route choice or the shop.
 func _tour_stop() -> bool:
 	return screen == "session" and loading == null and not exiting and content.has("tour") \
-		and lab != null and is_instance_valid(lab) and lab.state in ["pit", "routes"]
+		and lab != null and is_instance_valid(lab) and lab.state in ["pit", "routes", "shop"]
 
 ## At a stop the League's track gives way, and rises again from where it is after it.
 func _yield_league() -> void:
