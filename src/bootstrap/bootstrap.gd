@@ -122,12 +122,14 @@ var _data_pending: Dictionary = {}
 var club_glossary: GlossaryPage
 ## MUSIC-3 (owner, 2026-12-22): the Endless Tour's track: "only play this during the
 ## endless selection screen, and at half volume during the loading screens between legs,
-## then fading it out and letting the league music play as it's playing now."
-const ENDLESS_LOADING := 0.5
+## then fading it out and letting the league music play as it's playing now." Then: "play
+## endless at half volume during route choice and during the pit stop."
+const ENDLESS_HALF := 0.5
 const ENDLESS_EASE := 0.4 # seconds from silence to full, or from full to half
 const ENDLESS_FADE := 1.5 # seconds to fade out, and for the League's track to rise
 var endless_music: AudioStreamPlayer
 var endless_level := 0.0 # 0..1, easing to _endless_target()
+var _league_yields := false # the League's track is down for a stop within a leg
 var _endless_peak := 0.0 # the level it fades out from
 var _tour_board: Node # the Tour's own board (kits, then routes) while it is open
 var music_duck := 1.0 # the Clubhouse music eases to half under its Options
@@ -407,18 +409,35 @@ func _play_clubhouse_music() -> void:
 		clubhouse_music.play()
 
 ## MUSIC-3: how loud the Endless track should be now: full on the Tour's selection
-## screen (its question, Abandon Tour?, included), half on a leg's loading screen.
+## screen (its question, Abandon Tour?, included), half on a leg's loading screen, at a
+## Pit Stop and at the route choice after a Checkpoint.
 func _endless_target() -> float:
 	if is_instance_valid(_tour_board) and _tour_board.is_inside_tree(): return 1.0
-	if loading != null and content.has("tour"): return ENDLESS_LOADING
+	if (loading != null and content.has("tour")) or _tour_stop(): return ENDLESS_HALF
 	if screen == "menu" and endless_level > 0.0 and on_tour_card() and confirm != null and confirm.is_open(): return 1.0
 	return 0.0
+
+## A stop within a leg: the Pit Stop (its rack too) or the route choice.
+func _tour_stop() -> bool:
+	return screen == "session" and loading == null and not exiting and content.has("tour") \
+		and lab != null and is_instance_valid(lab) and lab.state in ["pit", "routes"]
+
+## At a stop the League's track gives way, and rises again from where it is after it.
+func _yield_league() -> void:
+	var stopped := _tour_stop() and Soundtrack.has("endless")
+	if stopped == _league_yields: return
+	_league_yields = stopped
+	if screen != "session" or loading != null or exiting or lab == null or not is_instance_valid(lab): return
+	lab.motion.sound.fade_to(0.0 if stopped else 1.0, ENDLESS_EASE if stopped else ENDLESS_FADE)
 
 ## Eases the Endless track to its target. On the Web it may still be on its way: the
 ## Clubhouse's music plays on until it starts.
 func _mix_endless(delta: float) -> void:
+	_yield_league()
 	var target := _endless_target() if Soundtrack.has("endless") else 0.0
 	if target <= 0.0 and endless_level <= 0.0: return
+	# A Tour leg's lab holds its own copy of the settings: its Music slider and Mute count.
+	var settings: Dictionary = lab.settings if screen == "session" and content.has("tour") and lab != null and is_instance_valid(lab) else throw_settings
 	if endless_music == null:
 		endless_music = AudioStreamPlayer.new()
 		endless_music.name = "EndlessMusic"
@@ -426,7 +445,7 @@ func _mix_endless(delta: float) -> void:
 	if target > 0.0:
 		if not endless_music.playing:
 			endless_music.stream = Soundtrack.stream("endless")
-			endless_music.volume_db = Soundtrack.level_db(throw_settings) + linear_to_db(0.0001)
+			endless_music.volume_db = Soundtrack.level_db(settings) + linear_to_db(0.0001)
 			endless_music.play()
 		_stop_clubhouse_music()
 		endless_level = move_toward(endless_level, target, delta / ENDLESS_EASE)
@@ -434,7 +453,7 @@ func _mix_endless(delta: float) -> void:
 	else:
 		endless_level = move_toward(endless_level, 0.0, delta * _endless_peak / ENDLESS_FADE)
 		if screen == "menu" and (clubhouse_music == null or not clubhouse_music.playing): _play_clubhouse_music()
-	endless_music.volume_db = Soundtrack.level_db(throw_settings) + linear_to_db(maxf(endless_level, 0.0001))
+	endless_music.volume_db = Soundtrack.level_db(settings) + linear_to_db(maxf(endless_level, 0.0001))
 	if endless_level <= 0.0: endless_music.stop()
 
 ## The Endless track gives way to a leg's League track, which starts from its beginning.

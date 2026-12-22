@@ -16,20 +16,21 @@
 
 ## MUSIC-3, the Endless Tour's track
 - **Owner, 2026-12-22:** "Unlike any of the other music, only play this during the endless selection screen, and at half volume during the loading screens between legs, then fading it out and letting the league music play as it's playing now."
-- **The selection screen (Claude's reading):** the Tour's board from the Clubhouse (kits, or Resume and Abandon) and the first route board after it. The route board after each Checkpoint opens inside a leg, so the League's track plays on there. A locked Tour's details keep the Clubhouse's music.
+- **The selection screen:** the Tour's board from the Clubhouse (kits, or Resume and Abandon) and the first route board after it, at full volume. A locked Tour's details keep the Clubhouse's music.
 - **Loading screens:** half volume on every leg's, the first and a resumed one included. The League's track is held silent under it, then starts from its beginning as the screen lifts, rising over 1.5 s while Endless fades out.
+- **Stops within a leg** (owner, 2026-12-22: "play endless at half volume during route choice and during the pit stop"): half volume at the Pit Stop, its rack page included, and at the route choice after a Checkpoint. The League's track fades down (0.4 s) and rises again from where it is (1.5 s) in the next match or the shop. Continue, which skips the Pit Stop, keeps the League's track.
+- **The owner on the loop points** of all three tracks, 2026-12-22: "those tracks sound fine."
 - **On the Web:** fetched in the background once an open Tour's card is on show, first when its board opens. Until it arrives the Clubhouse's music plays on. If it is not here, a leg's screen plays the League's track as before.
 - **Natively** a leg has no loading screen, so Endless goes straight from the board into the same hand-over.
-- **Where:** `bootstrap.gd` (`_endless_target`, `_mix_endless`, `_hand_over_to_league`), `presentation_audio.gd` (`raise_music`; the newest fade replaces an older one).
+- **Where:** `bootstrap.gd` (`_endless_target`, `_mix_endless`, `_tour_stop`, `_yield_league`, `_hand_over_to_league`), `presentation_audio.gd` (`raise_music`, `fade_to`; the newest fade replaces an older one).
 
 ## Tests
 - music_load_test: both tracks are fetched on the Web and match their versions; a puzzle is silent until its own track arrives, then plays it; without one a theme plays its League's.
 - JLOAD: the puzzle's screen waits on a held fetch, lifts with the track playing, fetches nothing else, and Retry plays it at once with no screen.
 - JPUZZLE, JPATTERN, JWORLD: each kind of puzzle plays the puzzle track; Practice after a puzzle plays the House track.
-- JLOAD, the Tour: a locked Tour, the wait for the track, both boards without a break, legs 1 and 2 (half on the screen, the League's silent, the hand-over, then the League's alone), leaving a leg and leaving the board. JENDLESS: the same natively, with no loading screen.
+- JLOAD, the Tour: a locked Tour, the wait for the track, both boards without a break, legs 1 and 2 (half on the screen, the League's silent, the hand-over, then the League's alone), leaving a leg and leaving the board. JENDLESS: the same natively, with no loading screen, and the stops: the Pit Stop (also resumed, with its rack open and with the Music slider at half), Continue past it, the route choice and the shop after it.
 - The puzzle and Endless checks were seen failing without the change; Practice's is a guard.
 
 ## Not done / for the owner
-- Judged by measurement (levels and the loop's joint), not by ear.
 - Retry, Next and Restart start the track from its beginning, as a League's Restart does.
 - Not tried on a phone. JW01 checks the fetch in a browser for the House League, not for a puzzle.

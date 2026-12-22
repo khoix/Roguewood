@@ -26,6 +26,17 @@ func _screens(label: String) -> void:
 	root.size = PORTRAIT
 	for i in 6: await process_frame
 
+## MUSIC-3 (owner, 2026-12-22: "play endless at half volume during route choice and
+## during the pit stop"): the Endless track at half with the League's silent, or the
+## League's alone.
+func _music(endless: bool, where: String) -> void:
+	var heard := func() -> float:
+		return db_to_linear(scene.endless_music.volume_db - scene.Soundtrack.level_db(lab.settings)) if scene.endless_music.playing else 0.0
+	for i in 120: await process_frame # past either fade
+	var league: float = lab.motion.sound.fade
+	_check(absf(heard.call() - (0.5 if endless else 0.0)) < 0.01 and absf(league - (0.0 if endless else 1.0)) < 0.01 and lab.league_theme.music.playing,
+		"MUSIC-3: %s plays %s (Endless %.2f, League %.2f)" % [where, "Endless at half" if endless else "the League's track", heard.call(), league])
+
 func _resume_board(phase: String) -> void:
 	var balance: int = lab.run.money
 	var points: int = lab.tour.half_points
@@ -119,9 +130,14 @@ func _run() -> void:
 			_check(lab.tour.half_points == 2 * (i + 1), "Settle either choice once")
 			if i == 0:
 				_check(lab.state == "pit", "Pit Stop opens rack management")
+				await _music(true, "the Pit Stop")
+				lab.motion.sound.music_slider.value = 0.5
+				await _music(true, "the Pit Stop with the Music slider at half")
+				lab.motion.sound.music_slider.value = 1.0
 				await _screens("pit")
 				await _press(lab,"Manage pins")
 				_check(lab.pins_view.visible and not lab.pins_view.sell_button.visible,"Pit rack excludes sales")
+				await _music(true, "the Pit Stop's rack")
 				await _screens("pit_pins")
 				await _focus_accept(lab.pins_view.tile("Pin_1"))
 				await _focus_accept(lab.pins_view.move_button)
@@ -130,10 +146,13 @@ func _run() -> void:
 				_check(lab.pins_view._selected=="Pin_2" and lab.state=="pit","Swap from the visual rack")
 				await _focus_accept(lab.pins_view.close_button)
 				await _resume_board("pit")
+				await _music(true, "a resumed Pit Stop")
 				await _press(lab,"Play")
+				await _music(false, "the match after the Pit Stop")
 			else:
 				_check(lab.division.match_index == 2, "Continue goes straight to Checkpoint")
 				_check(lab.division.rival().is_empty() and not lab.division.rules().is_empty(),"Rival-free")
+				await _music(false, "Continue past the Pit Stop")
 				await _screens("checkpoint")
 				await _press(lab,"Bowl")
 				await _focus_accept(lab.hud.badge)
@@ -143,12 +162,14 @@ func _run() -> void:
 	if lab.state!="routes":
 		quit(1)
 		return
+	await _music(true, "the route choice")
 	await _screens("routes")
 	await _resume_board("routes")
 	await _press(lab,"Safe Lane")
 	var after: int = lab.run.money
 	var next: String = lab.destination.league
 	_check(lab.state=="shop" and lab.shop.visit==1 and next!=lab.content.id,"First visit")
+	await _music(false, "the shop after it")
 	for i in 65: await process_frame
 	await _screens("tour_shop")
 	await _focus_accept(lab.shop_panel.reroll_button)
