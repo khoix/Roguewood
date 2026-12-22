@@ -1,6 +1,8 @@
 extends "res://tests/scoring_journey.gd"
 ## JENDLESS · Real throws, a rival-free Checkpoint, separate saves and a route.
 const Tour = preload("res://src/rules/endless_run.gd")
+const Board = preload("res://src/presentation/endless_board.gd")
+const Carousel = preload("res://src/clubhouse/league_carousel.gd")
 
 func _press(host: Node, prefix: String) -> void:
 	for child in host.get_node("EndlessBoard").find_children("*","Button",true,false):
@@ -8,6 +10,20 @@ func _press(host: Node, prefix: String) -> void:
 			await _focus_accept(child)
 			return
 	_check(false,"Missing button "+prefix)
+
+## UI-98: each kit tile opens with its League's name in a pill at the left edge, in
+## that League's own colours, clear of the plate at the right.
+func _league_pills(board: Node, leagues: Array) -> void:
+	var seen := {}
+	for pill in board.find_children("*LeaguePill*", "PanelContainer", true, false):
+		var head: Control = pill.get_parent()
+		var id: String = pill.get_child(0).text.trim_suffix(" League").to_lower()
+		seen[id] = true
+		_check(is_equal_approx(pill.global_position.x, head.global_position.x), "UI-98: %s's pill is at the left" % id)
+		_check(pill.get_theme_stylebox("panel").border_color == Carousel.LOOKS[id].edge, "UI-98: %s's pill wears its League's colour" % id)
+		var status: Control = head.get_child(-1)
+		_check(status.global_position.x >= pill.get_global_rect().end.x and is_equal_approx(status.get_global_rect().end.x, head.get_global_rect().end.x), "UI-98: %s's status is at the right" % id)
+	_check(not seen.is_empty() and leagues.all(func(id): return seen.has(id)), "UI-98: every League has its pill")
 
 func _screens(label: String) -> void:
 	for dimensions in [PORTRAIT,Vector2i(800,450)]:
@@ -103,7 +119,19 @@ func _run() -> void:
 	await _wait_for(func(): return scene.endless_level > 0.99, "the Endless track", 60)
 	_check(scene.endless_music != null and scene.endless_music.playing and not scene.clubhouse_music.playing
 		and scene.endless_music.stream.resource_path == "res://assets/audio/music/endless.ogg", "MUSIC-3: the selection screen plays the Endless track")
+	_league_pills(scene.get_node("EndlessBoard"), [])
 	await _screens("kits")
+	# Every live League's pill, with an earned best and kits still locked.
+	var every = Board.show_on(scene, "Endless Tour")
+	every.name = "EveryLeague"
+	var tiles = every.grid()
+	for id in Tour.Sets.LEAGUES:
+		for kit in Tour.Sets.league_kits(id):
+			every.kit_tile(tiles, id, kit, 24 if id=="neon" else 0, kit.unlock.is_empty() or id=="neon", func(): pass)
+	await process_frame
+	_league_pills(every, Tour.Sets.LEAGUES)
+	await _screens("kits_every_league")
+	every.free()
 	await _press(scene,"House")
 	await _screens("opening")
 	await _press(scene,"Safe Lane")

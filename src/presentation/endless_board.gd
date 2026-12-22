@@ -5,6 +5,7 @@ const Score = preload("res://src/presentation/score_panel.gd")
 const Art = preload("res://src/presentation/item_assets.gd")
 const Tour = preload("res://src/rules/endless_run.gd")
 const RivalArt = preload("res://src/presentation/rival_art.gd")
+const Carousel = preload("res://src/clubhouse/league_carousel.gd")
 const TARGET = preload("res://assets/ui/icons/target.svg")
 const LOCK = preload("res://assets/ui/icons/lock.svg")
 const CYCLE = preload("res://assets/ui/icons/cycle.svg")
@@ -86,6 +87,27 @@ static func plate(parent: Control, value: String) -> void:
 	panel.add_theme_stylebox_override("panel", Score.plate_style())
 	parent.add_child(panel)
 	ink(panel, value, 22 if value.length()<7 else 17, Ui.INK, false)
+
+## UI-98 (owner, 2026-12-22: "League name should be left aligned with a league theme
+## colored pill"): a League's name in its title card's own dress (LeagueCarousel.LOOKS).
+static func league_pill(parent: Control, league: String) -> PanelContainer:
+	var look: Dictionary = Carousel.LOOKS.get(league, Carousel.LOOKS.house)
+	var style := StyleBoxFlat.new()
+	style.bg_color = look.felt.lerp(look.edge, 0.12)
+	style.border_color = look.edge
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(14)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 1
+	style.content_margin_bottom = 3
+	var pill := PanelContainer.new()
+	pill.name = "LeaguePill"
+	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pill.add_theme_stylebox_override("panel", style)
+	parent.add_child(pill)
+	ink(pill, league.capitalize()+" League", 18, look.ink, false)
+	return pill
 
 static func tally(parent: Control, captions: Array, values: Array) -> void:
 	var row := strip(parent)
@@ -180,9 +202,10 @@ func action(label: String, callback: Callable, locked := false, parent: Control 
 func kit_tile(parent: Control, league: String, kit: Dictionary, best: int, available: bool, callback: Callable) -> void:
 	var box := inset(parent)
 	var head := strip(box)
-	ink(head, league.capitalize()+" League", 18, Ui.SEA_GLASS)
+	league_pill(head, league)
+	head.add_spacer(false)
 	if available: plate(head, "Best %d"%best if best>0 else "New")
-	else: ink(head, "Win the title", 17, Ui.BRASS)
+	else: ink(head, "Win the title", 17, Ui.BRASS, false)
 	action(kit.name, callback, not available, box, Art.slot(kit.id,"icon") if available else LOCK)
 
 ## W20-13: a League feature's two lanes (DivisionRun.route_preview), Safe Lane first.
