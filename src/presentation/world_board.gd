@@ -157,7 +157,7 @@ func _draw() -> void:
 	_line(area,game.objective(),-8,32,Ui.IVORY)
 	var detail := "One roll"
 	if game.converting:
-		detail = "Same rack · %d left" % game.pending_pins
+		detail = "Spare · One roll"
 	elif game.target < 10 or game.target in range(11,20):
 		if game.pending_pins: detail = "Same rack · %d standing" % game.pending_pins
 		else: detail = "Roll on · Too many down resets" if game.target < 10 else "Then clear them"
