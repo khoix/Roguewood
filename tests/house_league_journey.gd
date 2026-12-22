@@ -287,7 +287,7 @@ func _seat_build() -> void:
 func _high_stakes(division: int, stakes: Dictionary) -> void:
 	var normal := int(lab.division.spec.matches[1].target)
 	var board: Control = lab.get_node_or_null("EndlessBoard")
-	_check(board != null and _veiled(), "%s: the lane is asked for over a shop that can't be read or used" % tag)
+	_check(board != null and _veiled() and lab._choice.is_empty(), "%s: the lane alone is asked for, over a shop that can't be read or used" % tag)
 	if board == null:
 		return
 	var words: Array = board.find_children("*", "Label", true, false).map(func(l): return l.text)
@@ -307,11 +307,10 @@ func _high_stakes(division: int, stakes: Dictionary) -> void:
 	for i in 3: await _action("ui_down")
 	_check(lab.state == "shop" and lab.division.active.feature_route == "pending" and lab.shop_panel.continue_button.get_focus_mode_with_override() == Control.FOCUS_NONE
 		and board.is_ancestor_of(root.gui_get_focus_owner()), "%s: the shop behind the pane takes no tap and no focus" % tag)
-	var asked: bool = not lab._choice.is_empty()
 	await _tap(board.find_child("SafeRoute" if tag != "J22L01" else "HighRoute", true, false))
 	await _wait_for(func(): return not _veiled(), "the shop opens after the pick")
 	if tag == "J22L01" and division == 6:
-		_check(not asked and lab._choice.get("kind", "") == "link" and lab.shop_panel.choice_sheet.visible, "the Spread's neighbour is asked for after the lane, not under its pane")
+		_check(lab._choice.get("kind", "") == "link" and lab.shop_panel.choice_sheet.visible, "the Spread's neighbour is asked for after the lane")
 		await _tap(lab.shop_panel.cancel_choice)
 		lab.run.rack[5].mod = "" # fixture cleanup, saved for the resume below
 		lab._checkpoint("shop")
