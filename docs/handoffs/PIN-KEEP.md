@@ -21,5 +21,6 @@ A replaced pin went to an open reserve, but with both full it was sold. The firs
 - JUI86, headless and rendered: old Wood cleared on reload; the question in portrait and landscape; Cancel; the sale; the kept pin after a reload; a pin moved to an empty reserve. Captures ui86_give_up, ui86_give_up_landscape, ui86_kept.
 - A scratch run of the Endless Tour's shop: four pins over one spot, the question at the fourth, both kept pins carried into the next leg.
 - Also headless, PASS: unit, content, J04, J05, J03C06, J03C07, J03C10, J03C46, JTUT, JENDLESS, JUI53.
-- **Balance:** not run locally; CI runs every League's budgets (reserves now fill more slowly).
+- **CI #1003** PASS on `a2b86cc` (before Foundry went live), the first five Leagues' budgets included. Foundry's budgets passed locally on a trial merge with W20-12.
+- After merging main (`042445b`): unit, content, J05, J22L06, JENDLESS, JUI86, PASS.
 - **Not tested:** a real phone.
