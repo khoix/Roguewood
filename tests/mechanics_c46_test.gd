@@ -11,8 +11,8 @@ extends RefCounted
 ## - the Smelter: once a visit, two owned items of one category and rarity melt into a
 ##   random one a rarity up, which takes the first one's place;
 ## - the Pattern Shop: once a visit, another copy of an owned item at its price +$2.
-## They stay out of every League but Foundry's own sets and fixtures (ContentSet.PENDING)
-## until Foundry goes live (W20-12).
+## They stayed out of every League but Foundry's own sets and fixtures (ContentSet.PENDING)
+## until Foundry went live (W20-12).
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Builder = preload("res://src/rules/frame_builder.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
@@ -40,9 +40,9 @@ static func run() -> Array[String]:
 	var items := {}
 	for item in catalogue.items:
 		items[item.id] = item
-	var ready := func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) == 0.0 and items[id].unlock.kind == "initial" and int(items[id].earliest_division) == 1 and Homes.data.homes.get(id, "") == "foundry"
+	var ready := func(id): return items.has(id) and items[id].completeness.mechanics and float(items[id].pool_weight) > 0.0 and items[id].unlock.kind == "initial" and int(items[id].earliest_division) == 1 and Homes.data.homes.get(id, "") == "foundry"
 	_expect(IDS.all(ready),
-		"the six are in the catalogue, implemented, initial, Foundry's, not yet offered", failures)
+		"the six are in the catalogue, implemented, initial, Foundry's, offered (W20-12)", failures)
 	if not IDS.all(func(id): return items.has(id)):
 		return failures
 	_pending(failures)
@@ -98,18 +98,14 @@ static func _plain(value: Variant) -> Variant:
 static func _events(result: Dictionary, source: String) -> Array:
 	return result.get("events", []).filter(func(e): return String(e.get("source", "")) == source)
 
-## W20-12: Foundry goes live. Until then only its own sets and fixtures hold them.
+## W20-12 (E22-L06): Foundry is live, and its items are shared once unlocked (as Spectral's).
 static func _pending(failures: Array[String]) -> void:
-	for set_id in ["house", "neon", "salvage", "royal", "spectral", "slice"]:
+	for set_id in ["house", "neon", "salvage", "royal", "spectral", "foundry", "slice"]:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(not IDS.any(func(id): return id in ids), "%s leaves the six out" % set_id, failures)
-	for set_id in ["foundry_c41", "foundry_c44", "foundry_c45", "foundry_c46"]:
-		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(IDS.all(func(id): return id in ids), "Foundry's fixture %s keeps them" % set_id, failures)
-	var pending: Array = ContentSet.PENDING.get("league.foundry", [])
-	_expect(IDS.all(func(id): return id in pending) and ContentSet.PENDING.size() == 1, "ContentSet.PENDING lists the six for Foundry, and no other League's", failures)
+		_expect(IDS.all(func(id): return id in ids), "%s: all six are in its catalogue" % set_id, failures)
+	_expect(ContentSet.PENDING.is_empty(), "ContentSet.PENDING no longer lists Foundry", failures)
 	var graph: Dictionary = ContentSet.career_graph()
-	_expect(graph.errors.is_empty() and not graph.catalogue.items.any(func(i): return i.id in IDS), "the production Career graph leaves them out", failures)
+	_expect(graph.errors.is_empty() and IDS.all(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph has them", failures)
 
 ## E17-D38 lands the six in E18-C46.
 static func _batches(failures: Array[String]) -> void:

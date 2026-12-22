@@ -42,15 +42,15 @@ func _run() -> void:
 	root.add_child(scene)
 	await process_frame
 	await _wait_for(func(): return scene.enter.has_focus(), "menu focus")
-	_check(scene.content.id == "house" and scene.league.item_count == 5 and scene.league.get_item_text(SPECTRAL_INDEX) == "Spectral League" and scene.league.is_item_disabled(SPECTRAL_INDEX),
+	_check(scene.content.id == "house" and scene.league.item_count == 6 and scene.league.get_item_text(SPECTRAL_INDEX) == "Spectral League" and scene.league.is_item_disabled(SPECTRAL_INDEX),
 		"the board lists the Spectral League fifth, locked for a new Career")
 	var carousel: Control = scene.carousel
 	await _show_carousel()
 	_check(carousel.entries[SPECTRAL_INDEX].name == "Spectral League" and carousel.entries[SPECTRAL_INDEX].locked and carousel.entries[SPECTRAL_INDEX].subtitle == "Locked"
 		and not carousel.entries[SPECTRAL_INDEX].get("pending", false) and carousel.entries[SPECTRAL_INDEX].room != null
-		and carousel.entries.size() == 9 and carousel.entries.slice(5, 7).all(func(e): return e.get("pending", false))
+		and carousel.entries.size() == 9 and carousel.entries[5].locked and not carousel.entries[5].get("pending", false) and carousel.entries[6].get("pending", false)
 		and carousel.entries.slice(5).map(func(e): return e.name) == ["Foundry League", "Nature League", "Puzzle Challenge", "Endless Tour"],
-		"its card is live (its first room) and barred, not a Coming Soon card; the Foundry and Nature Leagues are still to come")
+		"its card is live (its first room) and barred, not a Coming Soon card; the Foundry League is live and locked (E22-L06), the Nature League still to come")
 	await _to_spectral_card()
 	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 2 of: " + ALL_TITLES,
 		"a locked Spectral cannot be entered, and names the four titles (%s)" % scene.details.text)

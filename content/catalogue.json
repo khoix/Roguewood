@@ -6676,6 +6676,98 @@
       }
     },
     {
+      "id": "kit.foundry",
+      "name": "Foundry Kit",
+      "category": "kit",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 0,
+      "resale_price": 0,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Heavy balls carry through, but Iron Pins in the back corners score little unless the ball hits them first.",
+      "synergy_tags": [
+        "power",
+        "heavy",
+        "foundry"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "kit.forge",
+      "name": "Forge Kit",
+      "category": "kit",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "championship",
+        "prerequisites": [
+          "gate.foundry_champion"
+        ]
+      },
+      "earliest_division": 1,
+      "purchase_price": 0,
+      "resale_price": 0,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Four ball cards instead of six, and a heavy rack: Oak at the head and Iron in the back corners fall less to other pins.",
+      "synergy_tags": [
+        "power",
+        "heavy",
+        "foundry"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
       "id": "charm.dry_side",
       "name": "Dry Side",
       "category": "charm",
@@ -12595,10 +12687,12 @@
       "name": "Counterweight",
       "category": "ball",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.iron_mae_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 9,
@@ -12617,19 +12711,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
+        "icon": "res://assets/items/foundry/icon.ball.counterweight.tres",
+        "card": "res://assets/items/foundry/card.ball.counterweight.tres",
+        "in_play": "res://assets/items/foundry/in_play.ball.counterweight.tres",
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.ball.counterweight.tres",
         "activation": "",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.ball.counterweight.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": false,
         "unlock_assigned": true,
         "integrated": false
@@ -12646,10 +12740,12 @@
       "name": "Tempered Pin",
       "category": "pin",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.glassjaw_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -12675,19 +12771,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
+        "icon": "res://assets/items/foundry/icon.pin.tempered.tres",
+        "card": "res://assets/items/foundry/card.pin.tempered.tres",
+        "in_play": "res://assets/items/foundry/in_play.pin.tempered.tres",
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin.tempered.tres",
         "activation": "",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.pin.tempered.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": false,
         "unlock_assigned": true,
         "integrated": false
@@ -12702,10 +12798,12 @@
       "name": "Detonator Pin",
       "category": "pin",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.foreman_kole_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -12724,19 +12822,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
+        "icon": "res://assets/items/foundry/icon.pin.detonator.tres",
+        "card": "res://assets/items/foundry/card.pin.detonator.tres",
+        "in_play": "res://assets/items/foundry/in_play.pin.detonator.tres",
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin.detonator.tres",
         "activation": "",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.pin.detonator.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": false,
         "unlock_assigned": true,
         "integrated": false
@@ -12748,10 +12846,12 @@
       "name": "Boiler Pin",
       "category": "pin",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.gauge_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -12784,19 +12884,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
+        "icon": "res://assets/items/foundry/icon.pin.boiler.tres",
+        "card": "res://assets/items/foundry/card.pin.boiler.tres",
+        "in_play": "res://assets/items/foundry/in_play.pin.boiler.tres",
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin.boiler.tres",
         "activation": "",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.pin.boiler.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": false,
         "unlock_assigned": true,
         "integrated": false
@@ -12807,10 +12907,12 @@
       "name": "Molten Core",
       "category": "charm",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.foundry_champion_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 10,
@@ -12854,19 +12956,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.charm.molten_core.tres",
+        "card": "res://assets/items/foundry/card.charm.molten_core.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.charm.molten_core.tres",
         "activation": "",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.charm.molten_core.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": false,
         "unlock_assigned": true,
         "integrated": false
@@ -12877,10 +12979,12 @@
       "name": "Splitter Ball",
       "category": "ball",
       "rarity": "epic",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "championship",
+        "prerequisites": [
+          "gate.foundry_champion"
+        ]
       },
       "earliest_division": 3,
       "purchase_price": 11,
@@ -12929,10 +13033,12 @@
       "name": "Crucible Pin",
       "category": "pin",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "championship",
+        "prerequisites": [
+          "gate.foundry_champion"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 9,
@@ -12959,19 +13065,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
+        "icon": "res://assets/items/foundry/icon.pin.crucible.tres",
+        "card": "res://assets/items/foundry/card.pin.crucible.tres",
+        "in_play": "res://assets/items/foundry/in_play.pin.crucible.tres",
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin.crucible.tres",
         "activation": "",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.pin.crucible.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": false,
         "unlock_assigned": true,
         "integrated": false
@@ -12982,7 +13088,7 @@
       "name": "Spark Ball",
       "category": "ball",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13033,7 +13139,7 @@
       "name": "Wrecking Ball",
       "category": "ball",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13096,7 +13202,7 @@
       "name": "Lead Core",
       "category": "ball_mod",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13147,7 +13253,7 @@
       "name": "Hot Iron",
       "category": "ball_mod",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13204,7 +13310,7 @@
       "name": "Flux Coat",
       "category": "ball_mod",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13254,7 +13360,7 @@
       "name": "Shrapnel Coat",
       "category": "ball_mod",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13315,7 +13421,7 @@
       "name": "Lead Weight",
       "category": "pin_mod",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13372,7 +13478,7 @@
       "name": "Rivet",
       "category": "pin_mod",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13419,7 +13525,7 @@
       "name": "Hairline Crack",
       "category": "pin_mod",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13477,7 +13583,7 @@
       "name": "Heat Sink",
       "category": "pin_mod",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13532,7 +13638,7 @@
       "name": "Blast Radius",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13584,7 +13690,7 @@
       "name": "Dead Weight",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13644,7 +13750,7 @@
       "name": "Clean Hit",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13699,7 +13805,7 @@
       "name": "Safety Valve",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13757,7 +13863,7 @@
       "name": "Powder Keg",
       "category": "consumable",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13802,7 +13908,7 @@
       "name": "Quench",
       "category": "consumable",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13847,7 +13953,7 @@
       "name": "Hard Hat",
       "category": "consumable",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13900,7 +14006,7 @@
       "name": "Blowdown",
       "category": "consumable",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13945,7 +14051,7 @@
       "name": "Smelter",
       "category": "shop_upgrade",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -13990,7 +14096,7 @@
       "name": "Pattern Shop",
       "category": "shop_upgrade",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -14035,10 +14141,12 @@
       "name": "Cannonball",
       "category": "ball",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_heavy_hitter"
+        ]
       },
       "earliest_division": 2,
       "purchase_price": 8,
@@ -14097,10 +14205,12 @@
       "name": "Fuse Pin",
       "category": "pin",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_demolition"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 5,
@@ -14155,10 +14265,12 @@
       "name": "Momentum",
       "category": "charm",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_heavy_hitter"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -14215,10 +14327,12 @@
       "name": "Heavy Duty",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_heavy_hitter"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 6,
@@ -14268,10 +14382,12 @@
       "name": "Chain Reaction",
       "category": "charm",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_demolition"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -14320,10 +14436,12 @@
       "name": "Powder Room",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_demolition"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 7,
@@ -14374,10 +14492,12 @@
       "name": "Redline",
       "category": "charm",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_under_pressure"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -14438,10 +14558,12 @@
       "name": "Pressure Cooker",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_under_pressure"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 7,
@@ -14492,10 +14614,12 @@
       "name": "Overtime Shift",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_under_pressure"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 6,

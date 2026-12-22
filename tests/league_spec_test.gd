@@ -294,9 +294,12 @@ static func _foundry(specs: Array, roster: Dictionary, ahead: Dictionary, catalo
 	for rule in ["boss_rule.heavy_set", "boss_rule.brittle_rack", "boss_rule.blast_doors", "boss_rule.pressure_gauge"]:
 		_expect(items.get(rule, {}).get("category") == "boss_rule", "%s is an authored boss rule" % rule, failures)
 	var graph: Dictionary = ContentSet.career_graph()
-	_expect(not ContentSet.SETS.has("foundry") and "foundry" not in ContentSet.LEAGUES and not graph.leagues.has("league.foundry")
-		and preload("res://src/bootstrap/bootstrap.gd").PENDING_LEAGUES.any(func(p): return p[0] == "foundry"),
-		"Foundry is pending until W20-12: no content set, not in the registry, a Coming Soon card on the Board", failures)
+	var registered: Dictionary = graph.leagues.get("league.foundry", {})
+	_expect(ContentSet.SETS.has("foundry") and "foundry" in ContentSet.LEAGUES and registered.get("content_set") == "foundry"
+		and registered.get("access", []) == foundry.access and int(registered.get("access_count", 0)) == int(foundry.access_count)
+		and registered.get("championship", {}).get("gates", []) == ["gate.foundry_champion"]
+		and not preload("res://src/bootstrap/bootstrap.gd").PENDING_LEAGUES.any(func(p): return p[0] == "foundry"),
+		"W20-12 (E22-L06): Foundry is live: its content set, the registry's League with the spec's access, its title gate, no Coming Soon card", failures)
 	_expect(preload("res://src/presentation/soundtrack.gd").TRACKS.get("league.foundry", "") == "res://assets/audio/music/foundry.ogg",
 		"D7: the owner's Foundry track is wired", failures)
 	var copy: Dictionary = foundry.duplicate(true)

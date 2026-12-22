@@ -146,6 +146,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J22L04 --rendered
       python3 tools/qa.py e2e --journey J22L05
       xvfb-run -a python3 tools/qa.py e2e --journey J22L05 --rendered
+      python3 tools/qa.py e2e --journey J22L06
+      xvfb-run -a python3 tools/qa.py e2e --journey J22L06 --rendered
       python3 tools/qa.py e2e --journey J11
       xvfb-run -a python3 tools/qa.py e2e --journey J11 --rendered
       python3 tools/qa.py e2e --journey JTUT
@@ -175,7 +177,7 @@ suites:
       python3 tools/qa.py import
       python3 tools/qa.py slice
       # W19-12b: in this order, each sim part gets about half the committed builds
-      for league in spectral house neon salvage royal; do
+      for league in foundry spectral house neon salvage royal; do
       python3 tools/qa.py balance --league $league
       done
   - name: Import the project for the art shard
@@ -514,6 +516,8 @@ suites:
     run: |
       python3 tools/qa.py e2e --journey J22L05ART
       xvfb-run -a python3 tools/qa.py e2e --journey J22L05ART --rendered
+      python3 tools/qa.py e2e --journey J22L06ART
+      xvfb-run -a python3 tools/qa.py e2e --journey J22L06ART --rendered
       python3 tools/qa.py e2e --journey JAVSP2B
       xvfb-run -a python3 tools/qa.py e2e --journey JAVSP2B --rendered
   - name: Royal items' effects and sounds (AV-R4)

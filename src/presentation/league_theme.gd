@@ -11,10 +11,11 @@ const Soundtrack = preload("res://src/presentation/soundtrack.gd")
 const MANIFESTS := {"league.house": "res://assets/leagues/house/manifest.json", "league.neon": "res://assets/leagues/neon/manifest.json",
 	"league.salvage": "res://assets/leagues/salvage/manifest.json", # E22-L03
 	"league.royal": "res://assets/leagues/royal/manifest.json", # Wave 18: Royal's rooms (Nano)
-	"league.spectral": "res://assets/leagues/spectral/manifest.json"} # E22-L05: Spectral's rooms (Nano)
-## Test fixture Leagues that wear a real League's theme (Royal's C29 fixture, and
-## Spectral's C34 fixture from E22-L05).
-const FIXTURE_THEMES := {"league.royal_c29": "league.royal", "league.spectral_c34": "league.spectral"} # E22-L05
+	"league.spectral": "res://assets/leagues/spectral/manifest.json", # E22-L05: Spectral's rooms (Nano)
+	"league.foundry": "res://assets/leagues/foundry/manifest.json"} # E22-L06 (W20-12): Foundry's rooms (Nano)
+## Test fixture Leagues that wear a real League's theme (Royal's C29 fixture,
+## Spectral's C34 fixture from E22-L05 and Foundry's C41 fixture from E22-L06).
+const FIXTURE_THEMES := {"league.royal_c29": "league.royal", "league.spectral_c34": "league.spectral", "league.foundry_c41": "league.foundry"} # E22-L06
 const MUSIC_DB := -18.0
 ## E18-C29: lane finishes drawn in code for conditions a League's theme may not dress
 ## yet (Royal's, before its theme). A theme's own finish for the condition wins.

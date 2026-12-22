@@ -116,7 +116,8 @@ static func rank(medal_name: String) -> int:
 	return MEDALS.find(medal_name)
 
 ## Every problem with the puzzles file, against the catalogue's ids.
-static func validate(data: Variant, catalogue: Dictionary) -> Array[String]:
+## `pending`: the items of Leagues still to come (ContentSet.PENDING; a test may pass its own).
+static func validate(data: Variant, catalogue: Dictionary, pending: Dictionary = ContentSet.PENDING) -> Array[String]:
 	var errors: Array[String] = []
 	if not data is Dictionary or int(data.get("schema_version", 0)) != 1 or not data.get("puzzles") is Array:
 		errors.append("puzzles: not a schema 1 record with a puzzles list")
@@ -146,7 +147,7 @@ static func validate(data: Variant, catalogue: Dictionary) -> Array[String]:
 		if int(puzzle.get("frames", 0)) < 1: errors.append(at + ": frames must be 1 or more")
 		var medals: Dictionary = puzzle.get("medals", {})
 		if is_pattern(puzzle):
-			_validate_pattern(puzzle, items, at, errors)
+			_validate_pattern(puzzle, items, at, errors, pending)
 		else:
 			var last := 0
 			for name in MEDALS:
@@ -164,13 +165,13 @@ static func validate(data: Variant, catalogue: Dictionary) -> Array[String]:
 ## W20-23: a pattern puzzle's tray (pins, no repeats, its rack's pins among them, and
 ## no League's pins still to come), its tier, its frame medals (gold <= silver <=
 ## bronze == frames) and no Charms (House Ball only, no cards, no Charms).
-static func _validate_pattern(puzzle: Dictionary, items: Dictionary, at: String, errors: Array[String]) -> void:
+static func _validate_pattern(puzzle: Dictionary, items: Dictionary, at: String, errors: Array[String], pending_items: Dictionary) -> void:
 	var tray: Array = puzzle.get("tray", [])
 	if tray.is_empty() or tray.any(func(p): return items.get(String(p), {}).get("category", "") != "pin") or tray.size() != _unique(tray).size():
 		errors.append(at + ": a tray of different pins")
 	for spot in puzzle.get("rack", {}):
 		if String(puzzle.rack[spot]) not in tray: errors.append(at + ": rack pin %s is not in the tray" % puzzle.rack[spot])
-	for pending in ContentSet.PENDING.values():
+	for pending in pending_items.values():
 		for pin_id in tray:
 			if pin_id in pending: errors.append(at + ": %s belongs to a League still to come" % pin_id)
 	if String(puzzle.get("tier", "")) not in TIERS: errors.append(at + ": tier must be one of " + ", ".join(TIERS))
