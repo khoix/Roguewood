@@ -104,6 +104,8 @@ function rateLimit() {
   };
 }
 
+// D12. Apply the same exact-match policy to both boards before writing.
+const blockedInitials = new Set(["ASS", "FUK", "KKK", "KYS", "NIG", "SEX", "XXX"]);
 const maxBody = 8192;
 async function scoresAPI(request, response, board, allowed, origin) {
   const client = request.headers.origin;
@@ -145,6 +147,7 @@ async function scoresAPI(request, response, board, allowed, origin) {
   try { entry = board.validate(JSON.parse(Buffer.concat(parts).toString("utf8"))); }
   catch { return error(response, 400, "Invalid JSON"); }
   if (!entry) return error(response, 400, "Invalid scorecard");
+  if (blockedInitials.has(entry.initials)) return error(response, 422, "Choose different initials");
   json(response, 200, board.post(entry));
 }
 

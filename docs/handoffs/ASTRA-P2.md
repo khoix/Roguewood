@@ -4,6 +4,23 @@
 
 The branch includes [the phone fixes from W19-13a](W19-13a.md) through `22d3cd0`. This covers [review items 7–9](../../astra35-REVIEW.md) with the requested Top 10 in place of a practice rematch. Music loading is unchanged.
 
+## D12 follow-up for the W20-17 port
+
+The Node service checks a short list of disallowed initials before writing to
+either board. Both clients allow a corrected submission of the same result on
+HTTP 422. GitHub Pages skips the implicit API request and keeps offline run
+codes. Production still uses the same-origin route or an explicit endpoint.
+
+All six Node tests passed locally. The rendered League and Around The World
+journeys rejected blocked initials and accepted a retry. In Chromium, a
+second client copied and played Neon seed 123 after a Node restart.
+
+Port this feature separately as requested in the Wave 20 checkpoint. Astra's
+RW1 validator covers five Leagues and the original Division 3 schedule.
+Before deploying against main, account for Foundry, the revised Division 3
+and 6 choices and any new unlock bits. Keep old codes unambiguous. The
+W20-17 screen redesign and main integration belong to that port.
+
 ## 7. Leave One Standing
 
 Choose **Puzzle** in the Clubhouse menu. One frame, a House Ball on House Oil, nine Wood pins, an Anchor in slot 10 and Lone Survivor. The target is 1,000. A failed try reveals a hint button and the player can retry immediately. The bronze, silver and gold thresholds are 1,000, 1,200 and 1,500. This pilot has one verified puzzle. Its best score resets on a new local date and lives in `anchor_puzzle.cfg` beside the saves. Resetting player data clears it.

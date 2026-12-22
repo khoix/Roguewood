@@ -101,6 +101,13 @@ func _run() -> void:
 		await _choose("Top 10")
 		var panel = lab.get_node("EndlessBoard").find_child("WorldScores",true,false)
 		await _wait_for(func(): return not panel.post.disabled,"Score entry",600)
+		panel.initials.text = "xxx"
+		await _focus_accept(panel.post)
+		if not await _wait_for(func(): return panel.status.text == "Choose different initials.", "initials rejected",600):
+			quit(1)
+			return
+		_check(not panel.post.disabled and not panel.submitted, "Allow corrected initials")
+		await _both("initials")
 		panel.initials.text = "ABC"
 		await _focus_accept(panel.post)
 		await _wait_for(func(): return panel.submitted,"Submit",600)

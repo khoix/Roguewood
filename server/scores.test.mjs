@@ -69,6 +69,19 @@ test("one file keeps only the highest ten, in stable order across restarts", asy
   }
 });
 
+test("blocked initials cannot claim a place or displace a saved score", async t => {
+  const app = await start({ db: join(tempDir(t), "scores.sqlite") });
+  try {
+    const saved = await (await app.post(sample)).json();
+    const rejected = await app.post({ ...sample, initials: "KKK", seed: 124 });
+    assert.equal(rejected.status, 422);
+    assert.deepEqual(await (await fetch(app.api)).json(), { scores: saved.scores });
+    assert.equal((await app.post({ ...sample, initials: "KAY", seed: 124 })).status, 200);
+  } finally {
+    await app.close();
+  }
+});
+
 test("only completed League scorecards with valid seeds and matching totals can post", () => {
   const specs = leagues.map(id => JSON.parse(readFileSync(new URL(
     "../content/leagues/" + id + ".json", import.meta.url), "utf8")));
@@ -161,6 +174,7 @@ test("Around The World ranks completed circuits separately, fewest throws first"
       assert.equal((await post(bad)).status, 400);
     }
     assert.equal((await post(perfect,"!?!")).status,400);
+    assert.equal((await post(perfect, "KKK")).status, 422);
     // A missed spare needs another leave. Missing the inner bull needs both strikes again.
     const recovered = perfect.replace("9080", "919080").slice(0, -1) + "300";
     const retry = await (await post(recovered)).json();

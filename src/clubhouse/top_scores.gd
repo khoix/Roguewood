@@ -202,7 +202,7 @@ func _input(event: InputEvent) -> void:
 
 static func endpoint() -> String:
 	if OS.has_feature("web"):
-		return str(JavaScriptBridge.eval("window.rwScoresURL || new URL('/api/scores', location.href).href", true))
+		return str(JavaScriptBridge.eval("window.rwScoresURL || (location.hostname.endsWith('.github.io') ? '' : new URL('/api/scores', location.href).href)", true))
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--score-url="): return arg.trim_prefix("--score-url=")
 	return ProjectSettings.get_setting("roguewood/scores/url", "")
@@ -250,6 +250,10 @@ func _received(result: int, response: int, _headers: PackedStringArray, body: Pa
 	var sent := _posting
 	_posting = false
 	refresh_button.disabled = false
+	if sent and result == HTTPRequest.RESULT_SUCCESS and response == 422:
+		status.text = "Choose different initials."
+		_update_buttons()
+		return
 	var json := JSON.new()
 	if result != HTTPRequest.RESULT_SUCCESS or response != 200 or json.parse(body.get_string_from_utf8()) != OK:
 		_disconnected()

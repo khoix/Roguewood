@@ -96,6 +96,13 @@ func _post_house_result() -> void:
 	if not await _wait_for(func(): return board.visible and board.rows.get_child_count() == 10, "results board", ROLL_FRAMES): return
 	_check(board.code.text == "RW1-HOUSE-HOUSE-1-0000000000-NATIVE" and not board.play_button.visible, "the result has its own code")
 	_check(board.submit_button.is_visible_in_tree() and board.submit_button.disabled, "posting needs initials")
+	board.initials.text = "xxx"
+	board.initials.text_changed.emit(board.initials.text)
+	await _tap(board.submit_button)
+	if not await _wait_for(func(): return board.status.text == "Choose different initials.", "initials rejected", ROLL_FRAMES): return
+	_check(not board.submit_button.disabled and board.rows.get_child_count() == 10, "retry without losing the board")
+	await _snap("initials")
+	board.initials.clear()
 	board.initials.grab_focus()
 	for ch in "ace":
 		for pressed in [true, false]:

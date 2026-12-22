@@ -70,6 +70,10 @@ func _offline() -> void:
 	if post: post.disabled = submitted
 
 func _received(result: int, code: int, _headers: PackedStringArray, bytes: PackedByteArray) -> void:
+	if post and result == HTTPRequest.RESULT_SUCCESS and code == 422:
+		status.text = "Choose different initials."
+		post.disabled = false
+		return
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
 		_offline()
 		return

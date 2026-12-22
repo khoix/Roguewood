@@ -42,7 +42,8 @@ revision, and `build/web/`. Use `--web DIR` to change the export path and
 If another server already serves the game, pass `--api-only` and proxy
 `/api/scores` to this process. No client configuration is needed on the same
 origin. A static file service such as GitHub Pages cannot accept new scores
-by itself. To use a separate service, set `window.rwScoresURL` to its full HTTPS
+by itself. On `*.github.io` the client skips score requests by default. Copy code
+and Try seed still work. To use a separate service, set `window.rwScoresURL` to its full HTTPS
 endpoint before the game starts and pass the exact page origin, for example
 `--origin https://game.example`, to the server. Native clients can use
 `-- --score-url=http://127.0.0.1:8080/api/scores` after the Godot arguments.
@@ -60,6 +61,9 @@ endpoint before the game starts and pass the exact page origin, for example
   target and frame count against the League schedule, and rejects unfinished
   runs. It accepts both Division 3 routes. The response contains `scores` plus
   the submitted `rank`, with zero for a score outside the Top 10.
+- Both boards apply the short `blockedInitials` list in `server/serve.mjs` to
+  new posts. HTTP 422 asks the player to choose different initials. Rejection
+  leaves the existing rankings and the player's result intact.
 - Only the ten highest rows persist. The earliest submission wins ties. The
   same score on the same version, League, kit, seed and unlock set claims one
   place even if the initials or build change. The file stores the match count
