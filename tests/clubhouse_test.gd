@@ -124,15 +124,9 @@ static func _after_play(graph: Dictionary, failures: Array[String]) -> void:
 			_expect(not picture.is_empty() and Art.has_art(picture), "UI-95: beating %s shows %s, with art" % [rival_id, picture], failures)
 		var trophy := Model.award_asset(graph, "championship:" + league_id)
 		_expect(trophy == Model.asset_id("trophy", league_id) and Art.has_art(trophy), "UI-95: the %s title shows its trophy (%s)" % [league_id, trophy], failures)
-	# Every mastery goal shows its ribbon (Spectral's three landed with pack 2, W19-13).
-	# E22-L06: Foundry's three ribbons are pack-2 art (W20-15); until then they show the
-	# marked placeholder. When they land, empty this list.
-	var ribbons_to_come := ["mastery.heavy_hitter", "mastery.demolition", "mastery.under_pressure"]
+	# Every mastery goal shows its ribbon (Foundry's three landed with pack 2, W20-15).
 	for objective in graph.objectives:
 		var goal_ribbon := Model.award_asset(graph, "mastery:" + objective.id)
-		if objective.id in ribbons_to_come:
-			_expect(not Art.has_art(goal_ribbon), "UI-95: %s shows the placeholder until W20-15 (%s); empty ribbons_to_come when its art lands" % [objective.id, goal_ribbon], failures)
-			continue
 		_expect(Art.has_art(goal_ribbon), "UI-95: %s shows its ribbon (%s)" % [objective.id, goal_ribbon], failures)
 	var cleared := Career.fresh()
 	cleared.unlocked = ["gate.house_champion_cleared"]
