@@ -25,6 +25,16 @@ func _league_pills(board: Node, leagues: Array) -> void:
 		_check(status.global_position.x >= pill.get_global_rect().end.x and is_equal_approx(status.get_global_rect().end.x, head.get_global_rect().end.x), "UI-98: %s's status is at the right" % id)
 	_check(not seen.is_empty() and leagues.all(func(id): return seen.has(id)), "UI-98: every League has its pill")
 
+## Each route card wears its own League's colours (owner, 2026-12-23).
+func _dressed(board: Node, leagues: Array, where: String) -> void:
+	var edges: Array = []
+	for button in board.find_children("*","Button",true,false):
+		if button.text not in Tour.Routes: continue
+		var card: StyleBox = button.get_parent().get_parent().get_theme_stylebox("panel")
+		_check(button.get_theme_stylebox("normal").border_color==card.border_color, "%s: a route's button matches its card"%where)
+		edges.append(card.border_color)
+	_check(edges==leagues.map(func(id): return Carousel.LOOKS[id].edge), "%s: the routes wear %s's colours"%[where,str(leagues)])
+
 static func _ints(values: Array) -> Array:
 	return values.map(func(x): return int(x))
 
@@ -218,6 +228,7 @@ func _run() -> void:
 	await _music(true, "the route choice")
 	_check(lab.tour.recent.size()>=3 and lab.tour.recent.any(func(x): return x>0), "TOUR-SCALE: the leg's frames are kept: %s"%str(lab.tour.recent))
 	var choice := _stakes_card(lab.get_node("EndlessBoard"), "leg 2")
+	_dressed(lab.get_node("EndlessBoard"), Tour.offers(lab.tour,0).map(func(card): return card.league), "leg 2")
 	await _screens("routes")
 	var recent: Array = lab.tour.recent.duplicate()
 	await _resume_board("routes")
@@ -294,5 +305,15 @@ func _run() -> void:
 	var board = preload("res://src/presentation/endless_board.gd").show_on(lab,"Checkpoint Cleared","Choose a route before shopping.")
 	board.routes(Tour.offers(late,40000000),func(_card): pass)
 	await _screens("late_routes")
+	board.free()
+	# Every League's dress, two cards at a time.
+	var pair: Array = Tour.offers(late,40000000).slice(0,2)
+	for leagues in [["house","neon"],["salvage","royal"],["spectral","foundry"]]:
+		for i in 2: pair[i].league = leagues[i]
+		board = Board.show_on(lab,"Checkpoint Cleared","Choose a route before shopping.")
+		board.routes(pair,func(_card): pass)
+		_dressed(board, leagues, "late routes")
+		await _screens("routes_"+"_".join(leagues))
+		board.free()
 	if failures.is_empty(): print("ROGUEWOOD_JENDLESS_OK")
 	quit(0 if failures.is_empty() else 1)
