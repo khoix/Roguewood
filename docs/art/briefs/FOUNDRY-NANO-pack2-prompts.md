@@ -157,3 +157,16 @@ The two kits must look clearly different from each other and from every kit in t
 - Wires every item's icon, card, frame and reduced-motion slot (G9), and draws the Wrecking Ball's and the Cannonball's in-play looks in code.
 - Runs `tools/web_textures.py` (Web pack under 50 MB), sets the `artwork` flags, extends J22L06ART, and records the source as Nano in docs/art/ASSET-LEDGER.md.
 - Shows the owner the pieces in the real game before anything is committed.
+
+## Received (2026-12-22 ET) and reviewed
+One try of each image, all used (sources in assets/leagues/foundry/sources/ and assets/items/kits/sources/, FOUNDRY-NANO-*.webp). Every piece was checked at full size against its prompt (G10). No corrective prompt was needed: Claude fixed each fault on the image, and the generator's corner mark on all five.
+- **Image 11 (items_b):** all nine as asked.
+- **Image 12 (items_c):**
+  - Fixed: Hairline Crack wore the Detonator Pin's hazard band, now a plain red band, and its crack lines were too pale to read, now dark.
+  - Kept: Quench shows a glowing iron rod in the bucket, not a pin; the Powder Keg has two hoops, not four.
+- **Image 13 (items_d):**
+  - Fixed: Clean Hit's pin wore the hazard band, now red; a tool handle stuck to Heavy Duty's boot is gone; Redline's pipe ran out of its cell, now cut to stubs; one gap in Momentum's flywheel was solid black, now open like the others; the Safety Valve's cut pipe ends are outlined.
+- **Image 14 (ribbons):** as asked, but Heavy Hitter shows three pins, not two: kept.
+- **Image 15 (kits):** both kits as asked, but holding wrong pieces, replaced with the game's own art.
+  - Foundry Kit: two bolts stood where the Iron Pins go.
+  - Forge Kit: Iron Pins for Tempered Pins, a Lead Weight for the Counterweight, and a dark ball for the Wrecking Ball.

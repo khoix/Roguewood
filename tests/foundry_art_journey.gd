@@ -6,12 +6,14 @@ extends "res://tests/backdrop_journey.gd"
 ##   flank following the room; no collision in the dressing; portrait and landscape;
 ## - the lane finishes for House Oil, the Rolling Mill and the Slag Heap (with lumps);
 ## - the pins and balls in play: the Boiler, Tempered, Detonator and Crucible Pins racked
-##   on the lane (a close capture) and the Counterweight armed from the hand (it takes
-##   its own material);
-## - pack 1's six items' icons and cards at game sizes (the shop's 64 px tile, the
-##   inspector's 160 px card) in their frames (W20-4; the rest and the kits are W20-14's);
+##   on the lane (a close capture), and the Counterweight, the Wrecking Ball and the
+##   Cannonball armed from the hand (each takes its own material; a close capture), the
+##   last with Hot Iron's brand glowing on a House Ball;
+## - the items' icons and cards at game sizes (the shop's 64 px tile, the inspector's
+##   160 px card) in their frames: pack 1's six, pack 2's other 27 (W20-15) and the
+##   Foundry and Forge Kits (G8);
 ## - the twenty celebrations (their final tableaux), the five rivals in six poses, the
-##   plaques and the trophy.
+##   plaques, the trophy and the three mastery ribbons (W20-15).
 ## Captures are for the owner and are never committed.
 const LeagueTheme = preload("res://src/presentation/league_theme.gd")
 const PinIdentity = preload("res://src/presentation/pin_identity.gd")
@@ -20,6 +22,14 @@ const RivalArt = preload("res://src/presentation/rival_art.gd")
 const Deck = preload("res://src/rules/card_deck.gd")
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const ITEMS := ["ball.counterweight", "pin.tempered", "pin.detonator", "pin.boiler", "charm.molten_core", "pin.crucible"]
+# W20-15 (AV-FO2): pack 2, the mastery ribbons and the kits (G8).
+const ITEMS_2 := ["ball.wrecking", "ball.cannonball", "ball_mod.lead_core", "ball_mod.hot_iron", "ball_mod.flux_coat", "ball_mod.shrapnel_coat",
+	"pin_mod.lead_weight", "pin_mod.rivet", "pin_mod.heat_sink", "pin_mod.hairline_crack", "consumable.powder_keg", "consumable.quench",
+	"consumable.hard_hat", "consumable.blowdown", "shop_upgrade.smelter", "shop_upgrade.pattern_shop", "charm.blast_radius", "charm.dead_weight",
+	"charm.clean_hit", "charm.safety_valve", "charm.momentum", "charm.heavy_duty", "charm.chain_reaction", "charm.powder_room",
+	"charm.redline", "charm.pressure_cooker", "charm.overtime_shift"]
+const RIBBONS := ["heavy_hitter", "demolition", "under_pressure"]
+const KITS := ["kit.foundry", "kit.forge"]
 const RIVALS := ["rival.gauge", "rival.iron_mae", "rival.glassjaw", "rival.foreman_kole", "rival.iron_mae_champion"]
 const MOODS := ["entrance", "confident", "impressed", "threatened", "defeated", "victorious"]
 var lab: Node
@@ -101,7 +111,7 @@ func _in_play() -> void:
 		lab._camera.transform = camera
 	# Each ball arms from the hand (its card's own button), as a player arms it, and the
 	# aim ball takes its in-play look. Fixture (logged): the deck is that one ball card.
-	for ball_id in ["ball.counterweight"]:
+	for ball_id in ["ball.counterweight", "ball.wrecking", "ball.cannonball"]:
 		for key in lab.run.cards.keys(): lab.run.cards.erase(key)
 		_check(lab.run.place(ball_id, 0, "card:new").is_empty(), "foundry: a %s card joins the deck" % ball_id)
 		var uid: String = lab.run.cards.keys()[0]
@@ -120,7 +130,33 @@ func _in_play() -> void:
 		for child in lab.lane.aim_ball.get_children():
 			if child is MeshInstance3D: mesh = child; break
 		_check(mesh != null and mesh.material_override == Assets.slot(ball_id, "in_play"), "foundry: the %s takes its in-play look" % ball_id)
-		await _capture("foundry_in_play_" + ball_id.trim_prefix("ball."))
+		await _ball_capture("foundry_in_play_" + ball_id.trim_prefix("ball."))
+	# Hot Iron on a House Ball: its card's modification puts the brand on the ball.
+	for key in lab.run.cards.keys(): lab.run.cards.erase(key)
+	_check(lab.run.place("ball.house", 0, "card:new").is_empty(), "foundry: a House Ball card joins the deck")
+	var branded: String = lab.run.cards.keys()[0]
+	lab.run.cards[branded].mod = "ball_mod.hot_iron"
+	lab.equipment = Deck.create_with(lab.run.deck_cards(), 1)
+	lab.equipment.start_frame()
+	lab.armed_ball = ""
+	lab._refresh_hand()
+	print("J22L06ART fixture: the hand is one House Ball card with Hot Iron (%s)" % branded)
+	lab.card_hand.button_for(branded).pressed.emit()
+	for i in 8: await process_frame
+	var brand: Node3D = lab.lane.aim_ball.get_node_or_null("ModificationOverlay")
+	_check(brand != null and brand.item_id == "ball_mod.hot_iron" and brand.get_node_or_null("Brand") != null, "foundry: Hot Iron's brand glows on its ball")
+	await _ball_capture("foundry_in_play_hot_iron")
+
+## The armed ball close to, as the rack above: the camera moves in for the capture and goes back.
+func _ball_capture(label: String) -> void:
+	if not _rendered(): return
+	var camera: Transform3D = lab._camera.transform
+	var ball: Vector3 = lab.lane.aim_ball.global_position
+	lab._camera.position = ball + Vector3(0.0, 0.16, 0.52)
+	lab._camera.look_at(ball + Vector3(0, 0.02, 0))
+	for i in 6: await process_frame
+	await _capture(label)
+	lab._camera.transform = camera
 
 ## Sheets of 2D art drawn over the game (a CanvasLayer on top), each captured.
 func _sheets() -> void:
@@ -134,6 +170,8 @@ func _sheets() -> void:
 	# The items at game sizes: the shop tile (64) and the inspector card (160), framed;
 	# one sheet per art pack.
 	await _item_sheet(sheet, ITEMS, "foundry_items_game_sizes")
+	await _item_sheet(sheet, ITEMS_2.slice(0, 15), "foundry_items_game_sizes_2")
+	await _item_sheet(sheet, ITEMS_2.slice(15) + KITS, "foundry_items_game_sizes_3")
 	await _sheet_rest(sheet, layer)
 
 func _item_sheet(sheet: Control, items: Array, capture: String) -> void:
@@ -205,10 +243,20 @@ func _sheet_rest(sheet: Control, layer: CanvasLayer) -> void:
 	trophy.texture = load("res://assets/clubhouse/trophy.foundry.png")
 	trophy.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	trophy.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	trophy.position = Vector2(170, 620)
-	trophy.size = Vector2(200, 200)
+	trophy.position = Vector2(175, 605)
+	trophy.size = Vector2(190, 190)
 	sheet.add_child(trophy)
 	_check(trophy.texture != null, "foundry: the trophy")
+	# The mastery ribbons, as the Clubhouse loads them (ribbon.<goal>).
+	for i in RIBBONS.size():
+		var ribbon := TextureRect.new()
+		ribbon.texture = load("res://assets/clubhouse/ribbon.%s.png" % RIBBONS[i])
+		ribbon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ribbon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ribbon.position = Vector2(20 + i * 176, 800)
+		ribbon.size = Vector2(150, 150)
+		sheet.add_child(ribbon)
+		_check(ribbon.texture != null, "foundry: the %s ribbon" % RIBBONS[i])
 	await _capture("foundry_rivals_plaques_trophy")
 	layer.queue_free()
 

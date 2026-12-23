@@ -32,6 +32,12 @@ floor; `floor_cut` takes the floor out (it is flooded in from the image's sides 
 foot through its brown boards, their shadows and its top edge's blend with the backdrop,
 stopped by the pieces' near-black outlines and their own colours).
 
+W20-15 (AV-FO2, G8; docs/art/briefs/FOUNDRY-NANO-pack2-prompts.md, image 15) adds the
+Foundry Kit (a casting flask) and the Forge Kit (a portable forge), Nano's, side by side in
+assets/items/kits/sources/FOUNDRY-NANO-kits.webp, with the pieces Nano mixed up set right by
+Claude from the game's own item art (recorded in the brief). Their outlines are dark and the
+Tempered Pins violet, so only the edges next to the backdrop are unmixed (the item sheets' key).
+
     python3 tools/author_kit_art.py      # needs numpy, Pillow and scipy
 """
 import json
@@ -40,13 +46,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import author_royal_art as royal
 from author_salvage_s5_art import framed, keyed, piece, write
 
 ROOT = Path(__file__).resolve().parents[1]
 KITS = ROOT / "assets/items/kits"
 SOURCES = KITS / "sources"
 SIDE = 1024
-KIT_ART = {  # id -> (raw sheet, bounds of the piece, rarity treatment, close key)
+KIT_ART = {  # id -> (raw sheet, bounds of the piece, rarity treatment, close key: True, False or "edges")
     "kit.neon": ("KIT-ART-neon.webp", (0, 0, 1540, 1184), "res://assets/items/neon/rarity_treatment.ball.glow.tres", True),
     "kit.tournament": ("KIT-ART-tournament.webp", (0, 0, 2048, 2048), "res://assets/items/kits/house-frame.tres", False),
     # KIT-2 (W18-6)
@@ -58,6 +65,9 @@ KIT_ART = {  # id -> (raw sheet, bounds of the piece, rarity treatment, close ke
     # W19-13 (AV-SP2, G8): Spectral's two kits, in Spectral's card frame
     "kit.spectral": ("SPECTRAL-NANO-kit_spectral.webp", (0, 0, 2048, 2048), "res://assets/items/spectral/rarity_treatment.ball.revenant.tres", True),
     "kit.seance": ("SPECTRAL-NANO-kit_seance.webp", (0, 0, 2048, 2048), "res://assets/items/spectral/rarity_treatment.ball.revenant.tres", True),
+    # W20-15 (AV-FO2, G8): Foundry's two kits (one image), in Foundry's card frame
+    "kit.foundry": ("FOUNDRY-NANO-kits.webp", (0, 0, 1376, 1536), "res://assets/items/foundry/rarity_treatment.pin.tempered.tres", "edges"),
+    "kit.forge": ("FOUNDRY-NANO-kits.webp", (1376, 0, 2752, 1536), "res://assets/items/foundry/rarity_treatment.pin.tempered.tres", "edges"),
 }
 FLOORS = {"kit.seance": 1534}  # the first row of a floor Nano drew under the kit (its blended top edge)
 SLOT_DIR = {"kit.salvage": ROOT / "assets/items/salvage"}  # existing slot files, repointed
@@ -104,7 +114,10 @@ def main():
     data = json.loads(text)
     for item_id, (sheet, box, frame, close) in KIT_ART.items():
         name = item_id.split(".")[1]
-        rgba = close_keyed(SOURCES / sheet) if close else keyed(SOURCES / sheet)
+        if close == "edges":
+            rgba = royal.key(np.asarray(Image.open(SOURCES / sheet).convert("RGB")).astype(np.float32), local=True)
+        else:
+            rgba = close_keyed(SOURCES / sheet) if close else keyed(SOURCES / sheet)
         if item_id in FLOORS:
             rgba = floor_cut(rgba, FLOORS[item_id])
         framed(piece(rgba, box, closing=3), SIDE, 0.04).save(KITS / f"kit.{name}.png", optimize=True)

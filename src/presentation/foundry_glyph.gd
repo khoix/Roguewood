@@ -1,9 +1,9 @@
 extends RefCounted
 ## W20-16 (AV-FO3): the Foundry items' cues, as spectral_glyph draws Spectral's. The
-## item's own icon sits in the middle (empty until its art lands); a small motif above it
-## shows the resolver's or the lane's count or fact (never the animation's), and the
-## caption below names the payment, cost or fact. A cost is drawn in cold steel, with
-## its minus sign. Reduced Motion draws the finished motif still.
+## item's own icon sits in the middle; a small motif above it shows the resolver's or the
+## lane's count or fact (never the animation's), and the caption below names the payment,
+## cost or fact. A cost is drawn in cold steel, with its minus sign. Reduced Motion draws
+## the finished motif still.
 const FONT = preload("res://assets/ui/fonts/PixelifySans.ttf")
 const Foundry = preload("res://src/presentation/foundry_events.gd")
 const COLD := Color("a9b7c0")
