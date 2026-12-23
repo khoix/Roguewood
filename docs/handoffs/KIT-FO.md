@@ -7,7 +7,7 @@
   - the Smelter's and the Pattern Shop's price or effect (G17);
   - added by the owner while W20-13 was under review (2026-12-22): the lane is picked in a pane before the shop, over the shop in pixel blocks.
 - **Owner:** Claude. **Reviewer:** the repository owner, by PR.
-- **State:** built, both loadouts picked by the owner (2026-12-22, decision cards); PR #188.
+- **State:** built, both loadouts picked by the owner (2026-12-22, decision cards); PR #188, merged 2026-12-22.
 - **Branch:** `claude/roguewood-wave20`.
 
 ## The kits
@@ -132,7 +132,7 @@ CONTRACTS, W20-13, "The pick comes before the shop". Owner's words, 2026-12-22: 
 - `src/presentation/`: `throw_lab.gd` and `card_view.gd` (the one-question Smelter sheet, the faces), `shop_panel.gd` (the dim covers the whole screen after a turn), `endless_board.gd` and the new `shop_veil.gdshader` (the lane pane).
 - `tools/slice_strategies.gd`: the corrections above and the one-item melt.
 - `content/balance/E24a.json`: Foundry's committed builds are now enforced.
-- `docs/art/briefs/KIT-FO-NANO-prompts.md`: one image with both kits, for W20-15.
+- `docs/art/briefs/KIT-FO-NANO-prompts.md`: one image with both kits, for W20-15 (now image 15 of FOUNDRY-NANO-pack2-prompts.md).
 - Tests: mechanics_c45, mechanics_c46, strategy_comparison, league_foundry, league_spec; J03C45, J03C46, J22L01, J22L06.
 
 ## Validation evidence
