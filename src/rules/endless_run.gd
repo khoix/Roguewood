@@ -12,17 +12,72 @@ const Cap = 9007199254740991
 static func start(seed_value: int, kit: String, opened: Array, unlocked: Array) -> Dictionary:
 	return {"version": 1, "seed": seed_value, "kit": kit, "opened": opened.duplicate(), "unlocked": unlocked.duplicate(),
 		"leg": 0, "remaining": [], "bags": {}, "base": 0, "half_points": 0, "routes": [0,0,0],
-		"best": 0, "highest": 0, "visited": [], "frames": 0, "totals": {}, "seen": []}
+		"best": 0, "highest": 0, "visited": [], "frames": 0, "totals": {}, "seen": [], "recent": [], "share": 0}
 
 static func power(run, catalogue: Dictionary) -> int:
+	return worth(run, catalogue, [], {})
+
+## What one reference strike banks with this build: under a Checkpoint's scoring rules when
+## `rules` names them (`card` gives their grades). Rules of the roll itself don't change it.
+static func worth(run, catalogue: Dictionary, rules: Array, card: Dictionary) -> int:
 	var strike := {"roll_index": 1, "ball_id": "ball.house", "fallen_positions": range(1,11), "accuracy": "miss",
 		"first_direct": 1, "first_fallen": 1, "last_fallen": 10, "order": range(1,11), "direct": [1], "curved": false,
 		"effects": Builder.item(catalogue, "ball.house").effects}
-	var built := Builder.build(run.loadout(), catalogue, [], {}, {"money": run.money}, strike)
+	var loadout: Dictionary = Rival.frame_loadout(rules, run.loadout(), run.item)
+	if "reverse_order" in rules:
+		loadout.charms.reverse()
+		if loadout.has("charm_growth"): loadout.charm_growth.reverse()
+	var context: Dictionary = Rival.frame_context(rules, {"money": run.money, "rival_rules": rules.map(rule_id)})
+	regrade(context, card)
+	var built := Builder.build(loadout, catalogue, [], {}, context, strike)
 	if not built.ok:
 		push_error(str(built.errors))
 		return 0
 	return int(Rules.resolve(built.frame).get("score", 0))
+
+static func rule_id(rule: String) -> String:
+	return rule if rule.begins_with("boss_rule.") else "boss_rule."+rule
+
+## A frame context's rule strengths at the card's grade.
+static func regrade(context: Dictionary, card: Dictionary) -> void:
+	if context.has("pin_value_scale"): context.pin_value_scale = grade(card,"dull_pins")
+	if context.has("mult_cap"): context.mult_cap = int(grade(card,"mult_cap"))
+
+## TOUR-SCALE: High Stakes follows the player. Each banked frame is kept as a share
+## (per mille) of what a strike was worth when it was bowled, which leaves the bowling
+## without the build. The last twelve frames count.
+static func bowled(card: Dictionary, banked: int, strength: int) -> void:
+	if strength <= 0: return # nothing to measure against
+	var rule: Dictionary = Config.data.high_stakes
+	var recent: Array = card.get("recent",[]).duplicate()
+	recent.append(int(clampf(roundf(1000.0*banked/strength),0,rule.most)))
+	card.recent = recent.slice(-int(rule.frames))
+
+## The usual frame, per mille of a strike: the middle of every two-frame average, with an
+## average bowler's frames until there are twelve. It falls at most a tenth a leg, so
+## holding back does not buy easy targets. 0 without a frame bowled.
+static func usual(recent: Array, previous: int) -> int:
+	if recent.is_empty(): return 0
+	var rule: Dictionary = Config.data.high_stakes
+	var frames := recent.duplicate()
+	if frames.size() < int(rule.frames): frames.append_array(rule.start)
+	var pairs: Array[int] = []
+	for i in frames.size():
+		for j in range(i+1,frames.size()): pairs.append(int(frames[i])+int(frames[j]))
+	pairs.sort()
+	return maxi(floori(pairs[floori(pairs.size()/2.0)]/2.0), ceili(previous*float(rule.hold)))
+
+## High Stakes' targets over `safe`, Safe Lane's for the same rules. The Opener and the
+## Feature ask no more than their share of the Checkpoint, so targets always rise.
+static func stakes(safe: Array, share: int, strength: int, checkpoint: int, frames: int) -> Array:
+	var rule: Dictionary = Config.data.high_stakes
+	if share <= 0: return safe.map(func(x): return x*float(rule.first)) # no frames to go by yet
+	var least := safe.map(func(x): return x*float(rule.least))
+	var top := maxf(least[2], float(rule.shares[2])*frames*checkpoint*share/1000.0)
+	var out := [0.0,0.0,top]
+	for i in 2:
+		out[i] = maxf(least[i], float(rule.shares[i])*minf(2.0*strength*share/1000.0, top))
+	return out
 
 static func requirement(n: int, previous: int, strength: int) -> Dictionary:
 	var curve: Array = Config.data.targets
@@ -62,7 +117,9 @@ static func legal(a: Array) -> bool:
 		if pair[0] in a and pair[1] in a: return false
 	return true
 
-static func offers(old: Dictionary, strength: int) -> Array:
+## `rated` gives a strike's worth under a card's Checkpoint rules (rules, card) -> int; the
+## plain strength stands in without it.
+static func offers(old: Dictionary, strength: int, rated: Callable = Callable()) -> Array:
 	var n := int(old.leg)+1
 	var pool: Array = old.remaining.duplicate()
 	if pool.is_empty(): pool = old.opened.duplicate()
@@ -70,11 +127,15 @@ static func offers(old: Dictionary, strength: int) -> Array:
 	if candidates.size()>1: candidates.erase(old.get("league",""))
 	var next := old.duplicate(true)
 	next.leg = n
-	next.previous = {"remaining":old.remaining,"bags":old.bags,"base":old.base,"league":old.get("league","")}
+	next.previous = {"remaining":old.remaining,"bags":old.bags,"base":old.base,"league":old.get("league",""),
+		"recent":old.get("recent",[]).duplicate(),"share":int(old.get("share",0))}
 	var req := requirement(n, old.base, strength)
 	next.base = req.base
 	next.source = req.source
 	next.power = strength
+	next.erase("worth") # the last leg's, when it was High Stakes
+	next.recent = next.previous.recent.duplicate()
+	next.share = usual(next.recent,next.previous.share)
 	next.grade = mini(3,1+floori((n-1)/8.0))
 	next.cap_scale = sqrt(maxf(1,req.minimum/18000.0))
 	var decks := {}
@@ -120,7 +181,11 @@ static func offers(old: Dictionary, strength: int) -> Array:
 		var b: float = float(Config.data.targets[n-1][1]) if n<=8 else 0.8*card.base
 		if b>=c: b = c*0.8
 		if a>=b: a = c*0.6
-		card.targets = [a,b,c].map(func(x): return ceili(x*(1.25 if risk==1 else 1.0)))
+		var asked := [a,b,c]
+		if risk==1:
+			card.worth = int(rated.call(rules,card)) if rated.is_valid() else strength
+			asked = stakes(asked,card.share,strength,card.worth,1 if "short_match" in rules else 2)
+		card.targets = asked.map(func(x): return ceili(minf(x,Cap)))
 		cards.append(card)
 	return cards
 
@@ -158,13 +223,14 @@ static func summary(card: Dictionary) -> String:
 	return " + ".join(names)
 
 static func describe(card: Dictionary) -> String:
-	return "Leg %d · %s · %s\n%d  →  %d  →  %d  ·  %s\n%s" % [card.leg,String(card.league).capitalize(),Routes[int(card.route)],card.targets[0],card.targets[1],card.targets[2],card.source,summary(card)]
+	var source: String = "" if int(card.route)==1 else "  ·  "+card.source # High Stakes never says how it is set
+	return "Leg %d · %s · %s\n%d  →  %d  →  %d%s\n%s" % [card.leg,String(card.league).capitalize(),Routes[int(card.route)],card.targets[0],card.targets[1],card.targets[2],source,summary(card)]
 
 static func points(card: Dictionary) -> String:
 	return "%.1f" % (0.5*card.half_points)
 
 static func reward(card: Dictionary) -> String:
-	return ["Standard pay · 1 point per match", "Double base pay · 1.5 points per match", "$9 bonus and Rare offer · 2 points per match"][int(card.route)]
+	return ["Standard pay · 1 point per match", "Double base pay · 3 points per match", "$9 bonus and Rare offer · 2 points per match"][int(card.route)]
 
 static func record(career: Dictionary, card: Dictionary) -> void:
 	var all: Dictionary = career.get_or_add("endless",{})
@@ -226,6 +292,9 @@ static func judge(card: Dictionary, rules: Array, reports: Array, hand: String, 
 static func _count(value: Variant) -> bool:
 	return typeof(value) in [TYPE_FLOAT,TYPE_INT] and value>=0 and value<=Cap and int(value)==value
 
+static func _shares(value: Variant) -> bool:
+	return value is Array and value.size()<=int(Config.data.high_stakes.frames) and value.all(func(x): return _count(x) and x<=Config.data.high_stakes.most)
+
 static func valid_card(card: Dictionary) -> bool:
 	if card.get("version")!=1 or card.get("league") not in Sets.LEAGUES: return false
 	if not card.get("opened") is Array or card.league not in card.opened: return false
@@ -238,6 +307,9 @@ static func valid_card(card: Dictionary) -> bool:
 	if not card.targets.all(_count) or not card.routes.all(_count): return false
 	if typeof(card.get("cap_scale")) not in [TYPE_FLOAT,TYPE_INT]: return false
 	if not card.get("totals") is Dictionary or card.routes.size()!=3: return false
+	for field in ["share","worth"]: # absent before TOUR-SCALE
+		if not _count(card.get(field,0)): return false
+	if not _shares(card.get("recent",[])): return false
 	var input = card.get("previous")
 	if not input is Dictionary or not input.get("bags") is Dictionary or not input.get("remaining") is Array: return false
 	if not input.remaining.all(func(id): return id in card.opened): return false
@@ -246,13 +318,17 @@ static func valid_card(card: Dictionary) -> bool:
 		for rule in input.bags[id]:
 			if rule not in _rules(id): return false
 	if card.leg<1 or card.leg>1000000 or not _count(input.get("base")): return false
+	if not _shares(input.get("recent",[])) or not _count(input.get("share",0)): return false
 	var old := start(card.seed,card.kit,card.opened,card.unlocked)
+	old.recent = input.get("recent",[])
+	old.share = input.get("share",0)
 	for key in ["remaining","bags","league","base"]: old[key] = input.get(key,"")
 	old.leg = int(card.leg)-1
-	var options := offers(old,card.power)
+	var options := offers(old,card.power,func(_rules,_card): return int(card.get("worth",card.power)))
 	if card.route>=options.size(): return false
 	var expected: Dictionary = options[int(card.route)]
 	if not is_equal_approx(card.cap_scale,expected.cap_scale): return false
+	if card.has("share") and int(card.share)!=int(expected.share): return false
 	for key in ["base","source","targets","rules","lane","league","remaining","bags","grade"]:
 		if key=="targets":
 			if card.targets.size()!=3 or card.targets.map(func(x): return int(x))!=expected.targets: return false
@@ -278,4 +354,6 @@ static func valid_save(data: Dictionary) -> bool:
 		if next[key]!=data.tour[key]: return false
 	for key in ["remaining","bags","league","base"]:
 		if next.previous.get(key)!=data.tour[key]: return false
+	if next.previous.get("recent",[]).map(func(x): return int(x))!=data.tour.get("recent",[]).map(func(x): return int(x)): return false
+	if int(next.previous.get("share",0))!=int(data.tour.get("share",0)): return false
 	return true

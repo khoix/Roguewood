@@ -25,6 +25,28 @@ func _league_pills(board: Node, leagues: Array) -> void:
 		_check(status.global_position.x >= pill.get_global_rect().end.x and is_equal_approx(status.get_global_rect().end.x, head.get_global_rect().end.x), "UI-98: %s's status is at the right" % id)
 	_check(not seen.is_empty() and leagues.all(func(id): return seen.has(id)), "UI-98: every League has its pill")
 
+## Each route card wears its own League's colours (owner, 2026-12-23).
+func _dressed(board: Node, leagues: Array, where: String) -> void:
+	var edges: Array = []
+	for button in board.find_children("*","Button",true,false):
+		if button.text not in Tour.Routes: continue
+		var card: StyleBox = button.get_parent().get_parent().get_theme_stylebox("panel")
+		_check(button.get_theme_stylebox("normal").border_color==card.border_color, "%s: a route's button matches its card"%where)
+		edges.append(card.border_color)
+	_check(edges==leagues.map(func(id): return Carousel.LOOKS[id].edge), "%s: the routes wear %s's colours"%[where,str(leagues)])
+
+static func _ints(values: Array) -> Array:
+	return values.map(func(x): return int(x))
+
+## TOUR-SCALE: High Stakes' card pays 3 points and says nothing of how its targets are set
+## (owner, 2026-12-23: "We don't need to expose to the player how or where we're ranking them.").
+func _stakes_card(board: Node, where: String) -> Array:
+	var words: Array = board.find_children("*","Label",true,false).map(func(l): return l.text)
+	_check(words.has("3 pts / match"), "TOUR-SCALE: %s's High Stakes pays 3 points: %s"%[where,str(words)])
+	var sources: Array = words.filter(func(w): return w in ["Floor","Build","Previous Leg"])
+	_check(sources.size()==1 and not words.any(func(w): return "%" in w or "bowling" in w.to_lower()) and board.find_children("*","ProgressBar",true,false).is_empty(), "TOUR-SCALE: %s's High Stakes shows a rating: %s"%[where,str(words)])
+	return words
+
 func _screens(label: String) -> void:
 	for dimensions in [PORTRAIT,Vector2i(800,450)]:
 		root.size = dimensions
@@ -133,6 +155,7 @@ func _run() -> void:
 	await _screens("kits_every_league")
 	every.free()
 	await _press(scene,"House")
+	_stakes_card(scene.get_node("EndlessBoard"), "the first leg")
 	await _screens("opening")
 	await _press(scene,"Safe Lane")
 	lab = scene.lab
@@ -203,8 +226,13 @@ func _run() -> void:
 		quit(1)
 		return
 	await _music(true, "the route choice")
+	_check(lab.tour.recent.size()>=3 and lab.tour.recent.any(func(x): return x>0), "TOUR-SCALE: the leg's frames are kept: %s"%str(lab.tour.recent))
+	var choice := _stakes_card(lab.get_node("EndlessBoard"), "leg 2")
+	_dressed(lab.get_node("EndlessBoard"), Tour.offers(lab.tour,0).map(func(card): return card.league), "leg 2")
 	await _screens("routes")
+	var recent: Array = lab.tour.recent.duplicate()
 	await _resume_board("routes")
+	_check(_ints(lab.tour.recent)==_ints(recent) and _stakes_card(lab.get_node("EndlessBoard"), "a resumed leg 2")==choice, "TOUR-SCALE: a resume offers the same High Stakes")
 	await _press(lab,"Safe Lane")
 	var after: int = lab.run.money
 	var next: String = lab.destination.league
@@ -262,14 +290,30 @@ func _run() -> void:
 	scene.career.unlocked.append(title.unlock)
 	await _focus_accept(scene.enter)
 	await _press(scene,title.name)
-	await _press(scene,"Safe Lane")
+	await _press(scene,"High Stakes")
 	lab = scene.lab
+	_check(lab.tour.route==1 and _ints(lab.tour.targets)==[188,282,438], "TOUR-SCALE: a first High Stakes leg is a quarter more")
+	lab.division.record_frame(lab.division.target())
+	lab._tour_clear(true)
+	_check(lab.tour.half_points==6 and lab.settlement.payout==3+3+1, "TOUR-SCALE: High Stakes pays 3 points and double base pay a match")
+	lab.get_node("EndlessBoard").free()
 	_check(lab.tour.kit==title.id and lab.tour.leg==1,"Unlocked title kit")
 	# Exercise the densest route layout using the generator without changing the save.
 	var late: Dictionary = lab.tour
 	for i in 23: late = Tour.offers(late,0)[0]
+	for i in 12: Tour.bowled(late,[900,1100,450][i%3],1000)
 	var board = preload("res://src/presentation/endless_board.gd").show_on(lab,"Checkpoint Cleared","Choose a route before shopping.")
-	board.routes(Tour.offers(late,0),func(_card): pass)
+	board.routes(Tour.offers(late,40000000),func(_card): pass)
 	await _screens("late_routes")
+	board.free()
+	# Every League's dress, two cards at a time.
+	var pair: Array = Tour.offers(late,40000000).slice(0,2)
+	for leagues in [["house","neon"],["salvage","royal"],["spectral","foundry"]]:
+		for i in 2: pair[i].league = leagues[i]
+		board = Board.show_on(lab,"Checkpoint Cleared","Choose a route before shopping.")
+		board.routes(pair,func(_card): pass)
+		_dressed(board, leagues, "late routes")
+		await _screens("routes_"+"_".join(leagues))
+		board.free()
 	if failures.is_empty(): print("ROGUEWOOD_JENDLESS_OK")
 	quit(0 if failures.is_empty() else 1)

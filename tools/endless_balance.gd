@@ -45,7 +45,7 @@ func attempt(kit: Dictionary, mode: String, n: int, gates: Array) -> int:
 	var stats := Sim.new_stats(150)
 	var card := Tour.start(n,kit.id,shop.open_leagues,gates)
 	for leg in range(1,51):
-		var routes := Tour.offers(card,Tour.power(run,cat))
+		var routes := Tour.offers(card,Tour.power(run,cat),func(rules,offer): return Tour.worth(run,cat,rules,offer))
 		var earned: bool = card.get("route",0)==2
 		card = routes[1 if mode=="high" else (2 if mode=="gauntlet" and leg>=9 else 0)]
 		if leg>1:
@@ -78,8 +78,7 @@ func attempt(kit: Dictionary, mode: String, n: int, gates: Array) -> int:
 					rack = rack.filter(func(p): return p not in fallen)
 					if rack.is_empty() or Rival.single_roll(rules): break
 				var ctx := Rival.frame_context(rules,{"money":run.money,"match_target":d.target(),"match_frame":d.frames_played+1,"strike_streak":run.strike_streak,"match_score":d.match_score,"lane_condition":d.current().lane_condition,"rival_rules":rules.map(func(r): return r if r.begins_with("boss_rule.") else "boss_rule."+r)})
-				if ctx.has("pin_value_scale"): ctx.pin_value_scale = Tour.grade(card,"dull_pins")
-				if ctx.has("mult_cap"): ctx.mult_cap = int(Tour.grade(card,"mult_cap"))
+				Tour.regrade(ctx,card)
 				var loadout := Rival.frame_loadout(rules,run.loadout(),run.item)
 				if "reverse_order" in rules:
 					loadout.charms.reverse()
@@ -94,6 +93,7 @@ func attempt(kit: Dictionary, mode: String, n: int, gates: Array) -> int:
 				Tour.judge(card,rules,reports,"right",bank,result)
 				if "courtesy_pin" in rules and rack.size()!=1: bank.score = 0
 				if "toll_lane" in rules: card.toll = int(card.get("toll",0))+reports.size()
+				Tour.bowled(card,int(bank.score),Tour.worth(run,cat,rules,card))
 				run.credit_frame(Rival.paid(rules,result).result,frame.frame)
 				run.apply_frame(result,frame.frame)
 				d.record_frame(bank.score)

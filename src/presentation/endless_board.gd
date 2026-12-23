@@ -219,6 +219,33 @@ func lanes(route: Dictionary, condition: String, callback: Callable) -> void:
 		action("High Stakes" if high else "Safe Lane", callback.bind(high), false, box).name = "HighRoute" if high else "SafeRoute"
 	line("A missed target ends the run.")
 
+## TOUR-SCALE (owner, 2026-12-23: "for the routes prompt, thematically color each option by
+## its league"): a finished route card in its League's dress (LeagueCarousel.LOOKS): felt,
+## edge, plates and button. The focus ring stays the screen's own.
+static func dress(card: PanelContainer, league: String) -> void:
+	var look: Dictionary = Carousel.LOOKS.get(league, Carousel.LOOKS.house)
+	card.add_theme_stylebox_override("panel", _tint(Score.inset_style(8), look.felt, look.edge, 2))
+	for part in card.find_children("*", "Control", true, false):
+		if part is PanelContainer:
+			var style: StyleBoxFlat = part.get_theme_stylebox("panel")
+			if style.bg_color==Score.plate_style().bg_color: _tint(style, look.edge, look.edge.darkened(0.4))
+			else: _tint(style, look.felt_dark, look.inner)
+		elif part is Label:
+			var color: Color = part.get_theme_color("font_color")
+			if color==Ui.BRASS: part.add_theme_color_override("font_color", look.edge.lerp(look.ink, 0.35))
+			elif color!=Ui.INK: part.add_theme_color_override("font_color", look.ink)
+		elif part is Button:
+			for state in ["normal","hover","pressed","hover_pressed"]:
+				var style := _tint(Score.inset_style(8), look.felt_dark if "pressed" in state else look.felt.lerp(look.edge, 0.4 if state=="hover" else 0.25), look.edge, 3)
+				part.add_theme_stylebox_override(state, style)
+			part.add_theme_color_override("font_color", look.ink)
+
+static func _tint(style: StyleBoxFlat, fill: Color, edge: Color, width := 0) -> StyleBoxFlat:
+	style.bg_color = fill
+	style.border_color = edge
+	if width>0: style.set_border_width_all(width)
+	return style
+
 func routes(cards: Array, callback: Callable) -> void:
 	if cards.size()==3: max_width = 1060.0
 	var layout := grid(cards.size())
@@ -226,11 +253,12 @@ func routes(cards: Array, callback: Callable) -> void:
 		var box := inset(layout)
 		var head := strip(box)
 		ink(head, "Leg %d · %s"%[card.leg,String(card.league).capitalize()], 21, Ui.BRASS)
-		ink(head, card.source, 17, Ui.SEA_GLASS, false)
+		if int(card.route)!=1: ink(head, card.source, 17, Ui.SEA_GLASS, false) # TOUR-SCALE: High Stakes never says how it is set
 		targets(box, card)
 		seals(box, card)
 		var pay := strip(box)
 		icon(pay, MONEY, 24)
 		ink(pay, ["Standard pay","Double base pay","$9 bonus + Rare"][int(card.route)], 17)
-		ink(pay, ["1 pt","1.5 pts","2 pts"][int(card.route)]+" / match", 17, Ui.SEA_GLASS)
+		ink(pay, ["1 pt","%d pts"%(int(Tour.Config.data.high_stakes.half_points)/2),"2 pts"][int(card.route)]+" / match", 17, Ui.SEA_GLASS)
 		action(Tour.Routes[int(card.route)], callback.bind(card), false, box)
+		dress(box.get_parent(), card.league)
