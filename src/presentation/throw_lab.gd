@@ -37,6 +37,7 @@ signal throw_cue(id: String, charge: float)
 ## UI-3: true while the ball rolls and the frame scores (the shell hides its bar).
 signal chrome_compact_changed(compact: bool)
 const Sentence = preload("res://src/presentation/sentence.gd")
+const TextCase = preload("res://src/rules/text_case.gd")
 const PinsView = preload("res://src/presentation/pins_view.gd") # UI-53
 const LaneView = preload("res://src/presentation/lane_view.gd") # UI-61
 const ClubhouseModel = preload("res://src/clubhouse/clubhouse_model.gd")
@@ -789,7 +790,7 @@ func _rack_entries(standing_only: bool) -> Array:
 	var out: Array = []
 	for position in range(1, RunInventory.RACK_SIZE + 1):
 		if standing_only and not standing.has(position):
-			out.append({"item_id": "", "mod": "", "text": "The %d-pin's spot: empty, its pin is down this roll." % position})
+			out.append({"item_id": "", "mod": "", "text": "The %d-pin's spot: Empty, its pin is down this roll." % position})
 		else:
 			out.append(_pin_entry(run.rack.get(position, {}), "The %d-pin" % position, position))
 	return out
@@ -1804,7 +1805,7 @@ func _next_rack(visit_pit := false) -> void:
 ## UI-39 (owner, 2026-11-21): How to Play's practice lane. The House Ball only, ten
 ## Wood pins, no Charms, cards, shop or rival rules; games of ten frames, scored as
 ## normal, one after another for as long as the player likes.
-const SHARED_NOTE := "This run is a shared seed: your Career is unchanged."
+const SHARED_NOTE := "This run is a shared seed: Your Career is unchanged."
 
 func practice_lane() -> bool:
 	return content.get("id", "") == "practice"
@@ -1952,7 +1953,7 @@ func _start_next_match() -> void:
 ## UI-73 (owner, 2026-12-04: 'What does "First clear: Already cleared" mean?'): the
 ## reward for beating a rival the first time. Once the Career has it, the line says so.
 func _first_clear_line(rival: Dictionary) -> String:
-	if not shared.is_empty(): return "A shared seed: no reward to earn."
+	if not shared.is_empty(): return "A shared seed: No reward to earn."
 	if career.first_clears.has(rival.id):
 		return "Reward already earned in an earlier run."
 	return "First clear: " + String(rival.first_clear.text)
@@ -2012,7 +2013,7 @@ func _show_result() -> void:
 		if CareerProfile.record_first_clear(career, rival, attempt, career_attempt, _uncounted()):
 			lines.append("First clear: " + rival.first_clear.text)
 		elif shared.is_empty():
-			lines.append("Already cleared before; no new reward.")
+			lines.append("Already cleared before. No new reward.")
 		if not league_entry.is_empty():
 			var title_won: Dictionary = CareerProfile.record_championship(career, league_entry, career_attempt, _owned_ids(), _uncounted())
 			var wins := int(career.championships.get(league_entry.id, {}).get("wins", 0))
@@ -2224,7 +2225,7 @@ func _career_lines() -> Array:
 		else:
 			lines.append("Unlocked: %s join%s the shop pool from your next run." % [", ".join(items.map(func(i): return _names.get(i, i))), "s" if items.size() == 1 else ""])
 	if division.practice:
-		lines.append("Practice: Discoveries and practice records only; no unlocks or mastery progress.")
+		lines.append("Practice: Discoveries and practice records only. No unlocks or mastery progress.")
 	var goals: Array = CareerProfile.goals(career, career_graph.get("objectives", []), career_attempt)
 	if not goals.is_empty():
 		lines.append("Goals: " + " · ".join(goals.map(func(g): return "%s %d/%d" % [g.name, mini(g.progress, g.threshold), g.threshold])))
@@ -2367,7 +2368,7 @@ func _on_offer(index: int) -> void:
 	# UI-51 (owner, 2026-11-25): "make it less redundant and more thematically aligned".
 	var prompt := "Set the %s · $%d" % [item_name, plan.price]
 	if full:
-		prompt = "No room for the %s · $%d: pick one to sell" % [item_name, plan.price]
+		prompt = "No room for the %s · $%d: Pick one to sell" % [item_name, plan.price]
 	elif RunInventory.slot_kind(run.item(plan.item_id).category) == "mod":
 		prompt = "Fit the %s · $%d" % [item_name, plan.price]
 	_choice = {"kind": "buy", "index": index, "targets": options.map(func(o): return o.target)}
@@ -2384,7 +2385,7 @@ func _finish_buy(index: int, target: String, link_to: int = 0, give_up: String =
 	if errors.is_empty() and link_to > 0:
 		var position := int(target.get_slice(":", 1))
 		if run.link_mod(position, link_to).is_empty():
-			var said := "Bought %s: it holds the %d-pin and the %d-pin together." if bool(run.item(item_id).get("rivet", false)) else "Bought %s: it reaches from the %d-pin to the %d-pin."
+			var said := "Bought %s: It holds the %d-pin and the %d-pin together." if bool(run.item(item_id).get("rivet", false)) else "Bought %s: It reaches from the %d-pin to the %d-pin."
 			shop_message = said % [_names.get(item_id, item_id), position, link_to]
 	if errors.is_empty():
 		_checkpoint("shop") # payment, the item, its link and the sold offer: one transaction
@@ -2404,8 +2405,8 @@ func _ask_mend() -> void:
 		return
 	var targets: Array = range(1, RunInventory.RACK_SIZE + 1).map(func(q): return "rack:%d" % q)
 	_choice = {"kind": "mend", "targets": targets}
-	shop_panel.show_choices("Repair Bench: pick the rack spot it mends",
-		targets.map(func(t): return _spot_name(t)), targets.map(func(t): return _mend_visual(t)), _rack_art())
+	shop_panel.show_choices("Repair Bench: Pick the rack spot it mends",
+		targets.map(func(t): return TextCase.initial(_spot_name(t))), targets.map(func(t): return _mend_visual(t)), _rack_art())
 
 func _mend_visual(target: String) -> Dictionary:
 	var entry: Dictionary = run.entry_at(target)
@@ -2429,7 +2430,7 @@ func _ask_buy_link(index: int, target: String) -> void:
 	rack[position - 1]["host"] = true
 	rack[position - 1]["mod"] = item_id # previewed on its pin
 	shop_panel.show_choices("%s on the %d-pin · $%d: %s" % [_names.get(item_id, item_id), position, int(shop.offers[index].price), _link_ask(item_id)],
-		targets.map(func(t): return _spot_name(t)), targets.map(func(t): return _link_visual(position, t, item_id)), rack)
+		targets.map(func(t): return TextCase.initial(_spot_name(t))), targets.map(func(t): return _link_visual(position, t, item_id)), rack)
 	_refresh_shop()
 
 ## PIN-KEEP: the reserves that could make room for the pin `item_id` would replace at
@@ -2488,12 +2489,12 @@ func _ask_link(position: int) -> void:
 	var rack := _rack_art()
 	rack[position - 1]["host"] = true
 	shop_panel.show_choices("%s on the %d-pin: %s" % [_names.get(mod_id, mod_id), position, _link_ask(mod_id)],
-		targets.map(func(t): return _spot_name(t)), targets.map(func(t): return _link_visual(position, t, mod_id)), rack)
+		targets.map(func(t): return TextCase.initial(_spot_name(t))), targets.map(func(t): return _link_visual(position, t, mod_id)), rack)
 
 ## W20-8 (E18-C45): what the neighbour pick asks for: the Rivet holds its pin to the
 ## neighbour; Spread reaches it.
 func _link_ask(mod_id: String) -> String:
-	return "pick the neighbour to rivet it to" if bool(run.item(mod_id).get("rivet", false)) else "pick the neighbour it reaches"
+	return "Pick the neighbour to rivet it to" if bool(run.item(mod_id).get("rivet", false)) else "Pick the neighbour it reaches"
 
 func _link_visual(position: int, target: String, mod_id: String) -> Dictionary:
 	var entry: Dictionary = run.entry_at(target)
@@ -2548,7 +2549,7 @@ func _on_choice(index: int) -> void:
 		"mend":
 			var spot := int(String(choice.targets[index]).get_slice(":", 1))
 			run.mended_spot = spot
-			shop_message = "The Repair Bench mends the %s: its modification works through Rust." % _spot_name(choice.targets[index])
+			shop_message = "The Repair Bench mends the %s: Its modification works through Rust." % _spot_name(choice.targets[index])
 			_checkpoint("shop")
 			_refresh_shop()
 			spot_mended.emit(spot)
@@ -2563,25 +2564,25 @@ func _on_choice_cancelled() -> void:
 		var item_id: String = shop.offers[int(cancelled.index)].item_id
 		_on_offer(int(cancelled.index))
 		if _choice.get("kind", "") == "buy":
-			shop_message = "Nothing bought yet: pick the pin for the %s, or Cancel." % _names.get(item_id, item_id)
+			shop_message = "Nothing bought yet: Pick the pin for the %s, or Cancel." % _names.get(item_id, item_id)
 			_refresh_shop()
 		return
 	if cancelled.get("kind", "") == "give_up": # PIN-KEEP: back to the pin picker
 		if cancelled.has("index"): _on_offer(int(cancelled.index))
 		else: _ask_cast_place(String(cancelled.item_id))
 		if not _choice.is_empty():
-			shop_message = "Nothing sold or bought: pick a spot for the %s, or Cancel." % _names.get(cancelled.item_id, cancelled.item_id)
+			shop_message = "Nothing sold or bought: Pick a spot for the %s, or Cancel." % _names.get(cancelled.item_id, cancelled.item_id)
 			_refresh_shop()
 		return
 	if cancelled.get("kind", "") == "link":
 		var mod_id: String = run.rack[int(cancelled.position)].mod
-		shop_message = "%s works on the %d-pin alone for now; the next shop asks again." % [_names.get(mod_id, mod_id), int(cancelled.position)]
+		shop_message = "%s works on the %d-pin alone for now. The next shop asks again." % [_names.get(mod_id, mod_id), int(cancelled.position)]
 	elif cancelled.get("kind", "") == "mend":
-		shop_message = "The Repair Bench mends nothing yet; the next shop asks again."
+		shop_message = "The Repair Bench mends nothing yet. The next shop asks again."
 	elif cancelled.get("kind", "") == "smelt": # W20-9
-		shop_message = "Nothing melted; the Smelter is still free this visit."
+		shop_message = "Nothing melted. The Smelter is still free this visit."
 	elif cancelled.get("kind", "") in ["cast", "cast_place"]:
-		shop_message = "Nothing cast; the Pattern Shop is still free this visit."
+		shop_message = "Nothing cast. The Pattern Shop is still free this visit."
 	_refresh_shop()
 	shop_panel.continue_button.grab_focus()
 
@@ -2597,7 +2598,7 @@ func _on_smelt() -> void:
 		_refresh_shop()
 		return
 	_choice = {"kind": "smelt", "targets": refs}
-	shop_panel.show_choices("Smelter: pick an item to melt", refs.map(func(r): return _melt_label(r)),
+	shop_panel.show_choices("Smelter: Pick an item to melt", refs.map(func(r): return _melt_label(r)),
 		refs.map(func(r): return _melt_visual(r)), _rack_art())
 	_refresh_shop()
 
@@ -2623,7 +2624,7 @@ func _melt_place(ref: String) -> String:
 		return "On the " + _spot_name(host_ref) if host_ref.begins_with("rack:") else "On " + (_names.get(host.item_id, host.item_id) if host != null else host_ref)
 	if ref.begins_with("card:"):
 		return "In the deck"
-	return Sentence.cap(_spot_name(ref))
+	return TextCase.initial(_spot_name(ref))
 
 func _melt_caption(ref: String) -> String:
 	var parts := ref.trim_prefix(RunInventory.MOD_REF).split(":")
@@ -2662,7 +2663,7 @@ func _on_cast() -> void:
 		_refresh_shop()
 		return
 	_choice = {"kind": "cast", "targets": ids.map(func(id): return "cast:" + id)}
-	shop_panel.show_choices("Pattern Shop: pick an item to copy", ids.map(func(id): return "%s · $%d" % [_names.get(id, id), shop.cast_price(id, run)]),
+	shop_panel.show_choices("Pattern Shop: Pick an item to copy", ids.map(func(id): return "%s · $%d" % [_names.get(id, id), shop.cast_price(id, run)]),
 		ids.map(func(id): return _cast_visual(id)), [])
 	_refresh_shop()
 
@@ -2685,11 +2686,11 @@ func _ask_cast_place(item_id: String) -> void:
 		_finish_cast(item_id, options[0].target)
 		return
 	var item_name: String = _names.get(item_id, item_id)
-	var prompt := "Cast the %s · $%d: set it" % [item_name, plan.price]
+	var prompt := "Cast the %s · $%d: Set it" % [item_name, plan.price]
 	if RunInventory.slot_kind(run.item(item_id).category) == "mod":
-		prompt = "Cast the %s · $%d: fit it" % [item_name, plan.price]
+		prompt = "Cast the %s · $%d: Fit it" % [item_name, plan.price]
 	elif options.all(func(o): return not o.replaces.is_empty() and not o.has("gives_up")):
-		prompt = "No room for the %s · $%d: pick one to sell" % [item_name, plan.price]
+		prompt = "No room for the %s · $%d: Pick one to sell" % [item_name, plan.price]
 	_choice = {"kind": "cast_place", "item_id": item_id, "targets": options.map(func(o): return o.target)}
 	shop_panel.show_choices(prompt, options.map(_placement_label), options.map(func(o): return _choice_visual(o, item_id)), _rack_art())
 	_refresh_shop()
@@ -2856,10 +2857,10 @@ func _swap_text(option: Dictionary, item_id: String, verb: String) -> String:
 	var old: String = _names.get(entry.item_id, entry.item_id) if entry != null else ""
 	var old_mod: String = _names.get(entry.mod, entry.mod) if entry != null and not String(entry.mod).is_empty() else ""
 	var keeps: String = option.get("keeps_mod", "")
-	var spot := _spot_name(target)
+	var spot := TextCase.initial(_spot_name(target))
 	if verb == "Remove":
 		return "%s leaves the deck
-For good; no refund" % old
+For good, no refund" % old
 	if target == "card:new":
 		return "Into the deck: %s
 %d of %d cards" % [name, run.cards.size() + 1, RunInventory.DECK_CAP]
@@ -2891,7 +2892,7 @@ func _fate_note(item_id: String, target: String, give_up: String = "") -> String
 			continue
 		var old: String = _names.get(run.entry_at(target).item_id, "")
 		if not give_up.is_empty():
-			return " Sold %s for $%d; %s goes to %s." % [_names.get(run.entry_at(give_up).item_id, ""), run.sale_value(give_up), old, _spot_name(give_up)]
+			return " Sold %s for $%d. %s goes to %s." % [_names.get(run.entry_at(give_up).item_id, ""), run.sale_value(give_up), old, _spot_name(give_up)]
 		if not option.moves_to.is_empty():
 			return " %s goes to %s." % [old, _spot_name(option.moves_to)]
 		return " Sold %s for $%d." % [old, int(option.sale)]
@@ -2921,7 +2922,7 @@ func _placement_label(option: Dictionary) -> String:
 	var target: String = option.target
 	if target == "card:new":
 		return "Into the deck"
-	var spot := _spot_name(target)
+	var spot := TextCase.initial(_spot_name(target))
 	var entry = run.entry_at(target) if not target.ends_with(":new") else null
 	if entry == null:
 		return spot
@@ -3347,7 +3348,7 @@ func _compose_status(relayout: bool = true) -> void:
 			elif not is_zero_approx(ouija_spin()):
 				status.text += "\n%s: The ball hooks by itself — aim where the hook should land." % _names.get("charm.ouija_ball", "Ouija Ball")
 			if not RivalRules.ball_allowed(active_rules(), "ball.hook"):
-				status.text += "\nHouse Rules: Only the House Ball may be thrown; tactical cards are allowed."
+				status.text += "\nHouse Rules: Only the House Ball may be thrown. Tactical cards are allowed."
 			for rule in active_rules():
 				if RivalRules.kind(rule) == "min_bank" and not division.practice: # E18-C41: Pressure Gauge's needle
 					status.text += "\nPressure Gauge: A frame under %d banks 0 (a fifth of %d)." % [RivalRules.needle(active_rules(), division.target()), division.target()]
@@ -3401,14 +3402,14 @@ func _refresh_hud() -> void:
 	var shown := shown_score()
 	var m: Dictionary = division.current()
 	var left: int = division.frames_left()
-	var frames := "%d frame%s left" % [left, "" if left == 1 else "s"]
+	var frames := "%d Frame%s Left" % [left, "" if left == 1 else "s"]
 	var view := {"text": "", "badge": "", "rule_text": "", "frames": frames}
 	if not tour.is_empty():
 		view.title = "Leg %d · %s"%[tour.leg,m.name]
 		view.short_title = view.title
 		view.text = view.title
 		view.score = "%s / %s"%[Tour.compact(shown),Tour.compact(division.target())]
-		view.badge = "Checkpoint ⓘ" if division.match_index<2 else (Tour.summary(tour)+" ⓘ" if tour.rules.size()==1 else "%d rules ⓘ"%tour.rules.size())
+		view.badge = "Checkpoint ⓘ" if division.match_index<2 else (Tour.summary(tour)+" ⓘ" if tour.rules.size()==1 else "%d Rules ⓘ"%tour.rules.size())
 		if "called_shot" in active_rules(): view.badge = "Hit Pin %d ⓘ"%called_pin()
 		if "crosswind" in active_rules(): view.badge = "Crosswind → ⓘ"
 		if "speed_limit" in active_rules(): view.badge = "Max Power 75% ⓘ"
@@ -3417,7 +3418,7 @@ func _refresh_hud() -> void:
 	elif world != null:
 		view.title = "Around The World · " + world.label()
 		view.short_title = world.label()
-		view.score = "%d throw%s" % [world.trace.length(), "" if world.trace.length() == 1 else "s"]
+		view.score = "%d Throw%s" % [world.trace.length(), "" if world.trace.length() == 1 else "s"]
 		view.frames = world.objective()
 		view.text = view.title + " · " + view.score + " · " + view.frames
 	elif puzzle != null and puzzle.is_pattern(): # W20-23
@@ -3481,9 +3482,9 @@ func _refresh_hud() -> void:
 func _describe(report: Dictionary) -> String:
 	var knockdowns: Dictionary = report.knockdown_log
 	if knockdowns.gutter:
-		return "Gutter — pinfall doesn't count; rack respotted."
+		return "Gutter — Pinfall doesn't count. Rack respotted."
 	var fallen: Array = report.roll_result.fallen_positions
-	var text := "%d down %s · %s" % [fallen.size(), str(fallen), report.roll_result.accuracy]
+	var text := "%d Down %s · %s" % [fallen.size(), str(fallen), report.roll_result.accuracy]
 	if not knockdowns.standing.is_empty():
 		text += " · Standing %s" % str(knockdowns.standing)
 	return text
@@ -3586,7 +3587,7 @@ func _on_pins_swap(from_tile: String, to_tile: String) -> void:
 		elif RunInventory.plain_wood(other) and from.begins_with("reserve:"):
 			other = null
 		var moved_name: String = _names.get(moved.item_id, moved.item_id)
-		shop_message = ("Swapped %s and %s: the %s goes to the %s." % [moved_name, _names.get(other.item_id, other.item_id), moved_name, _spot_name(to)]) if other != null \
+		shop_message = ("Swapped %s and %s: The %s goes to the %s." % [moved_name, _names.get(other.item_id, other.item_id), moved_name, _spot_name(to)]) if other != null \
 			else "Moved %s to %s." % [moved_name, ("the " if to.begins_with("rack:") else "") + _spot_name(to)]
 		_checkpoint("shop")
 	else:
@@ -3612,7 +3613,7 @@ func _on_pins_sell(tile_name: String) -> void:
 func _pin_entry(entry: Dictionary, where: String, position: int) -> Dictionary:
 	var item_id := String(entry.get("item_id", ""))
 	if item_id.is_empty():
-		return {"item_id": "", "mod": "", "text": "%s: empty" % where}
+		return {"item_id": "", "mod": "", "text": "%s: Empty" % where}
 	var item: Dictionary = run.item(item_id)
 	var mod := String(entry.get("mod", ""))
 	var lines: Array = ["%s: %s" % [where, item.get("name", item_id)], Sentence.cap(_effect_text(item))]
@@ -3623,7 +3624,7 @@ func _pin_entry(entry: Dictionary, where: String, position: int) -> Dictionary:
 		if position > 0 and run.reaches(mod) and run.mod_links.has(position):
 			lines.append("%s reaches the %d-pin." % [_names.get(mod, mod), int(run.mod_links[position])])
 	if position > 0 and run.mended_spot == position:
-		lines.append("The Repair Bench mends this spot: its modification works through Rust.")
+		lines.append("The Repair Bench mends this spot: Its modification works through Rust.")
 	return {"item_id": item_id, "mod": mod, "text": "\n".join(lines)}
 
 func _inspect_card(card: Dictionary, origin: Control) -> void:

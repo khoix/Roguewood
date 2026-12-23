@@ -103,7 +103,7 @@ static func _access(career: Dictionary, graph: Dictionary, league_id: String) ->
 	if not reach.is_empty():
 		var done := UnlockGraph.reached(league, records)
 		var left: Array = reach.leagues.filter(func(id): return id not in done)
-		text += "; or reach Division %d in %s%d %sof %s" % [int(reach.division), "any " if done.is_empty() else "", int(reach.count) - done.size(), "more " if not done.is_empty() else "",
+		text += "; Or reach Division %d in %s%d %sof %s" % [int(reach.division), "any " if done.is_empty() else "", int(reach.count) - done.size(), "more " if not done.is_empty() else "",
 			_listed(left.map(func(id): return "the " + String(graph.leagues.get(id, {}).get("name", id))))]
 	return text
 
@@ -111,7 +111,7 @@ static func _access(career: Dictionary, graph: Dictionary, league_id: String) ->
 static func record_line(row: Dictionary) -> String:
 	if row.attempts == 0 and row.practice_best_frame == 0:
 		return "%s · Not played yet" % row.name
-	var text := "%s · %d run%s · Best Division %d · Best total %d · Best frame %d · %d title%s" % [row.name, row.attempts,
+	var text := "%s · %d Run%s · Best Division %d · Best total %d · Best frame %d · %d Title%s" % [row.name, row.attempts,
 		"" if row.attempts == 1 else "s", row.best_division, row.best_total, row.best_frame, row.titles, "" if row.titles == 1 else "s"]
 	if row.practice_best_frame > 0:
 		text += " · Practice best frame %d" % row.practice_best_frame
@@ -150,9 +150,9 @@ static func inspect(entry: Dictionary, catalogue: Dictionary) -> String:
 		"locked":
 			lines.append("Unlock: " + String(entry.requirement).trim_suffix(".") + ". It then joins the pool from your next run.")  # a goal's text ends in its own full stop
 		"available":
-			lines.append("In the pool; not owned in a run yet.")
+			lines.append("In the pool. Not owned in a run yet.")
 		_:
-			lines.append("Owned in %d run%s; in %d League win%s." % [entry.attempts, "" if entry.attempts == 1 else "s", entry.league_wins, "" if entry.league_wins == 1 else "s"])
+			lines.append("Owned in %d run%s and %d League win%s." % [entry.attempts, "" if entry.attempts == 1 else "s", entry.league_wins, "" if entry.league_wins == 1 else "s"])
 	if entry.state == "discovered":
 		lines.append("Win a League with it in your build to master it.")
 	if not String(item.get("downside", "")).is_empty():
@@ -226,7 +226,7 @@ static func story(slot: Dictionary, career: Dictionary, graph: Dictionary) -> Di
 				add_box.call("SheetStory", "To earn", ", ".join(parts) + ".")
 				if int(record.get("attempts", 0)) > 0 and divisions > 0:
 					out.progress = {"now": mini(int(record.get("best_division", 0)), divisions), "of": divisions,
-						"note": "best Division in %d run%s" % [int(record.attempts), "" if int(record.attempts) == 1 else "s"]}
+						"note": "Best Division in %d run%s" % [int(record.attempts), "" if int(record.attempts) == 1 else "s"]}
 			add_box.call("SheetReward", "Opened" if earned else "Opens", gate_rewards(graph, league.get("championship", {}).get("gates", [])))
 			if earned and not champion.is_empty(): # UI-93: a line only once the title is won
 				out.quote = {"rival": champion.rival, "mood": "defeated"}

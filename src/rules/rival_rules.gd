@@ -267,45 +267,45 @@ static func bank(rule_ids: Array, result: Dictionary) -> Dictionary:
 static func summary(rule_id: String) -> String:
 	match kind(rule_id):
 		"clean_sweep":
-			return "Clean Sweep — only strikes and spares bank points; open frames bank 0."
+			return "Clean Sweep — Only strikes and spares bank points. Open frames bank 0."
 		"dead_straight":
-			return "Dead Straight — charged spin is disabled; every throw rolls straight."
+			return "Dead Straight — Charged spin is disabled. Every throw rolls straight."
 		"house_only":
-			return "House Rules — only the House Ball may be thrown; tactical cards are allowed."
+			return "House Rules — Only the House Ball may be thrown. Tactical cards are allowed."
 		"plain_rack":
-			return "House Pins — every pin scores as plain Wood; materials are off, modifications stay."
+			return "House Pins — Every pin scores as plain Wood. Materials are off, modifications stay."
 		"hook_scale":
-			return "Oil Slick — every hook is halved: The same charge curves half as far."
+			return "Oil Slick — Every hook is halved: The same charge curves half as far."
 		"lane_width":
-			return "Narrow Lane — each gutter edge is two boards in; crossing it is a gutter ball."
+			return "Narrow Lane — Each gutter edge is two boards in. Crossing it is a gutter ball."
 		"ring_scale":
-			return "Strobe — the ring's sweet and perfect zones are half their size."
+			return "Strobe — The ring's sweet and perfect zones are half their size."
 		"no_item_income":
-			return "Frugal House — items pay no money this match; match pay and interest still come."
+			return "Frugal House — Items pay no money this match. Match pay and interest still come."
 		"pin_value_scale":
-			return "Dull Pins — every pin's Value is cut by a quarter (rounded down); Charms and Mult are untouched."
+			return "Dull Pins — Every pin's Value is cut by a quarter (rounded down). Charms and Mult are untouched."
 		"no_mods":
-			return "Rust — every ball and pin modification is switched off this match."
+			return "Rust — Every ball and pin modification is switched off this match."
 		"single_roll":
-			return "One and Done — every frame is a single roll: a strike, or an open frame with the pins left standing."
+			return "One and Done — Every frame is a single roll: A strike, or an open frame with the pins left standing."
 		"first_pin_required":
-			return "Court Order — unless the head pin falls first, the frame's Value is halved."
+			return "Court Order — Unless the head pin falls first, the frame's Value is halved."
 		"mult_cap":
-			return "Mult Cap — a frame's Mult is held at %d; Value is never capped." % MULT_CAP
+			return "Mult Cap — A frame's Mult is held at %d. Value is never capped." % MULT_CAP
 		"silence":
-			return "Silence — retriggers do nothing: every pin scores once."
+			return "Silence — Retriggers do nothing: Every pin scores once."
 		"charm_freeze":
-			return "Charm Freeze — the leftmost Charm does nothing this match."
+			return "Charm Freeze — The leftmost Charm does nothing this match."
 		"fading":
-			return "Fading — pins the first roll knocks down score half their Value (rounded down)."
+			return "Fading — Pins the first roll knocks down score half their Value (rounded down)."
 		"pin_mass_scale":
-			return "Heavy Set — every pin weighs two and a half times as much: They carry less and fall less."
+			return "Heavy Set — Every pin weighs two and a half times as much: They carry less and fall less."
 		"crack_chance":
-			return "Brittle Rack — each fallen pin that is not Wood has a 1 in 10 chance to crack into Wood after the frame."
+			return "Brittle Rack — Each fallen pin that is not Wood has a 1 in 10 chance to crack into Wood after the frame."
 		"direct_only":
-			return "Blast Doors — only pins the ball itself knocks down add Value; pins toppled by other pins add none."
+			return "Blast Doors — Only pins the ball itself knocks down add Value. Pins toppled by other pins add none."
 		"min_bank":
-			return "Pressure Gauge — a frame that banks under a fifth of the target counts 0."
+			return "Pressure Gauge — A frame that banks under a fifth of the target counts 0."
 	return rule_id
 
 ## All rules of a rival (a League champion can carry more than one), as one line.

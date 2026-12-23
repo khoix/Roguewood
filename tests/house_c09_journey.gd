@@ -66,7 +66,7 @@ func _run() -> void:
 	lab = scene.lab
 	lab.trial_log_path = ""
 	await process_frame
-	_check(lab.motion.house_counts.shop_text.text.contains("1 trophies"),"saved Trophy Case count restores")
+	_check(lab.motion.house_counts.shop_text.text.contains("1 Trophies"),"saved Trophy Case count restores")
 	_check(not lab.motion.abilities.history.any(func(e): return e.id == "charm.trophy_case"),"restored trophy does not replay growth")
 	await _capture("c09_restored_trophy")
 	var index: int = lab.run.charms.map(func(e): return e.item_id).find("charm.late_rally")

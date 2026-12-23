@@ -404,7 +404,7 @@ func _stage8() -> void:
 
 ## 9: a corrupt save falls back to the previous checkpoint; then corrupt every copy.
 func _stage9() -> void:
-	_check(scene.notice.text.contains("restored the previous checkpoint") and FileAccess.file_exists(save_dir.path_join("attempt.json.corrupt")),
+	_check(scene.notice.text.contains("Restored the previous checkpoint") and FileAccess.file_exists(save_dir.path_join("attempt.json.corrupt")),
 		"the menu explains the fallback and keeps the damaged file aside")
 	await _capture("fallback")
 	await _continue("aim")

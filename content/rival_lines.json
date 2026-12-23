@@ -731,7 +731,7 @@
         "Balanced, signed and closed. You win.",
         "I concede the account.",
         "The books show your victory. Grudgingly.",
-        "Filed under: unexpected.",
+        "Filed under: Unexpected.",
         "A clean audit. Well done.",
         "Take your receipt and go."
       ],
@@ -748,7 +748,7 @@
       "entrance": [
         "Hear ye! The head pin leads the way!",
         "Order in the court! The 1-pin goes first.",
-        "By royal decree: the pocket, if you please.",
+        "By royal decree: The pocket, if you please.",
         "All rise for the head pin.",
         "I shall announce your every ball.",
         "Protocol first. Pins second. Well, one pin first."
@@ -757,7 +757,7 @@
         "Out of order! Half Value, by decree.",
         "The 1-pin was kept waiting. Unacceptable.",
         "A breach of etiquette, recorded.",
-        "Hear ye: a sloppy entry.",
+        "Hear ye: A sloppy entry.",
         "The court frowns on side doors.",
         "Wrong pin first. The crowd gasps."
       ],
@@ -778,7 +778,7 @@
         "Order holds, and so does your lead."
       ],
       "defeated": [
-        "Let it be proclaimed: you won.",
+        "Let it be proclaimed: You won.",
         "The court rises for the victor.",
         "My trumpet salutes you.",
         "Recorded in the royal rolls.",
@@ -790,7 +790,7 @@
         "Dismissed, for poor manners on the lane.",
         "Out of turn, out of luck.",
         "Your entry was refused.",
-        "Hear ye: the challenger has lost.",
+        "Hear ye: The challenger has lost.",
         "Return when you know your precedence."
       ]
     },
@@ -1083,7 +1083,7 @@
         "That frame never left the boiler.",
         "Barely a hiss.",
         "Needle's asleep. So's your score.",
-        "Logged: zero. Next."
+        "Logged: Zero. Next."
       ],
       "impressed": [
         "That one rattled the dial.",
@@ -1102,7 +1102,7 @@
       "defeated": [
         "Gauge reads you a winner.",
         "Pressure held. Well bowled.",
-        "I'll log it: you beat the needle.",
+        "I'll log it: You beat the needle.",
         "Steam's out. You win.",
         "Your frames moved the needle."
       ],

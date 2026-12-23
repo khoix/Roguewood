@@ -136,7 +136,7 @@ func _build_steps() -> void:
 			"enter": aiming, "pause": true},
 		{"id": "target", "title": "Win the Match", "text": "Reach the match's target before your frames run out, and the match is won. Here: %d points in %d frames." % [_target(), _frames()],
 			"enter": aiming, "rect": func(): return _rect_of(lab.hud.bar), "pause": true},
-		{"id": "cards", "title": "Your Cards", "text": "These cards are your balls. Tap one to throw it; press and hold one to read it. You draw again every frame.",
+		{"id": "cards", "title": "Your Cards", "text": "These cards are your balls. Tap one to throw it. Press and hold one to read it. You draw again every frame.",
 			"enter": aiming, "done": func(): return not String(lab.armed_ball).is_empty(), "next": true,
 			"rect": func(): return _rect_of(lab.card_hand), "gesture": "tap", "point": _card_point, "pause": true},
 		{"id": "aim", "title": "Aim", "dock": true, "text": "Tap the lane to aim. The ring shows where the ball will head.",

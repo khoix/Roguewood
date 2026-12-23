@@ -80,7 +80,7 @@ func read(kind: String) -> Dictionary:
 	if main_present:
 		_quarantine(kind)
 	if backup.ok:
-		var notice := "The latest %s save could not be read (%s); restored the previous checkpoint." % [kind, main.error] if main_present else ""
+		var notice := "The latest %s save could not be read (%s). Restored the previous checkpoint." % [kind, main.error] if main_present else ""
 		return backup.merged({"source": "backup", "notice": notice})
 	if main_present or FileAccess.file_exists(path(kind, ".bak")):
 		return {"ok": false, "error": main.error if main_present else backup.error,

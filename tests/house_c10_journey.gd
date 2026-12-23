@@ -278,7 +278,7 @@ func _capture_keepsakes() -> void:
 func _jar_lifecycle() -> void:
 	await _next()
 	await _aim()
-	_check(lab.motion.spare_jar.strip_text.text == "1 pins","persistent count is on the actual inventory card")
+	_check(lab.motion.spare_jar.strip_text.text == "1 Pins","persistent count is on the actual inventory card")
 	await _capture("jar_inventory")
 	await _armed_frame("",[LEAVE,CLEANUP],"normal jar drop")
 	_check(lab.motion.spare_jar.count == 2,"second spare grows the live jar to two")
@@ -294,7 +294,7 @@ func _jar_lifecycle() -> void:
 	await _capture("jar_skipped")
 	await _focus_accept(lab.next_rack)
 	await _wait_for(func(): return lab.state == "shop","jar sale shop")
-	_check(lab.motion.spare_jar.shop_text.text == "Spare Jar · 3 pins","shop shows saved count")
+	_check(lab.motion.spare_jar.shop_text.text == "Spare Jar · 3 Pins","shop shows saved count")
 	await _capture("jar_shop")
 	for owned in lab.run.entries():
 		if owned.entry.item_id != "charm.spare_jar": continue
@@ -317,5 +317,5 @@ func _jar_lifecycle() -> void:
 		await _tap(lab.shop_panel.reroll_button)
 	await process_frame
 	_check(lab.run.owned_count("charm.spare_jar") == 1 and int(_charm("charm.spare_jar").growth) == 0,"rebought jar starts empty")
-	_check(lab.motion.spare_jar.shop_text.text == "Spare Jar · 0 pins","card does not retain sold jar's count")
+	_check(lab.motion.spare_jar.shop_text.text == "Spare Jar · 0 Pins","card does not retain sold jar's count")
 	await _capture("jar_rebought")

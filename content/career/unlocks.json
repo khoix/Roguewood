@@ -502,7 +502,7 @@
       "gates": [
         "gate.mastery_head_of_the_table"
       ],
-      "reward": "Head of the Table ribbon for the trophy shelf; the Orb Ball and Chamberlain join the shop pool from your next run."
+      "reward": "Head of the Table ribbon for the trophy shelf. The Orb Ball and Chamberlain join the shop pool from your next run."
     },
     {
       "id": "mastery.one_shot",
@@ -528,7 +528,7 @@
       "gates": [
         "gate.mastery_crown_jewels"
       ],
-      "reward": "Crown Jewels ribbon for the trophy shelf; the Signet Pin, Regalia and Royal Mint join the shop pool from your next run."
+      "reward": "Crown Jewels ribbon for the trophy shelf. The Signet Pin, Regalia and Royal Mint join the shop pool from your next run."
     },
     {
       "id": "mastery.echo_chamber",
@@ -541,7 +541,7 @@
       "gates": [
         "gate.mastery_echo_chamber"
       ],
-      "reward": "Echo Chamber ribbon for the trophy shelf; the Echo Pin, Choir and Bell Tower join the shop pool from your next run."
+      "reward": "Echo Chamber ribbon for the trophy shelf. The Echo Pin, Choir and Bell Tower join the shop pool from your next run."
     },
     {
       "id": "mastery.unbroken_silence",
@@ -567,7 +567,7 @@
       "gates": [
         "gate.mastery_last_light"
       ],
-      "reward": "Last Light ribbon for the trophy shelf; the Ghost Ball, Ember and Wick join the shop pool from your next run."
+      "reward": "Last Light ribbon for the trophy shelf. The Ghost Ball, Ember and Wick join the shop pool from your next run."
     },
     {
       "id": "mastery.heavy_hitter",
@@ -580,7 +580,7 @@
       "gates": [
         "gate.mastery_heavy_hitter"
       ],
-      "reward": "Heavy Hitter ribbon for the trophy shelf; the Cannonball, Momentum and Heavy Duty join the shop pool from your next run."
+      "reward": "Heavy Hitter ribbon for the trophy shelf. The Cannonball, Momentum and Heavy Duty join the shop pool from your next run."
     },
     {
       "id": "mastery.demolition",
@@ -593,7 +593,7 @@
       "gates": [
         "gate.mastery_demolition"
       ],
-      "reward": "Demolition ribbon for the trophy shelf; the Fuse Pin, Chain Reaction and Powder Room join the shop pool from your next run."
+      "reward": "Demolition ribbon for the trophy shelf. The Fuse Pin, Chain Reaction and Powder Room join the shop pool from your next run."
     },
     {
       "id": "mastery.under_pressure",

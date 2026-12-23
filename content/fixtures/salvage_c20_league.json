@@ -112,7 +112,7 @@
           "name": "Grimewell",
           "initials": "GW",
           "rule": "boss_rule.dull_pins",
-          "intro": "Grimewell never cleans a pin; he says the grime is character. Under Dull Pins every pin's Value is cut by a quarter in his match, its own and any it copies. Charm Value and every Mult are untouched, so a Mult build shrugs the grime off.",
+          "intro": "Grimewell never cleans a pin. He says the grime is character. Under Dull Pins every pin's Value is cut by a quarter in his match, its own and any it copies. Charm Value and every Mult are untouched, so a Mult build shrugs the grime off.",
           "reactions": {
             "entrance": "Lovely and filthy, these. Just how I like 'em.",
             "confident": "Half the shine, half the score.",

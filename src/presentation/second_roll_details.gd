@@ -197,7 +197,7 @@ func _rack(parent: Control, tile_size: Vector2) -> void:
 				ring.visible = true
 				ring.modulate = Color.WHITE if pin in _data.active else UiTheme.SEA_GLASS
 	if not _data.active.is_empty():
-		_caption(parent, "Ringed in brass: a standing bonus", UiTheme.BRASS)
+		_caption(parent, "Ringed in brass: A standing bonus", UiTheme.BRASS)
 	if moved > 0:
 		_caption(parent, "Pin %d moved to spot %d." % [moved, int(_data.nudge.spot)], UiTheme.SEA_GLASS)
 

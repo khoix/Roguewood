@@ -83,7 +83,7 @@ func _herald() -> void:
 	var crooked := await _royal_frame([CROWN_OFF_HEAD], "the Herald, pin 2 first")
 	var first: int = Builder.first_fallen(crooked.reports[0].knockdown_log)
 	var steps: Array = lab.scored_frames[-1].steps
-	_check(first != 1 and steps.any(func(s): return String(s.text).begins_with("Court Order: pin %d fell first, not the head pin, so the Value is halved" % first)),
+	_check(first != 1 and steps.any(func(s): return String(s.text).begins_with("Court Order: Pin %d fell first, not the head pin, so the Value is halved" % first)),
 		"a frame led by pin %d is halved, and the log names the pin" % first)
 	await _focus_accept(lab.next_rack)
 	var proper := await _royal_frame([CROWN_STRIKE], "the Herald, head pin first")

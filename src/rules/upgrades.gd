@@ -58,19 +58,19 @@ static func kind(item_id: String) -> String:
 static func describe(item_id: String) -> String:
 	match kind(item_id):
 		"free_reroll": return "First reroll each visit is free · Kept"
-		"reserve_slot": return "+%d reserve slot · Kept" % RESERVE_BONUS
+		"reserve_slot": return "+%d Reserve Slot · Kept" % RESERVE_BONUS
 		"discount": return "Offers cost $%d less (min $%d) · Kept" % [DISCOUNT, MIN_PRICE]
 		"interest_cap": return "Interest cap $%d → $%d · Kept" % [Economy.INTEREST_CAP, Economy.INTEREST_CAP + INTEREST_BONUS]
-		"extra_offer": return "+1 shop offer, any category · Kept"
+		"extra_offer": return "+1 Shop Offer, any category · Kept"
 		"rarity_shift": return "Rarer offers: Uncommon %d%%, rare %d%% · Kept" % [SPOTLIGHT_WEIGHTS.uncommon, SPOTLIGHT_WEIGHTS.rare]
 		"sell_bonus": return "Sales return $%d more · Kept" % SELL_BONUS
-		"specialist_offer": return "+1 offer from the League's specialists · Kept"
+		"specialist_offer": return "+1 Offer from the League's specialists · Kept"
 		"mend_spot": return "One rack spot's modification works through Rust · Kept"
 		"sell_mods": return "Sell a modification on its own · Kept"
 		"positional_offer": return "The first offer is always a positional item · Kept"
 		"rack_savings": return "Interest counts each non-Wood rack pin as $%d held · Kept" % RACK_SAVINGS
 		"reroll_vision": return "See the first reroll's offers before you pay · Kept"
-		"sold_return": return "+1 offer: An item you sold, at half price · Kept"
+		"sold_return": return "+1 Offer: An item you sold, at half price · Kept"
 		"smelt": return "Once a visit: Melt an item into a random rarer one · Kept"
 		"cast": return "Once a visit: Copy an item you own for $%d less · Kept" % CAST_DISCOUNT
 	return ""

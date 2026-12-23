@@ -166,7 +166,7 @@
    "gates": [
     "gate.mastery_echo_chamber"
    ],
-   "reward": "Echo Chamber ribbon for the trophy shelf; the Echo Pin, Choir and Bell Tower join the shop pool from your next run."
+   "reward": "Echo Chamber ribbon for the trophy shelf. The Echo Pin, Choir and Bell Tower join the shop pool from your next run."
   },
   {
    "id": "mastery.unbroken_silence",
@@ -192,7 +192,7 @@
    "gates": [
     "gate.mastery_last_light"
    ],
-   "reward": "Last Light ribbon for the trophy shelf; the Ghost Ball, Ember and Wick join the shop pool from your next run."
+   "reward": "Last Light ribbon for the trophy shelf. The Ghost Ball, Ember and Wick join the shop pool from your next run."
   }
  ]
 }

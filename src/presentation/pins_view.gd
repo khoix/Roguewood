@@ -338,7 +338,7 @@ func _toggle_move() -> void:
 	if not _has_pin(_selected): return
 	_moving = _selected
 	var name_text := String(_entries[_selected].get("name", "this pin"))
-	detail.text = "Move %s: tap the place it goes. A pin there swaps with it." % name_text
+	detail.text = "Move %s: Tap the place it goes. A pin there swaps with it." % name_text
 	_show_actions()
 
 ## Move and Sell show only when managing, and act on the selected pin; Choose only

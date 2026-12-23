@@ -150,7 +150,7 @@ static func _fading(failures: Array[String]) -> void:
 	var frame := _frame([_roll(1, ALL)], _pins(), [], [FADING])
 	var faded: Dictionary = Rules.resolve(frame)
 	_expect(faded.ok and faded.pin_value == 90.0 and faded.score == 360, "a Fading strike: ten Wood pins add 5 each, 50 + 40 = 90 × 4 = 360 (%s)" % str(faded.get("score", faded.get("errors"))), failures)
-	_expect(_texts(faded, frame).any(func(t): return t.ends_with("(Fading: half of 10, rounded down)")), "the log says each pin's Value was halved", failures)
+	_expect(_texts(faded, frame).any(func(t): return t.ends_with("(Fading: Half of 10, rounded down)")), "the log says each pin's Value was halved", failures)
 	var spare := [_roll(1, [1, 2, 3, 4, 5, 6]), _roll(2, [7, 8, 9, 10])]
 	var plain_spare: Dictionary = Rules.resolve(_frame(spare))
 	var faded_spare: Dictionary = Rules.resolve(_frame(spare, _pins(), [], [FADING]))

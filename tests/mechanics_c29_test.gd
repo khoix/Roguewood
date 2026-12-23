@@ -108,7 +108,7 @@ static func _court_order(failures: Array[String]) -> void:
 	_expect(event.get("rule", "") == Rules.COURT_ORDER and float(event.get("from", 0)) == 140.0 and int(event.get("first_fallen", 0)) == 3 and crooked.get("facts", {}).get("first_fallen", 0) == 3,
 		"the rule event keeps the Value before and the pin that fell first", failures)
 	var steps := ScoreLog.steps(crooked, frame)
-	_expect(steps.any(func(s): return String(s.text) == "Court Order: pin 3 fell first, not the head pin, so the Value is halved (140 → 70)"), "the log explains the halving", failures)
+	_expect(steps.any(func(s): return String(s.text) == "Court Order: Pin 3 fell first, not the head pin, so the Value is halved (140 → 70)"), "the log explains the halving", failures)
 	var favourite := _charm("charm.flat_bonus", [{"op": "add_value", "amount": 60, "trigger": "charm", "scope": "frame"}])
 	var charmed: Dictionary = Rules.resolve(_frame([_roll(1, ALL, 3)], _pins(), [favourite], [COURT]))
 	_expect(charmed.ok and charmed.pin_value == 100.0, "the halving comes after the Charms: (140 + 60) / 2 = 100", failures)
@@ -116,7 +116,7 @@ static func _court_order(failures: Array[String]) -> void:
 	_expect(late.ok and late.pin_value == 30.0 and _rule_events(late).is_empty(), "a gutter ball, then the head pin first on roll 2: not halved (30)", failures)
 	var nothing := _frame([_roll(1, []), _roll(2, [])], _pins(), [], [COURT])
 	var blank: Dictionary = Rules.resolve(nothing)
-	_expect(blank.ok and blank.score == 0 and ScoreLog.steps(blank, nothing).any(func(s): return String(s.text).begins_with("Court Order: no pin fell")), "no pin down: halved, and the log says no pin fell", failures)
+	_expect(blank.ok and blank.score == 0 and ScoreLog.steps(blank, nothing).any(func(s): return String(s.text).begins_with("Court Order: No pin fell")), "no pin down: halved, and the log says no pin fell", failures)
 	_expect(Rules.resolve(_frame([_roll(1, ALL, 3)])).score == 560, "without the rule the order does not matter", failures)
 	var bad := _frame([_roll(1, ALL, 3)], _pins(), [], [COURT])
 	bad.context["first_pin_required"] = "yes"

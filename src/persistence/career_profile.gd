@@ -334,7 +334,7 @@ static func goals(career: Dictionary, objectives: Array, uid: int, limit: int = 
 ## One line for the menu.
 static func summary(career: Dictionary, objectives: Array) -> String:
 	var s := stats(career, objectives)
-	return "Career: %d rival%s cleared · %d championship%s · %d/%d mastery goals · %d run%s" % [s.rivals,
+	return "Career: %d Rival%s Cleared · %d Championship%s · %d/%d Mastery Goals · %d Run%s" % [s.rivals,
 		"" if s.rivals == 1 else "s", s.titles, "" if s.titles == 1 else "s", s.mastered, s.goals,
 		s.attempts, "" if s.attempts == 1 else "s"]
 
@@ -360,6 +360,6 @@ static func toggle_tracked(career: Dictionary, objective_id: String, objectives:
 		return "already complete"
 	career.tracked = career.tracked.filter(func(id): return not career.mastery.has(id))
 	if career.tracked.size() >= TRACK_LIMIT:
-		return "You can follow %d goals at once; stop following one first." % TRACK_LIMIT
+		return "You can follow %d goals at once. Stop following one first." % TRACK_LIMIT
 	career.tracked.append(objective_id)
 	return ""

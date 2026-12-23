@@ -63,7 +63,7 @@
           "name": "Foreman Kole",
           "initials": "FK",
           "rule": "boss_rule.blast_doors",
-          "intro": "Foreman Kole seals the blast doors before every frame. Under Blast Doors only pins the ball itself knocks down add Value; pins toppled by other pins add nothing, though Mult and payouts still apply. Hit them square: Power, accurate lines and Mult Charms.",
+          "intro": "Foreman Kole seals the blast doors before every frame. Under Blast Doors only pins the ball itself knocks down add Value. Pins toppled by other pins add nothing, though Mult and payouts still apply. Hit them square: Power, accurate lines and Mult Charms.",
           "first_clear": {
             "unlocks": [],
             "text": "Fixture League: No Career reward."

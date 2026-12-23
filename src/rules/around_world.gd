@@ -98,7 +98,7 @@ func _record(count: int) -> void:
 	else:
 		streak = 0
 		var strike := target == 10 or target >= 20
-		feedback = "%d standing · Try again" % count if strike else "Too many down · Fresh rack"
+		feedback = "%d Standing · Try again" % count if strike else "Too many down · Fresh rack"
 		if was_converting: feedback = "Spare missed · Fresh rack"
 		if target >= 21:
 			target = 21

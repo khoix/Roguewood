@@ -17,7 +17,7 @@ const PHONE := Vector2i(390, 844)
 const RunCode = preload("res://src/rules/run_code.gd")
 const Circuit = preload("res://src/rules/around_world.gd")
 const Tour = preload("res://src/rules/endless_run.gd")
-const NOTHING_NEW := "This run is a shared seed: your Career is unchanged."
+const NOTHING_NEW := "This run is a shared seed: Your Career is unchanged."
 var stage := 1
 
 func _run() -> void:
@@ -119,7 +119,7 @@ func _try_leader() -> void:
 	await _tap(first)
 	var code: String = RunCode.format_code({"league": "neon", "kit": "kit.afterglow", "seed": 123, "pool": "3000000", "opens": "b", "build": "abcdef1"})
 	_check(sheet.code_text.text == code, "the leader's code (%s)" % sheet.code_text.text)
-	_check(sheet.note.text == "Made on another version: some cards may differ.", "says it is from another build (%s)" % sheet.note.text)
+	_check(sheet.note.text == "Made on another version: Some cards may differ.", "says it is from another build (%s)" % sheet.note.text)
 	await _snap("chosen")
 	await _focus_accept(sheet.copy_button)
 	_check(sheet.note.text == "Code copied.", "Copy Code answers (%s)" % sheet.note.text)

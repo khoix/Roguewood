@@ -196,7 +196,7 @@ static func _words(items: Dictionary, failures: Array[String]) -> void:
 	for id in faces:
 		var face := CardView.summary(items[id])
 		_expect(face.hint == faces[id][0] and face.detail == faces[id][1], "%s's face reads %s: %s" % [id, str(faces[id]), str(face)], failures)
-	var texts := {"consumable.apparition": "The ball floats: it runs straight, past the oil and every lane condition", "charm.ouija_ball": "the ball hooks by itself",
+	var texts := {"consumable.apparition": "The ball floats: It runs straight, past the oil and every lane condition", "charm.ouija_ball": "the ball hooks by itself",
 		"shop_upgrade.clairvoyance": "See the first reroll's offers before you pay", "shop_upgrade.wake_the_dead": "An item you sold, at half price"}
 	for id in texts:
 		_expect(ScoreLog.item_text(items[id]).contains(texts[id]), "%s reads \"%s\": %s" % [id, texts[id], ScoreLog.item_text(items[id])], failures)

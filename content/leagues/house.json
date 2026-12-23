@@ -216,7 +216,7 @@
           "name": "The Proprietor",
           "initials": "TP",
           "rule": "boss_rule.house_rules",
-          "intro": "The Proprietor owns every board of this alley and the House Ball that rolls on it. In this match you throw the House Ball only; tactical cards are allowed, so your rack, Charms and aim have to carry the score.",
+          "intro": "The Proprietor owns every board of this alley and the House Ball that rolls on it. In this match you throw the House Ball only. Tactical cards are allowed, so your rack, Charms and aim have to carry the score.",
           "first_clear": {
             "unlocks": [
               "gate.proprietor_cleared"
@@ -380,7 +380,7 @@
           "name": "The Proprietor",
           "initials": "TP",
           "rule": "boss_rule.house_rules",
-          "intro": "The Proprietor owns every board of this alley and the House Ball that rolls on it. In this match you throw the House Ball only; tactical cards are allowed, so your rack, Charms and aim have to carry the score.",
+          "intro": "The Proprietor owns every board of this alley and the House Ball that rolls on it. In this match you throw the House Ball only. Tactical cards are allowed, so your rack, Charms and aim have to carry the score.",
           "first_clear": {
             "unlocks": [
               "gate.proprietor_cleared"
@@ -496,7 +496,7 @@
             "unlocks": [
               "gate.house_champion_cleared"
             ],
-            "text": "The House champion's plaque goes on your shelf; the League title opens the Tournament Kit and the Royal League (any one of the House, Neon and Salvage titles opens it)."
+            "text": "The House champion's plaque goes on your shelf. The League title opens the Tournament Kit and the Royal League (any one of the House, Neon and Salvage titles opens it)."
           },
           "reactions": {
             "entrance": "Mind the corners. I only count what's cleared.",

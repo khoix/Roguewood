@@ -117,8 +117,8 @@ func _tally() -> void:
 	var frame := await _royal_frame([STRIKE], "Lord Tally, Royal Decree on the Ruby Pin")
 	await _capture("c32_lord_tally")
 	var ruby_down: bool = frame.reports.any(func(r): return 7 in r.roll_result.fallen_positions)
-	_check(ruby_down == frame.lines.any(func(l): return l.begins_with("Pin 7 Ruby Pin +20 Value (Royal Decree: twice 10)")), "the decreed Ruby Pin adds 20 exactly when it falls (fell: %s)" % str(ruby_down))
-	_check(frame.lines.any(func(l): return l.contains("Royal Decree: pin 7 (Ruby Pin) counted double this frame.")), "the log names the decree")
+	_check(ruby_down == frame.lines.any(func(l): return l.begins_with("Pin 7 Ruby Pin +20 Value (Royal Decree: Twice 10)")), "the decreed Ruby Pin adds 20 exactly when it falls (fell: %s)" % str(ruby_down))
+	_check(frame.lines.any(func(l): return l.contains("Royal Decree: Pin 7 (Ruby Pin) counted double this frame.")), "the log names the decree")
 	_check_charms(frame)
 	await _royal_win("Lord Tally", STRIKE, frame)
 	_check(lab.state == "aim" or lab.state == "intro", "on to Division 2")
@@ -214,7 +214,7 @@ func _check_treasury() -> void:
 	var counted: int = maxi(int(s.balance_before), 0) + 3 * pins
 	var expected: int = mini(counted / Economy.INTEREST_STEP, Economy.INTEREST_CAP)
 	print("J03C32 Treasury: held $%d, %d non-Wood pins, interest $%d (expected $%d; without it $%d)" % [s.balance_before, pins, s.interest, expected, Economy.interest(s.balance_before)])
-	_check(pins == 2 and int(s.interest) == expected, "the Treasury counts the Ruby and Gold Pins as $6 held: interest $%d" % s.interest)
+	_check(pins == 2 and int(s.interest) == expected, "the Treasury counts the Ruby and Gold Pins as $6 held: Interest $%d" % s.interest)
 	_check(int(s.interest) > Economy.interest(int(s.balance_before)), "it pays more than the money alone ($%d held)" % s.balance_before)
 	_check(lab.shop_panel.summary.text.contains("Treasury: Rack pins count as $6 held"), "the payout says so: " + lab.shop_panel.summary.text)
 

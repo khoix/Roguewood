@@ -156,7 +156,7 @@ static func _words(items: Dictionary, failures: Array[String]) -> void:
 	var texts := {
 		"ball.revenant": "Retriggers up to 3 pins the first roll knocked down (spare)",
 		"pin.frost": "+30 Value when down (knocked down by roll 2)",
-		"pin.phantom": "The ball passes through it; only pins can fell it",
+		"pin.phantom": "The ball passes through it. Only pins can fell it",
 		"charm.requiem": "Retriggers the frame's last pin down",
 		"ball.spectre": "Retriggers each pin it knocks down directly, at most 3",
 		"pin.bell": "Retriggers the next pin down after it",

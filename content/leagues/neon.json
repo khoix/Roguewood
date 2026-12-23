@@ -522,12 +522,12 @@
             "boss_rule.oil_slick"
           ],
           "of": "rival.dj_flicker",
-          "intro": "DJ Flicker headlines the Neon title night with Slick on the oil: The ring's sweet and perfect zones are halved and every hook is halved too, on the two-tone pattern. Its dry left half gives back some of the curve; a straight, powerful game still scores.",
+          "intro": "DJ Flicker headlines the Neon title night with Slick on the oil: The ring's sweet and perfect zones are halved and every hook is halved too, on the two-tone pattern. Its dry left half gives back some of the curve. A straight, powerful game still scores.",
           "first_clear": {
             "unlocks": [
               "gate.neon_champion_cleared"
             ],
-            "text": "The Neon champion's plaque goes on your shelf; the League title opens the Royal League (any one of the first three titles) and counts toward the Spectral League (any two of the first four)."
+            "text": "The Neon champion's plaque goes on your shelf. The League title opens the Royal League (any one of the first three titles) and counts toward the Spectral League (any two of the first four)."
           },
           "reactions": {
             "entrance": "Title night. Lights low, ring fast, lane slick.",

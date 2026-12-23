@@ -354,7 +354,7 @@ func _put_on_ticket(context: Dictionary) -> void:
 	_ticket_seed.text = "Seed %d" % int(context.seed)
 
 func _build_note(context: Dictionary) -> String:
-	return "" if RunCode.same_build(context) else "Made on another version: some cards may differ."
+	return "" if RunCode.same_build(context) else "Made on another version: Some cards may differ."
 
 func _pasted(text: String) -> void:
 	if not visible or not paste_button.visible: return
@@ -455,7 +455,7 @@ func _add_row(place: int, row: Dictionary, mine: bool) -> void:
 	match board:
 		"league": button.accessibility_name = "Place %d. %s. %d points. %s League. Seed %d." % [place, row.initials, int(row.score), String(row.league).capitalize(), int(row.seed)]
 		"endless": button.accessibility_name = "Place %d. %s. Leg %d. %s Tour Points. %s." % [place, row.initials, int(row.leg), _points(row), Sets.find_kit(row.kit, "house").get("name", "")]
-		"world": button.accessibility_name = "Place %d. %s. %d throws." % [place, row.initials, int(row.throws)]
+		"world": button.accessibility_name = "Place %d. %s. %d Throws." % [place, row.initials, int(row.throws)]
 	var fill := Color("244047") if mine else Color("16242b")
 	button.add_theme_stylebox_override("normal", _row_style(fill, Ui.BRASS if mine else Color("2f474f")))
 	button.add_theme_stylebox_override("hover", _row_style(Color("1d3038"), Color(Ui.BRASS, 0.55)))
@@ -487,7 +487,7 @@ func _add_row(place: int, row: Dictionary, mine: bool) -> void:
 			var points := Sheet.ink(line, _points(row) + (" Pt" if int(row.half_points) == 2 else " Pts"), 18, Ui.SEA_GLASS, false)
 			points.custom_minimum_size.x = 84 # the legs line up
 			points.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		"world": Sheet.ink(line, "%d throws" % int(row.throws), 22, Ui.BRASS, false)
+		"world": Sheet.ink(line, "%d Throws" % int(row.throws), 22, Ui.BRASS, false)
 	for part in line.find_children("*", "Control", true, false) + [line]: part.mouse_filter = MOUSE_FILTER_IGNORE
 
 func _new_group() -> ButtonGroup:

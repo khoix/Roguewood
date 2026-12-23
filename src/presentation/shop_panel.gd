@@ -1053,7 +1053,7 @@ func _mend_mark(tile: Control) -> void:
 	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	mark.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mark.tooltip_text = "Repair Bench: works through Rust"
+	mark.tooltip_text = "Repair Bench: Works through Rust"
 	var side := floorf(tile.custom_minimum_size.x * 0.34)
 	mark.size = Vector2(side, side)
 	mark.position = Vector2(3, tile.custom_minimum_size.y - side - 3)

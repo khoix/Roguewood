@@ -388,6 +388,6 @@ static func league_access(graph: Dictionary, career: Dictionary, league_id: Stri
 	if not reach.is_empty():
 		var done := reached(league, records)
 		var left: Array = reach.leagues.filter(func(id): return id not in done)
-		text += "; or Division %d reached in %d %sof: %s" % [int(reach.division), int(reach.count) - done.size(), "more " if not done.is_empty() else "",
+		text += "; Or Division %d reached in %d %sof: %s" % [int(reach.division), int(reach.count) - done.size(), "more " if not done.is_empty() else "",
 			", ".join(left.map(func(id): return String(graph.leagues.get(id, {}).get("name", id))))]
 	return text

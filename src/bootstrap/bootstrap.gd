@@ -1243,7 +1243,7 @@ func _apply_import() -> void:
 
 func ask_reset_player_data() -> void:
 	_data_reset()
-	_ask("Reset Player Data?", "Your Career, any run in progress, and your throw and sound settings are deleted from this device. This cannot be undone; export first to keep a copy.",
+	_ask("Reset Player Data?", "Your Career, any run in progress, and your throw and sound settings are deleted from this device. This cannot be undone. Export first to keep a copy.",
 		"Reset", reset_player_data, true)
 
 ## UI-67: a fresh start on this device. Graphics stay, as they do on import.
@@ -1507,7 +1507,7 @@ func _load_career() -> void:
 		save_notice = read.notice
 	var unknown: Array = CareerProfile.unknown_ids(career, career_graph)
 	if not unknown.is_empty():
-		save_notice = ("%s\n" % save_notice if not save_notice.is_empty() else "") + "Your Career holds %d unlock(s) this version does not use; they are kept." % unknown.size()
+		save_notice = ("%s\n" % save_notice if not save_notice.is_empty() else "") + "Your Career holds %d unlock(s) this version does not use. They are kept." % unknown.size()
 
 ## The saved attempt, if it can be resumed: {ok, payload, notice}.
 func _saved_attempt() -> Dictionary:
@@ -1521,7 +1521,7 @@ func _saved_attempt() -> Dictionary:
 		target = ContentSet.load_set(saved_set, int(read.payload.get("seed", 1)))
 	var problems := Snapshot.validate(read.payload, target.catalogue, target.id)
 	if not problems.is_empty():
-		return {"ok": false, "notice": "The saved attempt no longer fits this version's content (%s); start a new run." % problems[0]}
+		return {"ok": false, "notice": "The saved attempt no longer fits this version's content (%s). Start a new run." % problems[0]}
 	if read.payload.phase == "division_over" and not (target.id == "campaign" and read.payload.division.current.outcome == "won"):
 		return {"ok": false, "notice": read.notice}
 	read["content_set"] = target.id
@@ -2020,7 +2020,7 @@ func _refresh_carousel() -> void:
 		var room_path := "res://assets/leagues/%s/backdrop.league.%s.division_01.tres" % [look, look]
 		var line := "New League"
 		if league.is_item_disabled(i): line = "Locked"
-		elif int(row.get("titles", 0)) > 0: line = "Champion · %d %s" % [row.titles, "title" if row.titles == 1 else "titles"]
+		elif int(row.get("titles", 0)) > 0: line = "Champion · %d %s" % [row.titles, "Title" if row.titles == 1 else "Titles"]
 		elif int(row.get("attempts", 0)) > 0: line = "Best: Division %d" % maxi(1, int(row.best_division))
 		list.append({"name": league.get_item_text(i), "look": look, "subtitle": line, "locked": league.is_item_disabled(i),
 			"trophy": _card_art(trophy_path, TROPHY_SIDE), "room": _card_art(room_path, ROOM_SIDE)})

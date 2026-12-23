@@ -297,7 +297,7 @@ const SHORT := {
 	"charm.overtime_shift": {"hint": "+2 Mult", "detail": "In a boss match"},
 	# E18-C39 (DC-SP4)
 	"pin.echo": {"detail": "The pin before it"}, "ball.ghost": {"detail": "Past the first pin"},
-	"charm.ember": {"detail": "Spare: per pin, roll 2"}, "charm.bell_tower": {"detail": "Per retrigger, max 3"},
+	"charm.ember": {"detail": "Spare: Per pin, roll 2"}, "charm.bell_tower": {"detail": "Per retrigger, max 3"},
 	"charm.vow_of_silence": {"detail": "Strike, ×2 Silence"}, "charm.wick": {"detail": "Spare, ×2.25 Fading"},
 	"charm.standing_order": {"detail": "Per Anchor standing"},
 	"charm.hot_streak": {"detail": "Strike streak 2+"},
@@ -332,13 +332,13 @@ const SHORT := {
 	"consumable.quick_fix": {"hint": "Lifts Rust"},
 	"consumable.strip_and_refit": {"hint": "Move a mod"},
 	"shop_upgrade.punch_card": {"hint": "Free first reroll"},
-	"shop_upgrade.pin_caddy": {"hint": "+1 reserve slot"},
+	"shop_upgrade.pin_caddy": {"hint": "+1 Reserve Slot"},
 	"shop_upgrade.clearance_tag": {"hint": "Offers $1 less"},
 	"shop_upgrade.savings_book": {"hint": "Interest cap $5"},
-	"shop_upgrade.extra_shelf": {"hint": "+1 shop offer"},
+	"shop_upgrade.extra_shelf": {"hint": "+1 Shop Offer"},
 	"shop_upgrade.spotlight_sign": {"hint": "Rarer offers"},
 	"shop_upgrade.trade_in": {"hint": "Sales +$1"},
-	"shop_upgrade.specialist_shelf": {"hint": "+1 specialist"},
+	"shop_upgrade.specialist_shelf": {"hint": "+1 Specialist"},
 	"shop_upgrade.repair_bench": {"hint": "Rust-proof spot"},
 	"shop_upgrade.scrap_stall": {"hint": "Sell mods alone"},
 	"pin.throne": {"hint": "+40 Value", "detail": "At the head spot"}, # DC-R1: its headline, not its Wood 10
@@ -456,7 +456,7 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 		"multiply_mult": hint = "×%s Mult" % amount; icon = "mult"
 		"payout": hint = "+$%s" % amount; icon = "money"
 		"retrigger": hint = {"last_fallen": "Repeat last down", "first_fallen": "Repeat first down", "direct": "Repeat each hit", "first_roll": "Repeat roll 1", "next_fallen": "Repeat next down"}.get(String(pick.get("target", "")), "Repeat first hit"); icon = category_icon(id)
-		"retrigger_bonus": return {"icon": category_icon(id), "hint": "+%s repeat" % amount, "detail": "First retrigger"}
+		"retrigger_bonus": return {"icon": category_icon(id), "hint": "+%s Repeat" % amount, "detail": "First retrigger"}
 		"copy_right": return {"icon": category_icon(id), "hint": "Copies a Charm", "detail": "The one to its right"}
 		"copy_left": return {"icon": category_icon(id), "hint": "Copies a Charm", "detail": "The one to its left"}
 		"copy_previous": return {"icon": "value", "hint": "Echoes a pin", "detail": "The one down before it"}

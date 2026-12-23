@@ -659,7 +659,7 @@ func show_intro(rival: Dictionary, target: int, rule_summary: String, reward: St
 	intro_title.text = String(rival.name)
 	var frames := int(match_info.get("frames", 2))
 	var frames_words := {1: "one frame", 2: "two frames", 3: "three frames"}
-	var body := "Posted target %d in %s.\n%s\n%s" % [target, frames_words.get(frames, "%d frames" % frames), rule_summary, reward]
+	var body := "Posted target %d in %s.\n%s\n%s" % [target, frames_words.get(frames, str(frames) + " frames"), rule_summary, reward]
 	var entrance := RivalLines.line(rival, "entrance") # one line for the whole introduction
 	intro_line = entrance
 	if not seen_before:

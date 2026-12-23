@@ -120,7 +120,7 @@
         "charges": 0,
         "exhaustion": "cycle"
       },
-      "downside": "Lab fixture: House physics; value only.",
+      "downside": "Lab fixture: House physics. Value only.",
       "synergy_tags": [
         "lab",
         "value"
@@ -171,7 +171,7 @@
         "charges": 0,
         "exhaustion": "cycle"
       },
-      "downside": "Lab fixture: House physics; mult only.",
+      "downside": "Lab fixture: House physics. Mult only.",
       "synergy_tags": [
         "lab",
         "mult"
@@ -222,7 +222,7 @@
         "charges": 0,
         "exhaustion": "cycle"
       },
-      "downside": "Lab fixture: House physics; no score, pays $1 after bank.",
+      "downside": "Lab fixture: House physics. No score, pays $1 after bank.",
       "synergy_tags": [
         "lab",
         "economy"
@@ -873,7 +873,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Only strike and spare frames bank points; an open frame banks nothing. Lab fixture for E09.",
+      "downside": "Only strike and spare frames bank points. An open frame banks nothing. Lab fixture for E09.",
       "synergy_tags": [
         "clearing"
       ],

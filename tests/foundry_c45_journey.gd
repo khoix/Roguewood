@@ -159,7 +159,7 @@ func _buy_rivet() -> void:
 	if lab._choice.get("kind", "") != "buy_link" and lab.shop_panel.choice_confirm.visible:
 		await _tap(lab.shop_panel.choice_confirm)
 		await process_frame
-	_check(String(run.rack[6].mod).is_empty() and lab._choice.get("kind", "") == "buy_link" and lab.shop_panel.choice_prompt.text == "Rivet on the 6-pin · $4: pick the neighbour to rivet it to",
+	_check(String(run.rack[6].mod).is_empty() and lab._choice.get("kind", "") == "buy_link" and lab.shop_panel.choice_prompt.text == "Rivet on the 6-pin · $4: Pick the neighbour to rivet it to",
 		"the rack map asks for the neighbour before the Rivet is bought: %s" % lab.shop_panel.choice_prompt.text)
 	var three: int = lab._choice.get("targets", []).find("rack:3")
 	_check(three >= 0, "the 3-pin is among the 6-pin's neighbours (%s)" % str(lab._choice.get("targets", [])))
@@ -177,7 +177,7 @@ func _buy_rivet() -> void:
 	if lab.shop_panel.choice_sheet.visible:
 		await _tap(lab.shop_panel.choice_confirm)
 		await process_frame
-	_check(not lab.shop_panel.choice_sheet.visible and lab._choice.is_empty() and run.money == before - 4 and lab.shop_message == "Bought Rivet: it holds the 6-pin and the 3-pin together.",
+	_check(not lab.shop_panel.choice_sheet.visible and lab._choice.is_empty() and run.money == before - 4 and lab.shop_message == "Bought Rivet: It holds the 6-pin and the 3-pin together.",
 		"the Rivet is bought for $4, the rack map closes and the shop says so: %s" % lab.shop_message)
 	_check(run.rack[6].mod == "pin_mod.rivet" and int(run.mod_links.get(6, 0)) == 3 and run.loadout().get("pin_mod_links", {}) == {6: 3}, "the Rivet sits on the 6-pin, riveted to the 3-pin")
 	run.item("pin_mod.rivet").pool_weight = 0

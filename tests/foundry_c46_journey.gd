@@ -204,7 +204,7 @@ func _workshop() -> void:
 	await _tap(panel.smelt_button)
 	await process_frame
 	var refs: Array = lab._choice.get("targets", [])
-	_check(lab._choice.get("kind", "") == "smelt" and panel.choice_prompt.text == "Smelter: pick an item to melt" and "charm:1" in refs and "charm:2" in refs,
+	_check(lab._choice.get("kind", "") == "smelt" and panel.choice_prompt.text == "Smelter: Pick an item to melt" and "charm:1" in refs and "charm:2" in refs,
 		"the Smelter asks for one item (%s): %s" % [str(refs), panel.choice_prompt.text])
 	var money: int = run.money
 	for ref in ["charm:2", "charm:1"]: # the sheet's first focus is not a pick; moving to a tile is
@@ -232,11 +232,11 @@ func _workshop() -> void:
 	await _tap(panel.cast_button)
 	await process_frame
 	var ids: Array = lab._choice.get("targets", [])
-	_check(lab._choice.get("kind", "") == "cast" and panel.choice_prompt.text == "Pattern Shop: pick an item to copy" and "cast:pin.ruby" in ids and not ids.any(func(t): return t.begins_with("cast:charm.")) and "cast:pin.wood" not in ids,
+	_check(lab._choice.get("kind", "") == "cast" and panel.choice_prompt.text == "Pattern Shop: Pick an item to copy" and "cast:pin.ruby" in ids and not ids.any(func(t): return t.begins_with("cast:charm.")) and "cast:pin.wood" not in ids,
 		"the Pattern Shop offers the run's own items to copy, never Wood or a Charm (%s)" % str(ids))
 	await _pick(ids.find("cast:pin.ruby"))
 	var spots: Array = lab._choice.get("targets", [])
-	_check(lab._choice.get("kind", "") == "cast_place" and panel.choice_prompt.text == "Cast the Ruby Pin · $%d: set it" % price and "rack:1" in spots, "then where it goes: %s" % panel.choice_prompt.text)
+	_check(lab._choice.get("kind", "") == "cast_place" and panel.choice_prompt.text == "Cast the Ruby Pin · $%d: Set it" % price and "rack:1" in spots, "then where it goes: %s" % panel.choice_prompt.text)
 	await _capture("c46_cast_place")
 	await _landscape("c46_cast_place_landscape")
 	money = run.money

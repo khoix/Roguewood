@@ -705,10 +705,10 @@ func _sheet_texts() -> Array:
 
 func _stage_two_clubhouse() -> void:
 	var club = scene.clubhouse
-	_check(scene.enter.text == "Start Run" and club.records_label.text.contains("House League · 1 run") and club.records_label.text.contains("1 title"),
+	_check(scene.enter.text == "Start Run" and club.records_label.text.contains("House League · 1 Run") and club.records_label.text.contains("1 Title"),
 		"after a restart the board offers Start Run (no saved run, UI-75) and keeps the record")
 	var house: Dictionary = scene.carousel.entries[scene.league_sets.find("slice")]
-	_check(house.subtitle == "Champion · 1 title", "UI-75: the House card carries its title (%s)" % house.subtitle)
+	_check(house.subtitle == "Champion · 1 Title", "UI-75: the House card carries its title (%s)" % house.subtitle)
 	var captions: Array = club.league_cards.find_children("Figures", "", true, false).map(func(f): return f.get_child(0).get_child(1).text)
 	_check(captions.has("RUN") and not captions.any(func(c): return c.contains("ATTEMPT")), "UI-42: the League Record counts runs (%s)" % str(captions))
 	await _tab("binder")
@@ -741,7 +741,7 @@ func _stage_two_clubhouse() -> void:
 	await _leave_shop()
 	await _lose()
 	await _back_to_clubhouse()
-	_check(club.current_tab == "board" and club.records_label.text.contains("House League · 2 runs") and club.latest_label.text.contains("Encore joins the shop pool"),
+	_check(club.current_tab == "board" and club.records_label.text.contains("House League · 2 Runs") and club.latest_label.text.contains("Encore joins the shop pool"),
 		"after the loss the board counts both attempts and still lists the unlocks")
 	await _tab("binder")
 	_check(_state(bought) == "discovered" and _state("pin.wood") == "mastered" and _state("charm.encore") == "available", "the new Charm is Discovered; earlier rewards stay")

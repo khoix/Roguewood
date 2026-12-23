@@ -823,7 +823,7 @@ static func _draw_glass(glass: Control) -> void:
 func _build_goals() -> void:
 	pages.goals.add_child(caption("Mastery goals", "GoalsCaption"))
 	var hint := _label(pages.goals, "GoalsHint")
-	hint.text = "Follow up to three. They show on the League Board and after every run; practice does not count."
+	hint.text = "Follow up to three. They show on the League Board and after every run. Practice does not count."
 	hint.add_theme_font_size_override("font_size", 18)
 	hint.add_theme_color_override("font_color", Color("c9d3cf"))
 	goals_message = _label(pages.goals, "GoalsMessage")
@@ -898,7 +898,7 @@ func _league_card(row: Dictionary) -> Control:
 	if int(row.titles) > 0:
 		var titles := Label.new()
 		titles.name = "Titles"
-		titles.text = "◆ %d title%s" % [int(row.titles), "" if int(row.titles) == 1 else "s"]
+		titles.text = "◆ %d Title%s" % [int(row.titles), "" if int(row.titles) == 1 else "s"]
 		titles.add_theme_font_size_override("font_size", 17)
 		titles.add_theme_color_override("font_color", Color("f0d99b"))
 		head.add_child(titles)

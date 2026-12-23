@@ -259,6 +259,6 @@ func routes(cards: Array, callback: Callable) -> void:
 		var pay := strip(box)
 		icon(pay, MONEY, 24)
 		ink(pay, ["Standard pay","Double base pay","$9 bonus + Rare"][int(card.route)], 17)
-		ink(pay, ["1 pt","%d pts"%(int(Tour.Config.data.high_stakes.half_points)/2),"2 pts"][int(card.route)]+" / match", 17, Ui.SEA_GLASS)
+		ink(pay, ["1 Pt","%d Pts"%(int(Tour.Config.data.high_stakes.half_points)/2),"2 Pts"][int(card.route)]+" / match", 17, Ui.SEA_GLASS)
 		action(Tour.Routes[int(card.route)], callback.bind(card), false, box)
 		dress(box.get_parent(), card.league)
