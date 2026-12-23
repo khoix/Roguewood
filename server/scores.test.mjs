@@ -172,6 +172,19 @@ test("the endpoint takes only the game's own origin, small JSON posts, and thirt
   } finally { await app.close(); }
 });
 
+// TOP10-HOST: the production host turns away players who ask for an address none of its apps
+// has, so the Web game asks under the boards' own app there.
+test("the game's address for the boards is one this server answers", async t => {
+  const page = read("src/platform/score_service.gd").match(/new URL\('([^']+)', location\.href\)/)[1];
+  assert.equal(page, "/roguewood-scores/api/scores");
+  const app = await start({ db: join(tempDir(t), "scores.sqlite") });
+  try {
+    const status = async path => (await fetch(app.host + path)).status;
+    for (const path of [page, page + "/world", page + "?x=1"]) assert.equal(await status(path), 200, path);
+    for (const path of ["/roguewood-scores", "/roguewood-scores/api", page + "x", "/x" + page]) assert.equal(await status(path), 404, path);
+  } finally { await app.close(); }
+});
+
 test("the Web game is served beside the boards, the data file never", async t => {
   const web = tempDir(t);
   const db = join(tempDir(t), "scores.sqlite");

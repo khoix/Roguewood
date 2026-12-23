@@ -8,12 +8,13 @@ const PATHS := {"league": "", "world": "/world"}
 const PLACES := 10
 var _request: HTTPRequest
 
-## Where the boards are: beside the game on the Web, except on GitHub Pages, which has no
-## server (owner, D12: "run codes and Try seed but no shared board"); a page can name
+## Where the boards are: on the Web the host's own app at /roguewood-scores (TOP10-HOST: the
+## host turns away players who ask for an address no app has), except on GitHub Pages, which
+## has no server (owner, D12: "run codes and Try seed but no shared board"); a page can name
 ## another in window.rwScoresURL. Elsewhere --score-url. "" for none.
 static func endpoint() -> String:
 	if OS.has_feature("web"):
-		return str(JavaScriptBridge.eval("window.rwScoresURL || (location.hostname.endsWith('.github.io') ? '' : new URL('/api/scores', location.href).href)", true))
+		return str(JavaScriptBridge.eval("window.rwScoresURL || (location.hostname.endsWith('.github.io') ? '' : new URL('/roguewood-scores/api/scores', location.href).href)", true))
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--score-url="): return arg.trim_prefix("--score-url=")
 	return ""

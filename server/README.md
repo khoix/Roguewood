@@ -5,13 +5,15 @@ One Node process and one SQLite file hold Roguewood's two shared boards (owner's
 - **League Runs** (`/api/scores`): the ten best runs across every League. Each row is a run code, so another player can start from the same cards and shops.
 - **Around The World** (`/api/scores/world`): the ten circuits with the fewest throws.
 
+On the Web the game asks for them under `/roguewood-scores` on its own site (`/roguewood-scores/api/scores`, and `/world` after it). This server answers at both addresses.
+
 The game asks for a board only when a player opens it, and sends a score only when they press Post. It never sends a save file.
 
 ## Run it
 
 Use **Node 24 LTS** (22.13 is the oldest that works). There is nothing to install: the server uses only Node's own modules.
 
-**A host that already serves the game** (the production host): run the boards alone, and pass `/api/scores` and everything under it on to them.
+**A host that already serves the game** (the production host): run the boards alone, and pass `/roguewood-scores/api/scores` and everything under it on to them. A host that mounts Node apps under their own prefix can load `scoreServer` from `serve.mjs` in an app at `/roguewood-scores` instead.
 
 ```sh
 node server/serve.mjs --api-only --port 8080 --db /srv/roguewood/data/scores.sqlite
@@ -20,7 +22,7 @@ node server/serve.mjs --api-only --port 8080 --db /srv/roguewood/data/scores.sql
 For example, in nginx:
 
 ```nginx
-location /api/scores {
+location /roguewood-scores/api/scores {
     proxy_pass http://127.0.0.1:8080;
     proxy_set_header Host $host;
 }
@@ -41,7 +43,7 @@ location /api/scores {
 ## Keep in mind
 
 - **The score file must outlive a deployment.** Keep it outside the export and the checkout. Stop the server before copying it for a backup.
-- **The proxy** must forward the `Host` header (a post from the game's own page is recognised by it) and must not cache `/api/scores`.
+- **The proxy** must forward the `Host` header (a post from the game's own page is recognised by it) and must not cache the boards.
 - **Thirty posts a minute** are allowed for each address that connects, refused ones included. Behind a proxy every player shares that allowance, so limit each player at the proxy too if the game gets busy.
 - **GitHub Pages cannot run it.** The preview there has run codes and Try Seed and never asks for a board. Any other page can name a server in `window.rwScoresURL` before the game starts (with `--origin` here). A native build takes `-- --score-url=http://127.0.0.1:8080/api/scores`.
 - **Without it** the game plays as before: Top 10 says that the board is out of reach, and the codes still work.

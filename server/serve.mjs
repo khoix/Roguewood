@@ -212,7 +212,8 @@ export function scoreServer({ web, db, origin }) {
   const allowed = rateLimit();
   const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
-    const path = req.url.split("?")[0];
+    // The game asks under /roguewood-scores, the boards' own app on the production host.
+    const path = req.url.split("?")[0].replace(/^\/roguewood-scores(?=\/api\/scores(\/|$))/, "");
     const world = path === "/api/scores/world";
     if (!world && path !== "/api/scores") return staticFile(req, res, root, path, engine);
     try { await scoresAPI(req, res, world ? board.world : board, allowed, origin); }
