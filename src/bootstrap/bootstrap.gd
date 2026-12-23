@@ -2168,10 +2168,7 @@ func open_tour() -> void:
 	Board.tally(board.rows, ["Best leg", "Medal", "Points"], [record.get("leg",0), record.get("medal","—"), "%.1f"%(record.get("half_points",0)*0.5)])
 	var saved: Dictionary = store.read("endless")
 	if not _tour_unlocked():
-		var gate := Board.inset(board.rows)
-		var lock := Board.strip(gate)
-		Board.icon(lock,Board.LOCK,44)
-		Board.ink(lock, TOUR_LOCK + ".")
+		Board.header(Board.inset(board.rows), TOUR_LOCK + ".", 19, Board.Ui.IVORY, Board.LOCK, 44)
 	elif saved.ok:
 		var data: Dictionary = saved.payload
 		if data.get("tour",{}).get("version")==1 and data.tour.league in ContentSet.LEAGUES:

@@ -4011,9 +4011,7 @@ func _pit() -> void:
 	var m: Dictionary = division.spec.matches[division.match_index+1]
 	var board = Board.show_on(self, "Pit Stop")
 	Board.tally(board.rows, ["Pay","Interest","Cash","Points"], ["$%d"%settlement.payout,"$%d"%settlement.interest,"$%d"%run.money,Tour.points(tour)])
-	var next := Board.strip(board.rows)
-	Board.icon(next,Board.TARGET,32)
-	Board.ink(next,m.name+" · "+_lane_text(m.lane_condition))
+	var next := Board.header(board.rows,m.name+" · "+_lane_text(m.lane_condition),19,Board.Ui.IVORY,Board.TARGET)
 	Board.plate(next,Tour.compact(m.target))
 	if m.kind=="checkpoint": Board.seals(board.rows,tour,true)
 	board.action("Play "+m.name,_tour_continue)
