@@ -525,3 +525,8 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **Shop panel:** `next.route` is `route_preview()`; `NextRoute` is the chosen route's pill.
 - `EndlessBoard.show_on(host, heading, caption, art)` takes the heading's icon (the Tour's arrows by default); its buttons act once the press has finished (deferred), so closing the pane never removes a button the viewport is still pressing.
 - **tools/slice_strategies.gd:** `--route=safe|high|random|think` (`safe` by default; `think` takes High Stakes when the opener's points a frame, over a whole match, reach `--think=` (2) times its target; the random buyer flips a coin); `--high-targets=<D3>,<D6>` and `--high-pay=` for probes; `routes` in the report: {route: [times chosen, features won]}.
+
+**AV-FO3 (Foundry items' effects and sound, W20-16):** presentation only; no score, save or report changes, and the physics digest is unchanged.
+- **LaneWorld facts for the cues, never in a report:** `held` (Array of {`kind` `groove` or `lump`, `x`, `f`}: where the Flux Coat's `mill_hold` or `slag_hold` stopped what the lane would have done to the ball; `groove` once a roll), `braced(position)` (a standing pin the Hard Hat still braces) and a blast's `radius` in `blasts` (the knockdown log keeps `kind`, `source_position` and `moved` alone).
+- **A crack's score step carries `lost`,** the modification it lost (`pin_mod.hairline_crack`), so its cue is Hairline Crack's and not a Glass Pin's.
+- **Ability cues:** `details.lost` marks a cost and `details.zero` an explained zero; `AbilityDirector.cue` shows both and plays no sound for either.

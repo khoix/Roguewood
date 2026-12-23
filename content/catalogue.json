@@ -12715,8 +12715,8 @@
         "card": "res://assets/items/foundry/card.ball.counterweight.tres",
         "in_play": "res://assets/items/foundry/in_play.ball.counterweight.tres",
         "rarity_treatment": "res://assets/items/foundry/rarity_treatment.ball.counterweight.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.ball.counterweight.tres",
+        "sound": "res://assets/audio/sound.ball.counterweight.wav",
         "reduced_motion": "res://assets/items/foundry/reduced_motion.ball.counterweight.tres"
       },
       "completeness": {
@@ -12724,7 +12724,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -12775,8 +12775,8 @@
         "card": "res://assets/items/foundry/card.pin.tempered.tres",
         "in_play": "res://assets/items/foundry/in_play.pin.tempered.tres",
         "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin.tempered.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.pin.tempered.tres",
+        "sound": "res://assets/audio/sound.pin.tempered.wav",
         "reduced_motion": "res://assets/items/foundry/reduced_motion.pin.tempered.tres"
       },
       "completeness": {
@@ -12784,7 +12784,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -12826,8 +12826,8 @@
         "card": "res://assets/items/foundry/card.pin.detonator.tres",
         "in_play": "res://assets/items/foundry/in_play.pin.detonator.tres",
         "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin.detonator.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.pin.detonator.tres",
+        "sound": "res://assets/audio/sound.pin.detonator.wav",
         "reduced_motion": "res://assets/items/foundry/reduced_motion.pin.detonator.tres"
       },
       "completeness": {
@@ -12835,7 +12835,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -12888,8 +12888,8 @@
         "card": "res://assets/items/foundry/card.pin.boiler.tres",
         "in_play": "res://assets/items/foundry/in_play.pin.boiler.tres",
         "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin.boiler.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.pin.boiler.tres",
+        "sound": "res://assets/audio/sound.pin.boiler.wav",
         "reduced_motion": "res://assets/items/foundry/reduced_motion.pin.boiler.tres"
       },
       "completeness": {
@@ -12897,7 +12897,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -12960,8 +12960,8 @@
         "card": "res://assets/items/foundry/card.charm.molten_core.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/foundry/rarity_treatment.charm.molten_core.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.charm.molten_core.tres",
+        "sound": "res://assets/audio/sound.charm.molten_core.wav",
         "reduced_motion": "res://assets/items/foundry/reduced_motion.charm.molten_core.tres"
       },
       "completeness": {
@@ -12969,7 +12969,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13007,8 +13007,8 @@
         "card": "res://assets/items/d01/card.ball.splitter.tres",
         "in_play": "res://assets/items/d01/in_play.ball.splitter.tscn",
         "rarity_treatment": "res://assets/items/d01/rarity_treatment.ball.splitter.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.ball.splitter.tres",
+        "sound": "res://assets/audio/sound.ball.splitter.wav",
         "reduced_motion": "res://assets/items/d01/reduced_motion.ball.splitter.tres"
       },
       "completeness": {
@@ -13016,7 +13016,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13069,8 +13069,8 @@
         "card": "res://assets/items/foundry/card.pin.crucible.tres",
         "in_play": "res://assets/items/foundry/in_play.pin.crucible.tres",
         "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin.crucible.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.pin.crucible.tres",
+        "sound": "res://assets/audio/sound.pin.crucible.wav",
         "reduced_motion": "res://assets/items/foundry/reduced_motion.pin.crucible.tres"
       },
       "completeness": {
@@ -13078,7 +13078,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13114,8 +13114,8 @@
         "card": "res://assets/items/d01/card.ball.spark.tres",
         "in_play": "res://assets/items/d01/in_play.ball.spark.tscn",
         "rarity_treatment": "res://assets/items/d01/rarity_treatment.ball.spark.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.ball.spark.tres",
+        "sound": "res://assets/audio/sound.ball.spark.wav",
         "reduced_motion": "res://assets/items/d01/reduced_motion.ball.spark.tres"
       },
       "completeness": {
@@ -13123,7 +13123,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13179,8 +13179,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.ball.wrecking.tres",
+        "sound": "res://assets/audio/sound.ball.wrecking.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -13188,7 +13188,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13230,8 +13230,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.ball_mod.lead_core.tres",
+        "sound": "res://assets/audio/sound.ball_mod.lead_core.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -13239,7 +13239,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13290,8 +13290,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.ball_mod.hot_iron.tres",
+        "sound": "res://assets/audio/sound.ball_mod.hot_iron.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -13299,7 +13299,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13336,8 +13336,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.ball_mod.flux_coat.tres",
+        "sound": "res://assets/audio/sound.ball_mod.flux_coat.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -13345,7 +13345,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13396,8 +13396,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.ball_mod.shrapnel_coat.tres",
+        "sound": "res://assets/audio/sound.ball_mod.shrapnel_coat.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -13405,7 +13405,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13456,8 +13456,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.pin_mod.lead_weight.tres",
+        "sound": "res://assets/audio/sound.pin_mod.lead_weight.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -13465,7 +13465,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13504,8 +13504,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.pin_mod.rivet.tres",
+        "sound": "res://assets/audio/sound.pin_mod.rivet.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -13513,7 +13513,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13564,8 +13564,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.pin_mod.hairline_crack.tres",
+        "sound": "res://assets/audio/sound.pin_mod.hairline_crack.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -13573,7 +13573,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13619,8 +13619,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.pin_mod.heat_sink.tres",
+        "sound": "res://assets/audio/sound.pin_mod.heat_sink.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -13628,7 +13628,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13671,8 +13671,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.charm.blast_radius.tres",
+        "sound": "res://assets/audio/sound.charm.blast_radius.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -13680,7 +13680,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13731,8 +13731,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.charm.dead_weight.tres",
+        "sound": "res://assets/audio/sound.charm.dead_weight.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -13740,7 +13740,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13786,8 +13786,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.charm.clean_hit.tres",
+        "sound": "res://assets/audio/sound.charm.clean_hit.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -13795,7 +13795,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13844,8 +13844,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.charm.safety_valve.tres",
+        "sound": "res://assets/audio/sound.charm.safety_valve.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -13853,7 +13853,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13889,8 +13889,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.consumable.powder_keg.tres",
+        "sound": "res://assets/audio/sound.consumable.powder_keg.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -13898,7 +13898,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13934,8 +13934,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.consumable.quench.tres",
+        "sound": "res://assets/audio/sound.consumable.quench.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -13943,7 +13943,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13987,8 +13987,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.consumable.hard_hat.tres",
+        "sound": "res://assets/audio/sound.consumable.hard_hat.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -13996,7 +13996,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14032,8 +14032,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.consumable.blowdown.tres",
+        "sound": "res://assets/audio/sound.consumable.blowdown.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -14041,7 +14041,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14077,8 +14077,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.shop_upgrade.smelter.tres",
+        "sound": "res://assets/audio/sound.shop_upgrade.smelter.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -14086,7 +14086,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14122,8 +14122,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.shop_upgrade.pattern_shop.tres",
+        "sound": "res://assets/audio/sound.shop_upgrade.pattern_shop.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -14131,7 +14131,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14181,8 +14181,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.ball.cannonball.tres",
+        "sound": "res://assets/audio/sound.ball.cannonball.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -14190,7 +14190,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -14240,8 +14240,8 @@
         "card": "res://assets/items/d01/card.pin.fuse.tres",
         "in_play": "res://assets/items/d01/in_play.pin.fuse.tscn",
         "rarity_treatment": "res://assets/items/d01/rarity_treatment.pin.fuse.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.pin.fuse.tres",
+        "sound": "res://assets/audio/sound.pin.fuse.wav",
         "reduced_motion": "res://assets/items/d01/reduced_motion.pin.fuse.tres"
       },
       "completeness": {
@@ -14249,7 +14249,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -14308,8 +14308,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.charm.momentum.tres",
+        "sound": "res://assets/audio/sound.charm.momentum.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -14317,7 +14317,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14363,8 +14363,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.charm.heavy_duty.tres",
+        "sound": "res://assets/audio/sound.charm.heavy_duty.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -14372,7 +14372,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14410,8 +14410,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.charm.chain_reaction.tres",
+        "sound": "res://assets/audio/sound.charm.chain_reaction.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -14419,7 +14419,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -14473,8 +14473,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.charm.powder_room.tres",
+        "sound": "res://assets/audio/sound.charm.powder_room.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -14482,7 +14482,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14539,8 +14539,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.charm.redline.tres",
+        "sound": "res://assets/audio/sound.charm.redline.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -14548,7 +14548,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14595,8 +14595,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.charm.pressure_cooker.tres",
+        "sound": "res://assets/audio/sound.charm.pressure_cooker.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -14604,7 +14604,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14667,8 +14667,8 @@
         "card": "",
         "in_play": "",
         "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.charm.overtime_shift.tres",
+        "sound": "res://assets/audio/sound.charm.overtime_shift.wav",
         "reduced_motion": ""
       },
       "completeness": {
@@ -14676,7 +14676,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": false,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }

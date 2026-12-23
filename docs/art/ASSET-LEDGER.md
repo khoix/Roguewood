@@ -2593,3 +2593,63 @@ three mastery ribbons and the two kits (W20-14 and W20-15). The Spark Ball, the 
 and the Fuse Pin keep E17-D01's art. WebP 0.9 import (PACK-A rule, `tools/web_textures.py`);
 the Web pack grows 2.35 MB (index.pck 44.13 MB of the 50 MB soft limit, from 41.78 MB at
 CI #990).
+
+## W20-16 — Foundry items' effects and sounds (AV-FO3, Claude, 2026-12-23)
+
+Foundry's 36 items cue where they act: 22 on the score, 10 on the lane, 4 when played or
+in the shop. Nine have their art (six from pack 1); the other 27 leave the icon slot empty
+until pack 2 (W20-15). Original code-drawn cues (`src/presentation/foundry_glyph.gd`, warm forge
+ink; a cost or an overheat in cold steel and without a sound), each showing the resolver's or
+the lane's count or fact, never the animation's: a weight that settles (Counterweight, Lead
+Core, Cannonball, Lead Weight; "MASS ×n" on the lane), a tipped beam (Dead Weight), a mark
+per counted thing (Wrecking Ball, Heavy Duty, Hot Iron, Pressure Cooker, Powder Room), a ring
+of scorch marks (Blast Radius, Crucible Pin), a burst ("BLAST": Spark Ball, Shrapnel Coat,
+Fuse Pin, Powder Keg; two for "CHAIN"), two lines parting ("SPLITS"), a skid over a bump
+("HOLDS", Flux Coat), sparks to the pins ("DIRECT", Detonator Pin), a dial (Boiler Pin, Redline,
+Safety Valve, Blowdown), steam (Quench), struck steel (Tempered Pin), "n PULLS m" (Rivet), a
+crack that widens ("CRACKED", Hairline Crack), fins (Heat Sink), a glowing core (Molten Core),
+a tick (Clean Hit), a flywheel (Momentum), "BOSS" or "NO BOSS" (Overtime Shift), a hat's brim
+(Hard Hat), a ladle ("POURED", Smelter) and a mould and its copy ("CAST", Pattern Shop).
+Counted spots are ringed on the score rack. On the lane itself (`foundry_lane.gd`): a blast's
+ring at its real radius, the Detonator's sparks, the split ball's trails, the Flux Coat's skid,
+a hard hat on each braced pin, the Powder Keg's lit fuse and the Rivet's strap. Static under
+reduced motion or flash.
+
+Original deterministic foley from `tools/author_foley.py` and `tools/author_foundry_audio.py`,
+no donor recordings (mono 22050 Hz); manifest `assets/audio/foundry_sources.json`:
+- ball.counterweight: metal, 130 Hz, 0.60 s, layers at 0/0.12 s, peak -6.745 dBFS, RMS -22.915 dBFS. SHA256 `5025b28da91b144ce570a583c81d814a81e3a5c8b8b2f96300bc4667ea347636`.
+- pin.tempered: metal, 1040 Hz, 0.45 s, layers at 0/0.04 s, peak -6.745 dBFS, RMS -23.687 dBFS. SHA256 `dd74c25d48adb21357729827c0c269b6905f056213818147508ebdd698bd5cf8`.
+- pin.detonator: crack, 900 Hz, 0.35 s, layers at 0/0.08 s, peak -6.745 dBFS, RMS -25.154 dBFS. SHA256 `7d6eae544def1f57aa9598ce18b2d243b6f0822b87c4ab5e332d12d12aa9e809`.
+- pin.boiler: swish, 220 Hz, 0.60 s, layers at 0/0.08 s, peak -6.745 dBFS, RMS -21.851 dBFS. SHA256 `72552d894b8cfb5410fb47148cfb2142f1b50a9e41196647a1800963fef0feea`.
+- charm.molten_core: metal, 98 Hz, 0.75 s, layers at 0/0.1/0.2 s, peak -6.745 dBFS, RMS -23.165 dBFS. SHA256 `11b54b298d29f4d6799dd1e3f398a4718a7ebdf3a130333e2666e8510b30be55`.
+- ball.splitter: crack, 420 Hz, 0.45 s, layers at 0/0.07 s, peak -6.745 dBFS, RMS -25.968 dBFS. SHA256 `7216cb32500be31d8a2e4c78eb83eaf9528bd8b13e7013a92763346f43968f52`.
+- pin.crucible: glass, 300 Hz, 0.60 s, layers at 0/0.12/0.24 s, peak -6.745 dBFS, RMS -24.946 dBFS. SHA256 `407f4ce38bfb20c27588c65c8cfc4d360c53fe76d48184bce1a724fd71d85d76`.
+- ball.spark: crack, 1500 Hz, 0.40 s, layers at 0/0.05/0.1 s, peak -6.745 dBFS, RMS -27.507 dBFS. SHA256 `24cdf5932d71735041d2bed8b8b023cf28f0e56e2fc905414023360a60ab39a7`.
+- ball.wrecking: metal, 170 Hz, 0.60 s, layers at 0/0.03 s, peak -6.745 dBFS, RMS -21.758 dBFS. SHA256 `9e0a55d4352a6ba9e0be8c05a085351f7da39ac7e6f04662d6451f3dd3b4ae9b`.
+- ball_mod.lead_core: rubber, 95 Hz, 0.45 s, layers at 0/0.05 s, peak -6.745 dBFS, RMS -18.871 dBFS. SHA256 `ac7850a9e9b2d7fe5ae478a60021e99d366a89c8238c6ef194e196d189092099`.
+- ball_mod.hot_iron: swish, 760 Hz, 0.45 s, layers at 0/0.05 s, peak -6.745 dBFS, RMS -22.905 dBFS. SHA256 `1ce98d208fec926ed05fe278e54871a8f1b3e9a9f028261355dfeeb9b2a8a133`.
+- ball_mod.flux_coat: cloth, 520 Hz, 0.45 s, layers at 0/0.1 s, peak -6.745 dBFS, RMS -19.632 dBFS. SHA256 `efd3b7c57d2d5bed37c6d270a2954f9e9b0a57a7d6ba80a2b85fff6bf6945e2b`.
+- ball_mod.shrapnel_coat: crack, 680 Hz, 0.50 s, layers at 0/0.06/0.13 s, peak -6.745 dBFS, RMS -26.594 dBFS. SHA256 `1175710928211aa1a6c312030b7262cb6d064ba62da40882f272ab9478063ed6`.
+- pin_mod.lead_weight: metal, 210 Hz, 0.40 s, layers at 0 s, peak -6.745 dBFS, RMS -24.415 dBFS. SHA256 `31e3ff44d13ddd2da0b339dd2af8c3341693f38918942db8cdb50d0a6a1c6232`.
+- pin_mod.rivet: metal, 640 Hz, 0.45 s, layers at 0/0.11 s, peak -6.745 dBFS, RMS -21.999 dBFS. SHA256 `bcf53bf3f7524a5b85e9318830148a75bca8f3da4cd6f2ff4e598369625d4b67`.
+- pin_mod.hairline_crack: crack, 2100 Hz, 0.35 s, layers at 0 s, peak -6.745 dBFS, RMS -28.355 dBFS. SHA256 `9c3f9395f6a8ba5ac76b9e8676dd73608506bcef04c4f307a7b877ad930551d3`.
+- pin_mod.heat_sink: metal, 1480 Hz, 0.40 s, layers at 0/0.05/0.1 s, peak -6.745 dBFS, RMS -21.593 dBFS. SHA256 `a8a339e3142982a6385c9c1a1c69bcd7383e77e8af7bab32ccbb59580171f8e6`.
+- charm.blast_radius: wood, 90 Hz, 0.60 s, layers at 0/0.09 s, peak -6.745 dBFS, RMS -24.716 dBFS. SHA256 `f4180832df8c27af7da70e42323cb22f00e46c0bc1acf67251bd48e93a783048`.
+- charm.dead_weight: wood, 125 Hz, 0.50 s, layers at 0/0.16 s, peak -6.745 dBFS, RMS -25.239 dBFS. SHA256 `1667d01329585e2a438f07a5b8707e91e0f47b4bc0e1250270a2218d05346b5e`.
+- charm.clean_hit: wood, 780 Hz, 0.40 s, layers at 0 s, peak -6.745 dBFS, RMS -26.510 dBFS. SHA256 `f2d3d6eee62928d9b429aee475b2ac66489b7389deef85189a578a0a319e8aaf`.
+- charm.safety_valve: swish, 540 Hz, 0.65 s, layers at 0/0.05 s, peak -6.745 dBFS, RMS -21.594 dBFS. SHA256 `f36e61271b1195986d1d05ba72b1dfb3d54c172144552ca8952c10a6a1b02c10`.
+- consumable.powder_keg: wood, 72 Hz, 0.70 s, layers at 0/0.05/0.14 s, peak -6.745 dBFS, RMS -22.761 dBFS. SHA256 `0b8b15e01b41b4fa8256b8be8c8555b4e7af05173e888e10c9784ea8b3bb13b7`.
+- consumable.quench: swish, 960 Hz, 0.70 s, layers at 0/0.12 s, peak -6.745 dBFS, RMS -21.529 dBFS. SHA256 `d9f2ddee0e8437b42cf3f2cf9f28db7184e7cefd9562ad7b2ce677c0c2106e2f`.
+- consumable.hard_hat: rubber, 260 Hz, 0.40 s, layers at 0/0.12 s, peak -6.745 dBFS, RMS -19.216 dBFS. SHA256 `776f5ee06c31e7b5a3e5d064586aeba0b8a2d5e251de74a16b45f0f64236d8aa`.
+- consumable.blowdown: swish, 330 Hz, 0.75 s, layers at 0/0.03/0.25 s, peak -6.745 dBFS, RMS -20.685 dBFS. SHA256 `3dea2bd031fe97a91e8455ba9a74652493ca1dc1c553d389b994668bb2a8b08a`.
+- shop_upgrade.smelter: glass, 175 Hz, 0.75 s, layers at 0/0.2/0.4 s, peak -6.745 dBFS, RMS -22.886 dBFS. SHA256 `1678bc3baeddd7623c9dd967aaaa87a3b913dc90478f3dc68f0a9a646e0f2dea`.
+- shop_upgrade.pattern_shop: wood, 340 Hz, 0.55 s, layers at 0/0.2 s, peak -6.745 dBFS, RMS -24.840 dBFS. SHA256 `114d1f4e5f8e319d9244a09a609df16052ce47356362800b990763e232b75bc1`.
+- ball.cannonball: metal, 82 Hz, 0.70 s, layers at 0/0.02 s, peak -6.745 dBFS, RMS -22.089 dBFS. SHA256 `a0f81bbd886a7d215d7f6ca43383350b9c3d1e565e1b33ba12a66de9f5801784`.
+- pin.fuse: crack, 1150 Hz, 0.40 s, layers at 0/0.04/0.12 s, peak -6.745 dBFS, RMS -23.798 dBFS. SHA256 `b9a1bd2c5a40c5ae70fbc401a5ac0d24172a20186dc146fc1cc1b7abeba40184`.
+- charm.momentum: metal, 260 Hz, 0.60 s, layers at 0/0.1/0.2 s, peak -6.745 dBFS, RMS -23.789 dBFS. SHA256 `313528deb6e3ce0c1cb5f8f313c75b32926d0e02f62391142c3b8bc86af60934`.
+- charm.heavy_duty: metal, 150 Hz, 0.50 s, layers at 0/0.13 s, peak -6.745 dBFS, RMS -22.645 dBFS. SHA256 `58d8743259f301b8f5effd57f793ae3c04d9e197098de9cffc258a501ed13c56`.
+- charm.chain_reaction: crack, 520 Hz, 0.60 s, layers at 0/0.1/0.2 s, peak -6.745 dBFS, RMS -27.388 dBFS. SHA256 `5c6f66c3d4a29d662afa15529348dbc0cbc06471d7a128e93b9e274ea776974e`.
+- charm.powder_room: wood, 110 Hz, 0.55 s, layers at 0/0.12/0.24 s, peak -6.745 dBFS, RMS -23.537 dBFS. SHA256 `ba68be101f477c7fe67c5de93bc6a2f3e8506aa27347067a28ecb42bdf312c37`.
+- charm.redline: metal, 1320 Hz, 0.55 s, layers at 0/0.08/0.16 s, peak -6.745 dBFS, RMS -22.494 dBFS. SHA256 `30b2c5cf154c7c254de9aca086c8d244704ed34ad02cd6a11571100158e40420`.
+- charm.pressure_cooker: metal, 900 Hz, 0.50 s, layers at 0/0.06/0.12/0.18 s, peak -6.745 dBFS, RMS -19.602 dBFS. SHA256 `e4c6a372bf4c7e0c28f13c211fb95a00248217e41cef285658c829398ebc0b88`.
+- charm.overtime_shift: metal, 520 Hz, 0.55 s, layers at 0/0.18 s, peak -6.745 dBFS, RMS -21.808 dBFS. SHA256 `182c517ad044580b40a1c4789e0c7f3f85a302447458eaf5629657065e647ae6`.
