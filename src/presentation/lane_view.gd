@@ -157,7 +157,7 @@ func _released(event: InputEvent) -> bool:
 ## Opens the view on a spec (spec()).
 func open(lane_spec: Dictionary) -> void:
 	spec_shown = lane_spec
-	title.text = "The lane: %s" % String(lane_spec.get("name", "House Oil"))
+	title.text = "The Lane: %s" % String(lane_spec.get("name", "House Oil"))
 	var viewport_size := get_viewport_rect().size
 	var landscape := viewport_size.y < viewport_size.x
 	body.vertical = not landscape

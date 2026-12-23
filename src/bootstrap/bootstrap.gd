@@ -1473,7 +1473,7 @@ func _refresh_career_line() -> void:
 			box.remove_child(child)
 			child.queue_free()
 	var stats: Dictionary = CareerProfile.stats(career, career_graph.get("objectives", []))
-	var tiles := [[str(stats.rivals), "Rivals beaten"], [str(stats.titles), "Titles"], ["%d/%d" % [stats.mastered, stats.goals], "Mastery"], [str(stats.attempts), "Runs"]]
+	var tiles := [[str(stats.rivals), "Rivals Beaten"], [str(stats.titles), "Titles"], ["%d/%d" % [stats.mastered, stats.goals], "Mastery"], [str(stats.attempts), "Runs"]]
 	for i in tiles.size():
 		career_stats.add_child(Clubhouse.score_column(tiles[i][0], tiles[i][1], i == 0))
 	following.visible = not goals.is_empty()
@@ -2033,7 +2033,7 @@ func _refresh_carousel() -> void:
 			"subtitle": "Best today %s" % ScoreLog._n(best) if best > 0 else "Goal %s" % ScoreLog._n(Puzzles.goal(Puzzles.find(Puzzles.FIRST))),
 			"trophy": load("res://assets/items/pins/anchor-card.tres")})
 		var tour_best := int(career.get("endless",{}).get("leg",0))
-		var subtitle := "Best leg %d"%tour_best if tour_best>0 else "New tour"
+		var subtitle := "Best Leg %d"%tour_best if tour_best>0 else "New Tour"
 		if not _tour_unlocked(): subtitle = "Locked"
 		elif store.exists("endless"): subtitle = "In progress"
 		list.append({"name":"Endless Tour", "look":"endless", "numeral":"", "locked":subtitle=="Locked", "room":null,
@@ -2165,7 +2165,7 @@ func open_tour() -> void:
 	if _tour_unlocked():
 		_tour_board = board # MUSIC-3: the Endless track plays while it is open
 		music_fetch.want("endless", true)
-	Board.tally(board.rows, ["Best leg", "Medal", "Points"], [record.get("leg",0), record.get("medal","—"), "%.1f"%(record.get("half_points",0)*0.5)])
+	Board.tally(board.rows, ["Best Leg", "Medal", "Points"], [record.get("leg",0), record.get("medal","—"), "%.1f"%(record.get("half_points",0)*0.5)])
 	var saved: Dictionary = store.read("endless")
 	if not _tour_unlocked():
 		Board.header(Board.inset(board.rows), TOUR_LOCK + ".", 19, Board.Ui.IVORY, Board.LOCK, 44)

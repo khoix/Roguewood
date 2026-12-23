@@ -81,7 +81,7 @@ func _run() -> void:
 	await _tap(tile)
 	await process_frame
 	var pills: Array = menu.detail.find_child("Medals", true, false).get_children().map(func(p): return p.get_node("Text").text)
-	_check(menu.selected.puzzle.id == DIAMOND and pills == ["Bronze · 4 frames", "Silver · 3 frames", "Gold · 2 frames"] and scene.puzzle_menu != null,
+	_check(menu.selected.puzzle.id == DIAMOND and pills == ["Bronze · 4 Frames", "Silver · 3 Frames", "Gold · 2 Frames"] and scene.puzzle_menu != null,
 		"W20-23: Diamond shows its frame medals, and a tap only selects it (%s)" % str(pills))
 	await _footer_row("the pattern page")
 	await _capture_both("pattern_list")

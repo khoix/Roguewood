@@ -35,7 +35,7 @@ static func _fresh(graph: Dictionary, failures: Array[String]) -> void:
 	_expect(rows.size() == 7 and rows[0].id == "league.house" and rows[0].access.is_empty() and Model.record_line(rows[0]) == "House League · Not played yet"
 		and rows[1].id == "league.neon" and rows[1].access.is_empty() and Model.record_line(rows[1]) == "Neon League · Not played yet"
 		and rows[2].id == "league.salvage" and rows[2].access.is_empty() and Model.record_line(rows[2]) == "Salvage League · Not played yet"
-		and rows[3].id == "league.royal" and rows[3].access == "Locked: 1 of these: Win the House League; Win the Neon League; Win the Salvage League; Or reach Division 8 in any 2 of the House League, the Neon League and the Salvage League"
+		and rows[3].id == "league.royal" and rows[3].access == "Locked: 1 of these: Win the House League; Win the Neon League; Win the Salvage League. Or reach Division 8 in any 2 of the House League, the Neon League and the Salvage League"
 		and rows[4].id == "league.spectral" and rows[4].access == "Locked: 2 of these: Win the House League; Win the Neon League; Win the Salvage League; Win the Royal League"
 		and rows[5].id == "league.foundry" and rows[5].access == "Locked: 3 of these: Win the House League; Win the Neon League; Win the Salvage League; Win the Royal League; Win the Spectral League",
 		"a fresh board: the House, Neon, Salvage and campaign Leagues open, Royal locked behind one of their titles or Division 8 in two of them, Spectral behind two of four, Foundry behind three of five (LEAGUE-ACCESS, E22-L06), nothing played: %s / %s / %s" % [rows[3].access, rows[4].access, rows[5].access], failures)
@@ -43,7 +43,7 @@ static func _fresh(graph: Dictionary, failures: Array[String]) -> void:
 	var deep := Career.fresh()
 	deep.records["league.neon"] = {"best_division": 8}
 	var royal_row: Dictionary = Model.board(deep, graph)[3]
-	_expect(royal_row.access == "Locked: 1 of these: Win the House League; Win the Neon League; Win the Salvage League; Or reach Division 8 in 1 more of the House League and the Salvage League",
+	_expect(royal_row.access == "Locked: 1 of these: Win the House League; Win the Neon League; Win the Salvage League. Or reach Division 8 in 1 more of the House League and the Salvage League",
 		"Division 8 in the Neon League: one more of the other two: %s" % royal_row.access, failures)
 	deep.records["league.salvage"] = {"best_division": 8}
 	_expect(Model.board(deep, graph)[3].access.is_empty(), "and in the Salvage League too: Royal is open", failures)

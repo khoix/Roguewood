@@ -216,7 +216,7 @@ func _run() -> void:
 				lab.motion.sound.mute_button.button_pressed = true
 				lab.settings_panel._store("reduced_flash", true)
 				await _screens("pit")
-				await _press(lab,"Manage pins")
+				await _press(lab,"Manage Pins")
 				_check(lab.pins_view.visible and not lab.pins_view.sell_button.visible,"Pit rack excludes sales")
 				await _music(true, "the Pit Stop's rack")
 				await _screens("pit_pins")

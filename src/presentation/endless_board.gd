@@ -278,7 +278,7 @@ func routes(cards: Array, callback: Callable) -> void:
 		base.alignment = BoxContainer.ALIGNMENT_CENTER
 		base.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		icon(base, MONEY, 24)
-		ink(base, ["Standard pay","Double base pay","$9 bonus + Rare"][int(card.route)], 17, Ui.IVORY, false)
+		ink(base, ["Standard Pay","Double Base Pay","$9 Bonus + Rare"][int(card.route)], 17, Ui.IVORY, false)
 		ink(pay, ["1 Pt","%d Pts"%(int(Tour.Config.data.high_stakes.half_points)/2),"2 Pts"][int(card.route)]+" / match", 17, Ui.SEA_GLASS)
 		action(Tour.Routes[int(card.route)], callback.bind(card), false, box)
 		dress(box.get_parent(), card.league)

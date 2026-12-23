@@ -116,7 +116,7 @@ func _opener() -> void:
 	await _aim()
 	# Frame 1: Quench, then a strike that fells the Glass Pin.
 	var quench := await _deal("consumable.quench")
-	await _confirm_tactic(quench, "Quench: No pin cracks for the rest of this match.", "Quench the rack")
+	await _confirm_tactic(quench, "Quench: No pin cracks for the rest of this match.", "Quench the Rack")
 	_check(lab.state == "aim" and lab.match_quenched and not lab.equipment.options().any(func(o): return o.uid == quench), "Quench is played and spent; the match is quenched")
 	played["quench"] = true
 	var glass_state: int = lab.run.effects_state
@@ -175,7 +175,7 @@ func _opener() -> void:
 ## Before roll 2: the Hard Hat, confirmed on its sheet.
 func _brace() -> void:
 	var hat := await _deal("consumable.hard_hat")
-	await _confirm_tactic(hat, "Hard Hat: On this roll only the ball can knock pins down", "Brace the pins", "c46_hard_hat")
+	await _confirm_tactic(hat, "Hard Hat: On this roll only the ball can knock pins down", "Brace the Pins", "c46_hard_hat")
 	_check(lab.state == "aim" and Tactics.braced(lab.frame_actions, 2), "the pins are braced for roll 2")
 	played["brace"] = true
 
@@ -183,7 +183,7 @@ func _brace() -> void:
 func _workshop() -> void:
 	var run = lab.run
 	var panel = lab.shop_panel
-	_check(panel.workshop_row.visible and panel.smelt_button.text == "Smelter · Melt one" and not panel.smelt_button.disabled and panel.cast_button.text == "Pattern Shop · Copy" and not panel.cast_button.disabled,
+	_check(panel.workshop_row.visible and panel.smelt_button.text == "Smelter · Melt One" and not panel.smelt_button.disabled and panel.cast_button.text == "Pattern Shop · Copy" and not panel.cast_button.disabled,
 		"the shop shows both workshop buttons, ready: %s / %s" % [panel.smelt_button.text, panel.cast_button.text])
 	_check(_fits([panel.smelt_button, panel.cast_button, panel.continue_button]), "the workshop row fits the screen; the shop is no wider for it")
 	_check(_whole(panel.smelt_button) and _whole(panel.cast_button), "both workshop labels are shown whole")

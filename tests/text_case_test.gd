@@ -46,6 +46,11 @@ static func _rule(failures: Array[String]) -> void:
 	_expect(TextCase.initial("passes through · 2 frames left · +1 offer · 1 of 2 · +$1 if standing") == "Passes through · 2 Frames left · +1 Offer · 1 of 2 · +$1 if standing",
 		"joined parts are capitalized, a counted word too: " + TextCase.initial("passes through · 2 frames left · +1 offer · 1 of 2 · +$1 if standing"), failures)
 
+	for title in ["Manage Pins", "Brace the Pins", "Smelter · Melt One", "Discard This Run? Press Again", "The Lane: House Oil", "Win a title to open the glass case"]:
+		_expect(TextCase.untitled(title).is_empty(), "\"%s\" may stand on a button" % title, failures)
+	for wrong in ["Manage pins", "Smelter · Melt one", "The lane: House Oil"]:
+		_expect(not TextCase.untitled(wrong).is_empty(), "\"%s\" is not title case" % wrong, failures)
+
 static func _bad(text: String) -> String:
 	var part := TextCase.offending_part(text)
 	return part if not part.is_empty() else TextCase.offending_clause(text)

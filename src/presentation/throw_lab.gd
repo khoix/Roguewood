@@ -726,11 +726,11 @@ func _tactic_step() -> void:
 			return
 		"quench":
 			text = "Quench: No pin cracks for the rest of this match. Pins already cracked stay Wood."
-			labels.append("Quench the rack")
+			labels.append("Quench the Rack")
 			values.append(true)
 		"brace":
 			text = "Hard Hat: On this roll only the ball can knock pins down, +10 Value for each it does."
-			labels.append("Brace the pins")
+			labels.append("Brace the Pins")
 			values.append(true)
 		"blowdown":
 			text = "Blowdown: Pressure Gauge is lifted for this frame, so it banks in full. It costs $%d now." % Tactics.BLOWDOWN_COST
@@ -2205,7 +2205,7 @@ func _rail_item(piece: Node) -> String:
 ## UI-40: rivals defeated for the first time, of the rival plaques on the shelf.
 func _rivals_defeated() -> Dictionary:
 	var plaques: Array = ClubhouseModel.trophies(career, career_graph).filter(func(slot): return slot.kind == "plaque")
-	return {"name": "Rivals defeated", "progress": plaques.filter(func(slot): return slot.earned).size(), "threshold": plaques.size()}
+	return {"name": "Rivals Defeated", "progress": plaques.filter(func(slot): return slot.earned).size(), "threshold": plaques.size()}
 
 ## What this attempt changed in the Career, and up to three goals in progress (§16):
 ## unlocks join the pool from the next attempt, never this one.
@@ -2713,7 +2713,7 @@ func _workshop_tool(kind: String) -> Dictionary:
 	if kind == "smelt":
 		var used: bool = shop.smelted == shop.visit
 		var ready: bool = not shop.meltable(run).is_empty() # empty once used this visit
-		return {"text": "Smelter · " + ("Used" if used else ("Melt one" if ready else "None")), "enabled": ready}
+		return {"text": "Smelter · " + ("Used" if used else ("Melt One" if ready else "None")), "enabled": ready}
 	var cast_used: bool = shop.cast_visit == shop.visit
 	var can: bool = not shop.castable(run).is_empty() # empty once used this visit
 	return {"text": "Pattern Shop · " + ("Used" if cast_used else ("Copy" if can else "None")), "enabled": can}
@@ -2784,7 +2784,7 @@ func _next_match_preview() -> String:
 func _next_match_parts() -> Dictionary:
 	if not destination.is_empty(): return {"tour":destination,"heading":"Leg %d · %s · %s"%[destination.leg,String(destination.league).capitalize(),Tour.Routes[int(destination.route)]],"target":0,"rival":"","lane":""}
 	if division.practice:
-		return {"heading": "A practice match", "target": 0, "rival": "", "lane": ""}
+		return {"heading": "A Practice Match", "target": 0, "rival": "", "lane": ""}
 	var next: Dictionary = division.upcoming()
 	var lane_id := String(next.match.get("lane_condition", ""))
 	return {"heading": ("Division %d " % int(next.division) if division.division_count() > 1 else "") + String(next.match.name),
@@ -3441,7 +3441,7 @@ func _refresh_hud() -> void:
 		view.score = ScoreLog._n(shown)
 	elif division.practice:
 		view.text = "Practice · No target · Score %d · %s · No unlocks" % [shown, frames]
-		view.title = "Practice · No unlocks"
+		view.title = "Practice · No Unlocks"
 		view.score = ScoreLog._n(shown)
 	else:
 		var index: int = division.match_index + 1
@@ -4016,7 +4016,7 @@ func _pit() -> void:
 	Board.plate(next,Tour.compact(m.target))
 	if m.kind=="checkpoint": Board.seals(board.rows,tour,true)
 	board.action("Play "+m.name,_tour_continue)
-	board.action("Manage pins",_pit_pins,false,board.rows,preload("res://assets/ui/cards/pin.svg"))
+	board.action("Manage Pins",_pit_pins,false,board.rows,preload("res://assets/ui/cards/pin.svg"))
 	var deck_box := Board.inset(board.rows)
 	Board.ink(deck_box,"Deck",18,Board.Ui.SEA_GLASS)
 	var tiles := HFlowContainer.new()
@@ -4084,11 +4084,11 @@ func _tour_result() -> void:
 	if save_store!=null: save_store.clear("endless")
 	var board = Board.show_on(self, "Tour’s End", "Leg %d · %s · %s"%[tour.leg,String(tour.league).capitalize(),division.current().name])
 	Board.tally(board.rows,["Score","Target","Points"],[Tour.compact(division.match_score),Tour.compact(division.target()),Tour.points(tour)])
-	Board.tally(board.rows,["Cleared","Best frame","Best target"],[tour.leg-1,Tour.compact(tour.best),Tour.compact(tour.highest)])
-	board.line("Routes taken")
+	Board.tally(board.rows,["Cleared","Best Frame","Best Target"],[tour.leg-1,Tour.compact(tour.best),Tour.compact(tour.highest)])
+	board.line("Routes Taken")
 	Board.tally(board.rows,Tour.Routes,tour.routes)
 	board.line(", ".join(tour.visited).capitalize())
-	Board.tally(board.rows,["Best leg","Medal"],[records.leg,records.get("medal","—")])
+	Board.tally(board.rows,["Best Leg","Medal"],[records.leg,records.get("medal","—")])
 	attempt_finished.emit("lost") # TOP10-TOUR: its end asks for initials on the way out
 	board.action("Clubhouse",func(): menu_requested.emit())
 
@@ -4111,7 +4111,7 @@ func _world_result() -> void:
 	state = "division_over"
 	_update_status()
 	var sheet = Board.show_on(self, "Around The World", world.medal() + " · Board closed")
-	Board.tally(sheet.rows, ["Throws","Best","Streak","Bull tries"], [world.trace.length(),world.best,world.longest,world.closing_attempts])
+	Board.tally(sheet.rows, ["Throws","Best","Streak","Bull Tries"], [world.trace.length(),world.best,world.longest,world.closing_attempts])
 	var dial := Dial.new()
 	dial.dial_only = true
 	dial.game = world

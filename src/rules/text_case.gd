@@ -6,10 +6,15 @@ extends RefCounted
 ## - the word a leading number counts ("2 Frames Left"; not "1 of 2", units or money);
 ## - the first word after a colon (UI-28).
 ## A semicolon never runs on in lowercase: write a new sentence instead.
+## A button and a heading take a capital on every main word (UI-13): `untitled`.
 ## A line that only continues a sentence (a toast's wrap) is not a start.
 
 ## Words that may follow a leading number in lowercase: joining words and units.
 const AFTER_NUMBER := ["of", "in", "at", "to", "on", "for", "per", "and", "or", "vs", "ft", "fps", "ms", "s", "px", "cm", "m", "kg"]
+
+## The words a title leaves lowercase, unless first.
+const TITLE_SMALL := ["a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "of", "off", "on", "or", "per", "the", "to", "up", "vs", "with"]
+const TITLE_WORDS := 5 # longer is a sentence
 
 static var _clause: RegEx
 
@@ -40,6 +45,16 @@ static func offending_clause(text: String) -> String:
 	while found != null:
 		if not _not_a_word(found.get_string(1)): return found.get_string()
 		found = _clause.search(flat, found.get_start(1))
+	return ""
+
+## The first part of a button or heading with a main word in lowercase, or "". A part
+## longer than a title, or with a sentence's marks, is running text.
+static func untitled(text: String) -> String:
+	for part in text.split(" · "):
+		var words := part.strip_edges().split(" ", false)
+		if words.size() > TITLE_WORDS or [".", ",", "!", "?", ";", "\n"].any(func(mark): return part.contains(mark)): continue
+		for word in words.slice(1):
+			if _lower(word.unicode_at(0)) and word not in TITLE_SMALL and not _not_a_word(word): return part.strip_edges()
 	return ""
 
 ## Where a part's first letter is, past spaces, quotes, brackets, symbols and a number

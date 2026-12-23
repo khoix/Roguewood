@@ -722,7 +722,7 @@
   "cosmetics": [
     {
       "id": "deco.club_sign",
-      "name": "Restored club sign",
+      "name": "Restored Club Sign",
       "text": "The sign over the door lights up again.",
       "requires": {
         "first_clears": 1
@@ -730,7 +730,7 @@
     },
     {
       "id": "deco.lane_trim",
-      "name": "Brass lane trim",
+      "name": "Brass Lane Trim",
       "text": "Polished trim along the lanes.",
       "requires": {
         "mastery": 1
@@ -738,7 +738,7 @@
     },
     {
       "id": "deco.trophy_case",
-      "name": "Trophy case",
+      "name": "Trophy Case",
       "text": "A glass case for your League titles.",
       "requires": {
         "championships": 1

@@ -119,7 +119,7 @@ func _manage() -> void:
 	var run = lab.run
 	await _tap(shop.ledger.find_child("Pin_1", true, false))
 	for i in 2: await process_frame
-	_check(view.visible and view.manage and view.move_button.visible and view.sell_button.visible and view.title.text == "Manage your pins", "a tap on the slip's pins opens the Pins view to manage them")
+	_check(view.visible and view.manage and view.move_button.visible and view.sell_button.visible and view.title.text == "Manage Your Pins", "a tap on the slip's pins opens the Pins view to manage them")
 	_check(view.get_viewport_rect().encloses(view.sheet.get_global_rect()), "the managing sheet fits the screen (%s)" % str(view.sheet.get_global_rect()))
 	_check(view.tile("Pin_1").get_node("Selected").visible and view.detail.text.contains("The 1-pin: Grower Pin"), "the pin tapped is selected")
 	# Move the Grower Pin to the 5-pin: the two swap.

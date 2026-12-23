@@ -1481,7 +1481,7 @@ func _trophy_piece(slot: Dictionary, width: float) -> Control:
 	plate.add_theme_stylebox_override("panel", style)
 	var words := Label.new()
 	words.name = "PlateText"
-	words.text = String(slot.name).trim_suffix(" title").trim_suffix(" plaque").trim_suffix(" ribbon")
+	words.text = String(slot.name).trim_suffix(" Title").trim_suffix(" Plaque").trim_suffix(" Ribbon")
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.custom_minimum_size.x = width - 18.0

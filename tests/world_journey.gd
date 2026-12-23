@@ -134,7 +134,7 @@ func _run() -> void:
 	var fresh = scene.puzzle_menu
 	var pill: Control = fresh.detail.find_child("PillBest", true, false)
 	_check(fresh.play_button.text == "Play" and fresh.circuit.target == 1 and fresh.circuit.trace.is_empty() and fresh.circuit.best == expected, "After a win the menu reads as a new game")
-	_check(pill != null and (pill.get_child(0) as Label).text == "Best · %d throws" % expected, "The best is a pill")
+	_check(pill != null and (pill.get_child(0) as Label).text == "Best · %d Throws" % expected, "The best is a pill")
 	await _both("after_win")
 	var fresh_gaps: Vector2 = fresh.world_gaps()
 	_check(absf(fresh_gaps.x - fresh_gaps.y) <= 2.0, "Equal gaps with the best pill: %s" % fresh_gaps)

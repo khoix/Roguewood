@@ -673,7 +673,7 @@ func _stage_one_clubhouse() -> void:
 	await _tap(house_title)
 	for i in 4: await process_frame
 	var story: Label = club.binder_sheet.find_child("SheetStory", true, false).find_child("Body", true, false)
-	_check(club.binder_preview.visible and club.binder_sheet.find_child("SheetName", true, false).text == "House League title"
+	_check(club.binder_preview.visible and club.binder_sheet.find_child("SheetName", true, false).text == "House League Title"
 		and story.text.begins_with("First won on run ") and story.text.contains("beating ") and story.text.contains("final Division"),
 		"tapping a trophy opens its preview: when it was won and the champion beaten")
 	_check(club.binder_sheet.find_child("SheetRecord", true, false).get_child_count() == 3
