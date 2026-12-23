@@ -5,24 +5,32 @@ One Node process and one SQLite file hold Roguewood's two shared boards (owner's
 - **League Runs** (`/api/scores`): the ten best runs across every League. Each row is a run code, so another player can start from the same cards and shops.
 - **Around The World** (`/api/scores/world`): the ten circuits with the fewest throws.
 
-On the Web the game asks for them under `/roguewood-scores` on its own site (`/roguewood-scores/api/scores`, and `/world` after it). This server answers at both addresses.
-
 The game asks for a board only when a player opens it, and sends a score only when they press Post. It never sends a save file.
 
 ## Run it
 
 Use **Node 24 LTS** (22.13 is the oldest that works). There is nothing to install: the server uses only Node's own modules.
 
-**A host that already serves the game** (the production host): run the boards alone, and pass `/roguewood-scores/api/scores` and everything under it on to them. A host that mounts Node apps under their own prefix can load `scoreServer` from `serve.mjs` in an app at `/roguewood-scores` instead.
+The game asks beside its own page: a game at `/roguewood/` asks at `/roguewood/api/scores`.
+
+**A host whose own Node app serves the game** (the production host): add the boards to that app, before its static files. There is no second process and no port; an Express app needs one line:
+
+```js
+app.use(require("./server/mount.cjs"));
+```
+
+The scores are then in `~/.local/share/roguewood/scores.sqlite`, or in the file that `ROGUEWOOD_SCORES_DB` names. If the boards cannot load, the log says why and the game plays on. Restart the app when the game is updated.
+
+**A host that serves the game's files some other way:** run the boards alone, and pass `api/scores` in the game's folder, and everything under it, on to them as `/api/scores`.
 
 ```sh
 node server/serve.mjs --api-only --port 8080 --db /srv/roguewood/data/scores.sqlite
 ```
 
-For example, in nginx:
+For example, in nginx, for a game at the root of its site:
 
 ```nginx
-location /roguewood-scores/api/scores {
+location /api/scores {
     proxy_pass http://127.0.0.1:8080;
     proxy_set_header Host $host;
 }
@@ -38,12 +46,12 @@ location /roguewood-scores/api/scores {
 | `--web DIR` | the export to serve | `build/web` |
 | `--origin URL` | a page on another address that may use the boards, e.g. `https://game.example` | none |
 
-**What it needs from the repository**, all from the same revision as the game it serves: `server/serve.mjs`, `server/scores.mjs` and `content/leagues/{house,neon,salvage,royal,spectral,foundry}.json`. Update them and restart it when the game is updated: a League's new targets are refused until then.
+**What it needs from the repository**, all from the same revision as the game it serves: `server/serve.mjs`, `server/scores.mjs`, `server/mount.cjs` (for a host's own app) and `content/leagues/{house,neon,salvage,royal,spectral,foundry}.json`. Update them and restart it when the game is updated: a League's new targets are refused until then.
 
 ## Keep in mind
 
 - **The score file must outlive a deployment.** Keep it outside the export and the checkout. Stop the server before copying it for a backup.
-- **The proxy** must forward the `Host` header (a post from the game's own page is recognised by it) and must not cache the boards.
+- **The proxy** must forward the `Host` header (a post from the game's own page is recognised by it) and must not cache `/api/scores`.
 - **Thirty posts a minute** are allowed for each address that connects, refused ones included. Behind a proxy every player shares that allowance, so limit each player at the proxy too if the game gets busy.
 - **GitHub Pages cannot run it.** The preview there has run codes and Try Seed and never asks for a board. Any other page can name a server in `window.rwScoresURL` before the game starts (with `--origin` here). A native build takes `-- --score-url=http://127.0.0.1:8080/api/scores`.
 - **Without it** the game plays as before: Top 10 says that the board is out of reach, and the codes still work.

@@ -1,17 +1,16 @@
-# Agent task handoff: TOP10-HOST, the Top 10 at an address the production host knows
+# Agent task handoff: TOP10-HOST, the Top 10 inside the game's own app
 
 ## Assignment
-- **Objective** (owner, 2026-12-23): the production host's `main-server.js` "works as intended"; the score server must be "registered like the other web apps main-server manages so traffic is allowed".
-- **Owner:** Claude. **State:** DONE in code; the host's own registration is the owner's.
-- **Paths:** src/platform/score_service.gd, server/serve.mjs, server/scores.test.mjs, server/README.md, tests/web/scores_journey.mjs, docs/CONTRACTS.md.
+- **Objective** (owner, 2026-12-23): serve the Top 10 within the production host's existing setup, "registered like the other web apps", with no change to its main server, and as simply as it can be.
+- **Owner:** Claude. **State:** DONE in code; the one line in the host's own `server.cjs` is the owner's.
+- **Paths:** server/mount.cjs (new), server/scores.test.mjs, server/README.md, src/platform/score_service.gd, docs/CONTRACTS.md.
 
 ## Why
 The host turns away visitors who ask for addresses that none of its apps has. W20-17's game asked for `/api/scores` at the root of the site, which no app has, so opening Top 10 could get a player blocked (reproduced with the host's own file).
 
 ## What changed
-- **The Web game asks at `/roguewood-scores/api/scores`** (and `/world`). `window.rwScoresURL`, GitHub Pages (no board) and native `--score-url=` are as before.
-- **`serve.mjs` answers there and at `/api/scores`,** so a host of its own and the native journeys need nothing new.
-- **On the host,** the boards are to be an app of their own (the owner registers it) at `/roguewood-scores`: a small `server.cjs`, outside this repository like the host's other files, loads `scoreServer` from this checkout. Its scores stay outside every app's folder.
+- **The Web game asks beside its own page:** at `/roguewood/` that is `/roguewood/api/scores`. A game at the root of its site still asks at `/api/scores`. `window.rwScoresURL`, GitHub Pages (no board) and native `--score-url=` are as before.
+- **`server/mount.cjs`** puts the boards inside the Node app that already serves the game: one line in the host's `server.cjs`, no second process, port or registration.
 
 ## Keep in mind
-Any new address the Web game fetches outside its own folder needs an app on the host first.
+Any address the Web game fetches must stay inside its own folder.

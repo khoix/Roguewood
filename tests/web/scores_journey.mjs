@@ -116,7 +116,7 @@ try {
   assert.deepEqual(game.state.shared, { seed: 123, kit: "kit.afterglow", league: "neon" });
   assert.equal(game.state.saved, false);
   await game.page.screenshot({ path: path.join(out, "try_seed.png") });
-  assert.deepEqual(game.asked, ["GET /roguewood-scores/api/scores", "POST /api/scores/world", "GET /roguewood-scores/api/scores/world", "GET /roguewood-scores/api/scores"]);
+  assert.deepEqual(game.asked, ["GET /api/scores", "POST /api/scores/world", "GET /api/scores/world", "GET /api/scores"]);
   await game.context.close();
 
   // An older browser there: no clipboard API at all.
