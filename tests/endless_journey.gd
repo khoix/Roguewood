@@ -47,10 +47,29 @@ func _stakes_card(board: Node, where: String) -> Array:
 	_check(sources.size()==1 and not words.any(func(w): return "%" in w or "bowling" in w.to_lower()) and board.find_children("*","ProgressBar",true,false).is_empty(), "TOUR-SCALE: %s's High Stakes shows a rating: %s"%[where,str(words)])
 	return words
 
+## HEADER-1 (owner, 2026-12-23: "Some headers, like “Court Order” aren't properly
+## centered. Usually ones with an icon left of them."): a title is centred on its row,
+## with its icon, and never in what an icon or a tag beside it leaves.
+func _centred(label: String) -> void:
+	for row in root.find_children("*","HBoxContainer",true,false):
+		if not row.is_visible_in_tree(): continue
+		if String(row.name).begins_with("Header"):
+			var middle: Control = row.get_child(1)
+			headers += 1
+			_check(absf(middle.get_global_rect().get_center().x-row.get_global_rect().get_center().x)<=1.5, "HEADER-1: %s: \"%s\" is off centre"%[label,middle.get_child(-1).text])
+			_check(row.get_global_rect().grow(1).encloses(middle.get_global_rect().merge(row.get_child(2).get_global_rect())), "HEADER-1: %s: \"%s\" does not fit"%[label,middle.get_child(-1).text])
+		elif row.get_children().any(func(c): return c is TextureRect and c.visible):
+			for part in row.get_children():
+				if part is Label and part.visible and part.horizontal_alignment==HORIZONTAL_ALIGNMENT_CENTER:
+					_check(not part.size_flags_horizontal & Control.SIZE_EXPAND, "HEADER-1: %s: \"%s\" is centred beside its icon"%[label,part.text])
+
+var headers := 0
+
 func _screens(label: String) -> void:
 	for dimensions in [PORTRAIT,Vector2i(800,450)]:
 		root.size = dimensions
 		for i in 6: await process_frame
+		_centred(label)
 		if label.begins_with("card"):
 			var page: Control = scene.clubhouse.pages.board.get_parent()
 			_check(page.get_global_rect().encloses(scene.enter.get_global_rect()),"Mode action visible")
@@ -315,5 +334,6 @@ func _run() -> void:
 		_dressed(board, leagues, "late routes")
 		await _screens("routes_"+"_".join(leagues))
 		board.free()
+	_check(headers>=40, "HEADER-1: only %d headers measured"%headers)
 	if failures.is_empty(): print("ROGUEWOOD_JENDLESS_OK")
 	quit(0 if failures.is_empty() else 1)

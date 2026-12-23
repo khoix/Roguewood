@@ -656,6 +656,7 @@ func show_intro(rival: Dictionary, target: int, rule_summary: String, reward: St
 	intro_button.icon = RivalArt.rule_badge(rival.get("rule", ""))
 	intro_button.expand_icon = true
 	intro_button.add_theme_constant_override("icon_max_width",32)
+	UiTheme.centre_words(intro_button, 32 if intro_button.icon != null else 0)
 	intro_title.text = String(rival.name)
 	var frames := int(match_info.get("frames", 2))
 	var frames_words := {1: "one frame", 2: "two frames", 3: "three frames"}
