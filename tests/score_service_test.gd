@@ -9,6 +9,7 @@ static func run() -> Array[String]:
 	var failures: Array[String] = []
 	_answers(failures)
 	_refusals(failures)
+	_places(failures)
 	_bodies(failures)
 	_wheels(failures)
 	return failures
@@ -44,6 +45,26 @@ static func _refusals(failures: Array[String]) -> void:
 			[200, {"scores": [], "rank": -1}], [200, {"scores": [], "rank": "1"}], [200, {"scores": [], "rank": 0.5}]]:
 		_check(failures, _read("league", case[0], case[1]).state == "offline", "%s was read as an answer" % str(case))
 	_check(failures, _read("league", 200, {"scores": []}, HTTPRequest.RESULT_TIMEOUT).state == "offline", "a timeout was read as an answer")
+
+## TOP10-PROMPT: the place a score would take, which decides whether a run's end asks for
+## initials. 0: it would not be kept.
+static func _places(failures: Array[String]) -> void:
+	var full := _read("league", 200, {"scores": range(10).map(func(i): return _row(100 - i * 10))}) # 100 down to 10
+	for case in [[101, 1], [100, 2], [55, 6], [11, 10], [10, 0], [5, 0], [0, 0]]: # a tie is the earlier run's
+		_check(failures, Scores.place_for(full, case[0]) == case[1], "%d on a full board would be number %d, not %d" % [case[0], Scores.place_for(full, case[0]), case[1]])
+	var short := _read("league", 200, {"scores": [_row(50), _row(40)]})
+	_check(failures, Scores.place_for(short, 60) == 1 and Scores.place_for(short, 3) == 3 and Scores.place_for(short, 0) == 0, "an open place takes any score but none")
+	_check(failures, Scores.place_for(_read("league", 200, {"scores": []}), 1) == 1, "the first score leads an empty board")
+	# Rows this build cannot read still hold their places.
+	var newer := _read("league", 200, {"scores": range(10).map(func(i): return _row(100 - i * 10) if i < 8 else _row(100 - i * 10).merged({"league": "nature"}, true))})
+	_check(failures, Scores.place_for(newer, 1) == 0 and Scores.place_for(newer, 35) == 8, "a newer League's rows hold their places (%d, %d)" % [Scores.place_for(newer, 1), Scores.place_for(newer, 35)])
+	for state in ["offline", "busy"]:
+		_check(failures, Scores.place_for({"state": state, "rows": [], "rank": -1, "taken": 0}, 500) == 0, "no answer (%s) is not an open board" % state)
+	_check(failures, Scores.place_for({}, 500) == 0, "nothing asked is not an open board")
+	# Around The World: the fewest throws lead.
+	var circuits := _read("world", 200, {"scores": range(10).map(func(i): return {"initials": "ABC", "throws": 40 + i * 10})}).merged({"board": "world"}) # 40 to 130
+	for case in [[31, 1], [40, 2], [45, 2], [129, 10], [130, 0], [500, 0]]:
+		_check(failures, Scores.place_for(circuits, case[0]) == case[1], "%d throws would be number %d, not %d" % [case[0], Scores.place_for(circuits, case[0]), case[1]])
 
 static func _bodies(failures: Array[String]) -> void:
 	var entry := _row(300)

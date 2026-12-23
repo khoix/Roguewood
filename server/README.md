@@ -5,7 +5,7 @@ One Node process and one SQLite file hold Roguewood's two shared boards (owner's
 - **League Runs** (`/api/scores`): the ten best runs across every League. Each row is a run code, so another player can start from the same cards and shops.
 - **Around The World** (`/api/scores/world`): the ten circuits with the fewest throws.
 
-The game asks for a board only when a player opens it, and sends a score only when they press Post. It never sends a save file.
+The game asks for a board when a player opens it or finishes a run that could be posted, and sends a score only when they press Post. It never sends a save file.
 
 ## Run it
 

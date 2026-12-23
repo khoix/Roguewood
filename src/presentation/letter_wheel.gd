@@ -10,6 +10,7 @@ const Score = preload("res://src/presentation/score_panel.gd")
 const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 const STEP := 40.0 # a drag's length per letter
 const TALL := 132.0
+const BIG := Vector2(96, 192) # the run's end prompt
 var letter := "A"
 var reduced := false
 var _drag := 0.0
@@ -100,7 +101,7 @@ func _draw() -> void:
 		var at := size.y / 2.0 + (step + _slide) * third
 		if at < third * 0.4 or at > size.y - third * 0.4: continue
 		var middle := absf(at - size.y / 2.0) < third * 0.5
-		var px := 34 if middle else 21
+		var px := int((34 if middle else 21) * size.y / TALL)
 		var ink := Ui.INK if middle else Color(Ui.IVORY, 0.55)
 		draw_string(Ui.FONT, Vector2(0, at + px * 0.36), turned(letter, step), HORIZONTAL_ALIGNMENT_CENTER, size.x, px, ink)
 	for up in [true, false]: # a chevron at each end: this way for the next letter

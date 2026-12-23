@@ -7,6 +7,7 @@ reaches a public board.
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import json
 from pathlib import Path
@@ -77,7 +78,11 @@ def main():
             assert len(board) == 10 and [(row["league"], row["seed"]) for row in board if row["initials"] == "ACE"] == [("house", 1)], board
             circuits = json.load(urlopen(endpoint + "/world", timeout=5))["scores"]
             assert [(row["initials"], row["throws"]) for row in circuits] == [("ACE", 31), ("ZOE", 33), ("ZOE", 40), ("ZOE", 71)], circuits
-        journey(2, "ROGUEWOOD_JTOP10_OK", output, f"{path}/saves2", args.rendered)
+        # The stages without a board are apart from each other, so they play together.
+        with ThreadPoolExecutor() as pool:
+            for played in [pool.submit(journey, 2, "ROGUEWOOD_JTOP10_STAGE2_OK", output, f"{path}/saves2", args.rendered),
+                           pool.submit(journey, 3, "ROGUEWOOD_JTOP10_STAGE3_OK", output, f"{path}/saves3", args.rendered, ["--score-url=http://127.0.0.1:9/api/scores"])]:
+                played.result()
     print("PASS JTOP10 · boards, posts, shared seeds and codes without a server")
 
 

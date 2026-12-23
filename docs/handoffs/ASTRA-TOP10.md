@@ -13,7 +13,7 @@ Run `server/serve.mjs` on the production host and pass `/api/scores` on to it, w
 - **A run code** for every finished League run: `RW2-FOUNDRY-FORGE-2147483646-4000000001-21-ABCDEF1` names the League, the kit, the seed, the shop items unlocked, the Leagues open and the build. On another build the start may differ, and the game says so.
 - **Try Seed** plays a code's start on a throwaway Career: nothing is saved, nothing counts, it cannot be posted, and the saved run, the Career and the chosen League are as they were afterwards. Restart Run deals the same hand again.
 - **Top 10** in the Clubhouse's menu: two boards behind tabs, League Runs and Around The World. A row puts its code on the paper ticket, to copy or try. Paste reads a friend's code.
-- **Posting,** only by pressing Post, from a League run's result (the Run tile) or a closed Around The World board: three initials on letter wheels (tap, drag, or type), kept for next time.
+- **Posting,** only by pressing Post, when a run's end asks for initials (since TOP10-PROMPT, handoffs/TOP10-PROMPT.md; at first from the result's Run tile and the closed Around The World board): three initials on letter wheels (tap, drag, or type), kept for next time.
 - **Without a server** the same menu entry reads "Run Codes" and the result's tile "Run Code": the ticket alone.
 
 ## What changed from Astra's
