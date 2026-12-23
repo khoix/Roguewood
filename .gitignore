@@ -6,3 +6,7 @@ __pycache__/
 *.pyc
 export_credentials.cfg
 tests/web/node_modules/
+
+# The score server's boards (server/README.md)
+*.sqlite
+*.sqlite-*

@@ -702,6 +702,8 @@ def web_journey(exe, inject_failure):
         run(command, "ROGUEWOOD_JW01_OK", timeout=600)
     finally:
         server.shutdown()
+    if not inject_failure: # W20-17: the boards and run codes, served by server/serve.mjs
+        run([node, str(ROOT / "tests/web/scores_journey.mjs"), str(target.parent), str(ROOT / "artifacts/top-scores/web")], "ROGUEWOOD_JW02_OK", timeout=600)
 
 
 SERIAL = ("doctor", " import", " export", " web") # matrix commands that must run alone, first
@@ -833,7 +835,7 @@ def _batch_commands(items):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["doctor", "import", "smoke", "export", "unit", "integration", "content", "physics", "shell", "e2e", "experiment", "slice", "balance", "kits", "web", "batch", "matrix"])
+    parser.add_argument("command", choices=["doctor", "import", "smoke", "export", "unit", "integration", "content", "physics", "shell", "e2e", "experiment", "slice", "balance", "kits", "web", "scores", "batch", "matrix"])
     parser.add_argument("items", nargs="*", help="batch: suites and journeys to run, e.g. unit content J05 J06:rendered")
     parser.add_argument("--workers", type=int, default=3, help="batch and matrix: commands at once (3 suits 4 cores)")
     parser.add_argument("--shard", choices=["game", "art", "sim"], help="matrix: one CI shard only (tools/ci_suites.yml)")
@@ -1061,6 +1063,12 @@ def _dispatch(args):
         # E26-W01: the single-threaded Web export, served locally and played end to end
         # in headless Chromium (tests/web/web_journey.mjs, JW01).
         web_journey(exe, args.inject_failure)
+    elif args.command == "scores":
+        # W20-17: the score server's own tests, then JTOP10 against a private one.
+        mode = "rendered" if args.rendered else "headless" # CI runs both at once: a log each
+        run(["node", "--test", "server/scores.test.mjs"], log_path=ROOT / f"artifacts/top-scores/server-{mode}.log")
+        run([sys.executable, "tools/test_scores.py", *(["--rendered"] if args.rendered else [])], "PASS JTOP10",
+            log_path=ROOT / f"artifacts/top-scores/journey-{mode}.log", timeout=700)
     elif args.command == "export":
         target = ROOT / "build/linux/roguewood.x86_64"
         target.parent.mkdir(parents=True, exist_ok=True)

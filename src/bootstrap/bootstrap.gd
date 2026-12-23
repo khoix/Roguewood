@@ -25,6 +25,9 @@ const DataFiles = preload("res://src/platform/data_files.gd")
 const ConfirmOverlay = preload("res://src/presentation/confirm_overlay.gd")
 const TutorialCoach = preload("res://src/presentation/tutorial_coach.gd")
 const KitCarry = preload("res://src/career/kit_carry.gd")
+const RunCode = preload("res://src/rules/run_code.gd")
+const Scores = preload("res://src/platform/score_service.gd")
+const TopTen = preload("res://src/presentation/top_ten.gd")
 const MusicFetch = preload("res://src/platform/music_fetch.gd")
 const LeagueLoading = preload("res://src/presentation/league_loading.gd")
 const Circuit = preload("res://src/rules/around_world.gd")
@@ -104,7 +107,9 @@ var _club_sheet: PanelContainer # the Clubhouse menu's sheet; its shared pages r
 var _menu_page := "" # the session menu's page that is open: "throw", "sound" or ""
 var club_menu: Control
 var club_menu_list: VBoxContainer
-var _return_league := "" # ASTRA-ENDLESS: the board's League while a tour leg plays another
+var _return_league := "" # ASTRA-ENDLESS: the board's League while a tour leg (or W20-17's shared seed) plays another
+var scores: TopTen # W20-17: the Top 10 and run codes
+var _shared_run := {} # the start a run code named, while its run is on
 var club_options: ClubOptions
 ## UI-24 (owner, 2026-11-19): How to Play offers a choice, the tutorial or Talk the
 ## Talk (the words the game uses, with pictures), on a second page of the menu sheet.
@@ -526,6 +531,9 @@ func _button(parent: Node, label: String, node_name: String, width: float) -> Bu
 	return button
 
 func _start_session() -> void:
+	if not _shared_run.is_empty(): # W20-17: the same start again
+		_begin_attempt(1, {}, _shared_run)
+		return
 	if content.id == "tutorial": # Restart run within the tutorial starts it again
 		_begin_tutorial()
 		return
@@ -816,8 +824,9 @@ func _leave_run_for_data() -> void:
 func ask_leave_run(then: Callable = Callable()) -> void:
 	var saved: bool = content.id not in ["tutorial", "practice"]
 	var title := "Leave Puzzle?" if content.has("puzzle_record") else "Leave Practice?"
-	_ask("Leave This Run?" if saved else title,
-		"Your run is saved. Continue it from the Clubhouse." if saved else "Head back to the Clubhouse.",
+	var what := "Your run is saved. Continue it from the Clubhouse." if saved else "Head back to the Clubhouse."
+	if not _shared_run.is_empty(): what = "This shared seed ends here. Your own run and Career are as you left them."
+	_ask("Leave This Run?" if saved else title, what,
 		"Leave", func():
 			close_menu()
 			await exit_to_clubhouse()
@@ -837,6 +846,11 @@ func ask_restart_run() -> void:
 			var old: Dictionary = content.tour
 			exit_to_clubhouse()
 			_tour_begin(old.kit,old.opened),true)
+		return
+	if not _shared_run.is_empty():
+		_ask("Restart Run?", "Start again from the same seed.", "Restart", func():
+			close_menu()
+			_start_session(), true)
 		return
 	var puzzle := content.has("puzzle_record")
 	_ask("Restart Puzzle?" if puzzle else "Restart Run?",
@@ -949,6 +963,9 @@ func _build_club_menu() -> void:
 	# UI-13: the tutorial, any time; UI-24: beside Talk the Talk, on How to Play's page.
 	var how := _button(club_menu_list, "How to Play", "ClubHowToPlay", 320)
 	how.pressed.connect(show_how_to_play)
+	_button(club_menu_list, "Top 10" if Scores.available() else "Run Codes", "ClubScores", 320).pressed.connect(func():
+		club_menu.hide()
+		scores.open())
 	_button(club_menu_list, "Sound & Effects", "ClubSound", 320).pressed.connect(func():
 		club_menu.hide()
 		club_options.open("sound"))
@@ -971,11 +988,47 @@ func _build_club_menu() -> void:
 	club_options = ClubOptions.new()
 	club_options.settings = throw_settings
 	add_child(club_options)
+	scores = TopTen.new()
+	scores.settings = throw_settings
+	add_child(scores)
+	scores.try_requested.connect(_try_run)
+	scores.closed.connect(_scores_closed)
 	club_options.closed.connect(func(page: String):
 		if screen != "menu": return
 		club_menu.show()
 		if page == "sound": club_menu_list.get_node("ClubSound").grab_focus()
 		else: show_game_settings("ClubOptions"))
+
+## W20-17: back from the Top 10 to what it was opened over.
+func _scores_closed() -> void:
+	if screen == "menu":
+		club_menu.show()
+		club_menu_list.get_node("ClubScores").grab_focus()
+	elif lab != null:
+		lab.input_paused = false
+		var from: Control = lab.find_child("WorldTop10", true, false) if content.has("world") else lab.hud.scores_button
+		if from != null and is_instance_valid(from): from.grab_focus()
+
+## A League result's Run tile: the run's own code, and posting it. A shared seed's run and
+## the browser QA's cannot post.
+func _open_result_scores() -> void:
+	var entry := RunCode.completed(lab)
+	if entry.is_empty(): return
+	lab.input_paused = true
+	scores.open("league", entry, _shared_run.is_empty() and not WebQA.requested())
+
+func _open_world_scores() -> void:
+	lab.input_paused = true
+	scores.open("world", {"trace": lab.world.trace}, not WebQA.requested())
+
+## Try Seed: the start a code names, on a throwaway Career with nothing saved. The board's
+## League, the Career and the saved run are as they were when it ends.
+func _try_run(context: Dictionary) -> void:
+	if screen != "menu" or not RunCode.valid(context): return
+	if _return_league.is_empty(): _return_league = content.id
+	content = ContentSet.load_set(context.league)
+	club_menu.hide()
+	_begin_attempt(1, {}, context)
 
 ## W19-13h: the menu's Game Settings page: Throw Settings, Graphics, Manage Data
 ## (DATA-1's page) and About (ABOUT-1's); each returns here, and Back to the menu.
@@ -1466,7 +1519,8 @@ func new_run_seed() -> int:
 ## numbers the run from the Career). Restart Session begins
 ## attempt 1 again; Retry and New Attempt begin the next one.
 ## A saved payload resumes that attempt instead of starting fresh.
-func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
+## `shared`: a run code's start (W20-17), instead of the player's own.
+func _begin_attempt(attempt: int, saved: Dictionary = {}, shared: Dictionary = {}) -> void:
 	# W19-13f (Astra's PACK-B pilot): a Web export built with ROGUEWOOD_NEON_PACK=1 keeps
 	# Neon's room and rivals in their own pack, fetched, checked and mounted here.
 	if LeaguePacks.needed(content.id):
@@ -1482,12 +1536,15 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 			_show_menu()
 			return
 	_stop_clubhouse_music()
-	var run_seed := attempt
-	if not content.has("tour") and saved.is_empty() and random_runs and content.id not in ["campaign", "tutorial", "practice"]:
+	_shared_run = shared
+	var run_seed := int(shared.get("seed", attempt))
+	if not content.has("tour") and shared.is_empty() and saved.is_empty() and random_runs and content.id not in ["campaign", "tutorial", "practice"]:
 		attempt = int(career.get("attempts", 0)) + 1
 		run_seed = new_run_seed()
 	if content.id == "campaign": content = ContentSet.load_set("campaign", int(saved.get("seed", attempt)))
-	if saved.is_empty() and not content.has("tour"): # a tour leg brings its own kit
+	if not shared.is_empty():
+		content.kit = ContentSet.find_kit(shared.kit, content.id)
+	elif saved.is_empty() and not content.has("tour"): # a tour leg brings its own kit
 		content.kit = _chosen_kit()
 	elif not String(saved.get("kit_id", "")).is_empty():
 		# KIT-1: a resumed attempt keeps the kit it began with, from whichever League.
@@ -1535,6 +1592,12 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 		lab.settings.practice = false
 		lab.settings.equipment = "deck"
 		lab.tour_next.connect(_tour_leg, CONNECT_DEFERRED)
+	if not shared.is_empty():
+		lab.shared = shared
+		lab.settings.practice = false
+		lab.settings.equipment = "deck"
+		lab.career = CareerProfile.fresh()
+		lab.save_store = null
 	if content.id in ["tutorial", "practice"]:
 		# UI-13: a practice lane. A throwaway Career and no saves, so nothing counts;
 		# the same seed every time, so the cards and the first shop never change.
@@ -1544,19 +1607,23 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 		lab.equipment_seed = TUTORIAL_SEED
 		lab.restore_from = {}
 	lab.attempt_finished.connect(func(outcome): session.outcome = outcome)
-	lab.retry_requested.connect(func(): _begin_attempt(int(session.attempt) + 1), CONNECT_DEFERRED)
+	lab.retry_requested.connect(func(): _begin_attempt(int(session.attempt) + 1, {}, _shared_run), CONNECT_DEFERRED)
 	lab.next_puzzle_requested.connect(next_puzzle, CONNECT_DEFERRED) # owner's play notes, 2026-12-21
 	lab.menu_requested.connect(func(): exit_to_clubhouse(true), CONNECT_DEFERRED) # the result sheet (UI-46: it fades)
 	lab.frame_scored.connect(_on_frame_scored)
 	if lab.content.has("world"):
 		lab.world_again.connect(_restart_world, CONNECT_DEFERRED)
 		lab.world_left.connect(back_to_puzzle_select, CONNECT_DEFERRED)
+		lab.world_scores.connect(_open_world_scores)
 	elif lab.content.has("puzzle_record"):
 		lab.ready.connect(func(): lab.puzzle.solved.connect(record_puzzle_medal), CONNECT_ONE_SHOT) # W20-20
 	lab.money_changed.connect(func(money): session.money = money)
 	lab.chrome = [menu_button, retry_button]
 	add_child(lab)
 	move_child(lab, 0)
+	if content.id in ContentSet.LEAGUES and not content.has("tour"): # W20-17
+		lab.hud.scores_label = "Top 10" if Scores.available() else "Run Code"
+		lab.hud.scores_pressed.connect(_open_result_scores)
 	_menu_page = ""
 	lab.settings_panel.back.connect(_page_back.bind("throw"))
 	lab.motion.sound.back.connect(_page_back.bind("sound"))
@@ -1826,6 +1893,7 @@ func _curtain() -> void:
 ## PERF-9: `turned`, a turn of the League carousel on the board: the Career line and
 ## the board's records, the same for every League, are not built again.
 func _show_menu(turned: bool = false) -> void:
+	_shared_run = {}
 	if not _return_league.is_empty():
 		content = ContentSet.load_set(_return_league)
 		_return_league = ""

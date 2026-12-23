@@ -1,0 +1,142 @@
+// JW02 (W20-17): the Top 10 and run codes in a real browser, on the Web export that JW01
+// has just played (python3 tools/qa.py web). server/serve.mjs serves the game and a
+// private board, as the production host does: the board, Copy Code and Paste Code through
+// the browser's clipboard, a refused clipboard's text prompt, and Try Seed. Then the same
+// build under a github.io name, as the GitHub preview: run codes, and no board asked for.
+// Usage: node tests/web/scores_journey.mjs <build dir> <artifact dir>
+import { createRequire } from "node:module";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:https";
+import path from "node:path";
+import os from "node:os";
+import { scoreServer } from "../../server/serve.mjs";
+const { chromium } = createRequire(import.meta.url)("playwright");
+
+const [build, out] = process.argv.slice(2);
+mkdirSync(out, { recursive: true });
+const scratch = mkdtempSync(path.join(os.tmpdir(), "scores-"));
+const LEADER = "RW2-NEON-AFTERGLOW-123-3000000-B-ABCDEF1";
+const FRIEND = "RW2-FOUNDRY-FORGE-57063-0-3F-ABCDEF1";
+const server = scoreServer({ web: build, db: path.join(scratch, "scores.sqlite") });
+await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+const port = server.address().port;
+const local = `http://127.0.0.1:${port}`;
+const send = (url, entry) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry) }).then(reply => reply.status);
+const run = { version: "RW2", league: "neon", kit: "kit.afterglow", seed: 123, pool: "3000000", opens: "b", build: "abcdef1",
+  initials: "ABC", score: 199, matches: [[199, 200, 2]] };
+assert.equal(await send(local + "/api/scores", run), 200);
+
+// GitHub Pages is https, which Godot's Web build needs away from this machine: that name leads
+// here, to the same files, with a certificate made for this run.
+const pages = "https://preview.github.io";
+const [key, cert] = ["key.pem", "cert.pem"].map(name => path.join(scratch, name));
+execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=preview.github.io", "-keyout", key, "-out", cert], { stdio: "ignore" });
+const secure = createServer({ key: readFileSync(key), cert: readFileSync(cert) }, (request, response) => server.emit("request", request, response));
+await new Promise(resolve => secure.listen(0, "127.0.0.1", resolve));
+const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--proxy-server=direct://", "--ignore-certificate-errors",
+  `--host-resolver-rules=MAP preview.github.io:443 127.0.0.1:${secure.address().port}`] });
+
+// The game on `origin`, at the Clubhouse, with its status lines read as they come.
+async function play(origin, setUp = () => {}) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
+  await context.addInitScript(setUp);
+  const page = await context.newPage();
+  const game = { context, page, state: null, errors: [], asked: [] };
+  page.on("pageerror", error => game.errors.push(String(error)));
+  page.on("console", message => {
+    const text = message.text();
+    if (text.startsWith("ROGUEWOOD_WEB ")) game.state = JSON.parse(text.slice(14));
+    else if (/SCRIPT ERROR|^ERROR:/.test(text)) game.errors.push(text);
+  });
+  page.on("request", request => { if (request.url().includes("/api/scores")) game.asked.push(request.method() + " " + new URL(request.url()).pathname); });
+  game.until = async (test, label) => {
+    const deadline = Date.now() + 120000;
+    while (!game.state || !test(game.state)) {
+      if (game.errors.length || Date.now() > deadline) {
+        await page.screenshot({ path: path.join(out, "unexpected.png") });
+        throw new Error(`${label}: ${JSON.stringify({ errors: game.errors, top10: game.state?.top10, screen: game.state?.screen })}`);
+      }
+      await page.waitForTimeout(100);
+    }
+    console.log("PASS", label);
+  };
+  game.tap = async at => {
+    await page.waitForTimeout(400); // the sheet has settled where its state says
+    await page.touchscreen.tap(at[0], at[1]);
+  };
+  await page.goto(origin + "/index.html?qa=1");
+  await game.until(s => s.title.visible, "the title");
+  await game.tap(game.state.title.at);
+  await game.until(s => s.screen === "menu" && s.menu.visible && !s.title.visible, "the Clubhouse");
+  await game.tap(game.state.menu.at);
+  await game.until(s => s.top10.entry.visible, "the menu");
+  return game;
+}
+
+let failed = true;
+try {
+  const game = await play(local);
+  assert.equal(game.state.top10.entry.text, "Top 10");
+  await game.tap(game.state.top10.entry.at);
+  await game.until(s => s.top10.open && s.top10.rows === 1, "the board, from the game's own server");
+  await game.tap(game.state.top10.first);
+  await game.until(s => s.top10.code === LEADER, "the leader's code");
+  await game.page.screenshot({ path: path.join(out, "top10.png") });
+
+  await game.context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: local });
+  await game.tap(game.state.top10.copy.at);
+  await game.until(s => s.top10.note === "Code copied.", "Copy Code");
+  assert.equal(await game.page.evaluate(() => navigator.clipboard.readText()), LEADER);
+  await game.page.evaluate(text => navigator.clipboard.writeText(text), "  " + FRIEND.toLowerCase() + "\n");
+  await game.tap(game.state.top10.paste.at);
+  await game.until(s => s.top10.code === FRIEND, "Paste Code");
+
+  // A browser that refuses the clipboard asks in its own prompt.
+  await game.context.clearPermissions();
+  await game.page.evaluate(() => { navigator.clipboard.readText = () => Promise.reject(new Error("refused")); });
+  let prompts = 0;
+  game.page.on("dialog", dialog => { prompts++; dialog.accept(LEADER); });
+  await game.page.waitForTimeout(2200); // a second press within 2 s of a tap is the same one
+  await game.tap(game.state.top10.paste.at);
+  await game.until(s => s.top10.code === LEADER, "a refused paste, typed in the browser's prompt");
+  assert.equal(prompts, 1);
+
+  // Browser QA cannot post, so the page itself does: the server knows its own game's page.
+  assert.equal(await game.page.evaluate(`(${send})("/api/scores/world", { initials: "ZOE", trace: "1234567890908070605040302010000" })`), 200);
+  await game.tap(game.state.top10.world.at);
+  await game.until(s => s.top10.board === "world" && s.top10.rows === 1, "Around The World's board");
+  await game.tap(game.state.top10.leagues.at);
+  await game.until(s => s.top10.board === "league" && s.top10.rows === 1, "back to the Leagues");
+  await game.tap(game.state.top10.first);
+  await game.until(s => s.top10.code === LEADER, "chosen again");
+  await game.tap(game.state.top10.try.at);
+  await game.until(s => s.screen === "session" && s.state === "aim" && !s.loading.shown, "Try Seed starts the run");
+  assert.deepEqual(game.state.shared, { seed: 123, kit: "kit.afterglow", league: "neon" });
+  assert.equal(game.state.saved, false);
+  await game.page.screenshot({ path: path.join(out, "try_seed.png") });
+  assert.deepEqual(game.asked, ["GET /api/scores", "POST /api/scores/world", "GET /api/scores/world", "GET /api/scores"]);
+  await game.context.close();
+
+  // An older browser there: no clipboard API at all.
+  const preview = await play(pages, () => Object.defineProperty(Navigator.prototype, "clipboard", { value: undefined }));
+  assert.equal(preview.state.top10.entry.text, "Run Codes");
+  preview.page.on("dialog", dialog => dialog.accept(FRIEND));
+  await preview.tap(preview.state.top10.entry.at);
+  await preview.until(s => s.top10.open && !s.top10.world.visible, "run codes without a board");
+  await preview.tap(preview.state.top10.paste.at);
+  await preview.until(s => s.top10.code === FRIEND, "a code without the clipboard API");
+  await preview.page.waitForTimeout(2200);
+  await preview.tap(preview.state.top10.copy.at);
+  await preview.until(s => s.top10.note === "Code copied.", "copied the older way");
+  await preview.page.screenshot({ path: path.join(out, "run_codes.png") });
+  assert.deepEqual(preview.asked, []);
+  assert.deepEqual([...game.errors, ...preview.errors], []);
+  failed = false;
+} finally {
+  await browser.close();
+  for (const open of [secure, server]) await new Promise(resolve => { open.close(resolve); open.closeAllConnections(); });
+  rmSync(scratch, { recursive: true, force: true });
+}
+if (!failed) console.log("ROGUEWOOD_JW02_OK");

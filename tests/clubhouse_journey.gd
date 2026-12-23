@@ -85,7 +85,7 @@ func _ui12_menu() -> void:
 	# UI-15 (owner, 2026-11-18): the same menu as a match's, with Throw Settings and
 	# Sound & Effects as sibling pages whose Back returns here.
 	var entries: Array = scene.club_menu_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
-	_check(entries == ["How to Play", "Sound & Effects", "Game Settings", "Close"], "W19-13h: the Clubhouse menu's entries (%s)" % str(entries))
+	_check(entries == ["How to Play", "Run Codes", "Sound & Effects", "Game Settings", "Close"], "W19-13h: the Clubhouse menu's entries (%s)" % str(entries))
 	# W19-13h (owner, 2026-12-17): Throw Settings, Graphics, Manage Data and About on
 	# their own Game Settings page; each comes back to it, and its Back to the menu.
 	var settings: VBoxContainer = scene.club_settings_list
@@ -318,7 +318,7 @@ func _ui24_how_to_play() -> void:
 	_check(Glossary.validate(Glossary.data()).is_empty(), "the glossary is valid: %s" % str(Glossary.validate(Glossary.data())))
 	await _tap(scene.club_menu_button)
 	var entries: Array = scene.club_menu_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
-	_check(entries == ["How to Play", "Sound & Effects", "Game Settings", "Close"] and scene.club_menu_list.get_node("ClubHowToPlay").has_focus(),
+	_check(entries == ["How to Play", "Run Codes", "Sound & Effects", "Game Settings", "Close"] and scene.club_menu_list.get_node("ClubHowToPlay").has_focus(),
 		"the Clubhouse menu still leads with How to Play")
 	await _tap(scene.club_menu_list.get_node("ClubHowToPlay"))
 	var how: VBoxContainer = scene.club_how_list

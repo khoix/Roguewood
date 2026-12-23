@@ -13,6 +13,7 @@ signal intro_done
 signal endless_pressed
 signal retry_pressed
 signal menu_pressed
+signal scores_pressed
 
 
 const RivalLines = preload("res://src/presentation/rival_lines.gd")
@@ -38,6 +39,8 @@ var result_body: Label
 var endless_button: Button
 var retry_button: Button
 var menu_button: Button
+var scores_label := "" # W20-17: the Run tile as a button ("Top 10" or "Run Code"); the shell sets it for a League
+var scores_button: Button
 var result_portrait: Portrait
 var intro_reward: TextureRect
 var result_reward: TextureRect
@@ -818,6 +821,12 @@ func _build_sections(sections: Dictionary, won: bool) -> void:
 			tiles.add_child(details)
 			details.accessibility_name = "Total %s. Score breakdown" % stat[0]
 			details.pressed.connect(_show_breakdown.bind(recap, details))
+		elif stat[1] == "Run" and not scores_label.is_empty():
+			scores_button = _tile_button("Run %s" % stat[0], scores_label)
+			scores_button.name = "ResultScores"
+			scores_button.accessibility_name = "Run %s. %s" % [stat[0], scores_label]
+			scores_button.pressed.connect(func(): scores_pressed.emit())
+			tiles.add_child(scores_button)
 		else:
 			tiles.add_child(_tile(String(stat[0]), String(stat[1])))
 	# UI-40 (owner, 2026-11-23): what was kept and the goals are on the award page.

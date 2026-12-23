@@ -1,0 +1,418 @@
+extends ColorRect
+## W20-17: the Top 10 and run codes, one sheet for the Clubhouse's menu, a League's result
+## and Around The World's closed board (Astra's feature, rebuilt to the style rule).
+## Two boards behind tabs (score_service.gd): the best League runs, each a run code to
+## copy or try, and the shortest circuits. A finished run can be posted with three
+## initials on letter wheels. Where there is no server (the GitHub preview) only the codes
+## are here. Side by side in landscape, one column in portrait.
+signal try_requested(context: Dictionary)
+signal closed
+const RunCode = preload("res://src/rules/run_code.gd")
+const Scores = preload("res://src/platform/score_service.gd")
+const Clip = preload("res://src/platform/clip.gd")
+const Wheel = preload("res://src/presentation/letter_wheel.gd")
+const Sheet = preload("res://src/presentation/endless_board.gd")
+const Score = preload("res://src/presentation/score_panel.gd")
+const Club = preload("res://src/clubhouse/clubhouse.gd")
+const ClubArt = preload("res://src/clubhouse/clubhouse_art.gd")
+const Art = preload("res://src/presentation/item_assets.gd")
+const Sets = preload("res://src/rules/content_set.gd")
+const Ui = preload("res://src/presentation/house_ui_theme.gd")
+const ROW := 48.0
+const OFFLINE := "The board is out of reach."
+const POSTING := {"league": "Posting shows everyone your initials, score and run.", "world": "Posting shows everyone your initials and throws."}
+var settings := {} # the shell's throw settings: the last initials are kept in them
+var scores: Scores
+var clip: Clip
+var card: PanelContainer
+var title: Label
+var tabs := {} # board -> its tab
+var rows: VBoxContainer
+var scroll: ScrollContainer
+var score_plate: Label
+var wheels: Array = []
+var post_button: Button
+var note: Label
+var code_text: Label
+var paste_button: Button
+var copy_button: Button
+var try_button: Button
+var close_button: Button
+var board := "league"
+var _entry := {} # the finished run or circuit it was opened from
+var _can_post := false
+var _posted := false
+var _context := {} # the start on the ticket
+var _head: BoxContainer
+var _columns: BoxContainer
+var _tab_track: Control
+var _board_box: Control
+var _post_box: Control
+var _score_caption: Label
+var _ticket: PanelContainer
+var _ticket_head: HBoxContainer
+var _ticket_icon: TextureRect
+var _ticket_kit: Label
+var _ticket_seed: Label
+var _ticket_hint: Label
+var _actions: Control
+var _last_focus: Control
+
+func _ready() -> void:
+	name = "TopTen"
+	color = Ui.SCRIM
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	scores = Scores.new()
+	add_child(scores)
+	scores.answered.connect(_answered)
+	clip = Clip.new()
+	add_child(clip)
+	clip.copied.connect(func(done): _say("Code copied." if done else "This device refused the copy."))
+	clip.pasted.connect(_pasted)
+	card = PanelContainer.new()
+	add_child(card)
+	var body := _box(card, true, 8)
+	_head = _box(body, true, 8)
+	var heading := Sheet.strip(_head)
+	heading.alignment = BoxContainer.ALIGNMENT_CENTER
+	Sheet.icon(heading, Sheet.TARGET, 32)
+	title = Sheet.ink(heading, "Top 10", 29, Ui.BRASS, false)
+	_tab_track = PanelContainer.new()
+	_tab_track.name = "ScoreTabs"
+	var track := ClubArt.panel_style(Color("0b1519"), Color("2f474f"), 1)
+	track.set_corner_radius_all(10)
+	track.set_content_margin_all(4)
+	_tab_track.add_theme_stylebox_override("panel", track)
+	_tab_track.size_flags_horizontal = SIZE_EXPAND_FILL
+	_head.add_child(_tab_track)
+	var tab_row := Sheet.strip(_tab_track)
+	var group := ButtonGroup.new()
+	for tab in [["league", "Leagues"], ["world", "Around The World"]]:
+		var button := _button(tab_row, tab[1], "Tab_" + tab[0], _show_board.bind(tab[0]))
+		button.toggle_mode = true
+		button.button_group = group
+		Club.segment_style(button)
+		button.custom_minimum_size.y = 46
+		tabs[tab[0]] = button
+	_columns = _box(body, true, 8)
+	_columns.size_flags_vertical = SIZE_EXPAND_FILL
+	_board_box = PanelContainer.new()
+	_board_box.add_theme_stylebox_override("panel", Score.inset_style(8))
+	_board_box.size_flags_vertical = SIZE_EXPAND_FILL
+	_board_box.size_flags_horizontal = SIZE_EXPAND_FILL
+	_board_box.size_flags_stretch_ratio = 1.15
+	_columns.add_child(_board_box)
+	scroll = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	_board_box.add_child(scroll)
+	rows = VBoxContainer.new()
+	rows.size_flags_horizontal = SIZE_EXPAND_FILL
+	rows.size_flags_vertical = SIZE_EXPAND_FILL # a tall phone's ten places share the height
+	rows.add_theme_constant_override("separation", 4)
+	scroll.add_child(rows)
+	var side := _box(_columns, true, 8)
+	side.size_flags_horizontal = SIZE_EXPAND_FILL
+	_build_post(side)
+	note = Sheet.ink(side, "", 18, Ui.SEA_GLASS)
+	note.name = "ScoresNote"
+	note.custom_minimum_size.y = 26
+	_build_ticket(side)
+	var gap := Control.new() # in landscape the buttons sit at the foot of the sheet
+	gap.size_flags_vertical = SIZE_EXPAND_FILL
+	side.add_child(gap)
+	_actions = _box(side, false, 8)
+	paste_button = _button(_actions, "Paste Code", "PasteCode", clip.paste)
+	copy_button = _button(_actions, "Copy Code", "CopyCode", clip.copy)
+	try_button = _button(_actions, "Try Seed", "TrySeed", _try)
+	clip.copy_button = copy_button
+	clip.paste_button = paste_button
+	close_button = _button(side, "Back", "ScoresBack", close)
+	resized.connect(_place)
+	card.minimum_size_changed.connect(_place)
+	get_viewport().gui_focus_changed.connect(_keep_focus)
+	hide()
+
+func _box(parent: Node, vertical: bool, gap: int) -> BoxContainer:
+	var box := BoxContainer.new()
+	box.vertical = vertical
+	box.add_theme_constant_override("separation", gap)
+	parent.add_child(box)
+	return box
+
+func _button(parent: Node, text: String, node_name: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.name = node_name
+	button.text = text
+	button.size_flags_horizontal = SIZE_EXPAND_FILL
+	button.custom_minimum_size.y = 54
+	button.add_theme_font_size_override("font_size", 19)
+	button.pressed.connect(action)
+	parent.add_child(button)
+	return button
+
+func _build_post(parent: Node) -> void:
+	_post_box = PanelContainer.new()
+	_post_box.name = "PostScore"
+	_post_box.add_theme_stylebox_override("panel", Score.inset_style(8))
+	parent.add_child(_post_box)
+	var row := Sheet.strip(_post_box)
+	row.add_theme_constant_override("separation", 8)
+	var mine := _box(row, true, 4)
+	mine.alignment = BoxContainer.ALIGNMENT_CENTER
+	mine.size_flags_horizontal = SIZE_EXPAND_FILL
+	_score_caption = Sheet.ink(mine, "", 16, Ui.SEA_GLASS, false)
+	Sheet.plate(mine, "0")
+	score_plate = mine.get_child(1).get_child(0)
+	for i in 3:
+		var wheel := Wheel.new()
+		wheel.name = "Initial%d" % (i + 1)
+		row.add_child(wheel)
+		wheels.append(wheel)
+		wheel.changed.connect(func():
+			if _can_post and not _posted and not post_button.disabled: _say(POSTING[board])) # a refusal was for the old ones
+		wheel.typed_letter.connect(func(): (wheels[i + 1] if i < 2 else post_button).grab_focus())
+	post_button = _button(row, "Post Score", "PostButton", _post)
+	post_button.size_flags_vertical = SIZE_SHRINK_CENTER
+
+## The run on a paper slip: its League, kit and seed in words, the code under them.
+func _build_ticket(parent: Node) -> void:
+	_ticket = PanelContainer.new()
+	_ticket.name = "RunTicket"
+	_ticket.add_theme_stylebox_override("panel", Ui.frame("slip", 14, 10))
+	parent.add_child(_ticket)
+	var stack := _box(_ticket, true, 4)
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	_ticket_hint = Sheet.ink(stack, "", 18, Ui.INK)
+	_ticket_head = Sheet.strip(stack)
+	_ticket_head.add_theme_constant_override("separation", 10)
+	Sheet.icon(_ticket_head, Sheet.TARGET, 48)
+	_ticket_icon = _ticket_head.get_child(0)
+	var words := _box(_ticket_head, true, 0)
+	words.size_flags_horizontal = SIZE_EXPAND_FILL
+	_ticket_kit = Sheet.ink(words, "", 20, Ui.INK)
+	_ticket_seed = Sheet.ink(words, "", 18, Color(Ui.INK, 0.8))
+	for label in [_ticket_kit, _ticket_seed]: label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	code_text = Sheet.ink(stack, "", 15, Color(Ui.INK, 0.8))
+	code_text.name = "RunCode"
+	code_text.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+
+## Opens on `on` ("league" or "world"). `entry`: the finished run (RunCode.completed) or
+## circuit ({trace}) it is opened from, {} from the Clubhouse; can_post: it may be posted.
+func open(on: String = "league", entry: Dictionary = {}, can_post := false) -> void:
+	var online := Scores.available()
+	_entry = entry
+	_posted = false
+	_can_post = can_post and online and not entry.is_empty()
+	_context = {}
+	theme = Ui.build()
+	card.add_theme_stylebox_override("panel", Ui.frame("panel", 18, 14))
+	_ticket.add_theme_stylebox_override("panel", Ui.frame("slip", 14, 10))
+	title.text = ("Top 10" if entry.is_empty() or on == "league" else "Around The World") if online else "Run Codes"
+	_tab_track.visible = online and entry.is_empty()
+	_board_box.visible = online
+	_post_box.visible = _can_post
+	if _can_post:
+		_score_caption.text = "Your Throws" if on == "world" else "Your Score"
+		score_plate.text = str(entry.trace.length() if on == "world" else int(entry.score))
+		var kept := str(settings.get("initials", ""))
+		if kept.length() != 3 or not RunCode.chars(kept, RunCode.LETTERS): kept = "AAA"
+		for i in 3:
+			wheels[i].reduced = bool(settings.get("reduced_motion", false))
+			wheels[i].letter = kept[i]
+			wheels[i].turn(0)
+	move_to_front()
+	show()
+	tabs[on].set_pressed_no_signal(true)
+	_show_board(on)
+	_place()
+	(wheels[0] if _can_post else (close_button if online else paste_button)).grab_focus()
+
+func _show_board(on: String) -> void:
+	board = on
+	var codes := on == "league"
+	_ticket.visible = codes
+	copy_button.visible = codes
+	paste_button.visible = codes and _entry.is_empty()
+	try_button.visible = codes and _entry.is_empty()
+	if codes: _put_on_ticket(_entry if not _entry.is_empty() else {})
+	_fill([])
+	if not Scores.available():
+		_say("")
+		return
+	_say("Checking the board…")
+	scores.fetch(board)
+
+func close() -> void:
+	scores.cancel()
+	hide()
+	closed.emit()
+
+func _say(text: String) -> void:
+	note.text = text
+
+func initials() -> String:
+	return "".join(wheels.map(func(wheel): return wheel.letter))
+
+func row_buttons() -> Array:
+	return rows.get_children().filter(func(row): return row is Button and not row.is_queued_for_deletion())
+
+## The start on the ticket, or the ticket's own words when there is none.
+func _put_on_ticket(context: Dictionary) -> void:
+	_context = context
+	var blank := context.is_empty()
+	copy_button.disabled = blank
+	try_button.disabled = blank
+	_ticket_head.visible = not blank
+	code_text.visible = not blank
+	_ticket_hint.visible = blank
+	_ticket_hint.text = "Choose a run, or paste a code a friend sent you." if Scores.available() else "Paste a code a friend sent you to play the same start: League, kit, cards and shop."
+	code_text.text = "" if blank else RunCode.format_code(context)
+	clip.text = code_text.text
+	if blank: return
+	var kit := Sets.find_kit(context.kit, context.league)
+	_ticket_icon.texture = Art.slot(context.kit, "icon")
+	_ticket_icon.visible = _ticket_icon.texture != null
+	_ticket_kit.text = "%s League · %s" % [String(context.league).capitalize(), kit.get("name", "")]
+	_ticket_seed.text = "Seed %d" % int(context.seed)
+
+func _build_note(context: Dictionary) -> String:
+	return "" if RunCode.same_build(context) else "Made on another version: some cards may differ."
+
+func _pasted(text: String) -> void:
+	if not visible or not paste_button.visible: return
+	var found := RunCode.parse(text)
+	_put_on_ticket(found)
+	if not found.is_empty(): _say(_build_note(found))
+	else: _say("Copy a run code first, then paste it here." if text.strip_edges().is_empty() else RunCode.problem(text))
+
+func _try() -> void:
+	if _context.is_empty() or not _entry.is_empty(): return
+	var context := _context
+	close()
+	try_requested.emit(context)
+
+func _post() -> void:
+	if not _can_post or _posted: return
+	settings["initials"] = initials()
+	post_button.disabled = true
+	_say("Posting…")
+	scores.post(board, _posting(), initials())
+
+func _posting() -> Dictionary:
+	return {"trace": _entry.trace} if board == "world" else _entry
+
+func _answered(answer: Dictionary) -> void:
+	if not visible or answer.board != board: return
+	post_button.disabled = _posted
+	if answer.state != "ok":
+		var refused: String = {"blocked": "Choose different initials.", "busy": "Too many posts right now. Try again in a minute."}.get(answer.state, "")
+		if refused.is_empty(): refused = "The board did not confirm your score. Try again." if answer.posted else OFFLINE + (" Run codes still work." if board == "league" else "")
+		_say(refused)
+		return
+	_fill(answer.rows, int(answer.rank))
+	if answer.posted:
+		_posted = true
+		post_button.disabled = true
+		_say("You placed number %d." % answer.rank if answer.rank > 0 else "Posted. The Top 10 is still ahead of you.")
+	elif _can_post: _say(POSTING[board])
+	elif answer.rows.is_empty(): _say("Every place is open.")
+	else: _say("Highest scores, all time." if board == "league" else "Fewest throws, all time.")
+
+## Ten places: a row for each run, and the open ones named so.
+func _fill(found: Array, mine := 0) -> void:
+	for child in rows.get_children():
+		rows.remove_child(child)
+		child.queue_free()
+	scroll.scroll_vertical = 0
+	var by_place := {}
+	for row in found: by_place[int(row.place)] = row
+	for place in range(1, Scores.PLACES + 1):
+		if by_place.has(place): _add_row(place, by_place[place], place == mine)
+		else: _add_open(place)
+	for row in rows.get_children(): row.size_flags_vertical = SIZE_EXPAND_FILL
+	if mine > 0 and by_place.has(mine): scroll.ensure_control_visible.call_deferred(rows.get_child(mine - 1))
+
+func _row_style(fill: Color, edge: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = edge
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 6
+	style.content_margin_right = 10
+	return style
+
+func _add_open(place: int) -> void:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size.y = ROW
+	panel.add_theme_stylebox_override("panel", _row_style(Color(1, 1, 1, 0.02), Color(Ui.IVORY, 0.08)))
+	rows.add_child(panel)
+	var line := Sheet.strip(panel)
+	_place_label(line, place, Color(Ui.IVORY, 0.35))
+	Sheet.ink(line, "Open", 17, Color(Ui.IVORY, 0.35), false)
+
+func _place_label(line: Control, place: int, ink: Color) -> void:
+	var label := Sheet.ink(line, str(place), 22, ink, false)
+	label.custom_minimum_size.x = 34
+
+func _add_row(place: int, row: Dictionary, mine: bool) -> void:
+	var league := board == "league"
+	var button := Button.new()
+	button.name = "Place%d" % place
+	button.custom_minimum_size.y = ROW
+	button.accessibility_name = "Place %d. %s. %d points. %s League. Seed %d." % [place, row.initials, int(row.score), String(row.league).capitalize(), int(row.seed)] if league \
+		else "Place %d. %s. %d throws." % [place, row.initials, int(row.throws)]
+	var fill := Color("244047") if mine else Color("16242b")
+	button.add_theme_stylebox_override("normal", _row_style(fill, Ui.BRASS if mine else Color("2f474f")))
+	button.add_theme_stylebox_override("hover", _row_style(Color("1d3038"), Color(Ui.BRASS, 0.55)))
+	for key in ["pressed", "hover_pressed"]: button.add_theme_stylebox_override(key, _row_style(Color("244047"), Ui.BRASS))
+	if league and _entry.is_empty():
+		button.toggle_mode = true
+		button.button_group = rows.get_meta("group") if rows.has_meta("group") and place > 1 else _new_group()
+		button.pressed.connect(func():
+			_put_on_ticket(row)
+			_say(_build_note(row)))
+	else: # nothing to choose: a circuit has no code, and a result keeps its own
+		button.focus_mode = FOCUS_NONE
+		button.mouse_filter = MOUSE_FILTER_PASS
+	rows.add_child(button)
+	var line := Sheet.strip(button)
+	line.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	line.offset_left = 6
+	line.offset_right = -10
+	line.add_theme_constant_override("separation", 10)
+	_place_label(line, place, Ui.BRASS if place <= 3 else Ui.SEA_GLASS)
+	Sheet.ink(line, row.initials, 24, Ui.IVORY, false).custom_minimum_size.x = 54
+	if league: Sheet.league_pill(line, row.league)
+	line.add_spacer(false)
+	Sheet.ink(line, str(int(row.score)) if league else "%d throws" % int(row.throws), 22, Ui.BRASS, false)
+	for part in line.find_children("*", "Control", true, false) + [line]: part.mouse_filter = MOUSE_FILTER_IGNORE
+
+func _new_group() -> ButtonGroup:
+	var group := ButtonGroup.new()
+	rows.set_meta("group", group)
+	return group
+
+func _place() -> void:
+	if not visible: return
+	var wide := size.x > size.y
+	_head.vertical = not wide
+	_columns.vertical = not wide or not _board_box.visible
+	var room := size - Vector2(16, 20)
+	var width := minf(room.x, (1140.0 if _board_box.visible else 560.0) if wide else 620.0)
+	var least := card.get_combined_minimum_size()
+	card.size = Vector2(width, room.y if _board_box.visible else minf(room.y, least.y))
+	card.position = ((size - card.size) / 2.0).round()
+
+## The sheet keeps the focus while it is open.
+func _keep_focus(control: Control) -> void:
+	if not visible: return
+	if is_ancestor_of(control): _last_focus = control
+	elif _last_focus != null and is_instance_valid(_last_focus) and _last_focus.is_visible_in_tree(): _last_focus.grab_focus.call_deferred()
+	else: close_button.grab_focus.call_deferred()
+
+func _input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		close()
+		get_viewport().set_input_as_handled()
