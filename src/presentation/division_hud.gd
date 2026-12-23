@@ -39,7 +39,7 @@ var result_body: Label
 var endless_button: Button
 var retry_button: Button
 var menu_button: Button
-var scores_label := "" # W20-17: the Run tile as a button ("Top 10" or "Run Code"); the shell sets it for a League
+var scores_label := "" # W20-17: the Run tile as a button ("Run Code"); the shell sets it for a League
 var scores_button: Button
 var result_portrait: Portrait
 var intro_reward: TextureRect

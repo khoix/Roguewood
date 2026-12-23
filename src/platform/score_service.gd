@@ -1,7 +1,8 @@
 extends Node
 ## W20-17: the game's side of the two shared boards (server/README.md): "league", the ten
 ## best League runs, and "world", the ten shortest Around The World circuits. A board is
-## asked for only when a player opens it, and a score is sent only when they press Post.
+## asked for only when a player opens it, or finishes a run or circuit that can be posted;
+## a score is sent only when they press Post.
 signal answered(answer: Dictionary) ## as `read`, with `board` and `posted`
 const RunCode = preload("res://src/rules/run_code.gd")
 const PATHS := {"league": "", "world": "/world"}
@@ -24,9 +25,9 @@ static func available() -> bool:
 
 ## An answer as {state: "ok", "blocked", "busy" or "offline", rows, rank}. A row keeps its
 ## `place`; one this build cannot read is left out. rank: a post's place, 0 outside the
-## ten, -1 when nothing was posted.
+## ten, -1 when nothing was posted. taken: the places held, unread rows too.
 static func read(board: String, result: int, code: int, body: PackedByteArray) -> Dictionary:
-	var answer := {"state": "offline", "rows": [], "rank": -1}
+	var answer := {"state": "offline", "rows": [], "rank": -1, "taken": 0}
 	if result != HTTPRequest.RESULT_SUCCESS: return answer
 	if code == 422: return answer.merged({"state": "blocked"}, true)
 	if code == 429: return answer.merged({"state": "busy"}, true)
@@ -38,11 +39,20 @@ static func read(board: String, result: int, code: int, body: PackedByteArray) -
 		if typeof(rank) not in [TYPE_INT, TYPE_FLOAT] or rank < 0 or rank > PLACES or int(rank) != rank: return answer
 		answer.rank = int(rank)
 	var rows: Array = json.data.scores.slice(0, PLACES)
+	answer.taken = rows.size()
 	for i in rows.size():
 		if RunCode.valid_row(rows[i]) if board == "league" else valid_circuit(rows[i]):
 			answer.rows.append(rows[i].merged({"place": i + 1}))
 	answer.state = "ok"
 	return answer
+
+## TOP10-PROMPT: the place a run's score, or a circuit's throws, would take on an
+## `answered` board, 0 when it would not be kept. A tie is the earlier run's.
+static func place_for(answer: Dictionary, score: int) -> int:
+	if answer.get("state", "") != "ok" or score < 1: return 0
+	for row in answer.rows:
+		if score < int(row.throws) if answer.get("board", "") == "world" else score > int(row.score): return int(row.place)
+	return answer.taken + 1 if answer.taken < PLACES else 0
 
 static func valid_circuit(row: Variant) -> bool:
 	return row is Dictionary and row.get("initials") is String and row.initials.length() == 3 and RunCode.chars(row.initials, RunCode.LETTERS) \
@@ -56,6 +66,9 @@ func fetch(board: String) -> void:
 
 func post(board: String, entry: Dictionary, initials: String) -> void:
 	_send(board, body(entry, initials))
+
+func waiting() -> bool:
+	return _request != null
 
 func cancel() -> void:
 	if _request == null: return

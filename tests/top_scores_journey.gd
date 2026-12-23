@@ -4,9 +4,13 @@ extends "res://tests/slice_journey.gd"
 ##   a House run is saved, then the Clubhouse's Top 10 shows ten runs; the leader's code
 ##   is chosen, copied and tried: a Neon run with its kit, seed, unlocks and open Leagues,
 ##   which restarts to the same hand and leaves no mark on the Career or the saved run;
-##   the House run goes on, is lost through real throws, and posts with letter-wheel
-##   initials (refused ones first); a circuit is closed and posted to the other board.
-## Stage 2, with no server (the GitHub preview): Run Codes, paste and Try Seed only.
+##   the House run goes on and is lost through real throws; its end asks for initials by
+##   itself, after League's End and the awards (TOP10-PROMPT; refused ones first); the next
+##   run's is skipped on the way to a third, whose empty score asks for nothing; a circuit
+##   is closed and its own end asks the same.
+## Stage 2, with no server (the GitHub preview): Run Codes, paste and Try Seed only, and a
+##   run that ends without a prompt.
+## Stage 3, with a server that does not answer: a run ends without a prompt or a wait.
 const LANDSCAPE := Vector2i(800, 450)
 const PHONE := Vector2i(390, 844)
 const RunCode = preload("res://src/rules/run_code.gd")
@@ -33,8 +37,9 @@ func _run() -> void:
 		if failures.is_empty(): await _post_result()
 		if failures.is_empty(): await _post_circuit()
 	else:
-		await _codes_only()
-	if failures.is_empty(): print("ROGUEWOOD_JTOP10_OK" if stage == 2 else "ROGUEWOOD_JTOP10_STAGE1_OK")
+		if stage == 2: await _codes_only()
+		if failures.is_empty(): await _no_prompt()
+	if failures.is_empty(): print("ROGUEWOOD_JTOP10_STAGE%d_OK" % stage)
 	quit(0 if failures.is_empty() else 1)
 
 func _enter_lane() -> void:
@@ -61,6 +66,31 @@ func _snap(label: String) -> void:
 			_check(root.get_texture().get_image().save_png(artifact_dir.path_join("%s_%s.png" % [label, view[1]])) == OK, "save " + label)
 	root.size = PORTRAIT
 	for i in 8: await process_frame
+
+## Owner, 2026-12-23, the posted board in landscape: "Split the top 10 into two 5 row
+## columns. Put your score details under that, vertically centered between the top 10 and
+## buttons. Also horizontally center all three sections."
+func _placed_in_landscape(label: String) -> void:
+	var sheet: Control = scene.scores
+	root.size = LANDSCAPE
+	for i in 8: await process_frame
+	var places: Array = range(1, 11).map(func(place): return sheet.rows.get_children().filter(func(row): return row.get_meta("place") == place)[0].get_global_rect())
+	for i in 5:
+		_check(places[i].position.x == places[0].position.x and places[i + 5].position.x == places[5].position.x and places[i].position.y == places[i + 5].position.y, "%s: places %d and %d are level, in two columns" % [label, i + 1, i + 6])
+		if i > 0: _check(places[i].position.y > places[i - 1].position.y, "%s: place %d is under place %d" % [label, i + 1, i])
+	_check(places[5].position.x >= places[0].end.x, "%s: six to ten are the second column" % label)
+	var board: Rect2 = sheet._board_box.get_global_rect()
+	_check(places.all(func(row): return board.encloses(row)), "%s: all ten show without scrolling" % label)
+	var details: Rect2 = sheet._post_box.get_global_rect().merge(sheet.note.get_global_rect())
+	var button: Rect2 = sheet.close_button.get_global_rect()
+	var above := details.position.y - board.end.y
+	var below := button.position.y - details.end.y
+	_check(above > 0.0 and absf(above - below) <= 1.0, "%s: the score sits midway between the board and the button (%s, %s)" % [label, above, below])
+	for part in [board, details, button]:
+		_check(absf(part.get_center().x - sheet.card.get_global_rect().get_center().x) <= 1.0, "%s: every section is centred" % label)
+	root.size = PORTRAIT
+	for i in 8: await process_frame
+	_check(sheet.rows.columns == 1 and sheet.row_buttons().map(func(row): return row.get_meta("place")) == range(1, sheet.row_buttons().size() + 1), "%s: one column again in portrait" % label)
 
 func _saves() -> Array:
 	return ["attempt", "career"].map(func(kind): return FileAccess.get_sha256(scene.store.path(kind)))
@@ -108,19 +138,45 @@ func _try_leader() -> void:
 	_check(NOTHING_NEW in sections.notes and sections.rivals.is_empty() and not lab.awards_pending(), "the result promises nothing (%s)" % str(sections.notes))
 	_check(lab.career.totals.is_empty() and lab.career.unlocked.is_empty(), "its frames count toward no goal, even on its own Career (%s)" % str(lab.career.totals))
 	await _capture("seed_run_result")
-	await _focus_accept(lab.hud.scores_button)
-	await _wait_for(func(): return scene.scores.row_buttons().size() == 10, "the board from a seed run", ROLL_FRAMES)
-	_check(not scene.scores.post_button.is_visible_in_tree() and scene.scores.code_text.text.begins_with("RW2-NEON-AFTERGLOW-123-3000000-B-"), "a seed run cannot post, its code can be copied")
-	await _action("ui_cancel")
+	await _run_code_tile("RW2-NEON-AFTERGLOW-123-3000000-B-")
 	await _focus_accept(lab.hud.menu_button)
-	await _wait_for(func(): return scene.screen == "menu" and scene.continue_button.visible, "back at the saved run", 600)
+	await _to_clubhouse_unasked("a seed run")
+	_check(scene.continue_button.visible, "back at the saved run")
 	_check(scene.content.id == "house" and scene.career == career and _saves() == before, "no change to the League, the Career or either file")
 
-## Two open frames: the opener is lost with a small score.
-func _lose() -> void:
+## The result's Run tile shows the run's code, and nothing to post or hunt for.
+func _run_code_tile(code: String) -> void:
+	_check(lab.hud.scores_button.accessibility_name.ends_with("Run Code"), "the tile is named for the code (%s)" % lab.hud.scores_button.accessibility_name)
+	await _focus_accept(lab.hud.scores_button)
+	var sheet: Control = scene.scores
+	_check(sheet.visible and sheet.title.text == "Run Code" and sheet.code_text.text.begins_with(code), "the run's own code (%s)" % sheet.code_text.text)
+	_check(not sheet.post_button.is_visible_in_tree() and not sheet.scroll.is_visible_in_tree() and not sheet.try_button.is_visible_in_tree() and not sheet.paste_button.is_visible_in_tree(), "only the code, to copy")
+	await _action("ui_cancel")
+	_check(not sheet.visible and lab.hud.result.visible and lab.hud.scores_button.has_focus(), "Back returns to the result")
+
+## From a result to the Clubhouse, with no prompt on the way.
+func _to_clubhouse_unasked(what: String) -> void:
+	var asked := [false]
+	var watch := func(): if scene.scores.visible: asked[0] = true
+	process_frame.connect(watch)
+	await _wait_for(func(): return scene.screen == "menu", "the Clubhouse after " + what, 600)
+	process_frame.disconnect(watch)
+	_check(not asked[0], "%s asks for no initials" % what)
+
+func _no_prompt() -> void:
+	await _focus_accept(scene.enter)
+	await _enter_lane()
+	await _lose()
+	_check(lab.total_score > 1, "a score worth posting")
+	await _focus_accept(lab.hud.menu_button)
+	await _through_awards()
+	await _to_clubhouse_unasked("a run with no board")
+
+## Two open frames: the opener is lost with a small score, or none.
+func _lose(pins := true) -> void:
 	if not lab.settings_panel.assist.button_pressed: await _toggle_assist()
 	for frame in 2:
-		await _throw(LEAVE if frame == 0 else GUTTER)
+		await _throw(LEAVE if frame == 0 and pins else GUTTER)
 		await _throw(GUTTER)
 		await _scored()
 		await _focus_accept(lab.next_rack)
@@ -133,16 +189,24 @@ func _post_result() -> void:
 	await _lose()
 	_check(lab.division.outcome == "lost" and lab.total_score > 1, "a real, small score")
 	await _capture("result")
-	await _focus_accept(lab.hud.scores_button)
+	for i in 30: await process_frame
 	var sheet: Control = scene.scores
-	if not await _wait_for(func(): return sheet.visible and sheet.row_buttons().size() == 10, "the board from the result", ROLL_FRAMES): return
-	_check(sheet.code_text.text.begins_with("RW2-HOUSE-HOUSE-1-0-7-"), "the run has its own code (%s)" % sheet.code_text.text)
-	_check(not sheet.try_button.is_visible_in_tree() and not sheet.paste_button.is_visible_in_tree() and sheet.score_plate.text == str(lab.total_score), "a result shows its score, not another run's buttons")
+	_check(not sheet.visible and lab.hud.result.visible, "League's End comes first")
+	await _run_code_tile("RW2-HOUSE-HOUSE-1-0-7-")
+	# TOP10-PROMPT (owner, 2026-12-23): "just prompt them at the end of their run after the
+	# League's end screen, and after the award screen if it triggers, to input their score."
+	_check(not lab.awards_pending(), "this run has no awards to show")
+	await _focus_accept(lab.hud.menu_button)
+	if not await _wait_for(func(): return sheet.visible, "the prompt after League's End", ROLL_FRAMES): return
+	_check(scene.screen == "session" and not scene.transition_playing(), "the prompt comes before the fade")
+	_check(sheet.title.text == "You Made The Top 10!" and sheet.score_plate.text == str(lab.total_score) and sheet.place_text.text == "Number 7 On The Board", "says the score and its place (%s, %s, %s)" % [sheet.title.text, sheet.score_plate.text, sheet.place_text.text])
+	_check(sheet.wheels[0].has_focus() and sheet.post_button.is_visible_in_tree() and sheet.close_button.text == "Skip", "initials, Post Score and Skip")
+	_check(not sheet.scroll.is_visible_in_tree() and not sheet.code_text.is_visible_in_tree() and not sheet.copy_button.is_visible_in_tree(), "nothing else to look at")
 	for ch in "xxx": await _key(ch)
 	_check(sheet.initials() == "XXX", "typed initials turn the wheels (%s)" % sheet.initials())
 	await _tap(sheet.post_button)
 	if not await _wait_for(func(): return sheet.note.text == "Choose different initials.", "blocked initials", ROLL_FRAMES): return
-	_check(not sheet.post_button.disabled and sheet.row_buttons().size() == 10, "the player can choose again")
+	_check(not sheet.post_button.disabled and not sheet.scroll.is_visible_in_tree(), "the player can choose again")
 	# A finger: a tap at the drum's foot turns it on by one; a drag turns it back.
 	await _touch_at(sheet.wheels[0], Vector2(0.5, 0.9))
 	_check(sheet.initials() == "YXX", "a tap below the letter brings the next (%s)" % sheet.initials())
@@ -151,20 +215,57 @@ func _post_result() -> void:
 	_check(sheet.initials() == "XXX", "a tap above it brings the last (%s)" % sheet.initials())
 	sheet.wheels[0].grab_focus()
 	for ch in "ace": await _key(ch)
-	await _snap("post")
+	await _snap("prompt")
 	await _tap(sheet.post_button)
 	if not await _wait_for(func(): return sheet.note.text.begins_with("You placed"), "the server places it", ROLL_FRAMES): return
 	var mine: Array = sheet.row_buttons().filter(func(row): return row.accessibility_name.contains("ACE"))
 	_check(mine.size() == 1 and mine[0].accessibility_name.contains(". %d points." % lab.total_score), "one row holds the real result")
-	_check(sheet.post_button.disabled and sheet.note.text == "You placed number %d." % (sheet.row_buttons().find(mine[0]) + 1), "posted once (%s)" % sheet.note.text)
+	_check(not sheet.post_button.is_visible_in_tree() and sheet.close_button.text == "Continue" and sheet.close_button.has_focus() and sheet.title.text == "Top 10", "the board, and one way on")
+	_check(sheet.scroll.get_global_rect().encloses(mine[0].get_global_rect()), "the board shows the player's own row")
+	_check(sheet.note.text == "You placed number %d." % (sheet.row_buttons().find(mine[0]) + 1), "posted once (%s)" % sheet.note.text)
 	_check(scene.throw_settings.get("initials") == "ACE", "the initials are kept for next time")
 	await _snap("posted")
+	await _placed_in_landscape("posted")
 	print("JTOP10 ACE score=%d code=%s note=%s" % [lab.total_score, sheet.code_text.text, sheet.note.text])
+	await _focus_accept(sheet.close_button)
+	_check(not sheet.visible, "Continue goes on")
+	await _to_clubhouse_unasked("a posted run")
+	await _skip_and_empty()
+
+## The next run's prompt comes before Retry League's new run, and Skip posts nothing; with
+## awards it follows them; a run without a pin asks for nothing.
+func _skip_and_empty() -> void:
+	var sheet: Control = scene.scores
+	await _focus_accept(scene.enter)
+	await _enter_lane()
+	await _lose()
+	var run := lab.get_instance_id()
+	await _focus_accept(lab.hud.retry_button)
+	if not await _wait_for(func(): return sheet.visible, "the prompt before the next run", ROLL_FRAMES): return
+	_check(scene.lab.get_instance_id() == run and sheet.initials() == "ACE" and sheet.post_button.is_visible_in_tree() and not sheet.post_button.disabled, "a fresh prompt, the last initials kept")
+	await _focus_accept(sheet.close_button)
+	await _wait_for(func(): return scene.lab != null and scene.lab.get_instance_id() != run, "Skip goes on to the next run")
+	await _enter_lane()
+	# As if this run had beaten the Custodian for the first time: a plaque to present.
+	lab.career.first_clears["rival.custodian"] = {"attempt": lab.attempt, "career_attempt": lab.career_attempt}
+	await _lose()
+	_check(lab.awards_pending(), "this run has an award to show")
+	await _focus_accept(lab.hud.menu_button)
+	await _wait_for(func(): return lab.award_ceremony.playing, "the awards")
+	_check(not sheet.visible, "the awards come before the prompt")
+	await _through_awards()
+	if not await _wait_for(func(): return sheet.visible, "the prompt after the awards", ROLL_FRAMES): return
+	_check(scene.screen == "session" and not scene.transition_playing(), "and before the fade")
+	await _capture("prompt_after_awards")
 	await _action("ui_cancel")
-	_check(not sheet.visible and lab.hud.result.visible, "Back returns to the result")
+	await _to_clubhouse_unasked("a skipped prompt")
+	await _focus_accept(scene.enter)
+	await _enter_lane()
+	await _lose(false)
+	_check(lab.total_score == 0, "a run without a pin (%d)" % lab.total_score)
 	await _focus_accept(lab.hud.menu_button)
 	await _through_awards()
-	await _wait_for(func(): return scene.screen == "menu", "the Clubhouse", 600)
+	await _to_clubhouse_unasked("an empty score")
 
 ## The circuit's last throw, for real, then its own board.
 func _post_circuit() -> void:
@@ -191,17 +292,19 @@ func _post_circuit() -> void:
 	if not await _wait_for(func(): return lab.state == "division_over", "the board closes", ROLL_FRAMES): return
 	var done: Control = lab.get_node("EndlessBoard")
 	await _capture("world_result")
-	await _focus_accept(done.find_child("WorldTop10", true, false))
+	_check(done.find_child("WorldTop10", true, false) == null, "no button to find")
+	await _focus_accept(done.find_child("WorldActions", true, false).get_child(1))
 	var sheet: Control = scene.scores
-	if not await _wait_for(func(): return sheet.visible and sheet.row_buttons().size() == 3, "the circuits from the server", ROLL_FRAMES): return
-	_check(sheet.title.text == "Around The World" and sheet.initials() == "ACE" and sheet.score_plate.text == "31" and not sheet.code_text.is_visible_in_tree(), "a circuit posts its throws, and has no run code")
+	if not await _wait_for(func(): return sheet.visible, "the prompt after the closed board", ROLL_FRAMES): return
+	_check(sheet.title.text == "You Made The Top 10!" and sheet.initials() == "ACE" and sheet.score_plate.text == "31" and sheet.place_text.text == "Number 1 On The Board" and not sheet.code_text.is_visible_in_tree(), "a circuit posts its throws, and has no run code (%s)" % sheet.place_text.text)
+	await _capture("world_prompt")
 	await _tap(sheet.post_button)
 	if not await _wait_for(func(): return sheet.note.text == "You placed number 1.", "the perfect circuit leads", ROLL_FRAMES): return
 	await _snap("world")
-	await _action("ui_cancel")
-	_check(not sheet.visible and is_instance_valid(done) and done.visible, "Back returns to the closed board")
-	await _focus_accept(lab.get_node("EndlessBoard").find_child("WorldActions", true, false).get_child(1))
-	await _wait_for(func(): return scene.puzzle_menu != null, "Puzzle Challenge again")
+	await _placed_in_landscape("world")
+	await _focus_accept(sheet.close_button)
+	await _wait_for(func(): return scene.puzzle_menu != null and is_instance_valid(scene.puzzle_menu) and scene.puzzle_menu.is_inside_tree(), "Puzzle Challenge again")
+	_check(not sheet.visible and scene.puzzle_menu.page == "world", "on to where Return leads, asked once")
 	await _focus_accept(scene.puzzle_menu.back_button)
 	await _wait_for(func(): return scene.puzzle_menu == null or not is_instance_valid(scene.puzzle_menu) or not scene.puzzle_menu.is_inside_tree() or scene.puzzle_menu.page != "world", "back out")
 	if scene.puzzle_menu != null and is_instance_valid(scene.puzzle_menu): await _focus_accept(scene.puzzle_menu.back_button)

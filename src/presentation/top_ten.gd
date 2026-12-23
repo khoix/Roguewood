@@ -1,10 +1,12 @@
 extends ColorRect
-## W20-17: the Top 10 and run codes, one sheet for the Clubhouse's menu, a League's result
-## and Around The World's closed board (Astra's feature, rebuilt to the style rule).
+## W20-17: the Top 10 and run codes, one sheet for the Clubhouse's menu, a League result's
+## run code and the end of a run (Astra's feature, rebuilt to the style rule).
 ## Two boards behind tabs (score_service.gd): the best League runs, each a run code to
-## copy or try, and the shortest circuits. A finished run can be posted with three
-## initials on letter wheels. Where there is no server (the GitHub preview) only the codes
-## are here. Side by side in landscape, one column in portrait.
+## copy or try, and the shortest circuits. Where there is no server (the GitHub preview)
+## only the codes are here. Side by side in landscape, one column in portrait.
+## TOP10-PROMPT (owner, 2026-12-23): a score is not posted from a button to be found.
+## `offer` asks for three initials, on letter wheels, when a League run or a circuit ends
+## and its score makes the ten.
 signal try_requested(context: Dictionary)
 signal closed
 const RunCode = preload("res://src/rules/run_code.gd")
@@ -19,7 +21,9 @@ const Art = preload("res://src/presentation/item_assets.gd")
 const Sets = preload("res://src/rules/content_set.gd")
 const Ui = preload("res://src/presentation/house_ui_theme.gd")
 const ROW := 48.0
+const MIDDLE := 420.0 # the posted score and its button, in landscape
 const OFFLINE := "The board is out of reach."
+const PATIENCE := 3000 # ms a run's end waits for the board, when it has not answered yet
 const POSTING := {"league": "Posting shows everyone your initials, score and run.", "world": "Posting shows everyone your initials and throws."}
 var settings := {} # the shell's throw settings: the last initials are kept in them
 var scores: Scores
@@ -27,9 +31,10 @@ var clip: Clip
 var card: PanelContainer
 var title: Label
 var tabs := {} # board -> its tab
-var rows: VBoxContainer
+var rows: GridContainer
 var scroll: ScrollContainer
 var score_plate: Label
+var place_text: Label
 var wheels: Array = []
 var post_button: Button
 var note: Label
@@ -39,15 +44,19 @@ var copy_button: Button
 var try_button: Button
 var close_button: Button
 var board := "league"
+var _ahead: Scores # asks for the board as a run ends, with the sheet still closed
+var _standing := {} # its answer
+var _prompting := false
 var _entry := {} # the finished run or circuit it was opened from
-var _can_post := false
 var _posted := false
 var _context := {} # the start on the ticket
 var _head: BoxContainer
+var _heading: Control
 var _columns: BoxContainer
 var _tab_track: Control
 var _board_box: Control
 var _post_box: Control
+var _drums: Control
 var _score_caption: Label
 var _ticket: PanelContainer
 var _ticket_head: HBoxContainer
@@ -56,6 +65,8 @@ var _ticket_kit: Label
 var _ticket_seed: Label
 var _ticket_hint: Label
 var _actions: Control
+var _lead: Control # the space over the posted score in landscape; _gap, under it
+var _gap: Control
 var _last_focus: Control
 
 func _ready() -> void:
@@ -65,6 +76,9 @@ func _ready() -> void:
 	scores = Scores.new()
 	add_child(scores)
 	scores.answered.connect(_answered)
+	_ahead = Scores.new()
+	add_child(_ahead)
+	_ahead.answered.connect(func(answer): _standing = answer)
 	clip = Clip.new()
 	add_child(clip)
 	clip.copied.connect(func(done): _say("Code copied." if done else "This device refused the copy."))
@@ -74,6 +88,7 @@ func _ready() -> void:
 	var body := _box(card, true, 8)
 	_head = _box(body, true, 8)
 	var heading := Sheet.strip(_head)
+	_heading = heading
 	heading.alignment = BoxContainer.ALIGNMENT_CENTER
 	Sheet.icon(heading, Sheet.TARGET, 32)
 	title = Sheet.ink(heading, "Top 10", 29, Ui.BRASS, false)
@@ -106,21 +121,24 @@ func _ready() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	_board_box.add_child(scroll)
-	rows = VBoxContainer.new()
+	rows = GridContainer.new()
 	rows.size_flags_horizontal = SIZE_EXPAND_FILL
 	rows.size_flags_vertical = SIZE_EXPAND_FILL # a tall phone's ten places share the height
-	rows.add_theme_constant_override("separation", 4)
+	rows.add_theme_constant_override("v_separation", 4)
+	rows.add_theme_constant_override("h_separation", 8)
 	scroll.add_child(rows)
 	var side := _box(_columns, true, 8)
 	side.size_flags_horizontal = SIZE_EXPAND_FILL
+	_lead = Control.new()
+	side.add_child(_lead)
 	_build_post(side)
 	note = Sheet.ink(side, "", 18, Ui.SEA_GLASS)
 	note.name = "ScoresNote"
 	note.custom_minimum_size.y = 26
 	_build_ticket(side)
-	var gap := Control.new() # in landscape the buttons sit at the foot of the sheet
-	gap.size_flags_vertical = SIZE_EXPAND_FILL
-	side.add_child(gap)
+	_gap = Control.new() # in landscape the buttons sit at the foot of the sheet
+	_gap.size_flags_vertical = SIZE_EXPAND_FILL
+	side.add_child(_gap)
 	_actions = _box(side, false, 8)
 	paste_button = _button(_actions, "Paste Code", "PasteCode", clip.paste)
 	copy_button = _button(_actions, "Copy Code", "CopyCode", clip.copy)
@@ -156,24 +174,29 @@ func _build_post(parent: Node) -> void:
 	_post_box.name = "PostScore"
 	_post_box.add_theme_stylebox_override("panel", Score.inset_style(8))
 	parent.add_child(_post_box)
-	var row := Sheet.strip(_post_box)
-	row.add_theme_constant_override("separation", 8)
+	var row := _box(_post_box, true, 14)
 	var mine := _box(row, true, 4)
 	mine.alignment = BoxContainer.ALIGNMENT_CENTER
 	mine.size_flags_horizontal = SIZE_EXPAND_FILL
 	_score_caption = Sheet.ink(mine, "", 16, Ui.SEA_GLASS, false)
 	Sheet.plate(mine, "0")
 	score_plate = mine.get_child(1).get_child(0)
+	score_plate.add_theme_font_size_override("font_size", 44)
+	place_text = Sheet.ink(mine, "", 20, Ui.IVORY, false)
+	place_text.name = "ScorePlace"
+	var drums := _box(row, false, 8)
+	drums.alignment = BoxContainer.ALIGNMENT_CENTER
+	_drums = drums
 	for i in 3:
 		var wheel := Wheel.new()
 		wheel.name = "Initial%d" % (i + 1)
-		row.add_child(wheel)
+		wheel.custom_minimum_size = Wheel.BIG
+		drums.add_child(wheel)
 		wheels.append(wheel)
 		wheel.changed.connect(func():
-			if _can_post and not _posted and not post_button.disabled: _say(POSTING[board])) # a refusal was for the old ones
+			if _prompting and not _posted and not post_button.disabled: _say(POSTING[board])) # a refusal was for the old ones
 		wheel.typed_letter.connect(func(): (wheels[i + 1] if i < 2 else post_button).grab_focus())
 	post_button = _button(row, "Post Score", "PostButton", _post)
-	post_button.size_flags_vertical = SIZE_SHRINK_CENTER
 
 ## The run on a paper slip: its League, kit and seed in words, the code under them.
 func _build_ticket(parent: Node) -> void:
@@ -197,24 +220,58 @@ func _build_ticket(parent: Node) -> void:
 	code_text.name = "RunCode"
 	code_text.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 
-## Opens on `on` ("league" or "world"). `entry`: the finished run (RunCode.completed) or
-## circuit ({trace}) it is opened from, {} from the Clubhouse; can_post: it may be posted.
-func open(on: String = "league", entry: Dictionary = {}, can_post := false) -> void:
-	var online := Scores.available()
+static func _board_of(entry: Dictionary) -> String:
+	return "world" if entry.has("trace") else "league"
+
+static func _points(entry: Dictionary) -> int:
+	return entry.trace.length() if entry.has("trace") else int(entry.score)
+
+## A run or circuit is over: asks what is on its board now, so its end need not wait.
+func look_ahead(entry: Dictionary) -> void:
+	_standing = {}
+	if Scores.available(): _ahead.fetch(_board_of(entry))
+
+## The end of a League run (RunCode.completed) or a circuit ({trace}), after `look_ahead`:
+## asks for initials when it makes the ten, and returns when the player has posted or
+## skipped. At once when there is nothing to ask: no board, one that does not answer, or a
+## score it would not keep.
+func offer(entry: Dictionary) -> void:
+	if entry.is_empty() or not Scores.available(): return
+	if _standing.get("state", "") != "ok":
+		if not _ahead.waiting(): look_ahead(entry) # not asked yet, or no answer: once more
+		var until := Time.get_ticks_msec() + PATIENCE
+		while _standing.is_empty() and Time.get_ticks_msec() < until: await get_tree().process_frame
+	_ahead.cancel()
+	var place := Scores.place_for(_standing, _points(entry))
+	_standing = {}
+	if place == 0: return
+	open(_board_of(entry), entry, place)
+	await closed
+
+## Opens on `on` ("league" or "world"). `entry`: the finished run or circuit it is opened
+## for, {} from the Clubhouse; place: the end's prompt (`offer`), the place it would take.
+func open(on: String = "league", entry: Dictionary = {}, place := 0) -> void:
+	var online := Scores.available() and (entry.is_empty() or place > 0)
+	_prompting = place > 0
 	_entry = entry
 	_posted = false
-	_can_post = can_post and online and not entry.is_empty()
 	_context = {}
 	theme = Ui.build()
 	card.add_theme_stylebox_override("panel", Ui.frame("panel", 18, 14))
 	_ticket.add_theme_stylebox_override("panel", Ui.frame("slip", 14, 10))
-	title.text = ("Top 10" if entry.is_empty() or on == "league" else "Around The World") if online else "Run Codes"
+	if _prompting: title.text = "You Made The Top 10!"
+	elif online: title.text = "Top 10"
+	else: title.text = "Run Codes" if entry.is_empty() else "Run Code"
+	close_button.text = "Skip" if _prompting else "Back"
 	_tab_track.visible = online and entry.is_empty()
-	_board_box.visible = online
-	_post_box.visible = _can_post
-	if _can_post:
+	_heading.size_flags_horizontal = SIZE_EXPAND_FILL if _prompting else SIZE_FILL # centred, with no tabs beside it
+	_board_box.visible = online and not _prompting
+	_post_box.visible = _prompting
+	if _prompting:
+		for part in [_drums, post_button, place_text]: part.show()
+		place_text.text = "Number %d On The Board" % place
 		_score_caption.text = "Your Throws" if on == "world" else "Your Score"
-		score_plate.text = str(entry.trace.length() if on == "world" else int(entry.score))
+		score_plate.text = str(_points(entry))
 		var kept := str(settings.get("initials", ""))
 		if kept.length() != 3 or not RunCode.chars(kept, RunCode.LETTERS): kept = "AAA"
 		for i in 3:
@@ -226,19 +283,20 @@ func open(on: String = "league", entry: Dictionary = {}, can_post := false) -> v
 	tabs[on].set_pressed_no_signal(true)
 	_show_board(on)
 	_place()
-	(wheels[0] if _can_post else (close_button if online else paste_button)).grab_focus()
+	(wheels[0] if _prompting else (close_button if online else paste_button)).grab_focus()
 
 func _show_board(on: String) -> void:
 	board = on
-	var codes := on == "league"
+	var codes := on == "league" and not _prompting
 	_ticket.visible = codes
 	copy_button.visible = codes
 	paste_button.visible = codes and _entry.is_empty()
 	try_button.visible = codes and _entry.is_empty()
 	if codes: _put_on_ticket(_entry if not _entry.is_empty() else {})
 	_fill([])
-	if not Scores.available():
-		_say("")
+	if not _board_box.visible:
+		post_button.disabled = false
+		_say(POSTING[board] if _prompting else "")
 		return
 	_say("Checking the board…")
 	scores.fetch(board)
@@ -246,6 +304,7 @@ func _show_board(on: String) -> void:
 func close() -> void:
 	scores.cancel()
 	hide()
+	_prompting = false
 	closed.emit()
 
 func _say(text: String) -> void:
@@ -255,7 +314,9 @@ func initials() -> String:
 	return "".join(wheels.map(func(wheel): return wheel.letter))
 
 func row_buttons() -> Array:
-	return rows.get_children().filter(func(row): return row is Button and not row.is_queued_for_deletion())
+	var found := rows.get_children().filter(func(row): return row is Button and not row.is_queued_for_deletion())
+	found.sort_custom(func(a, b): return a.get_meta("place") < b.get_meta("place"))
+	return found
 
 ## The start on the ticket, or the ticket's own words when there is none.
 func _put_on_ticket(context: Dictionary) -> void:
@@ -293,7 +354,7 @@ func _try() -> void:
 	try_requested.emit(context)
 
 func _post() -> void:
-	if not _can_post or _posted: return
+	if not _prompting or _posted: return
 	settings["initials"] = initials()
 	post_button.disabled = true
 	_say("Posting…")
@@ -313,11 +374,21 @@ func _answered(answer: Dictionary) -> void:
 	_fill(answer.rows, int(answer.rank))
 	if answer.posted:
 		_posted = true
+		_show_placed()
 		post_button.disabled = true
 		_say("You placed number %d." % answer.rank if answer.rank > 0 else "Posted. The Top 10 is still ahead of you.")
-	elif _can_post: _say(POSTING[board])
 	elif answer.rows.is_empty(): _say("Every place is open.")
 	else: _say("Highest scores, all time." if board == "league" else "Fewest throws, all time.")
+
+## The prompt has done its part: the board with the run on it, its score beside it, and
+## one way on.
+func _show_placed() -> void:
+	title.text = "Top 10" if board == "league" else "Around The World"
+	for part in [_drums, post_button, place_text]: part.hide()
+	_board_box.show()
+	close_button.text = "Continue"
+	close_button.grab_focus()
+	_place()
 
 ## Ten places: a row for each run, and the open ones named so.
 func _fill(found: Array, mine := 0) -> void:
@@ -330,7 +401,11 @@ func _fill(found: Array, mine := 0) -> void:
 	for place in range(1, Scores.PLACES + 1):
 		if by_place.has(place): _add_row(place, by_place[place], place == mine)
 		else: _add_open(place)
-	for row in rows.get_children(): row.size_flags_vertical = SIZE_EXPAND_FILL
+	for i in rows.get_child_count():
+		rows.get_child(i).set_meta("place", i + 1)
+		rows.get_child(i).size_flags_vertical = SIZE_EXPAND_FILL
+		rows.get_child(i).size_flags_horizontal = SIZE_EXPAND_FILL
+	rows.columns = 1
 	if mine > 0 and by_place.has(mine): scroll.ensure_control_visible.call_deferred(rows.get_child(mine - 1))
 
 func _row_style(fill: Color, edge: Color) -> StyleBoxFlat:
@@ -398,12 +473,35 @@ func _place() -> void:
 	if not visible: return
 	var wide := size.x > size.y
 	_head.vertical = not wide
-	_columns.vertical = not wide or not _board_box.visible
+	var placed := wide and _prompting and _posted
+	_columns.vertical = not wide or placed or not _board_box.visible
 	var room := size - Vector2(16, 20)
 	var width := minf(room.x, (1140.0 if _board_box.visible else 560.0) if wide else 620.0)
+	_place_posted(placed, room.y)
 	var least := card.get_combined_minimum_size()
-	card.size = Vector2(width, room.y if _board_box.visible else minf(room.y, least.y))
+	card.size = Vector2(width, room.y if _board_box.visible and not placed else minf(room.y, least.y))
 	card.position = ((size - card.size) / 2.0).round()
+
+## Owner, 2026-12-23, a posted score in landscape: the ten in two columns of five, the
+## score under them, midway to the button, and all three centred.
+func _place_posted(on: bool, room: float) -> void:
+	var columns := 2 if on else 1
+	if rows.columns != columns:
+		rows.columns = columns
+		var places := rows.get_children()
+		places.sort_custom(func(a, b): return a.get_meta("place") < b.get_meta("place"))
+		var half := places.size() / 2
+		for i in places.size(): # the grid fills across: 1, 6, 2, 7
+			rows.move_child(places[(i / 2 + (i % 2) * half) if on else i], i)
+	_lead.visible = on
+	_actions.visible = not on
+	for space in [_lead, _gap]: space.custom_minimum_size.y = 12.0 if on else 0.0
+	for part in [_post_box, close_button]:
+		part.custom_minimum_size.x = MIDDLE if on else 0.0
+		part.size_flags_horizontal = SIZE_SHRINK_CENTER if on else SIZE_EXPAND_FILL
+	# A scroll box asks for no height of its own: here it asks for all five rows' if they fit.
+	var others := card.get_combined_minimum_size().y - scroll.custom_minimum_size.y
+	scroll.custom_minimum_size.y = minf(rows.get_combined_minimum_size().y, room - others) if on else 0.0
 
 ## The sheet keeps the focus while it is open.
 func _keep_focus(control: Control) -> void:

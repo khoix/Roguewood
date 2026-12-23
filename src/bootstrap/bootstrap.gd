@@ -147,6 +147,7 @@ const EXIT_OUT := 1.5 # UI-31 (owner, 2026-11-20): half UI-25's 3 s
 const EXIT_HOLD := 0.15
 var curtain_layer: CanvasLayer
 var curtain: ColorRect
+var _score_offered := false # this run's end has had its prompt (TOP10-PROMPT)
 var exiting := false # leaving a run: its awards, then the fade out
 ## UI-13 (owner, 2026-11-17): "Learn to Bowl", a guided practice match (the coach).
 var coach: TutorialCoach
@@ -837,7 +838,7 @@ func ask_restart_run() -> void:
 	if content.has("world"):
 		_ask("Restart Around The World?", "Return to target 1. Your personal best stays.", "Restart", func():
 			close_menu()
-			_restart_world(), true)
+			_after_score(_restart_world), true)
 		return
 	if content.has("tour"):
 		_ask("Restart Tour?", "Start a new tour with this kit.", "Restart",func():
@@ -856,7 +857,7 @@ func ask_restart_run() -> void:
 	_ask("Restart Puzzle?" if puzzle else "Restart Run?",
 		"Start the frame again. Your best score stays." if puzzle else "This run ends here and a new one begins. Its progress is lost.", "Restart", func():
 		close_menu()
-		_start_session(), true)
+		_after_score(_start_session), true)
 
 ## The pop-up, in the League's look during a run.
 func _ask(title: String, text: String, label: String, action: Callable, warning: bool = false) -> void:
@@ -1005,21 +1006,42 @@ func _scores_closed() -> void:
 		club_menu.show()
 		club_menu_list.get_node("ClubScores").grab_focus()
 	elif lab != null:
+		if exiting: return # the run's end prompt: on to where the player was going
 		lab.input_paused = false
-		var from: Control = lab.find_child("WorldTop10", true, false) if content.has("world") else lab.hud.scores_button
-		if from != null and is_instance_valid(from): from.grab_focus()
+		if is_instance_valid(lab.hud.scores_button): lab.hud.scores_button.grab_focus()
 
-## A League result's Run tile: the run's own code, and posting it. A shared seed's run and
-## the browser QA's cannot post.
+## A League result's Run tile: the run's own code, to copy.
 func _open_result_scores() -> void:
 	var entry := RunCode.completed(lab)
 	if entry.is_empty(): return
 	lab.input_paused = true
-	scores.open("league", entry, _shared_run.is_empty() and not WebQA.requested())
+	scores.open("league", entry)
 
-func _open_world_scores() -> void:
+## TOP10-PROMPT: the finished League run or circuit whose end may ask to post it, or {}. A
+## shared seed's run, a Tour leg and the browser QA's cannot post.
+func _run_to_post() -> Dictionary:
+	if lab == null or _score_offered or WebQA.requested(): return {}
+	if content.has("world"):
+		return {"trace": lab.world.trace} if lab.world.finished() else {}
+	if content.id not in ContentSet.LEAGUES or content.has("tour") or not _shared_run.is_empty(): return {}
+	return RunCode.completed(lab)
+
+## Owner, 2026-12-23: "just prompt them at the end of their run after the League's end
+## screen, and after the award screen if it triggers, to input their score." On the way
+## from a finished run to `then`, whichever way the player leaves it.
+func _after_score(then: Callable) -> void:
+	if exiting: return
+	var entry := _run_to_post()
+	if not entry.is_empty():
+		exiting = true
+		await _offer_score(entry)
+		exiting = false
+	then.call()
+
+func _offer_score(entry: Dictionary) -> void:
 	lab.input_paused = true
-	scores.open("world", {"trace": lab.world.trace}, not WebQA.requested())
+	await scores.offer(entry)
+	_score_offered = true
 
 ## Try Seed: the start a code names, on a throwaway Career with nothing saved. The board's
 ## League, the Career and the saved run are as they were when it ends.
@@ -1537,6 +1559,7 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}, shared: Dictionary = {
 			return
 	_stop_clubhouse_music()
 	_shared_run = shared
+	_score_offered = false
 	var run_seed := int(shared.get("seed", attempt))
 	if not content.has("tour") and shared.is_empty() and saved.is_empty() and random_runs and content.id not in ["campaign", "tutorial", "practice"]:
 		attempt = int(career.get("attempts", 0)) + 1
@@ -1606,15 +1629,17 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}, shared: Dictionary = {
 		lab.save_store = null
 		lab.equipment_seed = TUTORIAL_SEED
 		lab.restore_from = {}
-	lab.attempt_finished.connect(func(outcome): session.outcome = outcome)
-	lab.retry_requested.connect(func(): _begin_attempt(int(session.attempt) + 1, {}, _shared_run), CONNECT_DEFERRED)
+	lab.attempt_finished.connect(func(outcome):
+		session.outcome = outcome
+		var entry := _run_to_post()
+		if not entry.is_empty(): scores.look_ahead(entry))
+	lab.retry_requested.connect(func(): _after_score(func(): _begin_attempt(int(session.attempt) + 1, {}, _shared_run)), CONNECT_DEFERRED)
 	lab.next_puzzle_requested.connect(next_puzzle, CONNECT_DEFERRED) # owner's play notes, 2026-12-21
 	lab.menu_requested.connect(func(): exit_to_clubhouse(true), CONNECT_DEFERRED) # the result sheet (UI-46: it fades)
 	lab.frame_scored.connect(_on_frame_scored)
 	if lab.content.has("world"):
-		lab.world_again.connect(_restart_world, CONNECT_DEFERRED)
-		lab.world_left.connect(back_to_puzzle_select, CONNECT_DEFERRED)
-		lab.world_scores.connect(_open_world_scores)
+		lab.world_again.connect(func(): _after_score(_restart_world), CONNECT_DEFERRED)
+		lab.world_left.connect(func(): _after_score(back_to_puzzle_select), CONNECT_DEFERRED)
 	elif lab.content.has("puzzle_record"):
 		lab.ready.connect(func(): lab.puzzle.solved.connect(record_puzzle_medal), CONNECT_ONE_SHOT) # W20-20
 	lab.money_changed.connect(func(money): session.money = money)
@@ -1622,7 +1647,7 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}, shared: Dictionary = {
 	add_child(lab)
 	move_child(lab, 0)
 	if content.id in ContentSet.LEAGUES and not content.has("tour"): # W20-17
-		lab.hud.scores_label = "Top 10" if Scores.available() else "Run Code"
+		lab.hud.scores_label = "Run Code"
 		lab.hud.scores_pressed.connect(_open_result_scores)
 	_menu_page = ""
 	lab.settings_panel.back.connect(_page_back.bind("throw"))
@@ -1843,8 +1868,13 @@ func exit_to_clubhouse(slow: bool = false) -> void:
 		_show_menu()
 		return
 	var awards: bool = lab.has_method("awards_pending") and lab.awards_pending()
+	var entry := _run_to_post()
 	if not slow and not awards:
 		session_menu.hide()
+		if not entry.is_empty():
+			exiting = true
+			await _offer_score(entry)
+			exiting = false
 		_show_menu()
 		return
 	exiting = true
@@ -1856,6 +1886,7 @@ func exit_to_clubhouse(slow: bool = false) -> void:
 			exiting = false
 			return
 	lab.input_paused = true
+	if not entry.is_empty(): await _offer_score(entry) # TOP10-PROMPT: after League's End and the awards
 	if lab.motion != null and lab.motion.get("sound") != null:
 		lab.motion.sound.fade_music(EXIT_OUT)
 	if lab.get("award_ceremony") != null:

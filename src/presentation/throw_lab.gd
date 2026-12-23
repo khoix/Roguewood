@@ -51,7 +51,6 @@ const RollPreview = preload("res://src/rules/roll_preview.gd")
 const SecondRollDetails = preload("res://src/presentation/second_roll_details.gd")
 signal world_again
 signal world_left
-signal world_scores # W20-17: the closed board's Top 10
 const Circuit = preload("res://src/rules/around_world.gd")
 const Dial = preload("res://src/presentation/world_board.gd")
 var world: Circuit
@@ -71,7 +70,6 @@ const Rules = preload("res://src/rules/frame_rules.gd")
 const FrameBuilder = preload("res://src/rules/frame_builder.gd")
 const ScoreLog = preload("res://src/rules/score_log.gd")
 const RunCode = preload("res://src/rules/run_code.gd")
-const Scores = preload("res://src/platform/score_service.gd")
 const ScorePanel = preload("res://src/presentation/score_panel.gd")
 const CardHand = preload("res://src/presentation/card_hand.gd")
 const Deck = preload("res://src/rules/card_deck.gd")
@@ -4123,13 +4121,6 @@ func _world_result() -> void:
 	dial.dart_stays = true
 	if world_hit: _world_dart(dial) # the inner bull closes the board
 	else: dial.throw_dart(22, true) # a closed board reopened: the dart is already there
-	if Scores.available(): # W20-17: the circuits' shared board, over this sheet
-		var top := Button.new()
-		top.name = "WorldTop10"
-		top.text = "Top 10"
-		top.custom_minimum_size.y = 54
-		top.pressed.connect(func(): world_scores.emit())
-		sheet.rows.add_child(top)
 	# Owner, 2026-12-21: puzzle buttons are standardized. The pair sits on the
 	# bottom action row, equal halves, as Retry and Next after a puzzle try.
 	# Owner, 2026-12-22: "Change “puzzle select” to “Return”".
@@ -4137,6 +4128,7 @@ func _world_result() -> void:
 	row.name = "WorldActions"
 	row.add_theme_constant_override("separation", 12)
 	sheet.add_child(row)
+	attempt_finished.emit("won") # TOP10-PROMPT: its end asks for initials on the way out
 	for pair in [["Play Again", world_again.emit], ["Return", world_left.emit]]:
 		var button := Button.new()
 		button.text = pair[0]
