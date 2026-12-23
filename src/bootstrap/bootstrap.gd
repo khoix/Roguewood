@@ -843,10 +843,7 @@ func ask_restart_run() -> void:
 	if content.has("tour"):
 		_ask("Restart Tour?", "Start a new tour with this kit.", "Restart",func():
 			close_menu()
-			store.clear("endless")
-			var old: Dictionary = content.tour
-			exit_to_clubhouse()
-			_tour_begin(old.kit,old.opened),true)
+			_after_score(_restart_tour),true)
 		return
 	if not _shared_run.is_empty():
 		_ask("Restart Run?", "Start again from the same seed.", "Restart", func():
@@ -858,6 +855,12 @@ func ask_restart_run() -> void:
 		"Start the frame again. Your best score stays." if puzzle else "This run ends here and a new one begins. Its progress is lost.", "Restart", func():
 		close_menu()
 		_after_score(_start_session), true)
+
+func _restart_tour() -> void:
+	store.clear("endless")
+	var old: Dictionary = content.tour
+	exit_to_clubhouse()
+	_tour_begin(old.kit,old.opened)
 
 ## The pop-up, in the League's look during a run.
 func _ask(title: String, text: String, label: String, action: Callable, warning: bool = false) -> void:
@@ -1017,13 +1020,14 @@ func _open_result_scores() -> void:
 	lab.input_paused = true
 	scores.open("league", entry)
 
-## TOP10-PROMPT: the finished League run or circuit whose end may ask to post it, or {}. A
-## shared seed's run, a Tour leg and the browser QA's cannot post.
+## TOP10-PROMPT: the finished League run, Endless Tour or circuit whose end may ask to post
+## it, or {}. A shared seed's run, a Tour still going and the browser QA's cannot post.
 func _run_to_post() -> Dictionary:
 	if lab == null or _score_offered or WebQA.requested(): return {}
 	if content.has("world"):
 		return {"trace": lab.world.trace} if lab.world.finished() else {}
-	if content.id not in ContentSet.LEAGUES or content.has("tour") or not _shared_run.is_empty(): return {}
+	if content.has("tour"): return Tour.completed(lab.tour) if lab.state == "division_over" else {}
+	if content.id not in ContentSet.LEAGUES or not _shared_run.is_empty(): return {}
 	return RunCode.completed(lab)
 
 ## Owner, 2026-12-23: "just prompt them at the end of their run after the League's end

@@ -26,6 +26,10 @@ RUNS = [("ABC", "neon", "afterglow", 123, 199, "3000000", "b", "abcdef1")] + [
         ("SUE", "salvage", 11, 100), ("MAX", "foundry", 10101, 80), ("LEO", "salvage", 91928, 60),
         ("KIM", "neon", 250, 40), ("SAL", "royal", 72861, 20), ("PAT", "spectral", 10, 1)]]
 
+# Endless Tours by leg, then by points (in halves): more points never pass a further leg.
+TOURS = [("ZOE", "afterglow", 21, 192, [10, 5, 6]), ("MID", "afterglow", 3, 27, [1, 2, 0]),
+         ("RSK", "afterglow", 2, 10, [2, 0, 0]), ("LOW", "house", 1, 4, [1, 0, 0])]
+
 
 @contextmanager
 def server(database):
@@ -53,6 +57,8 @@ def fill(endpoint):
                                    score=points, pool=pool, opens=opens, matches=[[points, 200, 2]])) == rank
     for rank, extra in enumerate([2, 9, 40], start=1):
         assert post(endpoint + "/world", dict(initials="ZOE", trace="0" * extra + PERFECT)) == rank
+    for rank, (initials, kit, leg, half, routes) in enumerate(TOURS, start=1):
+        assert post(endpoint + "/endless", dict(initials=initials, seed=900 + rank, kit="kit." + kit, leg=leg, half_points=half, routes=routes)) == rank
 
 
 def journey(stage, marker, output, saves, rendered, extra=()):
@@ -78,6 +84,8 @@ def main():
             assert len(board) == 10 and [(row["league"], row["seed"]) for row in board if row["initials"] == "ACE"] == [("house", 1)], board
             circuits = json.load(urlopen(endpoint + "/world", timeout=5))["scores"]
             assert [(row["initials"], row["throws"]) for row in circuits] == [("ACE", 31), ("ZOE", 33), ("ZOE", 40), ("ZOE", 71)], circuits
+            tours = json.load(urlopen(endpoint + "/endless", timeout=5))["scores"]
+            assert [(row["initials"], row["leg"], row["half_points"]) for row in tours] == [("ZOE", 21, 192), ("MID", 3, 27), ("RSK", 2, 10), ("ACE", 1, 6), ("LOW", 1, 4)], tours
         # The stages without a board are apart from each other, so they play together.
         with ThreadPoolExecutor() as pool:
             for played in [pool.submit(journey, 2, "ROGUEWOOD_JTOP10_STAGE2_OK", output, f"{path}/saves2", args.rendered),

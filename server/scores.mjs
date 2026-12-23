@@ -1,13 +1,13 @@
-// What the two boards accept (W20-17). Scores are self-reported (owner, D12): this checks
-// a scorecard against the League's schedule and a circuit against its rules. It does not
-// replay the throws.
+// What the three boards accept (W20-17, TOP10-TOUR). Scores are self-reported (owner, D12): this checks
+// a scorecard against the League's schedule, a circuit against its rules and a Tour's points
+// against its legs. It does not replay the throws.
 
 // Both follow src/rules/run_code.gd, whose lists are bit positions; scores.test.mjs
 // compares them.
 export const leagues = ["house", "neon", "salvage", "royal", "spectral", "foundry"];
 export const gateCount = 48;
 
-// D12: "initials pass a short blocklist", on both boards. Whole tags only.
+// D12: "initials pass a short blocklist", on every board. Whole tags only.
 export const blockedInitials = new Set(["ASS", "COK", "CUM", "CUN", "DIK", "FAG", "FGT", "FUC", "FUK",
   "FUX", "JAP", "KKK", "KYS", "NGR", "NIG", "PIS", "SEX", "SHT", "TIT", "XXX"]);
 
@@ -19,8 +19,11 @@ const bits = (value, count) => text(value, /^(?:0|[1-9a-f][0-9a-f]{0,14})$/) && 
 const exactly = (data, keys) => data !== null && typeof data === "object" && !Array.isArray(data)
   && Object.keys(data).length === keys.length && keys.every(key => Object.hasOwn(data, key));
 
+const kitsOf = specs => new Set(specs.flatMap(spec => spec.kits.map(kit => kit.id)));
+const validSeed = seed => Number.isSafeInteger(seed) && seed >= 1 && seed <= 2147483646;
+
 export function makeValidator(specs) {
-  const kits = new Set(specs.flatMap(spec => spec.kits.map(kit => kit.id)));
+  const kits = kitsOf(specs);
   // Each match's frames and targets: its own, and High Stakes' at the features that offer it.
   const schedules = new Map(specs.map(spec => [
     spec.id.slice("league.".length),
@@ -36,8 +39,7 @@ export function makeValidator(specs) {
     const schedule = schedules.get(league);
     if (!schedule || !kits.has(kit) || version !== "RW2" || !text(initials, initialsPattern)
         || !text(build, /^(?:native|local|[0-9a-f]{7,12})$/) || !bits(pool, gateCount) || !bits(opens, leagues.length)
-        || !Number.isSafeInteger(seed) || seed < 1 || seed > 2147483646
-        || !Number.isSafeInteger(score) || score < 1
+        || !validSeed(seed) || !Number.isSafeInteger(score) || score < 1
         || !Array.isArray(matches) || matches.length < 1 || matches.length > schedule.length) return null;
 
     let total = 0;
@@ -85,4 +87,35 @@ export function validateWorld(card) {
     else if (target > 21) target = 21;
   }
   return target === 23 ? { initials: card.initials, throws: card.trace.length } : null;
+}
+
+// The Endless Tour (TOP10-TOUR): the leg it ended on and its Tour Points, in halves.
+// What a cleared match pays on Safe Lane, High Stakes (3 for a Tour begun before TOUR-SCALE)
+// and the Gauntlet, which joins at leg 9 (src/rules/endless_run.gd).
+export const tourPay = [[2], [3, 6], [4]];
+const longestTour = 1_000_000;
+
+// Every leg but the last cleared three matches; the last, on any route it took, none to two.
+function tourPoints(routes, half) {
+  return routes.some((legs, last) => legs > 0 && [3, 2, 1].some(missed => {
+    const [safe, high, gauntlet] = routes.map((count, route) => 3 * count - (route === last ? missed : 0));
+    const stakes = half - tourPay[0][0] * safe - tourPay[2][0] * gauntlet;
+    const [old, now] = tourPay[1];
+    return stakes >= old * high && stakes <= now * high && (now * high - stakes) % (now - old) === 0;
+  }));
+}
+
+export function makeTourValidator(specs) {
+  const kits = kitsOf(specs);
+  return function validateTour(card) {
+    if (!exactly(card, ["initials", "seed", "kit", "leg", "half_points", "routes"])) return null;
+    const { initials, seed, kit, leg, half_points, routes } = card;
+    if (!text(initials, initialsPattern) || !validSeed(seed) || !kits.has(kit)
+        || !Number.isSafeInteger(leg) || leg < 1 || leg > longestTour
+        || !Number.isSafeInteger(half_points) || half_points < 1
+        || !Array.isArray(routes) || routes.length !== 3 || !routes.every(count => Number.isSafeInteger(count) && count >= 0)
+        || routes[0] + routes[1] + routes[2] !== leg || routes[2] > Math.max(0, leg - 8)
+        || !tourPoints(routes, half_points)) return null;
+    return { initials, seed, kit, leg, half_points };
+  };
 }

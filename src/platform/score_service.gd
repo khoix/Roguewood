@@ -1,11 +1,12 @@
 extends Node
-## W20-17: the game's side of the two shared boards (server/README.md): "league", the ten
-## best League runs, and "world", the ten shortest Around The World circuits. A board is
-## asked for only when a player opens it, or finishes a run or circuit that can be posted;
-## a score is sent only when they press Post.
+## W20-17: the game's side of the shared boards (server/README.md): "league", the ten best
+## League runs; "endless", the ten furthest Endless Tours (TOP10-TOUR); and "world", the ten
+## shortest Around The World circuits. A board is asked for only when a player opens it, or
+## finishes a run, Tour or circuit that can be posted; a score is sent only when they press
+## Post.
 signal answered(answer: Dictionary) ## as `read`, with `board` and `posted`
 const RunCode = preload("res://src/rules/run_code.gd")
-const PATHS := {"league": "", "world": "/world"}
+const PATHS := {"league": "", "endless": "/endless", "world": "/world"}
 const PLACES := 10
 var _request: HTTPRequest
 
@@ -41,22 +42,43 @@ static func read(board: String, result: int, code: int, body: PackedByteArray) -
 	var rows: Array = json.data.scores.slice(0, PLACES)
 	answer.taken = rows.size()
 	for i in rows.size():
-		if RunCode.valid_row(rows[i]) if board == "league" else valid_circuit(rows[i]):
+		if _valid(board, rows[i]):
 			answer.rows.append(rows[i].merged({"place": i + 1}))
 	answer.state = "ok"
 	return answer
 
-## TOP10-PROMPT: the place a run's score, or a circuit's throws, would take on an
-## `answered` board, 0 when it would not be kept. A tie is the earlier run's.
-static func place_for(answer: Dictionary, score: int) -> int:
+## TOP10-PROMPT: the place a run's score, a circuit's throws or a Tour's leg (with its
+## `half_points`) would take on an `answered` board, 0 when it would not be kept. A tie is
+## the earlier run's.
+static func place_for(answer: Dictionary, score: int, half_points := 0) -> int:
 	if answer.get("state", "") != "ok" or score < 1: return 0
 	for row in answer.rows:
-		if score < int(row.throws) if answer.get("board", "") == "world" else score > int(row.score): return int(row.place)
+		if _beats(answer.get("board", ""), score, half_points, row): return int(row.place)
 	return answer.taken + 1 if answer.taken < PLACES else 0
 
+static func _beats(board: String, score: int, half_points: int, row: Dictionary) -> bool:
+	match board:
+		"world": return score < int(row.throws)
+		"endless": return score > int(row.leg) or (score == int(row.leg) and half_points > int(row.half_points))
+	return score > int(row.score)
+
+static func _valid(board: String, row: Variant) -> bool:
+	match board:
+		"world": return valid_circuit(row)
+		"endless": return valid_tour(row)
+	return RunCode.valid_row(row)
+
+static func _signed(row: Variant) -> bool:
+	return row is Dictionary and row.get("initials") is String and row.initials.length() == 3 and RunCode.chars(row.initials, RunCode.LETTERS)
+
+static func _whole(value: Variant, least: int, most: int) -> bool:
+	return typeof(value) in [TYPE_INT, TYPE_FLOAT] and value >= least and value <= most and int(value) == value
+
 static func valid_circuit(row: Variant) -> bool:
-	return row is Dictionary and row.get("initials") is String and row.initials.length() == 3 and RunCode.chars(row.initials, RunCode.LETTERS) \
-		and typeof(row.get("throws")) in [TYPE_INT, TYPE_FLOAT] and row.throws >= 31 and row.throws <= 8000 and int(row.throws) == row.throws
+	return _signed(row) and _whole(row.get("throws"), 31, 8000)
+
+static func valid_tour(row: Variant) -> bool:
+	return _signed(row) and row.get("kit") in RunCode.KITS and _whole(row.get("leg"), 1, 1000000) and _whole(row.get("half_points"), 1, RunCode.MAX_SCORE)
 
 static func body(entry: Dictionary, initials: String) -> Dictionary:
 	return entry.merged({"initials": initials})
