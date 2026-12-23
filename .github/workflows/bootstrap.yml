@@ -98,6 +98,12 @@ jobs:
         timeout-minutes: 20
         shell: bash
         run: tools/ci_retry.sh apt xvfb xauth libgl1-mesa-dri python3-yaml # QA-10: qa.py matrix reads tools/ci_suites.yml
+      - name: Set up Node for the score server's tests (W20-17)
+        # server/ uses node:sqlite, which needs Node 22.13 or newer.
+        if: matrix.shard == 'game'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
       - name: Install Playwright for the browser journey (E26-W01)
         if: matrix.shard == 'game'
         timeout-minutes: 15
@@ -140,6 +146,7 @@ jobs:
             artifacts/av-h4-a/
             artifacts/ui-a2/
             artifacts/e26-w01/
+            artifacts/top-scores/
             artifacts/e04/
             artifacts/e06/
             artifacts/e07/

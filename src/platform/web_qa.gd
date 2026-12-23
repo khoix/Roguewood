@@ -22,7 +22,7 @@ func _process(delta: float) -> void:
 	var status := snapshot()
 	var key := "%s|%s|%d|%s|%s" % [status.screen, status.get("state", ""), int(status.get("history", 0)), JSON.stringify(status.get("data", {})) + JSON.stringify(status.get("about", {})), str(status.get("loading", {}).get("shown", false))]
 	# On a software renderer the periodic snapshot can be many wall-clock seconds apart.
-	key += "|" + str(status.art)
+	key += "|" + str(status.art) + JSON.stringify(status.get("top10", {}))
 	key += "|" + str(status.get("reticle", {}).get("magnified", false))
 	key += "|" + str(status.get("slip", {}).get("open", false)) + "|" + str(status.window)
 	if key != _last or _clock >= 1.0:
@@ -105,7 +105,19 @@ func snapshot() -> Dictionary:
 			var button: Button = pair[1]
 			about[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center()), "text": button.text, "disabled": button.disabled}
 		out.about = about
+	# W20-17: the Top 10 and run codes (tests/web/scores_journey.mjs).
+	if shell.scores != null:
+		var sheet = shell.scores
+		var open: bool = sheet.visible
+		var top := {"open": open, "board": sheet.board, "note": sheet.note.text, "code": sheet.code_text.text, "rows": sheet.row_buttons().size() if open else 0}
+		if top.rows > 0: top.first = _point(to_window * sheet.row_buttons()[0].get_global_rect().get_center())
+		for pair in [["entry", shell.club_menu_list.get_node("ClubScores")], ["leagues", sheet.tabs.league], ["world", sheet.tabs.world], ["copy", sheet.copy_button], ["paste", sheet.paste_button], ["try", sheet.try_button]]:
+			var button: Button = pair[1]
+			top[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center()), "text": button.text}
+		out.top10 = top
 	var lab = shell.lab
+	if lab != null and is_instance_valid(lab) and not lab.shared.is_empty():
+		out.shared = {"seed": int(lab.equipment_seed), "kit": lab.content.kit.id, "league": lab.content.id}
 	if lab != null and is_instance_valid(lab) and lab.lane != null:
 		out.state = lab.state
 		out.history = lab.history.size()

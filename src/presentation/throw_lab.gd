@@ -51,6 +51,7 @@ const RollPreview = preload("res://src/rules/roll_preview.gd")
 const SecondRollDetails = preload("res://src/presentation/second_roll_details.gd")
 signal world_again
 signal world_left
+signal world_scores # W20-17: the closed board's Top 10
 const Circuit = preload("res://src/rules/around_world.gd")
 const Dial = preload("res://src/presentation/world_board.gd")
 var world: Circuit
@@ -69,6 +70,8 @@ const Contracts = preload("res://src/contracts/contracts.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
 const FrameBuilder = preload("res://src/rules/frame_builder.gd")
 const ScoreLog = preload("res://src/rules/score_log.gd")
+const RunCode = preload("res://src/rules/run_code.gd")
+const Scores = preload("res://src/platform/score_service.gd")
 const ScorePanel = preload("res://src/presentation/score_panel.gd")
 const CardHand = preload("res://src/presentation/card_hand.gd")
 const Deck = preload("res://src/rules/card_deck.gd")
@@ -250,6 +253,9 @@ var reactions := Reactions.new()
 var career: Dictionary = {}
 var attempt := 1
 var career_attempt := 0
+## W20-17: the start a run code named (RunCode.parse), {} for the player's own run. Its shop
+## has the code's items; nothing it does counts for the Career, and nothing is saved.
+var shared := {}
 ## ContentSet.career_graph() for this content's registry (the shell hands it in).
 var career_graph: Dictionary = {}
 var league_entry: Dictionary = {} # the registry's League for this content set
@@ -410,6 +416,9 @@ func _ready() -> void:
 	# Leagues the player has opened, snapshot with the unlocks.
 	if content.id in ContentSet.LEAGUES:
 		shop.open_leagues = opened_leagues(career_graph, career)
+	if not shared.is_empty():
+		shop.unlocked = RunCode.unlocked(shared)
+		shop.open_leagues = RunCode.opened(shared)
 	tour = content.get("tour",{})
 	if not tour.is_empty():
 		if not content.carry.is_empty():
@@ -1083,7 +1092,7 @@ static func kept_shader_count() -> int:
 func _new_roll(save: bool = true) -> void:
 	_league_note = ""
 	# A player can return to the board before banking the first frame in D8.
-	if division.division_number() == Tour.UNLOCK_DIVISION and not division.practice and tour.is_empty():
+	if division.division_number() == Tour.UNLOCK_DIVISION and not _uncounted() and tour.is_empty():
 		var record: Dictionary = career.records.get(_league_key(), {})
 		if not record.is_empty() and int(record.best_division) < Tour.UNLOCK_DIVISION:
 			var before := int(record.best_division)
@@ -1684,7 +1693,7 @@ func _score_frame() -> void:
 		"fading": active_rules().any(func(r): return RivalRules.kind(r) == "fading"),
 		"pressure": active_rules().any(func(r): return RivalRules.kind(r) == "min_bank"), "banked": int(banked.score), "target": 0 if division.practice else division.target()}) # W20-10
 	var counted: Dictionary = _tour_frame(stats,banked.score) if not tour.is_empty() else CareerProfile.bank_frame(career, career_attempt, frame_number, stats, {"league": _league_key(),
-		"practice": division.practice, "division": division.division_number(), "total": total_score, "frame_score": int(banked.score)},
+		"practice": _uncounted(), "division": division.division_number(), "total": total_score, "frame_score": int(banked.score)},
 		career_graph.get("objectives", []))
 	if counted.counted:
 		_save_career()
@@ -1796,6 +1805,8 @@ func _next_rack(visit_pit := false) -> void:
 ## UI-39 (owner, 2026-11-21): How to Play's practice lane. The House Ball only, ten
 ## Wood pins, no Charms, cards, shop or rival rules; games of ten frames, scored as
 ## normal, one after another for as long as the player likes.
+const SHARED_NOTE := "This run is a shared seed: your Career is unchanged."
+
 func practice_lane() -> bool:
 	return content.get("id", "") == "practice"
 
@@ -1846,7 +1857,7 @@ func _open_shop() -> void:
 		# first, so a crash can neither repeat nor lose it), then the shop opens.
 		var rival: Dictionary = division.rival()
 		shop_message = "%s defeated — Division %d cleared!" % [rival.name, division.division_number()]
-		if CareerProfile.record_first_clear(career, rival, attempt, career_attempt, division.practice):
+		if CareerProfile.record_first_clear(career, rival, attempt, career_attempt, _uncounted()):
 			_save_career()
 			shop_message += " First clear: " + rival.first_clear.text
 	run.drop_consumed(equipment.exhausted.duplicate())
@@ -1942,6 +1953,7 @@ func _start_next_match() -> void:
 ## UI-73 (owner, 2026-12-04: 'What does "First clear: Already cleared" mean?'): the
 ## reward for beating a rival the first time. Once the Career has it, the line says so.
 func _first_clear_line(rival: Dictionary) -> String:
+	if not shared.is_empty(): return "A shared seed: no reward to earn."
 	if career.first_clears.has(rival.id):
 		return "Reward already earned in an earlier run."
 	return "First clear: " + String(rival.first_clear.text)
@@ -1998,12 +2010,12 @@ func _show_result() -> void:
 		# The Career is saved before the attempt records its result, so a crash
 		# between the two can neither repeat an award nor lose it.
 		CareerProfile.record_items(career, _owned_ids(), career_attempt)
-		if CareerProfile.record_first_clear(career, rival, attempt, career_attempt, division.practice):
+		if CareerProfile.record_first_clear(career, rival, attempt, career_attempt, _uncounted()):
 			lines.append("First clear: " + rival.first_clear.text)
-		else:
+		elif shared.is_empty():
 			lines.append("Already cleared before; no new reward.")
 		if not league_entry.is_empty():
-			var title_won: Dictionary = CareerProfile.record_championship(career, league_entry, career_attempt, _owned_ids(), division.practice)
+			var title_won: Dictionary = CareerProfile.record_championship(career, league_entry, career_attempt, _owned_ids(), _uncounted())
 			var wins := int(career.championships.get(league_entry.id, {}).get("wins", 0))
 			if title_won.first:
 				lines.append("Champion: First %s title. %s" % [league_entry.name, league_entry.championship.text])
@@ -2018,7 +2030,8 @@ func _show_result() -> void:
 			lines.append("Career progress kept: %d rival(s) cleared." % career.first_clears.size())
 		if CareerProfile.record_items(career, _owned_ids(), career_attempt):
 			_save_career()
-	var career_lines := _career_lines()
+	var career_lines := _career_lines() if shared.is_empty() else []
+	if not shared.is_empty(): lines.append(SHARED_NOTE)
 	lines.append_array(career_lines)
 	lines.append("Run %d · Total %d · $%d left" % [attempt, total_score, run.money])
 	_result_view = {"title": title, "body": "\n".join(lines), "won": division.outcome == "won", "sections": _result_sections(lines, career_lines, last)}
@@ -2029,12 +2042,16 @@ func _show_result() -> void:
 	_update_status()
 	attempt_finished.emit(division.outcome)
 
+## A run that leaves the Career as it was: practice, or a shared seed (W20-17).
+func _uncounted() -> bool:
+	return division.practice or not shared.is_empty()
+
 ## UI-22: when the run earned a trophy or moved a goal, the award ceremony presents
 ## it (never in the tutorial, or for a restored result). UI-25 (owner, 2026-11-19):
 ## it follows the result sheet ("League's End"), playing when the player leaves it.
 func _queue_awards() -> void:
 	_pending_awards = {}
-	if award_ceremony == null or content.get("id", "") == "tutorial":
+	if award_ceremony == null or content.get("id", "") == "tutorial" or not shared.is_empty():
 		return
 	var awards: Dictionary = RunAwards.for_run(career, career_graph, career_attempt)
 	# UI-40 (owner, 2026-11-23): what the run kept (first clears, titles, unlocks)
@@ -2084,7 +2101,7 @@ func _result_sections(lines: Array, career_lines: Array, last: Dictionary) -> Di
 		var text := String(line)
 		if text.begins_with("First clear:") or text.begins_with("Champion"):
 			highlights.append(text)
-		elif text.begins_with("Already cleared") or text.begins_with("Campaign seed"):
+		elif text.begins_with("Already cleared") or text.begins_with("Campaign seed") or text == SHARED_NOTE:
 			notes.append(text)
 	for line in career_lines:
 		var text := String(line)
@@ -2115,7 +2132,7 @@ func _result_sections(lines: Array, career_lines: Array, last: Dictionary) -> Di
 		# UI-40 (owner, 2026-11-23): the sheet no longer lists what was kept or the
 		# goals; the award page does (_kept_awards). The Career's progress is a bar of
 		# rivals defeated: the shelf's plaques earned.
-		"rivals": _rivals_defeated(),
+		"rivals": _rivals_defeated() if shared.is_empty() else {},
 		"notes": notes}
 
 ## UI-44 (owner, 2026-11-23: "Make the kept and goal sections thematically
@@ -4105,6 +4122,13 @@ func _world_result() -> void:
 	dial.dart_stays = true
 	if world_hit: _world_dart(dial) # the inner bull closes the board
 	else: dial.throw_dart(22, true) # a closed board reopened: the dart is already there
+	if Scores.available(): # W20-17: the circuits' shared board, over this sheet
+		var top := Button.new()
+		top.name = "WorldTop10"
+		top.text = "Top 10"
+		top.custom_minimum_size.y = 54
+		top.pressed.connect(func(): world_scores.emit())
+		sheet.rows.add_child(top)
 	# Owner, 2026-12-21: puzzle buttons are standardized. The pair sits on the
 	# bottom action row, equal halves, as Retry and Next after a puzzle try.
 	# Owner, 2026-12-22: "Change “puzzle select” to “Return”".

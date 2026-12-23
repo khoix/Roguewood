@@ -40,7 +40,7 @@ func _puzzle() -> void:
 		for i in 6: await process_frame
 		await _focus_accept(scene.club_menu_button) # and the hamburger menu no longer holds it
 		var entries: Array = scene.club_menu_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
-		_check(entries == ["How to Play", "Sound & Effects", "Game Settings", "Close"], "W19-13h: the menu holds no game mode (%s)" % str(entries))
+		_check(entries == ["How to Play", "Run Codes", "Sound & Effects", "Game Settings", "Close"], "W19-13h: the menu holds no game mode (%s)" % str(entries))
 		scene.close_club_menu()
 	else:
 		_check(card.subtitle == "Best today 1200", "W19-13h: the card gives today's best (%s)" % card.subtitle)

@@ -71,7 +71,7 @@ func _run() -> void:
 	for label in scene.puzzle_menu.find_children("*", "Label", true, false):
 		_check(not "roll cap" in label.text.to_lower(), "No roll cap notice on the rules page (owner, 2026-12-21)")
 	for button in scene.puzzle_menu.find_children("*", "Button", true, false):
-		_check(button.text != "Top 10", "No Top 10 yet (it comes with W20-17)")
+		_check(button.text != "Top 10", "No Top 10 without a score server (W20-17)")
 	await _play()
 	await _both("opening")
 	var expected := 33
