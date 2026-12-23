@@ -217,3 +217,24 @@ Each object fills about 70% of its cell, centred, with clear empty space on ever
 - **Check in the game, at its sizes:** portraits at 180 and 72 px, plaques and the trophy at 180 and 64, cards at 180, icons at 72 and 44, and the rooms behind the real lane in portrait and landscape.
 - **Show** you the pieces in the real game before anything is committed.
 - **Names are provisional** until each item is built. The art fits the roles in docs/handoffs/E17-L07.md whatever the final names.
+
+---
+
+## Received (owner, 2026-12-22): images 1 to 10
+All ten came back in one pass, and none needs another run. Claude checked each at full size against its prompt, cleaned it, and test-cut every magenta sheet with the game's own cutting code: six whole poses a sheet, every plaque, item and the trophy in one piece, nothing left floating. The cleaned files and the originals are in the project's shared files (`nature/pack1/received/`), not committed; they are cut into the game at go-live.
+
+**Fixed on the received images:**
+- **Every image:** the generator's corner mark. On Burl's blanket and the Championship's roots it was see-through, so it was taken back off and the art under it recovered.
+- **Wren:** pieces of the reference sheet left beside poses 1, 2, 4 and 5 (found by the owner). Also the shiver lines at her shoulders in pose 4, and in pose 2 a second pair of binoculars on her chest: the jumper and vest there are repainted.
+- **Queenie:** the veil was see-through to the magenta and would have cut out purple; it is now solid pale mesh in all six poses. Poses 2 and 5 had an extra hair bun behind the hat that the other four lack; it is gone. So is a pale streak on her cheek in pose 4.
+- **Burl:** one blanket patch in pose 5 had marks like writing; it is plain cloth now.
+- **Briar, Nature Champion, and her plaque:** stray pink and red specks.
+- **Rooms:** rain no longer crosses room 3's opening, and the openings of rooms 3 to 6 now run to the bottom edge, as the other five and all of Foundry's do.
+
+**Different from the prompt, and kept:**
+- Wren salutes with her hat on in Defeated.
+- Burl has the blanket only in poses 5 and 6.
+- The champion holds no shears in Defeated, though Briar does.
+- The trophy has three acorns, not two.
+- Burl's blanket in pose 6 reaches the image's right edge at its foot.
+- The Championship's opening is the narrowest of the nine; check it behind the lane at go-live.
