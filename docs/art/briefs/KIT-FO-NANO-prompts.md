@@ -1,6 +1,6 @@
 # KIT-FO kit art for Nano (Wave 20, W20-14)
 
-The prompts for the Foundry League's two kit cards (W20-14, KIT-FO; gap G8). The art itself lands with W20-15 (AV-FO2). The loadouts are Claude's picks from the probes, the owner's to change (docs/handoffs/KIT-FO.md); if one changes, its line in the prompt changes with it before the image is run.
+The prompts for the Foundry League's two kit cards (W20-14, KIT-FO; gap G8). The art itself lands with W20-15 (AV-FO2). The loadouts are the owner's picks (2026-12-22; docs/handoffs/KIT-FO.md).
 
 | Kit | Contents | Art |
 |---|---|---|

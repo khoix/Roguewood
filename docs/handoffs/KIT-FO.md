@@ -7,7 +7,7 @@
   - the Smelter's and the Pattern Shop's price or effect (G17);
   - added by the owner while W20-13 was under review (2026-12-22): the lane is picked in a pane before the shop, over the shop in pixel blocks.
 - **Owner:** Claude. **Reviewer:** the repository owner, by PR.
-- **State:** built; the owner picked the Foundry Kit's loadout (2026-12-22, a decision card); the Forge Kit's is Claude's pick and waits for the owner's.
+- **State:** built, both loadouts picked by the owner (2026-12-22, decision cards); PR #188.
 - **Branch:** `claude/roguewood-wave20`.
 
 ## The kits
@@ -18,7 +18,7 @@ Both hold only what the player can already see: the starting kit takes items tha
 | **Foundry Kit** (start) | Iron at 7 and 10, Wood elsewhere | 2 Wrecking, 2 Hammer, 2 Spark | $6 |
 | **Forge Kit** (Foundry title) | Tempered at 2 and 3, Wood elsewhere | 2 Counterweight, 2 Wrecking | $6 |
 
-The Foundry Kit is the owner's pick from three options (a decision card, 2026-12-22). The Forge Kit is Claude's recommendation, built while its card waits; the other options were a Detonator with Spark Balls, a Boiler, and the interim kit.
+Both are the owner's picks from Claude's options (two decision cards, 2026-12-22). The Foundry Kit's others were two Spare Balls for the Spark Balls, and the interim kit; the Forge Kit's were a Detonator with Spark Balls, a Boiler, and the interim kit.
 
 **Foundry Kit probes** (smart buyer, `--route=think`; accurate 200 seeds, the others 100):
 
