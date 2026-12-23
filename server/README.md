@@ -11,13 +11,23 @@ The game asks for a board only when a player opens it, and sends a score only wh
 
 Use **Node 24 LTS** (22.13 is the oldest that works). There is nothing to install: the server uses only Node's own modules.
 
-**A host that already serves the game** (the production host): run the boards alone, and pass `/api/scores` and everything under it on to them.
+The game asks beside its own page: a game at `/roguewood/` asks at `/roguewood/api/scores`.
+
+**A host whose own Node app serves the game** (the production host): add the boards to that app, before its static files. There is no second process and no port; an Express app needs one line:
+
+```js
+app.use(require("./server/mount.cjs"));
+```
+
+The scores are then in `~/.local/share/roguewood/scores.sqlite`, or in the file that `ROGUEWOOD_SCORES_DB` names. If the boards cannot load, the log says why and the game plays on. Restart the app when the game is updated.
+
+**A host that serves the game's files some other way:** run the boards alone, and pass `api/scores` in the game's folder, and everything under it, on to them as `/api/scores`.
 
 ```sh
 node server/serve.mjs --api-only --port 8080 --db /srv/roguewood/data/scores.sqlite
 ```
 
-For example, in nginx:
+For example, in nginx, for a game at the root of its site:
 
 ```nginx
 location /api/scores {
@@ -36,7 +46,7 @@ location /api/scores {
 | `--web DIR` | the export to serve | `build/web` |
 | `--origin URL` | a page on another address that may use the boards, e.g. `https://game.example` | none |
 
-**What it needs from the repository**, all from the same revision as the game it serves: `server/serve.mjs`, `server/scores.mjs` and `content/leagues/{house,neon,salvage,royal,spectral,foundry}.json`. Update them and restart it when the game is updated: a League's new targets are refused until then.
+**What it needs from the repository**, all from the same revision as the game it serves: `server/serve.mjs`, `server/scores.mjs`, `server/mount.cjs` (for a host's own app) and `content/leagues/{house,neon,salvage,royal,spectral,foundry}.json`. Update them and restart it when the game is updated: a League's new targets are refused until then.
 
 ## Keep in mind
 

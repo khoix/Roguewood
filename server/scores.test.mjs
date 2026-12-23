@@ -2,6 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
 import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -170,6 +172,52 @@ test("the endpoint takes only the game's own origin, small JSON posts, and thirt
     assert.equal((await app.post(sample)).status, 429);
     assert.equal((await fetch(app.api)).status, 200);
   } finally { await app.close(); }
+});
+
+// TOP10-HOST: the production host serves the game from an app of its own under /roguewood, with
+// every JSON body already read by the time the app sees a request.
+test("a host's own app answers the address the game asks at", async t => {
+  const db = join(tempDir(t), "data", "scores.sqlite");
+  process.env.ROGUEWOOD_SCORES_DB = db;
+  const mount = createRequire(import.meta.url)("./mount.cjs");
+  delete process.env.ROGUEWOOD_SCORES_DB;
+  let parses = true;
+  const host = createServer(async (request, response) => {
+    if (!request.url.startsWith("/roguewood/")) return response.writeHead(404).end();
+    request.url = request.url.slice("/roguewood".length);
+    request.ip = request.headers["x-player"];
+    if (parses) {
+      let text = "";
+      for await (const part of request) text += part;
+      request.body = text ? JSON.parse(text) : {};
+    }
+    if (request.headers["x-broken"]) request.body = { score: 1n };
+    mount(request, response, error => response.end(error ? "refused" : "the game"));
+  });
+  host.listen(0, "127.0.0.1");
+  await once(host, "listening");
+  t.after(() => { host.close(); host.closeAllConnections(); });
+  const site = "http://127.0.0.1:" + host.address().port;
+  const asked = read("src/platform/score_service.gd").match(/new URL\('([^']+)', location\.href\)/)[1];
+  for (const page of ["/roguewood/", "/roguewood/index.html"])
+    assert.equal(new URL(asked, site + page).href, site + "/roguewood/api/scores");
+  const api = new URL(asked, site + "/roguewood/").href;
+  const post = (url, entry, player = "one", origin = site) => fetch(url, { method: "POST",
+    headers: { "Content-Type": "application/json", Origin: origin, "X-Player": player }, body: JSON.stringify(entry) });
+
+  assert.equal(await (await fetch(site + "/roguewood/index.html")).text(), "the game");
+  assert.deepEqual(await (await fetch(api)).json(), { scores: [] });
+  assert.equal((await (await post(api, sample)).json()).rank, 1);
+  parses = false;
+  assert.equal((await (await post(api, { ...sample, seed: 124 })).json()).rank, 2, "a body the host has not read");
+  parses = true;
+  assert.equal(await (await fetch(api, { headers: { "X-Broken": "1" } })).text(), "refused", "the host lives on");
+  assert.equal((await post(api + "/world", { initials: "ZOE", trace: "1234567890908070605040302010000" })).status, 200);
+  assert.equal((await (await fetch(api + "/world")).json()).scores.length, 1);
+  assert.equal((await post(api, sample, "one", "https://game.example")).status, 403);
+  for (let i = 3; i < 30; i++) assert.equal((await post(api, sample)).status, 200);
+  assert.equal((await post(api, sample)).status, 429);
+  assert.equal((await post(api, sample, "two")).status, 200, "the limit is each player's");
 });
 
 test("the Web game is served beside the boards, the data file never", async t => {
