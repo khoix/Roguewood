@@ -1,0 +1,818 @@
+[
+  {
+    "id": "ball.counterweight",
+    "material": "metal",
+    "pitch_hz": 130,
+    "duration": 0.6,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.12,
+        0.5,
+        0.8
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -22.915,
+    "sha256": "5025b28da91b144ce570a583c81d814a81e3a5c8b8b2f96300bc4667ea347636"
+  },
+  {
+    "id": "pin.tempered",
+    "material": "metal",
+    "pitch_hz": 1040,
+    "duration": 0.44997732426303855,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.04,
+        0.4,
+        1.5
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -23.687,
+    "sha256": "dd74c25d48adb21357729827c0c269b6905f056213818147508ebdd698bd5cf8"
+  },
+  {
+    "id": "pin.detonator",
+    "material": "crack",
+    "pitch_hz": 900,
+    "duration": 0.34997732426303857,
+    "layers": [
+      [
+        0,
+        0.8,
+        1
+      ],
+      [
+        0.08,
+        1,
+        1
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -25.154,
+    "sha256": "7d6eae544def1f57aa9598ce18b2d243b6f0822b87c4ab5e332d12d12aa9e809"
+  },
+  {
+    "id": "pin.boiler",
+    "material": "swish",
+    "pitch_hz": 220,
+    "duration": 0.6,
+    "layers": [
+      [
+        0,
+        0.8,
+        1
+      ],
+      [
+        0.08,
+        0.8,
+        1.4
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.851,
+    "sha256": "72552d894b8cfb5410fb47148cfb2142f1b50a9e41196647a1800963fef0feea"
+  },
+  {
+    "id": "charm.molten_core",
+    "material": "metal",
+    "pitch_hz": 98,
+    "duration": 0.7499773242630385,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.1,
+        0.6,
+        1.5
+      ],
+      [
+        0.2,
+        0.4,
+        2
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -23.165,
+    "sha256": "11b54b298d29f4d6799dd1e3f398a4718a7ebdf3a130333e2666e8510b30be55"
+  },
+  {
+    "id": "ball.splitter",
+    "material": "crack",
+    "pitch_hz": 420,
+    "duration": 0.44997732426303855,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.07,
+        0.8,
+        1.3
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -25.968,
+    "sha256": "7216cb32500be31d8a2e4c78eb83eaf9528bd8b13e7013a92763346f43968f52"
+  },
+  {
+    "id": "pin.crucible",
+    "material": "glass",
+    "pitch_hz": 300,
+    "duration": 0.6,
+    "layers": [
+      [
+        0,
+        0.9,
+        1
+      ],
+      [
+        0.12,
+        0.6,
+        1.3
+      ],
+      [
+        0.24,
+        0.4,
+        1.6
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -24.946,
+    "sha256": "407f4ce38bfb20c27588c65c8cfc4d360c53fe76d48184bce1a724fd71d85d76"
+  },
+  {
+    "id": "ball.spark",
+    "material": "crack",
+    "pitch_hz": 1500,
+    "duration": 0.4,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.05,
+        0.6,
+        1.4
+      ],
+      [
+        0.1,
+        0.4,
+        1.8
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -27.507,
+    "sha256": "24cdf5932d71735041d2bed8b8b023cf28f0e56e2fc905414023360a60ab39a7"
+  },
+  {
+    "id": "ball.wrecking",
+    "material": "metal",
+    "pitch_hz": 170,
+    "duration": 0.6,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.03,
+        0.8,
+        0.6
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.758,
+    "sha256": "9e0a55d4352a6ba9e0be8c05a085351f7da39ac7e6f04662d6451f3dd3b4ae9b"
+  },
+  {
+    "id": "ball_mod.lead_core",
+    "material": "rubber",
+    "pitch_hz": 95,
+    "duration": 0.44997732426303855,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.05,
+        0.7,
+        0.8
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -18.871,
+    "sha256": "ac7850a9e9b2d7fe5ae478a60021e99d366a89c8238c6ef194e196d189092099"
+  },
+  {
+    "id": "ball_mod.hot_iron",
+    "material": "swish",
+    "pitch_hz": 760,
+    "duration": 0.44997732426303855,
+    "layers": [
+      [
+        0,
+        0.8,
+        1
+      ],
+      [
+        0.05,
+        0.8,
+        1.5
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -22.905,
+    "sha256": "1ce98d208fec926ed05fe278e54871a8f1b3e9a9f028261355dfeeb9b2a8a133"
+  },
+  {
+    "id": "ball_mod.flux_coat",
+    "material": "cloth",
+    "pitch_hz": 520,
+    "duration": 0.44997732426303855,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.1,
+        0.5,
+        1.3
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -19.632,
+    "sha256": "efd3b7c57d2d5bed37c6d270a2954f9e9b0a57a7d6ba80a2b85fff6bf6945e2b"
+  },
+  {
+    "id": "ball_mod.shrapnel_coat",
+    "material": "crack",
+    "pitch_hz": 680,
+    "duration": 0.5,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.06,
+        0.9,
+        0.8
+      ],
+      [
+        0.13,
+        0.7,
+        1.3
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -26.594,
+    "sha256": "1175710928211aa1a6c312030b7262cb6d064ba62da40882f272ab9478063ed6"
+  },
+  {
+    "id": "pin_mod.lead_weight",
+    "material": "metal",
+    "pitch_hz": 210,
+    "duration": 0.4,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -24.415,
+    "sha256": "31e3ff44d13ddd2da0b339dd2af8c3341693f38918942db8cdb50d0a6a1c6232"
+  },
+  {
+    "id": "pin_mod.rivet",
+    "material": "metal",
+    "pitch_hz": 640,
+    "duration": 0.44997732426303855,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.11,
+        0.9,
+        1
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.999,
+    "sha256": "bcf53bf3f7524a5b85e9318830148a75bca8f3da4cd6f2ff4e598369625d4b67"
+  },
+  {
+    "id": "pin_mod.hairline_crack",
+    "material": "crack",
+    "pitch_hz": 2100,
+    "duration": 0.34997732426303857,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -28.355,
+    "sha256": "9c3f9395f6a8ba5ac76b9e8676dd73608506bcef04c4f307a7b877ad930551d3"
+  },
+  {
+    "id": "pin_mod.heat_sink",
+    "material": "metal",
+    "pitch_hz": 1480,
+    "duration": 0.4,
+    "layers": [
+      [
+        0,
+        0.7,
+        1
+      ],
+      [
+        0.05,
+        0.6,
+        0.9
+      ],
+      [
+        0.1,
+        0.5,
+        0.8
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.593,
+    "sha256": "a8a339e3142982a6385c9c1a1c69bcd7383e77e8af7bab32ccbb59580171f8e6"
+  },
+  {
+    "id": "charm.blast_radius",
+    "material": "wood",
+    "pitch_hz": 90,
+    "duration": 0.6,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.09,
+        0.6,
+        0.8
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -24.716,
+    "sha256": "f4180832df8c27af7da70e42323cb22f00e46c0bc1acf67251bd48e93a783048"
+  },
+  {
+    "id": "charm.dead_weight",
+    "material": "wood",
+    "pitch_hz": 125,
+    "duration": 0.5,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.16,
+        0.5,
+        1
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -25.239,
+    "sha256": "1667d01329585e2a438f07a5b8707e91e0f47b4bc0e1250270a2218d05346b5e"
+  },
+  {
+    "id": "charm.clean_hit",
+    "material": "wood",
+    "pitch_hz": 780,
+    "duration": 0.4,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -26.51,
+    "sha256": "f2d3d6eee62928d9b429aee475b2ac66489b7389deef85189a578a0a319e8aaf"
+  },
+  {
+    "id": "charm.safety_valve",
+    "material": "swish",
+    "pitch_hz": 540,
+    "duration": 0.6499773242630386,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.05,
+        0.6,
+        1.6
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.594,
+    "sha256": "f36e61271b1195986d1d05ba72b1dfb3d54c172144552ca8952c10a6a1b02c10"
+  },
+  {
+    "id": "consumable.powder_keg",
+    "material": "wood",
+    "pitch_hz": 72,
+    "duration": 0.6999546485260771,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.05,
+        0.8,
+        0.7
+      ],
+      [
+        0.14,
+        0.5,
+        1.2
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -22.761,
+    "sha256": "0b8b15e01b41b4fa8256b8be8c8555b4e7af05173e888e10c9784ea8b3bb13b7"
+  },
+  {
+    "id": "consumable.quench",
+    "material": "swish",
+    "pitch_hz": 960,
+    "duration": 0.6999546485260771,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.12,
+        0.7,
+        0.8
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.529,
+    "sha256": "d9f2ddee0e8437b42cf3f2cf9f28db7184e7cefd9562ad7b2ce677c0c2106e2f"
+  },
+  {
+    "id": "consumable.hard_hat",
+    "material": "rubber",
+    "pitch_hz": 260,
+    "duration": 0.4,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.12,
+        0.9,
+        1.05
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -19.216,
+    "sha256": "776f5ee06c31e7b5a3e5d064586aeba0b8a2d5e251de74a16b45f0f64236d8aa"
+  },
+  {
+    "id": "consumable.blowdown",
+    "material": "swish",
+    "pitch_hz": 330,
+    "duration": 0.7499773242630385,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.03,
+        0.8,
+        1.2
+      ],
+      [
+        0.25,
+        0.5,
+        0.8
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -20.685,
+    "sha256": "3dea2bd031fe97a91e8455ba9a74652493ca1dc1c553d389b994668bb2a8b08a"
+  },
+  {
+    "id": "shop_upgrade.smelter",
+    "material": "glass",
+    "pitch_hz": 175,
+    "duration": 0.7499773242630385,
+    "layers": [
+      [
+        0,
+        0.8,
+        1
+      ],
+      [
+        0.2,
+        0.8,
+        1.33
+      ],
+      [
+        0.4,
+        0.6,
+        1.78
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -22.886,
+    "sha256": "1678bc3baeddd7623c9dd967aaaa87a3b913dc90478f3dc68f0a9a646e0f2dea"
+  },
+  {
+    "id": "shop_upgrade.pattern_shop",
+    "material": "wood",
+    "pitch_hz": 340,
+    "duration": 0.5499773242630386,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.2,
+        1,
+        1
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -24.84,
+    "sha256": "114d1f4e5f8e319d9244a09a609df16052ce47356362800b990763e232b75bc1"
+  },
+  {
+    "id": "ball.cannonball",
+    "material": "metal",
+    "pitch_hz": 82,
+    "duration": 0.6999546485260771,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.02,
+        0.8,
+        0.5
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -22.089,
+    "sha256": "a0f81bbd886a7d215d7f6ca43383350b9c3d1e565e1b33ba12a66de9f5801784"
+  },
+  {
+    "id": "pin.fuse",
+    "material": "crack",
+    "pitch_hz": 1150,
+    "duration": 0.4,
+    "layers": [
+      [
+        0,
+        0.6,
+        1
+      ],
+      [
+        0.04,
+        0.7,
+        1.1
+      ],
+      [
+        0.12,
+        1,
+        0.7
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -23.798,
+    "sha256": "b9a1bd2c5a40c5ae70fbc401a5ac0d24172a20186dc146fc1cc1b7abeba40184"
+  },
+  {
+    "id": "charm.momentum",
+    "material": "metal",
+    "pitch_hz": 260,
+    "duration": 0.6,
+    "layers": [
+      [
+        0,
+        0.6,
+        1
+      ],
+      [
+        0.1,
+        0.8,
+        1.12
+      ],
+      [
+        0.2,
+        1,
+        1.26
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -23.789,
+    "sha256": "313528deb6e3ce0c1cb5f8f313c75b32926d0e02f62391142c3b8bc86af60934"
+  },
+  {
+    "id": "charm.heavy_duty",
+    "material": "metal",
+    "pitch_hz": 150,
+    "duration": 0.5,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.13,
+        0.8,
+        1
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -22.645,
+    "sha256": "58d8743259f301b8f5effd57f793ae3c04d9e197098de9cffc258a501ed13c56"
+  },
+  {
+    "id": "charm.chain_reaction",
+    "material": "crack",
+    "pitch_hz": 520,
+    "duration": 0.6,
+    "layers": [
+      [
+        0,
+        0.8,
+        1
+      ],
+      [
+        0.1,
+        0.9,
+        0.9
+      ],
+      [
+        0.2,
+        1,
+        0.75
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -27.388,
+    "sha256": "5c6f66c3d4a29d662afa15529348dbc0cbc06471d7a128e93b9e274ea776974e"
+  },
+  {
+    "id": "charm.powder_room",
+    "material": "wood",
+    "pitch_hz": 110,
+    "duration": 0.5499773242630386,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.12,
+        0.8,
+        1.1
+      ],
+      [
+        0.24,
+        0.6,
+        1.2
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -23.537,
+    "sha256": "ba68be101f477c7fe67c5de93bc6a2f3e8506aa27347067a28ecb42bdf312c37"
+  },
+  {
+    "id": "charm.redline",
+    "material": "metal",
+    "pitch_hz": 1320,
+    "duration": 0.5499773242630386,
+    "layers": [
+      [
+        0,
+        0.8,
+        1
+      ],
+      [
+        0.08,
+        0.9,
+        1.19
+      ],
+      [
+        0.16,
+        1,
+        1.41
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -22.494,
+    "sha256": "30b2c5cf154c7c254de9aca086c8d244704ed34ad02cd6a11571100158e40420"
+  },
+  {
+    "id": "charm.pressure_cooker",
+    "material": "metal",
+    "pitch_hz": 900,
+    "duration": 0.5,
+    "layers": [
+      [
+        0,
+        0.7,
+        1
+      ],
+      [
+        0.06,
+        0.6,
+        1
+      ],
+      [
+        0.12,
+        0.7,
+        1
+      ],
+      [
+        0.18,
+        0.8,
+        1
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -19.602,
+    "sha256": "e4c6a372bf4c7e0c28f13c211fb95a00248217e41cef285658c829398ebc0b88"
+  },
+  {
+    "id": "charm.overtime_shift",
+    "material": "metal",
+    "pitch_hz": 520,
+    "duration": 0.5499773242630386,
+    "layers": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0.18,
+        1,
+        1
+      ]
+    ],
+    "peak_dbfs": -6.745,
+    "rms_dbfs": -21.808,
+    "sha256": "182c517ad044580b40a1c4789e0c7f3f85a302447458eaf5629657065e647ae6"
+  }
+]

@@ -29,7 +29,7 @@ func _played(action: Dictionary) -> void:
 	var id: String = action.item_id
 	played.append(id)
 	var target: Control = refit_glyph if id == "consumable.strip_and_refit" else glyph
-	target.show_cue(Assets.slot(id,"activation"), lab.settings.reduced_motion or lab.settings.reduced_flash, Assets.slot(id,"icon"), action if action.kind in ["move_mod", "decree", "second_roll", "swap_charms"] else {})
+	target.show_cue(Assets.slot(id,"activation"), lab.settings.reduced_motion or lab.settings.reduced_flash, Assets.slot(id,"icon"), action if action.kind in ["move_mod", "decree", "second_roll", "swap_charms", "keg", "quench", "brace", "blowdown"] else {})
 	var before: int = lab.motion.sound.played
 	lab.motion.sound.cue(id, Assets.slot(id,"sound"), 2)
 	audio_events.append(lab.motion.sound.played > before)

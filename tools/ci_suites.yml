@@ -534,6 +534,13 @@ suites:
         python3 tools/qa.py e2e --journey $journey
         xvfb-run -a python3 tools/qa.py e2e --journey $journey --rendered
       done
+  - name: Foundry items' effects and sounds (AV-FO3)
+    shard: art
+    run: |
+      for journey in JAVFO3A JAVFO3B JAVFO3C JAVFO3D; do
+        python3 tools/qa.py e2e --journey $journey
+        xvfb-run -a python3 tools/qa.py e2e --journey $journey --rendered
+      done
   - name: Neon environment and signage art (E22-L02-ART session 1)
     shard: art
     run: |

@@ -1665,6 +1665,8 @@ func _score_frame() -> void:
 			"text": ("%s: %s" % [_names.get(change.rule, "Brittle Rack"), cracked]) if change.has("rule") else cracked})
 		if change.has("rule") or change.get("crack", false):
 			steps[-1]["cracked"] = true # E18-C41: GlassPresentation dresses it as Wood too (E18-C42: a crack effect's too)
+		if change.get("crack", false): # W20-16: the modification that cracked it, for its own cue
+			steps[-1]["lost"] = String(change.get("lost", ""))
 	Tactics.restore_swaps(run, frame_actions) # a Reserve Call lasts one frame; saved with the frame below
 	var down := {} # UI-64: the frame's mark (X, / or the pins down) for League's End
 	for roll in built.frame.rolls:
