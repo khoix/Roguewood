@@ -6694,7 +6694,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Heavy balls carry through, but Iron Pins in the back corners score little unless the ball hits them first.",
+      "downside": "No ball for spares, and a pin another pin topples under a Wrecking Ball keeps half its Value. The Iron Pins pay little unless the ball hits one first.",
       "synergy_tags": [
         "power",
         "heavy",
@@ -6741,7 +6741,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Four ball cards instead of six, and a heavy rack: Oak at the head and Iron in the back corners fall less to other pins.",
+      "downside": "Four ball cards instead of six, all heavy, and only $6. As the Tempered Pins fall, the Counterweights lose their weight.",
       "synergy_tags": [
         "power",
         "heavy",
@@ -13150,7 +13150,7 @@
       "effects": [
         {
           "op": "add_value",
-          "amount": 10,
+          "amount": 20,
           "trigger": "ball",
           "scope": "frame",
           "per": "direct"
@@ -13264,7 +13264,7 @@
       "effects": [
         {
           "op": "add_mult",
-          "amount": 2,
+          "amount": 4,
           "trigger": "ball",
           "scope": "frame",
           "per": "heat",
@@ -13649,7 +13649,7 @@
       "effects": [
         {
           "op": "add_value",
-          "amount": 15,
+          "amount": 30,
           "trigger": "charm",
           "scope": "frame",
           "per": "blasted"
@@ -13701,7 +13701,7 @@
       "effects": [
         {
           "op": "add_mult",
-          "amount": 1,
+          "amount": 2,
           "trigger": "charm",
           "scope": "frame",
           "per": "heavy_pins"
@@ -13816,7 +13816,7 @@
       "effects": [
         {
           "op": "bank_floor",
-          "amount": 20,
+          "amount": 50,
           "trigger": "charm",
           "scope": "frame"
         },
@@ -14065,7 +14065,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Both items are lost, and what comes out is random. Kept for the run; cannot be sold.",
+      "downside": "The item is lost, and what comes out is random. Kept for the run; cannot be sold.",
       "synergy_tags": [
         "shop",
         "upgrade",
@@ -14110,7 +14110,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Every copy costs $2 more than its price, and only one each visit. Kept for the run; cannot be sold.",
+      "downside": "Every copy is paid for, and only one each visit. Kept for the run; cannot be sold.",
       "synergy_tags": [
         "shop",
         "upgrade",

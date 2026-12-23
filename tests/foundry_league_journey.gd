@@ -96,9 +96,9 @@ func _run() -> void:
 	deck.sort()
 	var rack: Array = range(1, 11).map(func(p): return lab.run.rack[p].item_id)
 	_check(scene.session.league_id == "league.foundry" and scene.session.kit_id == "kit.foundry" and lab.run.money == 6
-		and deck == ["ball.hammer", "ball.hammer", "ball.spare_ball", "ball.spare_ball", "ball.workhorse", "ball.workhorse"]
+		and deck == ["ball.hammer", "ball.hammer", "ball.spark", "ball.spark", "ball.wrecking", "ball.wrecking"]
 		and rack.count("pin.wood") == 8 and rack[6] == "pin.iron" and rack[9] == "pin.iron",
-		"the attempt starts with the Foundry Kit (Iron Pins at 7 and 10; two Hammer, Workhorse and Spare Balls): %s, %s and $%d" % [str(deck), str(rack), lab.run.money])
+		"the attempt starts with the Foundry Kit (Iron Pins at 7 and 10; two Wrecking, Hammer and Spark Balls): %s, %s and $%d" % [str(deck), str(rack), lab.run.money])
 	_check(FOUNDRY_REWARDS.all(func(id): return not _in_pool(id)), "the seven rival and title rewards are not in a first attempt's pool")
 	_check(_in_pool("ball.spark") and _in_pool("charm.blast_radius") and _in_pool("shop_upgrade.smelter"), "Foundry's initial items are in the pool")
 	await _focus_accept(scene.options)

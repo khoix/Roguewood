@@ -8,9 +8,10 @@ extends RefCounted
 ## - the Hard Hat: before roll 2 the standing pins are braced (LaneWorld's `braced`,
 ##   physics_test's _braced), and each pin the ball knocks down itself pays +10 Value;
 ## - Blowdown: in a Pressure Gauge match, $2 paid as it is played, the frame banks in full;
-## - the Smelter: once a visit, two owned items of one category and rarity melt into a
-##   random one a rarity up, which takes the first one's place;
-## - the Pattern Shop: once a visit, another copy of an owned item at its price +$2.
+## - the Smelter: once a visit, an owned item melts into a random one of its category a
+##   rarity up, in its place (two of one rarity at first; W20-14, G17);
+## - the Pattern Shop: once a visit, another copy of an owned item for $1 less than its
+##   price (+$2 at first; W20-14, G17).
 ## They stayed out of every League but Foundry's own sets and fixtures (ContentSet.PENDING)
 ## until Foundry went live (W20-12).
 const Rules = preload("res://src/rules/frame_rules.gd")
@@ -235,31 +236,30 @@ static func _smelter(catalogue: Dictionary, failures: Array[String]) -> void:
 		run.place(id, 4, "charm:new")
 	_expect(shop.meltable(run).is_empty(), "without the Smelter nothing melts", failures)
 	_expect(run.place("shop_upgrade.smelter", 6, "upgrade:new").is_empty() and Upgrades.kind("shop_upgrade.smelter") == "smelt", "the Smelter is a shop upgrade (smelt)", failures)
-	_expect(shop.meltable(run) == ["charm:1", "charm:2"] and shop.smelt_partners(run, "charm:1") == ["charm:2"], "two common Charms can melt together; the Wood Pins and the House Ball cannot (%s)" % str(shop.meltable(run)), failures)
-	var pool: Array = shop.smelt_pool(run, "charm:1", "charm:2")
-	_expect(not pool.is_empty() and pool.all(func(i): return i.category == "charm" and i.rarity == "uncommon" and float(i.pool_weight) > 0.0), "they pour an uncommon Charm the shop could offer (%d)" % pool.size(), failures)
+	_expect(shop.meltable(run) == ["charm:1", "charm:2"], "either common Charm can melt; the Wood Pins and the House Ball cannot (%s)" % str(shop.meltable(run)), failures)
+	var pool: Array = shop.smelt_pool(run, "charm:1")
+	_expect(not pool.is_empty() and pool.all(func(i): return i.category == "charm" and i.rarity == "uncommon" and float(i.pool_weight) > 0.0), "one pours an uncommon Charm the shop could offer (%d)" % pool.size(), failures)
 	_expect(Shop.next_rarity("common") == "uncommon" and Shop.next_rarity("rare") == "epic" and Shop.next_rarity("epic").is_empty() and Shop.next_rarity("legendary").is_empty(),
 		"one rarity up; an epic has none the shop sells", failures)
+	for ref in ["rack:1", "charm:9", "upgrade:1"]:
+		_expect(not shop.smelt(ref, run).errors.is_empty() and run.charms.size() == 2 and shop.smelted == 0, "%s cannot melt, and asking changes nothing" % ref, failures)
 	var twin = Inventory.from_dict(run.to_dict(), catalogue)
 	var twin_shop = Shop.from_dict(shop.to_dict(), catalogue)
 	var money: int = run.money
-	var poured: Dictionary = shop.smelt("charm:1", "charm:2", run)
-	_expect(poured.errors.is_empty() and run.charms.size() == 1 and run.charms[0].item_id == poured.item_id and int(run.charms[0].paid) == 0 and pool.any(func(i): return i.id == poured.item_id)
-		and poured.melted == ["charm.flat_bonus", "charm.house_favorite"] and run.money == money,
-		"both melt into one %s in the first's slot, for nothing (%s)" % [poured.item_id, str(poured)], failures)
-	_expect(run.ledger.filter(func(r): return r.kind == "melt").map(func(r): return r.item_id) == ["charm.house_favorite", "charm.flat_bonus"] and shop.smelted == shop.visit
-		and shop.selection_log[-1].slot == Shop.SMELTER and shop.selection_log[-1].melted == poured.melted, "the ledger keeps each melt; the shop logs the pour", failures)
-	var again: Dictionary = twin_shop.smelt("charm:1", "charm:2", twin)
+	var poured: Dictionary = shop.smelt("charm:1", run)
+	_expect(poured.errors.is_empty() and run.charms.size() == 2 and run.charms[0].item_id == poured.item_id and int(run.charms[0].paid) == 0 and pool.any(func(i): return i.id == poured.item_id)
+		and run.charms[1].item_id == "charm.house_favorite" and poured.melted == "charm.flat_bonus" and run.money == money,
+		"the first melts into one %s in its own slot, for nothing; the second is untouched (%s)" % [poured.item_id, str(poured)], failures)
+	_expect(run.ledger.filter(func(r): return r.kind == "melt").map(func(r): return r.item_id) == ["charm.flat_bonus"] and shop.smelted == shop.visit
+		and shop.selection_log[-1].slot == Shop.SMELTER and shop.selection_log[-1].melted == poured.melted, "the ledger keeps the melt; the shop logs the pour", failures)
+	var again: Dictionary = twin_shop.smelt("charm:1", twin)
 	_expect(again.item_id == poured.item_id, "the pour is the shop stream's: the same state pours the same (%s)" % again.item_id, failures)
-	run.place("charm.spare_change", 5, "charm:new")
-	run.place("charm.pin_counter", 5, "charm:new")
-	_expect(shop.meltable(run).is_empty() and not shop.smelt("charm:2", "charm:3", run).errors.is_empty(), "once a visit", failures)
+	_expect(shop.meltable(run).is_empty() and not shop.smelt("charm:2", run).errors.is_empty() and run.charms[1].item_id == "charm.house_favorite", "once a visit", failures)
 	shop.open_visit(run, 1)
-	_expect(shop.meltable(run) == ["charm:2", "charm:3"], "the next visit melts again (%s)" % str(shop.meltable(run)), failures)
-	# Later slot first: melting 3 with 2 pours into slot 2's place, wherever the first was.
-	var later: Dictionary = shop.smelt("charm:3", "charm:2", run)
-	_expect(later.errors.is_empty() and run.charms.size() == 2 and run.charms[1].item_id == later.item_id and run.charms[0].item_id == poured.item_id, "a pour takes the first one's place in the row (%s)" % str(run.charms.map(func(c): return c.item_id)), failures)
-	# Mismatched pairs and a missing pool.
+	_expect("charm:2" in shop.meltable(run), "the next visit melts again (%s)" % str(shop.meltable(run)), failures)
+	var later: Dictionary = shop.smelt("charm:2", run)
+	_expect(later.errors.is_empty() and run.charms.map(func(c): return c.item_id) == [poured.item_id, later.item_id], "a pour takes the melted one's place in the row (%s)" % str(run.charms.map(func(c): return c.item_id)), failures)
+	# No partner is needed (W20-14): one of each kind and rarity, and each melts alone.
 	var mixed = _run(catalogue)
 	mixed.place("shop_upgrade.smelter", 6, "upgrade:new")
 	mixed.place("charm.flat_bonus", 4, "charm:new")
@@ -267,7 +267,10 @@ static func _smelter(catalogue: Dictionary, failures: Array[String]) -> void:
 	mixed.rack[2] = Inventory._entry("pin.oak", 4)
 	var mixed_shop = Shop.create(catalogue, 46)
 	mixed_shop.open_visit(mixed, 1)
-	_expect(mixed_shop.meltable(mixed).is_empty() and not mixed_shop.smelt("charm:1", "charm:2", mixed).errors.is_empty(), "a common and an uncommon Charm, or a Charm and a pin, do not melt together", failures)
+	var alone: Array = mixed_shop.meltable(mixed)
+	alone.sort()
+	_expect(alone == ["charm:1", "charm:2", "rack:2"], "a lone Charm of each rarity and a lone pin can each melt (%s)" % str(alone), failures)
+	_expect(mixed_shop.smelt_pool(mixed, "charm:2").all(func(i): return i.category == "charm" and i.rarity == "rare"), "an uncommon Charm pours a rare one", failures)
 
 ## A rack pin's place, a modification and a modified ball card.
 static func _smelt_places(catalogue: Dictionary, failures: Array[String]) -> void:
@@ -281,24 +284,34 @@ static func _smelt_places(catalogue: Dictionary, failures: Array[String]) -> voi
 	var uids: Array = run.cards.keys()
 	uids.sort()
 	run.place("ball_mod.chalk_grip", 4, "card:" + uids[0])
-	run.place("ball_mod.ballast", 4, "card:" + uids[1])
 	var among: Array = shop.meltable(run)
-	_expect("rack:2" in among and "rack:3" in among and "mod-rack:2" not in among and "mod-card:" + uids[0] in among and "mod-card:" + uids[1] in among
-		and "card:" + uids[0] not in among and "card:" + uids[2] not in among,
-		"the two common pins and the two ball modifications can melt; a modified ball card cannot, nor a lone one (%s)" % str(among), failures)
-	var pins: Dictionary = shop.smelt("rack:2", "rack:3", run)
-	_expect(pins.errors.is_empty() and run.rack[2].item_id == pins.item_id and run.item(pins.item_id).rarity == "uncommon" and run.rack[2].mod == "pin_mod.brass_cap"
-		and run.rack[3].item_id == "pin.wood" and String(run.rack[3].mod).is_empty(),
-		"the pour stands in the 2-spot, keeping its Brass Cap; the 3-spot is Wood again (%s)" % str([run.rack[2], run.rack[3]]), failures)
+	_expect("rack:2" in among and "rack:3" in among and "mod-rack:2" in among and "mod-card:" + uids[0] in among and "card:" + uids[2] in among and "card:" + uids[0] not in among and "rack:1" not in among,
+		"pins, modifications and bare ball cards can melt; a ball card wearing a modification cannot, nor a Wood Pin (%s)" % str(among), failures)
+	var pins: Dictionary = shop.smelt("rack:2", run)
+	_expect(pins.errors.is_empty() and run.rack[2].item_id == pins.item_id and run.item(pins.item_id).rarity == "uncommon" and run.rack[2].mod == "pin_mod.brass_cap" and run.rack[3].item_id == "pin.gold",
+		"the pour stands in the 2-spot, keeping its Brass Cap; the 3-spot is untouched (%s)" % str([run.rack[2], run.rack[3]]), failures)
 	shop.open_visit(run, 1)
-	var mods: Dictionary = shop.smelt("mod-card:" + uids[0], "mod-card:" + uids[1], run)
-	_expect(mods.errors.is_empty() and run.card_mod(uids[0]) == mods.item_id and run.item(mods.item_id).category == "ball_mod" and run.item(mods.item_id).rarity == "uncommon"
-		and run.card_mod(uids[1]).is_empty(), "two ball modifications pour one rarer on the first's ball (%s)" % mods.item_id, failures)
+	var mods: Dictionary = shop.smelt("mod-card:" + uids[0], run)
+	_expect(mods.errors.is_empty() and run.card_mod(uids[0]) == mods.item_id and run.item(mods.item_id).category == "ball_mod" and run.item(mods.item_id).rarity == "uncommon",
+		"a ball modification pours one rarer on its own ball (%s)" % mods.item_id, failures)
 	var bare = _run(catalogue)
 	bare.place("shop_upgrade.smelter", 6, "upgrade:new")
 	var bare_shop = Shop.create(catalogue, 46)
 	bare_shop.open_visit(bare, 1)
 	_expect(bare_shop.meltable(bare).is_empty(), "a rack of Wood Pins melts nothing", failures)
+	# A pour never breaks a modification's rule (no shipped pair can yet: Gilt Leaf refuses
+	# only the common Gold Pin, so here Gold is made uncommon).
+	var odd: Dictionary = catalogue.duplicate(true)
+	for item in odd.items:
+		if item.id == "pin.gold": item.rarity = "uncommon"
+	var gilt = _run(odd)
+	gilt.place("shop_upgrade.smelter", 6, "upgrade:new")
+	for spot in [2, 3]: gilt.rack[spot] = Inventory._entry("pin.oak", 4)
+	gilt.rack[2].mod = "pin_mod.gilt_leaf"
+	var odd_shop = Shop.create(odd, 46)
+	odd_shop.open_visit(gilt, 1)
+	var golds: Array = [2, 3].map(func(spot): return odd_shop.smelt_pool(gilt, "rack:%d" % spot).any(func(i): return i.id == "pin.gold"))
+	_expect(golds == [false, true], "a Gold Pin is never poured under a Gilt Leaf (%s)" % str(golds), failures)
 	# The run's own melt and put, beneath the shop's.
 	var raw = _run(catalogue)
 	raw.rack[5] = Inventory._entry("pin.ruby", 5)
@@ -319,18 +332,22 @@ static func _pattern_shop(catalogue: Dictionary, failures: Array[String]) -> voi
 	var castable: Array = shop.castable(run)
 	castable.sort()
 	_expect(castable == ["ball.hook", "pin.ruby"], "it casts the run's own items with a price and room for a copy: never Wood, the House Ball or a Charm (one of each at most) (%s)" % str(castable), failures)
-	_expect(shop.cast_price("pin.ruby", run) == 7 and shop.cast_price("ball.hook", run) == 7, "a copy costs its price +$2", failures)
+	_expect(shop.cast_price("pin.ruby", run) == 4 and shop.cast_price("ball.hook", run) == 4, "a copy costs $1 less than its price", failures)
 	var money: int = run.money
 	_expect(not shop.cast("pin.ruby", "charm:new", run).is_empty() and run.money == money and shop.cast_visit == 0, "a cast to a place it cannot go changes nothing", failures)
 	var wood: int = run.sale_value("rack:3")
-	_expect(shop.cast("pin.ruby", "rack:3", run).is_empty() and run.rack[3].item_id == "pin.ruby" and int(run.rack[3].paid) == 7 and run.rack[5].item_id == "pin.ruby" and run.money == money - 7 + wood
-		and run.ledger.any(func(r): return r.kind == "purchase" and int(r.amount) == 7 and r.item_id == "pin.ruby") and shop.cast_visit == shop.visit and shop.selection_log[-1].slot == Shop.PATTERN,
-		"a second Ruby Pin is cast for $7 onto the 3-spot (the Wood Pin there sold for $%d), and logged" % wood, failures)
+	_expect(shop.cast("pin.ruby", "rack:3", run).is_empty() and run.rack[3].item_id == "pin.ruby" and int(run.rack[3].paid) == 4 and run.rack[5].item_id == "pin.ruby" and run.money == money - 4 + wood
+		and run.ledger.any(func(r): return r.kind == "purchase" and int(r.amount) == 4 and r.item_id == "pin.ruby") and shop.cast_visit == shop.visit and shop.selection_log[-1].slot == Shop.PATTERN,
+		"a second Ruby Pin is cast for $4 onto the 3-spot (the Wood Pin there sold for $%d), and logged" % wood, failures)
 	_expect(shop.castable(run).is_empty() and not shop.cast("ball.hook", "card:new", run).is_empty(), "once a visit", failures)
 	shop.open_visit(run, 1)
 	_expect("pin.ruby" in shop.castable(run), "the next visit casts again", failures)
 	run.place("shop_upgrade.clearance_tag", 6, "upgrade:new")
-	_expect(shop.cast_price("pin.ruby", run) == Upgrades.price(5, run) + 2 and Upgrades.price(5, run) < 5, "a Clearance Tag takes its dollar off the price first (%d)" % shop.cast_price("pin.ruby", run), failures)
+	_expect(shop.cast_price("pin.ruby", run) == 3, "a Clearance Tag takes its dollar off a copy too (%d)" % shop.cast_price("pin.ruby", run), failures)
+	var cheap: Dictionary = catalogue.duplicate(true)
+	for item in cheap.items:
+		if item.id == "pin.ruby": item.purchase_price = 1
+	_expect(Shop.create(cheap, 46).cast_price("pin.ruby", _run(cheap)) == 1, "a copy never costs less than $1", failures)
 	var poor = _run(catalogue, _all("pin.wood"), ["ball.house"], 3)
 	poor.place("shop_upgrade.pattern_shop", 0, "upgrade:new")
 	poor.rack[5] = Inventory._entry("pin.ruby", 5)
@@ -362,15 +379,15 @@ static func _words(items: Dictionary, failures: Array[String]) -> void:
 		"consumable.quench": "No pin cracks for the rest of the match · Once",
 		"consumable.hard_hat": "Before roll 2: Only the ball knocks pins down · +10 Value per pin the ball knocks down itself · Once",
 		"consumable.blowdown": "Pressure Gauge match: This frame banks in full · $2 to play · Once",
-		"shop_upgrade.smelter": "Once a visit: Melt two of one kind and rarity into one rarer · Kept",
-		"shop_upgrade.pattern_shop": "Once a visit: Copy an item you own, price +$2 · Kept",
+		"shop_upgrade.smelter": "Once a visit: Melt an item into a random rarer one · Kept",
+		"shop_upgrade.pattern_shop": "Once a visit: Copy an item you own for $1 less · Kept",
 	}
 	for id in texts:
 		var text := ScoreLog.item_text(items[id])
 		_expect(text == texts[id], "%s reads \"%s\": %s" % [id, texts[id], text], failures)
 	var faces := {"consumable.powder_keg": ["Bursts as it falls", "A pin, before roll 1"], "consumable.quench": ["No pin cracks", "Rest of the match"],
 		"consumable.hard_hat": ["Braced pins", "+10 Value per hit"], "consumable.blowdown": ["Gauge lifted", "This frame · $2"],
-		"shop_upgrade.smelter": ["Melt two", "Into one rarer"], "shop_upgrade.pattern_shop": ["Copy an item", "Its price +$2"]}
+		"shop_upgrade.smelter": ["Melt an item", "Into a rarer one"], "shop_upgrade.pattern_shop": ["Copy an item", "For $1 less"]}
 	for id in faces:
 		var face := CardView.summary(items[id])
 		_expect(face.hint == faces[id][0] and face.detail == faces[id][1], "%s's face reads %s / %s: %s" % [id, faces[id][0], faces[id][1], str(face)], failures)

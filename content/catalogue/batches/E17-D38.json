@@ -92,12 +92,12 @@
    "id": "shop_upgrade.smelter",
    "landed_in": "E18-C46",
    "design": {
-    "trigger": "Once each shop visit: melt two owned items of one category and rarity (each with a price, neither a shop upgrade) into one random item of that category and the next rarity up, drawn from what the shop could offer the run now. Both are lost; the new item takes the first one's place. The upgrade kind `smelt` (new).",
+    "trigger": "Once each shop visit: melt an owned item (one with a price, not a shop upgrade) into one random item of its category and the next rarity up, drawn from what the shop could offer the run now (W20-14; two of one rarity at first). It is lost; the new item takes its place. The upgrade kind `smelt` (new).",
     "primitives": [
      "shop.smelt"
     ],
     "pool": "Initial, from Division 1, once Foundry goes live (W20-12 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
-    "presentation_needs": "A crucible beside the shop's shelves: the two items drop in and the new one is poured out. Reduced motion shows the result without the pour.",
+    "presentation_needs": "A crucible beside the shop's shelves: the item drops in and the new one is poured out. Reduced motion shows the result without the pour.",
     "asset_ids": {
      "icon": "icon.shop_upgrade.smelter",
      "card": "card.shop_upgrade.smelter",
@@ -112,7 +112,7 @@
    "id": "shop_upgrade.pattern_shop",
    "landed_in": "E18-C46",
    "design": {
-    "trigger": "Once each shop visit: cast another copy of an item the run owns (one with a price, within its owned limit), without it being offered, at its price +$2 (a Clearance Tag still takes its dollar off the price). The upgrade kind `cast` (new).",
+    "trigger": "Once each shop visit: cast another copy of an item the run owns (one with a price, within its owned limit), without it being offered, for $1 less than its price, never under $1 (W20-14; +$2 at first; a Clearance Tag takes its dollar off too). The upgrade kind `cast` (new).",
     "primitives": [
      "shop.cast"
     ],

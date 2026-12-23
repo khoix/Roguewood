@@ -71,6 +71,8 @@ static func run() -> Array[String]:
 	var ready := Sim.career_gates(JSON.stringify(data), "spectral", "kit.tournament")
 	if ready.get("gates", []) != career.unlocked: failures.append("Career cannot carry an earned kit into an unlocked League")
 	_routes(failures)
+	_measured(failures)
+	_melts_one(failures)
 	Sim.profile = previous_profile
 	Sim.FIRST_SEED = previous_seed
 	return failures
@@ -99,3 +101,66 @@ static func _routes(failures: Array[String]) -> void:
 		return Sim._route_high({"random": true}, league, seed_value, "random_buyer"))
 	if coins.count(true) < 10 or coins.count(true) > 30: failures.append("The random buyer's coin is not fair: %d of 40" % coins.count(true))
 	Sim.ROUTE = previous
+
+## W20-14: a played frame scores its cards' ball modifications (Rust still switches them
+## off), and the Foundry League counts the ball's own hits as measured.
+static func _measured(failures: Array[String]) -> void:
+	var content := Sim.ContentSet.load_set("foundry")
+	var run = Sim.RunInventory.create(content.catalogue, content.kit.pins, ["ball.hammer"], 6)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var strike := [Sim._report(1, Sim.ALL, Sim.ALL, "ball.hammer", 0.0, rng)]
+	var score := func(rules: Array, mods: Dictionary) -> int:
+		return int(Sim.Rules.resolve(Sim._played_frame(run, rules, content.catalogue, strike, mods, {"match_frame": 1}).frame).score)
+	if score.call([], {1: "ball_mod.hot_iron"}) <= score.call([], {1: ""}): failures.append("Hot Iron scores nothing in the simulator")
+	if score.call(["boss_rule.rust"], {1: "ball_mod.hot_iron"}) != score.call(["boss_rule.rust"], {1: ""}): failures.append("Rust let a ball modification score")
+
+	for case in [[true, "ball.house", [], 2.4], [true, "ball.spark", [], 1.25], [false, "ball.house", [], 1.0], [true, "ball.house", ["boss_rule.blast_doors"], 2.7]]:
+		Sim.MEASURED_HITS = case[0]
+		var hits := 0
+		for i in 400:
+			var log: Dictionary = Sim._report(1, Sim.ALL, Sim.ALL, case[1], 0.0, rng, case[2], 1.0, Sim._bursts(run, case[1], [])).knockdown_log
+			hits += log.knockdowns.filter(func(k): return k.cause == "ball").size()
+		if absf(hits / 400.0 - case[3]) > 0.1: failures.append("%s hits %.2f pins itself, not %.2f %s" % [case[1], hits / 400.0, case[3], str(case[2])])
+	Sim.MEASURED_HITS = true
+	var blasted := 0
+	for i in 400: # 240 real throws, wide aim: the Spark Ball's burst fells 5.9 pins, by itself or through the pins it moves
+		blasted += Sim.Builder.blasted(Sim._report(1, Sim.ALL, Sim.ALL, "ball.spark", 0.0, rng, [], 1.0, Sim._bursts(run, "ball.spark", [])).knockdown_log, Sim.ALL).size()
+	if absf(blasted / 400.0 - 5.9) > 0.2: failures.append("A Spark Ball's burst fells %.2f pins, not 5.9" % (blasted / 400.0))
+	Sim.MEASURED_HITS = false
+	for id in ["ball.wrecking", "ball.hammer"]:
+		if float(Sim.BALL_STRIKE.get(id, 0.0)) != 0.10: failures.append("%s has not the heavy ball's measured strikes" % id)
+	if float(Sim.BALL_STRIKE.get("ball.spark", 0.0)) != 0.03: failures.append("The Spark Ball has not its measured strikes")
+	# The Foundry player throws the Wrecking Ball before the Hammer, and the theme buyer passes
+	# over the three items its simulated throws get little or nothing from.
+	var foundry: Dictionary = Sim.strategies("foundry")
+	for name in ["smart", "saver", "strike_chain", "foundry_pressure"]:
+		if foundry[name].balls.find("ball.wrecking") != 0: failures.append("%s leaves the Wrecking Ball in the hand" % name)
+	for name in ["smart", "saver", "strike_chain"]: # the Forge Kit's Counterweights: no measured strikes of their own, but heavier than a House Ball beside any heavy pin
+		if foundry[name].balls.slice(-2) != ["ball.counterweight", "ball.house"]: failures.append("%s leaves the Counterweight in the hand" % name)
+	if Sim.strategies("house").smart.balls != ["ball.hammer", "ball.house"] or Sim.strategies("house").strike_chain.balls != ["ball.hammer", "ball.hook", "ball.house"]:
+		failures.append("Foundry's ball order reached the House League")
+	for id in ["ball_mod.flux_coat", "ball_mod.shrapnel_coat", "pin_mod.rivet"]:
+		if id in foundry.foundry_first.theme: failures.append("The theme buyer pays for %s, which its throws cannot use" % id)
+	Sim.simulate(1, false, "foundry", "novice", ["house_only"])
+	if not Sim.MEASURED_HITS: failures.append("The Foundry League does not count the measured hits")
+	Sim.simulate(1, false, "house", "novice", ["house_only"])
+	if Sim.MEASURED_HITS: failures.append("Another League counts Foundry's measured hits")
+
+## W20-14: the Smelter takes one item, so the buyer melts the least of a mixed row, once a
+## visit; without the Smelter it melts nothing.
+static func _melts_one(failures: Array[String]) -> void:
+	var content := Sim.ContentSet.load_set("foundry")
+	var run = Sim.RunInventory.create(content.catalogue, content.kit.pins, ["ball.house"], 40)
+	for id in ["charm.spare_change", "charm.finisher"]: # a common Charm that adds no score, an uncommon one that does
+		if not run.place(id, 4, "charm:new").is_empty(): failures.append("%s has no slot" % id)
+	var shop = Sim.Shop.create(content.catalogue, 7)
+	shop.open_visit(run, 1)
+	var stats := {"workshop": {}, "bought": {}}
+	Sim._smelt(run, shop, content.catalogue, stats, [], {}, {})
+	if not stats.workshop.is_empty(): failures.append("The buyer melted without a Smelter")
+	run.place("shop_upgrade.smelter", 6, "upgrade:new")
+	for i in 2: Sim._smelt(run, shop, content.catalogue, stats, [], {}, {})
+	var held: Array = run.charms.map(func(c): return c.item_id)
+	if stats.workshop.get("smelt", 0) != 1 or "charm.spare_change" in held or "charm.finisher" not in held or held.size() != 2:
+		failures.append("The buyer did not melt the lone Spare Change, once: %s, %s" % [str(stats.workshop), str(held)])
