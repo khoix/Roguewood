@@ -453,7 +453,7 @@ func _add_row(place: int, row: Dictionary, mine: bool) -> void:
 	button.name = "Place%d" % place
 	button.custom_minimum_size.y = ROW
 	match board:
-		"league": button.accessibility_name = "Place %d. %s. %d points. %s League. Seed %d." % [place, row.initials, int(row.score), String(row.league).capitalize(), int(row.seed)]
+		"league": button.accessibility_name = "Place %d. %s. %d Points. %s League. Seed %d." % [place, row.initials, int(row.score), String(row.league).capitalize(), int(row.seed)]
 		"endless": button.accessibility_name = "Place %d. %s. Leg %d. %s Tour Points. %s." % [place, row.initials, int(row.leg), _points(row), Sets.find_kit(row.kit, "house").get("name", "")]
 		"world": button.accessibility_name = "Place %d. %s. %d Throws." % [place, row.initials, int(row.throws)]
 	var fill := Color("244047") if mine else Color("16242b")

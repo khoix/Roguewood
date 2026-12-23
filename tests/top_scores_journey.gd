@@ -114,7 +114,7 @@ func _try_leader() -> void:
 	if not await _wait_for(func(): return sheet.row_buttons().size() == 10, "ten runs from the server", ROLL_FRAMES): return
 	_check(not sheet.post_button.is_visible_in_tree() and sheet.try_button.disabled and sheet.copy_button.disabled, "nothing to post, copy or try yet")
 	var first: Button = sheet.row_buttons()[0]
-	_check(first.accessibility_name == "Place 1. ABC. 199 points. Neon League. Seed 123.", "the first row says who, what and where (%s)" % first.accessibility_name)
+	_check(first.accessibility_name == "Place 1. ABC. 199 Points. Neon League. Seed 123.", "the first row says who, what and where (%s)" % first.accessibility_name)
 	await _snap("top10")
 	await _tap(first)
 	var code: String = RunCode.format_code({"league": "neon", "kit": "kit.afterglow", "seed": 123, "pool": "3000000", "opens": "b", "build": "abcdef1"})
@@ -222,7 +222,7 @@ func _post_result() -> void:
 	await _tap(sheet.post_button)
 	if not await _wait_for(func(): return sheet.note.text.begins_with("You placed"), "the server places it", ROLL_FRAMES): return
 	var mine: Array = sheet.row_buttons().filter(func(row): return row.accessibility_name.contains("ACE"))
-	_check(mine.size() == 1 and mine[0].accessibility_name.contains(". %d points." % lab.total_score), "one row holds the real result")
+	_check(mine.size() == 1 and mine[0].accessibility_name.contains(". %d Points." % lab.total_score), "one row holds the real result")
 	_check(not sheet.post_button.is_visible_in_tree() and sheet.close_button.text == "Continue" and sheet.close_button.has_focus() and sheet.title.text == "Top 10", "the board, and one way on")
 	_check(sheet.scroll.get_global_rect().encloses(mine[0].get_global_rect()), "the board shows the player's own row")
 	_check(sheet.note.text == "You placed number %d." % (sheet.row_buttons().find(mine[0]) + 1), "posted once (%s)" % sheet.note.text)
@@ -313,7 +313,7 @@ func _post_circuit() -> void:
 	if scene.puzzle_menu != null and is_instance_valid(scene.puzzle_menu): await _focus_accept(scene.puzzle_menu.back_button)
 	sheet = await _open_from_menu("Top 10")
 	await _focus_accept(sheet.tabs["world"])
-	_check(await _wait_for(func(): return sheet.row_buttons().size() == 4 and sheet.row_buttons()[0].accessibility_name == "Place 1. ACE. 31 throws.", "the other tab shows the circuits", ROLL_FRAMES), "both boards from the Clubhouse")
+	_check(await _wait_for(func(): return sheet.row_buttons().size() == 4 and sheet.row_buttons()[0].accessibility_name == "Place 1. ACE. 31 Throws.", "the other tab shows the circuits", ROLL_FRAMES), "both boards from the Clubhouse")
 	await _action("ui_cancel")
 
 ## The button of the Tour's own sheet, in the Clubhouse or over the lane.

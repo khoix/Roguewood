@@ -42,7 +42,7 @@ static func _ints(values: Array) -> Array:
 ## (owner, 2026-12-23: "We don't need to expose to the player how or where we're ranking them.").
 func _stakes_card(board: Node, where: String) -> Array:
 	var words: Array = board.find_children("*","Label",true,false).map(func(l): return l.text)
-	_check(words.has("3 pts / match"), "TOUR-SCALE: %s's High Stakes pays 3 points: %s"%[where,str(words)])
+	_check(words.has("3 Pts / match"), "TOUR-SCALE: %s's High Stakes pays 3 points: %s"%[where,str(words)])
 	var sources: Array = words.filter(func(w): return w in ["Floor","Build","Previous Leg"])
 	_check(sources.size()==1 and not words.any(func(w): return "%" in w or "bowling" in w.to_lower()) and board.find_children("*","ProgressBar",true,false).is_empty(), "TOUR-SCALE: %s's High Stakes shows a rating: %s"%[where,str(words)])
 	return words
