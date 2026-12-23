@@ -3,7 +3,7 @@
 ## Assignment
 - **Objective** (owner, 2026-12-23): "To be clear, I want it to challenge all bowlers, not just good ones. But right now, it only challenges poor bowlers. The challenge should scale with the game being played, yes. Putting it in the high stakes makes perfect sense." and "Make sure it isn't just accounting for bowling skill, but also the build." The proposal ([doc](https://claude.ai/artifact/BS8cBmhWubEexk5pm7G8RH)) was approved on a decision card: "Build it as proposed".
 - **Owner:** Claude. Reviewer: the repository owner, by PR. **State:** DONE.
-- **Paths:** src/rules/endless_run.gd; content/endless/endless.json (`high_stakes`); src/presentation/throw_lab.gd, endless_board.gd; tests/endless_test.gd, endless_journey.gd (JENDLESS); tools/endless_balance.gd; docs/CONTRACTS.md, docs/ideas/endless-tour.md.
+- **Paths:** src/rules/endless_run.gd; content/endless/endless.json (`high_stakes`); src/presentation/throw_lab.gd, endless_board.gd, shop_panel.gd; tests/endless_test.gd, endless_journey.gd (JENDLESS); tools/endless_balance.gd; docs/CONTRACTS.md, docs/ideas/endless-tour.md.
 
 ## The rule
 Only the Endless Tour's High Stakes changes. Safe Lane, Gauntlet and the Leagues' High Stakes (W20-13) are as they were.
@@ -14,7 +14,7 @@ Only the Endless Tour's High Stakes changes. Safe Lane, Gauntlet and the Leagues
 - **Always rising:** when the Checkpoint's rules cut the build, the Opener and Feature ask 60 and 80% of the Checkpoint instead. This was not in the proposal: without it a Feature could ask more than its Checkpoint.
 - **No history** (the first leg, or a Tour saved before this): Safe Lane and 25%, the old rule.
 - **Pay:** 3 Tour Points a match (was 1.5); double base pay stays.
-- **The card:** the Checkpoint's rise over Safe Lane on a plate, and two meters: Bowling (the usual frame against a strike) and Build (a strike's worth, its bar against Safe Lane's Checkpoint).
+- **The card says nothing of it** (owner, 2026-12-23, on the proposal's Bowling and Build meters: "Remove those. We don't need to expose to the player how or where we're ranking them. That defeats the purpose of the gamble."): no meters, no rise over Safe Lane, and no Floor, Build or Previous Leg tag on High Stakes, on the route card, in the shop's Next box or in the rules sheet. The targets, the rule, the pay and the points show. Safe Lane and Gauntlet keep their tag.
 
 ## Evidence
 Simulated players (tools/slice_strategies.gd's profiles) on fresh seeds, legs 2 on, with this code. Each leg is played out on a copy against Safe Lane, against the old 25% on Safe Lane's leg, and against the High Stakes card.
@@ -41,7 +41,7 @@ The points and cash tests are in the proposal: at 1.5 points High Stakes cost av
 
 ## Verification
 - `endless_test`: the shares, the usual frame, the targets, the rules in a strike's worth, Safe Lane unmoved, every generated leg to 45 valid after a save round trip, altered cards refused, a card from before the rule. Twenty-one deliberate breaks of the rule, all caught.
-- JENDLESS headless and rendered: the first leg's card, leg 2's meters from real throws, the same offer after a resume, 3 points and the pay for a High Stakes match. Captures opening, routes and late_routes, portrait and landscape, looked at (shared, not committed).
+- JENDLESS headless and rendered: the first leg's card, no rating on it before or after real throws, the same offer after a resume, 3 points and the pay for a High Stakes match. Captures opening, routes and late_routes, portrait and landscape, looked at (shared, not committed).
 - `qa.py unit`, content, integration.
 - **Not tested:** a real phone; legs past 16 with simulated players.
 

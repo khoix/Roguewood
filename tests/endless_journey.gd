@@ -28,13 +28,13 @@ func _league_pills(board: Node, leagues: Array) -> void:
 static func _ints(values: Array) -> Array:
 	return values.map(func(x): return int(x))
 
-## TOUR-SCALE: High Stakes' card names its rise over Safe Lane and pays 3 points; once
-## frames are bowled it shows the Bowling and the Build that set its targets.
-func _stakes_card(board: Node, scaled: bool, where: String) -> Array:
+## TOUR-SCALE: High Stakes' card pays 3 points and says nothing of how its targets are set
+## (owner, 2026-12-23: "We don't need to expose to the player how or where we're ranking them.").
+func _stakes_card(board: Node, where: String) -> Array:
 	var words: Array = board.find_children("*","Label",true,false).map(func(l): return l.text)
-	_check(words.has("3 pts / match") and words.any(func(w): return w.begins_with("+") and w.ends_with("%")), "TOUR-SCALE: %s's High Stakes card: %s"%[where,str(words)])
-	var meters: Array = board.find_children("*Meter","ProgressBar",true,false).map(func(m): return m.value)
-	_check(meters.size()==(2 if scaled else 0) and meters.all(func(v): return v>0), "TOUR-SCALE: %s's Bowling and Build: %s"%[where,str(meters)])
+	_check(words.has("3 pts / match"), "TOUR-SCALE: %s's High Stakes pays 3 points: %s"%[where,str(words)])
+	var sources: Array = words.filter(func(w): return w in ["Floor","Build","Previous Leg"])
+	_check(sources.size()==1 and not words.any(func(w): return "%" in w or "bowling" in w.to_lower()) and board.find_children("*","ProgressBar",true,false).is_empty(), "TOUR-SCALE: %s's High Stakes shows a rating: %s"%[where,str(words)])
 	return words
 
 func _screens(label: String) -> void:
@@ -145,7 +145,7 @@ func _run() -> void:
 	await _screens("kits_every_league")
 	every.free()
 	await _press(scene,"House")
-	_stakes_card(scene.get_node("EndlessBoard"), false, "the first leg")
+	_stakes_card(scene.get_node("EndlessBoard"), "the first leg")
 	await _screens("opening")
 	await _press(scene,"Safe Lane")
 	lab = scene.lab
@@ -217,11 +217,11 @@ func _run() -> void:
 		return
 	await _music(true, "the route choice")
 	_check(lab.tour.recent.size()>=3 and lab.tour.recent.any(func(x): return x>0), "TOUR-SCALE: the leg's frames are kept: %s"%str(lab.tour.recent))
-	var choice := _stakes_card(lab.get_node("EndlessBoard"), true, "leg 2")
+	var choice := _stakes_card(lab.get_node("EndlessBoard"), "leg 2")
 	await _screens("routes")
 	var recent: Array = lab.tour.recent.duplicate()
 	await _resume_board("routes")
-	_check(_ints(lab.tour.recent)==_ints(recent) and _stakes_card(lab.get_node("EndlessBoard"), true, "a resumed leg 2")==choice, "TOUR-SCALE: a resume offers the same High Stakes")
+	_check(_ints(lab.tour.recent)==_ints(recent) and _stakes_card(lab.get_node("EndlessBoard"), "a resumed leg 2")==choice, "TOUR-SCALE: a resume offers the same High Stakes")
 	await _press(lab,"Safe Lane")
 	var after: int = lab.run.money
 	var next: String = lab.destination.league

@@ -78,7 +78,7 @@ After a cleared Checkpoint, show two or three route cards before the shop. Each 
 | Route | Effect on the coming leg | Rewards | Offered from |
 | --- | --- | --- | --- |
 | Safe Lane | Standard targets | Normal pay and 1 Tour Point per cleared match | Leg 1 |
-| High Stakes | Targets follow the player: 60, 80 and 100% of a usual match with this build, at least 10% over Safe Lane; +25% on the first leg (TOUR-SCALE, 2026-12-23) | Double the $3 base pay and earn 3 Tour Points per cleared match | Leg 1 |
+| High Stakes | Targets follow the player: 60, 80 and 100% of a usual match with this build, at least 10% over Safe Lane; +25% on the first leg. The game never says so (TOUR-SCALE, 2026-12-23) | Double the $3 base pay and earn 3 Tour Points per cleared match | Leg 1 |
 | Gauntlet | Add a Checkpoint rule or raise a rule one grade, with standard target scaling | 2 Tour Points per cleared match, a $9 Checkpoint bonus and a guaranteed Rare or better offer in the next shop after clearing it | Leg 9 (stage 2) |
 
 - **The route also picks the League.** Draw cards from unvisited Leagues in the current lap. When only one League is left, every card names it and varies the risk. Previewing a card consumes no rule or League. Only the selected card advances the tour.

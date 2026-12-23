@@ -133,7 +133,7 @@ static func offers(old: Dictionary, strength: int, rated: Callable = Callable())
 	next.base = req.base
 	next.source = req.source
 	next.power = strength
-	for key in ["worth","raise"]: next.erase(key) # the last leg's, when it was High Stakes
+	next.erase("worth") # the last leg's, when it was High Stakes
 	next.recent = next.previous.recent.duplicate()
 	next.share = usual(next.recent,next.previous.share)
 	next.grade = mini(3,1+floori((n-1)/8.0))
@@ -185,7 +185,6 @@ static func offers(old: Dictionary, strength: int, rated: Callable = Callable())
 		if risk==1:
 			card.worth = int(rated.call(rules,card)) if rated.is_valid() else strength
 			asked = stakes(asked,card.share,strength,card.worth,1 if "short_match" in rules else 2)
-			card.raise = roundi(100.0*(asked[2]/c-1.0))
 		card.targets = asked.map(func(x): return ceili(minf(x,Cap)))
 		cards.append(card)
 	return cards
@@ -224,7 +223,8 @@ static func summary(card: Dictionary) -> String:
 	return " + ".join(names)
 
 static func describe(card: Dictionary) -> String:
-	return "Leg %d · %s · %s\n%d  →  %d  →  %d  ·  %s\n%s" % [card.leg,String(card.league).capitalize(),Routes[int(card.route)],card.targets[0],card.targets[1],card.targets[2],card.source,summary(card)]
+	var source: String = "" if int(card.route)==1 else "  ·  "+card.source # High Stakes never says how it is set
+	return "Leg %d · %s · %s\n%d  →  %d  →  %d%s\n%s" % [card.leg,String(card.league).capitalize(),Routes[int(card.route)],card.targets[0],card.targets[1],card.targets[2],source,summary(card)]
 
 static func points(card: Dictionary) -> String:
 	return "%.1f" % (0.5*card.half_points)
@@ -307,7 +307,7 @@ static func valid_card(card: Dictionary) -> bool:
 	if not card.targets.all(_count) or not card.routes.all(_count): return false
 	if typeof(card.get("cap_scale")) not in [TYPE_FLOAT,TYPE_INT]: return false
 	if not card.get("totals") is Dictionary or card.routes.size()!=3: return false
-	for field in ["share","worth","raise"]: # absent before TOUR-SCALE
+	for field in ["share","worth"]: # absent before TOUR-SCALE
 		if not _count(card.get(field,0)): return false
 	if not _shares(card.get("recent",[])): return false
 	var input = card.get("previous")
@@ -328,8 +328,7 @@ static func valid_card(card: Dictionary) -> bool:
 	if card.route>=options.size(): return false
 	var expected: Dictionary = options[int(card.route)]
 	if not is_equal_approx(card.cap_scale,expected.cap_scale): return false
-	for key in ["share","raise"]:
-		if card.has(key) and int(card[key])!=int(expected.get(key,0)): return false
+	if card.has("share") and int(card.share)!=int(expected.share): return false
 	for key in ["base","source","targets","rules","lane","league","remaining","bags","grade"]:
 		if key=="targets":
 			if card.targets.size()!=3 or card.targets.map(func(x): return int(x))!=expected.targets: return false

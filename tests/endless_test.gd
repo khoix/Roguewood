@@ -146,12 +146,12 @@ static func _scaling(errors: Array[String], setup: Dictionary, kit: Dictionary, 
 	var tops: Array = legs.values().map(func(cards): return cards[1].targets[2])
 	expect.call(tops[0]<tops[1] and tops[0]<tops[2] and tops[1]<tops[3] and tops[2]<tops[3],"bowling and build each raise High Stakes: %s"%str(tops))
 	expect.call(Tour.offers(base[1],4000)[0].targets==Tour.offers(base[0],4000)[0].targets,"High Stakes raises no later Safe Lane")
-	expect.call(base[1].raise==roundi(100.0*(base[1].targets[2]/float(base[0].targets[2])-1)) or base[1].rules!=base[0].rules,"the card's own raise")
+	expect.call(base[0].source in Tour.describe(base[0]) and not base[1].source in Tour.describe(base[1]),"High Stakes says how it is set: "+Tour.describe(base[1]))
 
 	# Saves: altered readings are refused; a card from before the rule still loads.
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(base[1]))
 	expect.call(Tour.valid_card(saved),"a High Stakes card loads")
-	for change in [["share",900],["raise",1],["worth",-1],["recent",[-5]],["recent",range(13)]]:
+	for change in [["share",900],["worth",-1],["recent",[-5]],["recent",range(13)]]:
 		var bad: Dictionary = saved.duplicate(true)
 		bad[change[0]] = change[1]
 		expect.call(not Tour.valid_card(bad),"refuses "+str(change))
@@ -159,7 +159,7 @@ static func _scaling(errors: Array[String], setup: Dictionary, kit: Dictionary, 
 	history.previous.recent = history.previous.recent.map(func(_x): return 100)
 	expect.call(not Tour.valid_card(history),"refuses another history")
 	var old: Dictionary = JSON.parse_string(JSON.stringify(Tour.offers(Tour.start(2,kit.id,opened,[]),560)[1]))
-	for key in ["share","worth","raise","recent"]: old.erase(key)
+	for key in ["share","worth","recent"]: old.erase(key)
 	for key in ["share","recent"]: old.previous.erase(key)
 	expect.call(Tour.valid_card(old) and old.targets.map(func(x): return int(x))==[188,282,438],"a High Stakes leg saved before this loads as it was")
 	Tour.bowled(old,560,560)
