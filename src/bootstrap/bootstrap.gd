@@ -26,7 +26,6 @@ const ConfirmOverlay = preload("res://src/presentation/confirm_overlay.gd")
 const TutorialCoach = preload("res://src/presentation/tutorial_coach.gd")
 const KitCarry = preload("res://src/career/kit_carry.gd")
 const RunCode = preload("res://src/rules/run_code.gd")
-const Scores = preload("res://src/platform/score_service.gd")
 const TopTen = preload("res://src/presentation/top_ten.gd")
 const MusicFetch = preload("res://src/platform/music_fetch.gd")
 const LeagueLoading = preload("res://src/presentation/league_loading.gd")
@@ -108,7 +107,7 @@ var _menu_page := "" # the session menu's page that is open: "throw", "sound" or
 var club_menu: Control
 var club_menu_list: VBoxContainer
 var _return_league := "" # ASTRA-ENDLESS: the board's League while a tour leg (or W20-17's shared seed) plays another
-var scores: TopTen # W20-17: the Top 10 and run codes
+var scores: TopTen # W20-17: a run's code and its end's prompt; the Clubhouse has its own
 var _shared_run := {} # the start a run code named, while its run is on
 var club_options: ClubOptions
 ## UI-24 (owner, 2026-11-19): How to Play offers a choice, the tutorial or Talk the
@@ -967,9 +966,6 @@ func _build_club_menu() -> void:
 	# UI-13: the tutorial, any time; UI-24: beside Talk the Talk, on How to Play's page.
 	var how := _button(club_menu_list, "How to Play", "ClubHowToPlay", 320)
 	how.pressed.connect(show_how_to_play)
-	_button(club_menu_list, "Top 10" if Scores.available() else "Run Codes", "ClubScores", 320).pressed.connect(func():
-		club_menu.hide()
-		scores.open())
 	_button(club_menu_list, "Sound & Effects", "ClubSound", 320).pressed.connect(func():
 		club_menu.hide()
 		club_options.open("sound"))
@@ -995,23 +991,27 @@ func _build_club_menu() -> void:
 	scores = TopTen.new()
 	scores.settings = throw_settings
 	add_child(scores)
-	scores.try_requested.connect(_try_run)
 	scores.closed.connect(_scores_closed)
+	var board := TopTen.new() # TOP10-TAB: the Clubhouse's own
+	board.in_club = true
+	board.try_requested.connect(_try_run)
+	clubhouse.adopt_scores(board)
+	board.clip.covered = _club_covered
 	club_options.closed.connect(func(page: String):
 		if screen != "menu": return
 		club_menu.show()
 		if page == "sound": club_menu_list.get_node("ClubSound").grab_focus()
 		else: show_game_settings("ClubOptions"))
 
-## W20-17: back from the Top 10 to what it was opened over.
+## Something open over the Clubhouse's page. Only its menu leads to any of these.
+func _club_covered() -> bool:
+	return screen != "menu" or club_menu.visible or confirm.visible or club_options.is_open() or club_glossary.is_open() or graphics().is_open()
+
+## W20-17: back from the run's code to the result it was opened over.
 func _scores_closed() -> void:
-	if screen == "menu":
-		club_menu.show()
-		club_menu_list.get_node("ClubScores").grab_focus()
-	elif lab != null:
-		if exiting: return # the run's end prompt: on to where the player was going
-		lab.input_paused = false
-		if is_instance_valid(lab.hud.scores_button): lab.hud.scores_button.grab_focus()
+	if lab == null or exiting: return # the run's end prompt: on to where the player was going
+	lab.input_paused = false
+	if is_instance_valid(lab.hud.scores_button): lab.hud.scores_button.grab_focus()
 
 ## A League result's Run tile: the run's own code, to copy.
 func _open_result_scores() -> void:

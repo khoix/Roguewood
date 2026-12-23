@@ -22,10 +22,11 @@ func _run() -> void:
 	await process_frame
 	await _wait_for(func(): return scene.screen == "menu" and (scene.enter.has_focus() or scene.continue_button.has_focus()), "menu focus")
 	_check(scene.clubhouse.visible and scene.clubhouse.current_tab == "board", "the Clubhouse opens on the League Board")
-	# The phone layout: four tabs on one row inside the screen, and the Career as tiles.
+	# The phone layout: five tabs on one row inside the screen, and the Career as tiles.
 	var tabs: Array = scene.clubhouse.tab_buttons.values()
 	_check(tabs.all(func(b): return is_equal_approx(b.global_position.y, tabs[0].global_position.y) and b.get_global_rect().end.x <= scene.clubhouse.size.x and b.size.y >= 52),
-		"the four tabs share one row on a phone")
+		"the five tabs share one row on a phone")
+	_check(tabs[1] == scene.clubhouse.tab_buttons.scores and tabs[1].text == "Run Codes" and scene.club_menu_list.get_node_or_null("ClubScores") == null, "TOP10-TAB: the run codes are right of the Board, not in the menu")
 	_check(scene.career_stats.get_child_count() == 4 and not scene.career_line.visible, "the League Board shows the Career as four tiles")
 	_ui9_board()
 	# The owner's soundtrack (2026-11-16): the Clubhouse has its own music.
@@ -85,7 +86,7 @@ func _ui12_menu() -> void:
 	# UI-15 (owner, 2026-11-18): the same menu as a match's, with Throw Settings and
 	# Sound & Effects as sibling pages whose Back returns here.
 	var entries: Array = scene.club_menu_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
-	_check(entries == ["How to Play", "Run Codes", "Sound & Effects", "Game Settings", "Close"], "W19-13h: the Clubhouse menu's entries (%s)" % str(entries))
+	_check(entries == ["How to Play", "Sound & Effects", "Game Settings", "Close"], "W19-13h: the Clubhouse menu's entries (%s)" % str(entries))
 	# W19-13h (owner, 2026-12-17): Throw Settings, Graphics, Manage Data and About on
 	# their own Game Settings page; each comes back to it, and its Back to the menu.
 	var settings: VBoxContainer = scene.club_settings_list
@@ -318,7 +319,7 @@ func _ui24_how_to_play() -> void:
 	_check(Glossary.validate(Glossary.data()).is_empty(), "the glossary is valid: %s" % str(Glossary.validate(Glossary.data())))
 	await _tap(scene.club_menu_button)
 	var entries: Array = scene.club_menu_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
-	_check(entries == ["How to Play", "Run Codes", "Sound & Effects", "Game Settings", "Close"] and scene.club_menu_list.get_node("ClubHowToPlay").has_focus(),
+	_check(entries == ["How to Play", "Sound & Effects", "Game Settings", "Close"] and scene.club_menu_list.get_node("ClubHowToPlay").has_focus(),
 		"the Clubhouse menu still leads with How to Play")
 	await _tap(scene.club_menu_list.get_node("ClubHowToPlay"))
 	var how: VBoxContainer = scene.club_how_list
@@ -652,7 +653,7 @@ func _stage_one_clubhouse() -> void:
 		"both unlocks and never-owned cards are Available")
 	await _focus_accept(club.filter_button(""))
 	var wood := await _card("pin.wood")
-	_check(club.binder_detail.text.contains("Mastered") and club.binder_detail.text.contains("in 1 League win"), "inspecting Wood shows its win")
+	_check(club.binder_detail.text.contains("Mastered") and club.binder_detail.text.contains("and 1 League win"), "inspecting Wood shows its win")
 	var record: Control = club.binder_sheet.find_child("SheetRecord", true, false)
 	_check(record != null and record.get_child_count() == 2 and record.get_child(1).find_children("*", "Label", true, false)[0].text == "1",
 		"the mastered sheet shows its record as tiles, one League win")

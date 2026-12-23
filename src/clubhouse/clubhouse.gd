@@ -1,7 +1,9 @@
 extends Control
-## The Clubhouse (E16, design §16): the home screen between attempts. Four tabs:
+## The Clubhouse (E16, design §16): the home screen between attempts. Five tabs:
 ## - League Board: the shell's League, kit, Continue and Enter controls (handed in
 ##   by the shell), each League's record and titles, and the latest unlocks;
+## - Top 10: the shared boards and run codes (top_ten.gd, handed in by the shell); Run
+##   Codes where there is no board;
 ## - Binder: every collectible as Locked, Available, Discovered or Mastered, with
 ##   what unlocks it and its history (inspect a card for detail);
 ## - Trophies: League titles, mastery ribbons, rival plaques and club decorations;
@@ -16,10 +18,11 @@ const Art = preload("res://src/clubhouse/clubhouse_art.gd")
 const CardView = preload("res://src/presentation/card_view.gd")
 const Career = preload("res://src/persistence/career_profile.gd")
 const ItemAssets = preload("res://src/presentation/item_assets.gd")
+const Scores = preload("res://src/platform/score_service.gd")
 const ScoreLog = preload("res://src/rules/score_log.gd")
 const RulesText = preload("res://src/presentation/rules_text.gd")
 const RivalLines = preload("res://src/presentation/rival_lines.gd")
-const TABS := ["board", "binder", "trophies", "goals"]
+const TABS := ["board", "scores", "binder", "trophies", "goals"]
 const TAB_NAMES := {"board": "League Board", "binder": "Binder", "trophies": "Trophies", "goals": "Goals"}
 const FONT_SIZE := 22 # readable at phone size on the 720-wide portrait canvas
 ## UI-91 (owner, 2026-12-07: "scale up text size in the binder and trophy case by
@@ -27,7 +30,7 @@ const FONT_SIZE := 22 # readable at phone size on the 720-wide portrait canvas
 ## the preview card the Binder and the trophy case open.
 const TEXT_SCALE := 1.25
 ## Below this width (a phone held upright lays out 540 wide) the pages use their
-## narrow layouts: four tabs on one row, stat tiles, trophy rows.
+## narrow layouts: five tabs on one row, stat tiles, trophy rows.
 const NARROW := 700.0
 const STATE_ORDER := ["locked", "available", "discovered", "mastered"]
 
@@ -40,6 +43,7 @@ var selected_item := ""
 var tab_buttons: Dictionary = {}
 var pages: Dictionary = {}
 var records_label: Label
+var scores_page: Control # the shell's Top 10 (adopt_scores)
 var board_panel: Control # the shell's League panel (adopt_board)
 const BOARD_MAX := 720.0
 var latest_label: Label
@@ -134,7 +138,7 @@ func _init() -> void:
 		wordmark.text = "ROGUEWOOD"
 		wordmark.add_theme_font_size_override("font_size", 40)
 		masthead.add_child(wordmark)
-	# One row of four equal tabs in both orientations (a phone shortens "League Board"):
+	# One row of five equal tabs in both orientations (a phone shortens "League Board"):
 	# a segmented strip, so they read as places to go, not as the board's tiles.
 	var track := PanelContainer.new()
 	track.name = "ClubhouseTabTrack"
@@ -151,7 +155,7 @@ func _init() -> void:
 	for tab in TABS:
 		var button := Button.new()
 		button.name = "Tab" + tab.capitalize()
-		button.text = TAB_NAMES[tab]
+		button.text = tab_name(tab)
 		button.toggle_mode = true
 		segment_style(button)
 		button.custom_minimum_size = Vector2(0, 52)
@@ -227,6 +231,10 @@ func _keep_cards() -> void:
 static func _distance(a: Color, b: Color) -> float:
 	return absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b)
 
+static func tab_name(tab: String, narrow := false) -> String:
+	if tab == "scores": return "Top 10" if Scores.available() else "Run Codes"
+	return "Board" if narrow and tab == "board" else TAB_NAMES[tab]
+
 ## Narrow (phone) or wide: the tab words, then the visible page is laid out again.
 func _fit() -> void:
 	_fit_board()
@@ -235,7 +243,7 @@ func _fit() -> void:
 		# A short screen (a phone on its side) keeps the logo small, so the play card fits.
 		logo.custom_minimum_size = Vector2(216, 72) if narrow else (Vector2(180, 60) if size.y < 800.0 else Vector2(270, 90))
 	for tab in TABS:
-		tab_buttons[tab].text = TAB_NAMES[tab].get_slice(" ", TAB_NAMES[tab].get_slice_count(" ") - 1) if narrow else TAB_NAMES[tab]
+		tab_buttons[tab].text = tab_name(tab, narrow)
 		tab_buttons[tab].add_theme_font_size_override("font_size", 20 if narrow else FONT_SIZE)
 	# A phone's pages size their cards and rows from the width.
 	if narrow != _narrow or (narrow and not is_equal_approx(size.x, _fit_width)):
@@ -498,6 +506,13 @@ func adopt_board(panel: Control) -> void:
 	holder.add_child(panel)
 	board_panel = panel
 	_fit_board()
+
+## The shell's Top 10 (top_ten.gd, `in_club`) fills its page, which asks for its board
+## each time the tab is opened.
+func adopt_scores(sheet: Control) -> void:
+	scores_page = sheet
+	pages.scores.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pages.scores.add_child(sheet)
 
 ## UI-8 (owner's play notes, 2026-11-15): the board's column is the page's width
 ## (at most BOARD_MAX), whatever League is chosen; before, it shrank to its widest
@@ -836,6 +851,7 @@ func _build_goals() -> void:
 
 func show_tab(tab: String) -> void:
 	current_tab = tab
+	if scores_page != null and tab != "scores" and scores_page.visible: scores_page.close()
 	for name_key in TABS:
 		pages[name_key].get_parent().visible = name_key == tab
 		tab_buttons[name_key].set_pressed_no_signal(name_key == tab)
@@ -849,6 +865,7 @@ func refresh() -> void:
 		return
 	match current_tab:
 		"board": _refresh_board()
+		"scores": if scores_page != null and not scores_page.visible: scores_page.open()
 		"binder": _refresh_binder()
 		"trophies": _refresh_trophies()
 		"goals": _refresh_goals()
@@ -994,7 +1011,7 @@ func _refresh_binder() -> void:
 		filter.text = Model.CATEGORY_NAMES.get(key, "All")
 		filter.toggle_mode = true
 		filter.button_pressed = key == category
-		_tab_style(filter)
+		tab_style(filter)
 		filter.mouse_filter = Control.MOUSE_FILTER_PASS # a drag along the strip slides it
 		filter.pressed.connect(func(): _filter(key))
 		binder_filters.add_child(filter)
@@ -1217,7 +1234,7 @@ static func _sheet_rule() -> ColorRect:
 	return line
 
 ## A tab: flat, with a brass underline when chosen.
-func _tab_style(tab: Button) -> void:
+static func tab_style(tab: Button) -> void:
 	var idle := StyleBoxFlat.new()
 	idle.bg_color = Color(0, 0, 0, 0)
 	idle.border_color = Color("2f474f")

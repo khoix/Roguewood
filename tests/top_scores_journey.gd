@@ -1,7 +1,7 @@
 extends "res://tests/slice_journey.gd"
 ## JTOP10 (W20-17): run codes, Try Seed and the two boards, against a private server that
 ## tools/test_scores.py starts and fills. Stage 1, with the server:
-##   a House run is saved, then the Clubhouse's Top 10 shows ten runs; the leader's code
+##   a House run is saved, then the Clubhouse's Top 10 tab shows ten runs; the leader's code
 ##   is chosen, copied and tried: a Neon run with its kit, seed, unlocks and open Leagues,
 ##   which restarts to the same hand and leaves no mark on the Career or the saved run;
 ##   the House run goes on and is lost through real throws; its end asks for initials by
@@ -51,8 +51,7 @@ func _enter_lane() -> void:
 	lab.trial_log_path = ""
 
 ## Every size the sheet must fit, with a capture of each.
-func _snap(label: String) -> void:
-	var sheet: Control = scene.scores
+func _snap(label: String, sheet: Control = scene.scores) -> void:
 	for view in [[PORTRAIT, "portrait"], [PHONE, "phone"], [LANDSCAPE, "landscape"]]:
 		root.size = view[0]
 		for i in 8: await process_frame
@@ -70,11 +69,8 @@ func _snap(label: String) -> void:
 	root.size = PORTRAIT
 	for i in 8: await process_frame
 
-## Owner, 2026-12-23, the posted board in landscape: "Split the top 10 into two 5 row
-## columns. Put your score details under that, vertically centered between the top 10 and
-## buttons. Also horizontally center all three sections."
-func _placed_in_landscape(label: String) -> void:
-	var sheet: Control = scene.scores
+## The ten in landscape: two columns of five, all showing.
+func _two_columns(label: String, sheet: Control) -> void:
 	root.size = LANDSCAPE
 	for i in 8: await process_frame
 	var places: Array = range(1, 11).map(func(place): return sheet.rows.get_children().filter(func(row): return row.get_meta("place") == place)[0].get_global_rect())
@@ -82,8 +78,20 @@ func _placed_in_landscape(label: String) -> void:
 		_check(places[i].position.x == places[0].position.x and places[i + 5].position.x == places[5].position.x and places[i].position.y == places[i + 5].position.y, "%s: places %d and %d are level, in two columns" % [label, i + 1, i + 6])
 		if i > 0: _check(places[i].position.y > places[i - 1].position.y, "%s: place %d is under place %d" % [label, i + 1, i])
 	_check(places[5].position.x >= places[0].end.x, "%s: six to ten are the second column" % label)
+	_check(places.all(func(row): return sheet._board_box.get_global_rect().encloses(row)), "%s: all ten show without scrolling" % label)
+	root.size = PORTRAIT
+	for i in 8: await process_frame
+	_check(sheet.rows.columns == 1 and sheet.row_buttons().map(func(row): return row.get_meta("place")) == range(1, sheet.row_buttons().size() + 1), "%s: one column again in portrait" % label)
+
+## Owner, 2026-12-23, the posted board in landscape: "Split the top 10 into two 5 row
+## columns. Put your score details under that, vertically centered between the top 10 and
+## buttons. Also horizontally center all three sections."
+func _placed_in_landscape(label: String) -> void:
+	var sheet: Control = scene.scores
+	await _two_columns(label, sheet)
+	root.size = LANDSCAPE
+	for i in 8: await process_frame
 	var board: Rect2 = sheet._board_box.get_global_rect()
-	_check(places.all(func(row): return board.encloses(row)), "%s: all ten show without scrolling" % label)
 	var details: Rect2 = sheet._post_box.get_global_rect().merge(sheet.note.get_global_rect())
 	var button: Rect2 = sheet.close_button.get_global_rect()
 	var above := details.position.y - board.end.y
@@ -93,34 +101,48 @@ func _placed_in_landscape(label: String) -> void:
 		_check(absf(part.get_center().x - sheet.card.get_global_rect().get_center().x) <= 1.0, "%s: every section is centred" % label)
 	root.size = PORTRAIT
 	for i in 8: await process_frame
-	_check(sheet.rows.columns == 1 and sheet.row_buttons().map(func(row): return row.get_meta("place")) == range(1, sheet.row_buttons().size() + 1), "%s: one column again in portrait" % label)
 
 func _saves() -> Array:
 	return ["attempt", "career"].map(func(kind): return FileAccess.get_sha256(scene.store.path(kind)))
 
-func _open_from_menu(label: String) -> Control:
-	await _focus_accept(scene.club_menu_button)
-	var entry: Button = scene.club_menu_list.get_node("ClubScores")
-	_check(entry.text == label, "the menu names it %s, not %s" % [label, entry.text])
-	await _focus_accept(entry)
-	await _wait_for(func(): return scene.scores.visible, "the sheet opens")
-	return scene.scores
+## TOP10-TAB (owner, 2026-12-23): "the Top 10 as a tab on the clubhouse page ... Right of
+## Board." It took the menu's entry with it.
+func _open_tab(label: String) -> Control:
+	var club: Control = scene.clubhouse
+	var sheet: Control = club.scores_page
+	_check(club.tab_buttons.keys().slice(0, 2) == ["board", "scores"] and club.tab_buttons.scores.text == label, "right of Board: %s, not %s" % [label, club.tab_buttons.scores.text])
+	_check(scene.club_menu_list.get_node_or_null("ClubScores") == null and not sheet.visible, "not in the menu, and it waits for its tab")
+	await _tap(club.tab_buttons.scores)
+	await _wait_for(func(): return sheet.is_visible_in_tree(), "the page opens")
+	_check(not sheet.close_button.is_visible_in_tree() and not sheet.title.is_visible_in_tree() and not scene.scores.visible, "a page, not a sheet over one")
+	return sheet
+
+func _leave_tab(sheet: Control) -> void:
+	await _tap(scene.clubhouse.tab_buttons.board)
+	_check(not sheet.visible and scene.enter.is_visible_in_tree(), "Board is the League Board again")
 
 func _try_leader() -> void:
 	var before := _saves()
 	_check("" not in before, "both the run and the Career are on disk")
 	var career: Dictionary = scene.career.duplicate(true)
-	var sheet := await _open_from_menu("Top 10")
+	var sheet := await _open_tab("Top 10")
 	if not await _wait_for(func(): return sheet.row_buttons().size() == 10, "ten runs from the server", ROLL_FRAMES): return
 	_check(not sheet.post_button.is_visible_in_tree() and sheet.try_button.disabled and sheet.copy_button.disabled, "nothing to post, copy or try yet")
 	var first: Button = sheet.row_buttons()[0]
 	_check(first.accessibility_name == "Place 1. ABC. 199 Points. Neon League. Seed 123.", "the first row says who, what and where (%s)" % first.accessibility_name)
-	await _snap("top10")
+	await _snap("top10", sheet)
+	await _two_columns("top10", sheet)
 	await _tap(first)
 	var code: String = RunCode.format_code({"league": "neon", "kit": "kit.afterglow", "seed": 123, "pool": "3000000", "opens": "b", "build": "abcdef1"})
 	_check(sheet.code_text.text == code, "the leader's code (%s)" % sheet.code_text.text)
 	_check(sheet.note.text == "Made on another version: Some cards may differ.", "says it is from another build (%s)" % sheet.note.text)
-	await _snap("chosen")
+	await _snap("chosen", sheet)
+	# In a browser the page's own listener copies and pastes (clip.gd): only while a tap would reach the buttons.
+	_check(not sheet.clip._rect(sheet.copy_button).is_empty(), "Copy Code is there to tap")
+	await _tap(scene.club_menu_button)
+	_check(scene.club_menu.visible and sheet.clip._rect(sheet.copy_button).is_empty(), "but not under the menu")
+	await _action("ui_cancel")
+	_check(not scene.club_menu.visible and sheet.visible and not sheet.clip._rect(sheet.copy_button).is_empty(), "the menu closes, back to the page")
 	await _focus_accept(sheet.copy_button)
 	_check(sheet.note.text == "Code copied.", "Copy Code answers (%s)" % sheet.note.text)
 	if DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD): _check(DisplayServer.clipboard_get() == code, "the code is on the clipboard")
@@ -311,10 +333,10 @@ func _post_circuit() -> void:
 	await _focus_accept(scene.puzzle_menu.back_button)
 	await _wait_for(func(): return scene.puzzle_menu == null or not is_instance_valid(scene.puzzle_menu) or not scene.puzzle_menu.is_inside_tree() or scene.puzzle_menu.page != "world", "back out")
 	if scene.puzzle_menu != null and is_instance_valid(scene.puzzle_menu): await _focus_accept(scene.puzzle_menu.back_button)
-	sheet = await _open_from_menu("Top 10")
+	sheet = await _open_tab("Top 10")
 	await _focus_accept(sheet.tabs["world"])
 	_check(await _wait_for(func(): return sheet.row_buttons().size() == 4 and sheet.row_buttons()[0].accessibility_name == "Place 1. ACE. 31 Throws.", "the other tab shows the circuits", ROLL_FRAMES), "both boards from the Clubhouse")
-	await _action("ui_cancel")
+	await _leave_tab(sheet)
 
 ## The button of the Tour's own sheet, in the Clubhouse or over the lane.
 func _sheet_button(host: Node, words: String) -> void:
@@ -392,24 +414,23 @@ func _post_tour() -> void:
 	_check(not sheet.visible, "asked once")
 	await _sheet_button(scene, "Back")
 	await _sheet_button(scene, "Clubhouse")
-	sheet = await _open_from_menu("Top 10")
+	sheet = await _open_tab("Top 10")
 	await _focus_accept(sheet.tabs["endless"])
 	_check(await _wait_for(func(): return sheet.row_buttons().size() == 5, "the Tour's tab", ROLL_FRAMES), "the Tour's board from the Clubhouse")
 	_check(sheet.note.text == "Furthest leg first. Tour Points break ties." and not sheet.copy_button.is_visible_in_tree(), "says how it ranks (%s)" % sheet.note.text)
-	await _snap("tour_board")
-	await _action("ui_cancel")
+	await _snap("tour_board", sheet)
+	await _leave_tab(sheet)
 
 func _codes_only() -> void:
-	var sheet := await _open_from_menu("Run Codes")
-	_check(not sheet.scroll.is_visible_in_tree() and not sheet.tabs["world"].is_visible_in_tree() and sheet.paste_button.has_focus(), "codes alone, with no board")
-	_check(sheet.title.text == "Run Codes", "the sheet is named for what it has")
+	var sheet := await _open_tab("Run Codes")
+	_check(not sheet.scroll.is_visible_in_tree() and not sheet.tabs["world"].is_visible_in_tree() and sheet.paste_button.is_visible_in_tree(), "codes alone, with no board")
 	for text in [["hello, this is not a code", "That is not a run code."], ["RW1-NEON-NEON-123-0000000000-NATIVE", "That code is from an older version of the game."], ["", "Copy a run code first, then paste it here."]]:
 		sheet.clip.pasted.emit(text[0])
 		_check(sheet.note.text == text[1] and sheet.try_button.disabled and sheet.code_text.text.is_empty(), "%s: %s" % text)
-	await _snap("codes_empty")
+	await _snap("codes_empty", sheet)
 	sheet.clip.pasted.emit("  rw2-foundry-forge-57063-0-3f-native ")
 	_check(sheet.code_text.text == "RW2-FOUNDRY-FORGE-57063-0-3F-NATIVE" and not sheet.try_button.disabled and sheet.note.text.is_empty(), "a pasted code is read (%s, %s)" % [sheet.code_text.text, sheet.note.text])
-	await _snap("codes")
+	await _snap("codes", sheet)
 	await _focus_accept(sheet.try_button)
 	await _enter_lane()
 	_check(lab.content.id == "foundry" and lab.content.kit.id == "kit.forge" and lab.equipment_seed == 57063 and lab.shop.open_leagues == RunCode.LEAGUES, "a League and kit this Career has not opened")

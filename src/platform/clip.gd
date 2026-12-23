@@ -5,13 +5,17 @@ extends Node
 ## does the work itself; the game's press handler then finds it done. Paste asks the
 ## clipboard, and where the browser refuses, the browser's own text prompt (the Web
 ## build has no on-screen keyboard). Elsewhere the system's clipboard.
+## The Clubhouse's page and the run's sheet each have one: the page's listener serves
+## whichever has its buttons showing.
 signal copied(done: bool)
 signal pasted(text: String)
 var copy_button: Button
 var paste_button: Button
 var text := "" # what Copy copies
-var _sent := ""
-var _callback: JavaScriptObject # kept, or the browser's call finds it freed
+var covered := Callable() # true while something is open over the buttons: the page's listener would not know
+static var _on: Node # the one whose buttons the page listens for
+static var _sent := ""
+static var _callback: JavaScriptObject # kept, or the browser's call finds it freed
 
 static func web() -> bool:
 	return OS.has_feature("web")
@@ -31,24 +35,28 @@ func paste() -> void:
 		return
 	pasted.emit(DisplayServer.clipboard_get())
 
-static func _rect(button: Button) -> Array:
-	if button == null or not button.is_visible_in_tree() or button.disabled: return []
+func _rect(button: Button) -> Array:
+	if button == null or not button.is_visible_in_tree() or button.disabled or (covered.is_valid() and covered.call()): return []
 	var rect: Rect2 = button.get_viewport().get_final_transform() * button.get_global_rect()
 	return [rect.position.x, rect.position.y, rect.end.x, rect.end.y]
 
 func _process(_delta: float) -> void:
 	if not web(): return
-	var now := JSON.stringify([_rect(copy_button), _rect(paste_button), text])
+	var rects := [_rect(copy_button), _rect(paste_button)]
+	if rects != [[], []]: _on = self
+	elif _on != self: return
+	var now := JSON.stringify(rects + [text])
 	if now == _sent: return
 	_sent = now
 	_setup()
 	JavaScriptBridge.eval("(function (s) { window.rwClip.copyAt = s[0]; window.rwClip.pasteAt = s[1]; window.rwClip.text = s[2]; })(%s);" % now, true)
 
-func _setup() -> void:
+static func _setup() -> void:
 	if _callback != null: return
 	_callback = JavaScriptBridge.create_callback(func(args: Array):
-		if args.size() == 2 and args[0] == "copied": copied.emit(bool(args[1]))
-		elif args.size() == 2 and args[1] is String: pasted.emit(args[1]))
+		if not is_instance_valid(_on): return
+		if args.size() == 2 and args[0] == "copied": _on.copied.emit(bool(args[1]))
+		elif args.size() == 2 and args[1] is String: _on.pasted.emit(args[1]))
 	JavaScriptBridge.get_interface("window").set("__roguewoodClip", _callback)
 	JavaScriptBridge.eval("""(function () {
 		var clip = window.rwClip = { copyAt: [], pasteAt: [], text: '', at: 0 };

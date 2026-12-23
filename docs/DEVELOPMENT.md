@@ -227,8 +227,9 @@ Endless. The schema 2 golden Career is `tests/fixtures/saves/v2/career.json`
 
 ## E16 Clubhouse and J11
 
-The menu is now the Clubhouse, with four tabs:
+The menu is now the Clubhouse, with five tabs:
 - **League Board:** League and kit choice, Continue or Enter (Try Again once played), records, titles, followed goals and the latest unlocks.
+- **Top 10** (TOP10-TAB): the shared boards and run codes; Run Codes where there is no score server.
 - **Binder:** every collectible as Locked, Available, Discovered or Mastered; inspect a card for what unlocks it and its history.
 - **Trophies:** titles, mastery ribbons, rival plaques and club decorations.
 - **Goals:** follow up to three.
