@@ -1612,8 +1612,7 @@ func _frame_inputs(preview: bool = false) -> Dictionary:
 		loadout.get_or_add("roll_growth", {})[2] = int(run.cards[armed_ball].growth)
 	var context: Dictionary = RivalRules.frame_context(active_rules(), frame_context())
 	if not tour.is_empty():
-		if context.has("pin_value_scale"): context.pin_value_scale = Tour.grade(tour,"dull_pins")
-		if context.has("mult_cap"): context.mult_cap = int(Tour.grade(tour,"mult_cap"))
+		Tour.regrade(context,tour)
 		if "reverse_order" in active_rules():
 			loadout.charms.reverse()
 			if loadout.has("charm_growth"): loadout.charm_growth.reverse()
@@ -1656,6 +1655,8 @@ func _score_frame() -> void:
 			if step.phase == "after_bank" and String(step.text).contains("+$"):
 				step.text += " · Kept by the house (Frugal House)"
 				step["struck"] = true
+	if not tour.is_empty(): # TOUR-SCALE: against the build that bowled it
+		Tour.bowled(tour,int(banked.score),Tour.worth(run,_catalogue,active_rules(),tour))
 	var income := run.credit_frame(paid.result, built.frame)
 	var actions := frame_actions
 	if "reverse_order" in active_rules():
@@ -3991,7 +3992,7 @@ func _tour_clear(visit_pit: bool) -> void:
 	run.drop_consumed(equipment.exhausted.duplicate())
 	var bonus := 3 if int(tour.route)==1 else 0
 	settlement = run.settle_match(division.frames_played+2-division.frames_per_match(),RivalRules.frozen(division.rules()),bonus)
-	tour.half_points += [2,3,4][int(tour.route)]
+	tour.half_points += [2,int(Tour.Config.data.high_stakes.half_points),4][int(tour.route)]
 	tour.highest = maxi(tour.highest,division.target())
 	if division.match_index < 2:
 		if visit_pit:
@@ -4056,7 +4057,7 @@ func _routes() -> void:
 	_checkpoint("routes")
 	var board = Board.show_on(self, "Checkpoint Cleared", "Choose a route before shopping.")
 	Board.tally(board.rows,["Leg","Points","Cash"],[tour.leg,Tour.points(tour),"$%d"%run.money])
-	board.routes(Tour.offers(tour,Tour.power(run,_catalogue)),_choose_route)
+	board.routes(Tour.offers(tour,Tour.power(run,_catalogue),func(rules,card): return Tour.worth(run,_catalogue,rules,card)),_choose_route)
 
 func _choose_route(card: Dictionary) -> void:
 	destination = card

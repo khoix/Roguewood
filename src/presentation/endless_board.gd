@@ -9,6 +9,8 @@ const Carousel = preload("res://src/clubhouse/league_carousel.gd")
 const TARGET = preload("res://assets/ui/icons/target.svg")
 const LOCK = preload("res://assets/ui/icons/lock.svg")
 const CYCLE = preload("res://assets/ui/icons/cycle.svg")
+const BALL = preload("res://assets/ui/cards/ball.svg")
+const PIN = preload("res://assets/ui/cards/pin.svg")
 const MONEY = preload("res://assets/ui/cards/money.svg")
 var focused := false
 var max_width := 694.0
@@ -120,6 +122,38 @@ static func tally(parent: Control, captions: Array, values: Array) -> void:
 static func targets(parent: Control, card: Dictionary) -> void:
 	tally(parent, ["Opener", "Feature", "Checkpoint"], card.targets.map(func(n): return Tour.compact(int(n))))
 
+## TOUR-SCALE: one side of what set High Stakes' targets, a filled bar under its figure.
+static func meter(parent: Control, art: Texture2D, caption: String, value: String, filled: float, color: Color) -> void:
+	var cell := inset(parent)
+	var row := strip(cell)
+	icon(row, art, 20)
+	ink(row, caption, 16, Ui.SEA_GLASS).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	ink(row, value, 17, Ui.IVORY, false)
+	var bar := ProgressBar.new()
+	bar.name = caption+"Meter"
+	bar.show_percentage = false
+	bar.max_value = 1.0
+	bar.step = 0.0
+	bar.value = clampf(filled, 0.0, 1.0)
+	bar.custom_minimum_size.y = 9
+	for part in ["background", "fill"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = color if part=="fill" else Color(Ui.IVORY, 0.14)
+		style.set_corner_radius_all(3)
+		bar.add_theme_stylebox_override(part, style)
+	cell.add_child(bar)
+
+## High Stakes' Bowling (the usual frame against a strike) and Build (a strike's worth
+## against Safe Lane's Checkpoint); before any frame, what the next legs will do.
+static func reading(parent: Control, card: Dictionary) -> void:
+	if int(card.get("share",0)) <= 0:
+		ink(parent, "After this leg, targets follow your bowling and build.", 16, Ui.SEA_GLASS)
+		return
+	var row := strip(parent)
+	var safe := maxf(1.0, card.targets[2]/(1.0+card.raise/100.0))
+	meter(row, BALL, "Bowling", "%d%%"%roundi(card.share/10.0), card.share/1000.0, Ui.SEA_GLASS)
+	meter(row, PIN, "Build", Tour.compact(int(card.power)), card.power/safe, Ui.BRASS)
+
 static func seals(parent: Control, card: Dictionary, details := false) -> void:
 	var descriptions := Tour.explanation(card).split("\n")
 	for i in card.rules.size():
@@ -226,11 +260,14 @@ func routes(cards: Array, callback: Callable) -> void:
 		var box := inset(layout)
 		var head := strip(box)
 		ink(head, "Leg %d · %s"%[card.leg,String(card.league).capitalize()], 21, Ui.BRASS)
-		ink(head, card.source, 17, Ui.SEA_GLASS, false)
+		var high := int(card.route)==1
+		if high: plate(head, "+%d%%"%int(card.raise)) # its Checkpoint over Safe Lane's
+		else: ink(head, card.source, 17, Ui.SEA_GLASS, false)
 		targets(box, card)
+		if high: reading(box, card)
 		seals(box, card)
 		var pay := strip(box)
 		icon(pay, MONEY, 24)
 		ink(pay, ["Standard pay","Double base pay","$9 bonus + Rare"][int(card.route)], 17)
-		ink(pay, ["1 pt","1.5 pts","2 pts"][int(card.route)]+" / match", 17, Ui.SEA_GLASS)
+		ink(pay, ["1 pt","%d pts"%(int(Tour.Config.data.high_stakes.half_points)/2),"2 pts"][int(card.route)]+" / match", 17, Ui.SEA_GLASS)
 		action(Tour.Routes[int(card.route)], callback.bind(card), false, box)
