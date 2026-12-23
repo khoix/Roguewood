@@ -229,6 +229,13 @@ static func describe(card: Dictionary) -> String:
 static func points(card: Dictionary) -> String:
 	return "%.1f" % (0.5*card.half_points)
 
+## TOP10-TOUR: a finished Tour as the score server wants it: only public facts. The routes
+## show how its points came about. {} when no match was cleared.
+static func completed(card: Dictionary) -> Dictionary:
+	if int(card.half_points)<1: return {}
+	return {"seed": int(card.seed), "kit": card.kit, "leg": int(card.leg), "half_points": int(card.half_points),
+		"routes": card.routes.map(func(n): return int(n))}
+
 static func reward(card: Dictionary) -> String:
 	return ["Standard pay · 1 point per match", "Double base pay · 3 points per match", "$9 bonus and Rare offer · 2 points per match"][int(card.route)]
 

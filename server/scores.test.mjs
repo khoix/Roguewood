@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { scoreServer } from "./serve.mjs";
-import { blockedInitials, gateCount, leagues, makeValidator, validateWorld } from "./scores.mjs";
+import { blockedInitials, gateCount, leagues, makeTourValidator, makeValidator, tourPay, validateWorld } from "./scores.mjs";
 
 const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 const specs = leagues.map(id => JSON.parse(read(`content/leagues/${id}.json`)));
@@ -38,6 +38,7 @@ async function start(options) {
     host, api,
     post: (data, origin = host) => send(api, data, origin),
     circuit: data => send(api + "/world", data, host),
+    tour: data => send(api + "/endless", data, host),
     board: async (path = "") => (await fetch(api + path)).json(),
     close: () => new Promise(resolve => server.close(resolve)),
   };
@@ -51,6 +52,8 @@ test("the server and the game agree on Leagues, gates and the code's version", (
   assert.equal(gateCount, list("GATES").length);
   assert.deepEqual(specs.flatMap(s => s.kits.map(k => k.id)).sort(), list("KITS").sort());
   assert.match(code, /const VERSION := "RW2"/);
+  assert.equal(JSON.parse(read("content/endless/endless.json")).high_stakes.half_points, tourPay[1].at(-1));
+  assert.match(read("src/presentation/throw_lab.gd"), new RegExp(`tour\\.half_points \\+= \\[${tourPay[0][0]},.*half_points\\),${tourPay[2][0]}\\]`));
 });
 
 test("the board keeps the highest ten, ties to the earlier, across restarts", async t => {
@@ -101,7 +104,7 @@ test("a file from the first version of the board is left alone", async t => {
   after.close();
 });
 
-test("blocked initials take no place on either board", async t => {
+test("blocked initials take no place on any board", async t => {
   const app = await start({ db: join(tempDir(t), "scores.sqlite") });
   try {
     const saved = await (await app.post(sample)).json();
@@ -109,9 +112,11 @@ test("blocked initials take no place on either board", async t => {
       const refused = await app.post({ ...sample, initials, seed: 124 });
       assert.equal(refused.status, 422);
       assert.equal((await app.circuit({ initials, trace: perfect })).status, 422);
+      assert.equal((await app.tour({ ...tour, initials })).status, 422);
     }
     assert.deepEqual(await app.board(), { scores: saved.scores });
     assert.deepEqual(await app.board("/world"), { scores: [] });
+    assert.deepEqual(await app.board("/endless"), { scores: [] });
     assert.equal((await app.post({ ...sample, initials: "KAY", seed: 124 })).status, 200);
   } finally { await app.close(); }
   assert.ok(blockedInitials.size >= 10 && [...blockedInitials].every(tag => /^[A-Z]{3}$/.test(tag)));
@@ -214,8 +219,10 @@ test("a host's own app answers the address the game asks at", async t => {
   assert.equal(await (await fetch(api, { headers: { "X-Broken": "1" } })).text(), "refused", "the host lives on");
   assert.equal((await post(api + "/world", { initials: "ZOE", trace: "1234567890908070605040302010000" })).status, 200);
   assert.equal((await (await fetch(api + "/world")).json()).scores.length, 1);
+  assert.equal((await post(api + "/endless", tour)).status, 200);
+  assert.equal((await (await fetch(api + "/endless")).json()).scores.length, 1);
   assert.equal((await post(api, sample, "one", "https://game.example")).status, 403);
-  for (let i = 3; i < 30; i++) assert.equal((await post(api, sample)).status, 200);
+  for (let i = 4; i < 30; i++) assert.equal((await post(api, sample)).status, 200);
   assert.equal((await post(api, sample)).status, 429);
   assert.equal((await post(api, sample, "two")).status, 200, "the limit is each player's");
 });
@@ -290,5 +297,60 @@ test("Around The World has its own board, fewest throws first", async t => {
     await app.close();
     app = await start({ db });
     assert.deepEqual(await app.board("/world"), before);
+  } finally { await app.close(); }
+});
+
+// The Endless Tour (TOP10-TOUR). Points are kept in halves, as the game keeps them: a match
+// cleared on Safe Lane is 2, on High Stakes 6 and on the Gauntlet 4.
+const tour = { initials: "ABC", seed: 77, kit: "kit.neon", leg: 3, half_points: 18, routes: [2, 1, 0] };
+
+test("a Tour's legs, routes and points must be ones a Tour can have", () => {
+  const validate = makeTourValidator(specs);
+  assert.deepEqual(validate(tour), { initials: "ABC", seed: 77, kit: "kit.neon", leg: 3, half_points: 18 });
+  const points = (routes, half_points) => validate({ ...tour, routes, leg: routes[0] + routes[1] + routes[2], half_points }) !== null;
+  for (const [why, routes, right, wrong] of [
+    ["the first leg, lost at its Feature or its Checkpoint", [1, 0, 0], [2, 4], [0, 1, 3, 6]],
+    ["the first leg on High Stakes, before and after TOUR-SCALE's pay", [0, 1, 0], [3, 6, 9, 12], [2, 4, 15, 18]],
+    ["two Safe Lanes and a High Stakes, lost on either", [2, 1, 0], [12, 18, 20, 22, 24, 28], [10, 14, 16, 27, 30]],
+    ["the Gauntlet's first leg", [8, 0, 1], [48, 52, 56, 54, 58], [46, 50, 60]],
+  ]) {
+    for (const half of right) assert.ok(points(routes, half), `${why}: ${half}`);
+    for (const half of wrong) assert.ok(!points(routes, half), `${why}: ${half}`);
+  }
+  assert.ok(!points([7, 0, 1], 46), "a Gauntlet before leg 9");
+  assert.ok(points([8, 0, 2], 60) && !points([7, 0, 3], 66), "at most two Gauntlets by leg 10");
+  for (const bad of [
+    { leg: 2 }, { leg: 4 }, { leg: "3" }, { leg: 0, routes: [0, 0, 0], half_points: 0 }, { half_points: 18.5 }, { half_points: "18" },
+    { routes: [2, 1] }, { routes: [3, 1, -1] }, { routes: [2.5, 0.5, 0] }, { routes: { length: 3 } }, { routes: null }, { seed: 0 }, { seed: 2147483647 },
+    { kit: "kit.fake" }, { kit: null }, { initials: "abc" }, { initials: "AB" }, { privateData: true },
+    { leg: 1000001, routes: [1000001, 0, 0], half_points: 6000002 },
+  ]) assert.equal(validate({ ...tour, ...bad }), null, JSON.stringify(bad));
+  for (const bad of [null, [], "x", 3, {}]) assert.equal(validate(bad), null);
+});
+
+test("the Endless Tour's board ranks by leg, then by Tour Points, then by who was first", async t => {
+  const db = join(tempDir(t), "scores.sqlite");
+  let app = await start({ db });
+  try {
+    assert.deepEqual(await app.board("/endless"), { scores: [] });
+    assert.equal((await app.tour({ ...tour, half_points: 11 })).status, 400);
+    const first = await (await app.tour(tour)).json();
+    assert.deepEqual(first, { scores: [{ initials: "ABC", seed: 77, kit: "kit.neon", leg: 3, half_points: 18 }], rank: 1 });
+    // The same Tour sent again, under another name, takes no second place.
+    assert.deepEqual(await (await app.tour({ ...tour, initials: "XYZ" })).json(), first);
+    const rank = async entry => (await (await app.tour({ ...tour, ...entry })).json()).rank;
+    assert.equal(await rank({ initials: "FAR", seed: 1, leg: 4, routes: [4, 0, 0], half_points: 18 }), 1, "a leg further");
+    assert.equal(await rank({ initials: "RSK", seed: 2, leg: 3, routes: [0, 3, 0], half_points: 48 }), 2, "more points never pass a leg");
+    assert.equal(await rank({ initials: "TIE", seed: 3 }), 4, "a tie is the earlier Tour's");
+    for (let seed = 10; seed < 16; seed++) assert.equal(await rank({ seed, leg: 2, routes: [2, 0, 0], half_points: 8 }), seed - 5);
+    assert.equal(await rank({ initials: "LOW", seed: 20, leg: 2, routes: [2, 0, 0], half_points: 8 }), 0, "a tie with the tenth");
+    assert.equal(await rank({ initials: "TOP", seed: 21, leg: 2, routes: [2, 0, 0], half_points: 10 }), 5);
+    const saved = await app.board("/endless");
+    assert.deepEqual(saved.scores.map(row => row.initials), ["FAR", "RSK", "ABC", "TIE", "TOP", "ABC", "ABC", "ABC", "ABC", "ABC"]);
+    assert.deepEqual(await app.board(), { scores: [] });
+    assert.deepEqual(await app.board("/world"), { scores: [] });
+    await app.close();
+    app = await start({ db });
+    assert.deepEqual(await app.board("/endless"), saved);
   } finally { await app.close(); }
 });

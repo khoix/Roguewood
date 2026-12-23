@@ -1,4 +1,4 @@
-// W20-17 (ported from Astra's branch): the two shared boards, and the Web game beside them.
+// W20-17 (ported from Astra's branch): the shared boards, and the Web game beside them.
 // Run with Node 22.13+ or 24; no packages. server/README.md has the setup.
 import { gzipSync } from "node:zlib";
 import { createServer } from "node:http";
@@ -7,10 +7,12 @@ import { dirname, extname, resolve, sep } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { parseArgs } from "node:util";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { blockedInitials, leagues, makeValidator, validateWorld } from "./scores.mjs";
+import { blockedInitials, leagues, makeTourValidator, makeValidator, validateWorld } from "./scores.mjs";
 
-const validate = makeValidator(leagues.map(id =>
-  JSON.parse(readFileSync(new URL(`../content/leagues/${id}.json`, import.meta.url), "utf8"))));
+const specs = leagues.map(id =>
+  JSON.parse(readFileSync(new URL(`../content/leagues/${id}.json`, import.meta.url), "utf8")));
+const validate = makeValidator(specs);
+const validateTour = makeTourValidator(specs);
 
 function leaderboard(filename) {
   const db = new DatabaseSync(filename);
@@ -28,11 +30,21 @@ function leaderboard(filename) {
       version TEXT NOT NULL, build TEXT NOT NULL, matches INTEGER NOT NULL,
       UNIQUE(version, league, kit, seed, pool, opens, score)
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS endless_tours (
+      id INTEGER PRIMARY KEY, initials TEXT NOT NULL, seed INTEGER NOT NULL, kit TEXT NOT NULL,
+      leg INTEGER NOT NULL, half_points INTEGER NOT NULL,
+      UNIQUE(seed, kit, leg, half_points)
+    ) STRICT;
   `);
   const worldOrder = "ORDER BY throws ASC, id ASC LIMIT 10";
   const circuit = db.prepare(`SELECT initials, throws FROM world_circuits ${worldOrder}`);
   const addCircuit = db.prepare("INSERT OR IGNORE INTO world_circuits(initials, throws) VALUES (?, ?)");
   const trimCircuit = db.prepare(`DELETE FROM world_circuits WHERE id NOT IN (SELECT id FROM world_circuits ${worldOrder})`);
+  // Owner, 2026-12-23: "Primarily by leg ... Leg ranking tiebreakers settled by points."
+  const tourOrder = "ORDER BY leg DESC, half_points DESC, id ASC LIMIT 10";
+  const tours = db.prepare(`SELECT initials, seed, kit, leg, half_points FROM endless_tours ${tourOrder}`);
+  const addTour = db.prepare("INSERT INTO endless_tours(initials, seed, kit, leg, half_points) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING");
+  const trimTours = db.prepare(`DELETE FROM endless_tours WHERE id NOT IN (SELECT id FROM endless_tours ${tourOrder})`);
   const order = "ORDER BY score DESC, id ASC LIMIT 10";
   const read = db.prepare(`SELECT initials, score, seed, league, kit, pool, opens, version, build, matches FROM league_scores ${order}`);
   const insert = db.prepare(`INSERT INTO league_scores(initials,score,seed,league,kit,pool,opens,version,build,matches)
@@ -52,6 +64,23 @@ function leaderboard(filename) {
           const scores = circuit.all();
           db.exec("COMMIT");
           return { scores, rank: scores.findIndex(r => r.initials === initials && r.throws === throws) + 1 };
+        } catch (err) {
+          db.exec("ROLLBACK");
+          throw err;
+        }
+      },
+    },
+    endless: {
+      validate: validateTour,
+      list: () => ({ scores: tours.all() }),
+      post({ initials, seed, kit, leg, half_points }) {
+        db.exec("BEGIN IMMEDIATE");
+        try {
+          addTour.run(initials, seed, kit, leg, half_points);
+          trimTours.run();
+          const scores = tours.all();
+          db.exec("COMMIT");
+          return { scores, rank: scores.findIndex(r => r.seed === seed && r.kit === kit && r.leg === leg && r.half_points === half_points) + 1 };
         } catch (err) {
           db.exec("ROLLBACK");
           throw err;
@@ -213,9 +242,9 @@ export function scoreServer({ web, db, origin }) {
   const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     const path = req.url.split("?")[0];
-    const world = path === "/api/scores/world";
-    if (!world && path !== "/api/scores") return staticFile(req, res, root, path, engine);
-    try { await scoresAPI(req, res, world ? board.world : board, allowed, origin); }
+    const asked = { "/api/scores": board, "/api/scores/world": board.world, "/api/scores/endless": board.endless }[path];
+    if (!asked) return staticFile(req, res, root, path, engine);
+    try { await scoresAPI(req, res, asked, allowed, origin); }
     catch { error(res, 503, "Scores temporarily unavailable"); }
   });
   server.on("close", board.close);

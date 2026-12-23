@@ -107,6 +107,9 @@ try {
   assert.equal(await game.page.evaluate(`(${send})("/api/scores/world", { initials: "ZOE", trace: "1234567890908070605040302010000" })`), 200);
   await game.tap(game.state.top10.world.at);
   await game.until(s => s.top10.board === "world" && s.top10.rows === 1, "Around The World's board");
+  assert.equal(await game.page.evaluate(`(${send})("/api/scores/endless", { initials: "ZOE", seed: 77, kit: "kit.neon", leg: 1, half_points: 4, routes: [1, 0, 0] })`), 200);
+  await game.tap(game.state.top10.endless.at);
+  await game.until(s => s.top10.board === "endless" && s.top10.rows === 1, "the Endless Tour's board");
   await game.tap(game.state.top10.leagues.at);
   await game.until(s => s.top10.board === "league" && s.top10.rows === 1, "back to the Leagues");
   await game.tap(game.state.top10.first);
@@ -116,7 +119,8 @@ try {
   assert.deepEqual(game.state.shared, { seed: 123, kit: "kit.afterglow", league: "neon" });
   assert.equal(game.state.saved, false);
   await game.page.screenshot({ path: path.join(out, "try_seed.png") });
-  assert.deepEqual(game.asked, ["GET /api/scores", "POST /api/scores/world", "GET /api/scores/world", "GET /api/scores"]);
+  assert.deepEqual(game.asked, ["GET /api/scores", "POST /api/scores/world", "GET /api/scores/world",
+    "POST /api/scores/endless", "GET /api/scores/endless", "GET /api/scores"]);
   await game.context.close();
 
   // An older browser there: no clipboard API at all.

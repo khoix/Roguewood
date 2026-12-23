@@ -1,8 +1,9 @@
 # The Top 10 server
 
-One Node process and one SQLite file hold Roguewood's two shared boards (owner's D12, W20-17):
+One Node process and one SQLite file hold Roguewood's three shared boards (owner's D12, W20-17; the Tour's, TOP10-TOUR):
 
 - **League Runs** (`/api/scores`): the ten best runs across every League. Each row is a run code, so another player can start from the same cards and shops.
+- **Endless Tour** (`/api/scores/endless`): the ten furthest Tours, by the leg reached, then by Tour Points.
 - **Around The World** (`/api/scores/world`): the ten circuits with the fewest throws.
 
 The game asks for a board when a player opens it or finishes a run that could be posted, and sends a score only when they press Post. It never sends a save file.
@@ -66,13 +67,14 @@ location /api/scores {
 
   The run must be over. Each match gives its points, target and frames; they must follow the League's schedule (High Stakes' target too, at the features that offer it) and add up to the score.
 - **A circuit:** `{"initials":"ABC","trace":"…"}`, the pins left standing after each throw (`A` for ten). The server replays it by the game's rules and counts the throws itself.
-- **Initials** are three letters. A short list is refused on both boards (`blockedInitials` in `scores.mjs`), and the player is asked for others.
+- **A Tour:** `{"initials":"ABC","seed":77,"kit":"kit.neon","leg":3,"half_points":18,"routes":[2,1,0]}`: the leg it ended on, its Tour Points in halves, and how many legs took Safe Lane, High Stakes and the Gauntlet. The routes must add up to the leg, and the points must be ones those routes can pay.
+- **Initials** are three letters. A short list is refused on every board (`blockedInitials` in `scores.mjs`), and the player is asked for others.
 - **Scores are self-reported.** The checks refuse what no run could have scored. They cannot show that someone threw the balls.
 - Only the ten best rows are kept, and the earlier of two equal scores stays ahead. The same start with the same score takes one place, whoever posts it. No address or save is stored.
 
 ## Take a row off a board
 
-Stop the server, then, with the row's initials and its score (or throws, in `world_circuits`):
+Stop the server, then, with the row's initials and its score (or throws, in `world_circuits`; or leg, in `endless_tours`):
 
 ```sh
 node -e '

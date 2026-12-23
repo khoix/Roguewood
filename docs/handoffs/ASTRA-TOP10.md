@@ -27,7 +27,7 @@ Run `server/serve.mjs` on the production host and pass `/api/scores` on to it, w
 ## Calls made
 - **One League Top 10 across all Leagues,** as D12 and Astra's design have it, not one a League.
 - **A shared seed's run cannot be posted.** A board of runs played over and over from one code would only measure patience.
-- **The Endless Tour has no board here** (D14: its Top 10 comes after this item).
+- **The Endless Tour has no board here** (D14: its Top 10 comes after this item; since TOP10-TOUR it has one, handoffs/TOP10-TOUR.md).
 - **The board never shows on its own:** it is asked for only when opened.
 
 ## Validation evidence

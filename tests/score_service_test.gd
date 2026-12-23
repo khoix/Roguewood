@@ -23,6 +23,9 @@ static func _read(board: String, code: int, data: Variant, result: int = OK_RESU
 static func _row(points: int) -> Dictionary:
 	return Code.start("neon", "kit.neon", 123, [], ["house", "neon"]).merged({"initials": "ABC", "score": points, "matches": 1})
 
+static func _tour(leg: int, half_points: float) -> Dictionary:
+	return {"initials": "ABC", "seed": 77, "kit": "kit.neon", "leg": leg, "half_points": half_points}
+
 static func _answers(failures: Array[String]) -> void:
 	var got := _read("league", 200, {"scores": [_row(300), _row(200)]})
 	_check(failures, got.state == "ok" and got.rows.map(func(r): return [r.place, int(r.score)]) == [[1, 300], [2, 200]] and got.rank == -1, "a board was read as %s" % str(got))
@@ -35,6 +38,9 @@ static func _answers(failures: Array[String]) -> void:
 	_check(failures, got.state == "ok" and got.rows.map(func(r): return r.place) == [1, 3], "a row it cannot start was read as %s" % str(got.rows))
 	got = _read("world", 200, {"scores": [{"initials": "ABC", "throws": 31}, {"initials": "<b>", "throws": 32}, {"initials": "TIE", "throws": 33.0}]})
 	_check(failures, got.state == "ok" and got.rows.map(func(r): return [r.place, r.initials, int(r.throws)]) == [[1, "ABC", 31], [3, "TIE", 33]], "circuits were read as %s" % str(got.rows))
+	# TOP10-TOUR: the Tour's rows, half points as the game keeps them.
+	got = _read("endless", 200, {"scores": [_tour(12, 90), _tour(3, 18).merged({"kit": "kit.canopy"}, true), _tour(3, 17.0), _tour(0, 2), _tour(2, 0), _tour(2, 9.5), {"initials": "ABC"}]})
+	_check(failures, got.state == "ok" and got.rows.map(func(r): return [r.place, int(r.leg), int(r.half_points)]) == [[1, 12, 90], [3, 3, 17]] and got.taken == 7, "Tours were read as %s" % str(got.rows))
 	got = _read("league", 200, {"scores": range(40).map(func(i): return _row(100 - i))})
 	_check(failures, got.rows.size() == 10, "showed %d rows" % got.rows.size())
 
@@ -65,6 +71,13 @@ static func _places(failures: Array[String]) -> void:
 	var circuits := _read("world", 200, {"scores": range(10).map(func(i): return {"initials": "ABC", "throws": 40 + i * 10})}).merged({"board": "world"}) # 40 to 130
 	for case in [[31, 1], [40, 2], [45, 2], [129, 10], [130, 0], [500, 0]]:
 		_check(failures, Scores.place_for(circuits, case[0]) == case[1], "%d throws would be number %d, not %d" % [case[0], Scores.place_for(circuits, case[0]), case[1]])
+
+	# The Endless Tour (owner, 2026-12-23): "Primarily by leg ... Leg ranking tiebreakers settled by points."
+	var tours := _read("endless", 200, {"scores": [_tour(9, 60), _tour(5, 40), _tour(5, 30), _tour(4, 60)]}).merged({"board": "endless"})
+	for case in [[10, 54, 1], [9, 61, 1], [9, 60, 2], [8, 200, 2], [5, 41, 2], [5, 40, 3], [5, 30, 4], [4, 61, 4], [4, 60, 5], [1, 2, 5]]:
+		_check(failures, Scores.place_for(tours, case[0], case[1]) == case[2], "leg %d with %d would be number %d, not %d" % [case[0], case[1], Scores.place_for(tours, case[0], case[1]), case[2]])
+	var full_tours := _read("endless", 200, {"scores": range(10).map(func(i): return _tour(12 - i, 30))}).merged({"board": "endless"}) # legs 12 to 3
+	_check(failures, Scores.place_for(full_tours, 3, 30) == 0 and Scores.place_for(full_tours, 3, 31) == 10 and Scores.place_for(full_tours, 2, 99) == 0, "a full board of Tours keeps ten")
 
 static func _bodies(failures: Array[String]) -> void:
 	var entry := _row(300)

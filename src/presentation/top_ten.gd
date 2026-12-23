@@ -1,12 +1,12 @@
 extends ColorRect
 ## W20-17: the Top 10 and run codes, one sheet for the Clubhouse's menu, a League result's
 ## run code and the end of a run (Astra's feature, rebuilt to the style rule).
-## Two boards behind tabs (score_service.gd): the best League runs, each a run code to
-## copy or try, and the shortest circuits. Where there is no server (the GitHub preview)
+## Three boards behind tabs (score_service.gd): the best League runs, each a run code to
+## copy or try, the furthest Endless Tours (TOP10-TOUR) and the shortest circuits. Where there is no server (the GitHub preview)
 ## only the codes are here. Side by side in landscape, one column in portrait.
 ## TOP10-PROMPT (owner, 2026-12-23): a score is not posted from a button to be found.
-## `offer` asks for three initials, on letter wheels, when a League run or a circuit ends
-## and its score makes the ten.
+## `offer` asks for three initials, on letter wheels, when a League run, a Tour or a circuit
+## ends and its score makes the ten.
 signal try_requested(context: Dictionary)
 signal closed
 const RunCode = preload("res://src/rules/run_code.gd")
@@ -24,7 +24,9 @@ const ROW := 48.0
 const MIDDLE := 420.0 # the posted score and its button, in landscape
 const OFFLINE := "The board is out of reach."
 const PATIENCE := 3000 # ms a run's end waits for the board, when it has not answered yet
-const POSTING := {"league": "Posting shows everyone your initials, score and run.", "world": "Posting shows everyone your initials and throws."}
+const NAMES := {"league": "Top 10", "endless": "Endless Tour", "world": "Around The World"} # a posted score's board
+const ORDER := {"league": "Highest scores, all time.", "endless": "Furthest leg first. Tour Points break ties.", "world": "Fewest throws, all time."}
+const POSTING := {"league": "Posting shows everyone your initials, score and run.", "endless": "Posting shows your initials, leg, points and kit.", "world": "Posting shows everyone your initials and throws."}
 var settings := {} # the shell's throw settings: the last initials are kept in them
 var scores: Scores
 var clip: Clip
@@ -34,6 +36,7 @@ var tabs := {} # board -> its tab
 var rows: GridContainer
 var scroll: ScrollContainer
 var score_plate: Label
+var points_text: Label # a Tour's points, under its leg
 var place_text: Label
 var wheels: Array = []
 var post_button: Button
@@ -102,7 +105,7 @@ func _ready() -> void:
 	_head.add_child(_tab_track)
 	var tab_row := Sheet.strip(_tab_track)
 	var group := ButtonGroup.new()
-	for tab in [["league", "Leagues"], ["world", "Around The World"]]:
+	for tab in [["league", "Leagues"], ["endless", "Endless Tour"], ["world", "Around The World"]]:
 		var button := _button(tab_row, tab[1], "Tab_" + tab[0], _show_board.bind(tab[0]))
 		button.toggle_mode = true
 		button.button_group = group
@@ -182,6 +185,8 @@ func _build_post(parent: Node) -> void:
 	Sheet.plate(mine, "0")
 	score_plate = mine.get_child(1).get_child(0)
 	score_plate.add_theme_font_size_override("font_size", 44)
+	points_text = Sheet.ink(mine, "", 24, Ui.BRASS, false)
+	points_text.name = "TourPoints"
 	place_text = Sheet.ink(mine, "", 20, Ui.IVORY, false)
 	place_text.name = "ScorePlace"
 	var drums := _box(row, false, 8)
@@ -221,17 +226,26 @@ func _build_ticket(parent: Node) -> void:
 	code_text.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 
 static func _board_of(entry: Dictionary) -> String:
-	return "world" if entry.has("trace") else "league"
+	return "world" if entry.has("trace") else ("endless" if entry.has("leg") else "league")
 
-static func _points(entry: Dictionary) -> int:
-	return entry.trace.length() if entry.has("trace") else int(entry.score)
+## What its board ranks by: a circuit's throws, a Tour's leg, a run's score.
+static func _score(entry: Dictionary) -> int:
+	match _board_of(entry):
+		"world": return entry.trace.length()
+		"endless": return int(entry.leg)
+	return int(entry.score)
 
-## A run or circuit is over: asks what is on its board now, so its end need not wait.
+## Tour Points from the halves they are kept in: "13", or "13.5".
+static func _points(row: Dictionary) -> String:
+	return ("%d" if int(row.half_points) % 2 == 0 else "%.1f") % (0.5 * int(row.half_points))
+
+## A run, Tour or circuit is over: asks what is on its board now, so its end need not wait.
 func look_ahead(entry: Dictionary) -> void:
 	_standing = {}
 	if Scores.available(): _ahead.fetch(_board_of(entry))
 
-## The end of a League run (RunCode.completed) or a circuit ({trace}), after `look_ahead`:
+## The end of a League run (RunCode.completed), a Tour (EndlessRun.completed) or a circuit
+## ({trace}), after `look_ahead`:
 ## asks for initials when it makes the ten, and returns when the player has posted or
 ## skipped. At once when there is nothing to ask: no board, one that does not answer, or a
 ## score it would not keep.
@@ -242,14 +256,14 @@ func offer(entry: Dictionary) -> void:
 		var until := Time.get_ticks_msec() + PATIENCE
 		while _standing.is_empty() and Time.get_ticks_msec() < until: await get_tree().process_frame
 	_ahead.cancel()
-	var place := Scores.place_for(_standing, _points(entry))
+	var place := Scores.place_for(_standing, _score(entry), int(entry.get("half_points", 0)))
 	_standing = {}
 	if place == 0: return
 	open(_board_of(entry), entry, place)
 	await closed
 
-## Opens on `on` ("league" or "world"). `entry`: the finished run or circuit it is opened
-## for, {} from the Clubhouse; place: the end's prompt (`offer`), the place it would take.
+## Opens on `on` ("league", "endless" or "world"). `entry`: the finished run, Tour or circuit
+## it is opened for, {} from the Clubhouse; place: the end's prompt (`offer`), the place it would take.
 func open(on: String = "league", entry: Dictionary = {}, place := 0) -> void:
 	var online := Scores.available() and (entry.is_empty() or place > 0)
 	_prompting = place > 0
@@ -270,8 +284,10 @@ func open(on: String = "league", entry: Dictionary = {}, place := 0) -> void:
 	if _prompting:
 		for part in [_drums, post_button, place_text]: part.show()
 		place_text.text = "Number %d On The Board" % place
-		_score_caption.text = "Your Throws" if on == "world" else "Your Score"
-		score_plate.text = str(_points(entry))
+		_score_caption.text = {"league": "Your Score", "endless": "You Reached", "world": "Your Throws"}[on]
+		score_plate.text = ("Leg %d" if on == "endless" else "%d") % _score(entry)
+		points_text.visible = on == "endless"
+		if on == "endless": points_text.text = _points(entry) + (" Tour Point" if int(entry.half_points) == 2 else " Tour Points")
 		var kept := str(settings.get("initials", ""))
 		if kept.length() != 3 or not RunCode.chars(kept, RunCode.LETTERS): kept = "AAA"
 		for i in 3:
@@ -378,12 +394,12 @@ func _answered(answer: Dictionary) -> void:
 		post_button.disabled = true
 		_say("You placed number %d." % answer.rank if answer.rank > 0 else "Posted. The Top 10 is still ahead of you.")
 	elif answer.rows.is_empty(): _say("Every place is open.")
-	else: _say("Highest scores, all time." if board == "league" else "Fewest throws, all time.")
+	else: _say(ORDER[board])
 
 ## The prompt has done its part: the board with the run on it, its score beside it, and
 ## one way on.
 func _show_placed() -> void:
-	title.text = "Top 10" if board == "league" else "Around The World"
+	title.text = NAMES[board]
 	for part in [_drums, post_button, place_text]: part.hide()
 	_board_box.show()
 	close_button.text = "Continue"
@@ -436,8 +452,10 @@ func _add_row(place: int, row: Dictionary, mine: bool) -> void:
 	var button := Button.new()
 	button.name = "Place%d" % place
 	button.custom_minimum_size.y = ROW
-	button.accessibility_name = "Place %d. %s. %d points. %s League. Seed %d." % [place, row.initials, int(row.score), String(row.league).capitalize(), int(row.seed)] if league \
-		else "Place %d. %s. %d throws." % [place, row.initials, int(row.throws)]
+	match board:
+		"league": button.accessibility_name = "Place %d. %s. %d points. %s League. Seed %d." % [place, row.initials, int(row.score), String(row.league).capitalize(), int(row.seed)]
+		"endless": button.accessibility_name = "Place %d. %s. Leg %d. %s Tour Points. %s." % [place, row.initials, int(row.leg), _points(row), Sets.find_kit(row.kit, "house").get("name", "")]
+		"world": button.accessibility_name = "Place %d. %s. %d throws." % [place, row.initials, int(row.throws)]
 	var fill := Color("244047") if mine else Color("16242b")
 	button.add_theme_stylebox_override("normal", _row_style(fill, Ui.BRASS if mine else Color("2f474f")))
 	button.add_theme_stylebox_override("hover", _row_style(Color("1d3038"), Color(Ui.BRASS, 0.55)))
@@ -448,7 +466,7 @@ func _add_row(place: int, row: Dictionary, mine: bool) -> void:
 		button.pressed.connect(func():
 			_put_on_ticket(row)
 			_say(_build_note(row)))
-	else: # nothing to choose: a circuit has no code, and a result keeps its own
+	else: # nothing to choose: a Tour and a circuit have no code, and a result keeps its own
 		button.focus_mode = FOCUS_NONE
 		button.mouse_filter = MOUSE_FILTER_PASS
 	rows.add_child(button)
@@ -460,8 +478,16 @@ func _add_row(place: int, row: Dictionary, mine: bool) -> void:
 	_place_label(line, place, Ui.BRASS if place <= 3 else Ui.SEA_GLASS)
 	Sheet.ink(line, row.initials, 24, Ui.IVORY, false).custom_minimum_size.x = 54
 	if league: Sheet.league_pill(line, row.league)
+	elif board == "endless": Sheet.icon(line, Art.slot(row.kit, "icon"), 34)
 	line.add_spacer(false)
-	Sheet.ink(line, str(int(row.score)) if league else "%d throws" % int(row.throws), 22, Ui.BRASS, false)
+	match board:
+		"league": Sheet.ink(line, str(int(row.score)), 22, Ui.BRASS, false)
+		"endless":
+			Sheet.ink(line, "Leg %d" % int(row.leg), 22, Ui.BRASS, false)
+			var points := Sheet.ink(line, _points(row) + (" Pt" if int(row.half_points) == 2 else " Pts"), 18, Ui.SEA_GLASS, false)
+			points.custom_minimum_size.x = 84 # the legs line up
+			points.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		"world": Sheet.ink(line, "%d throws" % int(row.throws), 22, Ui.BRASS, false)
 	for part in line.find_children("*", "Control", true, false) + [line]: part.mouse_filter = MOUSE_FILTER_IGNORE
 
 func _new_group() -> ButtonGroup:

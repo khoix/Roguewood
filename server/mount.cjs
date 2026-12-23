@@ -1,15 +1,16 @@
-// TOP10-HOST: the two boards for a host that already serves the game from a Node app, such as
+// TOP10-HOST: the boards for a host that already serves the game from a Node app, such as
 // the production host's server.cjs. In that app, before its static files:
 //
 //   app.use(require("./server/mount.cjs"));
 //
-// It answers /api/scores and /api/scores/world under the app's own address and passes every
-// other request on. Works before or after a JSON body parser. The scores are kept in
+// It answers /api/scores, /api/scores/world and /api/scores/endless under the app's own
+// address and passes every other request on. Works before or after a JSON body parser. The scores are kept in
 // ~/.local/share/roguewood/scores.sqlite, or the file ROGUEWOOD_SCORES_DB names.
 const { homedir } = require("node:os");
 const { join } = require("node:path");
 const { Readable } = require("node:stream");
 
+const paths = ["/api/scores", "/api/scores/world", "/api/scores/endless"];
 const file = process.env.ROGUEWOOD_SCORES_DB || join(homedir(), ".local", "share", "roguewood", "scores.sqlite");
 
 // A failure here (an old Node, a folder it cannot write) must not take the host down with it:
@@ -38,7 +39,7 @@ function replay(request, url) {
 
 module.exports = async function topTen(request, response, next) {
   const path = request.url.split("?")[0];
-  if (path !== "/api/scores" && path !== "/api/scores/world") return next();
+  if (!paths.includes(path)) return next();
   const server = await ready;
   try {
     if (server) return server.emit("request", replay(request, path), response);

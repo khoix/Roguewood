@@ -7,7 +7,8 @@ extends "res://tests/slice_journey.gd"
 ##   the House run goes on and is lost through real throws; its end asks for initials by
 ##   itself, after League's End and the awards (TOP10-PROMPT; refused ones first); the next
 ##   run's is skipped on the way to a third, whose empty score asks for nothing; a circuit
-##   is closed and its own end asks the same.
+##   is closed and its own end asks the same; an Endless Tour is lost and its end asks too,
+##   from the Clubhouse button and from the menu's Restart (TOP10-TOUR).
 ## Stage 2, with no server (the GitHub preview): Run Codes, paste and Try Seed only, and a
 ##   run that ends without a prompt.
 ## Stage 3, with a server that does not answer: a run ends without a prompt or a wait.
@@ -15,6 +16,7 @@ const LANDSCAPE := Vector2i(800, 450)
 const PHONE := Vector2i(390, 844)
 const RunCode = preload("res://src/rules/run_code.gd")
 const Circuit = preload("res://src/rules/around_world.gd")
+const Tour = preload("res://src/rules/endless_run.gd")
 const NOTHING_NEW := "This run is a shared seed: your Career is unchanged."
 var stage := 1
 
@@ -36,6 +38,7 @@ func _run() -> void:
 		await _try_leader()
 		if failures.is_empty(): await _post_result()
 		if failures.is_empty(): await _post_circuit()
+		if failures.is_empty(): await _post_tour()
 	else:
 		if stage == 2: await _codes_only()
 		if failures.is_empty(): await _no_prompt()
@@ -311,6 +314,89 @@ func _post_circuit() -> void:
 	sheet = await _open_from_menu("Top 10")
 	await _focus_accept(sheet.tabs["world"])
 	_check(await _wait_for(func(): return sheet.row_buttons().size() == 4 and sheet.row_buttons()[0].accessibility_name == "Place 1. ACE. 31 throws.", "the other tab shows the circuits", ROLL_FRAMES), "both boards from the Clubhouse")
+	await _action("ui_cancel")
+
+## The button of the Tour's own sheet, in the Clubhouse or over the lane.
+func _sheet_button(host: Node, words: String) -> void:
+	for button in host.get_node("EndlessBoard").find_children("*", "Button", true, false):
+		if button.text.begins_with(words):
+			await _focus_accept(button)
+			return
+	_check(false, "the Tour's sheet has %s" % words)
+
+## A High Stakes Tour whose Opener is banked as cleared, then lost at the Feature through
+## real gutter balls: leg 1 with 3 Tour Points. `clear` false: lost at the Opener.
+func _lose_tour(clear := true) -> void:
+	await _sheet_button(scene, "High Stakes")
+	await _enter_lane()
+	_check(lab.tour.route == 1 and lab.tour.leg == 1, "a first leg on High Stakes")
+	if clear:
+		lab.division.record_frame(lab.division.target())
+		lab._tour_clear(false)
+	for frame in 2:
+		await _throw(GUTTER)
+		await _throw(GUTTER)
+		await _scored()
+		await _focus_accept(lab.next_rack)
+	await _wait_for(func(): return lab.state == "division_over", "Tour's End", ROLL_FRAMES)
+
+## TOP10-TOUR (owner, 2026-12-23): "Primarily by leg, and include tour points as well. Leg
+## ranking tiebreakers settled by points."
+func _post_tour() -> void:
+	var sheet: Control = scene.scores
+	scene.career.records["league.house"] = {"best_division": 8}
+	scene.carousel.grab_focus()
+	while not scene.on_tour_card():
+		await _action("ui_right")
+		await _wait_for(func(): return not scene.carousel.sliding(), "carousel")
+	await _focus_accept(scene.enter)
+	await _sheet_button(scene, "House")
+	await _lose_tour()
+	_check(int(lab.tour.half_points) == 6, "3 Tour Points (%s)" % lab.tour.half_points)
+	for i in 30: await process_frame
+	_check(not sheet.visible and lab.get_node("EndlessBoard").visible, "Tour's End comes first")
+	await _capture("tour_end")
+	await _sheet_button(lab, "Clubhouse")
+	if not await _wait_for(func(): return sheet.visible, "the prompt after Tour's End", ROLL_FRAMES): return
+	_check(scene.screen == "session" and not scene.transition_playing(), "the prompt comes before the fade")
+	_check(sheet.title.text == "You Made The Top 10!" and sheet.score_plate.text == "Leg 1" and sheet.points_text.text == "3 Tour Points" and sheet.points_text.is_visible_in_tree(), "says the leg and the points (%s, %s)" % [sheet.score_plate.text, sheet.points_text.text])
+	_check(sheet.place_text.text == "Number 4 On The Board", "behind every further leg, ahead of leg 1 with 2 points (%s)" % sheet.place_text.text)
+	_check(sheet.initials() == "ACE" and sheet.close_button.text == "Skip" and not sheet.code_text.is_visible_in_tree() and sheet.note.text == sheet.POSTING.endless, "initials, Post Score and Skip")
+	await _snap("tour_prompt")
+	await _tap(sheet.post_button)
+	if not await _wait_for(func(): return sheet.note.text == "You placed number 4.", "the server places the Tour", ROLL_FRAMES): return
+	_check(sheet.title.text == "Endless Tour" and sheet.row_buttons().map(func(row): return row.accessibility_name) == [
+		"Place 1. ZOE. Leg 21. 96 Tour Points. Afterglow Kit.", "Place 2. MID. Leg 3. 13.5 Tour Points. Afterglow Kit.", "Place 3. RSK. Leg 2. 5 Tour Points. Afterglow Kit.",
+		"Place 4. ACE. Leg 1. 3 Tour Points. House Kit.", "Place 5. LOW. Leg 1. 2 Tour Points. House Kit."], "by leg, then by points (%s)" % str(sheet.row_buttons().map(func(row): return row.accessibility_name)))
+	await _snap("tour_posted")
+	await _placed_in_landscape("tour_posted")
+	await _focus_accept(sheet.close_button)
+	await _to_clubhouse_unasked("a posted Tour")
+	# Lost at the Opener: no point, nothing to ask. Then the menu's Restart from a Tour's end
+	# asks before the next Tour's routes.
+	await _focus_accept(scene.enter)
+	await _sheet_button(scene, "House")
+	await _lose_tour(false)
+	_check(int(lab.tour.half_points) == 0, "no Tour Points")
+	await _sheet_button(lab, "Clubhouse")
+	await _to_clubhouse_unasked("a Tour without a point")
+	await _focus_accept(scene.enter)
+	await _sheet_button(scene, "House")
+	await _lose_tour()
+	scene.ask_restart_run()
+	await _focus_accept(scene.confirm.confirm_button)
+	if not await _wait_for(func(): return sheet.visible, "the prompt before a new Tour", ROLL_FRAMES): return
+	_check(scene.lab == lab and scene.get_node_or_null("EndlessBoard") == null, "the new Tour waits for the prompt")
+	await _focus_accept(sheet.close_button)
+	await _wait_for(func(): return scene.screen == "menu" and scene.get_node_or_null("EndlessBoard") != null, "Skip goes on to the new Tour's routes")
+	_check(not sheet.visible, "asked once")
+	await _sheet_button(scene, "Back")
+	await _sheet_button(scene, "Clubhouse")
+	sheet = await _open_from_menu("Top 10")
+	await _focus_accept(sheet.tabs["endless"])
+	_check(await _wait_for(func(): return sheet.row_buttons().size() == 5, "the Tour's tab", ROLL_FRAMES), "the Tour's board from the Clubhouse")
+	_check(sheet.note.text == "Furthest leg first. Tour Points break ties." and not sheet.copy_button.is_visible_in_tree(), "says how it ranks (%s)" % sheet.note.text)
+	await _snap("tour_board")
 	await _action("ui_cancel")
 
 func _codes_only() -> void:

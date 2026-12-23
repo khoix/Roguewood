@@ -4090,6 +4090,7 @@ func _tour_result() -> void:
 	Board.tally(board.rows,Tour.Routes,tour.routes)
 	board.line(", ".join(tour.visited).capitalize())
 	Board.tally(board.rows,["Best leg","Medal"],[records.leg,records.get("medal","—")])
+	attempt_finished.emit("lost") # TOP10-TOUR: its end asks for initials on the way out
 	board.action("Clubhouse",func(): menu_requested.emit())
 
 func _tour_intro() -> void:

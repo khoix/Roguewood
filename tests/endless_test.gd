@@ -11,6 +11,7 @@ static func run() -> Array[String]:
 	var inv = Inventory.create(setup.catalogue,kit.pins,kit.deck,kit.money)
 	var before: Dictionary = inv.to_dict()
 	if Tour.power(inv,setup.catalogue)!=560 or before!=inv.to_dict(): errors.append("Reference strike changed the rack or score")
+	_result(errors,kit,opened)
 	var old := Tour.start(2,kit.id,opened,[])
 	var choices := Tour.offers(old,0)
 	if choices[0].targets!=[150,225,350] or choices[1].targets!=[188,282,438] or choices[0].league!=choices[1].league:
@@ -95,6 +96,21 @@ static func run() -> Array[String]:
 		if offer.item_id!="" and Shop.Homes.data.homes[offer.item_id] not in opened: errors.append("Locked item")
 	return errors
 
+
+## TOP10-TOUR: what a finished Tour posts: public facts only, whole numbers even after a
+## save, and nothing for a Tour that never cleared a match.
+static func _result(errors: Array[String], kit: Dictionary, opened: Array) -> void:
+	var state := Tour.start(2,kit.id,opened,[])
+	for i in 9: # Safe Lane to leg 8, then the Gauntlet, lost after one match
+		var card: Dictionary = Tour.offers(state,560)[2 if i==8 else 0]
+		if i==0 and not Tour.completed(card).is_empty(): errors.append("A Tour without a point can be posted")
+		card.half_points += 3*2 if i<8 else 4
+		state = card
+	var want := {"seed":2,"kit":kit.id,"leg":9,"half_points":52,"routes":[8,0,1]}
+	for card in [state,JSON.parse_string(JSON.stringify(state))]:
+		var entry: Dictionary = Tour.completed(card)
+		if entry!=want or JSON.stringify(entry)!=JSON.stringify(want): errors.append("A Tour posts %s"%JSON.stringify(entry))
+	if int(state.half_points)!=52 or state.get("initials")!=null: errors.append("Posting changed the Tour")
 
 ## TOUR-SCALE: High Stakes follows the bowling and the build; Safe Lane never does.
 static func _scaling(errors: Array[String], setup: Dictionary, kit: Dictionary, opened: Array) -> void:

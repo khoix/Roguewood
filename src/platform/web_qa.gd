@@ -111,7 +111,7 @@ func snapshot() -> Dictionary:
 		var open: bool = sheet.visible
 		var top := {"open": open, "board": sheet.board, "note": sheet.note.text, "code": sheet.code_text.text, "rows": sheet.row_buttons().size() if open else 0}
 		if top.rows > 0: top.first = _point(to_window * sheet.row_buttons()[0].get_global_rect().get_center())
-		for pair in [["entry", shell.club_menu_list.get_node("ClubScores")], ["leagues", sheet.tabs.league], ["world", sheet.tabs.world], ["copy", sheet.copy_button], ["paste", sheet.paste_button], ["try", sheet.try_button]]:
+		for pair in [["entry", shell.club_menu_list.get_node("ClubScores")], ["leagues", sheet.tabs.league], ["endless", sheet.tabs.endless], ["world", sheet.tabs.world], ["copy", sheet.copy_button], ["paste", sheet.paste_button], ["try", sheet.try_button]]:
 			var button: Button = pair[1]
 			top[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center()), "text": button.text}
 		out.top10 = top
