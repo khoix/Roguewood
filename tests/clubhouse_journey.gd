@@ -467,15 +467,16 @@ func _ui9_scroll() -> void:
 		return false
 	_check(club.trophy_grid.get_child_count() > 0 and not stops.call(club.trophy_grid), "no trophy row stops a drag")
 	await _tab("goals")
-	_check(club.goals_list.get_child_count() > 0 and not stops.call(club.goals_list), "no goal row or button stops a drag")
+	var cards: Array = club.goals_list.find_children("Goal_*", "PanelContainer", true, false)
+	_check(cards.size() == club.Model.goals(scene.career, scene.career_graph).size() and not stops.call(club.goals_list), "no goal card or star stops a drag")
 	var page: ScrollContainer = club.pages.goals.get_parent()
 	var first: Dictionary = {"id": ""}
-	for row in club.goals_list.get_children():
+	for row in cards:
 		var button: Button = row.find_child("Track", true, false)
 		if not button.disabled and not button.button_pressed:
 			first.id = String(row.name).trim_prefix("Goal_")
 			break
-	var track: Button = club.goals_list.get_node("Goal_" + first.id).find_child("Track", true, false)
+	var track: Button = club.goals_list.find_child("Goal_" + first.id, true, false).find_child("Track", true, false)
 	var before: int = scene.career.get("tracked", []).size()
 	track.button_down.emit()
 	page.scroll_vertical += 200
@@ -633,8 +634,9 @@ func _stage_one_clubhouse() -> void:
 	await _tab("goals")
 	await _focus_accept(club.track_button("mastery.mixed_rack"))
 	_check(scene.career.tracked == ["mastery.mixed_rack"] and _disk().get("tracked", []) == ["mastery.mixed_rack"]
-		and club.track_button("mastery.mixed_rack").text == "Following", "following Mixed Rack is saved")
+		and club.track_button("mastery.mixed_rack").tooltip_text == "Following", "following Mixed Rack is saved")
 	await _capture("clubhouse_goals")
+	await _goal_cards()
 	await _tab("board", true)
 	_check(scene.career_line.text.contains("Goals: Mixed Rack 0/3") and not scene.career_line.text.contains("Spare Hand"), "the League Board shows the followed goal")
 	# Attempt 1: the J06 slice path to the House League title.
@@ -700,6 +702,79 @@ func _stage_one_clubhouse() -> void:
 	await _focus_accept(club.preview_close)
 	await _trophy_scroll_end()
 	await _ui9_scroll()
+
+## GOALS-CARDS (owner, 2026-12-24: "Ribbon Cards, but with the tapped popup from Ribbon
+## Wall"), by touch: a tap on a card opens the goal and nothing else, a tap on its star
+## follows it and opens nothing, the tray shows what is followed, a fourth goal is
+## refused where it was asked for, and a turned phone lays the cards out in columns.
+func _goal_cards() -> void:
+	var club = scene.clubhouse
+	var page: ScrollContainer = club.pages.goals.get_parent()
+	var goals: Array = club.Model.goals(scene.career, scene.career_graph)
+	var tray := func() -> Array: return [club.goals_list.find_child("FollowingCount", true, false).text,
+		club.goals_list.find_children("Slot_*", "PanelContainer", true, false).size(), club.goals_list.find_children("EmptySlot*", "PanelContainer", true, false).size()]
+	_check(tray.call()[0] == "1 of 3" and tray.call()[1] == 1, "the tray shows the followed goal (%s)" % str(tray.call()))
+	for goal in goals:
+		var card: Control = club.goals_list.card(goal.id)
+		var art: TextureRect = card.find_child("Art", true, false)
+		_check(art.texture != null and art.texture.get_height() <= 300 and card.find_child("Wins", true, false).find_children("Item_*", "PanelContainer", true, false).size() == goal.items.size()
+			and (card.find_child("Pins", true, false) != null) == (goal.threshold <= 5) and card.get_global_rect().end.x <= club.size.x - 15.0,
+			"%s's card shows its small ribbon, its progress and the %d items it wins" % [goal.name, goal.items.size()])
+	# A card's tap opens the preview; Follow there follows, and Close returns to the card.
+	page.ensure_control_visible(club.goals_list.card("mastery.true_curve"))
+	for i in 4: await process_frame
+	await _tap(club.goals_list.card("mastery.true_curve"))
+	for i in 4: await process_frame
+	var sheet: Control = club.binder_sheet
+	_check(club.binder_preview.visible and sheet.get_node("SheetName").text == "True Curve" and scene.career.tracked == ["mastery.mixed_rack"], "a tap on a card opens its goal and follows nothing")
+	_check(sheet.find_child("Item_charm_banana_ball", true, false) != null and "Spin Wax" in _sheet_texts() and "0/3" in _sheet_texts(), "the popup names what the goal wins, with its progress")
+	await _capture("clubhouse_goal_preview")
+	await _focus_accept(sheet.get_node("SheetFollow"))
+	for i in 4: await process_frame
+	_check(_disk().get("tracked", []) == ["mastery.mixed_rack", "mastery.true_curve"] and sheet.get_node("SheetFollow").text == "Stop Following" and club.binder_preview.visible,
+		"Follow in the popup is saved, and the popup stays")
+	await _focus_accept(club.preview_close)
+	_check(not club.binder_preview.visible and club.goals_list.card("mastery.true_curve").has_focus(), "Close returns to the goal's card")
+	# A star's tap follows its goal and opens nothing.
+	page.ensure_control_visible(club.goals_list.card("mastery.spare_hand"))
+	for i in 4: await process_frame
+	await _tap(club.track_button("mastery.spare_hand"))
+	for i in 4: await process_frame
+	_check("mastery.spare_hand" in scene.career.tracked and not club.binder_preview.visible and tray.call() == ["3 of 3", 3, 0], "a tap on a star follows the goal and opens nothing (%s)" % str(tray.call()))
+	# A fourth is refused, on its own card and in its popup.
+	var fourth: String = goals[3].id
+	await _focus_accept(club.track_button(fourth))
+	var said: Label = club.goals_list.card(fourth).find_child("Refused", true, false)
+	_check(said.visible and said.text.contains("follow 3 goals at once") and scene.career.tracked.size() == 3 and not club.track_button(fourth).button_pressed and not club.binder_preview.visible,
+		"a fourth goal is refused on its own card")
+	await _focus_accept(club.goals_list.card(fourth))
+	_check(club.binder_preview.visible, "Enter on a card opens its goal")
+	await _focus_accept(sheet.get_node("SheetFollow"))
+	_check(sheet.get_node_or_null("SheetRefused") != null and sheet.get_node("SheetFollow").text == "Follow", "and in its popup")
+	await _focus_accept(club.preview_close)
+	# A slot in the tray opens its goal; the popup can stop following it.
+	for id in ["mastery.spare_hand", "mastery.true_curve"]:
+		page.scroll_vertical = 0
+		for i in 4: await process_frame
+		await _tap(club.goals_list.find_child("Slot_" + id.replace(".", "_"), true, false))
+		for i in 4: await process_frame
+		await _focus_accept(sheet.get_node("SheetFollow"))
+		await _focus_accept(club.preview_close)
+	_check(scene.career.tracked == ["mastery.mixed_rack"] and tray.call()[0] == "1 of 3", "a slot's popup stops following its goal (%s)" % str(scene.career.tracked))
+	# A phone on its side: three columns inside the page, and a popup that fits.
+	root.size = Vector2i(1688, 780)
+	for i in 8: await process_frame
+	var tops: Array = goals.slice(0, 3).map(func(g): return club.goals_list.card(g.id).global_position.y)
+	_check(tops[0] == tops[1] and tops[1] == tops[2] and club.goals_list.card(goals[2].id).get_global_rect().end.x <= club.size.x - 15.0, "a wide page lays the cards in three columns")
+	await _capture("clubhouse_goals_landscape")
+	await _focus_accept(club.goals_list.card("mastery.true_curve"))
+	for i in 4: await process_frame
+	_check(Rect2(Vector2.ZERO, club.size).grow(1).encloses(club.preview_panel.get_global_rect()), "the popup fits a phone on its side")
+	await _capture("clubhouse_goal_preview_landscape")
+	await _focus_accept(club.preview_close)
+	root.size = PORTRAIT
+	for i in 8: await process_frame
+	page.scroll_vertical = 0
 
 ## Every label's text in the preview sheet.
 func _sheet_texts() -> Array:

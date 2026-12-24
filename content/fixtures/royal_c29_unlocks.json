@@ -386,6 +386,7 @@
   "objectives": [
     {
       "id": "mastery.spare_hand",
+      "league": "league.house",
       "name": "Spare Hand",
       "text": "Convert 10 spares across your Career.",
       "metric": "spares",
@@ -399,6 +400,7 @@
     },
     {
       "id": "mastery.true_curve",
+      "league": "league.house",
       "name": "True Curve",
       "text": "Strike with a curved roll three times in one run.",
       "metric": "curved_strikes",
@@ -412,6 +414,7 @@
     },
     {
       "id": "mastery.mixed_rack",
+      "league": "league.house",
       "name": "Mixed Rack",
       "text": "Knock down pins of three different materials in one run.",
       "metric": "pin_materials",
@@ -425,6 +428,7 @@
     },
     {
       "id": "mastery.controlled_curve",
+      "league": "league.neon",
       "name": "Controlled Curve",
       "text": "Strike with a curved roll released sweet or perfect three times in one run.",
       "metric": "controlled_curves",
@@ -438,6 +442,7 @@
     },
     {
       "id": "mastery.both_halves",
+      "league": "league.neon",
       "name": "Both Halves",
       "text": "On a Two-Tone lane, strike once from each half in one run: Once with the ball left of centre at 34 ft, once right of it.",
       "metric": "two_tone_halves",
@@ -451,6 +456,7 @@
     },
     {
       "id": "mastery.rebound_rescue",
+      "league": "league.neon",
       "name": "Rebound Rescue",
       "text": "Turn three rebounds off the gutter edge into a spare or strike across your Career.",
       "metric": "rescues",
@@ -464,6 +470,7 @@
     },
     {
       "id": "mastery.mixed_metal",
+      "league": "league.salvage",
       "name": "Mixed Metal",
       "text": "Knock down pins of four different materials in one run.",
       "metric": "pin_materials",
@@ -477,6 +484,7 @@
     },
     {
       "id": "mastery.full_kit",
+      "league": "league.salvage",
       "name": "Full Kit",
       "text": "Strike three times in one run with five or more modified pins on the rack.",
       "metric": "modded_strikes",
@@ -490,6 +498,7 @@
     },
     {
       "id": "mastery.rust_proof",
+      "league": "league.salvage",
       "name": "Rust Proof",
       "text": "Strike three times under Rust in one run.",
       "metric": "rust_strikes",
@@ -503,6 +512,7 @@
     },
     {
       "id": "mastery.head_of_the_table",
+      "league": "league.royal",
       "name": "Head of the Table",
       "text": "Have the head pin fall first in 10 frames of one run.",
       "metric": "head_first",
@@ -516,6 +526,7 @@
     },
     {
       "id": "mastery.one_shot",
+      "league": "league.royal",
       "name": "One Shot",
       "text": "Strike five times under One and Done in one run.",
       "metric": "one_and_done_strikes",
@@ -529,6 +540,7 @@
     },
     {
       "id": "mastery.crown_jewels",
+      "league": "league.royal",
       "name": "Crown Jewels",
       "text": "Strike with a Ruby, a Gold and a Throne Pin all on the rack.",
       "metric": "crown_strikes",
@@ -542,6 +554,7 @@
     },
     {
       "id": "mastery.echo_chamber",
+      "league": "league.spectral",
       "name": "Echo Chamber",
       "text": "Retrigger pins 25 times across your Career.",
       "metric": "retriggers",
@@ -555,6 +568,7 @@
     },
     {
       "id": "mastery.unbroken_silence",
+      "league": "league.spectral",
       "name": "Unbroken Silence",
       "text": "Strike three times under Silence in one run.",
       "metric": "silence_strikes",
@@ -568,6 +582,7 @@
     },
     {
       "id": "mastery.last_light",
+      "league": "league.spectral",
       "name": "Last Light",
       "text": "Make five spares under Fading across your Career.",
       "metric": "fading_spares",
@@ -581,6 +596,7 @@
     },
     {
       "id": "mastery.heavy_hitter",
+      "league": "league.foundry",
       "name": "Heavy Hitter",
       "text": "Strike 15 times with a heavy ball across your Career.",
       "metric": "heavy_strikes",
@@ -594,6 +610,7 @@
     },
     {
       "id": "mastery.demolition",
+      "league": "league.foundry",
       "name": "Demolition",
       "text": "Knock down 30 pins with blasts across your Career.",
       "metric": "blast_pins",
@@ -607,6 +624,7 @@
     },
     {
       "id": "mastery.under_pressure",
+      "league": "league.foundry",
       "name": "Under Pressure",
       "text": "Bank half the boss target in one frame under Pressure Gauge, three times in one run.",
       "metric": "pressure_frames",

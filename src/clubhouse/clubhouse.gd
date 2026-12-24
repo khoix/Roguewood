@@ -8,7 +8,8 @@ extends Control
 ## - Binder: every collectible as Locked, Available, Discovered or Mastered, with
 ##   what unlocks it and its history (inspect a card for detail);
 ## - Trophies: League titles, mastery ribbons, rival plaques and club decorations;
-## - Goals: every mastery objective with progress; follow up to three.
+## - Goals: every mastery objective as a card with its ribbon, progress and rewards
+##   (goals_page.gd); follow up to three.
 ## It only reads the Career (ClubhouseModel), except for tracked goals, which it
 ## changes and announces with career_changed so the shell saves them. Art comes by
 ## asset ID through ClubhouseArt. E16-ART supplies final identities. No new currency.
@@ -23,6 +24,7 @@ const Scores = preload("res://src/platform/score_service.gd")
 const ScoreLog = preload("res://src/rules/score_log.gd")
 const RulesText = preload("res://src/presentation/rules_text.gd")
 const RivalLines = preload("res://src/presentation/rival_lines.gd")
+const GoalsPage = preload("res://src/clubhouse/goals_page.gd")
 const TABS := ["board", "scores", "binder", "trophies", "goals"]
 const TAB_NAMES := {"board": "Lanes", "scores": "Top 10", "binder": "Binder", "trophies": "Trophies", "goals": "Goals"}
 const FONT_SIZE := 22 # readable at phone size on the 720-wide portrait canvas
@@ -69,8 +71,7 @@ var preview_body: BoxContainer
 var preview_scroll: ScrollContainer
 var trophy_grid: VBoxContainer # UI-89: the case's shelves
 var trophy_crown: Control
-var goals_list: VBoxContainer
-var goals_message: Label
+var goals_list: GoalsPage
 const LOGO_PATH := "res://assets/brand/logo.png"
 const FOOTER_TEXT := "Roguewood 2026 | khoix"
 var logo: TextureRect
@@ -735,7 +736,8 @@ func _place_preview() -> void:
 		picture.custom_minimum_size = Vector2.ONE * _art_side()
 	for label in binder_sheet.find_children("*", "Label", true, false):
 		if label.autowrap_mode != TextServer.AUTOWRAP_OFF:
-			label.custom_minimum_size.x = width - float(label.get_meta("inset", 0))
+			label.custom_minimum_size.x = width - float(label.get_meta("inset", 0)) if not label.has_meta("share") \
+				else floorf((width - 22.0) / label.get_meta("share")) - 6.0 # one of a row of items
 	for rules in binder_sheet.find_children("*", "RichTextLabel", true, false):
 		rules.custom_minimum_size.x = width - (22.0 if rules.get_parent() is VBoxContainer and rules.get_parent().get_parent() is PanelContainer else 0.0)
 
@@ -833,17 +835,9 @@ static func _draw_glass(glass: Control) -> void:
 	glass.draw_rect(Rect2(Vector2(1, 1), s - Vector2(2, 2)), Color(0.85, 0.95, 1.0, 0.16), false, 1.0)
 
 func _build_goals() -> void:
-	pages.goals.add_child(caption("Mastery goals", "GoalsCaption"))
-	var hint := _label(pages.goals, "GoalsHint")
-	hint.text = "Follow up to three. They show on the Lanes tab and after every run. Practice does not count."
-	hint.add_theme_font_size_override("font_size", 18)
-	hint.add_theme_color_override("font_color", Color("c9d3cf"))
-	goals_message = _label(pages.goals, "GoalsMessage")
-	goals_message.add_theme_color_override("font_color", Color(1.0, 0.75, 0.5))
-	goals_message.hide()
-	goals_list = VBoxContainer.new()
-	goals_list.name = "GoalsList"
-	goals_list.add_theme_constant_override("separation", 12)
+	goals_list = GoalsPage.new(pages.goals.get_parent(), _tappable)
+	goals_list.follow_pressed.connect(_toggle, CONNECT_DEFERRED) # the cards, the pressed star with them, are built again
+	goals_list.goal_opened.connect(_open_goal)
 	pages.goals.add_child(goals_list)
 
 func show_tab(tab: String) -> void:
@@ -1496,10 +1490,9 @@ func _trophy_piece(slot: Dictionary, width: float) -> Control:
 	_tappable(piece, func(): _open_trophy(slot, piece))
 	return piece
 
-## A shelf piece opens on a tap (not a drag that scrolled the page) or on Enter, and
+## A shelf piece (or a goal's card) opens on a tap (not a drag that scrolled the page) or on Enter, and
 ## shows a brass ring while it has keyboard focus.
-func _tappable(piece: Control, open: Callable) -> void:
-	var page: ScrollContainer = pages.trophies.get_parent()
+func _tappable(piece: Control, open: Callable, page: ScrollContainer = pages.trophies.get_parent()) -> void:
 	piece.focus_mode = Control.FOCUS_ALL
 	var ring := Art.panel_style(Color(0, 0, 0, 0), Color("fff1c9"), 3)
 	piece.draw.connect(func():
@@ -1578,65 +1571,105 @@ func _quote_box(line: String, who: String) -> PanelContainer:
 	(column.get_node("Body") as Label).add_theme_color_override("font_color", Color("f4e9cf"))
 	return box
 
-## Each goal: its name beside a compact Follow button, what it asks, and a
-## progress bar with its count.
 func _refresh_goals() -> void:
-	_clear(goals_list)
-	for goal in Model.goals(career, graph):
-		var row := PanelContainer.new()
-		row.name = "Goal_" + goal.id.replace(".", "_")
-		row.add_theme_stylebox_override("panel", Art.panel_style(Color("16262d"), Color("d8b873") if goal.tracked else Color("4d5f61"), 2 if goal.tracked else 1))
-		var box := VBoxContainer.new()
-		box.add_theme_constant_override("separation", 6)
-		row.add_child(box)
-		var head := HBoxContainer.new()
-		head.add_theme_constant_override("separation", 12)
-		box.add_child(head)
-		var title := _label(head, "Name", 24)
-		title.custom_minimum_size.x = 120
-		title.text = goal.name
-		title.add_theme_color_override("font_color", Color("f0d99b"))
-		var text := _label(box, "Text", 20)
-		text.custom_minimum_size.x = 120
-		text.text = goal.text
-		if goal.done:
-			var reward := _label(box, "Reward", 18)
-			reward.custom_minimum_size.x = 120
-			reward.text = "Complete: " + goal.reward
-			reward.add_theme_color_override("font_color", Color("a8e0b0"))
-		else:
-			box.add_child(progress_row(goal.progress, goal.threshold, "In one run" if goal.scope == "attempt" else "Across your Career"))
-		var track := Button.new()
-		track.name = "Track"
-		track.custom_minimum_size = Vector2(132, 48)
-		track.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		track.add_theme_font_size_override("font_size", 20)
-		Art.button_style(track)
-		track.text = "Done" if goal.done else ("Following" if goal.tracked else "Follow")
-		track.disabled = goal.done
-		track.toggle_mode = true
-		track.set_pressed_no_signal(goal.tracked)
-		# UI-9: a drag that starts on the button scrolls the page and follows nothing.
-		var page: ScrollContainer = pages.goals.get_parent()
-		track.button_down.connect(func(): _press_scroll = page.scroll_vertical)
-		track.pressed.connect(func():
-			if absi(page.scroll_vertical - _press_scroll) > SCROLL_SLOP:
-				track.set_pressed_no_signal(goal.tracked)
-				return
-			_toggle(goal.id))
-		head.add_child(track)
-		goals_list.add_child(row)
+	goals_list.show_goals(Model.goals(career, graph), _narrow)
 	drag_through(goals_list)
 
 func track_button(objective_id: String) -> Button:
-	var row := goals_list.get_node_or_null("Goal_" + objective_id.replace(".", "_"))
-	return row.find_child("Track", true, false) if row != null else null
+	var card: Control = goals_list.card(objective_id)
+	return card.find_child("Track", true, false) if card != null else null
+
+## Follows or unfollows a goal and saves it; "" or why it was refused.
+func _follow(objective_id: String) -> String:
+	var refused := Career.toggle_tracked(career, objective_id, graph.get("objectives", []))
+	if refused.is_empty(): career_changed.emit()
+	_refresh_goals()
+	return refused
 
 func _toggle(objective_id: String) -> void:
-	var refused := Career.toggle_tracked(career, objective_id, graph.get("objectives", []))
-	goals_message.text = refused
-	goals_message.visible = not refused.is_empty()
-	if refused.is_empty():
-		career_changed.emit()
-	_refresh_goals()
+	var refused := _follow(objective_id)
+	if not refused.is_empty(): goals_list.refuse(objective_id, refused)
 	track_button(objective_id).grab_focus()
+
+## GOALS-CARDS (owner, 2026-12-24: "Ribbon Cards, but with the tapped popup from Ribbon
+## Wall"): a goal in the preview card: its ribbon, what it asks, its progress, the items
+## it wins by name, and Follow.
+func _open_goal(objective_id: String, from: Control) -> void:
+	_fill_goal(objective_id)
+	_preview_from = from
+	binder_preview.show()
+	_place_preview()
+	preview_close.grab_focus()
+
+func _fill_goal(objective_id: String, refused: String = "") -> void:
+	var goal: Dictionary = Model.goals(career, graph).filter(func(g): return g.id == objective_id)[0]
+	_clear(binder_art)
+	_clear(binder_sheet)
+	binder_art.add_child(Art.slot(goal.asset, _art_side()))
+	var title := _sheet_label("SheetName", goal.name, roundi((28 if _narrow else 30) * TEXT_SCALE), Color("f4e9cf"))
+	title.add_theme_constant_override("outline_size", 4)
+	title.add_theme_color_override("font_outline_color", Color("0b1418"))
+	_sheet_label("SheetAsks", goal.text, roundi(18 * TEXT_SCALE), RulesText.SOFT)
+	var lines: Array = [goal.name, goal.text]
+	if goal.done:
+		var when := "Won on Run %d" % goal.done_on if goal.done_on > 0 else "Won"
+		binder_sheet.add_child(_state_chip(when, GoalsPage.DONE, true))
+		lines.append(when)
+	else:
+		var line := GoalsPage.progress_line(goal, Color("d8b873"), 18.0, roundi(18 * TEXT_SCALE), 10)
+		line.name = "SheetProgress"
+		line.alignment = BoxContainer.ALIGNMENT_CENTER
+		line.add_child(GoalsPage.scope_chip(goal, roundi(15 * TEXT_SCALE)))
+		binder_sheet.add_child(line)
+		lines.append("%d/%d · %s" % [goal.progress, goal.threshold, GoalsPage.SCOPES[goal.scope][0]])
+	binder_sheet.add_child(_goal_wins(goal))
+	lines.append_array(goal.items.map(func(item): return item.name))
+	if not refused.is_empty():
+		_sheet_label("SheetRefused", refused, 20, Color(1.0, 0.75, 0.5))
+		lines.append(refused)
+	if not goal.done:
+		var follow := Button.new()
+		follow.name = "SheetFollow"
+		follow.text = "Stop Following" if goal.tracked else "Follow"
+		follow.custom_minimum_size.y = 58
+		if goal.tracked: secondary_style(follow, 24)
+		else: primary_style(follow, 24)
+		var ring: StyleBoxFlat = follow.get_theme_stylebox("focus")
+		ring.set_expand_margin_all(0) # the sheet scrolls, and would clip a ring outside it
+		follow.pressed.connect(func():
+			_fill_goal(objective_id, _follow(objective_id))
+			_preview_from = goals_list.card(objective_id) # the cards were built again
+			_place_preview()
+			binder_sheet.get_node("SheetFollow").grab_focus(), CONNECT_DEFERRED) # the sheet is built again
+		binder_sheet.add_child(follow)
+	binder_detail.text = "\n".join(lines)
+
+## What a goal wins: its ribbon, and the items it opens, each pictured over its name.
+func _goal_wins(goal: Dictionary) -> Control:
+	var caption_text := ("Won the Ribbon" if goal.done else "Wins the Ribbon") + (" and" if not goal.items.is_empty() else "")
+	var note := "" if goal.done or goal.items.is_empty() else "In the shop from your next run."
+	var box := _sheet_box("SheetReward", caption_text, Color("d8b873"), note)
+	var column := box.get_child(0)
+	if note.is_empty(): column.get_node("Body").free()
+	if goal.items.is_empty(): return box
+	var row := HBoxContainer.new()
+	row.name = "Items"
+	row.add_theme_constant_override("separation", 6)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(row)
+	column.move_child(row, 1)
+	for item in goal.items:
+		var tile := VBoxContainer.new()
+		tile.name = "Item_" + String(item.id).replace(".", "_")
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.add_child(GoalsPage.small_art("card." + item.id, Vector2(80, 88)))
+		var named := Label.new()
+		named.text = item.name
+		named.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		named.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		named.set_meta("share", goal.items.size())
+		named.add_theme_font_size_override("font_size", 18)
+		tile.add_child(named)
+		row.add_child(tile)
+	return box

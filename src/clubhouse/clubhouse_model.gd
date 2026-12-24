@@ -9,7 +9,8 @@ extends RefCounted
 ##             with what unlocks it and its history;
 ## - trophies: League titles, mastery ribbons, rival plaques and club decorations,
 ##             each earned or still to earn;
-## - goals:    every mastery objective with progress and whether it is tracked;
+## - goals:    every mastery objective with its League, progress, the items it wins and
+##             whether it is tracked;
 ## - latest:   the most recent unlocks, newest first.
 ## Every visual slot names a stable asset ID; ClubhouseArt draws the file when one
 ## exists and a marked placeholder otherwise (E16-ART supplies the files).
@@ -337,9 +338,15 @@ static func goals(career: Dictionary, graph: Dictionary) -> Array:
 	var out: Array = []
 	for objective in graph.get("objectives", []):
 		var done: bool = career.mastery.has(objective.id)
+		var league: String = objective.get("league", "league.house")
+		var items: Array = []
+		for gate in objective.gates:
+			for id in graph.get("items_by_gate", {}).get(gate, []): items.append({"id": id, "name": _item_name(graph, id)})
 		out.append({"id": objective.id, "name": objective.name, "text": objective.text, "reward": objective.reward, "done": done,
 			"progress": mini(Career.progress(career, objective, 0), int(objective.threshold)), "threshold": int(objective.threshold),
-			"scope": objective.scope, "tracked": objective.id in career.get("tracked", []), "asset": asset_id("ribbon", objective.id)})
+			"scope": objective.scope, "tracked": objective.id in career.get("tracked", []), "asset": asset_id("ribbon", objective.id),
+			"league": league, "league_name": graph.get("leagues", {}).get(league, {}).get("name", "House League"), "items": items,
+			"done_on": int(career.mastery.get(objective.id, {}).get("career_attempt", 0))})
 	return out
 
 ## The newest unlocks first: {gate, name, text}.

@@ -102,6 +102,9 @@ static func build(registry: Dictionary, catalogue: Dictionary, sources: Dictiona
 		for key in ["name", "text", "reward"]:
 			if not objective.get(key) is String or String(objective.get(key)).is_empty():
 				errors.append("%s: needs %s" % [objective.id, key])
+		# GOALS-CARDS: the League a goal came with groups it on the Goals page.
+		if objective.has("league") and not graph.leagues.has(objective.league):
+			errors.append("%s: unknown League %s" % [objective.id, str(objective.league)])
 		if not objective.get("gates") is Array or objective.gates.is_empty() or not objective.get("prerequisites") is Array:
 			errors.append(objective.id + ": needs gates (at least one) and prerequisites")
 			continue
