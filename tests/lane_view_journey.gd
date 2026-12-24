@@ -88,7 +88,7 @@ func _warped() -> void:
 
 func _others() -> void:
 	var view = lab.lane_view
-	view.open(view.spec(LaneSpec.TWO_TONE, RivalRules.lane_rules(["boss_rule.narrow_lane"]), "Two-Tone", "The lane's two halves hook differently.\nNarrow Lane: Each gutter edge is two boards in; crossing it is a gutter ball."))
+	view.open(view.spec(LaneSpec.TWO_TONE, RivalRules.lane_rules(["boss_rule.narrow_lane"]), "Two-Tone", "The lane's two halves hook differently.\nNarrow Lane: Each gutter edge is two boards in. Crossing it is a gutter ball."))
 	for i in 3: await process_frame
 	_check(view.notes.find_child("Modification", false, false) != null, "a rule in force reads as its own box")
 	_centred(view, "Two-Tone, Narrow Lane")
