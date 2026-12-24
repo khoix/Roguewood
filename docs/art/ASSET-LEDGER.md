@@ -2621,6 +2621,7 @@ Drawn in code by Claude, all still (no reduced-motion change):
 - the Wrecking Ball's and the Cannonball's in-play looks (`foundry_identity.gdshader`, identities 5 and 6);
 - Hot Iron's glowing brand on the ball (`hot_iron_brand.gd`), once above the grip and once behind;
 - the shader's painted finger holes are gone, also from the live Counterweight: the lane's ball has its own, so they showed twice.
+- BALL-LOOKS (2026-12-24): the Spark Ball's and the Splitter Ball's in-play looks (`foundry_identity.gdshader`, identities 7 and 8) and the Ghost Ball's (`assets/items/spectral/spectral_identity.gdshader`, identity 6), after their E17-D01 card art; E17-D01's in-play scenes for them are no longer used.
 
 Art flags on for the 27 items and both kits. Every Foundry item now has its art; the
 Splitter keeps E17-D01's. WebP 0.9 import (PACK-A rule); the Web pack grows 1.26 MB

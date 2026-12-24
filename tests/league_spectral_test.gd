@@ -148,7 +148,7 @@ static func _art(items: Dictionary, failures: Array[String]) -> void:
 		var a: Dictionary = items[kit].assets
 		_expect(items[kit].completeness.artwork and ["icon", "card", "rarity_treatment", "reduced_motion"].all(func(s): return ResourceLoader.exists(a[s]))
 			and (load(a.card) as AtlasTexture).atlas.resource_path == "res://assets/items/kits/%s.png" % kit, "%s: its Nano art resolves (G8)" % kit, failures)
-	for look in [["pin.frost", 0], ["pin.phantom", 1], ["pin.bell", 2], ["ball.revenant", 3], ["ball.spectre", 4], ["ball.wraith", 5]]:
+	for look in [["pin.frost", 0], ["pin.phantom", 1], ["pin.bell", 2], ["ball.revenant", 3], ["ball.spectre", 4], ["ball.wraith", 5], ["ball.ghost", 6]]:
 		var material: Material = load(items[look[0]].assets.in_play)
 		_expect(material is ShaderMaterial and int(material.get_shader_parameter("identity")) == look[1] and not "TIME" in material.shader.code, "%s's in-play look is its own, and static" % look[0], failures)
 	for rival in RIVALS:

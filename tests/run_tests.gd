@@ -112,6 +112,7 @@ func _initialize() -> void:
 		failures.append_array(load("res://tests/neon_n5_art_test.gd").run())
 		failures.append_array(load("res://tests/neon_pin_deck_art_test.gd").run())
 		failures.append_array(load("res://tests/card_transparency_test.gd").run())
+		failures.append_array(load("res://tests/ball_look_test.gd").run()) # BALL-LOOKS
 		failures.append_array(load("res://tests/perf2_test.gd").run())
 		failures.append_array(load("res://tests/perf8_test.gd").run())
 		failures.append_array(load("res://tests/perf9_test.gd").run())

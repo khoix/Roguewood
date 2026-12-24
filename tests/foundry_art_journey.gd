@@ -111,7 +111,7 @@ func _in_play() -> void:
 		lab._camera.transform = camera
 	# Each ball arms from the hand (its card's own button), as a player arms it, and the
 	# aim ball takes its in-play look. Fixture (logged): the deck is that one ball card.
-	for ball_id in ["ball.counterweight", "ball.wrecking", "ball.cannonball"]:
+	for ball_id in ["ball.counterweight", "ball.wrecking", "ball.cannonball", "ball.splitter", "ball.spark"]:
 		for key in lab.run.cards.keys(): lab.run.cards.erase(key)
 		_check(lab.run.place(ball_id, 0, "card:new").is_empty(), "foundry: a %s card joins the deck" % ball_id)
 		var uid: String = lab.run.cards.keys()[0]
@@ -131,6 +131,7 @@ func _in_play() -> void:
 			if child is MeshInstance3D: mesh = child; break
 		_check(mesh != null and mesh.material_override == Assets.slot(ball_id, "in_play"), "foundry: the %s takes its in-play look" % ball_id)
 		await _ball_capture("foundry_in_play_" + ball_id.trim_prefix("ball."))
+	await _capture("foundry_spark_armed") # BALL-LOOKS: the Spark Ball as the player sees it, over its card
 	# Hot Iron on a House Ball: its card's modification puts the brand on the ball.
 	for key in lab.run.cards.keys(): lab.run.cards.erase(key)
 	_check(lab.run.place("ball.house", 0, "card:new").is_empty(), "foundry: a House Ball card joins the deck")

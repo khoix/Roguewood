@@ -3,7 +3,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 // W20-12 (E22-L06) and W20-15 (AV-FO2): Foundry's in-play looks, drawn from the Nano item art. Only the
 // surface changes; object coordinates turn with the body. Pins stand 0 to 0.38 m.
 // A ball's finger holes and roll spots are its own small meshes (lane_dressing.gd), not painted here.
-uniform int identity = 0; // 0 Tempered Pin, 1 Detonator Pin, 2 Boiler Pin, 3 Crucible Pin, 4 Counterweight, 5 Wrecking Ball, 6 Cannonball
+uniform int identity = 0; // 0 Tempered Pin, 1 Detonator Pin, 2 Boiler Pin, 3 Crucible Pin, 4 Counterweight, 5 Wrecking Ball, 6 Cannonball, 7 Spark Ball, 8 Splitter Ball
 varying vec3 local;
 void vertex() { local = VERTEX; }
 float band(float y, float a, float b) { return step(a,y) * (1.0-step(b,y)); }
@@ -88,6 +88,54 @@ void fragment() {
 		if (seam < 0.075) color = seam < 0.035 ? vec3(0.30,0.30,0.33) : vec3(0.04,0.04,0.05);
 		float scorch = away(n, vec3(0.55, -0.45, 0.7)) + (hash(floor(p * 160.0)) - 0.5) * 0.16;
 		if (scorch < 0.42) { color = scorch < 0.24 ? vec3(0.66,0.27,0.10) : vec3(0.34,0.12,0.06); glow = color * (scorch < 0.24 ? 0.55 : 0.25); }
+	} else if (identity == 7) { // Spark Ball: petrol enamel, an ivory star round the grip, four kinked copper forks, a second star behind
+		vec3 n = normalize(p);
+		float swirl = sin(n.x * 7.0 + 2.0 * sin(n.y * 5.0 + n.z * 4.0)) + 0.6 * sin(n.y * 13.0 - n.z * 9.0 + n.x * 4.0);
+		color = mix(vec3(0.030,0.150,0.190), vec3(0.050,0.260,0.310), smoothstep(-0.6, 0.9, swirl));
+		if (swirl > 1.15) color = vec3(0.14,0.46,0.50);
+		color *= 0.92 + grain * 0.12;
+		metal = 0.25;
+		rough = 0.18;
+		float out_from = away(n, vec3(0.0, 0.03, 1.0)); // from the grip's middle, round to the back
+		float turn = atan(n.y - 0.03, n.x);
+		// Four forks on the diagonals, clear of the roll spots; each bends once, as on the card.
+		float bend = 0.34 * (abs(out_from - 1.45) / 0.65 - 0.5);
+		float fork = abs(mod(turn + bend, 1.5707963) - 0.7853982) * sin(out_from);
+		if (out_from > 0.70 && out_from < 2.10 && fork < 0.29) {
+			color = fork < 0.09 ? vec3(1.0,0.66,0.38) : vec3(0.90,0.46,0.21);
+			if (fork > 0.235 || out_from < 0.75 || out_from > 2.04) color = vec3(0.30,0.12,0.06);
+			metal = 0.55;
+			rough = 0.3;
+		}
+		// The star: eight separate shards, long and short by turns, pointing away from the grip and
+		// lying between the forks; the one behind streams past as the ball rolls.
+		float centre = min(out_from, 3.1415927 - out_from);
+		float ray = turn * 8.0 / 6.2831853;
+		float tip = mod(floor(ray), 2.0) < 0.5 ? 1.00 : 0.80;
+		float half_width = 0.27 * (tip - centre) / (tip - 0.50);
+		if (centre > 0.50 && abs(fract(ray) - 0.5) < half_width) {
+			color = abs(fract(ray) - 0.5) < half_width * 0.45 ? vec3(1.0,0.93,0.70) : vec3(0.86,0.70,0.40);
+			metal = 0.2;
+			rough = 0.35;
+		}
+	} else if (identity == 8) { // Splitter Ball: cream, a dark seam in brass rails beside the grip, brass arrows pointing away from it
+		vec3 n = normalize(p);
+		float cloud = sin(n.x * 8.0 + 2.0 * sin(n.y * 6.0)) * sin(n.z * 7.0 + n.y * 5.0);
+		color = mix(vec3(0.90,0.83,0.70), vec3(0.97,0.92,0.82), smoothstep(-0.5, 0.5, cloud)) * (0.96 + grain * 0.05);
+		rough = 0.28;
+		vec3 across = normalize(vec3(0.68, 0.20, -0.70)); // the seam's plane keeps clear of the grip
+		vec3 ahead = normalize(vec3(0.0, 1.0, 0.0) - across * across.y);
+		float round_seam = atan(dot(n, cross(across, ahead)), dot(n, ahead));
+		float from_seam = asin(clamp(dot(n, across), -1.0, 1.0));
+		float jog = fract(round_seam * 6.0 / 6.2831853) < 0.5 ? 0.035 : -0.035;
+		float seam = abs(from_seam - jog);
+		float along = mod(round_seam + 0.6, 1.5707963) - 0.7853982;
+		float arrow = abs(from_seam) + abs(along) * 0.9;
+		if (abs(along) < 0.30 && abs(from_seam) > 0.24 && (abs(arrow - 0.60) < 0.045 || abs(arrow - 0.44) < 0.045)) { color = vec3(0.70,0.46,0.14); metal = 0.55; }
+		if (seam < 0.185) { color = vec3(0.30,0.18,0.06); metal = 0.3; }
+		if (seam < 0.165) { color = brass; metal = 0.6; rough = 0.25; }
+		if (seam < 0.090) { color = vec3(0.07,0.13,0.15); metal = 0.3; rough = 0.4; }
+		if (seam < 0.050 && abs(fract(round_seam * 12.0 / 6.2831853) - 0.5) < 0.12) { color = brass; metal = 0.6; }
 	} else { // Counterweight: dark steel, an iron belt round it with a brass weight block
 		vec3 n = normalize(p);
 		color = mix(steel, steel * 0.86, grain * 0.4);
