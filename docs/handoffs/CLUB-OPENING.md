@@ -10,7 +10,8 @@ MUSIC-1's converter crossfades each track's last 2 s into its first 2 s and puts
 
 ## What changed
 - **The start:** the track opens as the owner's MP3 does, with its first note at 0.055 s.
-- **The loop:** the song's last chord lands at 133.483 s and rings. The file ends at 134.928 s, the ring fading over its last 0.3 s, so the opening's first note comes one bar (1.5 s at 160 BPM) after the chord. The old crossfade laid the opening over that chord off the beat.
+- **The loop:** the file ends at 133.053 s, fading over its last 0.06 s, just before the song's last chord (133.483 s). The opening's first note comes in that chord's place, a beat (0.375 s at 160 BPM) before it would land. The old crossfade laid the opening over the chord off the beat.
+- **The owner on the loop point**, 2026-12-24: the first version let the chord ring for a bar; "the new loop point for the clubhouse MP3 should be around the 10 second mark in that clubhouse-new-loop-point audio file." Of two clips, at 10.5 s and 10.1 s: "The 10.1s is perfect."
 - **Why not a loop offset:** keeping the crossfade and looping to 2 s would leave the old loop as it was, but only natively. In Godot 4.5.2's Web build a sample's loop begin is never used (`library_godot_audio.js`: `_restart` starts again from where `play()` did), so a browser would play the opening twice.
 
 ## Validation evidence
@@ -21,4 +22,4 @@ MUSIC-1's converter crossfades each track's last 2 s into its first 2 s and puts
 
 ## Not done / for the owner
 - The other tracks have the same 2 s missing from their first play. They are unchanged.
-- **Not tested:** on a phone. The owner is to judge the new loop point by ear.
+- **Not tested:** on a phone. The owner approved the loop point from a preview clip.

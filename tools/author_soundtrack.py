@@ -6,7 +6,7 @@ into its start. Loudness is left as delivered (about -16 LUFS, like the earlier 
 CLUB-OPENING (owner, 2026-12-24): that crossfade moves a track's first 2 s to the end of
 its loop, so its first play starts 2 s in. A track in WHOLE_OPENING keeps its opening
 instead: it starts as the MP3 does and ends at the second given, chosen by hand so that
-the opening's first note falls on the beat after the ending. (A loop offset would do it
+the opening's first note falls on a beat of the ending. (A loop offset would do it
 with the crossfade kept, but Godot 4.5.2's Web build ignores one: it always loops to
 where play() began.)
 Run: python3 tools/author_soundtrack.py <name>.mp3 [...]   (ffmpeg required)"""
@@ -14,10 +14,11 @@ import subprocess, sys, pathlib
 
 CUT_BEFORE_END = 3.5
 CROSSFADE = 2.0
-## The Clubhouse (160 BPM, a bar is 1.5 s): its last chord lands at 133.483 s and its
-## opening's first note at 0.055 s, so this end puts that note one bar after the chord.
-WHOLE_OPENING = {"clubhouse": 134.928}
-RING_OUT = 0.3 # the last chord's fade, just before the opening
+## The Clubhouse (160 BPM, a beat is 0.375 s): its last chord lands at 133.483 s and its
+## opening's first note at 0.055 s. This end puts that note a beat before the chord would
+## land, in the chord's place (the owner's pick by ear, 2026-12-24).
+WHOLE_OPENING = {"clubhouse": 133.053}
+RING_OUT = 0.06 # the ending's fade, just before the opening
 CLICK_GUARD = 0.005 # at the very start, long before the first note
 
 def crossfaded(source: pathlib.Path) -> str:
