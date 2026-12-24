@@ -82,7 +82,7 @@ func snapshot() -> Dictionary:
 	if title != null and title.get("install_button") != null:
 		out.title.install = title.install_button.is_visible_in_tree()
 		out.title.install_platform = preload("res://src/bootstrap/install_guide.gd").default_platform()
-	for pair in [["enter", shell.enter], ["continue", shell.continue_button]]:
+	for pair in [["enter", shell.enter], ["continue", shell.continue_button], ["continue_seed", shell.seed_button]]:
 		var button: Button = pair[1]
 		out[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center())}
 	# BETA-1: the build's label on the title's and the Clubhouse's logos.

@@ -2,7 +2,8 @@
 // has just played (python3 tools/qa.py web). server/serve.mjs serves the game and a
 // private board, as the production host does: the board, Copy Code and the menu's Try Seed
 // through the browser's clipboard, a refused clipboard's older way and text prompt, and a
-// run from the board. Then the same build under a github.io name, as the GitHub preview:
+// run from the board; that tab is then killed in mid run, and a new one continues it
+// (SEED-SAVE). Then the same build under a github.io name, as the GitHub preview:
 // Try Seed, no Top 10 tab and no board asked for.
 // Usage: node tests/web/scores_journey.mjs <build dir> <artifact dir>
 import { createRequire } from "node:module";
@@ -40,9 +41,12 @@ const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--ena
   `--host-resolver-rules=MAP preview.github.io:443 127.0.0.1:${secure.address().port}`] });
 
 // The game on `origin`, at the Clubhouse, with its status lines read as they come.
-async function play(origin, setUp = () => {}) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
-  await context.addInitScript(setUp);
+// `context`: a browser that has played before, with its saves.
+async function play(origin, setUp = () => {}, context = null) {
+  if (!context) {
+    context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
+    await context.addInitScript(setUp);
+  }
   const page = await context.newPage();
   const game = { context, page, state: null, errors: [], asked: [] };
   page.on("pageerror", error => game.errors.push(String(error)));
@@ -138,6 +142,22 @@ try {
   await game.page.screenshot({ path: path.join(out, "try_seed.png") });
   assert.deepEqual(game.asked, ["GET /api/scores", "POST /api/scores/world", "GET /api/scores/world",
     "POST /api/scores/endless", "GET /api/scores/endless", "GET /api/scores"]);
+
+  // Owner, 2026-12-24: "A game crashed while I was trying a seed, and I was given no
+  // opportunity to resume the game after restart."
+  const crashed = game.page.waitForEvent("crash");
+  await game.page.waitForTimeout(1000); // the browser's own storage has the save
+  await game.page.goto("chrome://crash").catch(() => {});
+  await crashed;
+  await game.page.close();
+  const again = await play(local, () => {}, game.context);
+  assert.equal(again.state.continue.visible, false);
+  await again.until(s => s.continue_seed.visible, "the seed run is offered after the crash");
+  await again.page.screenshot({ path: path.join(out, "continue_seed.png") });
+  await again.tap(again.state.continue_seed.at);
+  await again.until(s => s.screen === "session" && s.state === "aim" && !s.loading.shown, "and goes on");
+  assert.deepEqual(again.state.shared, { seed: 123, kit: "kit.afterglow", league: "neon" });
+  assert.deepEqual(again.errors, []);
   await game.context.close();
 
   // An older browser there: no clipboard API at all.
