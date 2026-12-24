@@ -3,7 +3,8 @@ extends RefCounted
 ## Clubhouse, each League and the Championship. A track here takes precedence over a
 ## League theme's own loop (LeagueTheme falls back to its manifest's music). The
 ## files are trimmed before Suno's fade-out and crossfaded into their own start, so
-## each loops seamlessly (tools/author_soundtrack.py).
+## each loops seamlessly (tools/author_soundtrack.py); the Clubhouse's keeps its whole
+## opening instead of the crossfade (CLUB-OPENING, 2026-12-24).
 const TRACKS := {
 	"clubhouse": "res://assets/audio/music/clubhouse.ogg",
 	"league.house": "res://assets/audio/music/house.ogg",

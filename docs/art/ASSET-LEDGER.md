@@ -1175,10 +1175,12 @@ Made by the repository owner with Suno and delivered as MP3s (originals in `asse
 
 | File | Seconds | SHA-256 |
 |---|---|---|
-| clubhouse.ogg | 132.5 | `79230d7b4eb339b99563ffecc151e2bc8e29d2600550700f1a765339d197d051` |
+| clubhouse.ogg | 134.9 | `1d238fb29ab1adae4044e0c44841aa1809d15bec261163ed8fda3f6a66611e43` (CLUB-OPENING, 2026-12-24) |
 | house.ogg | 156.1 | `169634cd42552a52a6be84c41a55bf646931b8a4c316aed00b8add8a4fb9ffe8` |
 | neon.ogg | 159.4 | `a21d85d50d44a2e76485e59d6c23ecc501eaf4cce92bcde1a935dca00bfa303b` |
 | championship.ogg | 159.3 | `5a00e81e4086d3726a68803a5b62c22b8afe790b504400c75dec274a2c16a594` |
+
+**CLUB-OPENING (owner, 2026-12-24).** The crossfade puts a track's first 2 s at the end of its loop, so its first play starts 2 s in. `clubhouse.ogg` now keeps its opening: it starts as the MP3 does and ends at 134.928 s, its last chord faded over the final 0.3 s, so the opening's first note comes one bar (1.5 s) after that chord (tools/author_soundtrack.py, WHOLE_OPENING). The other tracks are unchanged.
 
 ## The title's tap sound (2026-11-16, provisional)
 `assets/audio/ui_title_start.wav` (0.3 s): Codex's `ball_hammer.wav` mixed with `pin_wood.wav` 70 ms later (a ball meeting a pin), limited to 0.6 peak. ffmpeg, no outside source. SHA-256 `d672f034ca6c7201ac2be675ac2608a15779f23862357f147d454a9f9ff90a89`. A designed sound from Codex can replace it at the same path.
