@@ -306,6 +306,14 @@ func _offer_of(categories: Array) -> int:
 			return i
 	return -1
 
+## CHA-CHING (owner, 2026-12-24): when the cash register last rang (-1: never).
+func _rang() -> int:
+	return int(lab.motion.sound.last_at.get("shop.purchase", -1))
+
+## The register is ringing now: its own sound, on one voice of the effects mixer.
+func _ringing() -> int:
+	return lab.motion.sound.voices.filter(func(v): return v.playing and v.stream != null and v.stream.resource_path == "res://assets/audio/shop_purchase.wav").size()
+
 func _offers_and_purchase() -> void:
 	var shop = lab.shop
 	var run = lab.run
@@ -356,7 +364,9 @@ func _offers_and_purchase() -> void:
 	panel.offer_back.grab_focus()
 	await _action("ui_accept")
 	_check(not panel.offer_sheet.visible and run.money == money and run.charms.is_empty() and not shop.offers[charm].sold, "Back closes the offer; nothing changed")
+	_check(_rang() == -1, "opening an offer and going Back rings no register")
 	await _tap(panel.button_for_offer(charm))
+	_check(_rang() >= 0 and _ringing() == 1, "CHA-CHING: Buy rings the cash register once (%d, %d voices)" % [_rang(), _ringing()])
 	_check(run.money == money - price and run.charms.size() == 1 and run.charms[0].item_id == bought, "touch opens the offer and Buy puts the Charm in a free slot")
 	_check(shop.offers[charm].sold and lab.shop_panel.button_for_offer(charm).disabled and lab.shop_panel.button_for_offer(charm).text.contains("SOLD"), "a sold offer is marked and disabled")
 	await _capture("bought")
@@ -367,6 +377,7 @@ func _reroll_and_funds() -> void:
 	# Spend down to below the next reroll's price by rerolling with the keyboard.
 	var previous: Array = shop.offers.map(func(o): return o.item_id)
 	var money: int = run.money
+	var rang := _rang()
 	if money >= 2:
 		await _focus_accept(lab.shop_panel.reroll_button)
 		_check(run.money == money - 2 and shop.reroll_cost() == 3 and lab.shop_panel.reroll_button.text == "Reroll $3", "reroll costs $2 and the next costs $3")
@@ -393,6 +404,7 @@ func _reroll_and_funds() -> void:
 		var before: Array = shop.offers.duplicate(true)
 		lab._on_reroll()
 		_check(shop.offers == before and lab.shop_message.contains("insufficient funds"), "an unaffordable reroll changes nothing")
+	_check(_rang() == rang, "a reroll and a refused purchase ring no register")
 	await _capture("funds")
 
 ## Fixture setup: grant money so placement flows can be exercised in one visit.
@@ -423,7 +435,9 @@ func _placements() -> void:
 			and first.custom_minimum_size.y < first.custom_minimum_size.x, "UI-51: the pin tile's number sits in its top-left corner, and the tile is short")
 		await _capture("place_pin")
 		var money: int = run.money
+		var rang := _rang()
 		await _focus_accept(lab.shop_panel.choice_button(0))
+		_check(_rang() > rang, "a purchase that asks for a place rings once it is placed")
 		_check(run.rack[1].item_id == pin_id and run.reserves == [null, null] and run.money == money - shop.offers[pin].price,
 			"the new pin takes rack 1; its plain Wood holds no reserve slot")
 	var mod := _offer_of(["pin_mod", "ball_mod"])
@@ -589,6 +603,7 @@ func _full_slot() -> void:
 	_check(charm >= 0, "a Charm is on offer for the full row")
 	if charm < 0: return
 	var snapshot: Dictionary = run.to_dict()
+	var rang := _rang()
 	await _focus_accept(lab.shop_panel.button_for_offer(charm))
 	_check(lab.shop_panel.choice_sheet.visible and lab.shop_panel.choice_prompt.text.contains("No room for") and lab.shop_panel.choice_count() == 5,
 		"a full Charm row offers five replacements or Cancel")
@@ -596,6 +611,7 @@ func _full_slot() -> void:
 	await _capture("full_slot")
 	await _tap(lab.shop_panel.cancel_choice)
 	_check(not lab.shop_panel.choice_sheet.visible and run.to_dict() == snapshot and not shop.offers[charm].sold, "Cancel changes nothing")
+	_check(_rang() == rang, "a cancelled purchase rings no register")
 	var price: int = shop.offers[charm].price
 	var sale: int = run.sale_value("charm:2")
 	var money: int = run.money
@@ -605,7 +621,10 @@ func _full_slot() -> void:
 	await _click(lab.shop_panel.choice_button(1))
 	_check(lab.shop_panel.choice_sheet.visible and run.charms[1].item_id != bought and lab.shop_panel.choice_detail.text.contains("Charm slot 2")
 		and lab.shop_panel.choice_confirm.text == "Replace", "a click on a Charm slot shows it, and waits for Confirm (%s)" % lab.shop_panel.choice_detail.text)
+	lab.motion.sound.mute_button.button_pressed = true # as Sound & Effects' Mute does
 	await _click(lab.shop_panel.choice_confirm)
+	_check(_rang() == rang and _ringing() == 0, "Mute silences the register")
+	lab.motion.sound.mute_button.button_pressed = false
 	_check(run.charms[1].item_id == bought and run.charms.size() == 5 and run.money == money - price + sale, "replacing Charm 2 sells it and seats the new Charm")
 
 func _removal_and_sale() -> void:
