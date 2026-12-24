@@ -708,6 +708,8 @@ def web_journey(exe, inject_failure):
         server.shutdown()
     if not inject_failure: # W20-17: the boards and run codes, served by server/serve.mjs
         run([node, str(ROOT / "tests/web/scores_journey.mjs"), str(target.parent), str(ROOT / "artifacts/top-scores/web")], "ROGUEWOOD_JW02_OK", timeout=600)
+        # WEB-PIN: the GitHub preview's PIN screen, on a sealed copy; build/web itself stays open.
+        run([node, str(ROOT / "tests/web/pin_journey.mjs"), str(target.parent), str(ROOT / "artifacts/web-pin")], "ROGUEWOOD_JW03_OK", timeout=600)
 
 
 SERIAL = ("doctor", " import", " export", " web") # matrix commands that must run alone, first

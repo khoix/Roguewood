@@ -549,6 +549,61 @@ func _back_to_clubhouse() -> void:
 	await _wait_for(func(): return scene.screen == "menu" and scene.lab == null and scene.clubhouse.visible, "the Clubhouse after the result", 400)
 	lab = null
 
+## Scrolls the Binder to its end, a group at a time; how many cards it then holds.
+func _binder_to_end(club) -> int:
+	var page: ScrollContainer = club.pages.binder.get_parent()
+	for pull in 40:
+		var before: int = club.binder_grid.get_child_count()
+		page.scroll_vertical = 100000
+		for i in 14: await process_frame
+		if club.binder_grid.get_child_count() == before: break
+	return club.binder_grid.get_child_count()
+
+## BINDER-GROUPS (owner, 2026-12-24: "Need to load about 27 at a time (a multiple of
+## however many fit in a row), then let the player scroll to the bottom to trigger
+## loading the next group."): full rows only, nothing more until the page nears its
+## end, and the cards already there stay.
+func _binder_groups(club) -> void:
+	var page: ScrollContainer = club.pages.binder.get_parent()
+	var grid: Control = club.binder_grid
+	for i in 20: await process_frame
+	_check(grid.get_child_count() == 27, "the Binder opens with 27 cards, nine rows of three, and waits (%d)" % grid.get_child_count())
+	page.scroll_vertical = 200
+	for i in 14: await process_frame
+	_check(grid.get_child_count() == 27, "a small scroll loads nothing more (%d)" % grid.get_child_count())
+	var first: Control = grid.get_child(0)
+	page.scroll_vertical = 100000
+	await process_frame
+	await process_frame
+	_check(grid.get_child_count() < 54, "the next group comes a row a frame, not all at once (%d)" % grid.get_child_count())
+	var at := page.scroll_vertical
+	for i in 14: await process_frame
+	_check(grid.get_child_count() == 54 and grid.get_child(0) == first and page.scroll_vertical == at,
+		"the page's end brings the next 27, under the cards already there (%d)" % grid.get_child_count())
+	_check(await _binder_to_end(club) == 242, "scrolling on brings every card (%d)" % grid.get_child_count())
+	_check(page.get_global_rect().end.y - grid.get_child(-1).get_global_rect().end.y <= 40.0 and club.pages.binder.find_child("BinderNote", true, false) == null,
+		"the page ends at its last card, with no note under it")
+	# A wide window: a group is as near 27 as full rows allow, and a group never ends mid-row.
+	root.size = Vector2i(1280, 720)
+	await _focus_accept(club.filter_button(""))
+	for i in 20: await process_frame
+	var tops := {}
+	for card in grid.get_children(): tops[card.global_position.y] = tops.get(card.global_position.y, 0) + 1
+	var rows: Array = tops.values()
+	_check(rows[0] > 3 and rows.all(func(n): return n == rows[0]) and grid.get_child_count() == rows[0] * roundi(27.0 / rows[0]) and page.scroll_vertical == 0,
+		"a wide Binder opens with full rows, about 27 cards (%s)" % str(rows))
+	root.size = PORTRAIT
+	for i in 6: await process_frame
+	# Away and back: the Binder opens at its top with the first group again.
+	await _tab("goals")
+	await _tab("binder")
+	_check(grid.get_child_count() == 27 and page.scroll_vertical == 0, "opened again, the Binder is its first group (%d)" % grid.get_child_count())
+	# A kit has no rules text: its sheet leaves the line out.
+	await _card("kit.house")
+	_check(club.selected_item == "kit.house" and club.binder_sheet.find_child("SheetRules", true, false) == null, "a kit's sheet shows no lone dash")
+	await _focus_accept(club.preview_close)
+	await _focus_accept(club.filter_button(""))
+
 func _stage_one_clubhouse() -> void:
 	var club = scene.clubhouse
 	await _tab("binder", true)
@@ -558,6 +613,7 @@ func _stage_one_clubhouse() -> void:
 	var cards: Array = club.binder_grid.get_children()
 	_check(is_equal_approx(cards[2].global_position.y, cards[0].global_position.y) and not is_equal_approx(cards[3].global_position.y, cards[0].global_position.y)
 		and cards[2].get_global_rect().end.x <= club.size.x, "a phone's binder is three cards across")
+	await _binder_groups(club)
 	# Owner (2026-11-17): in landscape the category tabs and the cards are centred.
 	root.size = Vector2i(1000, 506)
 	for i in 6: await process_frame
@@ -573,12 +629,15 @@ func _stage_one_clubhouse() -> void:
 	root.size = PORTRAIT
 	for i in 6: await process_frame
 	await _focus_accept(club.filter_button("charm"))
-	_check(club.category == "charm" and club.binder_grid.get_child_count() == 101, "the Charms filter shows the hundred and one Charms (Salvage's, Royal's, Spectral's and Foundry's included, E22-L06)")
+	_check(club.category == "charm" and club.binder_grid.get_child_count() == 27 and club.pages.binder.get_parent().scroll_vertical == 0,
+		"a category opens at its top with its first 27 cards (BINDER-GROUPS)")
+	_check(await _binder_to_end(club) == 101, "the Charms filter shows the hundred and one Charms (Salvage's, Royal's, Spectral's and Foundry's included, E22-L06)")
+	await _focus_accept(club.filter_button("charm")) # its top again
 	# UI-90: the cards near the screen get their pictures a few a frame; those far
 	# down the page wait until they are scrolled near.
 	for i in 12: await process_frame
 	var first_card = club.binder_grid.get_child(0)
-	var last_card = club.binder_grid.get_child(-1)
+	var last_card = club.binder_grid.get_child(-1) # the first group's: a screen or more below the page
 	_check(not first_card.art_deferred and first_card.art.texture != null and last_card.art_deferred and last_card.art.texture == null,
 		"Binder pictures load near the screen first (first card %s, last card %s)" % ["loaded" if not first_card.art_deferred else "waiting", "waiting" if last_card.art_deferred else "loaded"])
 	var encore := await _card("charm.encore")

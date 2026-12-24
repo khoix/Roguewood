@@ -2,7 +2,7 @@
   "schema_version": 1,
   "batch": "E17-D40",
   "status": "authored",
-  "note": "The definitions the Nature League spec (E17-L07; owner, 2026-12-22) needs: its four boss rules (Migration, Overgrowth, Honeytrap, Hibernation), its two lane conditions, Rainfall (lane.oil_wash, fights hooks) and Moss (lane.moss_growth, fights repeating a line), and its two kits, the Meadow Kit (initial) and the Grove Kit (the Nature title), with interim loadouts from shipped items. The rules and lanes land with Nature's rivals and lanes, after the honey and regrowth primitives; the kits land when the League goes live (E22-L07).",
+  "note": "The definitions the Nature League spec (E17-L07; owner, 2026-12-22) needs: its four boss rules (Migration, Overgrowth, Honeytrap, Hibernation), its three lane conditions, Thorns (lane.thorn_scatter) and Wind (lane.wind), which fight straight throws (owner, 2026-12-24; Thorns in place of Rainfall), and Moss (lane.moss_growth, fights repeating a line), and its two kits, the Meadow Kit (initial) and the Grove Kit (the Nature title), with interim loadouts from shipped items. The rules and lanes land with Nature's rivals and lanes, after the honey and regrowth primitives; the kits land when the League goes live (E22-L07).",
   "definitions": [
     {
       "item": {
@@ -262,8 +262,8 @@
     },
     {
       "item": {
-        "id": "lane_condition.rainfall",
-        "name": "Rainfall",
+        "id": "lane_condition.thorns",
+        "name": "Thorns",
         "category": "lane_condition",
         "rarity": "common",
         "pool_weight": 0,
@@ -280,10 +280,9 @@
           "charges": 0,
           "exhaustion": "none"
         },
-        "downside": "Rain washes about 3 ft off the end of the oil with every roll of the match, so the same hook breaks earlier each time.",
+        "downside": "Thorn clumps lie scattered across the middle of the lane, across every straight line to the pocket. Each one a ball hits slows it and knocks it sideways, so curve around them.",
         "synergy_tags": [
-          "curve",
-          "hook",
+          "straight",
           "lane",
           "nature"
         ],
@@ -308,19 +307,82 @@
         }
       },
       "design": {
-        "trigger": "The oil ends at 40 ft (12.19 m) for the match's first roll, and 3 ft (0.91 m) sooner for each roll already thrown in the match: 37, 34, then 31 ft on the fourth. A charged spin therefore hooks earlier with every roll. Straight throws are unaffected, and the backend's friction is unchanged. The roll count is kept with the match, so it survives a save and resume. The 3 ft is provisional: the lane step tunes it by measurement with the straight and the curved House ball (a curve must change, a straight throw must not) and models the lane in tools/slice_strategies.gd. It fights hooks.",
+        "trigger": "Eight clumps (radius 6 to 8 cm) lie between 25 and 44 ft (7.62 to 13.41 m), nothing past 21.5 cm from the centre, scattered anew each match from the attempt's seed and the match (as the Slag Heap's lumps are), so a saved attempt meets the same clumps. The scatter is drawn at random, at least 30 cm apart, and drawn again until every straight line from any start to a strike line (within 10 cm of the centre at the pins) crosses a clump; it is never a row (owner, 2026-12-24: \"They should appear somewhat randomly arranged\"). The outside boards stay clear on both sides, so a hook from either hand goes round. A ball whose centre crosses a clump keeps 0.55 of its speed and spin and is pushed 0.8 N·s sideways, away from the clump's centre, once per clump per roll. The oil and the hook are unchanged. The figures are provisional: the lane step re-measures them and models the lane in tools/slice_strategies.gd. It fights straight throws.",
         "primitives": [
-          "lane.oil_wash"
+          "lane.thorn_scatter"
         ],
         "pool": "Lane condition: never in a shop; listed in a League's lane pool (Nature League spec).",
-        "presentation_needs": "The oil's far edge creeps toward the bowler roll by roll, with a wet, puddled strip where it used to be and light rain through the broken roof, readable from the bowler's view and in the Lane view without colour. The HUD and the shop's next-match preview name it, and the aim preview reflects the earlier hook; reduced motion keeps the rain still.",
+        "presentation_needs": "Tangled briar clumps with pale thorns, each drawn at the size that catches the ball, readable from the bowler's view and in the Lane view without colour. A clump shakes and sheds leaves when hit, with a rustle and a scrape. The HUD and the shop's next-match preview name it; reduced motion keeps the clumps still.",
         "asset_ids": {
-          "icon": "icon.lane_condition.rainfall",
-          "card": "card.lane_condition.rainfall",
-          "rarity_treatment": "rarity_treatment.lane_condition.rainfall",
-          "activation": "activation.lane_condition.rainfall",
-          "sound": "sound.lane_condition.rainfall",
-          "reduced_motion": "reduced_motion.lane_condition.rainfall"
+          "icon": "icon.lane_condition.thorns",
+          "card": "card.lane_condition.thorns",
+          "rarity_treatment": "rarity_treatment.lane_condition.thorns",
+          "activation": "activation.lane_condition.thorns",
+          "sound": "sound.lane_condition.thorns",
+          "reduced_motion": "reduced_motion.lane_condition.thorns"
+        }
+      }
+    },
+    {
+      "item": {
+        "id": "lane_condition.wind",
+        "name": "Wind",
+        "category": "lane_condition",
+        "rarity": "common",
+        "pool_weight": 0,
+        "unlock": {
+          "kind": "initial",
+          "prerequisites": []
+        },
+        "earliest_division": 1,
+        "purchase_price": 0,
+        "resale_price": 0,
+        "effects": [],
+        "limits": {
+          "max_owned": 1,
+          "charges": 0,
+          "exhaustion": "none"
+        },
+        "downside": "A crosswind pushes every straight throw sideways. It keeps shifting until you let go. Curved throws ignore it.",
+        "synergy_tags": [
+          "straight",
+          "lane",
+          "nature"
+        ],
+        "incompatibilities": [],
+        "assets": {
+          "icon": "",
+          "card": "",
+          "in_play": "",
+          "rarity_treatment": "",
+          "activation": "",
+          "sound": "",
+          "reduced_motion": ""
+        },
+        "completeness": {
+          "authored": true,
+          "mechanics": false,
+          "automated_validation": false,
+          "artwork": false,
+          "effects_audio": false,
+          "unlock_assigned": true,
+          "integrated": false
+        }
+      },
+      "design": {
+        "trigger": "A crosswind blows left or right, its strength between 0.04 and 0.14 m/s² of sideways push on the ball for the whole lane. Strength and direction change gradually while the player aims, on a course drawn from the attempt's seed, the match, the frame and the roll. The wind is never calm for longer than it takes to swing across, which is under half a second, so waiting it out gains nothing. It locks at the release: the locked value is saved with the committed launch (beside it in the snapshot's pending launch, since the launch schema admits no more keys), so a resumed roll replays exactly. A ball whose effective spin makes the shot curved (LaneSpec.CURVE_SPIN_THRESHOLD, as for the Rolling Mill's grooves) is not pushed at all (owner, 2026-12-24: \"Wind should have no effect on curved throws\"). The figures are provisional: a wind that is read well costs a straight throw nothing, so the lane step tunes how fast it changes. The lane is modelled in tools/slice_strategies.gd. It fights straight throws.",
+        "primitives": [
+          "lane.wind"
+        ],
+        "pool": "Lane condition: never in a shop; listed in a League's lane pool (Nature League spec).",
+        "presentation_needs": "A small weathervane on the left of the lane (owner, 2026-12-24) points the way the wind blows, shakes harder and turns from blue (gentle) to red (strong) as it rises. Strength also shows without colour or motion, as one to three gust marks beside the vane, so reduced motion and colour-blind players read it too. It stops and holds at the release. Leaves blow across the lane the same way. The HUD and the shop's next-match preview name it.",
+        "asset_ids": {
+          "icon": "icon.lane_condition.wind",
+          "card": "card.lane_condition.wind",
+          "rarity_treatment": "rarity_treatment.lane_condition.wind",
+          "activation": "activation.lane_condition.wind",
+          "sound": "sound.lane_condition.wind",
+          "reduced_motion": "reduced_motion.lane_condition.wind"
         }
       }
     },

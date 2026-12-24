@@ -327,7 +327,7 @@ static func _expect(condition: bool, label: String, failures: Array[String]) -> 
 
 ## E17-L07 (owner, 2026-12-22): the Nature League spec. Eight Divisions, opened by any
 ## four of the first six titles; four rivals recur as the House League's do, and Briar is
-## champion with Overgrowth plus Hibernation on the Moss lane; Rainfall and Moss on
+## champion with Overgrowth plus Hibernation on the Moss lane; Thorns, Wind and Moss on
 ## features from Division 2 and bosses from Division 3; bees stay supplemental (one rival
 ## of four, not the champion); two kits, the initial one racking only shipped initial
 ## items; pending: no content set and not in the registry until E22-L07.
@@ -352,10 +352,10 @@ static func _nature(specs: Array, roster: Dictionary, ahead: Dictionary, catalog
 	_expect(nature.access == ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion", "gate.royal_champion", "gate.spectral_champion", "gate.foundry_champion"] and int(nature.access_count) == 4
 		and not nature.has("access_reach") and not foundry.championship.has("opens") and nature.championship.gates == ["gate.nature_champion"] and not nature.championship.has("opens"),
 		"LEAGUE-ACCESS (owner, 2026-12-22): Nature opens on any four of the first six titles; its title opens nothing", failures)
-	_expect(nature.lanes == ["lane_condition.house_oil", "lane_condition.rainfall", "lane_condition.moss"]
+	_expect(nature.lanes == ["lane_condition.house_oil", "lane_condition.thorns", "lane_condition.wind", "lane_condition.moss"]
 		and nature.divisions.slice(1).all(func(d): return d.matches[1].has("lanes")) and nature.divisions.all(func(d): return not d.matches[0].has("lanes"))
 		and not nature.divisions[0].matches[1].has("lanes") and nature.divisions.slice(2).all(func(d): return d.matches[2].lanes[0] != "lane_condition.house_oil"),
-		"Rainfall and Moss join House Oil; features from Division 2 and bosses from Division 3 play a Nature lane, openers keep House Oil", failures)
+		"Thorns, Wind and Moss join House Oil; features from Division 2 and bosses from Division 3 play a Nature lane, openers keep House Oil", failures)
 	var house: Dictionary = specs.filter(func(s): return s.data.id == "league.house")[0].data
 	_expect(nature.divisions.map(func(d): return d.matches.map(func(m): return int(m.target))) == house.divisions.map(func(d): return d.matches.map(func(m): return int(m.target))),
 		"Nature's targets follow E24a's curve (provisional until E24; High Stakes' are measured at go-live)", failures)
@@ -370,8 +370,14 @@ static func _nature(specs: Array, roster: Dictionary, ahead: Dictionary, catalog
 	var grove: Dictionary = nature.kits[1]
 	_expect(grove.id == "kit.grove" and grove.unlock == "gate.nature_champion" and items.get("kit.grove", {}).get("category") == "kit",
 		"the Grove Kit waits for the Nature title", failures)
-	_expect(items.get("lane_condition.rainfall", {}).get("category") == "lane_condition" and "hook" in items["lane_condition.rainfall"].synergy_tags and "straight" not in items["lane_condition.rainfall"].synergy_tags,
-		"Rainfall is an authored lane condition that fights hooks", failures)
+	for lane in ["lane_condition.thorns", "lane_condition.wind"]:
+		_expect(items.get(lane, {}).get("category") == "lane_condition" and "straight" in items[lane].synergy_tags and not ["curve", "hook"].any(func(t): return t in items[lane].synergy_tags),
+			"owner, 2026-12-24: %s is an authored lane condition that fights straight throws, not curves" % lane, failures)
+	var played: Array = nature.divisions.slice(1).reduce(func(all, d): return all + d.matches[1].lanes + d.matches[2].lanes, [])
+	_expect(played.filter(func(l): return l in ["lane_condition.thorns", "lane_condition.wind"]).size() >= 9 and not items.has("lane_condition.rainfall"),
+		"owner, 2026-12-24: Nature fights straight throws, so Thorns or Wind plays in nine of the fourteen features and bosses from Division 2, and Rainfall is gone: %s" % str(played), failures)
+	_expect(nature.divisions.slice(1).all(func(d): return d.matches[1].lanes != d.matches[2].lanes),
+		"no Division from 2 on plays one lane in both its feature and its boss match", failures)
 	_expect(items.get("lane_condition.moss", {}).get("category") == "lane_condition" and ["straight", "curve"].all(func(t): return t in items["lane_condition.moss"].synergy_tags),
 		"Moss is an authored lane condition that answers a repeated line, straight or curved", failures)
 	for rule in ["boss_rule.migration", "boss_rule.overgrowth", "boss_rule.honeytrap", "boss_rule.hibernation"]:

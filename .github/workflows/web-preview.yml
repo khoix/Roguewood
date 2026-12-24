@@ -43,6 +43,7 @@ jobs:
           mkdir -p build/web
           "$GODOT_BIN" --headless --path . --export-release Web build/web/index.html
           python3 tools/web_post.py build/web --label=Beta # WEB-POST: the service worker, the build stamp and the League tracks, checked; BETA-1: "Beta" by the logo on the preview only
+          node tools/web_gate.mjs seal build/web # WEB-PIN: the PIN screen, on the preview only
           ls -la build/web
       - uses: actions/upload-pages-artifact@v3
         with:

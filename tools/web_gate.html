@@ -1,0 +1,115 @@
+<!-- WEB-PIN (tools/web_gate.mjs): the GitHub preview's PIN screen. -->
+<style>
+#rw-gate{position:fixed;inset:0;z-index:900;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:12px 40px;box-sizing:border-box;padding:16px;overflow:auto;background:#0b1116;font-family:system-ui,sans-serif;touch-action:manipulation;}
+#rw-gate[hidden]{display:none;}
+#rw-gate>img{width:min(86vw,72vh,440px);height:auto;}
+#rw-gate form{box-sizing:border-box;width:min(100%,320px);padding:20px;background:#101820;border:3px solid #e7bc70;border-radius:6px;box-shadow:0 8px 32px rgba(0,0,0,.6);text-align:center;color:#f4e6cd;}
+#rw-gate label{display:block;margin-bottom:12px;font-size:22px;font-weight:700;color:#e7bc70;}
+#rw-gate input{box-sizing:border-box;width:100%;height:56px;padding:0 8px;background:#0b1116;border:2px solid #7a5a32;border-radius:4px;color:#f4e6cd;font:700 28px/1 system-ui,sans-serif;letter-spacing:.3em;text-align:center;-webkit-user-select:text;user-select:text;}
+#rw-gate input:focus{outline:none;border-color:#95d9cb;}
+#rw-gate p{min-height:20px;margin:10px 0;font-size:15px;line-height:20px;color:#c9d3cf;}
+#rw-gate p.bad{color:#ff9d8a;}
+#rw-gate button{width:100%;min-height:52px;background:#e7bc70;border:0;border-radius:4px;color:#101820;font:700 18px/1 system-ui,sans-serif;}
+#rw-gate button:disabled{opacity:.6;}
+</style>
+<div id="rw-gate" hidden>
+	<img src="index.png" alt="Roguewood">
+	<form>
+		<label for="rw-gate-pin">Enter PIN</label>
+		<input id="rw-gate-pin" type="password" inputmode="numeric" autocomplete="off" required>
+		<p role="status">This preview is private.</p>
+		<button>Open Preview</button>
+	</form>
+</div>
+<script id="rw-gate-js">
+(function () {
+	const SEALED = __RW_SEALED__;
+	const STORE = 'rw.gate'; // the key made from the PIN, never the PIN
+	const gate = document.getElementById('rw-gate');
+	const form = gate.querySelector('form');
+	const input = gate.querySelector('input');
+	const note = gate.querySelector('p');
+	const button = gate.querySelector('button');
+	const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+	const aes = (raw, use) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, [use]);
+
+	async function pinKey(pin) {
+		const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+		const how = { name: 'PBKDF2', hash: 'SHA-256', salt: bytes(SEALED.salt), iterations: SEALED.iterations };
+		return new Uint8Array(await crypto.subtle.deriveBits(how, base, 256));
+	}
+
+	// The private key, or null when `raw` is not the PIN's key.
+	async function privateKey(raw) {
+		const key = await aes(raw, 'unwrapKey');
+		try {
+			return await crypto.subtle.unwrapKey('pkcs8', bytes(SEALED.privateKey), key,
+				{ name: 'AES-GCM', iv: bytes(SEALED.privateKeyIv) }, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']);
+		} catch (e) {
+			return null;
+		}
+	}
+
+	async function start(key) {
+		const content = await aes(await crypto.subtle.decrypt('RSA-OAEP', key, bytes(SEALED.contentKey)), 'decrypt');
+		const code = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(SEALED.codeIv) }, content, bytes(SEALED.code));
+		const script = document.createElement('script');
+		script.textContent = new TextDecoder().decode(code);
+		gate.remove();
+		document.body.appendChild(script);
+	}
+
+	function say(text, bad) {
+		note.textContent = text;
+		note.classList.toggle('bad', !!bad);
+	}
+
+	function ask() {
+		gate.hidden = false;
+		input.focus();
+	}
+
+	form.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		if (button.disabled) {
+			return;
+		}
+		button.disabled = true;
+		say('Checking…');
+		try {
+			const raw = await pinKey(input.value.trim());
+			const key = await privateKey(raw);
+			if (key) {
+				try {
+					localStorage.setItem(STORE, btoa(String.fromCharCode(...raw)));
+				} catch (e) { /* no storage: it asks again next time */ }
+				await start(key);
+				return;
+			}
+			say('Wrong PIN. Try Again.', true);
+			input.value = '';
+			input.focus();
+		} catch (e) {
+			console.error(e);
+			say('This browser could not open the preview.', true);
+		}
+		button.disabled = false;
+	});
+
+	(async () => {
+		let key = null;
+		try {
+			const stored = localStorage.getItem(STORE);
+			key = stored && await privateKey(bytes(stored));
+		} catch (e) { /* no storage, or not a key: ask */ }
+		if (key) {
+			await start(key);
+		} else {
+			ask();
+		}
+	})().catch((e) => {
+		console.error(e);
+		ask();
+	});
+}());
+</script>

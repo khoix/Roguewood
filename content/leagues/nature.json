@@ -4,7 +4,7 @@
   "name": "Nature League",
   "batch": "E17-L07",
   "status": "authored",
-  "note": "Nature League spec (E17-L07; owner, 2026-12-22: \"Yes, all of it\"): eight Divisions, opened by any four of the House, Neon, Salvage, Royal, Spectral and Foundry titles (owner, 2026-12-22, LEAGUE-ACCESS). An abandoned alley the forest has grown through. Seasons and regrowth lead; bees and honey support (owner: \"I do want bees and honey to be supplemental to it\"). Four rivals recur, as in the House League: Wren's Migration moves every pin one spot along after each frame, Briar's Overgrowth grows back one pin that fell on roll 1, Queenie's Honeytrap makes every pin left after roll 1 sticky, and Burl's Hibernation puts frame 1's best Charm to sleep for frame 2. The champion is Briar with Overgrowth plus Hibernation on the Moss lane. Targets follow E24a's curve and are provisional; High Stakes' own targets (Divisions 3 and 6) are measured when the League goes live, so content/balance/E24a.json does not list this League yet. Openers keep House Oil; features from Division 2 and bosses from Division 3 play a Nature lane: Rainfall (each roll washes the end of the oil away, so a hook breaks earlier) and Moss (it grows over every line already rolled this match). Pending: no content set and not in the unlock registry until E22-L07; the League Board shows its Coming Soon card. The item plan is in handoffs/E17-L07.md.",
+  "note": "Nature League spec (E17-L07; owner, 2026-12-22: \"Yes, all of it\"): eight Divisions, opened by any four of the House, Neon, Salvage, Royal, Spectral and Foundry titles (owner, 2026-12-22, LEAGUE-ACCESS). An abandoned alley the forest has grown through. Seasons and regrowth lead; bees and honey support (owner: \"I do want bees and honey to be supplemental to it\"). Four rivals recur, as in the House League: Wren's Migration moves every pin one spot along after each frame, Briar's Overgrowth grows back one pin that fell on roll 1, Queenie's Honeytrap makes every pin left after roll 1 sticky, and Burl's Hibernation puts frame 1's best Charm to sleep for frame 2. The champion is Briar with Overgrowth plus Hibernation on the Moss lane. Targets follow E24a's curve and are provisional; High Stakes' own targets (Divisions 3 and 6) are measured when the League goes live, so content/balance/E24a.json does not list this League yet. Openers keep House Oil; features from Division 2 and bosses from Division 3 play a Nature lane: Thorns (clumps scattered at random across every straight line to the pocket, so only a curve gets round them; owner, 2026-12-24, in place of Rainfall), Wind (a crosswind that shifts until the release and leaves curved throws alone; owner, 2026-12-24) or Moss (it grows over every line already rolled this match). Pending: no content set and not in the unlock registry until E22-L07; the League Board shows its Coming Soon card. The item plan is in handoffs/E17-L07.md.",
   "access": [
     "gate.house_champion",
     "gate.neon_champion",
@@ -17,7 +17,8 @@
   "rivals_recur": true,
   "lanes": [
     "lane_condition.house_oil",
-    "lane_condition.rainfall",
+    "lane_condition.thorns",
+    "lane_condition.wind",
     "lane_condition.moss"
   ],
   "specialists": {
@@ -161,7 +162,7 @@
           "name": "Feature",
           "target": 1100,
           "lanes": [
-            "lane_condition.rainfall"
+            "lane_condition.wind"
           ]
         },
         {
@@ -217,7 +218,7 @@
           "name": "Feature",
           "target": 2200,
           "lanes": [
-            "lane_condition.moss"
+            "lane_condition.thorns"
           ]
         },
         {
@@ -273,7 +274,7 @@
           "name": "Feature",
           "target": 3800,
           "lanes": [
-            "lane_condition.rainfall"
+            "lane_condition.wind"
           ]
         },
         {
@@ -283,7 +284,7 @@
           "target": 4500,
           "rival": "rival.burl",
           "lanes": [
-            "lane_condition.rainfall"
+            "lane_condition.thorns"
           ]
         }
       ],
@@ -329,7 +330,7 @@
           "name": "Feature",
           "target": 6000,
           "lanes": [
-            "lane_condition.moss"
+            "lane_condition.thorns"
           ]
         },
         {
@@ -385,7 +386,7 @@
           "name": "Feature",
           "target": 8500,
           "lanes": [
-            "lane_condition.rainfall"
+            "lane_condition.moss"
           ]
         },
         {
@@ -395,7 +396,7 @@
           "target": 10000,
           "rival": "rival.queenie",
           "lanes": [
-            "lane_condition.rainfall"
+            "lane_condition.wind"
           ]
         }
       ],
@@ -441,7 +442,7 @@
           "name": "Feature",
           "target": 11500,
           "lanes": [
-            "lane_condition.moss"
+            "lane_condition.wind"
           ]
         },
         {
@@ -451,7 +452,7 @@
           "target": 13500,
           "rival": "rival.burl",
           "lanes": [
-            "lane_condition.moss"
+            "lane_condition.thorns"
           ]
         }
       ],
@@ -497,7 +498,7 @@
           "name": "Feature",
           "target": 15500,
           "lanes": [
-            "lane_condition.rainfall"
+            "lane_condition.thorns"
           ]
         },
         {

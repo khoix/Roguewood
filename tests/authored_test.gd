@@ -26,7 +26,7 @@ static func run() -> Array[String]:
 	var counts := Authored.counts(catalogue, batches)
 	_expect(counts.ball == {"implemented": 24, "authored": 0, "target": 28} and counts.consumable == {"implemented": 25, "authored": 0, "target": 29}
 		and counts.shop_upgrade == {"implemented": 16, "authored": 0, "target": 17} and counts.charm == {"implemented": 101, "authored": 0, "target": 110}
-		and counts.boss_rule == {"implemented": 20, "authored": 4, "target": 24} and counts.lane_condition == {"implemented": 12, "authored": 2, "target": 14} and counts.kit == {"implemented": 12, "authored": 2, "target": 14},
+		and counts.boss_rule == {"implemented": 20, "authored": 4, "target": 24} and counts.lane_condition == {"implemented": 12, "authored": 3, "target": 15} and counts.kit == {"implemented": 12, "authored": 2, "target": 14},
 		"counts per category against the targets: Foundry (W20-12) met the first six Leagues'; Nature's plan (E17-L07) raises them, with its rules, lanes and kits written: %s" % str(counts), failures)
 	_expect(not Authored.primitives(batches).has("physics.pin_burst") and not Authored.primitives(batches).has("physics.impact_burst") and not Authored.primitives(batches).has("physics.split_ball")
 		and not Authored.primitives(batches).has("condition.last_fallen"), "the E18 primitive list holds only primitives still to build", failures)
