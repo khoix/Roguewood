@@ -698,6 +698,8 @@ func _stage_one_clubhouse() -> void:
 	await _goal_cards()
 	await _tab("board", true)
 	_check(scene.career_line.text.contains("Goals: Mixed Rack 0/3") and not scene.career_line.text.contains("Spare Hand"), "the League Board shows the followed goal")
+	_check(scene.following.is_visible_in_tree() and scene.career_goals.is_visible_in_tree() and scene.career_goals.get_child_count() == 1
+		and scene.career_goals.get_child(0).find_child("Count", true, false).text == "0/3", "the followed goal on the board has a progress bar and its count")
 	# Attempt 1: the J06 slice path to the House League title.
 	scene.enter.grab_focus()
 	await _enter(scene.enter)

@@ -121,9 +121,9 @@ func _lose() -> void:
 
 func _stage_one() -> void:
 	_check(scene.career.attempts == 0 and scene.career_line.text.begins_with("Career: 0 Rivals Cleared · 0 Championships · 0/18 Mastery Goals")
-		and scene.career_line.text.contains("Goals: Spare Hand 0/10"), "a fresh Career: the menu shows the summary and three goals")
-	_check(scene.career_goals.get_child_count() == 3 and scene.career_goals.get_child(0).find_child("Count", true, false).text == "0/10",
-		"each goal on the board has a progress bar and its count")
+		and not scene.career_line.text.contains("Goals: "), "a fresh Career: the menu shows the summary and no goals")
+	_check(scene.career_goals.get_child_count() == 0 and not scene.career_goals.visible and not scene.following.visible,
+		"with no goal followed the board has no goals list")
 	await _capture("career_fresh")
 	await _enter(scene.enter)
 	await _assist_on()

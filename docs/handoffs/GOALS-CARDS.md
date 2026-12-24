@@ -22,3 +22,8 @@ Give it its `league`, land its ribbon, run `python3 tools/author_goal_art.py`, i
 ## Known limits
 - **Not tested:** a real phone.
 - A goal met in one run reads 0 here between runs, as before: its count starts again with each run.
+
+## Follow-up: GOALS-HIDE, the Lanes page agrees with the tray (2026-12-24)
+- **Asked** (owner): "Should these two following dashboards have the same goals tracked?" With nothing followed, Lanes filled its Following list with the next three open goals while the Goals page said 0 of 3. Of two previews (the list hidden, or labelled Next Goals) the owner chose to hide it.
+- **Changed:** `CareerProfile.followed` gives only the followed goals still open, and `bootstrap.gd` `_refresh_career_line` shows those; with none, the caption and the bars are hidden and the plate holds the four figures. `CareerProfile.goals`, which falls back to the first open goals, still writes the run summary's text.
+- **Checks:** J10 (a fresh Career has no list), J11 (a followed goal has its bar and count), `clubhouse_test.gd` (none followed, one followed, a followed goal completed).
