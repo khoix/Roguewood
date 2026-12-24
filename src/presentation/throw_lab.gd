@@ -57,6 +57,7 @@ const Dial = preload("res://src/presentation/world_board.gd")
 var world: Circuit
 var world_board: Dial
 const WORLD_DART = preload("res://assets/audio/world_dart.wav")
+const PURCHASE_SOUND = preload("res://assets/audio/shop_purchase.wav")
 var world_hit := 0 # the number just cleared, for the dart
 var world_darts := 0 # darts thrown (tests)
 const AnchorPuzzle = preload("res://src/presentation/anchor_puzzle.gd")
@@ -2376,6 +2377,11 @@ func _on_offer(index: int) -> void:
 	shop_panel.show_choices(prompt, options.map(_placement_label), options.map(func(o): return _choice_visual(o, plan.item_id)), _rack_art())
 	_refresh_shop()
 
+## CHA-CHING (owner, 2026-12-24): the cash register rings once for everything paid for,
+## a Pattern Shop cast included. An upgrade's own sound still plays with it.
+func _ring_register() -> void:
+	if motion != null and motion.sound != null: motion.sound.cue("shop.purchase", PURCHASE_SOUND, 2)
+
 ## link_to: the neighbour a reaching modification (Spread) was given before it was
 ## bought; it is linked in the same transaction.
 func _finish_buy(index: int, target: String, link_to: int = 0, give_up: String = "") -> void:
@@ -2390,6 +2396,7 @@ func _finish_buy(index: int, target: String, link_to: int = 0, give_up: String =
 			shop_message = said % [_names.get(item_id, item_id), position, link_to]
 	if errors.is_empty():
 		_checkpoint("shop") # payment, the item, its link and the sold offer: one transaction
+		_ring_register()
 	_refresh_shop()
 	# PROX-1 (owner, 2026-11-23): Spread fitted to a rack pin asks which neighbour it reaches.
 	# (PLAY-SPREAD: one bought from the shop has its neighbour already, link_to.)
@@ -2703,6 +2710,7 @@ func _finish_cast(item_id: String, target: String, give_up: String = "") -> void
 	shop_message = ("Pattern Shop: Cast another %s for $%d.%s" % [_names.get(item_id, item_id), price, fate]) if errors.is_empty() else "Can't cast that: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty():
 		_checkpoint("shop") # paid, cast and placed: one transaction
+		_ring_register()
 	_refresh_shop()
 	if errors.is_empty() and target.begins_with("rack:") and run.reaches(item_id):
 		_ask_link(int(target.get_slice(":", 1))) # a copied Spread or Rivet picks its neighbour

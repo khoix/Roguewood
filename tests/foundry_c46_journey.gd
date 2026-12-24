@@ -241,7 +241,9 @@ func _workshop() -> void:
 	await _landscape("c46_cast_place_landscape")
 	money = run.money
 	var wood: int = run.sale_value("rack:1")
+	var rang: int = lab.motion.sound.last_at.get("shop.purchase", -1)
 	await _pick(spots.find("rack:1"))
+	_check(int(lab.motion.sound.last_at.get("shop.purchase", -1)) > rang, "CHA-CHING: paying for a cast rings the cash register")
 	_check(run.rack[1].item_id == "pin.ruby" and int(run.rack[1].paid) == price and run.money == money - price + wood and lab.shop.cast_visit == lab.shop.visit, "another Ruby Pin stands at 1, for $%d" % price)
 	_check(lab.shop_message == "Pattern Shop: Cast another Ruby Pin for $%d." % price, "the shop says so: " + lab.shop_message)
 	_check(panel.cast_button.text == "Pattern Shop · Used" and panel.cast_button.disabled and _whole(panel.cast_button), "the Pattern Shop is done for this visit")

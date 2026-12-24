@@ -2685,3 +2685,15 @@ no donor recordings (mono 22050 Hz); manifest `assets/audio/foundry_sources.json
 - charm.redline: metal, 1320 Hz, 0.55 s, layers at 0/0.08/0.16 s, peak -6.745 dBFS, RMS -22.494 dBFS. SHA256 `30b2c5cf154c7c254de9aca086c8d244704ed34ad02cd6a11571100158e40420`.
 - charm.pressure_cooker: metal, 900 Hz, 0.50 s, layers at 0/0.06/0.12/0.18 s, peak -6.745 dBFS, RMS -19.602 dBFS. SHA256 `e4c6a372bf4c7e0c28f13c211fb95a00248217e41cef285658c829398ebc0b88`.
 - charm.overtime_shift: metal, 520 Hz, 0.55 s, layers at 0/0.18 s, peak -6.745 dBFS, RMS -21.808 dBFS. SHA256 `182c517ad044580b40a1c4789e0c7f3f85a302447458eaf5629657065e647ae6`.
+
+## CHA-CHING, the Pro Shop's cash register (Claude, 2026-12-24)
+
+Original and procedural (`tools/author_shop_sounds.py`; mono 22.05 kHz 16-bit), no
+recordings or samples: a key's clack, ratchet and drawer, then the drawer's thump and
+a deep brass bell struck twice with a few coins. Peak -6.5 dBFS, RMS -24.7 dBFS. The
+owner approved it by ear (2026-12-24), after a first version judged too long and bright.
+
+| Output | Length | SHA-256 |
+|---|---|---|
+| `tools/author_shop_sounds.py` | | `68a7164901a5780db73b03cf8e3fa6fbb3d4e320ef381c1a2f311aa73467c272` |
+| `assets/audio/shop_purchase.wav` | 750 ms | `3aa7f271e0854b4395f0ae13ef1564dcdd4bd167f6b9be56accdb3d8546319bb` |
