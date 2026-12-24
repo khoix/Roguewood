@@ -2,8 +2,8 @@ extends Control
 ## The Clubhouse (E16, design §16): the home screen between attempts. Five tabs:
 ## - League Board: the shell's League, kit, Continue and Enter controls (handed in
 ##   by the shell), each League's record and titles, and the latest unlocks;
-## - Top 10: the shared boards and run codes (top_ten.gd, handed in by the shell); Run
-##   Codes where there is no board;
+## - Top 10: the shared boards and run codes (top_ten.gd, handed in by the shell), no
+##   tab where there is no score server;
 ## - Binder: every collectible as Locked, Available, Discovered or Mastered, with
 ##   what unlocks it and its history (inspect a card for detail);
 ## - Trophies: League titles, mastery ribbons, rival plaques and club decorations;
@@ -23,7 +23,7 @@ const ScoreLog = preload("res://src/rules/score_log.gd")
 const RulesText = preload("res://src/presentation/rules_text.gd")
 const RivalLines = preload("res://src/presentation/rival_lines.gd")
 const TABS := ["board", "scores", "binder", "trophies", "goals"]
-const TAB_NAMES := {"board": "League Board", "binder": "Binder", "trophies": "Trophies", "goals": "Goals"}
+const TAB_NAMES := {"board": "League Board", "scores": "Top 10", "binder": "Binder", "trophies": "Trophies", "goals": "Goals"}
 const FONT_SIZE := 22 # readable at phone size on the 720-wide portrait canvas
 ## UI-91 (owner, 2026-12-07: "scale up text size in the binder and trophy case by
 ## 1.25x", then "I meant scale size of the preview text, not the cards"): the text of
@@ -40,6 +40,7 @@ var league_sets: Array = [] # the content sets the League Board offers; empty li
 var current_tab := "board"
 var category := ""
 var selected_item := ""
+var tabs := TABS.filter(func(tab): return tab != "scores" or Scores.available())
 var tab_buttons: Dictionary = {}
 var pages: Dictionary = {}
 var records_label: Label
@@ -152,10 +153,10 @@ func _init() -> void:
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar.add_theme_constant_override("separation", 4)
 	track.add_child(bar)
-	for tab in TABS:
+	for tab in tabs:
 		var button := Button.new()
 		button.name = "Tab" + tab.capitalize()
-		button.text = tab_name(tab)
+		button.text = TAB_NAMES[tab]
 		button.toggle_mode = true
 		segment_style(button)
 		button.custom_minimum_size = Vector2(0, 52)
@@ -163,7 +164,7 @@ func _init() -> void:
 		button.pressed.connect(func(): show_tab(tab))
 		bar.add_child(button)
 		tab_buttons[tab] = button
-	for tab in TABS:
+	for tab in tabs:
 		var scroll := ScrollContainer.new()
 		scroll.name = "Page" + tab.capitalize()
 		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -231,10 +232,6 @@ func _keep_cards() -> void:
 static func _distance(a: Color, b: Color) -> float:
 	return absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b)
 
-static func tab_name(tab: String, narrow := false) -> String:
-	if tab == "scores": return "Top 10" if Scores.available() else "Run Codes"
-	return "Board" if narrow and tab == "board" else TAB_NAMES[tab]
-
 ## Narrow (phone) or wide: the tab words, then the visible page is laid out again.
 func _fit() -> void:
 	_fit_board()
@@ -242,8 +239,8 @@ func _fit() -> void:
 	if logo != null:
 		# A short screen (a phone on its side) keeps the logo small, so the play card fits.
 		logo.custom_minimum_size = Vector2(216, 72) if narrow else (Vector2(180, 60) if size.y < 800.0 else Vector2(270, 90))
-	for tab in TABS:
-		tab_buttons[tab].text = tab_name(tab, narrow)
+	for tab in tabs:
+		tab_buttons[tab].text = "Board" if narrow and tab == "board" else TAB_NAMES[tab]
 		tab_buttons[tab].add_theme_font_size_override("font_size", 20 if narrow else FONT_SIZE)
 	# A phone's pages size their cards and rows from the width.
 	if narrow != _narrow or (narrow and not is_equal_approx(size.x, _fit_width)):
@@ -852,7 +849,7 @@ func _build_goals() -> void:
 func show_tab(tab: String) -> void:
 	current_tab = tab
 	if scores_page != null and tab != "scores" and scores_page.visible: scores_page.close()
-	for name_key in TABS:
+	for name_key in tabs:
 		pages[name_key].get_parent().visible = name_key == tab
 		tab_buttons[name_key].set_pressed_no_signal(name_key == tab)
 	binder_tabs.visible = tab == "binder"
