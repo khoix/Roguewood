@@ -1482,10 +1482,11 @@ func _place_menu() -> void:
 		club_menu_button.size = Vector2(56, 56)
 		club_menu_button.position = Vector2(size.x - 16.0 - 56.0, 16.0)
 
-## The board's Career summary and followed goals.
+## The board's Career summary and followed goals. With none followed the plate shows the
+## figures alone, as the Goals page's empty tray does (owner, 2026-12-24).
 func _refresh_career_line() -> void:
 	career_line.text = CareerProfile.summary(career, career_graph.get("objectives", []))
-	var goals: Array = CareerProfile.goals(career, career_graph.get("objectives", []), 0) # attempt-scoped goals start over
+	var goals: Array = CareerProfile.followed(career, career_graph.get("objectives", []), 0) # attempt-scoped goals start over
 	if not goals.is_empty():
 		career_line.text += "\nGoals: " + " · ".join(goals.map(func(g): return "%s %d/%d" % [g.name, mini(g.progress, g.threshold), g.threshold]))
 	for box in [career_stats, career_goals]:
@@ -1497,6 +1498,7 @@ func _refresh_career_line() -> void:
 	for i in tiles.size():
 		career_stats.add_child(Clubhouse.score_column(tiles[i][0], tiles[i][1], i == 0))
 	following.visible = not goals.is_empty()
+	career_goals.visible = following.visible
 	for goal in goals:
 		var row := HBoxContainer.new()
 		row.name = "Goal_" + String(goal.get("id", goal.name)).replace(".", "_")

@@ -331,6 +331,10 @@ static func goals(career: Dictionary, objectives: Array, uid: int, limit: int = 
 			break
 	return out
 
+## The followed goals not yet complete, with progress; empty when none is followed.
+static func followed(career: Dictionary, objectives: Array, uid: int) -> Array:
+	return goals(career, objectives, uid).filter(func(g): return g.id in career.get("tracked", []))
+
 ## One line for the menu.
 static func summary(career: Dictionary, objectives: Array) -> String:
 	var s := stats(career, objectives)

@@ -140,8 +140,12 @@ static func _goals(graph: Dictionary, failures: Array[String]) -> void:
 	var career := Career.fresh()
 	var objectives: Array = graph.objectives
 	_expect(Career.goals(career, objectives, 0).map(func(g): return g.id) == ["mastery.spare_hand", "mastery.true_curve", "mastery.mixed_rack"], "untracked: the first three open goals", failures)
-	_expect(Career.toggle_tracked(career, "mastery.mixed_rack", objectives).is_empty() and Career.goals(career, objectives, 0).map(func(g): return g.id) == ["mastery.mixed_rack"],
+	_expect(Career.followed(career, objectives, 0).is_empty(), "nothing followed: no followed goals", failures)
+	_expect(Career.toggle_tracked(career, "mastery.mixed_rack", objectives).is_empty() and Career.followed(career, objectives, 0).map(func(g): return g.id) == ["mastery.mixed_rack"] and Career.goals(career, objectives, 0).map(func(g): return g.id) == ["mastery.mixed_rack"],
 		"following one goal shows it alone", failures)
+	var done: Dictionary = career.duplicate(true)
+	done.mastery["mastery.mixed_rack"] = {"career_attempt": 1}
+	_expect(Career.followed(done, objectives, 0).is_empty(), "a followed goal that is complete leaves the list", failures)
 	Career.toggle_tracked(career, "mastery.spare_hand", objectives)
 	Career.toggle_tracked(career, "mastery.true_curve", objectives)
 	var extra := {"id": "mastery.extra", "name": "E", "text": "e", "metric": "strikes", "threshold": 1, "scope": "career", "prerequisites": [], "gates": ["gate.e"], "reward": "e"}
