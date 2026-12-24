@@ -1145,8 +1145,8 @@ func _fill_sheet(entry: Dictionary, item: Dictionary) -> void:
 			tiles.name = "SheetRecord"
 			tiles.add_theme_constant_override("separation", 8)
 			tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			tiles.add_child(stat_tile(str(entry.attempts), "Run owned" if int(entry.attempts) == 1 else "Runs owned", TEXT_SCALE))
-			tiles.add_child(stat_tile(str(entry.league_wins), "League win" if int(entry.league_wins) == 1 else "League wins", TEXT_SCALE))
+			tiles.add_child(stat_tile(str(entry.attempts), "Run Owned" if int(entry.attempts) == 1 else "Runs Owned", TEXT_SCALE))
+			tiles.add_child(stat_tile(str(entry.league_wins), "League Win" if int(entry.league_wins) == 1 else "League Wins", TEXT_SCALE))
 			binder_sheet.add_child(tiles)
 			if entry.state == "discovered":
 				binder_sheet.add_child(_sheet_box("SheetMaster", "To master", Color("d8b873"), "Win a League with it in your build."))
