@@ -1,7 +1,8 @@
 extends Control
 ## The Clubhouse (E16, design §16): the home screen between attempts. Five tabs:
-## - League Board: the shell's League, kit, Continue and Enter controls (handed in
-##   by the shell), each League's record and titles, and the latest unlocks;
+## - Lanes: the League Board ("board" in code), with the shell's League, kit, Continue
+##   and Enter controls (handed in by the shell), each League's record and titles, and
+##   the latest unlocks;
 ## - Top 10: the shared boards and run codes (top_ten.gd, handed in by the shell), no
 ##   tab where there is no score server;
 ## - Binder: every collectible as Locked, Available, Discovered or Mastered, with
@@ -23,7 +24,7 @@ const ScoreLog = preload("res://src/rules/score_log.gd")
 const RulesText = preload("res://src/presentation/rules_text.gd")
 const RivalLines = preload("res://src/presentation/rival_lines.gd")
 const TABS := ["board", "scores", "binder", "trophies", "goals"]
-const TAB_NAMES := {"board": "League Board", "scores": "Top 10", "binder": "Binder", "trophies": "Trophies", "goals": "Goals"}
+const TAB_NAMES := {"board": "Lanes", "scores": "Top 10", "binder": "Binder", "trophies": "Trophies", "goals": "Goals"}
 const FONT_SIZE := 22 # readable at phone size on the 720-wide portrait canvas
 ## UI-91 (owner, 2026-12-07: "scale up text size in the binder and trophy case by
 ## 1.25x", then "I meant scale size of the preview text, not the cards"): the text of
@@ -139,8 +140,7 @@ func _init() -> void:
 		wordmark.text = "ROGUEWOOD"
 		wordmark.add_theme_font_size_override("font_size", 40)
 		masthead.add_child(wordmark)
-	# One row of five equal tabs in both orientations (a phone shortens "League Board"):
-	# a segmented strip, so they read as places to go, not as the board's tiles.
+	# One row of five equal tabs in both orientations: a segmented strip, so they read as places to go, not as the board's tiles.
 	var track := PanelContainer.new()
 	track.name = "ClubhouseTabTrack"
 	var track_style := Art.panel_style(Color("0b1519"), Color("2f474f"), 1)
@@ -240,7 +240,7 @@ func _fit() -> void:
 		# A short screen (a phone on its side) keeps the logo small, so the play card fits.
 		logo.custom_minimum_size = Vector2(216, 72) if narrow else (Vector2(180, 60) if size.y < 800.0 else Vector2(270, 90))
 	for tab in tabs:
-		tab_buttons[tab].text = "Board" if narrow and tab == "board" else TAB_NAMES[tab]
+		tab_buttons[tab].text = TAB_NAMES[tab]
 		tab_buttons[tab].add_theme_font_size_override("font_size", 20 if narrow else FONT_SIZE)
 	# A phone's pages size their cards and rows from the width.
 	if narrow != _narrow or (narrow and not is_equal_approx(size.x, _fit_width)):
@@ -835,7 +835,7 @@ static func _draw_glass(glass: Control) -> void:
 func _build_goals() -> void:
 	pages.goals.add_child(caption("Mastery goals", "GoalsCaption"))
 	var hint := _label(pages.goals, "GoalsHint")
-	hint.text = "Follow up to three. They show on the League Board and after every run. Practice does not count."
+	hint.text = "Follow up to three. They show on the Lanes tab and after every run. Practice does not count."
 	hint.add_theme_font_size_override("font_size", 18)
 	hint.add_theme_color_override("font_color", Color("c9d3cf"))
 	goals_message = _label(pages.goals, "GoalsMessage")

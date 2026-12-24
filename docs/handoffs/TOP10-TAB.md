@@ -6,7 +6,7 @@
 - **Paths:** src/clubhouse/clubhouse.gd (`TABS`, `tab_name`, `adopt_scores`); src/presentation/top_ten.gd (`in_club`); src/bootstrap/bootstrap.gd; src/platform/clip.gd, web_qa.gd.
 
 ## What the player has
-- **Five tabs:** Board, Top 10, Binder, Trophies, Goals. Top 10 holds the three boards behind their own tabs, the chosen run's slip, and Paste Code, Copy Code and Try Seed.
+- **Five tabs:** Board (Lanes since LANES-TAB, below), Top 10, Binder, Trophies, Goals. Top 10 holds the three boards behind their own tabs, the chosen run's slip, and Paste Code, Copy Code and Try Seed.
 - **In landscape** the ten are two columns of five, as on a posted score's board. Portrait keeps one column.
 - **The menu's Top 10 entry is gone.**
 - **Where there is no board** (the GitHub preview) the tab was Run Codes; since TOP10-NOTES (below) there is none.
@@ -42,3 +42,13 @@ Calls made:
 | JTOP10, headless and rendered | PASS; new: no note and no gap, the buttons' widths, Try Seed from the menu and back, no tab without a server |
 | `web` (JW01, JW02) | PASS; new: Try Seed through the browser's clipboard, its prompt when refused, the older way to copy, and Copy Code not listening under it |
 | J11, JPUZZLE, `unit` | PASS |
+
+## LANES-TAB, Board is now Lanes (2026-12-24)
+- **"Let’s change the “Boards” tab name in the clubhouse to “Lanes”."** The first tab reads Lanes on every screen. It read Board on a phone and League Board on a wide screen.
+- **What named the old tab follows it:** the League and Kit entries in Talk the Talk, and the line over the Mastery goals, now say "the Lanes tab".
+- In code and in these notes the page is still the League Board (`"board"`); nothing saved changes.
+
+| Check | Result |
+|---|---|
+| J11, headless and rendered; JTOP10 rendered | PASS; new: the tab reads Lanes, in portrait and in landscape |
+| `unit`, `content`, J11ART rendered | PASS |
