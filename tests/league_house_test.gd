@@ -48,6 +48,28 @@ static func _expect(condition: bool, label: String, failures: Array[String]) -> 
 	if not condition:
 		failures.append(label)
 
+## CLUB-OPENING (owner, 2026-12-24: "the very beginning of the clubhouse.MP3 is cut
+## off"): the track opens as the owner's file does, a breath and then the first note at
+## 0.055 s, and its loop comes round to that same note out of a quiet end.
+static func _clubhouse_opening(failures: Array[String]) -> void:
+	var stream: AudioStream = Soundtrack.stream("clubhouse")
+	var opening := _heard(stream, 0.0, 0.12)
+	_expect(_peak(opening, 0.0, 0.045) < 0.05 and _peak(opening, 0.055, 0.12) > 0.1, "the Clubhouse track starts with its own first note", failures)
+	var seam := _heard(stream, stream.get_length() - 0.02, 0.14)
+	_expect(_peak(seam, 0.0, 0.065) < 0.05 and _peak(seam, 0.075, 0.14) > 0.1, "the Clubhouse track loops from a quiet end to its first note", failures)
+
+## What a stream plays from a place on, for a number of seconds.
+static func _heard(stream: AudioStream, from: float, seconds: float) -> PackedVector2Array:
+	var playback := stream.instantiate_playback()
+	playback.start(from)
+	return playback.mix_audio(1.0, int(seconds * AudioServer.get_mix_rate()))
+
+static func _peak(heard: PackedVector2Array, from: float, to: float) -> float:
+	var loudest := 0.0
+	for i in range(int(from * AudioServer.get_mix_rate()), mini(int(to * AudioServer.get_mix_rate()), heard.size())):
+		loudest = maxf(loudest, maxf(absf(heard[i].x), absf(heard[i].y)))
+	return loudest
+
 static func _theme(failures: Array[String]) -> void:
 	var theme = LeagueTheme.for_league("league.house")
 	_expect(theme != null and LeagueTheme.for_league("league.unthemed") == null and theme.flank() == null, "the House League has a theme and keeps the House sky; Leagues without a theme have none", failures)
@@ -70,5 +92,6 @@ static func _theme(failures: Array[String]) -> void:
 			continue # UI-22: the owner's ceremony track is still to come; the ceremony plays without it
 		var stream: AudioStream = Soundtrack.stream(key)
 		_expect(stream is AudioStreamOggVorbis and stream.loop and stream.get_length() > 120.0, "%s is a looping track over two minutes" % key, failures)
+	_clubhouse_opening(failures)
 	neon.free()
 	theme.free()
