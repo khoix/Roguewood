@@ -1,4 +1,4 @@
-# Agent task handoff: CLUB-OPENING, the Clubhouse track keeps its opening
+# Agent task handoff: CLUB-OPENING and TRACK-OPENINGS, tracks that keep their openings
 
 ## Assignment
 - **Objective** (owner, 2026-12-24): "the very beginning of the clubhouse.MP3 is cut off. Not sure if there’s a way to fix that without impacting the loop effect."
@@ -21,5 +21,12 @@ MUSIC-1's converter crossfades each track's last 2 s into its first 2 s and puts
 | `content`, J01, J11, JLOAD | PASS |
 
 ## Not done / for the owner
-- The other tracks have the same 2 s missing from their first play. They are unchanged.
+- House, Neon, Royal, Spectral, Foundry, Nature, Championship and Awards still start 2 s in: the owner heard clips of all eleven and chose three (below).
 - **Not tested:** on a phone. The owner approved the loop point from a preview clip.
+
+## TRACK-OPENINGS: Salvage, the puzzles and the Endless Tour
+- **Owner, 2026-12-24**, after a start clip and a loop clip of each of the other eleven tracks: "Let’s just fix Salvage, Puzzle, and Endless. Leave the rest as they are." No cut point was given, so the clips' loop points stand.
+- **The start:** each opens 0.03 s before its first note. The MP3s have 0.11 to 0.2 s of silence there, which would be a gap in the loop.
+- **The loop:** the beat was followed through each song, and the opening's first note comes back on a beat near the end: 161.864 s (Salvage), 147.09 s (puzzles) and 141.634 s (Endless) in the MP3s.
+- **On the Web** the new `Soundtrack.VERSIONS` make a browser fetch the new files.
+- **Checks:** `unit` PASS, its opening and loop checks seen failing first for all three; content, integration, JLOAD, JENDLESS, JPUZZLE, JPATTERN, JWORLD and J22L03 PASS. Not tested on a phone.

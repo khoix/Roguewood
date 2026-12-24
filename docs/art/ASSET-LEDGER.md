@@ -1180,7 +1180,9 @@ Made by the repository owner with Suno and delivered as MP3s (originals in `asse
 | neon.ogg | 159.4 | `a21d85d50d44a2e76485e59d6c23ecc501eaf4cce92bcde1a935dca00bfa303b` |
 | championship.ogg | 159.3 | `5a00e81e4086d3726a68803a5b62c22b8afe790b504400c75dec274a2c16a594` |
 
-**CLUB-OPENING (owner, 2026-12-24).** The crossfade puts a track's first 2 s at the end of its loop, so its first play starts 2 s in. `clubhouse.ogg` now keeps its opening: it starts as the MP3 does and ends at 133.053 s, just before its last chord, so the opening's first note comes in the chord's place, a beat early (the owner's pick by ear) (tools/author_soundtrack.py, WHOLE_OPENING). The other tracks are unchanged.
+**CLUB-OPENING (owner, 2026-12-24).** The crossfade puts a track's first 2 s at the end of its loop, so its first play starts 2 s in. `clubhouse.ogg` now keeps its opening: it starts as the MP3 does and ends at 133.053 s, just before its last chord, so the opening's first note comes in the chord's place, a beat early (the owner's pick by ear) (tools/author_soundtrack.py, WHOLE_OPENING).
+
+**TRACK-OPENINGS (owner, 2026-12-24).** The same for `salvage.ogg` (161.8 s), `puzzle.ogg` (146.9 s) and `endless.ogg` (141.4 s), replacing their 2 s crossfades: each starts 0.03 s before its first note and ends 0.03 s before the beat that note comes back on. The other tracks keep the crossfade (the owner: "Leave the rest as they are.").
 
 ## The title's tap sound (2026-11-16, provisional)
 `assets/audio/ui_title_start.wav` (0.3 s): Codex's `ball_hammer.wav` mixed with `pin_wood.wav` 70 ms later (a ball meeting a pin), limited to 0.6 peak. ffmpeg, no outside source. SHA-256 `d672f034ca6c7201ac2be675ac2608a15779f23862357f147d454a9f9ff90a89`. A designed sound from Codex can replace it at the same path.
@@ -1625,7 +1627,7 @@ The owner's Suno track `assets/audio/music/source/salvage.mp3` (added with "New 
 
 | Source/output | SHA-256 |
 |---|---|
-| `assets/audio/music/salvage.ogg` | `141822848565106c93bde895d25ad0173af7642518d88e41db1d59dbac07f048` |
+| `assets/audio/music/salvage.ogg` | `c505a03e2053155e7c1e4a7c29f13a5ef209bf6e67fb8f18516e7937590c7490` (TRACK-OPENINGS, 2026-12-24) |
 
 ## Royal League music (owner's track; converted 2026-12-09, W18-8)
 
@@ -1657,9 +1659,9 @@ The owner's Suno tracks `assets/audio/music/source/puzzle.mp3`, `source/nature.m
 
 | Source/output | SHA-256 |
 |---|---|
-| `assets/audio/music/puzzle.ogg` | `685da6f9b0d1d94eaec49d1212e8c9eb141f5c6c78b3fd961fb91fbfa0153683` |
+| `assets/audio/music/puzzle.ogg` | `d5860b5b07ef3475b4c73a447fd11aa02777fb3099ed9285d282136c43d60246` (TRACK-OPENINGS, 2026-12-24) |
 | `assets/audio/music/nature.ogg` | `42ae5bf0ea5252b1965217bdd6977bb4c6f87016caa060518f93cd3a0c7da367` |
-| `assets/audio/music/endless.ogg` | `c259cade436dd335d66a3b4a80abae2612cb4e930b89a9e885895ca10315d506` |
+| `assets/audio/music/endless.ogg` | `139a1bfe4890ee804d18ccb2bfcda40b7416651144d2f6937fc43120612d70fb` (TRACK-OPENINGS, 2026-12-24) |
 
 ## E21-R10 — Scrapjack and champion (2026-11-30, DONE)
 
