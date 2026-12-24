@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """CHA-CHING (Claude, 2026-12-24; owner: "Is there supposed to be a special sound on
 purchase? Like a cash register cha-ching? If not, we need one."): the Pro Shop's cash
-register. Original and procedural, no recordings or samples.
+register. Retuned the same day (owner: "slightly shorter with less treble and more
+bass"). Original and procedural, no recordings or samples.
 
 Rebuild: python3 tools/author_shop_sounds.py
 Mono signed 16-bit PCM, 22.05 kHz (as the foley), peaks at -6.4 dBFS as the item
 sounds; deterministic (a seeded noise source).
 
-shop_purchase.wav (0.95 s): "cha", then "ching".
-  cha    (0 to 0.16 s) the key goes down with a clack, the ratchet clicks over and the
+shop_purchase.wav (0.75 s): "cha", then "ching".
+  cha    (0 to 0.14 s) the key goes down with a clack, the ratchet clicks over and the
          drawer slides out on a rush of air;
-  ching  (from CHING, 0.16 s) the brass bell, struck twice in quick succession and left
-         to ring, with a few coins settling in the drawer.
+  ching  (from CHING, 0.14 s) the drawer thumps against its stop and a deep brass bell is
+         struck twice in quick succession, with a few coins settling.
 """
 import hashlib
 import json
@@ -26,10 +27,10 @@ OUT = ROOT / "assets/audio"
 RATE = 22050
 PEAK = 15500  # about -6.4 dBFS, the ceiling
 RMS = 10 ** (-21 / 20) * 32768
-SECONDS = 0.95
-CHING = 0.16
+SECONDS = 0.75
+CHING = 0.14
 # A small bell's inharmonic partials: ratio, level, decay per second.
-BELL = ((1.0, 1.0, 5.0), (1.004, 0.4, 4.6), (2.02, 0.45, 7.5), (2.76, 0.4, 12.0), (4.07, 0.18, 20.0))
+BELL = ((0.5, 0.35, 9.0), (1.0, 1.0, 6.5), (1.005, 0.35, 6.0), (2.02, 0.4, 10.0), (2.76, 0.2, 17.0), (4.07, 0.06, 28.0))
 
 
 def bell(u, f):
@@ -40,27 +41,28 @@ def bell(u, f):
 
 def register():
     rng = random.Random("roguewood.cha-ching")
-    coins = [(CHING + 0.1 + 0.055 * i + rng.uniform(0.0, 0.03), rng.uniform(4300, 7600), 0.13 * 0.8 ** i) for i in range(6)]
-    clicks = (0.045, 0.075, 0.105, 0.135)  # the ratchet
+    coins = [(CHING + 0.1 + 0.055 * i + rng.uniform(0.0, 0.03), rng.uniform(2600, 4200), 0.08 * 0.8 ** i) for i in range(4)]
+    clicks = (0.045, 0.075, 0.105)  # the ratchet
     out = []
-    low = 0.0
+    low = dark = 0.0
     for i in range(round(SECONDS * RATE)):
         t = i / RATE
         n = rng.uniform(-1, 1)
         low = low * 0.6 + n * 0.4
-        air = n - low  # the bright half of the noise
+        dark = dark * 0.75 + (n - low) * 0.25
+        air = 4.0 * dark  # the noise with its deepest and its brightest parts taken off
         # The key's clack: a short knock of wood and steel.
-        v = (0.9 * math.sin(math.tau * 310 * t) + 0.6 * math.sin(math.tau * 1170 * t)) * math.exp(-t * 75.0) + 0.6 * low * math.exp(-t * 120.0)
+        v = (1.1 * math.sin(math.tau * 240 * t) + 0.4 * math.sin(math.tau * 760 * t)) * math.exp(-t * 75.0) + 0.6 * low * math.exp(-t * 120.0)
         for at in clicks:
             if t >= at:
                 u = t - at
-                v += (1.2 * air + 0.4 * math.sin(math.tau * 2600 * u)) * math.exp(-u * 170.0)
+                v += (1.2 * air + 0.4 * math.sin(math.tau * 1300 * u)) * math.exp(-u * 170.0)
         if t < CHING + 0.05:  # the drawer
             v += 0.65 * air * math.sin(math.pi * t / (CHING + 0.05)) ** 2
         if t >= CHING:  # it meets its stop as the bell is struck
             u = t - CHING
-            v += 0.45 * math.sin(math.tau * 165 * u) * math.exp(-u * 45.0)
-        v += 0.62 * bell(t - CHING, 2093.0) + 0.5 * bell(t - CHING - 0.075, 2637.0)
+            v += (0.9 * math.sin(math.tau * 130 * u) + 0.6 * math.sin(math.tau * 260 * u)) * math.exp(-u * 20.0)
+        v += 0.62 * bell(t - CHING, 1568.0) + 0.5 * bell(t - CHING - 0.07, 1975.5)
         for at, f, level in coins:
             if t >= at:
                 u = t - at
@@ -73,7 +75,7 @@ SOUNDS = {"shop_purchase": register}
 
 
 def write(name, samples):
-    fade = round(0.12 * RATE)  # the bell's tail eases out
+    fade = round(0.1 * RATE)  # the bell's tail eases out
     for i in range(fade):
         samples[-1 - i] *= i / fade
     rms_now = math.sqrt(sum(x * x for x in samples) / len(samples))

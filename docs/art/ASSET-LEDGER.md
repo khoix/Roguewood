@@ -2689,11 +2689,11 @@ no donor recordings (mono 22050 Hz); manifest `assets/audio/foundry_sources.json
 ## CHA-CHING, the Pro Shop's cash register (Claude, 2026-12-24)
 
 Original and procedural (`tools/author_shop_sounds.py`; mono 22.05 kHz 16-bit), no
-recordings or samples: a key's clack, ratchet and drawer, then a small brass bell
-struck twice with a few coins. Peak -6.5 dBFS, RMS -22.9 dBFS. Not listened to by
-Claude; the owner reviews by ear.
+recordings or samples: a key's clack, ratchet and drawer, then the drawer's thump and
+a deep brass bell struck twice with a few coins. Peak -6.5 dBFS, RMS -24.7 dBFS. The
+owner approved it by ear (2026-12-24), after a first version judged too long and bright.
 
 | Output | Length | SHA-256 |
 |---|---|---|
-| `tools/author_shop_sounds.py` | | `b669e077e74b5a23d92aaaa4d6b536b522e967cce9487baaa2b291cb8f9f8e0a` |
-| `assets/audio/shop_purchase.wav` | 950 ms | `c1799afd2d504594d16327f5463154af2ff78cb40e2c042e4c6b10b6aeb4866d` |
+| `tools/author_shop_sounds.py` | | `68a7164901a5780db73b03cf8e3fa6fbb3d4e320ef381c1a2f311aa73467c272` |
+| `assets/audio/shop_purchase.wav` | 750 ms | `3aa7f271e0854b4395f0ae13ef1564dcdd4bd167f6b9be56accdb3d8546319bb` |
