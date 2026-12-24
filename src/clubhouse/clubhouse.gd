@@ -194,9 +194,10 @@ func _process(delta: float) -> void:
 	if not room_color.is_equal_approx(_room_target):
 		var next := room_color.lerp(_room_target, 1.0 - exp(-ROOM_EASE * delta))
 		_apply_room(_room_target if _distance(next, _room_target) < 0.002 else next)
+	if _binder_waiting(): _feed_cards()
 	if not _art_queue.is_empty(): _feed_art()
 	if grade.visible: _keep_cards() # the cards move with a turn and a scroll
-	else: set_process(not room_color.is_equal_approx(_room_target) or not _art_queue.is_empty())
+	else: set_process(not room_color.is_equal_approx(_room_target) or not _art_queue.is_empty() or _binder_waiting())
 
 func _apply_room(color: Color) -> void:
 	room_color = color
@@ -636,9 +637,6 @@ func _build_binder() -> void:
 	binder_grid.alignment = FlowContainer.ALIGNMENT_CENTER
 	binder_grid.last_wrap_alignment = FlowContainer.LAST_WRAP_ALIGNMENT_BEGIN
 	grid_margin.add_child(binder_grid)
-	var note := _label(pages.binder, "BinderNote", 18)
-	note.text = "The binder keeps each item's history. A new run never starts with an item. Tap a card to see it."
-	note.add_theme_color_override("font_color", Color("9aa8a6"))
 	_build_preview()
 
 ## UI-8: a tapped card opens over the page: its picture, its Career state and
@@ -854,6 +852,7 @@ func show_tab(tab: String) -> void:
 		tab_buttons[name_key].set_pressed_no_signal(name_key == tab)
 	binder_tabs.visible = tab == "binder"
 	binder_preview.hide() # a tab change closes any preview, Binder or trophy
+	if tab == "binder": _binder_top()
 	refresh()
 
 ## Rebuilds the visible page from the Career and graph.
@@ -1012,37 +1011,91 @@ func _refresh_binder() -> void:
 		filter.mouse_filter = Control.MOUSE_FILTER_PASS # a drag along the strip slides it
 		filter.pressed.connect(func(): _filter(key))
 		binder_filters.add_child(filter)
+	# BINDER-GROUPS: a page built again in place (a turned phone) keeps what was scrolled to.
+	var kept := binder_grid.get_child_count()
 	_clear(binder_grid)
 	var shown: Array = all.filter(func(e): return category.is_empty() or e.category == category)
 	if selected_item.is_empty() or shown.filter(func(e): return e.id == selected_item).is_empty():
 		selected_item = shown[0].id if not shown.is_empty() else ""
 	# A phone fits three cards across the page exactly; wider screens keep 150 px cards.
-	var card_size := Vector2(150, 214)
+	_binder_card = Vector2(150, 214)
 	if _narrow:
-		var room := size.x - 32.0 - 2.0 * GRID_PAD # the page margins and the grid's own (UI-9: no scroll bar)
-		var width := floorf((room - 16.0) / 3.0)
-		card_size = Vector2(width, floorf(width * 214.0 / 150.0))
-	var page: ScrollContainer = pages.binder.get_parent()
+		var width := floorf((_binder_room() - 16.0) / 3.0)
+		_binder_card = Vector2(width, floorf(width * 214.0 / 150.0))
 	# UI-90 (the owner's phone log, 2026-12-07: "Significant lag when opening Binder and
 	# when tapping individual cards"; 557 MB of textures, 3.7 s frames): the cards are
 	# built without their pictures, which load a few a frame as they near the screen
 	# (at Low texture detail, from their small copies). The item names are read once.
-	var names := {}
-	for item in catalogue.get("items", []): names[item.id] = item.get("name", item.id)
+	_binder_names = {}
+	for item in catalogue.get("items", []): _binder_names[item.id] = item.get("name", item.id)
 	_art_queue.clear()
 	_binder_shown = shown
-	for entry in shown:
+	_binder_target = _binder_group_end(maxi(kept - _binder_group(), 0))
+	_add_cards(_binder_target)
+	set_process(true)
+	_show_entry()
+
+## BINDER-GROUPS (owner, 2026-12-24: "loading all cards is introducing latency. Need to
+## load about 27 at a time (a multiple of however many fit in a row), then let the
+## player scroll to the bottom to trigger loading the next group."): the first group is
+## built with the page; the next starts when the last card is within half a screen of
+## the page's foot, and is built a row a frame, so the scroll never stops for it.
+const BINDER_GROUP := 27
+var _binder_card := Vector2(150, 214)
+var _binder_names: Dictionary = {}
+var _binder_target := 0 # cards the grid is being filled to
+
+## The grid's width: the page's less its margins and the grid's own (UI-9: no scroll bar).
+func _binder_room() -> float:
+	return size.x - 32.0 - 2.0 * GRID_PAD
+
+func _binder_columns() -> int:
+	var gap := float(binder_grid.get_theme_constant("h_separation"))
+	return maxi(int((_binder_room() + gap) / (_binder_card.x + gap)), 1)
+
+## About BINDER_GROUP cards, in full rows.
+func _binder_group() -> int:
+	var columns := _binder_columns()
+	return maxi(roundi(float(BINDER_GROUP) / columns), 1) * columns
+
+## Where the group after `count` cards ends: at a full row, whatever the width was before.
+func _binder_group_end(count: int) -> int:
+	var columns := _binder_columns()
+	return ceili(float(count + _binder_group()) / columns) * columns
+
+func _binder_waiting() -> bool:
+	return current_tab == "binder" and binder_grid.get_child_count() < _binder_shown.size()
+
+## The Binder from its top, with its first group only.
+func _binder_top() -> void:
+	_clear(binder_grid)
+	(pages.binder.get_parent() as ScrollContainer).scroll_vertical = 0
+
+func _feed_cards() -> void:
+	if not pages.binder.is_visible_in_tree(): return
+	var count := binder_grid.get_child_count()
+	if count >= _binder_target:
+		var page: ScrollContainer = pages.binder.get_parent()
+		var last: Control = binder_grid.get_child(-1)
+		if last.size.x <= 0.0 or last.get_global_rect().end.y > page.get_global_rect().end.y + page.size.y * 0.5: return
+		_binder_target = _binder_group_end(count)
+	_add_cards(mini(count + _binder_columns(), _binder_target))
+
+## Fills the grid up to its first `count` cards.
+func _add_cards(count: int) -> void:
+	var page: ScrollContainer = pages.binder.get_parent()
+	for entry in _binder_shown.slice(binder_grid.get_child_count(), count):
 		# UI-1: binder entries are the playing cards themselves, with their Career state.
 		var card := CardView.new()
 		card.name = "Binder_" + entry.id.replace(".", "_")
-		card.set_item(entry.id, names, "", null, true)
+		card.set_item(entry.id, _binder_names, "", null, true)
 		_art_queue.append(card)
 		var state_word: String = Model.STATE_NAMES[entry.state]
 		card.set_state("locked" if entry.state == "locked" else "", "" if entry.state in ["locked", "available"] else ("%s %s" % [Art.STATE_MARKS[entry.state], state_word]).to_upper(), "",
 			"%s\n%s  %s" % [entry.name, Art.STATE_MARKS[entry.state], state_word])
 		card.toggle_mode = true
 		card.button_pressed = entry.id == selected_item
-		card.custom_minimum_size = card_size
+		card.custom_minimum_size = _binder_card
 		# UI-8: a finger that lands on a card and moves scrolls the page; the card does
 		# not tilt, and the tap that turned into a scroll opens nothing.
 		card.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -1054,8 +1107,6 @@ func _refresh_binder() -> void:
 				return
 			_select(entry.id))
 		binder_grid.add_child(card)
-	set_process(true)
-	_show_entry()
 
 var _art_queue: Array = [] # Binder cards still to get their pictures
 var _binder_shown: Array = []
@@ -1120,6 +1171,7 @@ func _fill_sheet(entry: Dictionary, item: Dictionary) -> void:
 	_sheet_label("SheetMeta", ("%s %s" % [String(entry.rarity).capitalize(), kind]).to_upper(), roundi(15 * TEXT_SCALE), Color("d8b873"))
 	binder_sheet.add_child(_state_chip("%s  %s" % [Art.STATE_MARKS[entry.state], String(Model.STATE_NAMES[entry.state]).to_upper()], STATE_COLORS[entry.state], entry.state == "mastered"))
 	var rules := ScoreLog.item_text(item) if not item.is_empty() else ""
+	if rules == "—": rules = "" # a kit has no effect of its own
 	if not String(item.get("downside", "")).is_empty():
 		rules += ("\n" if not rules.is_empty() else "") + "Tradeoff: " + item.downside
 	if not rules.is_empty():
@@ -1270,13 +1322,20 @@ func _select(item_id: String) -> void:
 func _filter(key: String) -> void:
 	category = key
 	close_preview()
+	_binder_top()
 	_refresh_binder()
 	var tab := filter_button(key)
 	tab.grab_focus()
 	binder_tabs.ensure_control_visible(tab)
 
-## A Binder card by item; one asked for by name shows its picture now.
+## A Binder card by item; one asked for by name shows its picture now, and is built if
+## the page has not been scrolled that far.
 func entry_button(item_id: String) -> Button:
+	for i in range(binder_grid.get_child_count(), _binder_shown.size()):
+		if _binder_shown[i].id == item_id:
+			_binder_target = maxi(_binder_target, _binder_group_end(i + 1 - _binder_group()))
+			_add_cards(_binder_target)
+			break
 	var card: Button = binder_grid.get_node_or_null("Binder_" + item_id.replace(".", "_"))
 	if card != null: card.load_art()
 	return card
