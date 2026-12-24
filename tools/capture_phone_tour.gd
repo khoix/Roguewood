@@ -131,6 +131,9 @@ func _run() -> void:
 	await _capture("board_end")
 	board_scroll.scroll_vertical = 0
 	for tab in ["scores", "binder", "trophies", "goals"]:
+		if not club.tab_buttons.has(tab): # the Top 10 tab is absent where there is no board (G22)
+			print("PHONE TOUR: no %s tab in this build" % tab)
+			continue
 		await _tap(club.tab_buttons[tab])
 		await _settle()
 		await _capture(tab)
