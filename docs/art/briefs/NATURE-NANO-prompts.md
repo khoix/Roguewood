@@ -8,7 +8,7 @@ Nature's art is Nano's, as Foundry's was (owner, 2026-12-22: "Yes, all of it"). 
 Claude cuts, wires and checks every piece in the real game before anything is committed. The other 25 items, the goal ribbons and the two kits get pack 2 once those items exist.
 
 **Not in this pack:**
-- Made in code, as for Foundry: the Rainfall and Moss finishes, the Division signs, the items' in-play looks, bees and honey in motion, the season display, celebrations and sounds.
+- Made in code, as for Foundry: the Thorns, Wind and Moss finishes and the weathervane (owner, 2026-12-24; Thorns replaced Rainfall), the Division signs, the items' in-play looks, bees and honey in motion, the season display, celebrations and sounds.
 - The music: the owner's track is already converted.
 
 ## How to run each
