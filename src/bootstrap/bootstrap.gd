@@ -107,7 +107,7 @@ var _menu_page := "" # the session menu's page that is open: "throw", "sound" or
 var club_menu: Control
 var club_menu_list: VBoxContainer
 var _return_league := "" # ASTRA-ENDLESS: the board's League while a tour leg (or W20-17's shared seed) plays another
-var scores: TopTen # W20-17: a run's code and its end's prompt; the Clubhouse has its own
+var scores: TopTen # W20-17: a run's code, its end's prompt and Try Seed; the Clubhouse's page has its own
 var _shared_run := {} # the start a run code named, while its run is on
 var club_options: ClubOptions
 ## UI-24 (owner, 2026-11-19): How to Play offers a choice, the tutorial or Talk the
@@ -966,6 +966,10 @@ func _build_club_menu() -> void:
 	# UI-13: the tutorial, any time; UI-24: beside Talk the Talk, on How to Play's page.
 	var how := _button(club_menu_list, "How to Play", "ClubHowToPlay", 320)
 	how.pressed.connect(show_how_to_play)
+	# Owner, 2026-12-23: "make an overlay prompt option in the hamburger menu named "Try Seed"."
+	_button(club_menu_list, "Try Seed", "ClubTrySeed", 320).pressed.connect(func():
+		club_menu.hide()
+		scores.open())
 	_button(club_menu_list, "Sound & Effects", "ClubSound", 320).pressed.connect(func():
 		club_menu.hide()
 		club_options.open("sound"))
@@ -992,11 +996,13 @@ func _build_club_menu() -> void:
 	scores.settings = throw_settings
 	add_child(scores)
 	scores.closed.connect(_scores_closed)
-	var board := TopTen.new() # TOP10-TAB: the Clubhouse's own
-	board.in_club = true
-	board.try_requested.connect(_try_run)
-	clubhouse.adopt_scores(board)
-	board.clip.covered = _club_covered
+	scores.try_requested.connect(_try_run)
+	if "scores" in clubhouse.tabs:
+		var board := TopTen.new() # TOP10-TAB: the Clubhouse's own
+		board.in_club = true
+		board.try_requested.connect(_try_run)
+		clubhouse.adopt_scores(board)
+		board.clip.covered = _club_covered
 	club_options.closed.connect(func(page: String):
 		if screen != "menu": return
 		club_menu.show()
@@ -1005,10 +1011,14 @@ func _build_club_menu() -> void:
 
 ## Something open over the Clubhouse's page. Only its menu leads to any of these.
 func _club_covered() -> bool:
-	return screen != "menu" or club_menu.visible or confirm.visible or club_options.is_open() or club_glossary.is_open() or graphics().is_open()
+	return screen != "menu" or club_menu.visible or scores.visible or confirm.visible or club_options.is_open() or club_glossary.is_open() or graphics().is_open()
 
-## W20-17: back from the run's code to the result it was opened over.
+## W20-17: back from Try Seed to the menu, or from the run's code to its result.
 func _scores_closed() -> void:
+	if screen == "menu":
+		club_menu.show()
+		club_menu_list.get_node("ClubTrySeed").grab_focus()
+		return
 	if lab == null or exiting: return # the run's end prompt: on to where the player was going
 	lab.input_paused = false
 	if is_instance_valid(lab.hud.scores_button): lab.hud.scores_button.grab_focus()

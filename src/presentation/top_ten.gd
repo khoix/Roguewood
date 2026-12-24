@@ -1,10 +1,12 @@
 extends ColorRect
 ## W20-17: the Top 10 and run codes (Astra's feature, rebuilt to the style rule), as a page
 ## of the Clubhouse (`in_club`; TOP10-TAB, owner, 2026-12-23: "a tab on the clubhouse page")
-## and as a sheet over a League result's run code and the end of a run.
+## and as a sheet: a League result's run code, the end of a run, and the Clubhouse menu's
+## Try Seed, where a friend's code is pasted (owner, 2026-12-23: "The score board doesn't
+## need to be a hub for trying a seed").
 ## Three boards behind tabs (score_service.gd): the best League runs, each a run code to
 ## copy or try, the furthest Endless Tours (TOP10-TOUR) and the shortest circuits. Where there is no server (the GitHub preview)
-## only the codes are here. The ten are two columns of five in landscape, one in portrait.
+## there is no page. The ten are two columns of five in landscape, one in portrait.
 ## TOP10-PROMPT (owner, 2026-12-23): a score is not posted from a button to be found.
 ## `offer` asks for three initials, on letter wheels, when a League run, a Tour or a circuit
 ## ends and its score makes the ten.
@@ -26,7 +28,6 @@ const MIDDLE := 420.0 # the posted score and its button, in landscape
 const OFFLINE := "The board is out of reach."
 const PATIENCE := 3000 # ms a run's end waits for the board, when it has not answered yet
 const NAMES := {"league": "Top 10", "endless": "Endless Tour", "world": "Around The World"} # a posted score's board
-const ORDER := {"league": "Highest scores, all time.", "endless": "Furthest leg first. Tour Points break ties.", "world": "Fewest throws, all time."}
 const POSTING := {"league": "Posting shows everyone your initials, score and run.", "endless": "Posting shows your initials, leg, points and kit.", "world": "Posting shows everyone your initials and throws."}
 var in_club := false # the Clubhouse's page: no scrim, frame, title or Back, and it keeps no focus
 var settings := {} # the shell's throw settings: the last initials are kept in them
@@ -86,7 +87,7 @@ func _ready() -> void:
 	_ahead.answered.connect(func(answer): _standing = answer)
 	clip = Clip.new()
 	add_child(clip)
-	clip.copied.connect(func(done): _say("Code copied." if done else "This device refused the copy."))
+	clip.copied.connect(_copied)
 	clip.pasted.connect(_pasted)
 	card = PanelContainer.new()
 	add_child(card)
@@ -139,6 +140,7 @@ func _ready() -> void:
 	note = Sheet.ink(side, "", 18, Ui.SEA_GLASS)
 	note.name = "ScoresNote"
 	note.custom_minimum_size.y = 26
+	note.hide()
 	_build_ticket(side)
 	_gap = Control.new() # in landscape the buttons sit at the foot of the sheet
 	_gap.size_flags_vertical = SIZE_EXPAND_FILL
@@ -278,9 +280,8 @@ func offer(entry: Dictionary) -> void:
 	await closed
 
 ## Opens on `on` ("league", "endless" or "world"). `entry`: the finished run, Tour or circuit
-## it is opened for, {} in the Clubhouse; place: the end's prompt (`offer`), the place it would take.
+## it is opened for, {} in the Clubhouse and for its Try Seed; place: the end's prompt (`offer`), the place it would take.
 func open(on: String = "league", entry: Dictionary = {}, place := 0) -> void:
-	var online := Scores.available() and (entry.is_empty() or place > 0)
 	_prompting = place > 0
 	_entry = entry
 	_posted = false
@@ -288,10 +289,10 @@ func open(on: String = "league", entry: Dictionary = {}, place := 0) -> void:
 	theme = Ui.build()
 	card.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if in_club else Ui.frame("panel", 18, 14))
 	_ticket.add_theme_stylebox_override("panel", Ui.frame("slip", 14, 10))
-	title.text = "You Made The Top 10!" if _prompting else "Run Code"
+	title.text = "You Made The Top 10!" if _prompting else ("Try Seed" if entry.is_empty() else "Run Code")
 	close_button.text = "Skip" if _prompting else "Back"
-	_tab_track.visible = online and entry.is_empty()
-	_board_box.visible = online and not _prompting
+	_tab_track.visible = in_club
+	_board_box.visible = in_club
 	_post_box.visible = _prompting
 	if _prompting:
 		for part in [_drums, post_button, place_text]: part.show()
@@ -312,22 +313,22 @@ func open(on: String = "league", entry: Dictionary = {}, place := 0) -> void:
 	_place()
 	if in_club: return
 	move_to_front()
-	(wheels[0] if _prompting else copy_button).grab_focus()
+	(wheels[0] if _prompting else (paste_button if entry.is_empty() else copy_button)).grab_focus()
 
 func _show_board(on: String) -> void:
 	board = on
 	var codes := on == "league" and not _prompting
 	_ticket.visible = codes
-	copy_button.visible = codes
-	paste_button.visible = codes and _entry.is_empty()
+	copy_button.visible = codes and (in_club or not _entry.is_empty())
+	paste_button.visible = codes and not copy_button.visible
 	try_button.visible = codes and _entry.is_empty()
-	if codes: _put_on_ticket(_entry if not _entry.is_empty() else {})
-	_fill([])
+	if codes: _put_on_ticket(_entry)
+	_fill([], 0, false)
 	if not _board_box.visible:
 		post_button.disabled = false
 		_say(POSTING[board] if _prompting else "")
 		return
-	_say("Checking the board…")
+	_say("")
 	scores.fetch(board)
 
 func close() -> void:
@@ -336,8 +337,18 @@ func close() -> void:
 	_prompting = false
 	closed.emit()
 
+## A line over the slip and the buttons, which takes no room when there is nothing to say.
 func _say(text: String) -> void:
 	note.text = text
+	note.visible = not text.is_empty()
+
+## The button itself answers a copy, so nothing moves under the finger.
+func _copied(done: bool) -> void:
+	if not done:
+		_say("This device refused the copy.")
+		return
+	copy_button.text = "Copied"
+	get_tree().create_timer(2.0).timeout.connect(func(): copy_button.text = "Copy Code")
 
 func initials() -> String:
 	return "".join(wheels.map(func(wheel): return wheel.letter))
@@ -356,7 +367,7 @@ func _put_on_ticket(context: Dictionary) -> void:
 	_ticket_head.visible = not blank
 	code_text.visible = not blank
 	_ticket_hint.visible = blank
-	_ticket_hint.text = "Choose a run, or paste a code a friend sent you." if Scores.available() else "Paste a code a friend sent you to play the same start: League, kit, cards and shop."
+	_ticket_hint.text = "Choose a run to copy its code or try its seed." if in_club else "Paste a code a friend sent you to play the same start: League, kit, cards and shop."
 	code_text.text = "" if blank else RunCode.format_code(context)
 	clip.text = code_text.text
 	if blank: return
@@ -373,7 +384,9 @@ func _pasted(text: String) -> void:
 	if not visible or not paste_button.visible: return
 	var found := RunCode.parse(text)
 	_put_on_ticket(found)
-	if not found.is_empty(): _say(_build_note(found))
+	if not found.is_empty():
+		_say(_build_note(found))
+		try_button.grab_focus()
 	else: _say("Copy a run code first, then paste it here." if text.strip_edges().is_empty() else RunCode.problem(text))
 
 func _try() -> void:
@@ -397,7 +410,7 @@ func _answered(answer: Dictionary) -> void:
 	post_button.disabled = _posted
 	if answer.state != "ok":
 		var refused: String = {"blocked": "Choose different initials.", "busy": "Too many posts right now. Try again in a minute."}.get(answer.state, "")
-		if refused.is_empty(): refused = "The board did not confirm your score. Try again." if answer.posted else OFFLINE + (" Run codes still work." if board == "league" else "")
+		if refused.is_empty(): refused = "The board did not confirm your score. Try again." if answer.posted else OFFLINE
 		_say(refused)
 		return
 	_fill(answer.rows, int(answer.rank))
@@ -406,8 +419,7 @@ func _answered(answer: Dictionary) -> void:
 		_show_placed()
 		post_button.disabled = true
 		_say("You placed number %d." % answer.rank if answer.rank > 0 else "Posted. The Top 10 is still ahead of you.")
-	elif answer.rows.is_empty(): _say("Every place is open.")
-	else: _say(ORDER[board])
+	else: _say("")
 
 ## The prompt has done its part: the board with the run on it, its score beside it, and
 ## one way on.
@@ -419,8 +431,8 @@ func _show_placed() -> void:
 	close_button.grab_focus()
 	_place()
 
-## Ten places: a row for each run, and the open ones named so.
-func _fill(found: Array, mine := 0) -> void:
+## Ten places: a row for each run, and the open ones named so once the board has answered.
+func _fill(found: Array, mine := 0, answered := true) -> void:
 	for child in rows.get_children():
 		rows.remove_child(child)
 		child.queue_free()
@@ -429,7 +441,7 @@ func _fill(found: Array, mine := 0) -> void:
 	for row in found: by_place[int(row.place)] = row
 	for place in range(1, Scores.PLACES + 1):
 		if by_place.has(place): _add_row(place, by_place[place], place == mine)
-		else: _add_open(place)
+		else: _add_open(place, "Open" if answered else "")
 	for i in rows.get_child_count():
 		rows.get_child(i).set_meta("place", i + 1)
 		rows.get_child(i).size_flags_vertical = SIZE_EXPAND_FILL
@@ -448,14 +460,14 @@ func _row_style(fill: Color, edge: Color) -> StyleBoxFlat:
 	style.content_margin_right = 10
 	return style
 
-func _add_open(place: int) -> void:
+func _add_open(place: int, words: String) -> void:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.y = ROW
 	panel.add_theme_stylebox_override("panel", _row_style(Color(1, 1, 1, 0.02), Color(Ui.IVORY, 0.08)))
 	rows.add_child(panel)
 	var line := Sheet.strip(panel)
 	_place_label(line, place, Color(Ui.IVORY, 0.35))
-	Sheet.ink(line, "Open", 17, Color(Ui.IVORY, 0.35), false)
+	Sheet.ink(line, words, 17, Color(Ui.IVORY, 0.35), false)
 
 func _place_label(line: Control, place: int, ink: Color) -> void:
 	var label := Sheet.ink(line, str(place), 22, ink, false)

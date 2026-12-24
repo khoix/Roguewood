@@ -54,8 +54,8 @@ location /api/scores {
 - **The score file must outlive a deployment.** Keep it outside the export and the checkout. Stop the server before copying it for a backup.
 - **The proxy** must forward the `Host` header (a post from the game's own page is recognised by it) and must not cache `/api/scores`.
 - **Thirty posts a minute** are allowed for each address that connects, refused ones included. Behind a proxy every player shares that allowance, so limit each player at the proxy too if the game gets busy.
-- **GitHub Pages cannot run it.** The preview there has run codes and Try Seed and never asks for a board. Any other page can name a server in `window.rwScoresURL` before the game starts (with `--origin` here). A native build takes `-- --score-url=http://127.0.0.1:8080/api/scores`.
-- **Without it** the game plays as before: Top 10 says that the board is out of reach, and the codes still work.
+- **GitHub Pages cannot run it.** The preview there has the menu's Try Seed, no Top 10 tab, and never asks for a board. Any other page can name a server in `window.rwScoresURL` before the game starts (with `--origin` here). A native build takes `-- --score-url=http://127.0.0.1:8080/api/scores`.
+- **Without it** the game plays as before: Top 10 says that the board is out of reach, and Try Seed still works.
 
 ## What it accepts
 

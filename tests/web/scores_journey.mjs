@@ -1,8 +1,9 @@
 // JW02 (W20-17): the Top 10 and run codes in a real browser, on the Web export that JW01
 // has just played (python3 tools/qa.py web). server/serve.mjs serves the game and a
-// private board, as the production host does: the board, Copy Code and Paste Code through
-// the browser's clipboard, a refused clipboard's text prompt, and Try Seed. Then the same
-// build under a github.io name, as the GitHub preview: run codes, and no board asked for.
+// private board, as the production host does: the board, Copy Code and the menu's Try Seed
+// through the browser's clipboard, a refused clipboard's older way and text prompt, and a
+// run from the board. Then the same build under a github.io name, as the GitHub preview:
+// Try Seed, no Top 10 tab and no board asked for.
 // Usage: node tests/web/scores_journey.mjs <build dir> <artifact dir>
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
@@ -70,7 +71,6 @@ async function play(origin, setUp = () => {}) {
   await game.until(s => s.title.visible, "the title");
   await game.tap(game.state.title.at);
   await game.until(s => s.screen === "menu" && s.menu.visible && !s.title.visible, "the Clubhouse");
-  assert.equal(game.state.top10.entry.visible, true);
   return game;
 }
 
@@ -86,31 +86,39 @@ try {
 
   await game.context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: local });
   await game.tap(game.state.top10.copy.at);
-  await game.until(s => s.top10.note === "Code copied.", "Copy Code");
+  await game.until(s => s.top10.copy.text === "Copied", "Copy Code");
   assert.equal(await game.page.evaluate(() => navigator.clipboard.readText()), LEADER);
-  await game.page.evaluate(text => navigator.clipboard.writeText(text), "  " + FRIEND.toLowerCase() + "\n");
-  await game.tap(game.state.top10.paste.at);
-  await game.until(s => s.top10.code === FRIEND, "Paste Code");
 
-  // With the menu open over the page, a tap where its buttons are is the menu's.
+  // With the menu or its Try Seed open over the page, a tap where Copy Code is is not the page's.
   const listening = () => game.page.evaluate(() => [window.rwClip.copyAt.length, window.rwClip.pasteAt.length]);
-  assert.deepEqual(await listening(), [4, 4]);
+  assert.deepEqual(await listening(), [4, 0]);
   await game.tap(game.state.menu.at);
-  await game.until(s => s.data.settings.visible, "the menu over the page");
+  await game.until(s => s.try_seed.entry.visible, "the menu over the page");
   assert.deepEqual(await listening(), [0, 0]);
-  await game.tap([195, 838]);
-  await game.until(s => !s.data.settings.visible, "the menu is closed");
-  assert.deepEqual(await listening(), [4, 4]);
+  await game.tap(game.state.try_seed.entry.at);
+  await game.until(s => s.try_seed.open && s.try_seed.paste.visible, "Try Seed");
+  assert.deepEqual(await listening(), [0, 4]);
+  await game.page.evaluate(text => navigator.clipboard.writeText(text), "  " + FRIEND.toLowerCase() + "\n");
+  await game.page.waitForTimeout(2200); // a second press within 2 s of a tap is the same one
+  await game.tap(game.state.try_seed.paste.at);
+  await game.until(s => s.try_seed.code === FRIEND, "Paste Code");
 
   // A browser that refuses the clipboard asks in its own prompt.
   await game.context.clearPermissions();
-  await game.page.evaluate(() => { navigator.clipboard.readText = () => Promise.reject(new Error("refused")); });
+  await game.page.evaluate(() => { navigator.clipboard.readText = navigator.clipboard.writeText = () => Promise.reject(new Error("refused")); });
   let prompts = 0;
   game.page.on("dialog", dialog => { prompts++; dialog.accept(LEADER); });
-  await game.page.waitForTimeout(2200); // a second press within 2 s of a tap is the same one
-  await game.tap(game.state.top10.paste.at);
-  await game.until(s => s.top10.code === LEADER, "a refused paste, typed in the browser's prompt");
+  await game.page.waitForTimeout(2200);
+  await game.tap(game.state.try_seed.paste.at);
+  await game.until(s => s.try_seed.code === LEADER, "a refused paste, typed in the browser's prompt");
   assert.equal(prompts, 1);
+  await game.tap(game.state.try_seed.back.at);
+  await game.until(s => !s.try_seed.open && s.try_seed.entry.visible, "back at the menu");
+  await game.tap([195, 838]);
+  await game.until(s => !s.try_seed.entry.visible && s.top10.open && s.top10.code === LEADER, "the menu is closed, the run still chosen");
+  assert.deepEqual(await listening(), [4, 0]);
+  await game.tap(game.state.top10.copy.at);
+  await game.until(s => s.top10.copy.text === "Copied", "a refused copy, done the older way");
 
   // Browser QA cannot post, so the page itself does: the server knows its own game's page.
   assert.equal(await game.page.evaluate(`(${send})("/api/scores/world", { initials: "ZOE", trace: "1234567890908070605040302010000" })`), 200);
@@ -134,16 +142,15 @@ try {
 
   // An older browser there: no clipboard API at all.
   const preview = await play(pages, () => Object.defineProperty(Navigator.prototype, "clipboard", { value: undefined }));
-  assert.equal(preview.state.top10.entry.text, "Run Codes");
+  assert.equal(preview.state.top10, undefined);
   preview.page.on("dialog", dialog => dialog.accept(FRIEND));
-  await preview.tap(preview.state.top10.entry.at);
-  await preview.until(s => s.top10.open && !s.top10.world.visible, "run codes without a board");
-  await preview.tap(preview.state.top10.paste.at);
-  await preview.until(s => s.top10.code === FRIEND, "a code without the clipboard API");
-  await preview.page.waitForTimeout(2200);
-  await preview.tap(preview.state.top10.copy.at);
-  await preview.until(s => s.top10.note === "Code copied.", "copied the older way");
-  await preview.page.screenshot({ path: path.join(out, "run_codes.png") });
+  await preview.tap(preview.state.menu.at);
+  await preview.until(s => s.try_seed.entry.visible, "the menu, with no Top 10 tab behind it");
+  await preview.tap(preview.state.try_seed.entry.at);
+  await preview.until(s => s.try_seed.open && s.try_seed.paste.visible, "Try Seed without a board");
+  await preview.tap(preview.state.try_seed.paste.at);
+  await preview.until(s => s.try_seed.code === FRIEND, "a code without the clipboard API");
+  await preview.page.screenshot({ path: path.join(out, "try_seed_prompt.png") });
   assert.deepEqual(preview.asked, []);
   assert.deepEqual([...game.errors, ...preview.errors], []);
   failed = false;
