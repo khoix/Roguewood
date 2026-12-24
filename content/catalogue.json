@@ -12482,7 +12482,7 @@
       "assets": {
         "icon": "res://assets/items/d01/icon.ball.ghost.tres",
         "card": "res://assets/items/d01/card.ball.ghost.tres",
-        "in_play": "res://assets/items/d01/in_play.ball.ghost.tscn",
+        "in_play": "res://assets/items/spectral/in_play.ball.ghost.tres",
         "rarity_treatment": "res://assets/items/d01/rarity_treatment.ball.ghost.tres",
         "activation": "res://assets/items/spectral/activation.ball.ghost.tres",
         "sound": "res://assets/audio/sound.ball.ghost.wav",
@@ -13005,7 +13005,7 @@
       "assets": {
         "icon": "res://assets/items/d01/icon.ball.splitter.tres",
         "card": "res://assets/items/d01/card.ball.splitter.tres",
-        "in_play": "res://assets/items/d01/in_play.ball.splitter.tscn",
+        "in_play": "res://assets/items/foundry/in_play.ball.splitter.tres",
         "rarity_treatment": "res://assets/items/d01/rarity_treatment.ball.splitter.tres",
         "activation": "res://assets/items/foundry/activation.ball.splitter.tres",
         "sound": "res://assets/audio/sound.ball.splitter.wav",
@@ -13112,7 +13112,7 @@
       "assets": {
         "icon": "res://assets/items/d01/icon.ball.spark.tres",
         "card": "res://assets/items/d01/card.ball.spark.tres",
-        "in_play": "res://assets/items/d01/in_play.ball.spark.tscn",
+        "in_play": "res://assets/items/foundry/in_play.ball.spark.tres",
         "rarity_treatment": "res://assets/items/d01/rarity_treatment.ball.spark.tres",
         "activation": "res://assets/items/foundry/activation.ball.spark.tres",
         "sound": "res://assets/audio/sound.ball.spark.wav",

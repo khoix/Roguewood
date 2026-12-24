@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 // W19-11 (E22-L05): Spectral's in-play looks, drawn from the Nano item art. Only the
 // surface changes; object coordinates turn with the body. Pins stand 0 to 0.38 m.
-uniform int identity = 0; // 0 Frost Pin, 1 Phantom Pin, 2 Bell Pin, 3 Revenant Ball, 4 Spectre Ball, 5 Wraith Ball (W19-13)
+uniform int identity = 0; // 0 Frost Pin, 1 Phantom Pin, 2 Bell Pin, 3 Revenant Ball, 4 Spectre Ball, 5 Wraith Ball (W19-13), 6 Ghost Ball
 varying vec3 local;
 void vertex() { local = VERTEX; }
 float band(float y, float a, float b) { return step(a,y) * (1.0-step(b,y)); }
@@ -58,6 +58,24 @@ void fragment() {
 			float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 			color = mix(color, vec3(0.86,0.94,1.0), rim * 0.8);
 			glow = vec3(0.55,0.68,0.9) * rim * 0.35;
+		} else if (identity == 6) { // Ghost: grey mist in a dither, cream ribbons edged in brass, dark hollows between them
+			vec3 axis = normalize(vec3(0.45, 0.80, 0.25));
+			vec3 side = normalize(cross(axis, vec3(0.0, 0.0, 1.0)));
+			float turn = atan(dot(n, cross(axis, side)), dot(n, side));
+			float height = asin(clamp(dot(n, axis), -1.0, 1.0));
+			float mist = sin(n.x * 5.0 + 2.0 * sin(n.y * 4.0 + n.z * 3.0));
+			float checker = mod(floor(p.x / 0.0045) + floor(p.y / 0.0045) + floor(p.z / 0.0045), 2.0);
+			color = mix(vec3(0.60,0.64,0.62), vec3(0.80,0.79,0.72), smoothstep(-0.7, 0.7, mist + (checker - 0.5) * 0.9));
+			rough = 0.25;
+			float upper = 0.50 + 0.30 * sin(turn * 2.0);
+			float lower = -0.42 + 0.30 * sin(turn * 2.0 + 2.4);
+			float gap = upper - lower; // a hollow narrows to a point where the ribbons near each other
+			float hollow = min(gap * 0.5, (gap - 0.72) * 1.2) - abs(height - (upper + lower) * 0.5);
+			if (hollow > 0.0) { color = vec3(0.56,0.36,0.13); metal = 0.45; }
+			if (hollow > 0.045) { color = mix(vec3(0.10,0.19,0.21), vec3(0.24,0.36,0.37), smoothstep(-0.8, 0.8, mist)); metal = 0.05; rough = 0.12; }
+			float ribbon = min(abs(height - upper), abs(height - lower));
+			if (ribbon < 0.165) { color = vec3(0.56,0.36,0.13); metal = 0.45; }
+			if (ribbon < 0.125) { color = vec3(0.95,0.90,0.78) * (0.95 + grain * 0.06); metal = 0.05; rough = 0.3; }
 		} else { // Spectre: frosted pale teal, a white swirl inside, a tarnished-silver band
 			color = mix(teal, vec3(0.70,0.92,0.90), grain * 0.3);
 			rough = 0.15;

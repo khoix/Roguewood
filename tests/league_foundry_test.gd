@@ -163,7 +163,7 @@ static func _art(items: Dictionary, failures: Array[String]) -> void:
 		var a: Dictionary = items[kit].assets
 		_expect(items[kit].completeness.artwork and ["icon", "card", "rarity_treatment", "reduced_motion"].all(func(s): return ResourceLoader.exists(a[s]))
 			and (load(a.card) as AtlasTexture).atlas.resource_path == "res://assets/items/kits/%s.png" % kit, "%s: its Nano art resolves (G8)" % kit, failures)
-	for look in [["pin.tempered", 0], ["pin.detonator", 1], ["pin.boiler", 2], ["pin.crucible", 3], ["ball.counterweight", 4], ["ball.wrecking", 5], ["ball.cannonball", 6]]:
+	for look in [["pin.tempered", 0], ["pin.detonator", 1], ["pin.boiler", 2], ["pin.crucible", 3], ["ball.counterweight", 4], ["ball.wrecking", 5], ["ball.cannonball", 6], ["ball.spark", 7], ["ball.splitter", 8]]:
 		var material: Material = load(items[look[0]].assets.in_play) if ResourceLoader.exists(items[look[0]].assets.in_play) else null
 		_expect(material is ShaderMaterial and int(material.get_shader_parameter("identity")) == look[1] and not "TIME" in material.shader.code, "%s's in-play look is its own, and static" % look[0], failures)
 	var brand: PackedScene = load(items["ball_mod.hot_iron"].assets.in_play) if ResourceLoader.exists(items["ball_mod.hot_iron"].assets.in_play) else null

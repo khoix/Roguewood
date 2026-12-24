@@ -108,7 +108,7 @@ func _in_play() -> void:
 		lab._camera.transform = camera
 	# Each ball arms from the hand (its card's own button), as a player arms it, and the
 	# aim ball takes its in-play look. Fixture (logged): the deck is that one ball card.
-	for ball_id in ["ball.revenant", "ball.spectre", "ball.wraith"]:
+	for ball_id in ["ball.revenant", "ball.spectre", "ball.wraith", "ball.ghost"]:
 		for key in lab.run.cards.keys(): lab.run.cards.erase(key)
 		_check(lab.run.place(ball_id, 0, "card:new").is_empty(), "spectral: a %s card joins the deck" % ball_id)
 		var uid: String = lab.run.cards.keys()[0]
