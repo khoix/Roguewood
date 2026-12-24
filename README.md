@@ -1,100 +1,126 @@
-# Roguewood
+<p align="center"><img src="assets/brand/logo.png" alt="Roguewood" width="640"></p>
 
-A mobile-first, single-player bowling roguelike. You spin and flick a ball down a surreal pixel-art lane and knock over a rack you have customised. Then ball effects, pin effects and collectible Charms turn a small bowling result into an enormous score.
+A mobile-first, single-player bowling roguelike in pixel art. You circle and flick a ball down a lane with real physics, at a rack of pins you have customized. Ball effects, pin effects and collectible Charms then turn a small bowling result into an enormous score.
 
-The core promise: **build a scoring engine that changes how you want to bowl.** Sometimes a strike is best; sometimes leaving one valuable pin standing is better.
+The core promise: **build a scoring engine that changes how you want to bowl.** Sometimes a strike is best. Sometimes leaving one valuable pin standing is better.
 
-> **Status: in development.** The game is not released or feature-complete, and nothing has been tested on a physical phone yet. Per-milestone status, evidence and open gates are in [docs/AI-HANDOFF.md](docs/AI-HANDOFF.md).
+> **Status: in development.** Six Leagues, the Endless Tour and three kinds of puzzle are playable from start to finish. A seventh League is planned. The Web build has been played on a phone, but there are no native iOS, Android or Windows builds yet, and balance is still being tuned.
 
-## What is playable today
+## The game
 
-- **The throw:** hold the ball, drag to line up, circle to add spin, and flick to throw. The lane uses deterministic Jolt physics with curved rolls, a target ring and accuracy grades. Mouse, keyboard and an assist mode also work.
-- **Scoring:** each frame scores as Value × Mult and plays back as a step-by-step calculation, so every effect explains itself.
-- **A run:** the House League has two Divisions of opener, feature and boss matches against named rivals (The Surveyor and The Custodian). Between matches you visit a seeded Pro Shop for Charms, balls, pins and modifications, and draw equipment from a deck. A provisional eight-Division **House Campaign** with an endless mode is also available.
-- **Saves:** the game saves at every committed step. You can resume mid-throw or mid-shop, and it recovers from corrupt saves.
-- **Career and Clubhouse:** unlocks, first clears, titles, mastery goals, records and the collection binder carry over between attempts. Practice attempts grant no unlocks.
-- **Content so far:** the first production batches of balls, pins, Charms, boss rules and a starting kit are playable, with final pixel art and effects arriving in batches. The full release targets 270 definitions (§15 of the [design plan](Roguewood-Game-Plan.md)), and the checkpoint keeps the current counts.
+- **The throw:** hold the ball, drag to line up, circle to add spin, and flick to throw. Rolls run on deterministic Jolt physics, with hooks, oil patterns and a target ring that grades your accuracy. Mouse and keyboard also work, and Assist Controls replace the gestures.
+- **The score:** each frame scores as Value × Mult and plays back step by step, so every effect explains itself.
+- **The run:** a League has eight Divisions. Each is an opener, a feature and a boss match, and Division 8 ends in the Championship. Miss a target and the run is over. At the features of Divisions 3 and 6 you choose between the Safe Lane and High Stakes, a harder target that pays more.
+- **The Pro Shop:** between matches, spend your winnings on Charms, balls, pins, modifications, tactical cards and shop upgrades. Your rack, your deck and the order of your Charms all matter.
+- **The collection:** 230 items (24 balls, 32 pins, 101 Charms, 32 modifications, 25 tactical cards and 16 shop upgrades) and 12 starting kits, two for each League.
+- **The Clubhouse:** pick a League, browse the Binder, see your trophies, follow goals and read the Top 10. Titles, first clears and goals unlock new items and kits for later runs.
+- **Saves:** the game saves at every step, so you can leave mid-match or mid-shop and carry on later. Player data can be exported to a file and imported elsewhere.
 
-## Tech stack
+### Leagues
 
-- [Godot 4.5.2](https://godotengine.org/download/archive/4.5.2-stable/) (standard, not .NET), GDScript, Compatibility renderer, Jolt physics.
-- Python 3.10+ for the QA tooling (standard library only).
-- Targets: iOS 16+ (primary), Android 10+, Windows 11. Linux x86-64 is used for development and CI. See [ADR 001](docs/decisions/001-foundation.md).
+| League | Opens with | What it tests | Rivals (champion in bold) |
+|---|---|---|---|
+| House | Open from the start | Clean, honest bowling | The Surveyor, **The Custodian**, The Proprietor, Old Lou |
+| Neon | Open from the start | Curves and precision on changing lanes | Slick, Laser Lena, **DJ Flicker** |
+| Salvage | Open from the start | A build that works when support is taken away | Miser Moll, Grimewell, **Scrapjack** |
+| Royal | One title, or Division 8 reached in two Leagues | Meeting strict standards | Lord Tally, The Herald, **The Duchess** |
+| Spectral | Two titles | Phasing, echoes and retriggers | The Hush, **The Winter Widow**, Wisp |
+| Foundry | Three titles | Heavy, fragile and explosive pins | Gauge, **Iron Mae**, Glassjaw, Foreman Kole |
+| Nature | Four titles | *Coming soon* | |
+
+Each rival brings a rule that bends the match, and each League has its own items, lanes, look and music.
+
+### Endless Tour
+
+Reach Division 8 in any League, or win a title, to join the Tour. It travels through the Leagues you have opened, three matches to a leg, with harder targets and stranger rules the further you go. Pick a route before each leg. The Tour ends at the first target you miss.
+
+### Puzzle Challenge
+
+- **Last Man Standing:** ten puzzles, one for each pin spot. Knock down everything except the Anchor.
+- **Pattern Recognition:** twenty puzzles. Build your own rack, then leave the pins standing in a given shape.
+- **Around The World:** leave 1 to 9 pins, strike for 10, convert the spares for 11 to 19, strike for 20, then strike twice for the bulls. The fewest throws wins, and 31 is perfect.
+
+### Run codes and the Top 10
+
+A League run can be shared as a short code. Enter one under **Try Seed** in the Clubhouse menu to start from the same cards and shops. The Top 10 boards for League runs, the Endless Tour and Around The World need the small score server in [server/](server/README.md). Without it, everything else still works.
 
 ## Getting started
 
-1. Install the Godot **4.5.2 standard** editor and its matching export templates. `godot --version` should begin `4.5.2.stable.`
-2. If the executable is not on `PATH` as `godot` or `godot4`, set `GODOT_BIN` to its path.
-3. From the repository root:
+You need the [Godot 4.5.2](https://godotengine.org/download/archive/4.5.2-stable/) **standard** editor (not .NET) and Python 3.10 or newer. The Web build and the score server's tests also need Node 22.13 or newer.
 
-```sh
-python3 tools/qa.py doctor   # checks the engine, Python and project
-python3 tools/qa.py import   # imports assets
-```
+1. Check that `godot --version` begins with `4.5.2.stable.` If the executable is not on your `PATH` as `godot` or `godot4`, set `GODOT_BIN` to its path.
+2. From the repository root:
 
-4. Open `project.godot` in the editor and press **F5**, or run `"$GODOT_BIN" --path .` from the command line.
+   ```sh
+   python3 tools/qa.py doctor   # checks the engine, Python and project
+   python3 tools/qa.py import   # imports assets
+   ```
 
-The menu is the Clubhouse. Choose a League and press **Enter**. **Options** holds handedness, sensitivity, reduced motion, larger targets, the assist controls and Practice mode.
+3. Open `project.godot` in the editor and press **F5**, or run `"$GODOT_BIN" --path .`
 
-Useful launch flags (after `--`): `--content=lab` loads the test fixtures, and `--content=campaign` starts the eight-Division campaign.
+New to the game? Open the Clubhouse menu and choose **How to Play** for a guided tutorial and a practice lane. **Game Settings → Throw Settings** holds sensitivity, Reduced Motion, Reduced Flash, Larger Touch Targets and Assist Controls.
 
-### Challenges
+To build the Web version, install Godot's 4.5.2 export templates and Playwright, then run `python3 tools/qa.py web`. It exports to `build/web/` and plays the result in a headless browser. [server/README.md](server/README.md) explains how to serve it.
 
-On the Clubhouse's **Lanes** tab, turn one card left from House to find **Endless Tour** or two cards left to find **Puzzle Challenge**. Reach Division 8 in any League or win a League title to unlock **Join Tour** and choose an unlocked kit.
+## Tech stack
 
-In **Puzzle Challenge → Around The World**, leave 1 through 9 pins standing in order. There is no roll cap: keep rolling on the same rack until exactly that many stand. Knock down too many and the rack resets. Strike for 10. For 11 through 19, leave 9 down to 1 the same way, then pick up the spare with one roll; a miss re-racks. Strike for 20, then bowl two consecutive strikes to close the bulls. A miss on either bull resets only the pair. Every throw counts: fewest throws wins, with 31 for a perfect circuit. Progress saves after each throw. Open the hamburger menu to restart or switch puzzles.
+- Godot 4.5.2, GDScript, the Compatibility renderer and Jolt physics.
+- Python for the test and asset tools, and Node with SQLite for the score server.
+- The Web and Linux x86-64 builds are exported and tested in CI. iOS, Android and Windows are the intended native targets ([ADR 001](docs/decisions/001-foundation.md)).
 
 ## Testing
 
-Every check goes through one entry point, `tools/qa.py`:
+Every check goes through `tools/qa.py`:
 
 | Command | What it checks |
 |---|---|
-| `unit` | Rules, scoring, economy, saves, Career, catalogue and batch validation |
-| `content` | Catalogue, unlock graph and authored batches against their contracts |
-| `integration` | Contract-level rule integration |
-| `physics` | Fixture throws through real Jolt worlds; prints a repeatability digest |
-| `smoke` / `export` | Boots the project; builds and starts a Linux debug export |
-| `slice` | Seeded build-strategy simulation of the vertical slice |
-| `e2e --journey <ID>` | Native journeys that drive the real game with touch, mouse and keyboard |
+| `unit`, `content`, `integration` | Rules, scoring, economy, saves, unlocks, the catalogue and how they work together |
+| `physics` | Fixture throws through real Jolt worlds, with a repeatability digest |
+| `e2e --journey <ID>` | The real game, driven by touch, mouse and keyboard |
+| `balance` | Every League's targets and prices, against simulated novice, average and accurate players |
+| `web` | The Web export, played in headless Chromium |
+| `scores` | The score server and the Top 10 screens |
+| `smoke`, `export` | The project starts, and a Linux build exports and starts |
+| `batch <checks…>` | Several checks in parallel, such as `batch unit content J05 J06:rendered` |
+| `matrix` | CI's full list |
 
-Add `--rendered` to an `e2e` run to save screenshots; on Linux, run it under `xvfb-run -a`. Logs and captures go to the git-ignored `artifacts/` folder and are never committed. CI (`.github/workflows/bootstrap.yml`) runs the full set on every push and pull request and uploads the captures as an artifact.
-
-[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) describes each journey, its fixtures and its captures.
+Add `--rendered` to an `e2e` run to save screenshots. On Linux, run it under `xvfb-run -a`. Logs and captures go to the git-ignored `artifacts/` folder and are never committed. CI runs the full list on every push that changes more than documentation.
 
 ## Repository layout
 
 ```
 src/
-  rules/          pure frame scoring, inventory, shop, Divisions and Leagues
+  rules/          scoring, inventory, shop, Divisions, Leagues, Tour and puzzles
   simulation/     lane, ball and pin physics
-  input/          gesture capture and launch mapping
-  persistence/    attempt saves and the Career profile
-  career/         unlock graph
-  clubhouse/      Clubhouse screens and model
-  procedural/     seeded campaign generation
-  content/        authored-batch validation
-  contracts/      JSON schema and contract checks
-  presentation/   throw lab, HUD, score panel, art and effects
-  bootstrap/      application shell
-content/          catalogue, Leagues, kits, unlock registry, schemas, fixtures
+  input/          the held ball, throw mapping and target ring
+  persistence/    run saves, the Career and player data
+  career/         unlocks and kits
+  clubhouse/      Clubhouse screens
+  procedural/     seeded generation
+  presentation/   the lane, HUD, shop, art, effects and sound
+  platform/       graphics settings, Web support and the score client
+  content/        League and batch checks
+  contracts/      JSON schema checks
+  bootstrap/      application shell and title screen
+content/          catalogue, Leagues, puzzles, Endless Tour, unlocks and schemas
 assets/           pixel art, effects and audio
-tests/            unit suites and native E2E journeys
-tools/            qa.py, capture and authoring scripts
-docs/             plans, decisions, hand-offs, art briefs and playtests
+server/           the Top 10 score server
+tests/            unit suites and end-to-end journeys
+tools/            qa.py, balance simulations and asset scripts
+docs/             plans, decisions, hand-offs and art briefs
 ```
 
 ## Documentation
 
-- [Roguewood-Game-Plan.md](Roguewood-Game-Plan.md): the game design and build plan.
-- [docs/EXECUTION-PLAN.md](docs/EXECUTION-PLAN.md): milestones E01–E29.
-- [docs/AI-HANDOFF.md](docs/AI-HANDOFF.md): the current checkpoint, which is the source of truth for status.
-- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): setup, commands and journeys.
+- [Roguewood-Game-Plan.md](Roguewood-Game-Plan.md): the original game design.
+- [docs/ROADMAP.md](docs/ROADMAP.md): the plan to release.
+- [docs/AI-HANDOFF.md](docs/AI-HANDOFF.md): current status, wave by wave.
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): setup, commands and test journeys.
 - [docs/CONTRACTS.md](docs/CONTRACTS.md): data and rule contracts.
-- [docs/decisions/](docs/decisions/): architecture decision records (ADR 001–010).
+- [docs/LEAGUE-CHECKLIST.md](docs/LEAGUE-CHECKLIST.md): everything a new League needs.
+- [docs/decisions/](docs/decisions/): architecture decision records.
 - [docs/art/](docs/art/): the art bible, briefs and asset ledger.
-- [docs/handoffs/](docs/handoffs/): per-task implementation and verification records.
-- [docs/playtests/](docs/playtests/): device-trial and playtest protocols.
+- [docs/handoffs/](docs/handoffs/): what each change did and how it was checked.
 
 ## License
 
