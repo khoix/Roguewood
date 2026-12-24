@@ -48,15 +48,20 @@ static func _expect(condition: bool, label: String, failures: Array[String]) -> 
 	if not condition:
 		failures.append(label)
 
-## CLUB-OPENING (owner, 2026-12-24: "the very beginning of the clubhouse.MP3 is cut
-## off"): the track opens as the owner's file does, a breath and then the first note at
-## 0.055 s, and its loop comes round to that same note out of a quiet end.
-static func _clubhouse_opening(failures: Array[String]) -> void:
-	var stream: AudioStream = Soundtrack.stream("clubhouse")
-	var opening := _heard(stream, 0.0, 0.12)
-	_expect(_peak(opening, 0.0, 0.045) < 0.05 and _peak(opening, 0.055, 0.12) > 0.1, "the Clubhouse track starts with its own first note", failures)
-	var seam := _heard(stream, stream.get_length() - 0.02, 0.14)
-	_expect(_peak(seam, 0.0, 0.065) < 0.05 and _peak(seam, 0.075, 0.14) > 0.1, "the Clubhouse track loops from a quiet end to its first note", failures)
+## CLUB-OPENING and TRACK-OPENINGS (owner, 2026-12-24: "the very beginning of the
+## clubhouse.MP3 is cut off", then "Let's just fix Salvage, Puzzle, and Endless"): each
+## opens as the owner's file does, with its first note at the second given here, and its
+## loop comes round to that same note out of a quiet end.
+const FIRST_NOTES := {"clubhouse": 0.055, "league.salvage": 0.03, "puzzle": 0.03, "endless": 0.03}
+
+static func _whole_openings(failures: Array[String]) -> void:
+	for key in FIRST_NOTES:
+		var note: float = FIRST_NOTES[key]
+		var stream: AudioStream = Soundtrack.stream(key)
+		var opening := _heard(stream, 0.0, note + 0.08)
+		_expect(_peak(opening, 0.0, note - 0.01) < 0.05 and _peak(opening, note, note + 0.08) > 0.1, "%s starts with its own first note" % key, failures)
+		var seam := _heard(stream, stream.get_length() - 0.01, note + 0.09)
+		_expect(_peak(seam, 0.0, note) < 0.05 and _peak(seam, note + 0.01, note + 0.09) > 0.1, "%s loops from a quiet end to its first note" % key, failures)
 
 ## What a stream plays from a place on, for a number of seconds.
 static func _heard(stream: AudioStream, from: float, seconds: float) -> PackedVector2Array:
@@ -92,6 +97,6 @@ static func _theme(failures: Array[String]) -> void:
 			continue # UI-22: the owner's ceremony track is still to come; the ceremony plays without it
 		var stream: AudioStream = Soundtrack.stream(key)
 		_expect(stream is AudioStreamOggVorbis and stream.loop and stream.get_length() > 120.0, "%s is a looping track over two minutes" % key, failures)
-	_clubhouse_opening(failures)
+	_whole_openings(failures)
 	neon.free()
 	theme.free()

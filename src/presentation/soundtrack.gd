@@ -3,8 +3,9 @@ extends RefCounted
 ## Clubhouse, each League and the Championship. A track here takes precedence over a
 ## League theme's own loop (LeagueTheme falls back to its manifest's music). The
 ## files are trimmed before Suno's fade-out and crossfaded into their own start, so
-## each loops seamlessly (tools/author_soundtrack.py); the Clubhouse's keeps its whole
-## opening instead of the crossfade (CLUB-OPENING, 2026-12-24).
+## each loops seamlessly (tools/author_soundtrack.py); the Clubhouse's, Salvage's,
+## the puzzles' and the Endless Tour's keep their whole opening instead of the crossfade
+## (CLUB-OPENING and TRACK-OPENINGS, 2026-12-24).
 const TRACKS := {
 	"clubhouse": "res://assets/audio/music/clubhouse.ogg",
 	"league.house": "res://assets/audio/music/house.ogg",
@@ -43,8 +44,8 @@ const MUSIC_DB := -18.0
 ## the service worker keeps them. Each file's SHA-256, cut to 12, names its version, so
 ## a re-authored track is fetched again (league_house_test checks these against the files).
 const WEB_ONLY := ["league.house", "league.neon", "league.salvage", "league.royal", "league.spectral", "league.foundry", "league.nature", "puzzle", "endless", "championship", "awards"]
-const VERSIONS := {"league.house": "169634cd4255", "league.neon": "a21d85d50d44", "league.salvage": "141822848565",
-	"league.royal": "384926562e6f", "league.spectral": "19544b36a71e", "league.foundry": "b4e90704ee5e", "league.nature": "42ae5bf0ea52", "puzzle": "685da6f9b0d1", "endless": "c259cade436d", "championship": "5a00e81e4086", "awards": "6609304f04bd"}
+const VERSIONS := {"league.house": "169634cd4255", "league.neon": "a21d85d50d44", "league.salvage": "c505a03e2053",
+	"league.royal": "384926562e6f", "league.spectral": "19544b36a71e", "league.foundry": "b4e90704ee5e", "league.nature": "42ae5bf0ea52", "puzzle": "d5860b5b07ef", "endless": "139a1bfe4890", "championship": "5a00e81e4086", "awards": "6609304f04bd"}
 ## Tracks fetched this session (key -> AudioStreamOggVorbis).
 static var fetched := {}
 ## A test plays the Web build's case natively: WEB_ONLY tracks are not in the game.
