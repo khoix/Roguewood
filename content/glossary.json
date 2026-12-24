@@ -9,7 +9,7 @@
       "tab": "Run",
       "name": "The Run",
       "terms": [
-        {"id": "league", "term": "League", "text": "A themed set of eight Divisions, with its own lanes, rivals and items. Pick one on the League Board.",
+        {"id": "league", "term": "League", "text": "A themed set of eight Divisions, with its own lanes, rivals and items. Pick one on the Lanes tab.",
           "diagram": {"kind": "ladder", "steps": 8, "trophy": true}},
         {"id": "run", "term": "Run", "text": "One go at a League, from Division 1 until you win it or miss a target. Every run is shuffled afresh, so the Pro Shop differs each time.",
           "diagram": {"kind": "ladder", "steps": 8, "trophy": true, "progress": 3}},
@@ -121,7 +121,7 @@
           "diagram": {"kind": "cards", "icons": ["ball", "pin"], "tags": ["+ Mod", "+ Mod"]}},
         {"id": "upgrades", "term": "Upgrades", "text": "Pro Shop improvements kept for the whole run, such as an Extra Shelf of offers.",
           "diagram": {"kind": "cards", "icons": ["shop_upgrade"], "tags": ["Run"]}},
-        {"id": "kit", "term": "Kit", "text": "The pins, ball cards and money a run starts with. Choose one on the League Board. More unlock as you play.",
+        {"id": "kit", "term": "Kit", "text": "The pins, ball cards and money a run starts with. Choose one on the Lanes tab. More unlock as you play.",
           "diagram": {"kind": "cards", "icons": ["pin", "ball", "money"]}},
         {"id": "binder", "term": "Binder", "text": "Every item in the game, kept in the Clubhouse: What you have found, and how to unlock the rest.",
           "diagram": {"kind": "cards", "icons": ["ball", "charm", "pin", "consumable"], "grid": true}},

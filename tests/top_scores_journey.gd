@@ -110,7 +110,7 @@ func _saves() -> Array:
 func _open_tab() -> Control:
 	var club: Control = scene.clubhouse
 	var sheet: Control = club.scores_page
-	_check(club.tab_buttons.keys().slice(0, 2) == ["board", "scores"] and club.tab_buttons.scores.text == "Top 10", "right of Board (%s)" % club.tab_buttons.scores.text)
+	_check(club.tab_buttons.keys().slice(0, 2) == ["board", "scores"] and club.tab_buttons.board.text == "Lanes" and club.tab_buttons.scores.text == "Top 10", "right of Lanes (%s, %s)" % [club.tab_buttons.board.text, club.tab_buttons.scores.text])
 	_check(scene.club_menu_list.get_node_or_null("ClubScores") == null and not sheet.visible, "not in the menu, and it waits for its tab")
 	await _tap(club.tab_buttons.scores)
 	await _wait_for(func(): return sheet.is_visible_in_tree(), "the page opens")
@@ -138,7 +138,7 @@ func _open_try_seed() -> Control:
 
 func _leave_tab(sheet: Control) -> void:
 	await _tap(scene.clubhouse.tab_buttons.board)
-	_check(not sheet.visible and scene.enter.is_visible_in_tree(), "Board is the League Board again")
+	_check(not sheet.visible and scene.enter.is_visible_in_tree(), "Lanes is the League Board again")
 
 func _try_leader() -> void:
 	var before := _saves()

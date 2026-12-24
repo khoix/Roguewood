@@ -22,6 +22,7 @@ func _run() -> void:
 	await process_frame
 	await _wait_for(func(): return scene.screen == "menu" and (scene.enter.has_focus() or scene.continue_button.has_focus()), "menu focus")
 	_check(scene.clubhouse.visible and scene.clubhouse.current_tab == "board", "the Clubhouse opens on the League Board")
+	_check(scene.clubhouse.tab_buttons.board.text == "Lanes", "its tab is named Lanes (%s)" % scene.clubhouse.tab_buttons.board.text)
 	# The phone layout: the tabs on one row inside the screen, and the Career as tiles.
 	var tabs: Array = scene.clubhouse.tab_buttons.values()
 	_check(tabs.all(func(b): return is_equal_approx(b.global_position.y, tabs[0].global_position.y) and b.get_global_rect().end.x <= scene.clubhouse.size.x and b.size.y >= 52),

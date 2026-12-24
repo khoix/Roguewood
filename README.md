@@ -40,7 +40,7 @@ Useful launch flags (after `--`): `--content=lab` loads the test fixtures, and `
 
 ### Challenges
 
-On the League Board, turn one card left from House to find **Endless Tour** or two cards left to find **Puzzle Challenge**. Reach Division 8 in any League or win a League title to unlock **Join Tour** and choose an unlocked kit.
+On the Clubhouse's **Lanes** tab, turn one card left from House to find **Endless Tour** or two cards left to find **Puzzle Challenge**. Reach Division 8 in any League or win a League title to unlock **Join Tour** and choose an unlocked kit.
 
 In **Puzzle Challenge → Around The World**, leave 1 through 9 pins standing in order. There is no roll cap: keep rolling on the same rack until exactly that many stand. Knock down too many and the rack resets. Strike for 10. For 11 through 19, leave 9 down to 1 the same way, then pick up the spare with one roll; a miss re-racks. Strike for 20, then bowl two consecutive strikes to close the bulls. A miss on either bull resets only the pair. Every throw counts: fewest throws wins, with 31 for a perfect circuit. Progress saves after each throw. Open the hamburger menu to restart or switch puzzles.
 
