@@ -16,7 +16,7 @@ AGENTS.md, "Capitals rule". Two checks on the one rule file: `text_case_test` re
 ## Calls made
 - **A number's word is capitalized** ("2 Frames Left", "4-Pin"), but not a unit, "1 of 2", or money ("+$1 if standing").
 - **A semicolon's second half is a new sentence** ("Items pay no money this match. Match pay and interest still come.").
-- **Headings and buttons are in title case,** the owner's UI-13 note, which newer ones had lost ("Manage pins", "Routes taken", "The lane: House Oil", trophies and glossary words). The guard now fails on a button, or a label named as a title or heading, of up to five words that is not. Toggles, options and item cards are left alone.
+- **Headings and buttons are in title case,** the owner's UI-13 note, which newer ones had lost ("Manage pins", "Routes taken", "The lane: House Oil", trophies and glossary words). Both checks now fail on a button, or a label named as a title or heading, of up to five words that is not. Toggles, options and item cards are left alone.
 - **Developer text is left alone:** validation errors, batch design records, fixtures' notes, copied logs.
 
 ## Headers

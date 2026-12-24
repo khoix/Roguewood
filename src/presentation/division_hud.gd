@@ -1058,7 +1058,7 @@ func _show_breakdown(recap: Dictionary, trigger: Button) -> void:
 	page.add_child(columns)
 	var width := minf(BREAKDOWN_WIDTH, maxf(result.size.x - 48.0, 280.0))
 	var gains := _breakdown_column(columns, "GainsColumn", width)
-	_breakdown_section(gains, "Biggest gains")
+	_breakdown_section(gains, "Biggest Gains")
 	var list := PanelContainer.new()
 	list.name = "Gains"
 	list.add_theme_stylebox_override("panel", ScorePanel.inset_style(10.0))
@@ -1171,7 +1171,7 @@ func _gain_row(parent: Control, entry: Dictionary, rank: int, total: int) -> voi
 ## The frame where two Charms' order mattered most: each by slot with its Mult on a
 ## pill, then the frame as played and as swapped on brass plates.
 func _charm_order(column: VBoxContainer, order: Dictionary) -> void:
-	_breakdown_section(column, "Charm order")
+	_breakdown_section(column, "Charm Order")
 	var frame := ScorePanel._title_pill("FramePlaque", DARK, true)
 	(frame.get_theme_stylebox("panel") as StyleBoxFlat).set_corner_radius_all(4)
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

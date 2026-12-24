@@ -714,7 +714,7 @@ func _tactic_step() -> void:
 			values.append(true)
 		"second_roll": # E18-C32
 			text = "Second Audience: One and Done is lifted for this frame, so it gets its second roll."
-			labels.append("Take a second roll")
+			labels.append("Take a Second Roll")
 			values.append(true)
 		"decree": # E18-C32
 			_ask_pins("Royal Decree: Which pin's Value counts double this frame?", range(1, RunInventory.RACK_SIZE + 1), false,
@@ -734,7 +734,7 @@ func _tactic_step() -> void:
 			values.append(true)
 		"blowdown":
 			text = "Blowdown: Pressure Gauge is lifted for this frame, so it banks in full. It costs $%d now." % Tactics.BLOWDOWN_COST
-			labels.append("Blow down · $%d" % Tactics.BLOWDOWN_COST)
+			labels.append("Blow Down · $%d" % Tactics.BLOWDOWN_COST)
 			values.append(true)
 		"swap_charms": # E18-C38: two questions on the list sheet, a Charm each
 			var charm_label := func(slot): return "Charm %d: %s" % [slot, _names.get(run.charms[slot - 1].item_id, run.charms[slot - 1].item_id)]
@@ -2061,7 +2061,7 @@ func _queue_awards() -> void:
 		return
 	var league_name := String(content.get("name", "League"))
 	_pending_awards = {"awards": awards, "context": {"league_id": String(content.get("league_id", "")), "run": attempt,
-		"title": "Run %d · %s · %s" % [attempt, league_name, "Champion" if division.outcome == "won" else "Run complete"]}}
+		"title": "Run %d · %s · %s" % [attempt, league_name, "Champion" if division.outcome == "won" else "Run Complete"]}}
 	# UI-29 (owner, 2026-11-19): the award screen always ends in the Clubhouse, so a
 	# run with awards waiting offers one way on: Continue (to the awards, then the
 	# fade, then the Clubhouse). New Run and Retry start from the Clubhouse instead.

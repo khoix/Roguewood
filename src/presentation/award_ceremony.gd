@@ -343,7 +343,7 @@ func _intro() -> void:
 	step = "intro"
 	var big := _earned_something()
 	title.text = "AWARDS" if big else "PROGRESS"
-	subtitle.text = String(context.get("title", "Run complete"))
+	subtitle.text = String(context.get("title", "Run Complete"))
 	cue("whoosh")
 	if reduced_motion:
 		title.scale = Vector2.ONE

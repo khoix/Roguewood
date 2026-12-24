@@ -283,7 +283,7 @@ func _gauge() -> void:
 		print("J03C46 fixture: $%d held for Blowdown" % lab.run.money)
 	var blow := await _deal("consumable.blowdown")
 	var money: int = lab.run.money
-	await _confirm_tactic(blow, "Blowdown: Pressure Gauge is lifted for this frame, so it banks in full.", "Blow down · $2")
+	await _confirm_tactic(blow, "Blowdown: Pressure Gauge is lifted for this frame, so it banks in full.", "Blow Down · $2")
 	_check(lab.state == "aim" and lab.run.money == money - 2 and lab.run.ledger[-1].kind == "tactic" and lab.active_rules().is_empty(), "Blowdown is paid for and lifts the needle ($%d to $%d)" % [money, lab.run.money])
 	_check(lab.hud.badge.text.contains("Pressure Gauge lifted this frame"), "the badge says so: " + lab.hud.badge.text)
 	_check(lab.motion.tacticals.marker.text.contains("Blowdown · Pressure Gauge lifted · THIS FRAME ONLY"), "and the hand's marker: " + lab.motion.tacticals.marker.text)

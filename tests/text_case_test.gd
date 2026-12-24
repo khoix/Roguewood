@@ -18,6 +18,9 @@ const DEVELOPER_SOURCE := ["res://src/content/", "res://src/contracts/", "res://
 const NOT_SHOWN := ["errors.append(", "push_error(", "push_warning(", "JavaScriptBridge", "window.", "# text-case: not shown"]
 ## A drawn text is no node, so the guard cannot see it.
 const DRAWN := ["draw_string(", "draw_multiline_string(", "_text(font", "_bracket(", "_line(area", "caption =", "caption=", "notes :="]
+## Lines that put words on a button or in a heading: title case (UI-13). A button can come
+## and go between two of the guard's looks, so the source is read for them too.
+const TITLED := ["button.text = ", "reroll.text = ", "title.text = ", "heading.text = ", "labels.append(", "_section(", "tally(", "board.action("]
 ## What stands before a string that is a key, a colour or a path, not a text.
 const KEYS := ["get(", "has(", "Color(", "load(", "[", "== ", "!= "]
 
@@ -81,6 +84,7 @@ static func _source(path: String, failures: Array[String]) -> int:
 		number += 1
 		if line.strip_edges().begins_with("#") or NOT_SHOWN.any(func(mark): return line.contains(mark)): continue
 		var drawn := DRAWN.any(func(call): return line.contains(call))
+		var titled := TITLED.any(func(call): return line.contains(call))
 		for found in literal.search_all(line):
 			if line.substr(0, found.get_start()).contains(" # "): break
 			var text := found.get_string(1).replace("\\n", "\n")
@@ -91,6 +95,8 @@ static func _source(path: String, failures: Array[String]) -> int:
 			if bad.is_empty() and not text.begins_with(" ") and counted.search(text) != null: bad = TextCase.offending_part(text.replace("%d", "1").get_slice("\n", 0))
 			if bad.is_empty() and drawn and not key and text.length() > 1: bad = TextCase.offending_part(text)
 			_expect(bad.is_empty(), "%s:%d: \"%s\" starts lowercase" % [path, number, bad], failures)
+			var lapse := TextCase.untitled(text) if titled and not key else ""
+			_expect(lapse.is_empty(), "%s:%d: \"%s\" is a button or heading, not in title case" % [path, number, lapse], failures)
 	return count
 
 static func _files(folder: String, ending: String) -> Array:
