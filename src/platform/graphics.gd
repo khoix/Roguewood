@@ -507,7 +507,7 @@ func _process(delta: float) -> void:
 	_last_usec = now
 	_added = 0
 	if readout != null and Engine.get_process_frames() % 15 == 0:
-		readout.text = "%d fps · %d long · %.0f MB" % [Engine.get_frames_per_second(), long_frames, _vram()]
+		readout.text = "%d fps · %d Long · %.0f MB" % [Engine.get_frames_per_second(), long_frames, _vram()]
 	if _log_dirty and Time.get_ticks_msec() / 1000.0 - _log_saved_at >= 2.0: _save_log()
 	if OS.has_feature("web") and Engine.get_process_frames() % 60 == 0:
 		JavaScriptBridge.eval("try{localStorage.setItem('rw.where', %s)}catch(e){}" % JSON.stringify(where()), true)
@@ -580,7 +580,7 @@ func _read_context_loss() -> void:
 	var lost = JavaScriptBridge.eval("(function(){try{var t=localStorage.getItem('rw.contextLost');localStorage.removeItem('rw.contextLost');return t||'';}catch(e){return '';}})()", true)
 	if typeof(lost) != TYPE_STRING or lost.is_empty(): return
 	var at = JavaScriptBridge.eval("(function(){try{return localStorage.getItem('rw.where')||'';}catch(e){return '';}})()", true)
-	log_entries.append({"at": lost, "ms": 0, "where": String(at) if at != null else "", "vram": 0.0, "added": 0, "what": "WebGL context lost; the page reloaded"})
+	log_entries.append({"at": lost, "ms": 0, "where": String(at) if at != null else "", "vram": 0.0, "added": 0, "what": "WebGL context lost. The page reloaded"})
 	while log_entries.size() > LOG_SIZE: log_entries.pop_front()
 	_save_log()
 
@@ -588,16 +588,16 @@ func log_text() -> String:
 	var lines: Array = ["Roguewood performance log · %s · density %.1f · resolution %s · textures %s" % [OS.get_name(), density(), level("resolution"), level("textures")]]
 	for e in log_entries:
 		var timing := ("%d ms" % e.ms) if int(e.ms) > 0 else "—"
-		if int(e.get("count", 1)) > 1: timing = "%d frames to %s, longest %d ms" % [int(e.count), String(e.get("until", "")).get_slice(" ", 1), int(e.ms)]
+		if int(e.get("count", 1)) > 1: timing = "%d frames to %s, longest %d ms" % [int(e.count), String(e.get("until", "")).get_slice(" ", 1), int(e.ms)] # text-case: not shown (the copied log)
 		var cost := ""
 		if e.has("script") and int(e.ms) > 0:
 			cost = "  script %.0f ms · render %.0f ms" % [float(e.script), float(e.get("render", 0.0))]
 			if e.has("physics"): cost += " · physics %.0f ms · lane render %.0f ms" % [float(e.physics), float(e.get("lane", 0.0))]
-			cost += " · %d draws" % int(e.get("draws", 0))
+			cost += " · %d draws" % int(e.get("draws", 0)) # text-case: not shown (the copied log)
 			if e.has("tex"): cost += " · tex %.0f MB" % float(e.tex)
 			if not e.get("steps", []).is_empty(): cost += " · " + ", ".join(e.steps)
 		elif e.has("cpu") and int(e.ms) > 0: # a log saved before PERF-3
-			cost = "  cpu %.0f ms · %d draws" % [float(e.cpu), int(e.get("draws", 0))]
+			cost = "  cpu %.0f ms · %d draws" % [float(e.cpu), int(e.get("draws", 0))] # text-case: not shown (the copied log)
 		lines.append("%s  %s  %s  %.0f MB%s%s" % [e.at, timing, e.where, float(e.vram), cost, ("  " + String(e.what)) if e.has("what") else ""])
 	if log_entries.is_empty(): lines.append("No long frames recorded.")
 	return "\n".join(lines)
@@ -672,13 +672,13 @@ func _build_page() -> void:
 	title.add_theme_font_size_override("font_size", 30)
 	box.add_child(title)
 	resolution_choice = _choice(box, "Resolution", "GraphicsResolution", "resolution", {
-		"low": "Low: at most 2× the screen's pixel density. Lighter on a phone's GPU.",
-		"normal": "Normal: the screen's own pixel density.",
-		"high": "High: the screen's density, with smoothed edges on the lane (2× anti-aliasing). Heaviest."})
+		"low": "Low: At most 2× the screen's pixel density. Lighter on a phone's GPU.",
+		"normal": "Normal: The screen's own pixel density.",
+		"high": "High: The screen's density, with smoothed edges on the lane (2× anti-aliasing). Heaviest."})
 	texture_choice = _choice(box, "Texture Detail", "GraphicsTextures", "textures", {
-		"low": "Low: large art drawn from a smaller copy (512 px). Uses much less GPU memory.",
-		"normal": "Normal: the art as made.",
-		"high": "High: large art smoothed when shown small (mipmaps). Uses more GPU memory."})
+		"low": "Low: Large art drawn from a smaller copy (512 px). Uses much less GPU memory.",
+		"normal": "Normal: The art as made.",
+		"high": "High: Large art smoothed when shown small (mipmaps). Uses more GPU memory."})
 	log_toggle = CheckButton.new()
 	log_toggle.name = "GraphicsPerfLog"
 	log_toggle.text = "Performance Log"

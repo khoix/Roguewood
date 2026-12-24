@@ -189,7 +189,7 @@ static func _toppled(failures: Array[String]) -> void:
 	_expect(result.ok and result.pin_value == 100.0 and result.score == 400, "a strike with two direct pins: 40 + 2 × 10 + 8 × 5 = 100 × 4 = 400 (%s)" % str(result.get("pin_value", result.get("errors"))), failures)
 	var toppled: Array = result.events.filter(func(e): return e.has("toppled_from"))
 	_expect(toppled.size() == 8 and toppled.all(func(e): return float(e.toppled_from) == 10.0 and float(e.amount) == 5.0 and int(e.toppled_share) == 50), "each toppled pin keeps half, the 10 kept as toppled_from", failures)
-	_expect(_texts(result, frame).filter(func(t): return t.ends_with("(toppled by another pin: half of 10, rounded down)")).size() == 8, "the log says each toppled pin's share", failures)
+	_expect(_texts(result, frame).filter(func(t): return t.ends_with("(toppled by another pin: Half of 10, rounded down)")).size() == 8, "the log says each toppled pin's share", failures)
 	var sealed := Rules.resolve(_frame([_roll(1, ALL, [1, 3], half)], _pins(), [], [BLAST]))
 	var both: Array = sealed.events.filter(func(e): return e.has("blocked_from")) if sealed.ok else []
 	_expect(sealed.ok and sealed.pin_value == 60.0 and both.size() == 8 and both.all(func(e): return float(e.toppled_from) == 10.0 and float(e.blocked_from) == 5.0 and float(e.amount) == 0.0),
@@ -521,7 +521,7 @@ static func _text(catalogue: Dictionary, failures: Array[String]) -> void:
 		"pin.test_tempered": "+25 Value when down · It never cracks",
 		"pin.test_boiler": "Stores +8 Value each frame it stands, lost at the match's end · Adds the Value it stored when down",
 		"pin_mod.test_hairline": "+25 Value when down · When down, a 33% chance to crack into Wood and lose its modification",
-		"pin_mod.test_rivet": "Riveted to a neighbour you choose: when either falls, the other falls at the frame's end",
+		"pin_mod.test_rivet": "Riveted to a neighbour you choose: When either falls, the other falls at the frame's end",
 		"ball_mod.test_hot_iron": "+2 Mult per roll in a row with it (not overheated) · Roll 4 in a row with it overheats, and the count starts again",
 		"charm.test_clean_hit": "+3 Mult (every pin fell to the ball itself)",
 		"charm.test_safety_valve": "Once a match, a frame that would bank under a fifth of the target banks a fifth · −1 Mult, never below 1",

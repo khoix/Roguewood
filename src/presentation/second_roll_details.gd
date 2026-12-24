@@ -69,7 +69,7 @@ func _ready() -> void:
 	# Wrapped captions settle over a frame or two: follow them.
 	content.minimum_size_changed.connect(func(): if visible: _fit.call_deferred())
 	close_button = Button.new()
-	close_button.text = "Back to the lane"
+	close_button.text = "Back to the Lane"
 	close_button.custom_minimum_size.y = 56
 	close_button.pressed.connect(hide)
 	box.add_child(close_button)
@@ -197,7 +197,7 @@ func _rack(parent: Control, tile_size: Vector2) -> void:
 				ring.visible = true
 				ring.modulate = Color.WHITE if pin in _data.active else UiTheme.SEA_GLASS
 	if not _data.active.is_empty():
-		_caption(parent, "Ringed in brass: a standing bonus", UiTheme.BRASS)
+		_caption(parent, "Ringed in brass: A standing bonus", UiTheme.BRASS)
 	if moved > 0:
 		_caption(parent, "Pin %d moved to spot %d." % [moved, int(_data.nudge.spot)], UiTheme.SEA_GLASS)
 
@@ -299,7 +299,7 @@ func _tally_row(parent: Control, sign_text: String, number: Variant, unit_text: 
 
 ## The bonuses the standing pins pay: each Item's art, its name, and the pin it rides.
 func _bonuses(parent: Control) -> void:
-	_section(parent, "Standing bonuses")
+	_section(parent, "Standing Bonuses")
 	bonus_list = VBoxContainer.new()
 	bonus_list.name = "Bonuses"
 	bonus_list.add_theme_constant_override("separation", 6)
@@ -328,7 +328,7 @@ func _bonuses(parent: Control) -> void:
 ## The frame banked before this one: its FRAME plaque and mark, the banked plate,
 ## and its score chain as the score review shows it.
 func _last_frame(parent: Control) -> void:
-	_section(parent, "Last frame")
+	_section(parent, "Last Frame")
 	var head := HBoxContainer.new()
 	head.name = "LastFrameHead"
 	head.alignment = BoxContainer.ALIGNMENT_CENTER

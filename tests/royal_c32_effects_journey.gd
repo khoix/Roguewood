@@ -62,7 +62,7 @@ func _leave_shop() -> void:
 			await _capture("r4_shop_upgrade_treasury")
 			var added: int = int(s.interest) - Economy.interest(int(s.balance_before))
 			_check(int(cue[-1].details.count) == 2 and int(cue[-1].details.savings) == 6 and int(cue[-1].details.amount) == added and cue[-1].audio
-				and cue[-1].text == "Treasury · 2 rack pins count as $6 held: interest +$%d" % added, "the Treasury's cue: two pins as $6, the interest it added, with its sound (%s)" % str(cue[-1]))
+				and cue[-1].text == "Treasury · 2 Rack Pins count as $6 held: Interest +$%d" % added, "the Treasury's cue: two pins as $6, the interest it added, with its sound (%s)" % str(cue[-1]))
 			fx_ids["shop_upgrade.treasury"] = true
 	await _wait_for(func(): return shop.history.any(func(h): return h.id == "shop_upgrade.royal_warrant" and int(h.details.visit) == visit and int(h.details.reroll) == 0),
 		"shop visit %d: the Royal Warrant cues" % visit, 240)

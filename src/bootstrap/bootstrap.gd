@@ -26,7 +26,6 @@ const ConfirmOverlay = preload("res://src/presentation/confirm_overlay.gd")
 const TutorialCoach = preload("res://src/presentation/tutorial_coach.gd")
 const KitCarry = preload("res://src/career/kit_carry.gd")
 const RunCode = preload("res://src/rules/run_code.gd")
-const Scores = preload("res://src/platform/score_service.gd")
 const TopTen = preload("res://src/presentation/top_ten.gd")
 const MusicFetch = preload("res://src/platform/music_fetch.gd")
 const LeagueLoading = preload("res://src/presentation/league_loading.gd")
@@ -108,7 +107,7 @@ var _menu_page := "" # the session menu's page that is open: "throw", "sound" or
 var club_menu: Control
 var club_menu_list: VBoxContainer
 var _return_league := "" # ASTRA-ENDLESS: the board's League while a tour leg (or W20-17's shared seed) plays another
-var scores: TopTen # W20-17: the Top 10 and run codes
+var scores: TopTen # W20-17: a run's code and its end's prompt; the Clubhouse has its own
 var _shared_run := {} # the start a run code named, while its run is on
 var club_options: ClubOptions
 ## UI-24 (owner, 2026-11-19): How to Play offers a choice, the tutorial or Talk the
@@ -967,9 +966,6 @@ func _build_club_menu() -> void:
 	# UI-13: the tutorial, any time; UI-24: beside Talk the Talk, on How to Play's page.
 	var how := _button(club_menu_list, "How to Play", "ClubHowToPlay", 320)
 	how.pressed.connect(show_how_to_play)
-	_button(club_menu_list, "Top 10" if Scores.available() else "Run Codes", "ClubScores", 320).pressed.connect(func():
-		club_menu.hide()
-		scores.open())
 	_button(club_menu_list, "Sound & Effects", "ClubSound", 320).pressed.connect(func():
 		club_menu.hide()
 		club_options.open("sound"))
@@ -995,23 +991,27 @@ func _build_club_menu() -> void:
 	scores = TopTen.new()
 	scores.settings = throw_settings
 	add_child(scores)
-	scores.try_requested.connect(_try_run)
 	scores.closed.connect(_scores_closed)
+	var board := TopTen.new() # TOP10-TAB: the Clubhouse's own
+	board.in_club = true
+	board.try_requested.connect(_try_run)
+	clubhouse.adopt_scores(board)
+	board.clip.covered = _club_covered
 	club_options.closed.connect(func(page: String):
 		if screen != "menu": return
 		club_menu.show()
 		if page == "sound": club_menu_list.get_node("ClubSound").grab_focus()
 		else: show_game_settings("ClubOptions"))
 
-## W20-17: back from the Top 10 to what it was opened over.
+## Something open over the Clubhouse's page. Only its menu leads to any of these.
+func _club_covered() -> bool:
+	return screen != "menu" or club_menu.visible or confirm.visible or club_options.is_open() or club_glossary.is_open() or graphics().is_open()
+
+## W20-17: back from the run's code to the result it was opened over.
 func _scores_closed() -> void:
-	if screen == "menu":
-		club_menu.show()
-		club_menu_list.get_node("ClubScores").grab_focus()
-	elif lab != null:
-		if exiting: return # the run's end prompt: on to where the player was going
-		lab.input_paused = false
-		if is_instance_valid(lab.hud.scores_button): lab.hud.scores_button.grab_focus()
+	if lab == null or exiting: return # the run's end prompt: on to where the player was going
+	lab.input_paused = false
+	if is_instance_valid(lab.hud.scores_button): lab.hud.scores_button.grab_focus()
 
 ## A League result's Run tile: the run's own code, to copy.
 func _open_result_scores() -> void:
@@ -1243,7 +1243,7 @@ func _apply_import() -> void:
 
 func ask_reset_player_data() -> void:
 	_data_reset()
-	_ask("Reset Player Data?", "Your Career, any run in progress, and your throw and sound settings are deleted from this device. This cannot be undone; export first to keep a copy.",
+	_ask("Reset Player Data?", "Your Career, any run in progress, and your throw and sound settings are deleted from this device. This cannot be undone. Export first to keep a copy.",
 		"Reset", reset_player_data, true)
 
 ## UI-67: a fresh start on this device. Graphics stay, as they do on import.
@@ -1473,7 +1473,7 @@ func _refresh_career_line() -> void:
 			box.remove_child(child)
 			child.queue_free()
 	var stats: Dictionary = CareerProfile.stats(career, career_graph.get("objectives", []))
-	var tiles := [[str(stats.rivals), "Rivals beaten"], [str(stats.titles), "Titles"], ["%d/%d" % [stats.mastered, stats.goals], "Mastery"], [str(stats.attempts), "Runs"]]
+	var tiles := [[str(stats.rivals), "Rivals Beaten"], [str(stats.titles), "Titles"], ["%d/%d" % [stats.mastered, stats.goals], "Mastery"], [str(stats.attempts), "Runs"]]
 	for i in tiles.size():
 		career_stats.add_child(Clubhouse.score_column(tiles[i][0], tiles[i][1], i == 0))
 	following.visible = not goals.is_empty()
@@ -1507,7 +1507,7 @@ func _load_career() -> void:
 		save_notice = read.notice
 	var unknown: Array = CareerProfile.unknown_ids(career, career_graph)
 	if not unknown.is_empty():
-		save_notice = ("%s\n" % save_notice if not save_notice.is_empty() else "") + "Your Career holds %d unlock(s) this version does not use; they are kept." % unknown.size()
+		save_notice = ("%s\n" % save_notice if not save_notice.is_empty() else "") + "Your Career holds %d unlock(s) this version does not use. They are kept." % unknown.size()
 
 ## The saved attempt, if it can be resumed: {ok, payload, notice}.
 func _saved_attempt() -> Dictionary:
@@ -1521,7 +1521,7 @@ func _saved_attempt() -> Dictionary:
 		target = ContentSet.load_set(saved_set, int(read.payload.get("seed", 1)))
 	var problems := Snapshot.validate(read.payload, target.catalogue, target.id)
 	if not problems.is_empty():
-		return {"ok": false, "notice": "The saved attempt no longer fits this version's content (%s); start a new run." % problems[0]}
+		return {"ok": false, "notice": "The saved attempt no longer fits this version's content (%s). Start a new run." % problems[0]}
 	if read.payload.phase == "division_over" and not (target.id == "campaign" and read.payload.division.current.outcome == "won"):
 		return {"ok": false, "notice": read.notice}
 	read["content_set"] = target.id
@@ -2020,7 +2020,7 @@ func _refresh_carousel() -> void:
 		var room_path := "res://assets/leagues/%s/backdrop.league.%s.division_01.tres" % [look, look]
 		var line := "New League"
 		if league.is_item_disabled(i): line = "Locked"
-		elif int(row.get("titles", 0)) > 0: line = "Champion · %d %s" % [row.titles, "title" if row.titles == 1 else "titles"]
+		elif int(row.get("titles", 0)) > 0: line = "Champion · %d %s" % [row.titles, "Title" if row.titles == 1 else "Titles"]
 		elif int(row.get("attempts", 0)) > 0: line = "Best: Division %d" % maxi(1, int(row.best_division))
 		list.append({"name": league.get_item_text(i), "look": look, "subtitle": line, "locked": league.is_item_disabled(i),
 			"trophy": _card_art(trophy_path, TROPHY_SIDE), "room": _card_art(room_path, ROOM_SIDE)})
@@ -2033,7 +2033,7 @@ func _refresh_carousel() -> void:
 			"subtitle": "Best today %s" % ScoreLog._n(best) if best > 0 else "Goal %s" % ScoreLog._n(Puzzles.goal(Puzzles.find(Puzzles.FIRST))),
 			"trophy": load("res://assets/items/pins/anchor-card.tres")})
 		var tour_best := int(career.get("endless",{}).get("leg",0))
-		var subtitle := "Best leg %d"%tour_best if tour_best>0 else "New tour"
+		var subtitle := "Best Leg %d"%tour_best if tour_best>0 else "New Tour"
 		if not _tour_unlocked(): subtitle = "Locked"
 		elif store.exists("endless"): subtitle = "In progress"
 		list.append({"name":"Endless Tour", "look":"endless", "numeral":"", "locked":subtitle=="Locked", "room":null,
@@ -2165,13 +2165,10 @@ func open_tour() -> void:
 	if _tour_unlocked():
 		_tour_board = board # MUSIC-3: the Endless track plays while it is open
 		music_fetch.want("endless", true)
-	Board.tally(board.rows, ["Best leg", "Medal", "Points"], [record.get("leg",0), record.get("medal","—"), "%.1f"%(record.get("half_points",0)*0.5)])
+	Board.tally(board.rows, ["Best Leg", "Medal", "Points"], [record.get("leg",0), record.get("medal","—"), "%.1f"%(record.get("half_points",0)*0.5)])
 	var saved: Dictionary = store.read("endless")
 	if not _tour_unlocked():
-		var gate := Board.inset(board.rows)
-		var lock := Board.strip(gate)
-		Board.icon(lock,Board.LOCK,44)
-		Board.ink(lock, TOUR_LOCK + ".")
+		Board.header(Board.inset(board.rows), TOUR_LOCK + ".", 19, Board.Ui.IVORY, Board.LOCK, 44)
 	elif saved.ok:
 		var data: Dictionary = saved.payload
 		if data.get("tour",{}).get("version")==1 and data.tour.league in ContentSet.LEAGUES:

@@ -10,7 +10,7 @@
       "initials": "TS",
       "rule": "boss_rule.dead_straight",
       "league": "league.house",
-      "signature": "Measures every line; no charged spin."
+      "signature": "Measures every line. No charged spin."
     },
     {
       "id": "rival.custodian",
@@ -34,7 +34,7 @@
       "initials": "OL",
       "rule": "boss_rule.house_pins",
       "league": "league.house",
-      "signature": "Forty years on these lanes; every pin plays as plain Wood."
+      "signature": "Forty years on these lanes. Every pin plays as plain Wood."
     },
     {
       "id": "rival.slick",
@@ -90,7 +90,7 @@
       "initials": "TD",
       "rule": "boss_rule.one_and_done",
       "league": "league.royal",
-      "signature": "One roll per frame; no second chances."
+      "signature": "One roll per frame. No second chances."
     },
     {
       "id": "rival.lord_tally",

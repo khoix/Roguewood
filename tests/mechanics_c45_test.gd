@@ -346,7 +346,7 @@ static func _words(items: Dictionary, failures: Array[String]) -> void:
 		"ball_mod.flux_coat": "Hook ×0.8 · Its ball hops the Rolling Mill's grooves, whatever its spin · Its ball rolls over the Slag Heap's lumps",
 		"ball_mod.shrapnel_coat": "−1 Mult (stayed on the lane), never below 1 · When its ball drops into a gutter, it bursts at the gutter's edge beside the nearest pins",
 		"pin_mod.lead_weight": "+15 Value when down · Mass ×1.3",
-		"pin_mod.rivet": "Riveted to a neighbour you choose: when either falls, the other falls at the frame's end",
+		"pin_mod.rivet": "Riveted to a neighbour you choose: When either falls, the other falls at the frame's end",
 		"pin_mod.hairline_crack": "+25 Value when down · When down, a 33% chance to crack into Wood and lose its modification",
 		"pin_mod.heat_sink": "+20 Value when down (knocked down by a blast)",
 		"charm.blast_radius": "+30 Value per pin a blast knocks down",

@@ -1,9 +1,10 @@
 extends ColorRect
-## W20-17: the Top 10 and run codes, one sheet for the Clubhouse's menu, a League result's
-## run code and the end of a run (Astra's feature, rebuilt to the style rule).
+## W20-17: the Top 10 and run codes (Astra's feature, rebuilt to the style rule), as a page
+## of the Clubhouse (`in_club`; TOP10-TAB, owner, 2026-12-23: "a tab on the clubhouse page")
+## and as a sheet over a League result's run code and the end of a run.
 ## Three boards behind tabs (score_service.gd): the best League runs, each a run code to
 ## copy or try, the furthest Endless Tours (TOP10-TOUR) and the shortest circuits. Where there is no server (the GitHub preview)
-## only the codes are here. Side by side in landscape, one column in portrait.
+## only the codes are here. The ten are two columns of five in landscape, one in portrait.
 ## TOP10-PROMPT (owner, 2026-12-23): a score is not posted from a button to be found.
 ## `offer` asks for three initials, on letter wheels, when a League run, a Tour or a circuit
 ## ends and its score makes the ten.
@@ -27,6 +28,7 @@ const PATIENCE := 3000 # ms a run's end waits for the board, when it has not ans
 const NAMES := {"league": "Top 10", "endless": "Endless Tour", "world": "Around The World"} # a posted score's board
 const ORDER := {"league": "Highest scores, all time.", "endless": "Furthest leg first. Tour Points break ties.", "world": "Fewest throws, all time."}
 const POSTING := {"league": "Posting shows everyone your initials, score and run.", "endless": "Posting shows your initials, leg, points and kit.", "world": "Posting shows everyone your initials and throws."}
+var in_club := false # the Clubhouse's page: no scrim, frame, title or Back, and it keeps no focus
 var settings := {} # the shell's throw settings: the last initials are kept in them
 var scores: Scores
 var clip: Clip
@@ -118,7 +120,6 @@ func _ready() -> void:
 	_board_box.add_theme_stylebox_override("panel", Score.inset_style(8))
 	_board_box.size_flags_vertical = SIZE_EXPAND_FILL
 	_board_box.size_flags_horizontal = SIZE_EXPAND_FILL
-	_board_box.size_flags_stretch_ratio = 1.15
 	_columns.add_child(_board_box)
 	scroll = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -151,7 +152,21 @@ func _ready() -> void:
 	close_button = _button(side, "Back", "ScoresBack", close)
 	resized.connect(_place)
 	card.minimum_size_changed.connect(_place)
-	get_viewport().gui_focus_changed.connect(_keep_focus)
+	if in_club:
+		color = Color.TRANSPARENT
+		mouse_filter = MOUSE_FILTER_PASS
+		size_flags_vertical = SIZE_EXPAND_FILL
+		size_flags_horizontal = SIZE_EXPAND_FILL
+		_heading.hide()
+		_gap.hide()
+		close_button.hide()
+		scroll.custom_minimum_size.y = 3 * ROW # a shorter window scrolls the page
+		_tab_track.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		for tab in tabs.values():
+			Club.tab_style(tab)
+			tab.size_flags_horizontal = SIZE_SHRINK_CENTER
+		(tabs.league.get_parent() as BoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
+	else: get_viewport().gui_focus_changed.connect(_keep_focus)
 	hide()
 
 func _box(parent: Node, vertical: bool, gap: int) -> BoxContainer:
@@ -263,7 +278,7 @@ func offer(entry: Dictionary) -> void:
 	await closed
 
 ## Opens on `on` ("league", "endless" or "world"). `entry`: the finished run, Tour or circuit
-## it is opened for, {} from the Clubhouse; place: the end's prompt (`offer`), the place it would take.
+## it is opened for, {} in the Clubhouse; place: the end's prompt (`offer`), the place it would take.
 func open(on: String = "league", entry: Dictionary = {}, place := 0) -> void:
 	var online := Scores.available() and (entry.is_empty() or place > 0)
 	_prompting = place > 0
@@ -271,14 +286,11 @@ func open(on: String = "league", entry: Dictionary = {}, place := 0) -> void:
 	_posted = false
 	_context = {}
 	theme = Ui.build()
-	card.add_theme_stylebox_override("panel", Ui.frame("panel", 18, 14))
+	card.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if in_club else Ui.frame("panel", 18, 14))
 	_ticket.add_theme_stylebox_override("panel", Ui.frame("slip", 14, 10))
-	if _prompting: title.text = "You Made The Top 10!"
-	elif online: title.text = "Top 10"
-	else: title.text = "Run Codes" if entry.is_empty() else "Run Code"
+	title.text = "You Made The Top 10!" if _prompting else "Run Code"
 	close_button.text = "Skip" if _prompting else "Back"
 	_tab_track.visible = online and entry.is_empty()
-	_heading.size_flags_horizontal = SIZE_EXPAND_FILL if _prompting else SIZE_FILL # centred, with no tabs beside it
 	_board_box.visible = online and not _prompting
 	_post_box.visible = _prompting
 	if _prompting:
@@ -294,12 +306,13 @@ func open(on: String = "league", entry: Dictionary = {}, place := 0) -> void:
 			wheels[i].reduced = bool(settings.get("reduced_motion", false))
 			wheels[i].letter = kept[i]
 			wheels[i].turn(0)
-	move_to_front()
 	show()
 	tabs[on].set_pressed_no_signal(true)
 	_show_board(on)
 	_place()
-	(wheels[0] if _prompting else (close_button if online else paste_button)).grab_focus()
+	if in_club: return
+	move_to_front()
+	(wheels[0] if _prompting else copy_button).grab_focus()
 
 func _show_board(on: String) -> void:
 	board = on
@@ -354,7 +367,7 @@ func _put_on_ticket(context: Dictionary) -> void:
 	_ticket_seed.text = "Seed %d" % int(context.seed)
 
 func _build_note(context: Dictionary) -> String:
-	return "" if RunCode.same_build(context) else "Made on another version: some cards may differ."
+	return "" if RunCode.same_build(context) else "Made on another version: Some cards may differ."
 
 func _pasted(text: String) -> void:
 	if not visible or not paste_button.visible: return
@@ -422,6 +435,7 @@ func _fill(found: Array, mine := 0) -> void:
 		rows.get_child(i).size_flags_vertical = SIZE_EXPAND_FILL
 		rows.get_child(i).size_flags_horizontal = SIZE_EXPAND_FILL
 	rows.columns = 1
+	if in_club: _place()
 	if mine > 0 and by_place.has(mine): scroll.ensure_control_visible.call_deferred(rows.get_child(mine - 1))
 
 func _row_style(fill: Color, edge: Color) -> StyleBoxFlat:
@@ -453,9 +467,9 @@ func _add_row(place: int, row: Dictionary, mine: bool) -> void:
 	button.name = "Place%d" % place
 	button.custom_minimum_size.y = ROW
 	match board:
-		"league": button.accessibility_name = "Place %d. %s. %d points. %s League. Seed %d." % [place, row.initials, int(row.score), String(row.league).capitalize(), int(row.seed)]
+		"league": button.accessibility_name = "Place %d. %s. %d Points. %s League. Seed %d." % [place, row.initials, int(row.score), String(row.league).capitalize(), int(row.seed)]
 		"endless": button.accessibility_name = "Place %d. %s. Leg %d. %s Tour Points. %s." % [place, row.initials, int(row.leg), _points(row), Sets.find_kit(row.kit, "house").get("name", "")]
-		"world": button.accessibility_name = "Place %d. %s. %d throws." % [place, row.initials, int(row.throws)]
+		"world": button.accessibility_name = "Place %d. %s. %d Throws." % [place, row.initials, int(row.throws)]
 	var fill := Color("244047") if mine else Color("16242b")
 	button.add_theme_stylebox_override("normal", _row_style(fill, Ui.BRASS if mine else Color("2f474f")))
 	button.add_theme_stylebox_override("hover", _row_style(Color("1d3038"), Color(Ui.BRASS, 0.55)))
@@ -487,7 +501,7 @@ func _add_row(place: int, row: Dictionary, mine: bool) -> void:
 			var points := Sheet.ink(line, _points(row) + (" Pt" if int(row.half_points) == 2 else " Pts"), 18, Ui.SEA_GLASS, false)
 			points.custom_minimum_size.x = 84 # the legs line up
 			points.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		"world": Sheet.ink(line, "%d throws" % int(row.throws), 22, Ui.BRASS, false)
+		"world": Sheet.ink(line, "%d Throws" % int(row.throws), 22, Ui.BRASS, false)
 	for part in line.find_children("*", "Control", true, false) + [line]: part.mouse_filter = MOUSE_FILTER_IGNORE
 
 func _new_group() -> ButtonGroup:
@@ -497,10 +511,14 @@ func _new_group() -> ButtonGroup:
 
 func _place() -> void:
 	if not visible: return
+	if in_club:
+		_split(get_viewport_rect().size.x > get_viewport_rect().size.y)
+		custom_minimum_size.y = card.get_combined_minimum_size().y
+		card.size = Vector2(minf(size.x, 1140.0 if _board_box.visible else 620.0), size.y)
+		card.position = Vector2(roundf((size.x - card.size.x) / 2.0), 0.0)
+		return
 	var wide := size.x > size.y
-	_head.vertical = not wide
 	var placed := wide and _prompting and _posted
-	_columns.vertical = not wide or placed or not _board_box.visible
 	var room := size - Vector2(16, 20)
 	var width := minf(room.x, (1140.0 if _board_box.visible else 560.0) if wide else 620.0)
 	_place_posted(placed, room.y)
@@ -511,14 +529,7 @@ func _place() -> void:
 ## Owner, 2026-12-23, a posted score in landscape: the ten in two columns of five, the
 ## score under them, midway to the button, and all three centred.
 func _place_posted(on: bool, room: float) -> void:
-	var columns := 2 if on else 1
-	if rows.columns != columns:
-		rows.columns = columns
-		var places := rows.get_children()
-		places.sort_custom(func(a, b): return a.get_meta("place") < b.get_meta("place"))
-		var half := places.size() / 2
-		for i in places.size(): # the grid fills across: 1, 6, 2, 7
-			rows.move_child(places[(i / 2 + (i % 2) * half) if on else i], i)
+	_split(on)
 	_lead.visible = on
 	_actions.visible = not on
 	for space in [_lead, _gap]: space.custom_minimum_size.y = 12.0 if on else 0.0
@@ -529,6 +540,17 @@ func _place_posted(on: bool, room: float) -> void:
 	var others := card.get_combined_minimum_size().y - scroll.custom_minimum_size.y
 	scroll.custom_minimum_size.y = minf(rows.get_combined_minimum_size().y, room - others) if on else 0.0
 
+## The ten in two columns of five, or in one.
+func _split(on: bool) -> void:
+	var columns := 2 if on else 1
+	if rows.columns != columns:
+		rows.columns = columns
+		var places := rows.get_children()
+		places.sort_custom(func(a, b): return a.get_meta("place") < b.get_meta("place"))
+		var half := places.size() / 2
+		for i in places.size(): # the grid fills across: 1, 6, 2, 7
+			rows.move_child(places[(i / 2 + (i % 2) * half) if on else i], i)
+
 ## The sheet keeps the focus while it is open.
 func _keep_focus(control: Control) -> void:
 	if not visible: return
@@ -537,6 +559,6 @@ func _keep_focus(control: Control) -> void:
 	else: close_button.grab_focus.call_deferred()
 
 func _input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
+	if visible and not in_club and event.is_action_pressed("ui_cancel"):
 		close()
 		get_viewport().set_input_as_handled()

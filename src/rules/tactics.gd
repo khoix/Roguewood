@@ -314,7 +314,7 @@ static func text(action: Dictionary, names: Dictionary) -> String:
 		"second_roll":
 			return "Second Audience: One and Done lifted, so this frame had its second roll."
 		"decree":
-			return "Royal Decree: pin %d (%s) counted double this frame." % [int(action.position), names.get(action.pin, action.pin)]
+			return "Royal Decree: Pin %d (%s) counted double this frame." % [int(action.position), names.get(action.pin, action.pin)]
 		"swap_charms": # E18-C38
 			return "Changeling: %s and %s changed places this frame." % [names.get(action.charms[0], action.charms[0]), names.get(action.charms[1], action.charms[1])]
 		"keg": # W20-9

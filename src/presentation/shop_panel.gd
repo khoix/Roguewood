@@ -294,7 +294,7 @@ func _ready() -> void:
 	charm_box.add_theme_constant_override("separation", 6)
 	sell_column.add_child(charm_box)
 	var charm_heading := _label(charm_box, "CharmHeading", 20)
-	charm_heading.text = "Charms · Scored left to right"
+	charm_heading.text = "Charms · Scored Left to Right"
 	charm_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	charm_heading.add_theme_color_override("font_color", UiTheme.BRASS)
 	charm_row = HBoxContainer.new()
@@ -1053,7 +1053,7 @@ func _mend_mark(tile: Control) -> void:
 	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	mark.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mark.tooltip_text = "Repair Bench: works through Rust"
+	mark.tooltip_text = "Repair Bench: Works through Rust"
 	var side := floorf(tile.custom_minimum_size.x * 0.34)
 	mark.size = Vector2(side, side)
 	mark.position = Vector2(3, tile.custom_minimum_size.y - side - 3)
@@ -1346,7 +1346,7 @@ func _build_ledger(view: Dictionary) -> void:
 	var rack_button := Button.new()
 	rack_button.name = "RackButton"
 	rack_button.flat = true
-	rack_button.tooltip_text = "Manage your pins"
+	rack_button.tooltip_text = "Manage Your Pins"
 	rack_button.pressed.connect(func():
 		var tapped := _pin_tapped
 		_pin_tapped = ""

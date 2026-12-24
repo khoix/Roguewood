@@ -70,8 +70,7 @@ async function play(origin, setUp = () => {}) {
   await game.until(s => s.title.visible, "the title");
   await game.tap(game.state.title.at);
   await game.until(s => s.screen === "menu" && s.menu.visible && !s.title.visible, "the Clubhouse");
-  await game.tap(game.state.menu.at);
-  await game.until(s => s.top10.entry.visible, "the menu");
+  assert.equal(game.state.top10.entry.visible, true);
   return game;
 }
 
@@ -92,6 +91,16 @@ try {
   await game.page.evaluate(text => navigator.clipboard.writeText(text), "  " + FRIEND.toLowerCase() + "\n");
   await game.tap(game.state.top10.paste.at);
   await game.until(s => s.top10.code === FRIEND, "Paste Code");
+
+  // With the menu open over the page, a tap where its buttons are is the menu's.
+  const listening = () => game.page.evaluate(() => [window.rwClip.copyAt.length, window.rwClip.pasteAt.length]);
+  assert.deepEqual(await listening(), [4, 4]);
+  await game.tap(game.state.menu.at);
+  await game.until(s => s.data.settings.visible, "the menu over the page");
+  assert.deepEqual(await listening(), [0, 0]);
+  await game.tap([195, 838]);
+  await game.until(s => !s.data.settings.visible, "the menu is closed");
+  assert.deepEqual(await listening(), [4, 4]);
 
   // A browser that refuses the clipboard asks in its own prompt.
   await game.context.clearPermissions();

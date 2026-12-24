@@ -121,7 +121,7 @@ func _run() -> void:
 			await _both("dart")
 	await _both("finish")
 	_check(lab.world.finished() and lab.world.best==expected,"Expected throw count")
-	_check(lab.banner_words().get("subtitle") == "Board closed", "The sign follows the board to its close")
+	_check(lab.banner_words().get("subtitle") == "Board Closed", "The sign follows the board to its close")
 	# Owner, 2026-12-22 play notes: the dart stays in the bull on the finish; "Return"
 	# goes back to the menu, which then reads as a new game, with the best in a pill.
 	var finish_dial = lab.get_node("EndlessBoard").find_children("*", "Control", true, false).filter(func(c): return c.get_script() == lab.world_board.get_script())
@@ -134,7 +134,7 @@ func _run() -> void:
 	var fresh = scene.puzzle_menu
 	var pill: Control = fresh.detail.find_child("PillBest", true, false)
 	_check(fresh.play_button.text == "Play" and fresh.circuit.target == 1 and fresh.circuit.trace.is_empty() and fresh.circuit.best == expected, "After a win the menu reads as a new game")
-	_check(pill != null and (pill.get_child(0) as Label).text == "Best · %d throws" % expected, "The best is a pill")
+	_check(pill != null and (pill.get_child(0) as Label).text == "Best · %d Throws" % expected, "The best is a pill")
 	await _both("after_win")
 	var fresh_gaps: Vector2 = fresh.world_gaps()
 	_check(absf(fresh_gaps.x - fresh_gaps.y) <= 2.0, "Equal gaps with the best pill: %s" % fresh_gaps)

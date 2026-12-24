@@ -10,7 +10,7 @@ extends "res://tests/charm_c01_journey.gd"
 ##                 the third reserve slot (Pin Caddy); the attempt is saved and
 ##                 resumed with its upgrades.
 ##   feature shop: the settlement pays $5 interest (Savings Book); the first reroll is
-##                 free and shows "Reroll free" (Punch Card); the new stock has a sixth
+##                 free and shows "Reroll Free" (Punch Card); the new stock has a sixth
 ##                 Extra Shelf offer before the License (Extra Shelf).
 ##   Division 2:   after The Surveyor, the License offer is redrawn for Division 2 and,
 ##                 with every House upgrade owned, offers Trade-In or a Salvage upgrade.
@@ -150,7 +150,7 @@ func _feature_shop() -> void:
 	var expected := mini(floori(int(settlement.balance_before) / float(Economy.INTEREST_STEP)), Economy.INTEREST_CAP + Upgrades.INTEREST_BONUS)
 	_check(int(settlement.balance_before) >= 25 and int(settlement.interest) == 5 and expected == 5 and lab.shop_panel.summary.text.contains("Interest $5")
 		and lab.shop_panel.summary.text.contains("Savings Book"), "Savings Book: $%d held pays $5 interest" % int(settlement.balance_before))
-	_check(lab.shop_panel.reroll_button.text == "Reroll free", "Punch Card: the first reroll of the visit is free")
+	_check(lab.shop_panel.reroll_button.text == "Reroll Free", "Punch Card: the first reroll of the visit is free")
 	await _capture("c07_free_reroll")
 	var money: int = lab.run.money
 	await _tap(lab.shop_panel.reroll_button)

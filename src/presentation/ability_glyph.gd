@@ -192,7 +192,7 @@ func _draw_v08(c: Vector2, t: float, ink: Color) -> bool:
 			for j in lit:
 				var at := c+Vector2(-20+(j%5)*9,-23+(j/5)*6)
 				draw_line(at,at+Vector2(-2,4),ink,2)
-			caption = "%d pins" % count
+			caption = "%d Pins" % count
 		"flame_tally":
 			for side in [-1,1]:
 				var x: float = side*24.0
@@ -205,7 +205,7 @@ func _draw_v08(c: Vector2, t: float, ink: Color) -> bool:
 				draw_circle(c+Vector2(x,-26),1.7,ink)
 				draw_line(c+Vector2(x,-23),c+Vector2(x,-18),ink,2)
 			draw_polyline(PackedVector2Array([c+Vector2(-27,11),c+Vector2(-27,20),c+Vector2(27,20),c+Vector2(27,11)]),ink,3)
-			caption = "%d stood" % count
+			caption = "%d Stood" % count
 		"jar_drop":
 			var at := c+Vector2(0,-27+9*(0.8 if still else ease(t,0.5)))
 			draw_circle(at,4,ink)
@@ -256,7 +256,7 @@ func _draw_c03(c: Vector2, t: float, ink: Color) -> bool:
 				caption = "%d: 0" % int(details.get("position",0))
 			else:
 				draw_line(c+Vector2(-22,21),c+Vector2(22,21),color,3)
-				caption = "%d last · %s" % [int(details.get("last_fallen",0)),"+40" if style.shape=="crown_last" else "×2"]
+				caption = "%d Last · %s" % [int(details.get("last_fallen",0)),"+40" if style.shape=="crown_last" else "×2"]
 				if style.shape=="jewel_last":
 					for x in [-24,24]:
 						draw_polyline(PackedVector2Array([c+Vector2(x,0),c+Vector2(x+4,6),c+Vector2(x,12),c+Vector2(x-4,6),c+Vector2(x,0)]),color,2)
@@ -281,7 +281,7 @@ func _draw_c03(c: Vector2, t: float, ink: Color) -> bool:
 				if grades[j]=="perfect": draw_arc(at,11,0,TAU,20,color,1)
 				var letter: String = {"sweet":"S","perfect":"P","clean":"C","miss":"–"}.get(grades[j],"?")
 				draw_string(get_theme_default_font(),at+Vector2(-3,3),letter,HORIZONTAL_ALIGNMENT_LEFT,-1,9,color)
-			caption = "%d grades · +%d" % [int(details.get("count",0)),int(details.get("amount",0))]
+			caption = "%d Grades · +%d" % [int(details.get("count",0)),int(details.get("amount",0))]
 		"back_four":
 			for j in 4:
 				var at := c+Vector2(-24+j*16,-25)
@@ -290,7 +290,7 @@ func _draw_c03(c: Vector2, t: float, ink: Color) -> bool:
 				draw_line(at+Vector2(0,3),at+Vector2(0,10),color,3)
 				draw_string(get_theme_default_font(),c+Vector2(-27+j*16,22),str(j+7),HORIZONTAL_ALIGNMENT_LEFT,-1,9,color)
 			draw_line(c+Vector2(-28,-13),c+Vector2(28,-13),ink,2)
-			caption = "%d back · +%d" % [int(details.get("count",0)),int(details.get("amount",0))]
+			caption = "%d Back · +%d" % [int(details.get("count",0)),int(details.get("amount",0))]
 		"half_target":
 			var score := float(details.get("match_score",0))
 			var half := float(details.get("match_target",0))*0.5
@@ -320,7 +320,7 @@ func _draw_c04(c:Vector2,t:float,ink:Color) -> bool:
 			draw_arc(c+Vector2(0,-24),7,PI,TAU,12,ink,2)
 			for j in mini(10,int(details.get("count",0))):
 				draw_circle(c+Vector2(-22+j*5,-31),1.5,ink)
-			caption="%d stand · +%d"%[int(details.get("count",0)),int(details.get("amount",0))]
+			caption="%d Stand · +%d"%[int(details.get("count",0)),int(details.get("amount",0))]
 		"chalk_pair":
 			for i in 5:
 				var drift:=0.0 if still else 4.0*sin(t*PI)
@@ -352,7 +352,7 @@ func _draw_c04(c:Vector2,t:float,ink:Color) -> bool:
 			draw_polyline(PackedVector2Array([c+Vector2(-27,-24),c+Vector2(27,-24),c+Vector2(19,21),c+Vector2(-19,21),c+Vector2(-27,-24)]),ink,2)
 			for j in mini(10,int(details.get("count",0))):
 				draw_circle(c+Vector2(-22+(j%5)*11,-29+(j/5)*5),1.5,ink)
-			caption = "%d down · +%d" % [int(details.get("count",0)),int(details.get("amount",0))]
+			caption = "%d Down · +%d" % [int(details.get("count",0)),int(details.get("amount",0))]
 		_:return false
 	var font:=get_theme_default_font()
 	var width:=font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,10).x

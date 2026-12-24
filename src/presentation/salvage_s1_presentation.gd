@@ -67,7 +67,7 @@ func _process(_delta: float) -> void:
 			badge.add_theme_constant_override("outline_size", 6)
 			card.add_child(badge)
 		var carried := int(entry.get("growth", 0))
-		badge.text = "%d mods" % carried
+		badge.text = "%d Mods" % carried
 		badge.tooltip_text = "Modifications carried: %d" % carried
 		badge.set_meta("carried_modifications", carried)
 		badge.add_theme_font_size_override("font_size", 14 if card.size.x < 130 else 18)

@@ -116,7 +116,7 @@ func _opener() -> void:
 	await _aim()
 	# Frame 1: Quench, then a strike that fells the Glass Pin.
 	var quench := await _deal("consumable.quench")
-	await _confirm_tactic(quench, "Quench: No pin cracks for the rest of this match.", "Quench the rack")
+	await _confirm_tactic(quench, "Quench: No pin cracks for the rest of this match.", "Quench the Rack")
 	_check(lab.state == "aim" and lab.match_quenched and not lab.equipment.options().any(func(o): return o.uid == quench), "Quench is played and spent; the match is quenched")
 	played["quench"] = true
 	var glass_state: int = lab.run.effects_state
@@ -175,7 +175,7 @@ func _opener() -> void:
 ## Before roll 2: the Hard Hat, confirmed on its sheet.
 func _brace() -> void:
 	var hat := await _deal("consumable.hard_hat")
-	await _confirm_tactic(hat, "Hard Hat: On this roll only the ball can knock pins down", "Brace the pins", "c46_hard_hat")
+	await _confirm_tactic(hat, "Hard Hat: On this roll only the ball can knock pins down", "Brace the Pins", "c46_hard_hat")
 	_check(lab.state == "aim" and Tactics.braced(lab.frame_actions, 2), "the pins are braced for roll 2")
 	played["brace"] = true
 
@@ -183,7 +183,7 @@ func _brace() -> void:
 func _workshop() -> void:
 	var run = lab.run
 	var panel = lab.shop_panel
-	_check(panel.workshop_row.visible and panel.smelt_button.text == "Smelter · Melt one" and not panel.smelt_button.disabled and panel.cast_button.text == "Pattern Shop · Copy" and not panel.cast_button.disabled,
+	_check(panel.workshop_row.visible and panel.smelt_button.text == "Smelter · Melt One" and not panel.smelt_button.disabled and panel.cast_button.text == "Pattern Shop · Copy" and not panel.cast_button.disabled,
 		"the shop shows both workshop buttons, ready: %s / %s" % [panel.smelt_button.text, panel.cast_button.text])
 	_check(_fits([panel.smelt_button, panel.cast_button, panel.continue_button]), "the workshop row fits the screen; the shop is no wider for it")
 	_check(_whole(panel.smelt_button) and _whole(panel.cast_button), "both workshop labels are shown whole")
@@ -204,7 +204,7 @@ func _workshop() -> void:
 	await _tap(panel.smelt_button)
 	await process_frame
 	var refs: Array = lab._choice.get("targets", [])
-	_check(lab._choice.get("kind", "") == "smelt" and panel.choice_prompt.text == "Smelter: pick an item to melt" and "charm:1" in refs and "charm:2" in refs,
+	_check(lab._choice.get("kind", "") == "smelt" and panel.choice_prompt.text == "Smelter: Pick an item to melt" and "charm:1" in refs and "charm:2" in refs,
 		"the Smelter asks for one item (%s): %s" % [str(refs), panel.choice_prompt.text])
 	var money: int = run.money
 	for ref in ["charm:2", "charm:1"]: # the sheet's first focus is not a pick; moving to a tile is
@@ -232,11 +232,11 @@ func _workshop() -> void:
 	await _tap(panel.cast_button)
 	await process_frame
 	var ids: Array = lab._choice.get("targets", [])
-	_check(lab._choice.get("kind", "") == "cast" and panel.choice_prompt.text == "Pattern Shop: pick an item to copy" and "cast:pin.ruby" in ids and not ids.any(func(t): return t.begins_with("cast:charm.")) and "cast:pin.wood" not in ids,
+	_check(lab._choice.get("kind", "") == "cast" and panel.choice_prompt.text == "Pattern Shop: Pick an item to copy" and "cast:pin.ruby" in ids and not ids.any(func(t): return t.begins_with("cast:charm.")) and "cast:pin.wood" not in ids,
 		"the Pattern Shop offers the run's own items to copy, never Wood or a Charm (%s)" % str(ids))
 	await _pick(ids.find("cast:pin.ruby"))
 	var spots: Array = lab._choice.get("targets", [])
-	_check(lab._choice.get("kind", "") == "cast_place" and panel.choice_prompt.text == "Cast the Ruby Pin · $%d: set it" % price and "rack:1" in spots, "then where it goes: %s" % panel.choice_prompt.text)
+	_check(lab._choice.get("kind", "") == "cast_place" and panel.choice_prompt.text == "Cast the Ruby Pin · $%d: Set it" % price and "rack:1" in spots, "then where it goes: %s" % panel.choice_prompt.text)
 	await _capture("c46_cast_place")
 	await _landscape("c46_cast_place_landscape")
 	money = run.money
@@ -283,7 +283,7 @@ func _gauge() -> void:
 		print("J03C46 fixture: $%d held for Blowdown" % lab.run.money)
 	var blow := await _deal("consumable.blowdown")
 	var money: int = lab.run.money
-	await _confirm_tactic(blow, "Blowdown: Pressure Gauge is lifted for this frame, so it banks in full.", "Blow down · $2")
+	await _confirm_tactic(blow, "Blowdown: Pressure Gauge is lifted for this frame, so it banks in full.", "Blow Down · $2")
 	_check(lab.state == "aim" and lab.run.money == money - 2 and lab.run.ledger[-1].kind == "tactic" and lab.active_rules().is_empty(), "Blowdown is paid for and lifts the needle ($%d to $%d)" % [money, lab.run.money])
 	_check(lab.hud.badge.text.contains("Pressure Gauge lifted this frame"), "the badge says so: " + lab.hud.badge.text)
 	_check(lab.motion.tacticals.marker.text.contains("Blowdown · Pressure Gauge lifted · THIS FRAME ONLY"), "and the hand's marker: " + lab.motion.tacticals.marker.text)

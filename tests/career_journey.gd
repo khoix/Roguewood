@@ -120,7 +120,7 @@ func _lose() -> void:
 	await _wait_for(func(): return lab.hud.result.visible, "loss screen")
 
 func _stage_one() -> void:
-	_check(scene.career.attempts == 0 and scene.career_line.text.begins_with("Career: 0 rivals cleared · 0 championships · 0/18 mastery goals")
+	_check(scene.career.attempts == 0 and scene.career_line.text.begins_with("Career: 0 Rivals Cleared · 0 Championships · 0/18 Mastery Goals")
 		and scene.career_line.text.contains("Goals: Spare Hand 0/10"), "a fresh Career: the menu shows the summary and three goals")
 	_check(scene.career_goals.get_child_count() == 3 and scene.career_goals.get_child(0).find_child("Count", true, false).text == "0/10",
 		"each goal on the board has a progress bar and its count")
@@ -162,7 +162,7 @@ func _stage_two() -> void:
 	var career: Dictionary = scene.career
 	var spares := int(career.totals.spares)
 	_check(career.unlocked == ["gate.surveyor_cleared"] and career.first_clears.size() == 1 and int(career.attempts) == 1
-		and scene.career_line.text.begins_with("Career: 1 rival cleared"), "after a restart the Career is intact")
+		and scene.career_line.text.begins_with("Career: 1 Rival Cleared"), "after a restart the Career is intact")
 	_check(scene.continue_button.visible and scene.continue_button.has_focus(), "Continue Attempt is offered")
 	await _enter(scene.continue_button)
 	_check(lab.career_attempt == 1 and lab.restored_phase == "frame_done", "the resumed attempt keeps its Career uid")
@@ -223,5 +223,5 @@ func _stage_three() -> void:
 	_check(disk.unlocked == ["gate.surveyor_cleared"] and disk.mastery.is_empty(), "practice grants no unlocks")
 	await _focus_accept(scene.back)
 	await _wait_for(func(): return scene.screen == "menu", "Clubhouse again")
-	_check(scene.career_line.text.begins_with("Career: 1 rival cleared · 0 championships · 0/18 mastery goals · 3 runs"), "the menu summary after three attempts")
+	_check(scene.career_line.text.begins_with("Career: 1 Rival Cleared · 0 Championships · 0/18 Mastery Goals · 3 Runs"), "the menu summary after three attempts")
 	await _capture("career_menu")

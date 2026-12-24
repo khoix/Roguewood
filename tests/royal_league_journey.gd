@@ -51,7 +51,7 @@ func _run() -> void:
 		and not carousel.entries[ROYAL_INDEX].get("pending", false) and carousel.entries[ROYAL_INDEX].room != null,
 		"its card is live (its first room) and barred, not a Coming Soon card")
 	await _to_royal_card()
-	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 1 of: House League champion, Neon League champion, Salvage League champion; or Division 8 reached in 2 of: House League, Neon League, Salvage League",
+	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 1 of: House League champion, Neon League champion, Salvage League champion. Or Division 8 reached in 2 of: House League, Neon League, Salvage League",
 		"a locked Royal cannot be entered, and names the three titles and the Division 8 route (%s)" % scene.details.text)
 	await _board_capture("j22r_locked")
 	# Logged fixture steps (LEAGUE-ACCESS, owner 2026-12-22: "One title (or two D8s)
@@ -62,7 +62,7 @@ func _run() -> void:
 	scene._show_menu()
 	await _wait_for(func(): return scene.screen == "menu" and not scene.carousel.sliding(), "the board again")
 	await _to_royal_card()
-	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 1 of: House League champion, Neon League champion, Salvage League champion; or Division 8 reached in 1 more of: Neon League, Salvage League",
+	_check(scene.enter.disabled and scene.details.text == "Locked: Needs 1 of: House League champion, Neon League champion, Salvage League champion. Or Division 8 reached in 1 more of: Neon League, Salvage League",
 		"Division 8 in the House League is not enough: Royal asks for one title or one more League's Division 8 (%s)" % scene.details.text)
 	scene.career.unlocked.append("gate.house_champion")
 	scene._save_career()

@@ -126,7 +126,7 @@ func _wisp() -> void:
 	var steps: Array = lab.scored_frames[-1].steps
 	var bright: Dictionary = _unruled(frame.reports)
 	_check(frame.result.category == "strike" and float(bright.get("pin_value", 0)) - float(frame.result.pin_value) == 50.0
-		and steps.filter(func(s): return String(s.text).ends_with("(Fading: half of 10, rounded down)")).size() == 10,
+		and steps.filter(func(s): return String(s.text).ends_with("(Fading: Half of 10, rounded down)")).size() == 10,
 		"every pin of the strike added half its 10 (Value %s, %s without the rule), and the log says so" % [str(frame.result.pin_value), str(bright.get("pin_value"))])
 	await _spectral_win("the Wisp", frame)
 

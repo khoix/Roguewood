@@ -199,7 +199,7 @@ static func _awards(failures: Array[String]) -> void:
 	_expect(Career.record_items(career, ["pin.one", "pin.one", "charm.locked"], 2) and not Career.record_items(career, ["pin.one"], 2)
 		and career.items["pin.one"].attempts == 1, "an owned item counts once per attempt", failures)
 	_expect(Career.collection_state(career, catalogue.items[0]) == "discovered", "owned items are Discovered", failures)
-	_expect(Career.summary(career, []).begins_with("Career: 1 rival cleared · 0 championships"), "the menu summary", failures)
+	_expect(Career.summary(career, []).begins_with("Career: 1 Rival Cleared · 0 Championships"), "the menu summary", failures)
 	_expect(Career.unknown_ids(career, {"gates": {}}) == ["gate.a_rival"], "gates the graph no longer declares are reported, not dropped", failures)
 
 static func _stats(category: String, spin: float = 0.0, fallen: Array = [1, 2, 3]) -> Dictionary:

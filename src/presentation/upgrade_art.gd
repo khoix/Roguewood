@@ -86,7 +86,7 @@ func _process(_delta: float) -> void:
 			reroll.icon = Assets.slot("shop_upgrade.punch_card","icon")
 		reroll.expand_icon = true
 		reroll.add_theme_constant_override("icon_max_width",28)
-		reroll.text = "Reroll free" if lab.shop.reroll_cost(lab.run) == 0 else "Reroll $%d" % lab.shop.reroll_cost(lab.run)
+		reroll.text = "Reroll Free" if lab.shop.reroll_cost(lab.run) == 0 else "Reroll $%d" % lab.shop.reroll_cost(lab.run)
 	for i in lab.shop.offers.size():
 		var button: Button = lab.shop_panel.button_for_offer(i)
 		var tag := button.get_node_or_null("ClearancePrice") as RichTextLabel

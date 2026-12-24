@@ -70,7 +70,7 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	sheet.add_child(box)
-	title = _label(box, "PinsTitle", 26, "Your pins")
+	title = _label(box, "PinsTitle", 26, "Your Pins")
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART # a question can be two lines
 	body = BoxContainer.new()
 	body.name = "PinsBody"
@@ -149,7 +149,7 @@ func open(rack: Array, reserves: Array, hint: String, managing: bool = false, sa
 	_source = ""
 	_selected = ""
 	_moving = ""
-	title.text = "Manage your pins" if manage else "Your pins"
+	title.text = "Manage Your Pins" if manage else "Your Pins"
 	var viewport_size := get_viewport_rect().size
 	var landscape := viewport_size.y < viewport_size.x
 	var width := minf(600.0, viewport_size.x - 32.0)
@@ -338,7 +338,7 @@ func _toggle_move() -> void:
 	if not _has_pin(_selected): return
 	_moving = _selected
 	var name_text := String(_entries[_selected].get("name", "this pin"))
-	detail.text = "Move %s: tap the place it goes. A pin there swaps with it." % name_text
+	detail.text = "Move %s: Tap the place it goes. A pin there swaps with it." % name_text
 	_show_actions()
 
 ## Move and Sell show only when managing, and act on the selected pin; Choose only

@@ -25,9 +25,9 @@ func finished() -> bool:
 	return target == 23
 
 func label() -> String:
-	if finished(): return "Board closed"
-	if target == 21: return "Outer bull"
-	if target == 22: return "Inner bull"
+	if finished(): return "Board Closed"
+	if target == 21: return "Outer Bull"
+	if target == 22: return "Inner Bull"
 	return "Target %d" % target
 
 func objective() -> String:
@@ -98,7 +98,7 @@ func _record(count: int) -> void:
 	else:
 		streak = 0
 		var strike := target == 10 or target >= 20
-		feedback = "%d standing · Try again" % count if strike else "Too many down · Fresh rack"
+		feedback = "%d Standing · Try again" % count if strike else "Too many down · Fresh rack"
 		if was_converting: feedback = "Spare missed · Fresh rack"
 		if target >= 21:
 			target = 21

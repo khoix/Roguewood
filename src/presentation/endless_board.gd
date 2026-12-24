@@ -51,6 +51,25 @@ static func strip(parent: Control) -> HBoxContainer:
 	parent.add_child(row)
 	return row
 
+## HEADER-1 (owner, 2026-12-23: "Some headers, like “Court Order” aren't properly
+## centered. Usually ones with an icon left of them."): an icon and its title centred on
+## the row as one, as a sheet's own heading is. The two sides share the rest equally, so
+## a tag added to the returned right side does not push the title off centre.
+static func header(parent: Control, value: String, pixels: int, color := Ui.IVORY, art: Texture2D = null, extent := 32) -> HBoxContainer:
+	var row := strip(parent)
+	row.name = "Header"
+	var left := Control.new()
+	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(left)
+	var middle := strip(row)
+	if art!=null: icon(middle, art, extent)
+	ink(middle, value, pixels, color, false)
+	var right := strip(row)
+	right.alignment = BoxContainer.ALIGNMENT_END
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return right
+
 static func inset(parent: Control) -> VBoxContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -125,7 +144,6 @@ static func seals(parent: Control, card: Dictionary, details := false) -> void:
 	for i in card.rules.size():
 		var id: String = card.rules[i]
 		var box := inset(parent)
-		var row := strip(box)
 		var badge := RivalArt.rule_badge(id)
 		if badge==null:
 			match id:
@@ -135,10 +153,9 @@ static func seals(parent: Control, card: Dictionary, details := false) -> void:
 				"locked_line": badge = LOCK
 				"crosswind","wrong_hand","speed_limit": badge = preload("res://assets/ui/cards/ball.svg")
 				_: badge = TARGET
-		icon(row, badge, 32)
 		var title := id.trim_prefix("boss_rule.").capitalize()
-		ink(row, title, 20, Ui.BRASS)
-		if Tour.grade(card,id)>0: ink(row, "Grade %d"%card.grade, 16, Ui.SEA_GLASS, false)
+		var side := header(box, title, 20, Ui.BRASS, badge)
+		if Tour.grade(card,id)>0: ink(side, "Grade %d"%card.grade, 16, Ui.SEA_GLASS, false)
 		if details:
 			var desc := descriptions[i].trim_prefix(title+" · ").trim_prefix(title+" — ")
 			ink(box, desc.left(1).to_upper()+desc.substr(1), 19)
@@ -188,6 +205,7 @@ func action(label: String, callback: Callable, locked := false, parent: Control 
 		button.custom_minimum_size.y = 66
 	button.add_theme_font_size_override("font_size", 21)
 	parent.add_child(button)
+	if art: Ui.centre_words(button, 46)
 	button.pressed.connect(func():
 		if not visible: return
 		hide()
@@ -251,14 +269,16 @@ func routes(cards: Array, callback: Callable) -> void:
 	var layout := grid(cards.size())
 	for card in cards:
 		var box := inset(layout)
-		var head := strip(box)
-		ink(head, "Leg %d · %s"%[card.leg,String(card.league).capitalize()], 21, Ui.BRASS)
-		if int(card.route)!=1: ink(head, card.source, 17, Ui.SEA_GLASS, false) # TOUR-SCALE: High Stakes never says how it is set
+		var side := header(box, "Leg %d · %s"%[card.leg,String(card.league).capitalize()], 21, Ui.BRASS)
+		if int(card.route)!=1: ink(side, card.source, 17, Ui.SEA_GLASS, false) # TOUR-SCALE: High Stakes never says how it is set
 		targets(box, card)
 		seals(box, card)
 		var pay := strip(box)
-		icon(pay, MONEY, 24)
-		ink(pay, ["Standard pay","Double base pay","$9 bonus + Rare"][int(card.route)], 17)
-		ink(pay, ["1 pt","%d pts"%(int(Tour.Config.data.high_stakes.half_points)/2),"2 pts"][int(card.route)]+" / match", 17, Ui.SEA_GLASS)
+		var base := strip(pay) # each half centred, the coin beside its words
+		base.alignment = BoxContainer.ALIGNMENT_CENTER
+		base.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		icon(base, MONEY, 24)
+		ink(base, ["Standard Pay","Double Base Pay","$9 Bonus + Rare"][int(card.route)], 17, Ui.IVORY, false)
+		ink(pay, ["1 Pt","%d Pts"%(int(Tour.Config.data.high_stakes.half_points)/2),"2 Pts"][int(card.route)]+" / match", 17, Ui.SEA_GLASS)
 		action(Tour.Routes[int(card.route)], callback.bind(card), false, box)
 		dress(box.get_parent(), card.league)

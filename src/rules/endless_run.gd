@@ -237,7 +237,7 @@ static func completed(card: Dictionary) -> Dictionary:
 		"routes": card.routes.map(func(n): return int(n))}
 
 static func reward(card: Dictionary) -> String:
-	return ["Standard pay · 1 point per match", "Double base pay · 3 points per match", "$9 bonus and Rare offer · 2 points per match"][int(card.route)]
+	return ["Standard pay · 1 Point per match", "Double base pay · 3 Points per match", "$9 bonus and Rare offer · 2 Points per match"][int(card.route)]
 
 static func record(career: Dictionary, card: Dictionary) -> void:
 	var all: Dictionary = career.get_or_add("endless",{})
