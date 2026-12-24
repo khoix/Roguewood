@@ -16,7 +16,7 @@
    "gates": [
     "gate.mastery_head_of_the_table"
    ],
-   "reward": "Head of the Table ribbon for the trophy shelf; the Orb Ball and Chamberlain join the shop pool from your next run."
+   "reward": "Head of the Table ribbon for the trophy shelf. The Orb Ball and Chamberlain join the shop pool from your next run."
   },
   {
    "id": "mastery.one_shot",
@@ -42,7 +42,7 @@
    "gates": [
     "gate.mastery_crown_jewels"
    ],
-   "reward": "Crown Jewels ribbon for the trophy shelf; the Signet Pin, Regalia and Royal Mint join the shop pool from your next run."
+   "reward": "Crown Jewels ribbon for the trophy shelf. The Signet Pin, Regalia and Royal Mint join the shop pool from your next run."
   }
  ],
  "landed": [

@@ -163,11 +163,11 @@ func _draw() -> void:
 	if game.converting:
 		detail = "Spare · One roll"
 	elif game.target < 10 or game.target in range(11,20):
-		if game.pending_pins: detail = "Same rack · %d standing" % game.pending_pins
+		if game.pending_pins: detail = "Same rack · %d Standing" % game.pending_pins
 		else: detail = "Roll on · Too many down resets" if game.target < 10 else "Then clear them"
 	if game.target == 21: detail = "Two strikes in a row"
 	if game.target == 22: detail = "1 of 2 · One more strike"
 	_line(area,detail,19,19,Ui.SEA_GLASS)
 	draw_style_box(Score.inset_style(4),Rect2(area.position.x,area.get_center().y+33,area.size.x,39))
-	_line(area.grow(-7),game.feedback if game.feedback else "Perfect game · 31 throws",58,19,GOLD)
+	_line(area.grow(-7),game.feedback if game.feedback else "Perfect game · 31 Throws",58,19,GOLD)
 	_draw_dart(_disc) # over the text, as it flies in from the right

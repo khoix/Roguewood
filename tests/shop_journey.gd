@@ -414,7 +414,7 @@ func _placements() -> void:
 	if pin >= 0:
 		var pin_id: String = shop.offers[pin].item_id
 		await _focus_accept(lab.shop_panel.button_for_offer(pin))
-		_check(lab.shop_panel.choice_sheet.visible and lab.shop_panel.choice_label(0).begins_with("1-pin · Wood") and not lab.shop_panel.choice_label(0).contains("Reserve"), "a pin purchase asks where to place it (%s)" % lab.shop_panel.choice_label(0))
+		_check(lab.shop_panel.choice_sheet.visible and lab.shop_panel.choice_label(0).begins_with("1-Pin · Wood") and not lab.shop_panel.choice_label(0).contains("Reserve"), "a pin purchase asks where to place it (%s)" % lab.shop_panel.choice_label(0))
 		# UI-51 (owner, 2026-11-25): each pin tile has its number in the top-left
 		# corner and is shorter than it is wide.
 		var first: Button = lab.shop_panel.choice_button(0)
@@ -475,10 +475,10 @@ func _carried_mod() -> void:
 	await _tap(lab.shop_panel.choice_button(index), false)
 	_check(lab.shop_panel.choice_sheet.visible and lab.shop_panel._choice_selected == index and String(run.rack[place].item_id) == old_pin,
 		"a tap selects the place and waits for Confirm")
-	var after := "%d-pin: %s, keeping the %s" % [place, run.item(pin_id).name, oak]
+	var after := "%d-Pin: %s, keeping the %s" % [place, run.item(pin_id).name, oak]
 	# UI-51: two lines, each thing said once (the place and the modification).
 	var detail: String = lab.shop_panel.choice_detail.text
-	_check(detail.split("\n").size() <= 2 and detail.count("%d-pin" % place) == 1 and detail.count(oak) == 1,
+	_check(detail.split("\n").size() <= 2 and detail.countn("%d-pin" % place) == 1 and detail.count(oak) == 1,
 		"UI-51: the swap is two lines and says each thing once (%s)" % detail)
 	_check(lab.shop_panel.choice_detail.text.contains(after) and lab.shop_panel.choice_button(index).get_meta("previewing", "") == pin_id
 		and lab.shop_panel._choice_visuals[index].get("keeps_mod", "") == "pin_mod.lab_oak", "the picked place previews the new pin with the modification (%s)" % lab.shop_panel.choice_detail.text)
@@ -546,7 +546,7 @@ func _spread_link() -> void:
 	_check(lab._choice.get("kind", "") == "buy_link" and lab.shop_panel.choice_sheet.visible and lab.shop_panel.choice_count() == around.size()
 		and lab._choice.targets == around.map(func(q): return "rack:%d" % q),
 		"the rack map asks for one of the %d-pin's %d neighbours, and only those" % [position, around.size()])
-	_check(lab.shop_panel.choice_prompt.text.contains("pick the neighbour it reaches"), "the prompt says what to pick (%s)" % lab.shop_panel.choice_prompt.text)
+	_check(lab.shop_panel.choice_prompt.text.contains("Pick the neighbour it reaches"), "the prompt says what to pick (%s)" % lab.shop_panel.choice_prompt.text)
 	await _capture("spread_link")
 	var to: int = around[-1]
 	await _tap(lab.shop_panel.choice_button(around.size() - 1), false)

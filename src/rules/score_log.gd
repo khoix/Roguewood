@@ -6,6 +6,7 @@ const ADD := "+"
 const TIMES := "×"
 const Tactics = preload("res://src/rules/tactics.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
+const TextCase = preload("res://src/rules/text_case.gd")
 
 static func grade_name(frame: Dictionary) -> String:
 	var best := "miss"
@@ -91,7 +92,7 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 				if String(event.rule) == "boss_rule.court_order":
 					var first := int(event.get("first_fallen", 0))
 					step.text = "Court Order: %s, so the Value is halved (%s → %s)" % [
-						"no pin fell" if first == 0 else "pin %d fell first, not the head pin" % first, _n(event.from), _n(value)]
+						"No pin fell" if first == 0 else "Pin %d fell first, not the head pin" % first, _n(event.from), _n(value)]
 				elif String(event.rule) == "boss_rule.silence":
 					# E18-C34: Spectral's rules, each a line of its own.
 					var n := int(event.get("silenced", 0))
@@ -155,13 +156,13 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 				if event.has("echo_spot"): # E18-C35: the Echo Pin
 					step.text += " (echoes pin %d)" % int(event.echo_spot)
 				if event.has("decreed_from"):
-					step.text += " (Royal Decree: twice %s)" % _n(event.decreed_from)
+					step.text += " (Royal Decree: Twice %s)" % _n(event.decreed_from)
 				if event.has("dulled_from"):
 					step.text += " (Dull Pins: Three quarters of %s, rounded down)" % _n(event.dulled_from)
 				if event.has("faded_from"):
-					step.text += " (Fading: half of %s, rounded down)" % _n(event.faded_from)
+					step.text += " (Fading: Half of %s, rounded down)" % _n(event.faded_from)
 				if event.has("toppled_from"): # E18-C42: the Wrecking Ball's share
-					step.text += " (toppled by another pin: %s of %s, rounded down)" % [share_text(int(event.get("toppled_share", 0))), _n(event.toppled_from)]
+					step.text += " (toppled by another pin: %s of %s, rounded down)" % [TextCase.initial(share_text(int(event.get("toppled_share", 0)))), _n(event.toppled_from)]
 				if event.has("blocked_from"):
 					step.text += " (Blast Doors: %s blocked, another pin toppled it)" % _n(event.blocked_from)
 				if event.has("keg_from"): # W20-9: the Powder Keg's pin
@@ -334,7 +335,7 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 	if bool(item.get("uncrackable", false)):
 		parts.append("it never cracks")
 	if bool(item.get("rivet", false)):
-		parts.append("riveted to a neighbour you choose: when either falls, the other falls at the frame's end")
+		parts.append("riveted to a neighbour you choose: When either falls, the other falls at the frame's end")
 	if int(item.get("heat", 0)) > 0:
 		parts.append("roll %d in a row with it overheats, and the count starts again" % int(item.heat))
 	# E18-C26: the modifications it keeps working through Rust.
@@ -352,9 +353,9 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 	if bool(physics.get("phase_first", false)):
 		parts.append("passes through the first pin it meets" + (" on roll %d" % int(physics.phase_roll) if physics.has("phase_roll") else ""))
 	if bool(physics.get("phantom", false)):
-		parts.append("the ball passes through it; only pins can fell it")
+		parts.append("the ball passes through it. Only pins can fell it")
 	if bool(physics.get("float", false)): # W19-9a: Apparition
-		parts.append("the ball floats: it runs straight, past the oil and every lane condition")
+		parts.append("the ball floats: It runs straight, past the oil and every lane condition")
 	elif bool(physics.get("oil_hold", false)) and item.get("category", "") == "consumable":
 		parts.append("the throw plays on House Oil")
 	# W20-6 (E18-C43): speed, a mass that follows the rack, blasts and splitting.
@@ -378,10 +379,10 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 	if physics.has("split"):
 		parts.append("splits in two at %s ft, each half ×%s mass" % [String.num(float(physics.split.at) / 0.3048, 0), String.num(physics.split.mass, 2)])
 	if physics.has("auto_hook"): # W19-9a: the Ouija Ball
-		parts.append("while it is your rightmost Charm, the ball hooks by itself toward your pocket, whatever spin you give it; it adds no Value or Mult")
+		parts.append("while it is your rightmost Charm, the ball hooks by itself toward your pocket, whatever spin you give it. It adds no Value or Mult")
 	if item.get("category", "") == "consumable":
 		parts.append("once")
-	return preload("res://src/rules/text_case.gd").initial(" · ".join(parts)) if not parts.is_empty() else "—"
+	return TextCase.initial(" · ".join(parts)) if not parts.is_empty() else "—"
 
 ## E18-C35: what a retrigger repeats, by its target.
 static func _retrigger_text(effect: Dictionary) -> String:
@@ -407,7 +408,7 @@ static func condition_text(condition: Dictionary, facts: Dictionary = {}, names:
 		match key:
 			"category": parts.append(" or ".join(v))
 			"match_frame": parts.append("frame %d" % int(v))
-			"standing_count": parts.append("%d standing" % int(v))
+			"standing_count": parts.append("%d Standing" % int(v))
 			"curved": parts.append("curved" if v else "straight")
 			"all_house": parts.append("all House" if v else "not all House")
 			"streak_min": parts.append("strike streak %d+" % int(v))

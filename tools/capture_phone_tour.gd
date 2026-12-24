@@ -130,7 +130,7 @@ func _run() -> void:
 	board_scroll.scroll_vertical = 100000
 	await _capture("board_end")
 	board_scroll.scroll_vertical = 0
-	for tab in ["binder", "trophies", "goals"]:
+	for tab in ["scores", "binder", "trophies", "goals"]:
 		await _tap(club.tab_buttons[tab])
 		await _settle()
 		await _capture(tab)

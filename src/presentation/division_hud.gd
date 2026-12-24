@@ -13,6 +13,7 @@ signal intro_done
 signal endless_pressed
 signal retry_pressed
 signal menu_pressed
+signal scores_pressed
 
 
 const RivalLines = preload("res://src/presentation/rival_lines.gd")
@@ -38,6 +39,8 @@ var result_body: Label
 var endless_button: Button
 var retry_button: Button
 var menu_button: Button
+var scores_label := "" # W20-17: the Run tile as a button ("Run Code"); the shell sets it for a League
+var scores_button: Button
 var result_portrait: Portrait
 var intro_reward: TextureRect
 var result_reward: TextureRect
@@ -653,10 +656,11 @@ func show_intro(rival: Dictionary, target: int, rule_summary: String, reward: St
 	intro_button.icon = RivalArt.rule_badge(rival.get("rule", ""))
 	intro_button.expand_icon = true
 	intro_button.add_theme_constant_override("icon_max_width",32)
+	UiTheme.centre_words(intro_button, 32 if intro_button.icon != null else 0)
 	intro_title.text = String(rival.name)
 	var frames := int(match_info.get("frames", 2))
 	var frames_words := {1: "one frame", 2: "two frames", 3: "three frames"}
-	var body := "Posted target %d in %s.\n%s\n%s" % [target, frames_words.get(frames, "%d frames" % frames), rule_summary, reward]
+	var body := "Posted target %d in %s.\n%s\n%s" % [target, frames_words.get(frames, str(frames) + " frames"), rule_summary, reward]
 	var entrance := RivalLines.line(rival, "entrance") # one line for the whole introduction
 	intro_line = entrance
 	if not seen_before:
@@ -818,6 +822,12 @@ func _build_sections(sections: Dictionary, won: bool) -> void:
 			tiles.add_child(details)
 			details.accessibility_name = "Total %s. Score breakdown" % stat[0]
 			details.pressed.connect(_show_breakdown.bind(recap, details))
+		elif stat[1] == "Run" and not scores_label.is_empty():
+			scores_button = _tile_button("Run %s" % stat[0], scores_label)
+			scores_button.name = "ResultScores"
+			scores_button.accessibility_name = "Run %s. %s" % [stat[0], scores_label]
+			scores_button.pressed.connect(func(): scores_pressed.emit())
+			tiles.add_child(scores_button)
 		else:
 			tiles.add_child(_tile(String(stat[0]), String(stat[1])))
 	# UI-40 (owner, 2026-11-23): what was kept and the goals are on the award page.
@@ -1048,7 +1058,7 @@ func _show_breakdown(recap: Dictionary, trigger: Button) -> void:
 	page.add_child(columns)
 	var width := minf(BREAKDOWN_WIDTH, maxf(result.size.x - 48.0, 280.0))
 	var gains := _breakdown_column(columns, "GainsColumn", width)
-	_breakdown_section(gains, "Biggest gains")
+	_breakdown_section(gains, "Biggest Gains")
 	var list := PanelContainer.new()
 	list.name = "Gains"
 	list.add_theme_stylebox_override("panel", ScorePanel.inset_style(10.0))
@@ -1161,7 +1171,7 @@ func _gain_row(parent: Control, entry: Dictionary, rank: int, total: int) -> voi
 ## The frame where two Charms' order mattered most: each by slot with its Mult on a
 ## pill, then the frame as played and as swapped on brass plates.
 func _charm_order(column: VBoxContainer, order: Dictionary) -> void:
-	_breakdown_section(column, "Charm order")
+	_breakdown_section(column, "Charm Order")
 	var frame := ScorePanel._title_pill("FramePlaque", DARK, true)
 	(frame.get_theme_stylebox("panel") as StyleBoxFlat).set_corner_radius_all(4)
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

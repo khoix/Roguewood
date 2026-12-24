@@ -37,6 +37,17 @@ static func frame(kind: String, margin_x: float = -1.0, margin_y: float = -1.0) 
 		style.content_margin_bottom = margin_y
 	return style
 
+## HEADER-1: a button with an icon at its left centres its words in what the icon leaves,
+## so they sit right of the middle. The same room on the right puts them back; `icon_room`
+## is the icon's width, 0 for a button without one.
+static func centre_words(button: Button, icon_room: int) -> void:
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		button.remove_theme_stylebox_override(state)
+		if icon_room == 0: continue
+		var style: StyleBox = button.get_theme_stylebox(state).duplicate()
+		style.content_margin_right = style.get_margin(SIDE_RIGHT) + icon_room + button.get_theme_constant("h_separation")
+		button.add_theme_stylebox_override(state, style)
+
 static func build() -> Theme:
 	var theme := Theme.new()
 	theme.default_font = FONT

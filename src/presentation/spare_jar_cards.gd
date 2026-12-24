@@ -64,8 +64,8 @@ func _refresh() -> void:
 	var explaining: bool = lab.state in ["scoring","frame_done"] and not lab.scored_frames.is_empty() and lab.scored_frames[-1].has("frame")
 	if explaining: _sync(lab.scored_frames[-1])
 	count = state.count if explaining else saved
-	score_text.text = "Spare Jar · %d pins%s" % [count,"\n+%d after bank · Next frame" % state.added if explaining and state.added > 0 else ""]
-	shop_text.text = "Spare Jar · %d pins" % saved
+	score_text.text = "Spare Jar · %d Pins%s" % [count,"\n+%d After Bank · Next frame" % state.added if explaining and state.added > 0 else ""]
+	shop_text.text = "Spare Jar · %d Pins" % saved
 	score_marks.count = count
 	score_marks.reduced = lab.settings.reduced_motion or lab.settings.reduced_flash
 	shop_marks.count = saved
@@ -81,4 +81,4 @@ func _refresh() -> void:
 			strip_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			body.add_child(strip_text)
 		strip_marks.count = saved
-		strip_text.text = "%d pins" % saved
+		strip_text.text = "%d Pins" % saved

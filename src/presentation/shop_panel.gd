@@ -10,6 +10,7 @@ const CardView = preload("res://src/presentation/card_view.gd")
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const RulesText = preload("res://src/presentation/rules_text.gd")
 const ModArt = preload("res://src/presentation/modification_art.gd")
+const VEIL = preload("res://src/presentation/shop_veil.gdshader")
 const PinsView = preload("res://src/presentation/pins_view.gd")
 const ThrowToasts = preload("res://src/presentation/throw_toasts.gd")
 ## UI-12 (owner's play notes, 2026-11-16): placing an item shows a map of the rack
@@ -30,7 +31,6 @@ signal charm_reordered(from_slot: int, to_slot: int) # UI-32: 1-based Charm slot
 signal pins_opened(tile_name: String) # the slip's pins were tapped: "Pin_3", "Reserve_1" or ""
 signal smelt_pressed # W20-9: the Smelter
 signal cast_pressed # W20-9: the Pattern Shop
-signal route_pressed(high: bool) # W20-13: Safe Lane or High Stakes
 
 var title: Label
 var summary: Label
@@ -118,6 +118,11 @@ var sell_title: Label
 var sell_close: Button
 var _dim: ColorRect
 var _dim_tapped := -1 # the frame of the last tap on the dim
+## W20-14 (owner, 2026-12-22): the whole shop in coarse blocks behind the lane pick.
+const VEIL_BLOCK := 18.0
+const VEIL_LIFT := 0.35 # seconds for the blocks to shrink away on the pick
+var reduced_motion := false
+var _veil: ColorRect
 var _offers: Array = []
 var _offer_index := -1
 var _money := 0
@@ -242,11 +247,20 @@ func _ready() -> void:
 	ledger.add_theme_stylebox_override("panel", UiTheme.frame("slip", 18.0, 14.0))
 	_main.add_child(ledger)
 	_main.move_child(ledger, summary.get_index())
+	_veil = ColorRect.new()
+	_veil.name = "Veil"
+	_veil.material = ShaderMaterial.new()
+	_veil.material.shader = VEIL
+	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_veil.resized.connect(func(): _veil.material.set_shader_parameter("area", _veil.size))
+	_veil.hide()
+	add_child(_veil)
 	# A dimmed layer under the two sheets; a tap on it closes them.
 	_dim = ColorRect.new()
 	_dim.name = "SheetDim"
 	_dim.color = UiTheme.SCRIM
 	_dim.top_level = true
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT) # the whole screen, as it turns
 	_dim.hide()
 	_dim.gui_input.connect(func(event): # a tap outside closes the top sheet only
 		# A tap arrives twice, as touch and as its emulated mouse (or the reverse): once a frame.
@@ -280,7 +294,7 @@ func _ready() -> void:
 	charm_box.add_theme_constant_override("separation", 6)
 	sell_column.add_child(charm_box)
 	var charm_heading := _label(charm_box, "CharmHeading", 20)
-	charm_heading.text = "Charms · Scored left to right"
+	charm_heading.text = "Charms · Scored Left to Right"
 	charm_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	charm_heading.add_theme_color_override("font_color", UiTheme.BRASS)
 	charm_row = HBoxContainer.new()
@@ -474,8 +488,6 @@ func _restack_dim() -> void:
 	var top: Control = open[0]
 	for sheet in open:
 		if sheet.get_index() > top.get_index(): top = sheet
-	_dim.position = Vector2.ZERO
-	_dim.size = get_viewport_rect().size
 	_dim.show()
 	move_child(_dim, top.get_index() - (1 if _dim.get_index() < top.get_index() else 0))
 
@@ -681,6 +693,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		close_offer()
 		close_sell()
 		get_viewport().set_input_as_handled()
+
+## Behind the lane pick the shop is neither readable nor usable; the pick clears it.
+func veil(on: bool) -> void:
+	focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED if on else Control.FOCUS_BEHAVIOR_INHERITED
+	mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED if on else Control.MOUSE_BEHAVIOR_INHERITED
+	if on:
+		_veil.show()
+		_veil_blocks(VEIL_BLOCK)
+	elif _veil.visible and is_visible_in_tree():
+		var lift := create_tween()
+		lift.tween_method(_veil_blocks, VEIL_BLOCK, 1.0, 0.0 if reduced_motion else VEIL_LIFT)
+		lift.tween_callback(_veil.hide)
+
+func _veil_blocks(size_px: float) -> void:
+	_veil.material.set_shader_parameter("block", maxf(size_px, 1.0))
 
 ## Offer buttons grow with the offers (E18-C07: Extra Shelf and the License offer).
 func _add_offer_button() -> void:
@@ -1026,7 +1053,7 @@ func _mend_mark(tile: Control) -> void:
 	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	mark.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mark.tooltip_text = "Repair Bench: works through Rust"
+	mark.tooltip_text = "Repair Bench: Works through Rust"
 	var side := floorf(tile.custom_minimum_size.x * 0.34)
 	mark.size = Vector2(side, side)
 	mark.position = Vector2(3, tile.custom_minimum_size.y - side - 3)
@@ -1319,7 +1346,7 @@ func _build_ledger(view: Dictionary) -> void:
 	var rack_button := Button.new()
 	rack_button.name = "RackButton"
 	rack_button.flat = true
-	rack_button.tooltip_text = "Manage your pins"
+	rack_button.tooltip_text = "Manage Your Pins"
 	rack_button.pressed.connect(func():
 		var tapped := _pin_tapped
 		_pin_tapped = ""
@@ -1430,9 +1457,7 @@ func _chip(parent: Control, text: String) -> void:
 ## under the name. With only a target, its pill ends the one line.
 func _show_next(next: Dictionary) -> void:
 	for child in next_box.get_children(): child.free()
-	# W20-13: while a route is on offer nothing has sold, so SOLD's room goes to the choice.
-	var route: Dictionary = next.get("route", {})
-	_main.get_node("TabRoom").visible = route.get("choice", "") != "pending"
+	var route: Dictionary = next.get("route", {}) # W20-13: the feature's lane, once picked
 	next_box.visible = not next.is_empty()
 	preview_short.visible = next.is_empty()
 	if next.is_empty(): return
@@ -1459,14 +1484,9 @@ func _show_next(next: Dictionary) -> void:
 	_ink(head, "NextTag", "NEXT", 16, UiTheme.BRASS).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_ink(head, "NextHeading", String(next.heading), 21, UiTheme.IVORY)
 	if next.has("tour"):
-		_next_chip(head,next.tour.source,UiTheme.SEA_GLASS)
+		if int(next.tour.route)!=1: _next_chip(head,next.tour.source,UiTheme.SEA_GLASS) # as on the route card
 		TourBoard.targets(lines,next.tour)
 		TourBoard.seals(lines,next.tour)
-		return
-	if route.get("choice", "") == "pending":
-		style.content_margin_bottom = 10
-		if not lane.is_empty(): _next_chip(head, lane, UiTheme.SEA_GLASS)
-		_route_choices(lines, route)
 		return
 	if not rival.is_empty():
 		_ink(head, "Dot", "·", 21, Color(UiTheme.IVORY, 0.4))
@@ -1487,19 +1507,6 @@ func _show_next(next: Dictionary) -> void:
 	if not target.is_empty(): _next_chip(chips, target, TARGET_INK)
 	if not route.is_empty(): _next_chip(chips, "High Stakes · $%d base" % int(route.high_pay) if route.choice == "high" else "Safe Lane", UiTheme.SEA_GLASS).name = "NextRoute"
 	if not lane.is_empty(): _next_chip(chips, lane, UiTheme.SEA_GLASS)
-
-## W20-13 (D11): Safe Lane and High Stakes, side by side.
-func _route_choices(parent: Control, route: Dictionary) -> void:
-	_ink(parent, "RouteHint", "Pick one. Shopping first takes Safe Lane.", 17, UiTheme.SEA_GLASS).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	parent.add_child(row)
-	for high in [false, true]:
-		var button := _button(row, "HighRoute" if high else "SafeRoute", route_pressed.emit.bind(high), CONNECT_DEFERRED) # the pick rebuilds this row
-		button.custom_minimum_size = Vector2(0, 68)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size", 18)
-		button.text = "%s\nTarget %d · $%d base" % (["High Stakes", int(route.high), int(route.high_pay)] if high else ["Safe Lane", int(route.normal), int(route.base_pay)])
 
 const TARGET_INK := Color(1.0, 0.85, 0.35)
 

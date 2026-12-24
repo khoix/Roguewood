@@ -74,6 +74,11 @@ var _mirrored := false
 var slag: Array = []
 var _slag_hit: Array = []
 var _rides := false
+## W20-16 (AV-FO3): where a Flux Coat held this roll (mill_hold, slag_hold), for its cue
+## alone, never in a report: {kind "groove", x, f} once where the steel begins, when the
+## ball would have ridden the grooves, and {kind "lump", x, f} at each lump rolled over.
+var held: Array = []
+var _would_ride := false
 ## Each ball on the lane and what the lane has done to it: the ball, and (W20-6) the
 ## second half once a split ball splits. {body, material (its friction), zone (the
 ## friction it has), mirrored, last_f (its distance last tick), slag_hit (lumps crossed)}.
@@ -84,7 +89,7 @@ var _profile: Dictionary = {}
 var thrown_mass := 1.0
 var half: RigidBody3D
 var _split_done := false
-## W20-6: the roll's blasts in order ({kind, source_position, moved, x, f}), the pins each
+## W20-6: the roll's blasts in order ({kind, source_position, moved, x, f, radius}), the pins each
 ## has felled so far (by its 1-based index), and which once-a-roll blasts are spent.
 var blasts: Array = []
 var _felled_by: Dictionary = {}
@@ -333,7 +338,8 @@ func _apply_launch() -> void:
 		hook = 0.0 # W19-9a: Apparition's floating ball cannot hook
 	ball.angular_velocity = Vector3.UP.cross(velocity) / Lane.BALL_RADIUS + direction * Lane.side_spin(launch.spin) * hook
 	# E18-C41: a roll with too little side spin to hop them rides the Rolling Mill's grooves.
-	_rides = Lane.rides_grooves(float(launch.spin) * hook) and not bool(rules.get("mill_hold", false))
+	_would_ride = Lane.rides_grooves(float(launch.spin) * hook)
+	_rides = _would_ride and not bool(rules.get("mill_hold", false))
 	_riders[0].last_f = Lane.BALL_START_F
 	var brace := bool(rules.get("braced", false))
 	_braced.clear()
@@ -481,7 +487,12 @@ func _ghost(rider: Dictionary) -> void:
 ## and runs along it. A ball that meets every lane as House Oil, or hops the grooves,
 ## is untouched.
 func _mill(rider: Dictionary) -> void:
-	if lane_condition != Lane.ROLLING_MILL or not _rides or bool(rules.get("oil_hold", false)):
+	if lane_condition != Lane.ROLLING_MILL or not _would_ride or bool(rules.get("oil_hold", false)):
+		return
+	if not _rides: # the Flux Coat hops them
+		var at: Vector3 = rider.body.global_position
+		if held.is_empty() and -at.z >= Lane.MILL_START_F and absf(at.x) <= Lane.LANE_HALF_WIDTH:
+			held.append({"kind": "groove", "x": at.x, "f": -at.z})
 		return
 	var body: RigidBody3D = rider.body
 	var force := Lane.mill_force(lane_condition, -body.global_position.z, body.global_position.x, body.linear_velocity, body.mass)
@@ -497,8 +508,9 @@ func _slag(rider: Dictionary) -> void:
 	var f := -body.global_position.z
 	var from: float = rider.last_f
 	rider.last_f = f
-	if lane_condition != Lane.SLAG_HEAP or bool(rules.get("oil_hold", false)) or bool(rules.get("slag_hold", false)) or absf(body.global_position.x) > Lane.LANE_HALF_WIDTH:
+	if lane_condition != Lane.SLAG_HEAP or bool(rules.get("oil_hold", false)) or absf(body.global_position.x) > Lane.LANE_HALF_WIDTH:
 		return
+	var holds := bool(rules.get("slag_hold", false))
 	for i in slag.size():
 		var lump: Dictionary = slag[i]
 		if i in rider.slag_hit or from >= float(lump.f) or f < float(lump.f):
@@ -507,6 +519,9 @@ func _slag(rider: Dictionary) -> void:
 		if absf(dx) > Lane.SLAG_RADIUS:
 			continue
 		rider.slag_hit.append(i)
+		if holds: # the Flux Coat rolls over it: noted, and no knock
+			held.append({"kind": "lump", "x": float(lump.x), "f": float(lump.f)})
+			continue
 		if i not in _slag_hit:
 			_slag_hit.append(i) # the report's lumps, whichever half crossed them
 		body.apply_central_impulse(Vector3((1.0 if dx >= 0.0 else -1.0) * Lane.SLAG_IMPULSE, 0.0, 0.0))
@@ -594,7 +609,7 @@ func _burst(kind: String, source: int, params: Dictionary, at: Vector3 = Vector3
 		var push := away.normalized() if away.length() > 1e-6 else Vector3(0.0, 0.0, -1.0) # straight back when it is the centre
 		body.apply_central_impulse(push * impulse)
 		moved.append(position)
-	blasts.append({"kind": kind, "source_position": source, "moved": moved, "x": centre.x, "f": -centre.z})
+	blasts.append({"kind": kind, "source_position": source, "moved": moved, "x": centre.x, "f": -centre.z, "radius": radius}) # radius: for its ring (W20-16)
 	_felled_by[blasts.size()] = []
 	tracker.blast(blasts.size(), source, moved)
 
@@ -716,6 +731,10 @@ func _unbrace(delta: float) -> void:
 			if other != position and not _braced.has(other) and not _apart.has(pair):
 				pins[position].add_collision_exception_with(pins[other])
 				_apart[pair] = true
+
+## Whether a pin still waits for the ball (Hard Hat): braced, or let go just ahead of it.
+func braced(position: int) -> bool:
+	return bool(rules.get("braced", false)) and (state in ["ready", "committed"] or _braced.has(position) or _loose.has(position))
 
 ## Brass Inlay (E18-C29): on the strip the brass wipes the ball's side spin away (the
 ## spin about its line of travel), so it runs straight from there; its forward roll is

@@ -241,5 +241,5 @@ static func _words(items: Dictionary, failures: Array[String]) -> void:
 	_expect(steps.any(func(s): return String(s.text).contains("Rear Guard +60 Value (7, 8, 9 and 10 down)")), "the log: Rear Guard +60 Value (7, 8, 9 and 10 down): %s" % str(steps.map(func(s): return s.text)), failures)
 	r = _resolve(catalogue, _loadout(), _strike(), {"decree": 1})
 	steps = ScoreLog.steps(r, r.frame, names, r.owners)
-	_expect(steps.any(func(s): return String(s.text).contains("(Royal Decree: twice 10)")), "the log names the decree on the pin's line: %s" % str(steps.map(func(s): return s.text)), failures)
-	_expect(Tactics.text({"kind": "decree", "position": 3, "pin": "pin.ruby"}, {"pin.ruby": "Ruby Pin"}) == "Royal Decree: pin 3 (Ruby Pin) counted double this frame.", "the decree's rule line", failures)
+	_expect(steps.any(func(s): return String(s.text).contains("(Royal Decree: Twice 10)")), "the log names the decree on the pin's line: %s" % str(steps.map(func(s): return s.text)), failures)
+	_expect(Tactics.text({"kind": "decree", "position": 3, "pin": "pin.ruby"}, {"pin.ruby": "Ruby Pin"}) == "Royal Decree: Pin 3 (Ruby Pin) counted double this frame.", "the decree's rule line", failures)

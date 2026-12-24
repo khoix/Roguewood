@@ -512,9 +512,9 @@ func _draw_rack() -> void:
 	var legend := Vector2(4.0, view_size.y - 6.0)
 	for roll in 2:
 		rack_view.draw_circle(legend + Vector2(6.0 + roll * 70.0, -5.0), 6.0, ROLL_COLORS[roll])
-		rack_view.draw_string(font, legend + Vector2(16.0 + roll * 70.0, 0.0), "roll %d" % (roll + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.8))
+		rack_view.draw_string(font, legend + Vector2(16.0 + roll * 70.0, 0.0), "Roll %d" % (roll + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.8))
 	rack_view.draw_arc(legend + Vector2(146.0, -5.0), 6.0, 0.0, TAU, 12, Color.WHITE, 2.0, true)
-	rack_view.draw_string(font, legend + Vector2(156.0, 0.0), "stood", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.8))
+	rack_view.draw_string(font, legend + Vector2(156.0, 0.0), "Stood", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.8))
 
 
 # UI-80: the tally and the styled title.

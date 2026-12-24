@@ -25,6 +25,8 @@ const DataFiles = preload("res://src/platform/data_files.gd")
 const ConfirmOverlay = preload("res://src/presentation/confirm_overlay.gd")
 const TutorialCoach = preload("res://src/presentation/tutorial_coach.gd")
 const KitCarry = preload("res://src/career/kit_carry.gd")
+const RunCode = preload("res://src/rules/run_code.gd")
+const TopTen = preload("res://src/presentation/top_ten.gd")
 const MusicFetch = preload("res://src/platform/music_fetch.gd")
 const LeagueLoading = preload("res://src/presentation/league_loading.gd")
 const Circuit = preload("res://src/rules/around_world.gd")
@@ -55,6 +57,7 @@ var back: Button
 var league: OptionButton
 var carousel: Control # UI-75: the League cards; `league` keeps the choice
 var run_actions: HBoxContainer
+var play_box: VBoxContainer
 var kit: OptionButton
 var kit_entries: Array = [] # KIT-1: the picker's rows (KitCarry.picker), one per kit item
 var kit_entries_set := "" # the content set they were listed for
@@ -104,7 +107,9 @@ var _club_sheet: PanelContainer # the Clubhouse menu's sheet; its shared pages r
 var _menu_page := "" # the session menu's page that is open: "throw", "sound" or ""
 var club_menu: Control
 var club_menu_list: VBoxContainer
-var _return_league := "" # ASTRA-ENDLESS: the board's League while a tour leg plays another
+var _return_league := "" # ASTRA-ENDLESS: the board's League while a tour leg (or W20-17's shared seed) plays another
+var scores: TopTen # W20-17: a run's code, its end's prompt and Try Seed; the Clubhouse's page has its own
+var _shared_run := {} # the start a run code named, while its run is on
 var club_options: ClubOptions
 ## UI-24 (owner, 2026-11-19): How to Play offers a choice, the tutorial or Talk the
 ## Talk (the words the game uses, with pictures), on a second page of the menu sheet.
@@ -142,6 +147,7 @@ const EXIT_OUT := 1.5 # UI-31 (owner, 2026-11-20): half UI-25's 3 s
 const EXIT_HOLD := 0.15
 var curtain_layer: CanvasLayer
 var curtain: ColorRect
+var _score_offered := false # this run's end has had its prompt (TOP10-PROMPT)
 var exiting := false # leaving a run: its awards, then the fade out
 ## UI-13 (owner, 2026-11-17): "Learn to Bowl", a guided practice match (the coach).
 var coach: TutorialCoach
@@ -176,6 +182,8 @@ var title: Control
 ## E10 saves: user://saves, or --save-dir=<path> for tests.
 var store: RefCounted
 var continue_button: Button
+var seed_gap: Control # between the two rows
+var seed_button: Button # SEED-SAVE: continue the run started from a run code
 var notice: Label
 var save_notice := ""
 ## The content set every attempt this run plays (E13): the slice, or --content=lab.
@@ -278,7 +286,7 @@ func _ready() -> void:
 	play.add_theme_stylebox_override("panel", play_style)
 	play.mouse_filter = Control.MOUSE_FILTER_PASS # UI-77: a drag on the card scrolls the board
 	panel.add_child(play)
-	var play_box := VBoxContainer.new()
+	play_box = VBoxContainer.new()
 	play_box.name = "PlayBox"
 	play_box.add_theme_constant_override("separation", 6)
 	play.add_child(play_box)
@@ -358,6 +366,11 @@ func _ready() -> void:
 	for action in [continue_button, enter]:
 		action.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		action.size_flags_stretch_ratio = 1.0
+	seed_gap = Control.new()
+	play_box.add_child(seed_gap)
+	seed_button = _button(play_box, "Continue Seed Run", "ContinueSeed", 0) # _place_seed_action
+	seed_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	seed_button.pressed.connect(_continue_seed)
 	notice = Label.new()
 	notice.name = "SaveNotice"
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -515,7 +528,7 @@ func _title_done() -> void:
 	_awaiting_title = false
 	screen = "menu"
 	_play_clubhouse_music()
-	(continue_button if continue_button.visible else enter).grab_focus()
+	_first_action().grab_focus()
 
 func _button(parent: Node, label: String, node_name: String, width: float) -> Button:
 	var button := Button.new()
@@ -526,6 +539,9 @@ func _button(parent: Node, label: String, node_name: String, width: float) -> Bu
 	return button
 
 func _start_session() -> void:
+	if not _shared_run.is_empty(): # W20-17: the same start again
+		_begin_attempt(1, {}, _shared_run)
+		return
 	if content.id == "tutorial": # Restart run within the tutorial starts it again
 		_begin_tutorial()
 		return
@@ -816,8 +832,9 @@ func _leave_run_for_data() -> void:
 func ask_leave_run(then: Callable = Callable()) -> void:
 	var saved: bool = content.id not in ["tutorial", "practice"]
 	var title := "Leave Puzzle?" if content.has("puzzle_record") else "Leave Practice?"
-	_ask("Leave This Run?" if saved else title,
-		"Your run is saved. Continue it from the Clubhouse." if saved else "Head back to the Clubhouse.",
+	var what := "Your run is saved. Continue it from the Clubhouse." if saved else "Head back to the Clubhouse."
+	if not _shared_run.is_empty(): what = "This seed run is saved. Continue it from the Clubhouse."
+	_ask("Leave This Run?" if saved else title, what,
 		"Leave", func():
 			close_menu()
 			await exit_to_clubhouse()
@@ -828,21 +845,29 @@ func ask_restart_run() -> void:
 	if content.has("world"):
 		_ask("Restart Around The World?", "Return to target 1. Your personal best stays.", "Restart", func():
 			close_menu()
-			_restart_world(), true)
+			_after_score(_restart_world), true)
 		return
 	if content.has("tour"):
 		_ask("Restart Tour?", "Start a new tour with this kit.", "Restart",func():
 			close_menu()
-			store.clear("endless")
-			var old: Dictionary = content.tour
-			exit_to_clubhouse()
-			_tour_begin(old.kit,old.opened),true)
+			_after_score(_restart_tour),true)
+		return
+	if not _shared_run.is_empty():
+		_ask("Restart Run?", "Start again from the same seed.", "Restart", func():
+			close_menu()
+			_start_session(), true)
 		return
 	var puzzle := content.has("puzzle_record")
 	_ask("Restart Puzzle?" if puzzle else "Restart Run?",
 		"Start the frame again. Your best score stays." if puzzle else "This run ends here and a new one begins. Its progress is lost.", "Restart", func():
 		close_menu()
-		_start_session(), true)
+		_after_score(_start_session), true)
+
+func _restart_tour() -> void:
+	store.clear("endless")
+	var old: Dictionary = content.tour
+	exit_to_clubhouse()
+	_tour_begin(old.kit,old.opened)
 
 ## The pop-up, in the League's look during a run.
 func _ask(title: String, text: String, label: String, action: Callable, warning: bool = false) -> void:
@@ -949,6 +974,10 @@ func _build_club_menu() -> void:
 	# UI-13: the tutorial, any time; UI-24: beside Talk the Talk, on How to Play's page.
 	var how := _button(club_menu_list, "How to Play", "ClubHowToPlay", 320)
 	how.pressed.connect(show_how_to_play)
+	# Owner, 2026-12-23: "make an overlay prompt option in the hamburger menu named "Try Seed"."
+	_button(club_menu_list, "Try Seed", "ClubTrySeed", 320).pressed.connect(func():
+		club_menu.hide()
+		scores.open())
 	_button(club_menu_list, "Sound & Effects", "ClubSound", 320).pressed.connect(func():
 		club_menu.hide()
 		club_options.open("sound"))
@@ -971,11 +1000,80 @@ func _build_club_menu() -> void:
 	club_options = ClubOptions.new()
 	club_options.settings = throw_settings
 	add_child(club_options)
+	scores = TopTen.new()
+	scores.settings = throw_settings
+	add_child(scores)
+	scores.closed.connect(_scores_closed)
+	scores.try_requested.connect(_try_run)
+	if "scores" in clubhouse.tabs:
+		var board := TopTen.new() # TOP10-TAB: the Clubhouse's own
+		board.in_club = true
+		board.try_requested.connect(_try_run)
+		clubhouse.adopt_scores(board)
+		board.clip.covered = _club_covered
 	club_options.closed.connect(func(page: String):
 		if screen != "menu": return
 		club_menu.show()
 		if page == "sound": club_menu_list.get_node("ClubSound").grab_focus()
 		else: show_game_settings("ClubOptions"))
+
+## Something open over the Clubhouse's page. Only its menu leads to any of these.
+func _club_covered() -> bool:
+	return screen != "menu" or club_menu.visible or scores.visible or confirm.visible or club_options.is_open() or club_glossary.is_open() or graphics().is_open()
+
+## W20-17: back from Try Seed to the menu, or from the run's code to its result.
+func _scores_closed() -> void:
+	if screen == "menu":
+		club_menu.show()
+		club_menu_list.get_node("ClubTrySeed").grab_focus()
+		return
+	if lab == null or exiting: return # the run's end prompt: on to where the player was going
+	lab.input_paused = false
+	if is_instance_valid(lab.hud.scores_button): lab.hud.scores_button.grab_focus()
+
+## A League result's Run tile: the run's own code, to copy.
+func _open_result_scores() -> void:
+	var entry := RunCode.completed(lab)
+	if entry.is_empty(): return
+	lab.input_paused = true
+	scores.open("league", entry)
+
+## TOP10-PROMPT: the finished League run, Endless Tour or circuit whose end may ask to post
+## it, or {}. A shared seed's run, a Tour still going and the browser QA's cannot post.
+func _run_to_post() -> Dictionary:
+	if lab == null or _score_offered or WebQA.requested(): return {}
+	if content.has("world"):
+		return {"trace": lab.world.trace} if lab.world.finished() else {}
+	if content.has("tour"): return Tour.completed(lab.tour) if lab.state == "division_over" else {}
+	if content.id not in ContentSet.LEAGUES or not _shared_run.is_empty(): return {}
+	return RunCode.completed(lab)
+
+## Owner, 2026-12-23: "just prompt them at the end of their run after the League's end
+## screen, and after the award screen if it triggers, to input their score." On the way
+## from a finished run to `then`, whichever way the player leaves it.
+func _after_score(then: Callable) -> void:
+	if exiting: return
+	var entry := _run_to_post()
+	if not entry.is_empty():
+		exiting = true
+		await _offer_score(entry)
+		exiting = false
+	then.call()
+
+func _offer_score(entry: Dictionary) -> void:
+	lab.input_paused = true
+	await scores.offer(entry)
+	_score_offered = true
+
+## Try Seed: the start a code names, on a throwaway Career. The board's League, the Career
+## and the player's own saved run are as they were when it ends. SEED-SAVE (owner,
+## 2026-12-24): the run is saved too, apart from the player's own, so it can be continued.
+func _try_run(context: Dictionary) -> void:
+	if screen != "menu" or not RunCode.valid(context): return
+	if _return_league.is_empty(): _return_league = content.id
+	content = ContentSet.load_set(context.league)
+	club_menu.hide()
+	_begin_attempt(1, {}, context)
 
 ## W19-13h: the menu's Game Settings page: Throw Settings, Graphics, Manage Data
 ## (DATA-1's page) and About (ABOUT-1's); each returns here, and Back to the menu.
@@ -1164,7 +1262,7 @@ func _apply_import() -> void:
 
 func ask_reset_player_data() -> void:
 	_data_reset()
-	_ask("Reset Player Data?", "Your Career, any run in progress, and your throw and sound settings are deleted from this device. This cannot be undone; export first to keep a copy.",
+	_ask("Reset Player Data?", "Your Career, any run in progress, and your throw and sound settings are deleted from this device. This cannot be undone. Export first to keep a copy.",
 		"Reset", reset_player_data, true)
 
 ## UI-67: a fresh start on this device. Graphics stay, as they do on import.
@@ -1175,6 +1273,7 @@ func reset_player_data() -> void:
 	store.clear("career")
 	store.clear("attempt")
 	store.clear("endless")
+	store.clear("seed")
 	var kept := {}
 	for key in SESSION_ONLY_SETTINGS:
 		if throw_settings.has(key): kept[key] = throw_settings[key]
@@ -1394,7 +1493,7 @@ func _refresh_career_line() -> void:
 			box.remove_child(child)
 			child.queue_free()
 	var stats: Dictionary = CareerProfile.stats(career, career_graph.get("objectives", []))
-	var tiles := [[str(stats.rivals), "Rivals beaten"], [str(stats.titles), "Titles"], ["%d/%d" % [stats.mastered, stats.goals], "Mastery"], [str(stats.attempts), "Runs"]]
+	var tiles := [[str(stats.rivals), "Rivals Beaten"], [str(stats.titles), "Titles"], ["%d/%d" % [stats.mastered, stats.goals], "Mastery"], [str(stats.attempts), "Runs"]]
 	for i in tiles.size():
 		career_stats.add_child(Clubhouse.score_column(tiles[i][0], tiles[i][1], i == 0))
 	following.visible = not goals.is_empty()
@@ -1428,21 +1527,24 @@ func _load_career() -> void:
 		save_notice = read.notice
 	var unknown: Array = CareerProfile.unknown_ids(career, career_graph)
 	if not unknown.is_empty():
-		save_notice = ("%s\n" % save_notice if not save_notice.is_empty() else "") + "Your Career holds %d unlock(s) this version does not use; they are kept." % unknown.size()
+		save_notice = ("%s\n" % save_notice if not save_notice.is_empty() else "") + "Your Career holds %d unlock(s) this version does not use. They are kept." % unknown.size()
 
-## The saved attempt, if it can be resumed: {ok, payload, notice}.
-func _saved_attempt() -> Dictionary:
-	var read: Dictionary = store.read("attempt")
+## The saved attempt, if it can be resumed: {ok, payload, notice}. `kind` "seed": the run
+## started from a run code.
+func _saved_attempt(kind := "attempt") -> Dictionary:
+	var read: Dictionary = store.read(kind)
 	if not read.ok:
 		return read
+	if kind == "seed" and not RunCode.valid(read.payload.get("shared", {})):
+		return {"ok": false, "notice": ""}
 	# An attempt saved in another League on the board is continued in that League.
 	var saved_set := String(read.payload.get("content_set", "lab"))
 	var target: Dictionary = content
-	if saved_set != content.id and saved_set in league_sets:
+	if saved_set != content.id and (saved_set in league_sets or kind == "seed"):
 		target = ContentSet.load_set(saved_set, int(read.payload.get("seed", 1)))
 	var problems := Snapshot.validate(read.payload, target.catalogue, target.id)
 	if not problems.is_empty():
-		return {"ok": false, "notice": "The saved attempt no longer fits this version's content (%s); start a new run." % problems[0]}
+		return {"ok": false, "notice": "The saved attempt no longer fits this version's content (%s). Start a new run." % problems[0]}
 	if read.payload.phase == "division_over" and not (target.id == "campaign" and read.payload.division.current.outcome == "won"):
 		return {"ok": false, "notice": read.notice}
 	read["content_set"] = target.id
@@ -1456,6 +1558,14 @@ func _continue_attempt() -> void:
 			content = ContentSet.load_set(saved.content_set, int(saved.payload.get("seed", 1)))
 			league.select(league_sets.find(saved.content_set))
 		_begin_attempt(int(saved.payload.attempt), saved.payload)
+
+func _continue_seed() -> void:
+	var saved := _saved_attempt("seed")
+	if not saved.ok: return
+	if _return_league.is_empty(): _return_league = content.id
+	content = ContentSet.load_set(saved.content_set)
+	_begin_attempt(int(saved.payload.attempt), saved.payload, saved.payload.shared)
+
 ## A fresh seed for a new run (random_runs).
 func new_run_seed() -> int:
 	var rng := RandomNumberGenerator.new()
@@ -1466,7 +1576,8 @@ func new_run_seed() -> int:
 ## numbers the run from the Career). Restart Session begins
 ## attempt 1 again; Retry and New Attempt begin the next one.
 ## A saved payload resumes that attempt instead of starting fresh.
-func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
+## `shared`: a run code's start (W20-17), instead of the player's own.
+func _begin_attempt(attempt: int, saved: Dictionary = {}, shared: Dictionary = {}) -> void:
 	# W19-13f (Astra's PACK-B pilot): a Web export built with ROGUEWOOD_NEON_PACK=1 keeps
 	# Neon's room and rivals in their own pack, fetched, checked and mounted here.
 	if LeaguePacks.needed(content.id):
@@ -1482,12 +1593,16 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 			_show_menu()
 			return
 	_stop_clubhouse_music()
-	var run_seed := attempt
-	if not content.has("tour") and saved.is_empty() and random_runs and content.id not in ["campaign", "tutorial", "practice"]:
+	_shared_run = shared
+	_score_offered = false
+	var run_seed := int(shared.get("seed", attempt))
+	if not content.has("tour") and shared.is_empty() and saved.is_empty() and random_runs and content.id not in ["campaign", "tutorial", "practice"]:
 		attempt = int(career.get("attempts", 0)) + 1
 		run_seed = new_run_seed()
 	if content.id == "campaign": content = ContentSet.load_set("campaign", int(saved.get("seed", attempt)))
-	if saved.is_empty() and not content.has("tour"): # a tour leg brings its own kit
+	if not shared.is_empty():
+		content.kit = ContentSet.find_kit(shared.kit, content.id)
+	elif saved.is_empty() and not content.has("tour"): # a tour leg brings its own kit
 		content.kit = _chosen_kit()
 	elif not String(saved.get("kit_id", "")).is_empty():
 		# KIT-1: a resumed attempt keeps the kit it began with, from whichever League.
@@ -1535,6 +1650,11 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 		lab.settings.practice = false
 		lab.settings.equipment = "deck"
 		lab.tour_next.connect(_tour_leg, CONNECT_DEFERRED)
+	if not shared.is_empty():
+		lab.shared = shared
+		lab.settings.practice = false
+		lab.settings.equipment = "deck"
+		lab.career = CareerProfile.fresh()
 	if content.id in ["tutorial", "practice"]:
 		# UI-13: a practice lane. A throwaway Career and no saves, so nothing counts;
 		# the same seed every time, so the cards and the first shop never change.
@@ -1543,20 +1663,26 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}) -> void:
 		lab.save_store = null
 		lab.equipment_seed = TUTORIAL_SEED
 		lab.restore_from = {}
-	lab.attempt_finished.connect(func(outcome): session.outcome = outcome)
-	lab.retry_requested.connect(func(): _begin_attempt(int(session.attempt) + 1), CONNECT_DEFERRED)
+	lab.attempt_finished.connect(func(outcome):
+		session.outcome = outcome
+		var entry := _run_to_post()
+		if not entry.is_empty(): scores.look_ahead(entry))
+	lab.retry_requested.connect(func(): _after_score(func(): _begin_attempt(int(session.attempt) + 1, {}, _shared_run)), CONNECT_DEFERRED)
 	lab.next_puzzle_requested.connect(next_puzzle, CONNECT_DEFERRED) # owner's play notes, 2026-12-21
 	lab.menu_requested.connect(func(): exit_to_clubhouse(true), CONNECT_DEFERRED) # the result sheet (UI-46: it fades)
 	lab.frame_scored.connect(_on_frame_scored)
 	if lab.content.has("world"):
-		lab.world_again.connect(_restart_world, CONNECT_DEFERRED)
-		lab.world_left.connect(back_to_puzzle_select, CONNECT_DEFERRED)
+		lab.world_again.connect(func(): _after_score(_restart_world), CONNECT_DEFERRED)
+		lab.world_left.connect(func(): _after_score(back_to_puzzle_select), CONNECT_DEFERRED)
 	elif lab.content.has("puzzle_record"):
 		lab.ready.connect(func(): lab.puzzle.solved.connect(record_puzzle_medal), CONNECT_ONE_SHOT) # W20-20
 	lab.money_changed.connect(func(money): session.money = money)
 	lab.chrome = [menu_button, retry_button]
 	add_child(lab)
 	move_child(lab, 0)
+	if content.id in ContentSet.LEAGUES and not content.has("tour"): # W20-17
+		lab.hud.scores_label = "Run Code"
+		lab.hud.scores_pressed.connect(_open_result_scores)
 	_menu_page = ""
 	lab.settings_panel.back.connect(_page_back.bind("throw"))
 	lab.motion.sound.back.connect(_page_back.bind("sound"))
@@ -1776,8 +1902,13 @@ func exit_to_clubhouse(slow: bool = false) -> void:
 		_show_menu()
 		return
 	var awards: bool = lab.has_method("awards_pending") and lab.awards_pending()
+	var entry := _run_to_post()
 	if not slow and not awards:
 		session_menu.hide()
+		if not entry.is_empty():
+			exiting = true
+			await _offer_score(entry)
+			exiting = false
 		_show_menu()
 		return
 	exiting = true
@@ -1789,6 +1920,7 @@ func exit_to_clubhouse(slow: bool = false) -> void:
 			exiting = false
 			return
 	lab.input_paused = true
+	if not entry.is_empty(): await _offer_score(entry) # TOP10-PROMPT: after League's End and the awards
 	if lab.motion != null and lab.motion.get("sound") != null:
 		lab.motion.sound.fade_music(EXIT_OUT)
 	if lab.get("award_ceremony") != null:
@@ -1826,6 +1958,7 @@ func _curtain() -> void:
 ## PERF-9: `turned`, a turn of the League carousel on the board: the Career line and
 ## the board's records, the same for every League, are not built again.
 func _show_menu(turned: bool = false) -> void:
+	_shared_run = {}
 	if not _return_league.is_empty():
 		content = ContentSet.load_set(_return_league)
 		_return_league = ""
@@ -1871,9 +2004,10 @@ func _show_menu(turned: bool = false) -> void:
 	else:
 		enter.text = "New Run" if saved.ok else "Start Run"
 	if saved.ok:
-		continue_button.text = "Continue Run %d\nmatch %d" % [int(saved.payload.attempt), int(saved.payload.lab.match_number)]
+		continue_button.text = "Continue Run %d\nMatch %d" % [int(saved.payload.attempt), int(saved.payload.lab.match_number)]
 	_refresh_carousel()
-	var notes: Array = [save_notice, saved.get("notice", "")].filter(func(n): return not n.is_empty())
+	if not turned: _saved_seed = _saved_attempt("seed")
+	var notes: Array = [save_notice, saved.get("notice", ""), _saved_seed.get("notice", "")].filter(func(n): return not n.is_empty())
 	notice.text = "\n".join(notes)
 	notice.visible = not notice.text.is_empty() # UI-9: no empty gap under the action
 	save_notice = ""
@@ -1894,13 +2028,39 @@ func _show_menu(turned: bool = false) -> void:
 	else:
 		Clubhouse.primary_style(continue_button if saved.ok else enter, 20 if saved.ok else 26)
 		Clubhouse.secondary_style(enter if saved.ok else continue_button)
-	for action in [continue_button, enter]:
+	_place_seed_action(turned, saved.ok, special)
+	for action in [continue_button, enter, seed_button]:
 		action.custom_minimum_size.y = 68
 	run_actions.queue_sort() # the row sets both heights again
 	if special: _reveal_mode_action.call_deferred()
 	details.add_theme_color_override("font_color", Color("9aa8a6") if details.text == "The lanes are waiting." else Color(1.0, 0.75, 0.5))
 	if not carousel.has_focus(): # turning the cards with the keys keeps them in hand
-		(continue_button if continue_button.visible else enter).grab_focus()
+		_first_action().grab_focus()
+
+## SEED-SAVE (owner, 2026-12-24: "A game crashed while I was trying a seed, and I was given
+## no opportunity to resume the game after restart. Typically there is a continue run
+## option."): with no run of the player's own saved, the seed run's Continue stands where
+## Continue Run does, beside Start Run; with one, on a row of its own below.
+var _saved_seed := {"ok": false} # read when the board opens, not at each turn of the carousel (PERF-9)
+
+func _place_seed_action(turned: bool, own_run: bool, special: bool) -> void:
+	seed_button.visible = _saved_seed.ok and not special
+	if _saved_seed.ok and not turned:
+		seed_button.text = "Continue Seed Run\n%s · Match %d" % [String(_saved_seed.payload.content_set).capitalize(), int(_saved_seed.payload.lab.match_number)]
+	var row: Node = play_box if own_run else run_actions
+	if seed_button.get_parent() != row: seed_button.reparent(row, false)
+	row.move_child(seed_button, seed_gap.get_index() + 1 if own_run else 0)
+	seed_gap.visible = own_run and seed_button.visible
+	if own_run:
+		Clubhouse.secondary_style(seed_button, 20)
+	else:
+		Clubhouse.primary_style(seed_button, 20)
+		if seed_button.visible: Clubhouse.secondary_style(enter)
+
+## The board's action to take: the run to continue, if there is one.
+func _first_action() -> Button:
+	if continue_button.visible: return continue_button
+	return seed_button if seed_button.visible and seed_button.get_parent() == run_actions else enter
 
 ## UI-75: one title card per League on the board, in its look, with its trophy and
 ## first room, and a line from its record.
@@ -1917,7 +2077,7 @@ func _refresh_carousel() -> void:
 		var room_path := "res://assets/leagues/%s/backdrop.league.%s.division_01.tres" % [look, look]
 		var line := "New League"
 		if league.is_item_disabled(i): line = "Locked"
-		elif int(row.get("titles", 0)) > 0: line = "Champion · %d %s" % [row.titles, "title" if row.titles == 1 else "titles"]
+		elif int(row.get("titles", 0)) > 0: line = "Champion · %d %s" % [row.titles, "Title" if row.titles == 1 else "Titles"]
 		elif int(row.get("attempts", 0)) > 0: line = "Best: Division %d" % maxi(1, int(row.best_division))
 		list.append({"name": league.get_item_text(i), "look": look, "subtitle": line, "locked": league.is_item_disabled(i),
 			"trophy": _card_art(trophy_path, TROPHY_SIDE), "room": _card_art(room_path, ROOM_SIDE)})
@@ -1930,7 +2090,7 @@ func _refresh_carousel() -> void:
 			"subtitle": "Best today %s" % ScoreLog._n(best) if best > 0 else "Goal %s" % ScoreLog._n(Puzzles.goal(Puzzles.find(Puzzles.FIRST))),
 			"trophy": load("res://assets/items/pins/anchor-card.tres")})
 		var tour_best := int(career.get("endless",{}).get("leg",0))
-		var subtitle := "Best leg %d"%tour_best if tour_best>0 else "New tour"
+		var subtitle := "Best Leg %d"%tour_best if tour_best>0 else "New Tour"
 		if not _tour_unlocked(): subtitle = "Locked"
 		elif store.exists("endless"): subtitle = "In progress"
 		list.append({"name":"Endless Tour", "look":"endless", "numeral":"", "locked":subtitle=="Locked", "room":null,
@@ -2062,13 +2222,10 @@ func open_tour() -> void:
 	if _tour_unlocked():
 		_tour_board = board # MUSIC-3: the Endless track plays while it is open
 		music_fetch.want("endless", true)
-	Board.tally(board.rows, ["Best leg", "Medal", "Points"], [record.get("leg",0), record.get("medal","—"), "%.1f"%(record.get("half_points",0)*0.5)])
+	Board.tally(board.rows, ["Best Leg", "Medal", "Points"], [record.get("leg",0), record.get("medal","—"), "%.1f"%(record.get("half_points",0)*0.5)])
 	var saved: Dictionary = store.read("endless")
 	if not _tour_unlocked():
-		var gate := Board.inset(board.rows)
-		var lock := Board.strip(gate)
-		Board.icon(lock,Board.LOCK,44)
-		Board.ink(lock, TOUR_LOCK + ".")
+		Board.header(Board.inset(board.rows), TOUR_LOCK + ".", 19, Board.Ui.IVORY, Board.LOCK, 44)
 	elif saved.ok:
 		var data: Dictionary = saved.payload
 		if data.get("tour",{}).get("version")==1 and data.tour.league in ContentSet.LEAGUES:

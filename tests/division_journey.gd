@@ -265,7 +265,7 @@ func _first_attempt() -> void:
 	_check(not hud.intro_body.visible and hud.intro_kicker.text.begins_with("BOSS MATCH") and hud.intro_title.text == "The Custodian"
 		and hud.intro_quote.visible and hud.intro_quote_text.text == "“%s”" % hud.intro_line and _says(lab.division.rival(), "entrance", hud.intro_line), "the kicker, the name and the rival's line in a bubble")
 	var rule_card: Control = hud.intro_rules.get_child(0) if hud.intro_rules.get_child_count() == 1 else null
-	_check(rule_card != null and rule_card.find_child("RuleName", true, false).text == "Clean Sweep" and rule_card.find_child("RuleEffect", true, false).text.contains("open frames"),
+	_check(rule_card != null and rule_card.find_child("RuleName", true, false).text == "Clean Sweep" and rule_card.find_child("RuleEffect", true, false).text.contains("Open frames"),
 		"one card for Clean Sweep: its name and what it does")
 	var facts: Array = hud.intro_facts.get_children().map(func(f): return f.find_child("Value", true, false).text)
 	_check(facts.size() >= 2 and facts[0] == "800" and facts[1] == str(lab.division.frames_per_match()), "the match's figures: target 800 and its frames (%s)" % str(facts))

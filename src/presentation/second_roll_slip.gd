@@ -31,18 +31,18 @@ static func summary_of(data: Dictionary) -> String:
 	var left: Array = data.standing
 	if left.size() == 1:
 		if not data.nudge.is_empty():
-			return "9 down · %d at spot %d" % [left[0], data.nudge.spot]
-		return "9 down · %d-pin left" % left[0]
-	return "%d down · %d left" % [10 - left.size(), left.size()]
+			return "9 Down · %d at Spot %d" % [left[0], data.nudge.spot]
+		return "9 Down · %d-Pin Left" % left[0]
+	return "%d Down · %d Left" % [10 - left.size(), left.size()]
 
 func stakes() -> String:
 	if preview.sweep:
-		return "Clean Sweep · 0 open"
+		return "Clean Sweep · 0 Open"
 	if preview.leave.is_empty():
 		return "See standing pins"
 	if preview.spare.is_empty():
 		return "Est. %d on miss" % preview.leave.score
-	return "Est. %d miss · %d spare" % [preview.leave.score, preview.spare.score]
+	return "Est. %d Miss · %d Spare" % [preview.leave.score, preview.spare.score]
 
 ## Nudge moves the dot, but bonuses and scoring keep the pin's original number.
 func pin_at_spot(spot: int) -> int:

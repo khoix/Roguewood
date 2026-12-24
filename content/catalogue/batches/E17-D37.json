@@ -9,7 +9,7 @@
    "id": "ball.wrecking",
    "landed_in": "E18-C45",
    "design": {
-    "trigger": "+10 Value for each pin the ball itself knocks down in its roll (its direct hits). A pin another pin knocks down in its roll keeps half its Value (rounded down). It weighs 1.6 House Balls and hooks half as much.",
+    "trigger": "+20 Value (W20-14; +10 at first) for each pin the ball itself knocks down in its roll (its direct hits). A pin another pin knocks down in its roll keeps half its Value (rounded down). It weighs 1.6 House Balls and hooks half as much.",
     "primitives": [
      "rules.per_direct",
      "rules.toppled_value",
@@ -32,7 +32,7 @@
    "id": "ball_mod.hot_iron",
    "landed_in": "E18-C45",
    "design": {
-    "trigger": "Each roll in a row thrown with it counts one more (heat 1, 2, 3): +2 Mult for each. The fourth in a row overheats: no Mult from it, and the count starts again. Any roll thrown without it ends the count.",
+    "trigger": "Each roll in a row thrown with it counts one more (heat 1, 2, 3): +4 Mult for each (W20-14; +2 at first). The fourth in a row overheats: no Mult from it, and the count starts again. Any roll thrown without it ends the count.",
     "primitives": [
      "rules.heat"
     ],
@@ -154,7 +154,7 @@
    "id": "charm.blast_radius",
    "landed_in": "E18-C45",
    "design": {
-    "trigger": "+15 Value for each pin a blast knocked down this frame (every roll). A frame with no blast pays nothing.",
+    "trigger": "+30 Value (W20-14; +15 at first) for each pin a blast knocked down this frame (every roll). A frame with no blast pays nothing.",
     "primitives": [
      "rules.per_blasted"
     ],
@@ -174,7 +174,7 @@
    "id": "charm.dead_weight",
    "landed_in": "E18-C45",
    "design": {
-    "trigger": "+1 Mult for each racked pin heavier than Wood (its material, its modification and Heavy Set all count); −1 Mult for each lighter one. A rack of Wood pays nothing.",
+    "trigger": "+2 Mult (W20-14; +1 at first) for each racked pin heavier than Wood (its material, its modification and Heavy Set all count); −1 Mult for each lighter one. A rack of Wood pays nothing.",
     "primitives": [
      "rules.per_heavy_pins",
      "rules.per_light_pins"
@@ -215,7 +215,7 @@
    "id": "charm.safety_valve",
    "landed_in": "E18-C45",
    "design": {
-    "trigger": "Once a match, a frame that would bank under a fifth of the match target banks a fifth instead (so Pressure Gauge passes it). −1 Mult on every frame.",
+    "trigger": "Once a match, a frame that would bank under half of the match target banks half instead (W20-14; a fifth at first) (so Pressure Gauge passes it). −1 Mult on every frame.",
     "primitives": [
      "rules.bank_floor"
     ],

@@ -25,7 +25,7 @@ func _win(label: String) -> void:
 			if not rebuilt.is_empty():
 				var card = lab.card_hand.button_for(rebuilt)
 				var badge = card.get_node_or_null("RebuiltHistory") if card != null else null
-				_check(badge != null and badge.text == "2 mods" and badge.get_meta("carried_modifications") == int(lab.run.cards[rebuilt].growth), "Rebuilt count reads carried modifications, including Rust")
+				_check(badge != null and badge.text == "2 Mods" and badge.get_meta("carried_modifications") == int(lab.run.cards[rebuilt].growth), "Rebuilt count reads carried modifications, including Rust")
 			for position in lab.lane.pins:
 				var id: String = lab.run.rack.get(position, {}).get("item_id", "")
 				if id not in ["pin.chain", "pin.polished"]: continue

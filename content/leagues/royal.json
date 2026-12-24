@@ -187,7 +187,7 @@
           "name": "The Herald",
           "initials": "TH",
           "rule": "boss_rule.court_order",
-          "intro": "The Herald announces every ball, and the head pin always goes first. Under Court Order, if the 1-pin is not the first pin knocked down, the frame's Pin Value is halved. Hit the pocket square and early: a straight line, a precise ball, and pins that pay for being first all keep the court in order.",
+          "intro": "The Herald announces every ball, and the head pin always goes first. Under Court Order, if the 1-pin is not the first pin knocked down, the frame's Pin Value is halved. Hit the pocket square and early: A straight line, a precise ball, and pins that pay for being first all keep the court in order.",
           "first_clear": {
             "unlocks": [
               "gate.herald_cleared"
@@ -199,7 +199,7 @@
             "confident": "Out of turn. Half for you, by decree.",
             "impressed": "The head pin, first, every time. Proper form.",
             "threatened": "Such order. The court grows uneasy.",
-            "defeated": "Hear ye: the challenger has won the day.",
+            "defeated": "Hear ye: The challenger has won the day.",
             "victorious": "Dismissed, for want of etiquette."
           }
         }
@@ -247,7 +247,7 @@
           "name": "The Duchess",
           "initials": "TD",
           "rule": "boss_rule.one_and_done",
-          "intro": "The Duchess gives every guest a single audience. Under One and Done each frame ends after its first roll: a strike scores as a strike, and anything else is an open frame with the pins left standing. There are no spares. Power and pocket accuracy, and the items that reward a first-roll strike, win her court.",
+          "intro": "The Duchess gives every guest a single audience. Under One and Done each frame ends after its first roll: A strike scores as a strike, and anything else is an open frame with the pins left standing. There are no spares. Power and pocket accuracy, and the items that reward a first-roll strike, win her court.",
           "first_clear": {
             "unlocks": [
               "gate.duchess_cleared"
@@ -359,7 +359,7 @@
           "name": "The Herald",
           "initials": "TH",
           "rule": "boss_rule.court_order",
-          "intro": "The Herald announces every ball, and the head pin always goes first. Under Court Order, if the 1-pin is not the first pin knocked down, the frame's Pin Value is halved. Hit the pocket square and early: a straight line, a precise ball, and pins that pay for being first all keep the court in order.",
+          "intro": "The Herald announces every ball, and the head pin always goes first. Under Court Order, if the 1-pin is not the first pin knocked down, the frame's Pin Value is halved. Hit the pocket square and early: A straight line, a precise ball, and pins that pay for being first all keep the court in order.",
           "first_clear": {
             "unlocks": [
               "gate.herald_cleared"
@@ -371,7 +371,7 @@
             "confident": "Out of turn. Half for you, by decree.",
             "impressed": "The head pin, first, every time. Proper form.",
             "threatened": "Such order. The court grows uneasy.",
-            "defeated": "Hear ye: the challenger has won the day.",
+            "defeated": "Hear ye: The challenger has won the day.",
             "victorious": "Dismissed, for want of etiquette."
           }
         }
@@ -419,7 +419,7 @@
           "name": "The Duchess",
           "initials": "TD",
           "rule": "boss_rule.one_and_done",
-          "intro": "The Duchess gives every guest a single audience. Under One and Done each frame ends after its first roll: a strike scores as a strike, and anything else is an open frame with the pins left standing. There are no spares. Power and pocket accuracy, and the items that reward a first-roll strike, win her court.",
+          "intro": "The Duchess gives every guest a single audience. Under One and Done each frame ends after its first roll: A strike scores as a strike, and anything else is an open frame with the pins left standing. There are no spares. Power and pocket accuracy, and the items that reward a first-roll strike, win her court.",
           "first_clear": {
             "unlocks": [
               "gate.duchess_cleared"

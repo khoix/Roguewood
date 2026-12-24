@@ -334,8 +334,8 @@ static func _words(items: Dictionary, failures: Array[String]) -> void:
 		var text := ScoreLog.item_text(items[id])
 		_expect(text.contains(texts[id]), "%s reads \"%s\": %s" % [id, texts[id], text], failures)
 	var faces := {"pin.echo": ["Echoes a pin", "The pin before it"], "charm.choir": ["+20 Value", "Per retrigger"], "charm.bell_tower": ["+$1", "Per retrigger, max 3"],
-		"ball_mod.second_echo": ["+1 repeat", "First retrigger"], "charm.vow_of_silence": ["+60 Value", "Strike, ×2 Silence"], "charm.stillness": ["×1.5 Mult", "Strike, straight"],
-		"ball.ghost": ["Phases", "Past the first pin"], "charm.ember": ["+3 Mult", "Spare: per pin, roll 2"], "charm.wick": ["×1.5 Mult", "Spare, ×2.25 Fading"]}
+		"ball_mod.second_echo": ["+1 Repeat", "First retrigger"], "charm.vow_of_silence": ["+60 Value", "Strike, ×2 Silence"], "charm.stillness": ["×1.5 Mult", "Strike, straight"],
+		"ball.ghost": ["Phases", "Past the first pin"], "charm.ember": ["+3 Mult", "Spare: Per pin, roll 2"], "charm.wick": ["×1.5 Mult", "Spare, ×2.25 Fading"]}
 	for id in faces:
 		var face := CardView.summary(items[id])
 		_expect(face.hint == faces[id][0] and face.detail == faces[id][1], "%s's face reads %s: %s" % [id, str(faces[id]), str(face)], failures)

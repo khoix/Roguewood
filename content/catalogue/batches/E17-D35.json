@@ -49,12 +49,12 @@
       "id": "kit.foundry",
       "landed_in": "E22-L06",
       "design": {
-        "trigger": "Start a Foundry League attempt with Iron Pins at 7 and 10 and eight Wood pins, a deck of two Hammer Balls, two Workhorse Balls and two Spare Balls (the House Ball is always available) and $6. Interim loadout from shipped items (D6); W20-14 rebuilds it from Foundry's own items, and the loadout is the owner's.",
+        "trigger": "Start a Foundry League attempt with Iron Pins at 7 and 10 and eight Wood pins, a deck of two Wrecking Balls, two Hammer Balls and two Spark Balls (the House Ball is always available) and $6. The loadout is the owner's, from Claude's probes (W20-14, KIT-FO); it was an interim one of shipped items at first (D6).",
         "primitives": [
           "kit.loadout"
         ],
         "pool": "Starting kit: chosen on the League Board for the Foundry League; available when the League opens (any three of the House, Neon, Salvage, Royal and Spectral titles).",
-        "presentation_needs": "A kit card of a soot-black rack with iron-banded corner pins and heavy balls under molten-orange light; the binder shows its loadout.",
+        "presentation_needs": "A kit card of a soot-black foundry crate with two Iron Pins, a Wrecking Ball, a Hammer Ball and a Spark Ball under molten-orange light; the binder shows its loadout.",
         "asset_ids": {
           "icon": "icon.kit.foundry",
           "card": "card.kit.foundry",
@@ -69,12 +69,12 @@
       "id": "kit.forge",
       "landed_in": "E22-L06",
       "design": {
-        "trigger": "Start a Foundry League attempt with an Oak Pin at the head, Iron Pins at 7 and 10 and seven Wood pins, a deck of two Hammer Balls and two Workhorse Balls and $10. Interim loadout: W20-14 racks the rivals' unlocked items (D6), as KIT-2 and W19-12 did for the other title kits, and the loadout is the owner's.",
+        "trigger": "Start a Foundry League attempt with Tempered Pins at 2 and 3 and eight Wood pins, a deck of two Counterweights and two Wrecking Balls (the House Ball is always available) and $6. The rivals' unlocked items, as KIT-2 and W19-12 did for the other title kits; the loadout is the owner's, from Claude's probes (W20-14, KIT-FO); it was an interim one of shipped items at first (D6).",
         "primitives": [
           "kit.loadout"
         ],
         "pool": "Starting kit: unlocked by the Foundry League title (gate.foundry_champion); E22-L06 registered the gate.",
-        "presentation_needs": "A kit card of a forge with an anvil and a glowing ingot beside a heavy rack; the binder shows its loadout.",
+        "presentation_needs": "A kit card of a small forge, its fire lit, with two Tempered Pins, a Counterweight and a Wrecking Ball; the binder shows its loadout.",
         "asset_ids": {
           "icon": "icon.kit.forge",
           "card": "card.kit.forge",

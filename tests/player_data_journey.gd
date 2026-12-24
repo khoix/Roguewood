@@ -212,10 +212,11 @@ func _reset_data() -> void:
 	await _capture("jdata_reset_popup")
 	await _tap(popup.cancel_button)
 	_check(not popup.visible and scene.club_data_list.visible and int(scene.career.attempts) == 1 and scene.store.read("attempt").ok, "Cancel changes nothing")
+	scene.store.write("seed", scene.store.read("attempt").payload) # SEED-SAVE: a run code's run goes too
 	await _tap(reset)
 	await _tap(popup.confirm_button)
 	await _wait_for(func(): return not scene.club_menu.visible and scene.screen == "menu", "back in the Clubhouse after the reset")
-	_check(int(scene.career.attempts) == 0 and not scene.continue_button.visible and not scene.store.read("career").ok and not scene.store.read("attempt").ok
+	_check(int(scene.career.attempts) == 0 and not scene.continue_button.visible and not scene.store.read("career").ok and not scene.store.read("attempt").ok and not scene.store.read("seed").ok
 		and is_equal_approx(float(scene.throw_settings.sensitivity), 0.4) and scene.notice.text.contains("reset"),
 		"Reset: a fresh Career, no run, default settings (%s; %s)" % [scene.notice.text, str(scene.throw_settings.sensitivity)])
 	await _capture("jdata_reset")

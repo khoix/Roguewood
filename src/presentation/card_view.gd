@@ -288,7 +288,7 @@ const SHORT := {
 	# W20-9 (E18-C46, DC-FO3): Foundry's tactical cards and shop upgrades.
 	"consumable.powder_keg": {"hint": "Bursts as it falls", "detail": "A pin, before roll 1"}, "consumable.quench": {"hint": "No pin cracks", "detail": "Rest of the match"},
 	"consumable.hard_hat": {"hint": "Braced pins", "detail": "+10 Value per hit"}, "consumable.blowdown": {"hint": "Gauge lifted", "detail": "This frame · $2"},
-	"shop_upgrade.smelter": {"hint": "Melt two", "detail": "Into one rarer"}, "shop_upgrade.pattern_shop": {"hint": "Copy an item", "detail": "Its price +$2"},
+	"shop_upgrade.smelter": {"hint": "Melt an item", "detail": "Into a rarer one"}, "shop_upgrade.pattern_shop": {"hint": "Copy an item", "detail": "For $1 less"},
 	# W20-10 (E18-C47, DC-FO4): Foundry's mastery items.
 	"ball.cannonball": {"hint": "×1.5 Mult strike", "detail": "Mass ×2 · No hook"}, "pin.fuse": {"hint": "+10 Value", "detail": "Bursts as it falls"},
 	"charm.momentum": {"hint": "+40 Value", "detail": "Per 0.1× mass"}, "charm.heavy_duty": {"hint": "+15 Value", "detail": "Heavy ball, heavy pin"},
@@ -297,7 +297,7 @@ const SHORT := {
 	"charm.overtime_shift": {"hint": "+2 Mult", "detail": "In a boss match"},
 	# E18-C39 (DC-SP4)
 	"pin.echo": {"detail": "The pin before it"}, "ball.ghost": {"detail": "Past the first pin"},
-	"charm.ember": {"detail": "Spare: per pin, roll 2"}, "charm.bell_tower": {"detail": "Per retrigger, max 3"},
+	"charm.ember": {"detail": "Spare: Per pin, roll 2"}, "charm.bell_tower": {"detail": "Per retrigger, max 3"},
 	"charm.vow_of_silence": {"detail": "Strike, ×2 Silence"}, "charm.wick": {"detail": "Spare, ×2.25 Fading"},
 	"charm.standing_order": {"detail": "Per Anchor standing"},
 	"charm.hot_streak": {"detail": "Strike streak 2+"},
@@ -332,13 +332,13 @@ const SHORT := {
 	"consumable.quick_fix": {"hint": "Lifts Rust"},
 	"consumable.strip_and_refit": {"hint": "Move a mod"},
 	"shop_upgrade.punch_card": {"hint": "Free first reroll"},
-	"shop_upgrade.pin_caddy": {"hint": "+1 reserve slot"},
+	"shop_upgrade.pin_caddy": {"hint": "+1 Reserve Slot"},
 	"shop_upgrade.clearance_tag": {"hint": "Offers $1 less"},
 	"shop_upgrade.savings_book": {"hint": "Interest cap $5"},
-	"shop_upgrade.extra_shelf": {"hint": "+1 shop offer"},
+	"shop_upgrade.extra_shelf": {"hint": "+1 Shop Offer"},
 	"shop_upgrade.spotlight_sign": {"hint": "Rarer offers"},
 	"shop_upgrade.trade_in": {"hint": "Sales +$1"},
-	"shop_upgrade.specialist_shelf": {"hint": "+1 specialist"},
+	"shop_upgrade.specialist_shelf": {"hint": "+1 Specialist"},
 	"shop_upgrade.repair_bench": {"hint": "Rust-proof spot"},
 	"shop_upgrade.scrap_stall": {"hint": "Sell mods alone"},
 	"pin.throne": {"hint": "+40 Value", "detail": "At the head spot"}, # DC-R1: its headline, not its Wood 10
@@ -456,7 +456,7 @@ static func rule_summary(item: Dictionary, names: Dictionary = {}) -> Dictionary
 		"multiply_mult": hint = "×%s Mult" % amount; icon = "mult"
 		"payout": hint = "+$%s" % amount; icon = "money"
 		"retrigger": hint = {"last_fallen": "Repeat last down", "first_fallen": "Repeat first down", "direct": "Repeat each hit", "first_roll": "Repeat roll 1", "next_fallen": "Repeat next down"}.get(String(pick.get("target", "")), "Repeat first hit"); icon = category_icon(id)
-		"retrigger_bonus": return {"icon": category_icon(id), "hint": "+%s repeat" % amount, "detail": "First retrigger"}
+		"retrigger_bonus": return {"icon": category_icon(id), "hint": "+%s Repeat" % amount, "detail": "First retrigger"}
 		"copy_right": return {"icon": category_icon(id), "hint": "Copies a Charm", "detail": "The one to its right"}
 		"copy_left": return {"icon": category_icon(id), "hint": "Copies a Charm", "detail": "The one to its left"}
 		"copy_previous": return {"icon": "value", "hint": "Echoes a pin", "detail": "The one down before it"}

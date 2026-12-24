@@ -85,14 +85,14 @@ func _refresh() -> void:
 	var explaining: bool = lab.state in ["scoring","frame_done","result"] and not lab.scored_frames.is_empty() and lab.scored_frames[-1].has("frame")
 	if explaining: context = lab.scored_frames[-1].frame.get("context",{})
 	trophy_count = frame_trophies if explaining and explanation_frame == lab.frame_number else saved
-	trophy_text.text = "Trophies: %d%s" % [trophy_count,"\n+1 after bank" if explaining and landed else ""]
+	trophy_text.text = "Trophies: %d%s" % [trophy_count,"\n+1 After Bank" if explaining and landed else ""]
 	trophy_icons.count = trophy_count
 	trophy_icons.queue_redraw()
-	shop_text.text = "Trophy Case · %d trophies" % saved
+	shop_text.text = "Trophy Case · %d Trophies" % saved
 	rally_score = int(context.get("match_score",0))
 	rally_target = int(context.get("match_target",0))
 	rally_lit = eligible(context)
-	rally_text.text = "Late Rally %s\n%d / %s half target" % ["ON" if rally_lit else "off",rally_score,str(rally_target/2.0).trim_suffix(".0")]
+	rally_text.text = "Late Rally %s\n%d / %s Half Target" % ["ON" if rally_lit else "OFF",rally_score,str(rally_target/2.0).trim_suffix(".0")]
 	rally.tooltip_text = "Pre-bank score / half the match target"
 	rally_icon.modulate = Color.WHITE if rally_lit else Color(0.3,0.3,0.3,1)
 

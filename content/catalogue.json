@@ -20,7 +20,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "No scoring bonus; always available outside the deck.",
+      "downside": "No scoring bonus. Always available outside the deck.",
       "synergy_tags": [
         "baseline",
         "straight"
@@ -166,7 +166,7 @@
         "charges": 0,
         "exhaustion": "cycle"
       },
-      "downside": "Only the first pin it knocks down directly, once per roll; income and growth are not repeated.",
+      "downside": "Only the first pin it knocks down directly, once per roll. Income and growth are not repeated.",
       "synergy_tags": [
         "retrigger"
       ],
@@ -454,7 +454,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Pays off only over later frames; growth is lost if the pin is sold.",
+      "downside": "Pays off only over later frames. Growth is lost if the pin is sold.",
       "synergy_tags": [
         "growth",
         "investment"
@@ -942,7 +942,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "From the third consecutive strike; any non-strike frame resets the streak.",
+      "downside": "From the third consecutive strike. Any non-strike frame resets the streak.",
       "synergy_tags": [
         "strike",
         "streak"
@@ -1000,7 +1000,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Starts at +0 Mult; grows by 1 after each completed match.",
+      "downside": "Starts at +0 Mult. Grows by 1 after each completed match.",
       "synergy_tags": [
         "growth",
         "investment"
@@ -1511,7 +1511,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Only $1, only on spares; no help to strike or standing builds.",
+      "downside": "Only $1, only on spares. No help to strike or standing builds.",
       "synergy_tags": [
         "economy",
         "spare"
@@ -1570,7 +1570,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Needs a curved strike; useless under Dead Straight and for straight builds.",
+      "downside": "Needs a curved strike. Useless under Dead Straight and for straight builds.",
       "synergy_tags": [
         "curve",
         "hook",
@@ -1794,7 +1794,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Zero Value unless it is the last pin to fall; rewards precise picking.",
+      "downside": "Zero Value unless it is the last pin to fall. Rewards precise picking.",
       "synergy_tags": [
         "precision",
         "positional",
@@ -1854,7 +1854,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Pays only for hard conversions; easy spares and every strike get nothing.",
+      "downside": "Pays only for hard conversions. Easy spares and every strike get nothing.",
       "synergy_tags": [
         "spare",
         "split",
@@ -1960,7 +1960,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Ignores the front of the rack; a pocket hit that leaves the corners gets little.",
+      "downside": "Ignores the front of the rack. A pocket hit that leaves the corners gets little.",
       "synergy_tags": [
         "positional",
         "backrow",
@@ -2071,7 +2071,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Needs a Crown pin to fall last; otherwise an expensive empty slot.",
+      "downside": "Needs a Crown pin to fall last. Otherwise an expensive empty slot.",
       "synergy_tags": [
         "crown",
         "precision",
@@ -2505,7 +2505,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Nothing while it stands; a split around it leaves an expensive slot empty.",
+      "downside": "Nothing while it stands. A split around it leaves an expensive slot empty.",
       "synergy_tags": [
         "value",
         "strike",
@@ -2863,7 +2863,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Only the first reroll of a visit, and it never lowers the price of anything you buy. Kept for the run; cannot be sold.",
+      "downside": "Only the first reroll of a visit, and it never lowers the price of anything you buy. Kept for the run and cannot be sold.",
       "synergy_tags": [
         "shop",
         "reroll",
@@ -2908,7 +2908,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Reserve pins do not score unless racked, so the slot only pays off with pin swaps or Reserve Call. Kept for the run; cannot be sold.",
+      "downside": "Reserve pins do not score unless racked, so the slot only pays off with pin swaps or Reserve Call. Kept for the run and cannot be sold.",
       "synergy_tags": [
         "capacity",
         "reserve",
@@ -2953,7 +2953,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Saves $1 per purchase; it needs several purchases before it has paid for itself. Kept for the run; cannot be sold.",
+      "downside": "Saves $1 per purchase. It needs several purchases before it has paid for itself. Kept for the run and cannot be sold.",
       "synergy_tags": [
         "economy",
         "discount",
@@ -2998,7 +2998,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Only pays when you hold $20 or more at the end of a match, which competes with buying now. Kept for the run; cannot be sold.",
+      "downside": "Only pays when you hold $20 or more at the end of a match, which competes with buying now. Kept for the run and cannot be sold.",
       "synergy_tags": [
         "economy",
         "interest",
@@ -3043,7 +3043,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "More choice, not cheaper choice: The extra offer costs full price and rerolls cost the same. Kept for the run; cannot be sold.",
+      "downside": "More choice, not cheaper choice: The extra offer costs full price and rerolls cost the same. Kept for the run and cannot be sold.",
       "synergy_tags": [
         "selection",
         "shop",
@@ -3088,7 +3088,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Rarer offers usually cost more, and common staples appear less often. Kept for the run; cannot be sold.",
+      "downside": "Rarer offers usually cost more, and common staples appear less often. Kept for the run and cannot be sold.",
       "synergy_tags": [
         "selection",
         "rarity",
@@ -3196,7 +3196,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Every special pin you rack makes it weaker; it rewards keeping the plain House rack.",
+      "downside": "Every special pin you rack makes it weaker. It rewards keeping the plain House rack.",
       "synergy_tags": [
         "baseline",
         "house",
@@ -3482,7 +3482,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Starts at +0 and grows only with strikes; worth little bought late.",
+      "downside": "Starts at +0 and grows only with strikes. Worth little bought late.",
       "synergy_tags": [
         "growth",
         "strike",
@@ -3819,7 +3819,7 @@
         "charges": 0,
         "exhaustion": "cycle"
       },
-      "downside": "Hooks half as much as the House Ball, so it is a poor strike ball; nothing on a strike or an open frame.",
+      "downside": "Hooks half as much as the House Ball, so it is a poor strike ball. Nothing on a strike or an open frame.",
       "synergy_tags": [
         "spare",
         "straight",
@@ -3875,7 +3875,7 @@
         "charges": 0,
         "exhaustion": "cycle"
       },
-      "downside": "A small, steady bonus with no big payoff; lighter than the Hammer, so it carries less through the rack.",
+      "downside": "A small, steady bonus with no big payoff. Lighter than the Hammer, so it carries less through the rack.",
       "synergy_tags": [
         "value",
         "baseline",
@@ -3991,7 +3991,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Half a Wood Pin's Value when it falls; it pays for the frames you do not clear.",
+      "downside": "Half a Wood Pin's Value when it falls. It pays for the frames you do not clear.",
       "synergy_tags": [
         "economy",
         "standing",
@@ -4055,7 +4055,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Starts at +0 and grows only with spares; worth little bought late.",
+      "downside": "Starts at +0 and grows only with spares. Worth little bought late.",
       "synergy_tags": [
         "growth",
         "spare",
@@ -4164,7 +4164,7 @@
         "charges": 1,
         "exhaustion": "consume"
       },
-      "downside": "One use per card, only for the first pin the ball hits directly; income and growth are never repeated.",
+      "downside": "One use per card, only for the first pin the ball hits directly. Income and growth are never repeated.",
       "synergy_tags": [
         "tactical",
         "retrigger",
@@ -4221,7 +4221,7 @@
         "charges": 1,
         "exhaustion": "consume"
       },
-      "downside": "Spent whether or not the strike comes; nothing for a spare or an open frame.",
+      "downside": "Spent whether or not the strike comes. Nothing for a spare or an open frame.",
       "synergy_tags": [
         "tactical",
         "strike",
@@ -4274,7 +4274,7 @@
         "charges": 1,
         "exhaustion": "consume"
       },
-      "downside": "A one-off bonus; worth most on a full frame, little on a weak one.",
+      "downside": "A one-off bonus. Worth most on a full frame, little on a weak one.",
       "synergy_tags": [
         "tactical",
         "value",
@@ -4390,7 +4390,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Exactly seven down or nothing; it never helps a strike or a spare.",
+      "downside": "Exactly seven down or nothing. It never helps a strike or a spare.",
       "synergy_tags": [
         "open",
         "standing",
@@ -5890,7 +5890,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Only a curved strike thrown with its own ball counts; on any other frame it is dead weight on the card.",
+      "downside": "Only a curved strike thrown with its own ball counts. On any other frame it is dead weight on the card.",
       "synergy_tags": [
         "curve",
         "strike",
@@ -6224,7 +6224,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Only a spare with a curved roll in it counts; strikes and straight spares earn nothing.",
+      "downside": "Only a spare with a curved roll in it counts. Strikes and straight spares earn nothing.",
       "synergy_tags": [
         "curve",
         "spare",
@@ -6325,7 +6325,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "No Hammer or Echo Ball: six cards split between curve and straight, and two Prism Pins in the back corners that pay only when a curve takes them.",
+      "downside": "No Hammer or Echo Ball: Six cards split between curve and straight, and two Prism Pins in the back corners that pay only when a curve takes them.",
       "synergy_tags": [
         "curve",
         "straight",
@@ -6371,7 +6371,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "A scrap rack: two Patched Pins and a Chain Pin among Wood, and only $6.",
+      "downside": "A scrap rack: Two Patched Pins and a Chain Pin among Wood, and only $6.",
       "synergy_tags": [
         "material",
         "rack",
@@ -6416,7 +6416,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Little cash ($5), and the Page Pins pay only what their neighbours pay: the rack must be built up.",
+      "downside": "Little cash ($5), and the Page Pins pay only what their neighbours pay: The rack must be built up.",
       "synergy_tags": [
         "positional",
         "value",
@@ -6694,7 +6694,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Heavy balls carry through, but Iron Pins in the back corners score little unless the ball hits them first.",
+      "downside": "No ball for spares, and a pin another pin topples under a Wrecking Ball keeps half its Value. The Iron Pins pay little unless the ball hits one first.",
       "synergy_tags": [
         "power",
         "heavy",
@@ -6702,19 +6702,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/kits/icon.kit.foundry.tres",
+        "card": "res://assets/items/kits/card.kit.foundry.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin.tempered.tres",
         "activation": "",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/kits/reduced_motion.kit.foundry.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": false,
         "unlock_assigned": true,
         "integrated": false
@@ -6741,7 +6741,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Four ball cards instead of six, and a heavy rack: Oak at the head and Iron in the back corners fall less to other pins.",
+      "downside": "Four ball cards instead of six, all heavy, and only $6. As the Tempered Pins fall, the Counterweights lose their weight.",
       "synergy_tags": [
         "power",
         "heavy",
@@ -6749,19 +6749,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/kits/icon.kit.forge.tres",
+        "card": "res://assets/items/kits/card.kit.forge.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin.tempered.tres",
         "activation": "",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/kits/reduced_motion.kit.forge.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": false,
         "unlock_assigned": true,
         "integrated": false
@@ -6796,7 +6796,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Only a line left of the centre board at 34 ft counts; a ball that stays on the right, as most hooks into the pocket do, earns nothing.",
+      "downside": "Only a line left of the centre board at 34 ft counts. A ball that stays on the right, as most hooks into the pocket do, earns nothing.",
       "synergy_tags": [
         "lane",
         "side",
@@ -6859,7 +6859,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Nothing on House Oil, which is every opener and most matches; it only pays on a feature or boss lane.",
+      "downside": "Nothing on House Oil, which is every opener and most matches. It only pays on a feature or boss lane.",
       "synergy_tags": [
         "lane",
         "strike",
@@ -7122,7 +7122,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "It pays only when you sell, and a sale never returns more than you paid. Kept for the run; cannot be sold.",
+      "downside": "It pays only when you sell, and a sale never returns more than you paid. Kept for the run and cannot be sold.",
       "synergy_tags": [
         "shop",
         "sell",
@@ -7228,7 +7228,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Its Mult needs both a curved roll and a sweet or perfect release; a straight or a sloppy throw earns nothing, and Strobe halves the sweet zone.",
+      "downside": "Its Mult needs both a curved roll and a sweet or perfect release. A straight or a sloppy throw earns nothing, and Strobe halves the sweet zone.",
       "synergy_tags": [
         "curve",
         "accuracy",
@@ -7289,7 +7289,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Only a strike released sweet or perfect counts; a clean or missed release earns nothing, and under Strobe the zones are half their size.",
+      "downside": "Only a strike released sweet or perfect counts. A clean or missed release earns nothing, and under Strobe the zones are half their size.",
       "synergy_tags": [
         "accuracy",
         "strike",
@@ -7348,7 +7348,7 @@
         "charges": 1,
         "exhaustion": "consume"
       },
-      "downside": "Spent with the throw whatever happens; it pays only for a curved roll released sweet or perfect.",
+      "downside": "Spent with the throw whatever happens. It pays only for a curved roll released sweet or perfect.",
       "synergy_tags": [
         "tactical",
         "curve",
@@ -7472,7 +7472,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Only a strike on Two-Tone counts, a feature or boss lane that comes up a few times a League; everywhere else it is an empty Charm slot.",
+      "downside": "Only a strike on Two-Tone counts, a feature or boss lane that comes up a few times a League. Everywhere else it is an empty Charm slot.",
       "synergy_tags": [
         "lane",
         "two_tone",
@@ -7595,7 +7595,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "It needs a curved strike on Long Oil, where the hook is weakest; on any other lane, or with a straight strike, it does nothing.",
+      "downside": "It needs a curved strike on Long Oil, where the hook is weakest. On any other lane, or with a straight strike, it does nothing.",
       "synergy_tags": [
         "lane",
         "curve",
@@ -8947,7 +8947,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "One spot only, chosen when you buy it, and it needs a modification there to matter. Kept for the run; cannot be sold.",
+      "downside": "One spot only, chosen when you buy it, and it needs a modification there to matter. Kept for the run and cannot be sold.",
       "synergy_tags": [
         "shop",
         "repair",
@@ -8992,7 +8992,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "It sells modifications for their sale value, no more. Kept for the run; cannot be sold.",
+      "downside": "It sells modifications for their sale value, no more. Kept for the run and cannot be sold.",
       "synergy_tags": [
         "shop",
         "sell",
@@ -9861,7 +9861,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Very heavy (1.8× mass): a light or glancing hit leaves it standing, and it carries little into the pins behind it.",
+      "downside": "Very heavy (1.8× mass): A light or glancing hit leaves it standing, and it carries little into the pins behind it.",
       "synergy_tags": [
         "rack",
         "value",
@@ -10519,7 +10519,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "The first offer is always positional, wanted or not, in place of a Charm. Kept for the run; cannot be sold.",
+      "downside": "The first offer is always positional, wanted or not, in place of a Charm. Kept for the run and cannot be sold.",
       "synergy_tags": [
         "shop",
         "selection",
@@ -10564,7 +10564,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Interest is still capped, and Wood pins count for nothing. Kept for the run; cannot be sold.",
+      "downside": "Interest is still capped, and Wood pins count for nothing. Kept for the run and cannot be sold.",
       "synergy_tags": [
         "economy",
         "interest",
@@ -10811,7 +10811,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Only open frames under One and Done: a strike or spare, or any frame without the rule, earns nothing.",
+      "downside": "Only open frames under One and Done: A strike or spare, or any frame without the rule, earns nothing.",
       "synergy_tags": [
         "value",
         "one_and_done",
@@ -10929,7 +10929,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "An all-Wood rack earns only 25: it pays for kinds of pin, not pins.",
+      "downside": "An all-Wood rack earns only 25: It pays for kinds of pin, not pins.",
       "synergy_tags": [
         "rack",
         "value",
@@ -11407,7 +11407,7 @@
         "charges": 0,
         "exhaustion": "cycle"
       },
-      "downside": "Only the last pin down in its roll; income and growth are not repeated.",
+      "downside": "Only the last pin down in its roll. Income and growth are not repeated.",
       "synergy_tags": [
         "retrigger",
         "echo",
@@ -11617,7 +11617,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Only when the head pin is the frame's last pin down: a sleeper, or a head pin left for roll 2.",
+      "downside": "Only when the head pin is the frame's last pin down: A sleeper, or a head pin left for roll 2.",
       "synergy_tags": [
         "order",
         "precision",
@@ -11836,7 +11836,7 @@
         "charges": 1,
         "exhaustion": "consume"
       },
-      "downside": "One use per card, only the last pin its throw knocks down; income and growth are never repeated.",
+      "downside": "One use per card, only the last pin its throw knocks down. Income and growth are never repeated.",
       "synergy_tags": [
         "tactical",
         "retrigger",
@@ -11881,7 +11881,7 @@
         "charges": 1,
         "exhaustion": "consume"
       },
-      "downside": "For one frame only, and it needs two Charms; spent whether or not the new order pays.",
+      "downside": "For one frame only, and it needs two Charms. Spent whether or not the new order pays.",
       "synergy_tags": [
         "tactical",
         "order",
@@ -12022,7 +12022,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "It shows only the first reroll of each visit, and the reroll still costs as much. Kept for the run; cannot be sold.",
+      "downside": "It shows only the first reroll of each visit, and the reroll still costs as much. Kept for the run and cannot be sold.",
       "synergy_tags": [
         "shop",
         "selection",
@@ -12067,7 +12067,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Only what you have sold returns, and each item only once. Kept for the run; cannot be sold.",
+      "downside": "Only what you have sold returns, and each item only once. Kept for the run and cannot be sold.",
       "synergy_tags": [
         "shop",
         "selection",
@@ -12715,8 +12715,8 @@
         "card": "res://assets/items/foundry/card.ball.counterweight.tres",
         "in_play": "res://assets/items/foundry/in_play.ball.counterweight.tres",
         "rarity_treatment": "res://assets/items/foundry/rarity_treatment.ball.counterweight.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.ball.counterweight.tres",
+        "sound": "res://assets/audio/sound.ball.counterweight.wav",
         "reduced_motion": "res://assets/items/foundry/reduced_motion.ball.counterweight.tres"
       },
       "completeness": {
@@ -12724,7 +12724,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -12775,8 +12775,8 @@
         "card": "res://assets/items/foundry/card.pin.tempered.tres",
         "in_play": "res://assets/items/foundry/in_play.pin.tempered.tres",
         "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin.tempered.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.pin.tempered.tres",
+        "sound": "res://assets/audio/sound.pin.tempered.wav",
         "reduced_motion": "res://assets/items/foundry/reduced_motion.pin.tempered.tres"
       },
       "completeness": {
@@ -12784,7 +12784,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -12826,8 +12826,8 @@
         "card": "res://assets/items/foundry/card.pin.detonator.tres",
         "in_play": "res://assets/items/foundry/in_play.pin.detonator.tres",
         "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin.detonator.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.pin.detonator.tres",
+        "sound": "res://assets/audio/sound.pin.detonator.wav",
         "reduced_motion": "res://assets/items/foundry/reduced_motion.pin.detonator.tres"
       },
       "completeness": {
@@ -12835,7 +12835,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -12888,8 +12888,8 @@
         "card": "res://assets/items/foundry/card.pin.boiler.tres",
         "in_play": "res://assets/items/foundry/in_play.pin.boiler.tres",
         "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin.boiler.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.pin.boiler.tres",
+        "sound": "res://assets/audio/sound.pin.boiler.wav",
         "reduced_motion": "res://assets/items/foundry/reduced_motion.pin.boiler.tres"
       },
       "completeness": {
@@ -12897,7 +12897,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -12960,8 +12960,8 @@
         "card": "res://assets/items/foundry/card.charm.molten_core.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/foundry/rarity_treatment.charm.molten_core.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.charm.molten_core.tres",
+        "sound": "res://assets/audio/sound.charm.molten_core.wav",
         "reduced_motion": "res://assets/items/foundry/reduced_motion.charm.molten_core.tres"
       },
       "completeness": {
@@ -12969,7 +12969,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13007,8 +13007,8 @@
         "card": "res://assets/items/d01/card.ball.splitter.tres",
         "in_play": "res://assets/items/d01/in_play.ball.splitter.tscn",
         "rarity_treatment": "res://assets/items/d01/rarity_treatment.ball.splitter.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.ball.splitter.tres",
+        "sound": "res://assets/audio/sound.ball.splitter.wav",
         "reduced_motion": "res://assets/items/d01/reduced_motion.ball.splitter.tres"
       },
       "completeness": {
@@ -13016,7 +13016,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13069,8 +13069,8 @@
         "card": "res://assets/items/foundry/card.pin.crucible.tres",
         "in_play": "res://assets/items/foundry/in_play.pin.crucible.tres",
         "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin.crucible.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.pin.crucible.tres",
+        "sound": "res://assets/audio/sound.pin.crucible.wav",
         "reduced_motion": "res://assets/items/foundry/reduced_motion.pin.crucible.tres"
       },
       "completeness": {
@@ -13078,7 +13078,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13114,8 +13114,8 @@
         "card": "res://assets/items/d01/card.ball.spark.tres",
         "in_play": "res://assets/items/d01/in_play.ball.spark.tscn",
         "rarity_treatment": "res://assets/items/d01/rarity_treatment.ball.spark.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.ball.spark.tres",
+        "sound": "res://assets/audio/sound.ball.spark.wav",
         "reduced_motion": "res://assets/items/d01/reduced_motion.ball.spark.tres"
       },
       "completeness": {
@@ -13123,7 +13123,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13150,7 +13150,7 @@
       "effects": [
         {
           "op": "add_value",
-          "amount": 10,
+          "amount": 20,
           "trigger": "ball",
           "scope": "frame",
           "per": "direct"
@@ -13167,7 +13167,7 @@
         "charges": 0,
         "exhaustion": "cycle"
       },
-      "downside": "Barely hooks (0.5×): And a pin another pin knocks down in its roll keeps half its Value.",
+      "downside": "Barely hooks (0.5×), and a pin another pin knocks down in its roll keeps half its Value.",
       "synergy_tags": [
         "heavy",
         "power",
@@ -13175,20 +13175,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "icon": "res://assets/items/foundry/icon.ball.wrecking.tres",
+        "card": "res://assets/items/foundry/card.ball.wrecking.tres",
+        "in_play": "res://assets/items/foundry/in_play.ball.wrecking.tres",
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.ball.wrecking.tres",
+        "activation": "res://assets/items/foundry/activation.ball.wrecking.tres",
+        "sound": "res://assets/audio/sound.ball.wrecking.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.ball.wrecking.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13226,20 +13226,20 @@
         "ball.hammer"
       ],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.ball_mod.lead_core.tres",
+        "card": "res://assets/items/foundry/card.ball_mod.lead_core.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.ball_mod.lead_core.tres",
+        "activation": "res://assets/items/foundry/activation.ball_mod.lead_core.tres",
+        "sound": "res://assets/audio/sound.ball_mod.lead_core.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.ball_mod.lead_core.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13264,7 +13264,7 @@
       "effects": [
         {
           "op": "add_mult",
-          "amount": 2,
+          "amount": 4,
           "trigger": "ball",
           "scope": "frame",
           "per": "heat",
@@ -13286,20 +13286,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "icon": "res://assets/items/foundry/icon.ball_mod.hot_iron.tres",
+        "card": "res://assets/items/foundry/card.ball_mod.hot_iron.tres",
+        "in_play": "res://assets/items/foundry/in_play.ball_mod.hot_iron.tscn",
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.ball_mod.hot_iron.tres",
+        "activation": "res://assets/items/foundry/activation.ball_mod.hot_iron.tres",
+        "sound": "res://assets/audio/sound.ball_mod.hot_iron.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.ball_mod.hot_iron.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13332,20 +13332,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.ball_mod.flux_coat.tres",
+        "card": "res://assets/items/foundry/card.ball_mod.flux_coat.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.ball_mod.flux_coat.tres",
+        "activation": "res://assets/items/foundry/activation.ball_mod.flux_coat.tres",
+        "sound": "res://assets/audio/sound.ball_mod.flux_coat.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.ball_mod.flux_coat.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13392,20 +13392,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.ball_mod.shrapnel_coat.tres",
+        "card": "res://assets/items/foundry/card.ball_mod.shrapnel_coat.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.ball_mod.shrapnel_coat.tres",
+        "activation": "res://assets/items/foundry/activation.ball_mod.shrapnel_coat.tres",
+        "sound": "res://assets/audio/sound.ball_mod.shrapnel_coat.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.ball_mod.shrapnel_coat.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13442,7 +13442,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Harder to knock down, so it stands more often; cannot weight an Anchor pin.",
+      "downside": "Harder to knock down, so it stands more often. Cannot weight an Anchor pin.",
       "synergy_tags": [
         "value",
         "physics",
@@ -13452,20 +13452,20 @@
         "pin.anchor"
       ],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.pin_mod.lead_weight.tres",
+        "card": "res://assets/items/foundry/card.pin_mod.lead_weight.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin_mod.lead_weight.tres",
+        "activation": "res://assets/items/foundry/activation.pin_mod.lead_weight.tres",
+        "sound": "res://assets/audio/sound.pin_mod.lead_weight.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.pin_mod.lead_weight.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13492,7 +13492,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "No Value of its own: And a pin you meant to leave standing goes down with its partner.",
+      "downside": "No Value of its own, and a pin you meant to leave standing goes down with its partner.",
       "synergy_tags": [
         "rack",
         "link",
@@ -13500,20 +13500,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.pin_mod.rivet.tres",
+        "card": "res://assets/items/foundry/card.pin_mod.rivet.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin_mod.rivet.tres",
+        "activation": "res://assets/items/foundry/activation.pin_mod.rivet.tres",
+        "sound": "res://assets/audio/sound.pin_mod.rivet.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.pin_mod.rivet.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -13560,20 +13560,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.pin_mod.hairline_crack.tres",
+        "card": "res://assets/items/foundry/card.pin_mod.hairline_crack.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin_mod.hairline_crack.tres",
+        "activation": "res://assets/items/foundry/activation.pin_mod.hairline_crack.tres",
+        "sound": "res://assets/audio/sound.pin_mod.hairline_crack.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.pin_mod.hairline_crack.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13615,20 +13615,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.pin_mod.heat_sink.tres",
+        "card": "res://assets/items/foundry/card.pin_mod.heat_sink.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.pin_mod.heat_sink.tres",
+        "activation": "res://assets/items/foundry/activation.pin_mod.heat_sink.tres",
+        "sound": "res://assets/audio/sound.pin_mod.heat_sink.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.pin_mod.heat_sink.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13649,7 +13649,7 @@
       "effects": [
         {
           "op": "add_value",
-          "amount": 15,
+          "amount": 30,
           "trigger": "charm",
           "scope": "frame",
           "per": "blasted"
@@ -13667,20 +13667,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.charm.blast_radius.tres",
+        "card": "res://assets/items/foundry/card.charm.blast_radius.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.charm.blast_radius.tres",
+        "activation": "res://assets/items/foundry/activation.charm.blast_radius.tres",
+        "sound": "res://assets/audio/sound.charm.blast_radius.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.charm.blast_radius.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13701,7 +13701,7 @@
       "effects": [
         {
           "op": "add_mult",
-          "amount": 1,
+          "amount": 2,
           "trigger": "charm",
           "scope": "frame",
           "per": "heavy_pins"
@@ -13727,20 +13727,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.charm.dead_weight.tres",
+        "card": "res://assets/items/foundry/card.charm.dead_weight.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.charm.dead_weight.tres",
+        "activation": "res://assets/items/foundry/activation.charm.dead_weight.tres",
+        "sound": "res://assets/audio/sound.charm.dead_weight.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.charm.dead_weight.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13782,20 +13782,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.charm.clean_hit.tres",
+        "card": "res://assets/items/foundry/card.charm.clean_hit.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.charm.clean_hit.tres",
+        "activation": "res://assets/items/foundry/activation.charm.clean_hit.tres",
+        "sound": "res://assets/audio/sound.charm.clean_hit.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.charm.clean_hit.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13816,7 +13816,7 @@
       "effects": [
         {
           "op": "bank_floor",
-          "amount": 20,
+          "amount": 50,
           "trigger": "charm",
           "scope": "frame"
         },
@@ -13832,7 +13832,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "−1 Mult on every frame: And it saves only one frame a match.",
+      "downside": "−1 Mult on every frame, and it saves only one frame a match.",
       "synergy_tags": [
         "pressure",
         "safety",
@@ -13840,20 +13840,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.charm.safety_valve.tres",
+        "card": "res://assets/items/foundry/card.charm.safety_valve.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.charm.safety_valve.tres",
+        "activation": "res://assets/items/foundry/activation.charm.safety_valve.tres",
+        "sound": "res://assets/audio/sound.charm.safety_valve.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.charm.safety_valve.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13877,7 +13877,7 @@
         "charges": 1,
         "exhaustion": "consume"
       },
-      "downside": "Played before roll 1: the named pin scores no Value this frame, and its burst can scatter pins you meant to keep.",
+      "downside": "Played before roll 1: The named pin scores no Value this frame, and its burst can scatter pins you meant to keep.",
       "synergy_tags": [
         "tactical",
         "blast",
@@ -13885,20 +13885,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.consumable.powder_keg.tres",
+        "card": "res://assets/items/foundry/card.consumable.powder_keg.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.consumable.powder_keg.tres",
+        "activation": "res://assets/items/foundry/activation.consumable.powder_keg.tres",
+        "sound": "res://assets/audio/sound.consumable.powder_keg.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.consumable.powder_keg.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13922,7 +13922,7 @@
         "charges": 1,
         "exhaustion": "consume"
       },
-      "downside": "Only worth a card in a match where pins can crack; pins already cracked stay Wood.",
+      "downside": "Only worth a card in a match where pins can crack. Pins already cracked stay Wood.",
       "synergy_tags": [
         "tactical",
         "crack",
@@ -13930,20 +13930,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.consumable.quench.tres",
+        "card": "res://assets/items/foundry/card.consumable.quench.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.consumable.quench.tres",
+        "activation": "res://assets/items/foundry/activation.consumable.quench.tres",
+        "sound": "res://assets/audio/sound.consumable.quench.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.consumable.quench.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -13975,7 +13975,7 @@
         "charges": 1,
         "exhaustion": "consume"
       },
-      "downside": "Played before roll 2: a pin knocked into another can no longer topple it, so every pin left must be hit by the ball itself.",
+      "downside": "Played before roll 2: A pin knocked into another can no longer topple it, so every pin left must be hit by the ball itself.",
       "synergy_tags": [
         "tactical",
         "direct",
@@ -13983,20 +13983,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.consumable.hard_hat.tres",
+        "card": "res://assets/items/foundry/card.consumable.hard_hat.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.consumable.hard_hat.tres",
+        "activation": "res://assets/items/foundry/activation.consumable.hard_hat.tres",
+        "sound": "res://assets/audio/sound.consumable.hard_hat.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.consumable.hard_hat.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14028,20 +14028,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.consumable.blowdown.tres",
+        "card": "res://assets/items/foundry/card.consumable.blowdown.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.consumable.blowdown.tres",
+        "activation": "res://assets/items/foundry/activation.consumable.blowdown.tres",
+        "sound": "res://assets/audio/sound.consumable.blowdown.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.consumable.blowdown.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14065,7 +14065,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Both items are lost, and what comes out is random. Kept for the run; cannot be sold.",
+      "downside": "The item is lost, and what comes out is random. Kept for the run and cannot be sold.",
       "synergy_tags": [
         "shop",
         "upgrade",
@@ -14073,20 +14073,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.shop_upgrade.smelter.tres",
+        "card": "res://assets/items/foundry/card.shop_upgrade.smelter.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.shop_upgrade.smelter.tres",
+        "activation": "res://assets/items/foundry/activation.shop_upgrade.smelter.tres",
+        "sound": "res://assets/audio/sound.shop_upgrade.smelter.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.shop_upgrade.smelter.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14110,7 +14110,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Every copy costs $2 more than its price, and only one each visit. Kept for the run; cannot be sold.",
+      "downside": "Every copy is paid for, and only one each visit. Kept for the run and cannot be sold.",
       "synergy_tags": [
         "shop",
         "upgrade",
@@ -14118,20 +14118,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.shop_upgrade.pattern_shop.tres",
+        "card": "res://assets/items/foundry/card.shop_upgrade.pattern_shop.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.shop_upgrade.pattern_shop.tres",
+        "activation": "res://assets/items/foundry/activation.shop_upgrade.pattern_shop.tres",
+        "sound": "res://assets/audio/sound.shop_upgrade.pattern_shop.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.shop_upgrade.pattern_shop.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14169,7 +14169,7 @@
         "charges": 0,
         "exhaustion": "cycle"
       },
-      "downside": "No hook at all and a slower roll: it cannot curve into the pocket, and it meets the pins late.",
+      "downside": "No hook at all and a slower roll: It cannot curve into the pocket, and it meets the pins late.",
       "synergy_tags": [
         "heavy",
         "strike",
@@ -14177,20 +14177,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "icon": "res://assets/items/foundry/icon.ball.cannonball.tres",
+        "card": "res://assets/items/foundry/card.ball.cannonball.tres",
+        "in_play": "res://assets/items/foundry/in_play.ball.cannonball.tres",
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.ball.cannonball.tres",
+        "activation": "res://assets/items/foundry/activation.ball.cannonball.tres",
+        "sound": "res://assets/audio/sound.ball.cannonball.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.ball.cannonball.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -14240,8 +14240,8 @@
         "card": "res://assets/items/d01/card.pin.fuse.tres",
         "in_play": "res://assets/items/d01/in_play.pin.fuse.tscn",
         "rarity_treatment": "res://assets/items/d01/rarity_treatment.pin.fuse.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/foundry/activation.pin.fuse.tres",
+        "sound": "res://assets/audio/sound.pin.fuse.wav",
         "reduced_motion": "res://assets/items/d01/reduced_motion.pin.fuse.tres"
       },
       "completeness": {
@@ -14249,7 +14249,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -14304,20 +14304,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.charm.momentum.tres",
+        "card": "res://assets/items/foundry/card.charm.momentum.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.charm.momentum.tres",
+        "activation": "res://assets/items/foundry/activation.charm.momentum.tres",
+        "sound": "res://assets/audio/sound.charm.momentum.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.charm.momentum.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14359,20 +14359,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.charm.heavy_duty.tres",
+        "card": "res://assets/items/foundry/card.charm.heavy_duty.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.charm.heavy_duty.tres",
+        "activation": "res://assets/items/foundry/activation.charm.heavy_duty.tres",
+        "sound": "res://assets/audio/sound.charm.heavy_duty.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.charm.heavy_duty.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14406,20 +14406,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.charm.chain_reaction.tres",
+        "card": "res://assets/items/foundry/card.charm.chain_reaction.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.charm.chain_reaction.tres",
+        "activation": "res://assets/items/foundry/activation.charm.chain_reaction.tres",
+        "sound": "res://assets/audio/sound.charm.chain_reaction.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.charm.chain_reaction.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -14469,20 +14469,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.charm.powder_room.tres",
+        "card": "res://assets/items/foundry/card.charm.powder_room.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.charm.powder_room.tres",
+        "activation": "res://assets/items/foundry/activation.charm.powder_room.tres",
+        "sound": "res://assets/audio/sound.charm.powder_room.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.charm.powder_room.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14535,20 +14535,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.charm.redline.tres",
+        "card": "res://assets/items/foundry/card.charm.redline.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.charm.redline.tres",
+        "activation": "res://assets/items/foundry/activation.charm.redline.tres",
+        "sound": "res://assets/audio/sound.charm.redline.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.charm.redline.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14591,20 +14591,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.charm.pressure_cooker.tres",
+        "card": "res://assets/items/foundry/card.charm.pressure_cooker.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.charm.pressure_cooker.tres",
+        "activation": "res://assets/items/foundry/activation.charm.pressure_cooker.tres",
+        "sound": "res://assets/audio/sound.charm.pressure_cooker.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.charm.pressure_cooker.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -14663,20 +14663,20 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/foundry/icon.charm.overtime_shift.tres",
+        "card": "res://assets/items/foundry/card.charm.overtime_shift.tres",
         "in_play": "",
-        "rarity_treatment": "",
-        "activation": "",
-        "sound": "",
-        "reduced_motion": ""
+        "rarity_treatment": "res://assets/items/foundry/rarity_treatment.charm.overtime_shift.tres",
+        "activation": "res://assets/items/foundry/activation.charm.overtime_shift.tres",
+        "sound": "res://assets/audio/sound.charm.overtime_shift.wav",
+        "reduced_motion": "res://assets/items/foundry/reduced_motion.charm.overtime_shift.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
-        "effects_audio": false,
+        "artwork": true,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }

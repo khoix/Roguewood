@@ -295,7 +295,7 @@ JOURNEYS["J22L04ART"] = ("res://tests/royal_art_journey.gd", "ROGUEWOOD_ROYAL_AR
 CONTENT["J22L04ART"] = "royal"
 JOURNEYS["J22L05ART"] = ("res://tests/spectral_art_journey.gd", "ROGUEWOOD_SPECTRAL_ART_OK", "artifacts/e22-l05-art", tuple("spectral_d%d%s_%s" % (d, "c" if c else "", view) for d,c in [(i,False) for i in range(1,9)]+[(8,True)] for view in ["portrait","landscape"]) + ("spectral_lane_house_oil", "spectral_lane_mirror", "spectral_lane_ghost_line", "spectral_in_play_pins", "spectral_in_play_revenant", "spectral_in_play_spectre", "spectral_in_play_wraith", "spectral_items_game_sizes", "spectral_items_game_sizes_2", "spectral_items_game_sizes_3", "spectral_celebrations", "spectral_rivals_plaques_trophy"), 300, ["--fixed-fps", "60"])
 CONTENT["J22L05ART"] = "spectral"
-JOURNEYS["J22L06ART"] = ("res://tests/foundry_art_journey.gd", "ROGUEWOOD_FOUNDRY_ART_OK", "artifacts/e22-l06-art", tuple("foundry_d%d%s_%s" % (d, "c" if c else "", view) for d,c in [(i,False) for i in range(1,9)]+[(8,True)] for view in ["portrait","landscape"]) + ("foundry_lane_house_oil", "foundry_lane_rolling_mill", "foundry_lane_slag_heap", "foundry_in_play_pins", "foundry_in_play_counterweight", "foundry_items_game_sizes", "foundry_celebrations", "foundry_celebrations_2", "foundry_rivals_plaques_trophy"), 300, ["--fixed-fps", "60"])
+JOURNEYS["J22L06ART"] = ("res://tests/foundry_art_journey.gd", "ROGUEWOOD_FOUNDRY_ART_OK", "artifacts/e22-l06-art", tuple("foundry_d%d%s_%s" % (d, "c" if c else "", view) for d,c in [(i,False) for i in range(1,9)]+[(8,True)] for view in ["portrait","landscape"]) + ("foundry_lane_house_oil", "foundry_lane_rolling_mill", "foundry_lane_slag_heap", "foundry_in_play_pins", "foundry_in_play_counterweight", "foundry_in_play_wrecking", "foundry_in_play_cannonball", "foundry_in_play_hot_iron", "foundry_items_game_sizes", "foundry_items_game_sizes_2", "foundry_items_game_sizes_3", "foundry_celebrations", "foundry_celebrations_2", "foundry_rivals_plaques_trophy"), 300, ["--fixed-fps", "60"])
 CONTENT["J22L06ART"] = "foundry"
 JOURNEYS["J22L03TROPHY"] = ("res://tests/salvage_trophy_contact.gd", "ROGUEWOOD_SALVAGE_TROPHY_OK", "artifacts/e22-l03-art/trophy", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
 JOURNEYS["JAVS1"] = ("res://tests/salvage_s1_art_journey.gd", "ROGUEWOOD_J03C23_OK", "artifacts/av-s1/native", tuple("s1_%s_%s_%s" % (boss, view, motion) for boss in ["moll", "grimewell", "rust"] for view in ["portrait", "landscape"] for motion in ["normal", "reduced"]) + tuple("s1_%s_rack_detail" % boss for boss in ["moll", "grimewell", "rust"]) + tuple("s1_paid_" + id + "_" + op for id, op in [("pin_chain","add_value"),("pin_polished","add_value"),("pin_mod_copper_coating","add_value"),("pin_mod_copper_coating","payout"),("ball_rebuilt","add_mult"),("ball_mod_title_weld","add_mult"),("charm_carbon_copy","add_mult")]) + ("s1_paid_polished_dull", "s1_paid_title_rust") + tuple("s1_" + boss + "_effects_off" for boss in ["moll", "grimewell", "rust"]), 1200, ["--fixed-fps", "60"])
@@ -346,6 +346,9 @@ JOURNEYS["JAVR4D"] = ("res://tests/royal_c33_effects_journey.gd", "ROGUEWOOD_J03
 CONTENT["JAVR4D"] = "royal_c29"
 JOURNEYS["JAVSP2B"] = ("res://tests/spectral_pack2_binder_journey.gd", "ROGUEWOOD_SPECTRAL_PACK2_BINDER_OK", "artifacts/av-sp2/binder", tuple("sp2_binder_" + item + "_" + view for item in ["kit_spectral", "kit_seance", "ball_wraith", "consumable_still_air"] for view in ["portrait", "landscape"]), 600, ["--fixed-fps", "60"])
 CONTENT["JAVSP2B"] = "spectral"
+# W20-15 (AV-FO2): Foundry's art pack 2 in the Clubhouse Binder.
+JOURNEYS["JAVFO2B"] = ("res://tests/foundry_pack2_binder_journey.gd", "ROGUEWOOD_FOUNDRY_PACK2_BINDER_OK", "artifacts/av-fo2/binder", tuple("fo2_binder_" + item + "_" + view for item in ["kit_foundry", "kit_forge", "ball_wrecking", "charm_powder_room"] for view in ["portrait", "landscape"]), 600, ["--fixed-fps", "60"])
+CONTENT["JAVFO2B"] = "foundry"
 JOURNEYS["JAVSP3A"] = ("res://tests/spectral_c36_effects_journey.gd", "ROGUEWOOD_J03C36_OK", "artifacts/av-sp3/a", ('sp3_ball_revenant_reduced', 'sp3_ball_spectre_reduced', 'sp3_charm_requiem_reduced', 'sp3_pin_bell_reduced', 'sp3_pin_frost_reduced', 'sp3_pin_phantom', 'sp3_pin_phantom_reduced'), 1200, ["--fixed-fps", "60"])
 CONTENT["JAVSP3A"] = "spectral_c34"
 JOURNEYS["JAVSP3B"] = ("res://tests/spectral_c37_effects_journey.gd", "ROGUEWOOD_J03C37_OK", "artifacts/av-sp3/b", ('sp3_ball_mod_phase_coat_lane', 'sp3_ball_wraith_reduced', 'sp3_charm_haunting_reduced', 'sp3_charm_reflection', 'sp3_charm_reflection_reduced', 'sp3_charm_second_sight_reduced', 'sp3_charm_vigil', 'sp3_charm_vigil_reduced'), 1200, ["--fixed-fps", "60"])
@@ -356,6 +359,14 @@ JOURNEYS["JAVSP3D"] = ("res://tests/spectral_c39_effects_journey.gd", "ROGUEWOOD
 CONTENT["JAVSP3D"] = "spectral_c34"
 JOURNEYS["JAVSP3E"] = ("res://tests/spectral_c40_effects_journey.gd", "ROGUEWOOD_J03C40_OK", "artifacts/av-sp3/e", ('sp3_charm_ouija_ball_lane', 'sp3_consumable_apparition_lane', 'sp3_shop_upgrade_clairvoyance', 'sp3_shop_upgrade_wake_the_dead'), 1200, ["--fixed-fps", "60"])
 CONTENT["JAVSP3E"] = "spectral_c34"
+JOURNEYS["JAVFO3A"] = ("res://tests/foundry_c44_effects_journey.gd", "ROGUEWOOD_J03C44_OK", "artifacts/av-fo3/a", ('fo3_ball_counterweight_lane', 'fo3_ball_splitter_lane', 'fo3_charm_molten_core', 'fo3_charm_molten_core_cost', 'fo3_charm_molten_core_cost_reduced', 'fo3_pin_boiler', 'fo3_pin_boiler_after_bank', 'fo3_pin_crucible_reduced', 'fo3_pin_detonator_lane', 'fo3_pin_detonator_lane_reduced', 'fo3_pin_tempered', 'fo3_pin_tempered_reduced'), 1200, ["--fixed-fps", "60"])
+CONTENT["JAVFO3A"] = "foundry_c44"
+JOURNEYS["JAVFO3B"] = ("res://tests/foundry_c45_effects_journey.gd", "ROGUEWOOD_J03C45_OK", "artifacts/av-fo3/b", ('fo3_ball_mod_flux_coat_lane_reduced', 'fo3_ball_mod_hot_iron', 'fo3_ball_mod_hot_iron_overheat', 'fo3_ball_mod_hot_iron_reduced', 'fo3_ball_mod_lead_core_lane_reduced', 'fo3_ball_mod_shrapnel_coat_lane', 'fo3_ball_spark_lane', 'fo3_ball_spark_lane_reduced', 'fo3_ball_wrecking', 'fo3_ball_wrecking_reduced', 'fo3_charm_blast_radius', 'fo3_charm_blast_radius_reduced', 'fo3_charm_clean_hit', 'fo3_charm_dead_weight', 'fo3_charm_dead_weight_reduced', 'fo3_charm_safety_valve', 'fo3_charm_safety_valve_cost', 'fo3_charm_safety_valve_cost_reduced', 'fo3_drawn_strap', 'fo3_drawn_strap_reduced', 'fo3_pin_mod_hairline_crack', 'fo3_pin_mod_hairline_crack_cracked_reduced', 'fo3_pin_mod_hairline_crack_reduced', 'fo3_pin_mod_heat_sink', 'fo3_pin_mod_heat_sink_reduced', 'fo3_pin_mod_lead_weight', 'fo3_pin_mod_lead_weight_reduced', 'fo3_pin_mod_rivet'), 1200, ["--fixed-fps", "60"])
+CONTENT["JAVFO3B"] = "foundry_c45"
+JOURNEYS["JAVFO3C"] = ("res://tests/foundry_c46_effects_journey.gd", "ROGUEWOOD_J03C46_OK", "artifacts/av-fo3/c", ('fo3_consumable_blowdown_played', 'fo3_consumable_hard_hat_played', 'fo3_consumable_hard_hat_reduced', 'fo3_consumable_powder_keg_lane_reduced', 'fo3_consumable_quench_played', 'fo3_drawn_fuse_reduced', 'fo3_drawn_hats_reduced', 'fo3_shop_pattern', 'fo3_shop_pattern_landscape'), 1200, ["--fixed-fps", "60"])
+CONTENT["JAVFO3C"] = "foundry_c46"
+JOURNEYS["JAVFO3D"] = ("res://tests/foundry_c47_effects_journey.gd", "ROGUEWOOD_J03C47_OK", "artifacts/av-fo3/d", ('fo3_ball_cannonball', 'fo3_ball_cannonball_reduced', 'fo3_ball_spark_lane_reduced', 'fo3_charm_chain_reaction_lane_reduced', 'fo3_charm_heavy_duty', 'fo3_charm_heavy_duty_reduced', 'fo3_charm_momentum', 'fo3_charm_momentum_cost_reduced', 'fo3_charm_momentum_reduced', 'fo3_charm_overtime_shift', 'fo3_charm_overtime_shift_cost', 'fo3_charm_overtime_shift_cost_reduced', 'fo3_charm_powder_room', 'fo3_charm_powder_room_reduced', 'fo3_charm_pressure_cooker', 'fo3_charm_redline', 'fo3_pin_fuse_lane', 'fo3_pin_fuse_lane_landscape', 'fo3_pin_fuse_lane_reduced'), 1200, ["--fixed-fps", "60"])
+CONTENT["JAVFO3D"] = "foundry_c47"
 JOURNEYS["JAVS5C"] = ("res://tests/salvage_s5_contact.gd", "ROGUEWOOD_SALVAGE_S5_CONTACT_OK", "artifacts/av-s5/contact", ("identities_0", "identities_1", "identities_2"), 180, ["--fixed-fps", "60"])
 JOURNEYS["JAVS5B"] = ("res://tests/salvage_s5_binder_journey.gd", "ROGUEWOOD_SALVAGE_S5_BINDER_OK", "artifacts/av-s5/binder", tuple("s5_binder_" + item + "_" + view for item in _s5_ids for view in ["portrait", "landscape"]) + tuple("s5_" + tab + "_" + view for tab in ["trophies", "goals"] for view in ["portrait", "landscape"]), 180, ["--fixed-fps", "60"])
 JOURNEYS["JAVS5P"] = ("res://tests/salvage_s5_pin_contact.gd", "ROGUEWOOD_SALVAGE_S5_PINS_OK", "artifacts/av-s5/pins", ("s5_pins_close", "s5_pins_far"), 120, ["--fixed-fps", "60"])
@@ -402,6 +413,7 @@ STAGES = {"J09": 3, "J07": 10, "J10": 3, "J11": 2}
 # Owner (2026-11-19): every new run gets its own seed; a restored run keeps it.
 JOURNEYS["JSEED"] = ("res://tests/run_seed_journey.gd", "ROGUEWOOD_JSEED_OK", "artifacts/run-seed", (), 600, ["--fixed-fps", "60"])
 STAGES["JSEED"] = 2
+CONTENT["JSEED"] = "house" # SEED-SAVE: a code's run in another League, beside the player's own
 # DATA-1 (owner, 2026-12-04): export and import player data between games.
 JOURNEYS["JDATA"] = ("res://tests/player_data_journey.gd", "ROGUEWOOD_JDATA_OK", "artifacts/player-data", (), 600, ["--fixed-fps", "60"])
 STAGES["JDATA"] = 4
@@ -694,6 +706,8 @@ def web_journey(exe, inject_failure):
         run(command, "ROGUEWOOD_JW01_OK", timeout=600)
     finally:
         server.shutdown()
+    if not inject_failure: # W20-17: the boards and run codes, served by server/serve.mjs
+        run([node, str(ROOT / "tests/web/scores_journey.mjs"), str(target.parent), str(ROOT / "artifacts/top-scores/web")], "ROGUEWOOD_JW02_OK", timeout=600)
 
 
 SERIAL = ("doctor", " import", " export", " web") # matrix commands that must run alone, first
@@ -825,7 +839,7 @@ def _batch_commands(items):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["doctor", "import", "smoke", "export", "unit", "integration", "content", "physics", "shell", "e2e", "experiment", "slice", "balance", "kits", "web", "batch", "matrix"])
+    parser.add_argument("command", choices=["doctor", "import", "smoke", "export", "unit", "integration", "content", "physics", "shell", "e2e", "experiment", "slice", "balance", "kits", "web", "scores", "batch", "matrix"])
     parser.add_argument("items", nargs="*", help="batch: suites and journeys to run, e.g. unit content J05 J06:rendered")
     parser.add_argument("--workers", type=int, default=3, help="batch and matrix: commands at once (3 suits 4 cores)")
     parser.add_argument("--shard", choices=["game", "art", "sim"], help="matrix: one CI shard only (tools/ci_suites.yml)")
@@ -1053,6 +1067,12 @@ def _dispatch(args):
         # E26-W01: the single-threaded Web export, served locally and played end to end
         # in headless Chromium (tests/web/web_journey.mjs, JW01).
         web_journey(exe, args.inject_failure)
+    elif args.command == "scores":
+        # W20-17: the score server's own tests, then JTOP10 against a private one.
+        mode = "rendered" if args.rendered else "headless" # CI runs both at once: a log each
+        run(["node", "--test", "server/scores.test.mjs"], log_path=ROOT / f"artifacts/top-scores/server-{mode}.log")
+        run([sys.executable, "tools/test_scores.py", *(["--rendered"] if args.rendered else [])], "PASS JTOP10",
+            log_path=ROOT / f"artifacts/top-scores/journey-{mode}.log", timeout=700)
     elif args.command == "export":
         target = ROOT / "build/linux/roguewood.x86_64"
         target.parent.mkdir(parents=True, exist_ok=True)

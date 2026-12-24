@@ -174,7 +174,7 @@
           "name": "Grimewell",
           "initials": "GW",
           "rule": "boss_rule.dull_pins",
-          "intro": "Grimewell never cleans a pin; he says the grime is character. Under Dull Pins every pin's Value is cut by a quarter in his match, its own and any it copies. Charm Value and every Mult are untouched, so a Mult build shrugs the grime off.",
+          "intro": "Grimewell never cleans a pin. He says the grime is character. Under Dull Pins every pin's Value is cut by a quarter in his match, its own and any it copies. Charm Value and every Mult are untouched, so a Mult build shrugs the grime off.",
           "first_clear": {
             "unlocks": [
               "gate.grimewell_cleared"
@@ -234,7 +234,7 @@
           "name": "Scrapjack",
           "initials": "SJ",
           "rule": "boss_rule.rust",
-          "intro": "Scrapjack strips anything that isn't welded down. Under Rust every modification on your balls and pins is switched off for his match; the balls and pins under them still work, and Charms are untouched. A strong base ball or pin carries this lane.",
+          "intro": "Scrapjack strips anything that isn't welded down. Under Rust every modification on your balls and pins is switched off for his match. The balls and pins under them still work, and Charms are untouched. A strong base ball or pin carries this lane.",
           "first_clear": {
             "unlocks": [
               "gate.scrapjack_cleared"
@@ -346,7 +346,7 @@
           "name": "Grimewell",
           "initials": "GW",
           "rule": "boss_rule.dull_pins",
-          "intro": "Grimewell never cleans a pin; he says the grime is character. Under Dull Pins every pin's Value is cut by a quarter in his match, its own and any it copies. Charm Value and every Mult are untouched, so a Mult build shrugs the grime off.",
+          "intro": "Grimewell never cleans a pin. He says the grime is character. Under Dull Pins every pin's Value is cut by a quarter in his match, its own and any it copies. Charm Value and every Mult are untouched, so a Mult build shrugs the grime off.",
           "first_clear": {
             "unlocks": [
               "gate.grimewell_cleared"
@@ -406,7 +406,7 @@
           "name": "Scrapjack",
           "initials": "SJ",
           "rule": "boss_rule.rust",
-          "intro": "Scrapjack strips anything that isn't welded down. Under Rust every modification on your balls and pins is switched off for his match; the balls and pins under them still work, and Charms are untouched. A strong base ball or pin carries this lane.",
+          "intro": "Scrapjack strips anything that isn't welded down. Under Rust every modification on your balls and pins is switched off for his match. The balls and pins under them still work, and Charms are untouched. A strong base ball or pin carries this lane.",
           "first_clear": {
             "unlocks": [
               "gate.scrapjack_cleared"

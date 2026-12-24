@@ -12,7 +12,7 @@ extends RefCounted
 ## rarity odds (Upgrades).
 ## W19-9a (Spectral): Wake the Dead's Risen shelf offers an item the run has sold, at
 ## half price, and Clairvoyance shows what the visit's first reroll would offer (vision).
-## W20-9 (Foundry): the Smelter melts two owned items into one rarer (smelt), and the
+## W20-9 (Foundry): the Smelter melts an owned item into one a rarity up (smelt), and the
 ## Pattern Shop casts another copy of an owned item (cast); each once a visit.
 const Economy = preload("res://src/rules/economy.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
@@ -272,9 +272,9 @@ static func held(ref: String, inventory) -> String:
 	return String(entry.item_id) if entry != null else ""
 
 ## What the Smelter can melt now, as owned refs: items of the worked categories with a
-## price and a rarer step, never a Wood Pin (the rack's base pin) or a ball card that
-## carries a modification (it would be lost with it). Empty without the upgrade or once
-## it has melted this visit.
+## price and something a rarity up to pour, never a Wood Pin (the rack's base pin) or a
+## ball card that carries a modification (it would be lost with it). Empty without the
+## upgrade or once it has melted this visit.
 func meltable(inventory) -> Array:
 	var out: Array = []
 	if not Upgrades.owned(inventory, "smelt") or smelted == visit:
@@ -289,44 +289,29 @@ func meltable(inventory) -> Array:
 		for r in refs:
 			var id := held(r, inventory)
 			var item: Dictionary = inventory.item(id)
-			if item.is_empty() or id == RunInventory.WOOD or item.category not in WORKED or int(item.get("purchase_price", 0)) <= 0 or next_rarity(item.rarity).is_empty():
+			if item.is_empty() or id == RunInventory.WOOD or item.category not in WORKED or int(item.get("purchase_price", 0)) <= 0:
 				continue
 			if r.begins_with("card:") and not String(owned.entry.mod).is_empty():
 				continue
-			out.append(r)
-	return out.filter(func(r): return out.any(func(o): return o != r and _alike(inventory, r, o) and not smelt_pool(inventory, r, o).is_empty()))
-
-## Two refs whose items share a category and a rarity.
-func _alike(inventory, a: String, b: String) -> bool:
-	var x: Dictionary = inventory.item(held(a, inventory))
-	var y: Dictionary = inventory.item(held(b, inventory))
-	return x.category == y.category and x.rarity == y.rarity
-
-## The owned refs `first` can melt with: the same category and rarity, and something the
-## shop could offer for the pair.
-func smelt_partners(inventory, first: String, among: Array = []) -> Array:
-	var out: Array = []
-	for r in among if not among.is_empty() else meltable(inventory):
-		if r != first and _alike(inventory, first, r) and not smelt_pool(inventory, first, r).is_empty():
-			out.append(r)
+			if not smelt_pool(inventory, r, 1).is_empty():
+				out.append(r)
 	return out
 
-## What melting `first` and `second` could pour: the items of their category one rarity
-## up that the shop could offer the run once both are gone (League, pool, unlock,
-## Division, owned limit, a host, no incompatibility) and that can stand in the first
-## one's place.
-func smelt_pool(inventory, first: String, second: String) -> Array:
-	var first_item: Dictionary = inventory.item(held(first, inventory))
-	var rarity := next_rarity(String(first_item.get("rarity", "")))
+## What melting the item at `ref` could pour: the items of its category one rarity up
+## that the shop could offer the run once it is gone (League, pool, unlock, Division,
+## owned limit, a host, no incompatibility) and that can stand in its place. `most`
+## stops the search there (0: all of them).
+func smelt_pool(inventory, ref: String, most := 0) -> Array:
+	var old: Dictionary = inventory.item(held(ref, inventory))
+	var rarity := next_rarity(String(old.get("rarity", "")))
 	if rarity.is_empty():
 		return []
 	var after = RunInventory.from_dict(inventory.to_dict(), _catalogue)
-	for r in _melt_order(first, second):
-		after.melt(r)
-	var place := first.trim_prefix(RunInventory.MOD_REF)
+	after.melt(ref)
+	var place := ref.trim_prefix(RunInventory.MOD_REF)
 	var out: Array = []
 	for item in _catalogue.get("items", []):
-		if item.category != first_item.category or item.rarity != rarity or not ineligibility(item, after).is_empty():
+		if item.category != old.category or item.rarity != rarity or not ineligibility(item, after).is_empty():
 			continue
 		if item.category == "pin" and place.begins_with("rack:"):
 			var mod_id: String = after.rack[int(place.get_slice(":", 1))].mod
@@ -335,48 +320,39 @@ func smelt_pool(inventory, first: String, second: String) -> Array:
 		if RunInventory.slot_kind(item.category) == "mod" and place not in after.mod_hosts(item.id):
 			continue
 		out.append(item)
+		if out.size() == most:
+			break
 	return out
 
-## Charm slots shift when one is taken out, so the later slot melts first.
-static func _melt_order(first: String, second: String) -> Array:
-	if first.begins_with("charm:") and second.begins_with("charm:") and int(first.get_slice(":", 1)) < int(second.get_slice(":", 1)):
-		return [second, first]
-	return [first, second]
-
-## The Smelter: melts `first` and `second` (refs from meltable() and smelt_partners())
-## and pours one item of the pool, by pool weight on the shop's own stream, into the
-## first one's place. Once a visit. Returns {errors, item_id, melted: [ids]}.
-func smelt(first: String, second: String, inventory) -> Dictionary:
+## The Smelter: melts the item at `ref` (one of meltable()) and pours one item of its
+## pool, by pool weight on the shop's own stream, into its place. Once a visit. Returns
+## {errors, item_id, melted: the id lost}. It took two of one rarity until W20-14 (G17:
+## a run seldom held a pair it could spare).
+func smelt(ref: String, inventory) -> Dictionary:
 	var errors: Array[String] = []
-	var among := meltable(inventory)
 	if not Upgrades.owned(inventory, "smelt"):
 		errors.append("no Smelter")
 	elif smelted == visit:
 		errors.append("the Smelter has melted this visit")
-	elif first not in among or second not in smelt_partners(inventory, first, among):
-		errors.append("those two cannot melt together")
+	elif ref not in meltable(inventory):
+		errors.append("that cannot melt")
 	if not errors.is_empty():
-		return {"errors": errors, "item_id": "", "melted": []}
-	var pool := smelt_pool(inventory, first, second)
+		return {"errors": errors, "item_id": "", "melted": ""}
+	var pool := smelt_pool(inventory, ref)
 	var choice := _weighted(pool)
-	var melted: Array = [held(first, inventory), held(second, inventory)]
-	var slot := first
-	if first.begins_with("charm:") and second.begins_with("charm:") and int(second.get_slice(":", 1)) < int(first.get_slice(":", 1)):
-		slot = "charm:%d" % (int(first.get_slice(":", 1)) - 1) # the first's slot once the earlier one is gone
-	for r in _melt_order(first, second):
-		inventory.melt(r)
-	errors = inventory.put(choice.id, slot)
+	var melted: String = inventory.melt(ref)
+	errors = inventory.put(choice.id, ref)
 	inventory.tidy_reserves() # PIN-KEEP: a reserve Wood whose modification melted
 	smelted = visit
 	selection_log.append({"visit": visit, "reroll": rerolls, "slot": SMELTER, "category": choice.category, "rarity": choice.rarity,
-		"eligible": pool.size(), "item_id": choice.id, "melted": melted.duplicate()})
+		"eligible": pool.size(), "item_id": choice.id, "melted": melted})
 	reprice(inventory)
 	return {"errors": errors, "item_id": choice.id, "melted": melted}
 
-## The Pattern Shop's price for another copy: the shop's price (a Clearance Tag takes its
-## dollar) and the markup.
+## The Pattern Shop's price for another copy: $1 under the shop's own (a Clearance Tag
+## takes its dollar too), never under $1. It asked $2 over until W20-14 (G17).
 func cast_price(item_id: String, inventory) -> int:
-	return Upgrades.price(int(inventory.item(item_id).get("purchase_price", 0)), inventory) + Upgrades.CAST_MARKUP
+	return maxi(Upgrades.MIN_PRICE, Upgrades.price(int(inventory.item(item_id).get("purchase_price", 0)), inventory) - Upgrades.CAST_DISCOUNT)
 
 ## What the Pattern Shop can cast now: the run's own items (worked categories, with a
 ## price, not legendary, never a Wood Pin) that it can take another copy of and has a

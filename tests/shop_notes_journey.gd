@@ -119,7 +119,7 @@ func _manage() -> void:
 	var run = lab.run
 	await _tap(shop.ledger.find_child("Pin_1", true, false))
 	for i in 2: await process_frame
-	_check(view.visible and view.manage and view.move_button.visible and view.sell_button.visible and view.title.text == "Manage your pins", "a tap on the slip's pins opens the Pins view to manage them")
+	_check(view.visible and view.manage and view.move_button.visible and view.sell_button.visible and view.title.text == "Manage Your Pins", "a tap on the slip's pins opens the Pins view to manage them")
 	_check(view.get_viewport_rect().encloses(view.sheet.get_global_rect()), "the managing sheet fits the screen (%s)" % str(view.sheet.get_global_rect()))
 	_check(view.tile("Pin_1").get_node("Selected").visible and view.detail.text.contains("The 1-pin: Grower Pin"), "the pin tapped is selected")
 	# Move the Grower Pin to the 5-pin: the two swap.
@@ -202,7 +202,7 @@ func _keep() -> void:
 		await _wait_for(func(): return shop.toasts.texts().is_empty(), "the earlier toasts leave", 900)
 		await _focus_accept(shop.offer_buttons[0])
 		await _sheet("the pin picker")
-		_check(shop.choice_label(0) == "1-pin · Wood Pin" and shop.choice_label(3) == "4-pin · Grower Pin, pick a pin to sell", "the picker's places: %s; %s" % [shop.choice_label(0), shop.choice_label(3)])
+		_check(shop.choice_label(0) == "1-Pin · Wood Pin" and shop.choice_label(3) == "4-Pin · Grower Pin, pick a pin to sell", "the picker's places: %s; %s" % [shop.choice_label(0), shop.choice_label(3)])
 		await _select(3)
 		_check(shop.choice_detail.text.ends_with("Reserves are full: Pick a pin to sell"), "the picker says the reserves are full: " + shop.choice_detail.text)
 		await _whole("the picker")
@@ -221,7 +221,7 @@ func _keep() -> void:
 	await _focus_accept(shop.choice_confirm)
 	for i in 3: await process_frame
 	_check(run.rack[4].item_id == "pin.ruby" and run.reserves[0].item_id == "pin.grower" and run.reserves[1].item_id == "pin.oak" and run.money == money - 5 + 2, "the Iron Pin is sold and the Grower Pin takes Reserve 1")
-	_check(lab.shop_message == "Bought Ruby Pin. Sold Iron Pin for $2; Grower Pin goes to Reserve 1.", "the toast says so: " + lab.shop_message)
+	_check(lab.shop_message == "Bought Ruby Pin. Sold Iron Pin for $2. Grower Pin goes to Reserve 1.", "the toast says so: " + lab.shop_message)
 	await _wait_for(func(): return shop.toasts.texts().has(lab.shop_message), "the purchase's toast", 900)
 	await _capture("ui86_kept")
 	await _reload()

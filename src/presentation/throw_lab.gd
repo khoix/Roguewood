@@ -37,6 +37,7 @@ signal throw_cue(id: String, charge: float)
 ## UI-3: true while the ball rolls and the frame scores (the shell hides its bar).
 signal chrome_compact_changed(compact: bool)
 const Sentence = preload("res://src/presentation/sentence.gd")
+const TextCase = preload("res://src/rules/text_case.gd")
 const PinsView = preload("res://src/presentation/pins_view.gd") # UI-53
 const LaneView = preload("res://src/presentation/lane_view.gd") # UI-61
 const ClubhouseModel = preload("res://src/clubhouse/clubhouse_model.gd")
@@ -69,6 +70,7 @@ const Contracts = preload("res://src/contracts/contracts.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
 const FrameBuilder = preload("res://src/rules/frame_builder.gd")
 const ScoreLog = preload("res://src/rules/score_log.gd")
+const RunCode = preload("res://src/rules/run_code.gd")
 const ScorePanel = preload("res://src/presentation/score_panel.gd")
 const CardHand = preload("res://src/presentation/card_hand.gd")
 const Deck = preload("res://src/rules/card_deck.gd")
@@ -250,6 +252,9 @@ var reactions := Reactions.new()
 var career: Dictionary = {}
 var attempt := 1
 var career_attempt := 0
+## W20-17: the start a run code named (RunCode.parse), {} for the player's own run. Its shop
+## has the code's items; nothing it does counts for the Career, and it is saved apart.
+var shared := {}
 ## ContentSet.career_graph() for this content's registry (the shell hands it in).
 var career_graph: Dictionary = {}
 var league_entry: Dictionary = {} # the registry's League for this content set
@@ -410,6 +415,9 @@ func _ready() -> void:
 	# Leagues the player has opened, snapshot with the unlocks.
 	if content.id in ContentSet.LEAGUES:
 		shop.open_leagues = opened_leagues(career_graph, career)
+	if not shared.is_empty():
+		shop.unlocked = RunCode.unlocked(shared)
+		shop.open_leagues = RunCode.opened(shared)
 	tour = content.get("tour",{})
 	if not tour.is_empty():
 		if not content.carry.is_empty():
@@ -472,7 +480,6 @@ func _ready() -> void:
 	shop_panel.offset_bottom = -12.0
 	shop_panel.offer_pressed.connect(_on_offer)
 	shop_panel.reroll_pressed.connect(_on_reroll)
-	shop_panel.route_pressed.connect(_on_route) # W20-13
 	shop_panel.sell_pressed.connect(_on_sell)
 	shop_panel.continue_pressed.connect(func():
 		var at := Time.get_ticks_usec()
@@ -707,7 +714,7 @@ func _tactic_step() -> void:
 			values.append(true)
 		"second_roll": # E18-C32
 			text = "Second Audience: One and Done is lifted for this frame, so it gets its second roll."
-			labels.append("Take a second roll")
+			labels.append("Take a Second Roll")
 			values.append(true)
 		"decree": # E18-C32
 			_ask_pins("Royal Decree: Which pin's Value counts double this frame?", range(1, RunInventory.RACK_SIZE + 1), false,
@@ -719,15 +726,15 @@ func _tactic_step() -> void:
 			return
 		"quench":
 			text = "Quench: No pin cracks for the rest of this match. Pins already cracked stay Wood."
-			labels.append("Quench the rack")
+			labels.append("Quench the Rack")
 			values.append(true)
 		"brace":
 			text = "Hard Hat: On this roll only the ball can knock pins down, +10 Value for each it does."
-			labels.append("Brace the pins")
+			labels.append("Brace the Pins")
 			values.append(true)
 		"blowdown":
 			text = "Blowdown: Pressure Gauge is lifted for this frame, so it banks in full. It costs $%d now." % Tactics.BLOWDOWN_COST
-			labels.append("Blow down · $%d" % Tactics.BLOWDOWN_COST)
+			labels.append("Blow Down · $%d" % Tactics.BLOWDOWN_COST)
 			values.append(true)
 		"swap_charms": # E18-C38: two questions on the list sheet, a Charm each
 			var charm_label := func(slot): return "Charm %d: %s" % [slot, _names.get(run.charms[slot - 1].item_id, run.charms[slot - 1].item_id)]
@@ -783,7 +790,7 @@ func _rack_entries(standing_only: bool) -> Array:
 	var out: Array = []
 	for position in range(1, RunInventory.RACK_SIZE + 1):
 		if standing_only and not standing.has(position):
-			out.append({"item_id": "", "mod": "", "text": "The %d-pin's spot: empty, its pin is down this roll." % position})
+			out.append({"item_id": "", "mod": "", "text": "The %d-pin's spot: Empty, its pin is down this roll." % position})
 		else:
 			out.append(_pin_entry(run.rack.get(position, {}), "The %d-pin" % position, position))
 	return out
@@ -935,6 +942,7 @@ func _refresh_hand() -> void:
 		header = "Bag · House always ready · Specials %d uses left this match" % counts.special_uses
 	var choosing: bool = state == "aim" or (state == "frame_done" and equipment.can_retain() and not division.match_over())
 	card_hand.reduced_motion = settings.reduced_motion
+	shop_panel.reduced_motion = settings.reduced_motion
 	# UI-2: portrait fans the hand at the thumbs (above the score once a frame is
 	# done); landscape lays it in the hand flank, folded away on narrow screens.
 	var portrait := size.y >= size.x
@@ -1083,7 +1091,7 @@ static func kept_shader_count() -> int:
 func _new_roll(save: bool = true) -> void:
 	_league_note = ""
 	# A player can return to the board before banking the first frame in D8.
-	if division.division_number() == Tour.UNLOCK_DIVISION and not division.practice and tour.is_empty():
+	if division.division_number() == Tour.UNLOCK_DIVISION and not _uncounted() and tour.is_empty():
 		var record: Dictionary = career.records.get(_league_key(), {})
 		if not record.is_empty() and int(record.best_division) < Tour.UNLOCK_DIVISION:
 			var before := int(record.best_division)
@@ -1603,8 +1611,7 @@ func _frame_inputs(preview: bool = false) -> Dictionary:
 		loadout.get_or_add("roll_growth", {})[2] = int(run.cards[armed_ball].growth)
 	var context: Dictionary = RivalRules.frame_context(active_rules(), frame_context())
 	if not tour.is_empty():
-		if context.has("pin_value_scale"): context.pin_value_scale = Tour.grade(tour,"dull_pins")
-		if context.has("mult_cap"): context.mult_cap = int(Tour.grade(tour,"mult_cap"))
+		Tour.regrade(context,tour)
 		if "reverse_order" in active_rules():
 			loadout.charms.reverse()
 			if loadout.has("charm_growth"): loadout.charm_growth.reverse()
@@ -1647,6 +1654,8 @@ func _score_frame() -> void:
 			if step.phase == "after_bank" and String(step.text).contains("+$"):
 				step.text += " · Kept by the house (Frugal House)"
 				step["struck"] = true
+	if not tour.is_empty(): # TOUR-SCALE: against the build that bowled it
+		Tour.bowled(tour,int(banked.score),Tour.worth(run,_catalogue,active_rules(),tour))
 	var income := run.credit_frame(paid.result, built.frame)
 	var actions := frame_actions
 	if "reverse_order" in active_rules():
@@ -1665,6 +1674,8 @@ func _score_frame() -> void:
 			"text": ("%s: %s" % [_names.get(change.rule, "Brittle Rack"), cracked]) if change.has("rule") else cracked})
 		if change.has("rule") or change.get("crack", false):
 			steps[-1]["cracked"] = true # E18-C41: GlassPresentation dresses it as Wood too (E18-C42: a crack effect's too)
+		if change.get("crack", false): # W20-16: the modification that cracked it, for its own cue
+			steps[-1]["lost"] = String(change.get("lost", ""))
 	Tactics.restore_swaps(run, frame_actions) # a Reserve Call lasts one frame; saved with the frame below
 	var down := {} # UI-64: the frame's mark (X, / or the pins down) for League's End
 	for roll in built.frame.rolls:
@@ -1682,7 +1693,7 @@ func _score_frame() -> void:
 		"fading": active_rules().any(func(r): return RivalRules.kind(r) == "fading"),
 		"pressure": active_rules().any(func(r): return RivalRules.kind(r) == "min_bank"), "banked": int(banked.score), "target": 0 if division.practice else division.target()}) # W20-10
 	var counted: Dictionary = _tour_frame(stats,banked.score) if not tour.is_empty() else CareerProfile.bank_frame(career, career_attempt, frame_number, stats, {"league": _league_key(),
-		"practice": division.practice, "division": division.division_number(), "total": total_score, "frame_score": int(banked.score)},
+		"practice": _uncounted(), "division": division.division_number(), "total": total_score, "frame_score": int(banked.score)},
 		career_graph.get("objectives", []))
 	if counted.counted:
 		_save_career()
@@ -1794,6 +1805,8 @@ func _next_rack(visit_pit := false) -> void:
 ## UI-39 (owner, 2026-11-21): How to Play's practice lane. The House Ball only, ten
 ## Wood pins, no Charms, cards, shop or rival rules; games of ten frames, scored as
 ## normal, one after another for as long as the player likes.
+const SHARED_NOTE := "This run is a shared seed: Your Career is unchanged."
+
 func practice_lane() -> bool:
 	return content.get("id", "") == "practice"
 
@@ -1844,7 +1857,7 @@ func _open_shop() -> void:
 		# first, so a crash can neither repeat nor lose it), then the shop opens.
 		var rival: Dictionary = division.rival()
 		shop_message = "%s defeated — Division %d cleared!" % [rival.name, division.division_number()]
-		if CareerProfile.record_first_clear(career, rival, attempt, career_attempt, division.practice):
+		if CareerProfile.record_first_clear(career, rival, attempt, career_attempt, _uncounted()):
 			_save_career()
 			shop_message += " First clear: " + rival.first_clear.text
 	run.drop_consumed(equipment.exhausted.duplicate())
@@ -1857,11 +1870,27 @@ func _open_shop() -> void:
 	_checkpoint("shop")
 	next_rack.hide()
 	score_panel.hide()
-	shop_panel.show()
-	_refresh_shop()
-	shop_panel.continue_button.grab_focus()
+	_enter_shop()
 	_update_status()
 	money_changed.emit(run.money)
+	if division.active.feature_route != "pending": _shop_asks()
+
+## The shop's cards, or first the lane while the next match has two (W20-13; owner,
+## 2026-12-22: picked before the shop opens, as the Tour's routes are).
+func _enter_shop() -> void:
+	var picking: bool = division.active.route_preview().get("choice", "") == "pending"
+	shop_panel.show()
+	shop_panel.veil(picking)
+	_refresh_shop()
+	if picking:
+		var board = Board.show_on(self, "Division %d Feature" % division.division_number(), "Pick a lane before shopping.", Board.TARGET)
+		board.color.a = 0.4 # the blurred shop shows behind the pane
+		board.lanes(division.active.route_preview(), String(_next_match_parts().lane), _on_route)
+		return
+	shop_panel.continue_button.grab_focus()
+
+## What a rack item still needs once the shop opens.
+func _shop_asks() -> void:
 	# PROX-1: a Spread on the rack with no neighbour yet (moved, or its pick cancelled)
 	# asks again when the shop opens.
 	var unlinked := _unlinked_spread()
@@ -1924,6 +1953,7 @@ func _start_next_match() -> void:
 ## UI-73 (owner, 2026-12-04: 'What does "First clear: Already cleared" mean?'): the
 ## reward for beating a rival the first time. Once the Career has it, the line says so.
 func _first_clear_line(rival: Dictionary) -> String:
+	if not shared.is_empty(): return "A shared seed: No reward to earn."
 	if career.first_clears.has(rival.id):
 		return "Reward already earned in an earlier run."
 	return "First clear: " + String(rival.first_clear.text)
@@ -1980,12 +2010,12 @@ func _show_result() -> void:
 		# The Career is saved before the attempt records its result, so a crash
 		# between the two can neither repeat an award nor lose it.
 		CareerProfile.record_items(career, _owned_ids(), career_attempt)
-		if CareerProfile.record_first_clear(career, rival, attempt, career_attempt, division.practice):
+		if CareerProfile.record_first_clear(career, rival, attempt, career_attempt, _uncounted()):
 			lines.append("First clear: " + rival.first_clear.text)
-		else:
-			lines.append("Already cleared before; no new reward.")
+		elif shared.is_empty():
+			lines.append("Already cleared before. No new reward.")
 		if not league_entry.is_empty():
-			var title_won: Dictionary = CareerProfile.record_championship(career, league_entry, career_attempt, _owned_ids(), division.practice)
+			var title_won: Dictionary = CareerProfile.record_championship(career, league_entry, career_attempt, _owned_ids(), _uncounted())
 			var wins := int(career.championships.get(league_entry.id, {}).get("wins", 0))
 			if title_won.first:
 				lines.append("Champion: First %s title. %s" % [league_entry.name, league_entry.championship.text])
@@ -2000,7 +2030,8 @@ func _show_result() -> void:
 			lines.append("Career progress kept: %d rival(s) cleared." % career.first_clears.size())
 		if CareerProfile.record_items(career, _owned_ids(), career_attempt):
 			_save_career()
-	var career_lines := _career_lines()
+	var career_lines := _career_lines() if shared.is_empty() else []
+	if not shared.is_empty(): lines.append(SHARED_NOTE)
 	lines.append_array(career_lines)
 	lines.append("Run %d · Total %d · $%d left" % [attempt, total_score, run.money])
 	_result_view = {"title": title, "body": "\n".join(lines), "won": division.outcome == "won", "sections": _result_sections(lines, career_lines, last)}
@@ -2011,12 +2042,16 @@ func _show_result() -> void:
 	_update_status()
 	attempt_finished.emit(division.outcome)
 
+## A run that leaves the Career as it was: practice, or a shared seed (W20-17).
+func _uncounted() -> bool:
+	return division.practice or not shared.is_empty()
+
 ## UI-22: when the run earned a trophy or moved a goal, the award ceremony presents
 ## it (never in the tutorial, or for a restored result). UI-25 (owner, 2026-11-19):
 ## it follows the result sheet ("League's End"), playing when the player leaves it.
 func _queue_awards() -> void:
 	_pending_awards = {}
-	if award_ceremony == null or content.get("id", "") == "tutorial":
+	if award_ceremony == null or content.get("id", "") == "tutorial" or not shared.is_empty():
 		return
 	var awards: Dictionary = RunAwards.for_run(career, career_graph, career_attempt)
 	# UI-40 (owner, 2026-11-23): what the run kept (first clears, titles, unlocks)
@@ -2026,7 +2061,7 @@ func _queue_awards() -> void:
 		return
 	var league_name := String(content.get("name", "League"))
 	_pending_awards = {"awards": awards, "context": {"league_id": String(content.get("league_id", "")), "run": attempt,
-		"title": "Run %d · %s · %s" % [attempt, league_name, "Champion" if division.outcome == "won" else "Run complete"]}}
+		"title": "Run %d · %s · %s" % [attempt, league_name, "Champion" if division.outcome == "won" else "Run Complete"]}}
 	# UI-29 (owner, 2026-11-19): the award screen always ends in the Clubhouse, so a
 	# run with awards waiting offers one way on: Continue (to the awards, then the
 	# fade, then the Clubhouse). New Run and Retry start from the Clubhouse instead.
@@ -2066,7 +2101,7 @@ func _result_sections(lines: Array, career_lines: Array, last: Dictionary) -> Di
 		var text := String(line)
 		if text.begins_with("First clear:") or text.begins_with("Champion"):
 			highlights.append(text)
-		elif text.begins_with("Already cleared") or text.begins_with("Campaign seed"):
+		elif text.begins_with("Already cleared") or text.begins_with("Campaign seed") or text == SHARED_NOTE:
 			notes.append(text)
 	for line in career_lines:
 		var text := String(line)
@@ -2097,7 +2132,7 @@ func _result_sections(lines: Array, career_lines: Array, last: Dictionary) -> Di
 		# UI-40 (owner, 2026-11-23): the sheet no longer lists what was kept or the
 		# goals; the award page does (_kept_awards). The Career's progress is a bar of
 		# rivals defeated: the shelf's plaques earned.
-		"rivals": _rivals_defeated(),
+		"rivals": _rivals_defeated() if shared.is_empty() else {},
 		"notes": notes}
 
 ## UI-44 (owner, 2026-11-23: "Make the kept and goal sections thematically
@@ -2170,7 +2205,7 @@ func _rail_item(piece: Node) -> String:
 ## UI-40: rivals defeated for the first time, of the rival plaques on the shelf.
 func _rivals_defeated() -> Dictionary:
 	var plaques: Array = ClubhouseModel.trophies(career, career_graph).filter(func(slot): return slot.kind == "plaque")
-	return {"name": "Rivals defeated", "progress": plaques.filter(func(slot): return slot.earned).size(), "threshold": plaques.size()}
+	return {"name": "Rivals Defeated", "progress": plaques.filter(func(slot): return slot.earned).size(), "threshold": plaques.size()}
 
 ## What this attempt changed in the Career, and up to three goals in progress (§16):
 ## unlocks join the pool from the next attempt, never this one.
@@ -2190,7 +2225,7 @@ func _career_lines() -> Array:
 		else:
 			lines.append("Unlocked: %s join%s the shop pool from your next run." % [", ".join(items.map(func(i): return _names.get(i, i))), "s" if items.size() == 1 else ""])
 	if division.practice:
-		lines.append("Practice: Discoveries and practice records only; no unlocks or mastery progress.")
+		lines.append("Practice: Discoveries and practice records only. No unlocks or mastery progress.")
 	var goals: Array = CareerProfile.goals(career, career_graph.get("objectives", []), career_attempt)
 	if not goals.is_empty():
 		lines.append("Goals: " + " · ".join(goals.map(func(g): return "%s %d/%d" % [g.name, mini(g.progress, g.threshold), g.threshold])))
@@ -2221,7 +2256,8 @@ func _checkpoint(phase: String) -> void:
 	if not tour.is_empty():
 		payload.tour = tour
 		payload.destination = destination
-	var errors: Array[String] = save_store.write("attempt" if tour.is_empty() else "endless", payload)
+	if not shared.is_empty(): payload.shared = shared
+	var errors: Array[String] = save_store.write("seed" if not shared.is_empty() else "attempt" if tour.is_empty() else "endless", payload)
 	_span("save", saving)
 	if not errors.is_empty():
 		push_warning("Attempt not saved: " + str(errors))
@@ -2230,7 +2266,7 @@ func _checkpoint(phase: String) -> void:
 	checkpoint_written.emit(phase)
 
 func _save_career() -> void:
-	if save_store != null:
+	if save_store != null and shared.is_empty(): # a shared seed has a throwaway Career
 		var errors: Array[String] = save_store.write("career", CareerProfile.normalized(career))
 		if not errors.is_empty():
 			push_warning("Career not saved: " + str(errors))
@@ -2304,9 +2340,7 @@ func _restore(payload: Dictionary) -> void:
 			score_panel.skip()
 		"shop":
 			state = "shop"
-			shop_panel.show()
-			_refresh_shop()
-			shop_panel.continue_button.grab_focus()
+			_enter_shop()
 		"intro":
 			_show_intro()
 		"division_over":
@@ -2335,7 +2369,7 @@ func _on_offer(index: int) -> void:
 	# UI-51 (owner, 2026-11-25): "make it less redundant and more thematically aligned".
 	var prompt := "Set the %s · $%d" % [item_name, plan.price]
 	if full:
-		prompt = "No room for the %s · $%d: pick one to sell" % [item_name, plan.price]
+		prompt = "No room for the %s · $%d: Pick one to sell" % [item_name, plan.price]
 	elif RunInventory.slot_kind(run.item(plan.item_id).category) == "mod":
 		prompt = "Fit the %s · $%d" % [item_name, plan.price]
 	_choice = {"kind": "buy", "index": index, "targets": options.map(func(o): return o.target)}
@@ -2352,10 +2386,10 @@ func _finish_buy(index: int, target: String, link_to: int = 0, give_up: String =
 	if errors.is_empty() and link_to > 0:
 		var position := int(target.get_slice(":", 1))
 		if run.link_mod(position, link_to).is_empty():
-			var said := "Bought %s: it holds the %d-pin and the %d-pin together." if bool(run.item(item_id).get("rivet", false)) else "Bought %s: it reaches from the %d-pin to the %d-pin."
+			var said := "Bought %s: It holds the %d-pin and the %d-pin together." if bool(run.item(item_id).get("rivet", false)) else "Bought %s: It reaches from the %d-pin to the %d-pin."
 			shop_message = said % [_names.get(item_id, item_id), position, link_to]
 	if errors.is_empty():
-		_commit_trade() # payment, the item, its link and the sold offer: one transaction
+		_checkpoint("shop") # payment, the item, its link and the sold offer: one transaction
 	_refresh_shop()
 	# PROX-1 (owner, 2026-11-23): Spread fitted to a rack pin asks which neighbour it reaches.
 	# (PLAY-SPREAD: one bought from the shop has its neighbour already, link_to.)
@@ -2372,8 +2406,8 @@ func _ask_mend() -> void:
 		return
 	var targets: Array = range(1, RunInventory.RACK_SIZE + 1).map(func(q): return "rack:%d" % q)
 	_choice = {"kind": "mend", "targets": targets}
-	shop_panel.show_choices("Repair Bench: pick the rack spot it mends",
-		targets.map(func(t): return _spot_name(t)), targets.map(func(t): return _mend_visual(t)), _rack_art())
+	shop_panel.show_choices("Repair Bench: Pick the rack spot it mends",
+		targets.map(func(t): return TextCase.initial(_spot_name(t))), targets.map(func(t): return _mend_visual(t)), _rack_art())
 
 func _mend_visual(target: String) -> Dictionary:
 	var entry: Dictionary = run.entry_at(target)
@@ -2397,7 +2431,7 @@ func _ask_buy_link(index: int, target: String) -> void:
 	rack[position - 1]["host"] = true
 	rack[position - 1]["mod"] = item_id # previewed on its pin
 	shop_panel.show_choices("%s on the %d-pin · $%d: %s" % [_names.get(item_id, item_id), position, int(shop.offers[index].price), _link_ask(item_id)],
-		targets.map(func(t): return _spot_name(t)), targets.map(func(t): return _link_visual(position, t, item_id)), rack)
+		targets.map(func(t): return TextCase.initial(_spot_name(t))), targets.map(func(t): return _link_visual(position, t, item_id)), rack)
 	_refresh_shop()
 
 ## PIN-KEEP: the reserves that could make room for the pin `item_id` would replace at
@@ -2456,12 +2490,12 @@ func _ask_link(position: int) -> void:
 	var rack := _rack_art()
 	rack[position - 1]["host"] = true
 	shop_panel.show_choices("%s on the %d-pin: %s" % [_names.get(mod_id, mod_id), position, _link_ask(mod_id)],
-		targets.map(func(t): return _spot_name(t)), targets.map(func(t): return _link_visual(position, t, mod_id)), rack)
+		targets.map(func(t): return TextCase.initial(_spot_name(t))), targets.map(func(t): return _link_visual(position, t, mod_id)), rack)
 
 ## W20-8 (E18-C45): what the neighbour pick asks for: the Rivet holds its pin to the
 ## neighbour; Spread reaches it.
 func _link_ask(mod_id: String) -> String:
-	return "pick the neighbour to rivet it to" if bool(run.item(mod_id).get("rivet", false)) else "pick the neighbour it reaches"
+	return "Pick the neighbour to rivet it to" if bool(run.item(mod_id).get("rivet", false)) else "Pick the neighbour it reaches"
 
 func _link_visual(position: int, target: String, mod_id: String) -> Dictionary:
 	var entry: Dictionary = run.entry_at(target)
@@ -2497,10 +2531,8 @@ func _on_choice(index: int) -> void:
 			if errors.is_empty():
 				_checkpoint("shop")
 			_refresh_shop()
-		"smelt": # W20-9: the first item picked; now its partner
-			_ask_smelt_partner(String(choice.targets[index]))
-		"smelt_with":
-			_finish_smelt(String(choice.first), String(choice.targets[index]))
+		"smelt": # W20-9
+			_finish_smelt(String(choice.targets[index]))
 		"cast":
 			_ask_cast_place(String(choice.targets[index]).trim_prefix("cast:"))
 		"cast_place":
@@ -2518,7 +2550,7 @@ func _on_choice(index: int) -> void:
 		"mend":
 			var spot := int(String(choice.targets[index]).get_slice(":", 1))
 			run.mended_spot = spot
-			shop_message = "The Repair Bench mends the %s: its modification works through Rust." % _spot_name(choice.targets[index])
+			shop_message = "The Repair Bench mends the %s: Its modification works through Rust." % _spot_name(choice.targets[index])
 			_checkpoint("shop")
 			_refresh_shop()
 			spot_mended.emit(spot)
@@ -2533,75 +2565,53 @@ func _on_choice_cancelled() -> void:
 		var item_id: String = shop.offers[int(cancelled.index)].item_id
 		_on_offer(int(cancelled.index))
 		if _choice.get("kind", "") == "buy":
-			shop_message = "Nothing bought yet: pick the pin for the %s, or Cancel." % _names.get(item_id, item_id)
+			shop_message = "Nothing bought yet: Pick the pin for the %s, or Cancel." % _names.get(item_id, item_id)
 			_refresh_shop()
 		return
 	if cancelled.get("kind", "") == "give_up": # PIN-KEEP: back to the pin picker
 		if cancelled.has("index"): _on_offer(int(cancelled.index))
 		else: _ask_cast_place(String(cancelled.item_id))
 		if not _choice.is_empty():
-			shop_message = "Nothing sold or bought: pick a spot for the %s, or Cancel." % _names.get(cancelled.item_id, cancelled.item_id)
+			shop_message = "Nothing sold or bought: Pick a spot for the %s, or Cancel." % _names.get(cancelled.item_id, cancelled.item_id)
 			_refresh_shop()
 		return
 	if cancelled.get("kind", "") == "link":
 		var mod_id: String = run.rack[int(cancelled.position)].mod
-		shop_message = "%s works on the %d-pin alone for now; the next shop asks again." % [_names.get(mod_id, mod_id), int(cancelled.position)]
+		shop_message = "%s works on the %d-pin alone for now. The next shop asks again." % [_names.get(mod_id, mod_id), int(cancelled.position)]
 	elif cancelled.get("kind", "") == "mend":
-		shop_message = "The Repair Bench mends nothing yet; the next shop asks again."
-	elif cancelled.get("kind", "") in ["smelt", "smelt_with"]: # W20-9
-		shop_message = "Nothing melted; the Smelter is still free this visit."
+		shop_message = "The Repair Bench mends nothing yet. The next shop asks again."
+	elif cancelled.get("kind", "") == "smelt": # W20-9
+		shop_message = "Nothing melted. The Smelter is still free this visit."
 	elif cancelled.get("kind", "") in ["cast", "cast_place"]:
-		shop_message = "Nothing cast; the Pattern Shop is still free this visit."
+		shop_message = "Nothing cast. The Pattern Shop is still free this visit."
 	_refresh_shop()
 	shop_panel.continue_button.grab_focus()
 
-## W20-9 (E18-C46): the Smelter. Two questions on the placement sheet: the first item to
-## melt (pins on the rack map, the rest as tiles), then its partner of the same category
-## and rarity. The new item takes the first one's place; nothing changes until then.
+## W20-9 (E18-C46): the Smelter. The item to melt is picked and confirmed on the
+## placement sheet (pins on the rack map, the rest as tiles); a rarer one of its kind
+## takes its place. Nothing changes until then.
 func _on_smelt() -> void:
 	if state != "shop" or not _choice.is_empty():
 		return
 	var refs: Array = shop.meltable(run)
 	if refs.is_empty():
-		shop_message = "The Smelter needs two items of one kind and rarity." if shop.smelted != shop.visit else "The Smelter has melted this visit."
+		shop_message = "The Smelter has nothing to melt." if shop.smelted != shop.visit else "The Smelter has melted this visit."
 		_refresh_shop()
 		return
 	_choice = {"kind": "smelt", "targets": refs}
-	shop_panel.show_choices("Smelter: pick the first item to melt", refs.map(func(r): return _melt_label(r)),
-		refs.map(func(r): return _melt_visual(r, "")), _rack_art())
-	_refresh_shop()
-
-func _ask_smelt_partner(first: String) -> void:
-	var partners: Array = shop.smelt_partners(run, first)
-	if partners.is_empty():
-		shop_message = "Nothing melts with that."
-		_refresh_shop()
-		return
-	_choice = {"kind": "smelt_with", "first": first, "targets": partners}
-	var rack := _rack_art()
-	if first.begins_with("rack:"):
-		rack[int(first.get_slice(":", 1)) - 1]["host"] = true # the first stays bright on the map
-	var first_name: String = _names.get(Shop.held(first, run), Shop.held(first, run))
-	shop_panel.show_choices("Smelter: melt the %s with which?" % first_name, partners.map(func(r): return _melt_label(r)),
-		partners.map(func(r): return _melt_visual(r, first)), rack)
+	shop_panel.show_choices("Smelter: Pick an item to melt", refs.map(func(r): return _melt_label(r)),
+		refs.map(func(r): return _melt_visual(r)), _rack_art())
 	_refresh_shop()
 
 ## A melt choice's tile: the item at its place, what it melts into.
-func _melt_visual(ref: String, first: String) -> Dictionary:
+func _melt_visual(ref: String) -> Dictionary:
 	var id: String = Shop.held(ref, run)
 	var item: Dictionary = run.item(id)
-	var host_ref := ref.trim_prefix(RunInventory.MOD_REF)
-	var entry = run.entry_at(host_ref)
+	var entry = run.entry_at(ref.trim_prefix(RunInventory.MOD_REF))
 	var is_mod := ref.begins_with(RunInventory.MOD_REF)
-	var caption: String = _melt_caption(ref)
-	var up: String = Shop.next_rarity(String(item.rarity)).capitalize()
-	var detail := "%s · %s\nMelt it with another %s %s for a random %s one" % [item.get("name", id), _melt_place(ref), String(item.rarity).capitalize(), _category_word(String(item.category)), up]
-	if not first.is_empty():
-		var first_id: String = Shop.held(first, run)
-		detail = "%s and %s melt together\nOut comes a random %s %s, where the %s was" % [_names.get(first_id, first_id), item.get("name", id), up, _category_word(String(item.category)), _names.get(first_id, first_id)]
-	return {"target": ref, "item_id": id if is_mod or entry == null else String(entry.item_id), "mod": "" if is_mod or entry == null else String(entry.mod), "caption": caption,
-		"detail": detail, "verb": "Melt" if not first.is_empty() else "Choose", "placing": "", "placing_mod": false,
-		"hint": "Tap an item to melt the %s with it." % _names.get(Shop.held(first, run), "") if not first.is_empty() else "Tap an item to melt. Two of one kind and rarity make one rarer."}
+	return {"target": ref, "item_id": id if is_mod or entry == null else String(entry.item_id), "mod": "" if is_mod or entry == null else String(entry.mod), "caption": _melt_caption(ref),
+		"detail": "%s · %s\nMelts into a random %s %s" % [item.get("name", id), _melt_place(ref), Shop.next_rarity(String(item.rarity)).capitalize(), _category_word(String(item.category))],
+		"verb": "Melt", "placing": "", "placing_mod": false, "hint": "Tap an item to melt. A random rarer one takes its place."}
 
 func _melt_label(ref: String) -> String:
 	var id: String = Shop.held(ref, run)
@@ -2615,7 +2625,7 @@ func _melt_place(ref: String) -> String:
 		return "On the " + _spot_name(host_ref) if host_ref.begins_with("rack:") else "On " + (_names.get(host.item_id, host.item_id) if host != null else host_ref)
 	if ref.begins_with("card:"):
 		return "In the deck"
-	return Sentence.cap(_spot_name(ref))
+	return TextCase.initial(_spot_name(ref))
 
 func _melt_caption(ref: String) -> String:
 	var parts := ref.trim_prefix(RunInventory.MOD_REF).split(":")
@@ -2629,18 +2639,18 @@ func _melt_caption(ref: String) -> String:
 static func _category_word(category: String) -> String:
 	return {"charm": "Charm", "ball": "ball", "pin": "pin", "consumable": "tactical card", "pin_mod": "pin modification", "ball_mod": "ball modification"}.get(category, category)
 
-func _finish_smelt(first: String, second: String) -> void:
-	var names := [_names.get(Shop.held(first, run), ""), _names.get(Shop.held(second, run), "")]
-	var result: Dictionary = shop.smelt(first, second, run)
+func _finish_smelt(ref: String) -> void:
+	var lost: String = _names.get(Shop.held(ref, run), "")
+	var result: Dictionary = shop.smelt(ref, run)
 	if not result.errors.is_empty():
-		shop_message = "Can't melt those: %s." % Sentence.cap(", ".join(result.errors))
+		shop_message = "Can't melt that: %s." % Sentence.cap(", ".join(result.errors))
 		_refresh_shop()
 		return
-	shop_message = "Smelter: The %s and the %s melted down into the %s." % [names[0], names[1], _names.get(result.item_id, result.item_id)]
-	_commit_trade() # both melted and the pour placed: one transaction
+	shop_message = "Smelter: The %s melted down into the %s." % [lost, _names.get(result.item_id, result.item_id)]
+	_checkpoint("shop") # melted and the pour placed: one transaction
 	_refresh_shop()
-	var place := first.trim_prefix(RunInventory.MOD_REF)
-	if first.begins_with(RunInventory.MOD_REF) and place.begins_with("rack:") and run.reaches(String(result.item_id)):
+	var place := ref.trim_prefix(RunInventory.MOD_REF)
+	if ref.begins_with(RunInventory.MOD_REF) and place.begins_with("rack:") and run.reaches(String(result.item_id)):
 		_ask_link(int(place.get_slice(":", 1))) # a poured Spread or Rivet picks its neighbour
 
 ## W20-9 (E18-C46): the Pattern Shop. The run's items that can take another copy, as
@@ -2654,7 +2664,7 @@ func _on_cast() -> void:
 		_refresh_shop()
 		return
 	_choice = {"kind": "cast", "targets": ids.map(func(id): return "cast:" + id)}
-	shop_panel.show_choices("Pattern Shop: pick an item to copy", ids.map(func(id): return "%s · $%d" % [_names.get(id, id), shop.cast_price(id, run)]),
+	shop_panel.show_choices("Pattern Shop: Pick an item to copy", ids.map(func(id): return "%s · $%d" % [_names.get(id, id), shop.cast_price(id, run)]),
 		ids.map(func(id): return _cast_visual(id)), [])
 	_refresh_shop()
 
@@ -2663,7 +2673,7 @@ func _cast_visual(item_id: String) -> Dictionary:
 	var price: int = shop.cast_price(item_id, run)
 	var short := "" if price <= run.money else " (can't afford)"
 	return {"target": "cast:" + item_id, "item_id": item_id, "mod": "", "caption": "$%d" % price,
-		"detail": "Cast another %s · $%d%s\nIts price, $%d more · You own %d of %d" % [item.get("name", item_id), price, short, Upgrades.CAST_MARKUP, run.owned_count(item_id), run.copy_limit(item_id)],
+		"detail": "Cast another %s · $%d%s\n$%d under its price · You own %d of %d" % [item.get("name", item_id), price, short, Upgrades.CAST_DISCOUNT, run.owned_count(item_id), run.copy_limit(item_id)],
 		"verb": "Cast", "placing": "", "placing_mod": false, "hint": "Tap an item to cast another copy."}
 
 func _ask_cast_place(item_id: String) -> void:
@@ -2677,11 +2687,11 @@ func _ask_cast_place(item_id: String) -> void:
 		_finish_cast(item_id, options[0].target)
 		return
 	var item_name: String = _names.get(item_id, item_id)
-	var prompt := "Cast the %s · $%d: set it" % [item_name, plan.price]
+	var prompt := "Cast the %s · $%d: Set it" % [item_name, plan.price]
 	if RunInventory.slot_kind(run.item(item_id).category) == "mod":
-		prompt = "Cast the %s · $%d: fit it" % [item_name, plan.price]
+		prompt = "Cast the %s · $%d: Fit it" % [item_name, plan.price]
 	elif options.all(func(o): return not o.replaces.is_empty() and not o.has("gives_up")):
-		prompt = "No room for the %s · $%d: pick one to sell" % [item_name, plan.price]
+		prompt = "No room for the %s · $%d: Pick one to sell" % [item_name, plan.price]
 	_choice = {"kind": "cast_place", "item_id": item_id, "targets": options.map(func(o): return o.target)}
 	shop_panel.show_choices(prompt, options.map(_placement_label), options.map(func(o): return _choice_visual(o, item_id)), _rack_art())
 	_refresh_shop()
@@ -2692,7 +2702,7 @@ func _finish_cast(item_id: String, target: String, give_up: String = "") -> void
 	var errors: Array[String] = shop.cast(item_id, target, run, give_up)
 	shop_message = ("Pattern Shop: Cast another %s for $%d.%s" % [_names.get(item_id, item_id), price, fate]) if errors.is_empty() else "Can't cast that: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty():
-		_commit_trade() # paid, cast and placed: one transaction
+		_checkpoint("shop") # paid, cast and placed: one transaction
 	_refresh_shop()
 	if errors.is_empty() and target.begins_with("rack:") and run.reaches(item_id):
 		_ask_link(int(target.get_slice(":", 1))) # a copied Spread or Rivet picks its neighbour
@@ -2704,23 +2714,17 @@ func _workshop_tool(kind: String) -> Dictionary:
 	if kind == "smelt":
 		var used: bool = shop.smelted == shop.visit
 		var ready: bool = not shop.meltable(run).is_empty() # empty once used this visit
-		return {"text": "Smelter · " + ("Used" if used else ("Melt two" if ready else "No pair")), "enabled": ready}
+		return {"text": "Smelter · " + ("Used" if used else ("Melt One" if ready else "None")), "enabled": ready}
 	var cast_used: bool = shop.cast_visit == shop.visit
 	var can: bool = not shop.castable(run).is_empty() # empty once used this visit
 	return {"text": "Pattern Shop · " + ("Used" if cast_used else ("Copy" if can else "None")), "enabled": can}
 
-## W20-13 (D11): the feature's route, picked in the shop before it.
+## W20-13 (D11): the feature's lane is picked; the shop opens.
 func _on_route(high: bool) -> void:
-	if state != "shop" or not _choice.is_empty() or not division.active.choose_feature_route(high):
-		return
-	_checkpoint("shop")
-	_refresh_shop()
-	shop_panel.continue_button.grab_focus()
-
-## A finished trade, saved. Shopping before picking a route is Safe Lane.
-func _commit_trade() -> void:
-	division.active.choose_feature_route(false)
-	_checkpoint("shop")
+	if division.active.choose_feature_route(high):
+		_checkpoint("shop")
+	_enter_shop()
+	_shop_asks()
 
 func _on_reroll() -> void:
 	if state != "shop" or not _choice.is_empty():
@@ -2728,7 +2732,7 @@ func _on_reroll() -> void:
 	var errors: Array[String] = shop.reroll(run)
 	shop_message = "New offers." if errors.is_empty() else "Can't reroll: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty():
-		_commit_trade() # paid and drawn: reloading cannot undo or repeat a reroll
+		_checkpoint("shop") # paid and drawn: reloading cannot undo or repeat a reroll
 	_refresh_shop()
 
 func _on_sell(ref: String) -> void:
@@ -2741,7 +2745,7 @@ func _on_sell(ref: String) -> void:
 	var errors: Array[String] = run.sell(ref)
 	shop_message = ("Sold %s for $%d." % [label, value]) if errors.is_empty() else "Can't sell: %s." % Sentence.cap(", ".join(errors))
 	if errors.is_empty():
-		_commit_trade()
+		_checkpoint("shop")
 	_refresh_shop()
 	if errors.is_empty() and not sold_mod.is_empty():
 		mod_sold.emit(ref, sold_mod, value)
@@ -2781,7 +2785,7 @@ func _next_match_preview() -> String:
 func _next_match_parts() -> Dictionary:
 	if not destination.is_empty(): return {"tour":destination,"heading":"Leg %d · %s · %s"%[destination.leg,String(destination.league).capitalize(),Tour.Routes[int(destination.route)]],"target":0,"rival":"","lane":""}
 	if division.practice:
-		return {"heading": "A practice match", "target": 0, "rival": "", "lane": ""}
+		return {"heading": "A Practice Match", "target": 0, "rival": "", "lane": ""}
 	var next: Dictionary = division.upcoming()
 	var lane_id := String(next.match.get("lane_condition", ""))
 	return {"heading": ("Division %d " % int(next.division) if division.division_count() > 1 else "") + String(next.match.name),
@@ -2791,7 +2795,7 @@ func _next_match_parts() -> Dictionary:
 func _next_match_short() -> String:
 	if not destination.is_empty(): return Tour.describe(destination)
 	if division.practice:
-		return "Next: A practice match"
+		return "Next: A Practice Match"
 	var next: Dictionary = division.upcoming()
 	var where := "Division %d " % int(next.division) if division.division_count() > 1 else ""
 	var text := "Next: %s%s · Target %d" % [where, next.match.name, int(next.match.target)]
@@ -2854,10 +2858,10 @@ func _swap_text(option: Dictionary, item_id: String, verb: String) -> String:
 	var old: String = _names.get(entry.item_id, entry.item_id) if entry != null else ""
 	var old_mod: String = _names.get(entry.mod, entry.mod) if entry != null and not String(entry.mod).is_empty() else ""
 	var keeps: String = option.get("keeps_mod", "")
-	var spot := _spot_name(target)
+	var spot := TextCase.initial(_spot_name(target))
 	if verb == "Remove":
 		return "%s leaves the deck
-For good; no refund" % old
+For good, no refund" % old
 	if target == "card:new":
 		return "Into the deck: %s
 %d of %d cards" % [name, run.cards.size() + 1, RunInventory.DECK_CAP]
@@ -2889,7 +2893,7 @@ func _fate_note(item_id: String, target: String, give_up: String = "") -> String
 			continue
 		var old: String = _names.get(run.entry_at(target).item_id, "")
 		if not give_up.is_empty():
-			return " Sold %s for $%d; %s goes to %s." % [_names.get(run.entry_at(give_up).item_id, ""), run.sale_value(give_up), old, _spot_name(give_up)]
+			return " Sold %s for $%d. %s goes to %s." % [_names.get(run.entry_at(give_up).item_id, ""), run.sale_value(give_up), old, _spot_name(give_up)]
 		if not option.moves_to.is_empty():
 			return " %s goes to %s." % [old, _spot_name(option.moves_to)]
 		return " Sold %s for $%d." % [old, int(option.sale)]
@@ -2919,7 +2923,7 @@ func _placement_label(option: Dictionary) -> String:
 	var target: String = option.target
 	if target == "card:new":
 		return "Into the deck"
-	var spot := _spot_name(target)
+	var spot := TextCase.initial(_spot_name(target))
 	var entry = run.entry_at(target) if not target.ends_with(":new") else null
 	if entry == null:
 		return spot
@@ -3345,7 +3349,7 @@ func _compose_status(relayout: bool = true) -> void:
 			elif not is_zero_approx(ouija_spin()):
 				status.text += "\n%s: The ball hooks by itself — aim where the hook should land." % _names.get("charm.ouija_ball", "Ouija Ball")
 			if not RivalRules.ball_allowed(active_rules(), "ball.hook"):
-				status.text += "\nHouse Rules: Only the House Ball may be thrown; tactical cards are allowed."
+				status.text += "\nHouse Rules: Only the House Ball may be thrown. Tactical cards are allowed."
 			for rule in active_rules():
 				if RivalRules.kind(rule) == "min_bank" and not division.practice: # E18-C41: Pressure Gauge's needle
 					status.text += "\nPressure Gauge: A frame under %d banks 0 (a fifth of %d)." % [RivalRules.needle(active_rules(), division.target()), division.target()]
@@ -3399,14 +3403,14 @@ func _refresh_hud() -> void:
 	var shown := shown_score()
 	var m: Dictionary = division.current()
 	var left: int = division.frames_left()
-	var frames := "%d frame%s left" % [left, "" if left == 1 else "s"]
+	var frames := "%d Frame%s Left" % [left, "" if left == 1 else "s"]
 	var view := {"text": "", "badge": "", "rule_text": "", "frames": frames}
 	if not tour.is_empty():
 		view.title = "Leg %d · %s"%[tour.leg,m.name]
 		view.short_title = view.title
 		view.text = view.title
 		view.score = "%s / %s"%[Tour.compact(shown),Tour.compact(division.target())]
-		view.badge = "Checkpoint ⓘ" if division.match_index<2 else (Tour.summary(tour)+" ⓘ" if tour.rules.size()==1 else "%d rules ⓘ"%tour.rules.size())
+		view.badge = "Checkpoint ⓘ" if division.match_index<2 else (Tour.summary(tour)+" ⓘ" if tour.rules.size()==1 else "%d Rules ⓘ"%tour.rules.size())
 		if "called_shot" in active_rules(): view.badge = "Hit Pin %d ⓘ"%called_pin()
 		if "crosswind" in active_rules(): view.badge = "Crosswind → ⓘ"
 		if "speed_limit" in active_rules(): view.badge = "Max Power 75% ⓘ"
@@ -3415,7 +3419,7 @@ func _refresh_hud() -> void:
 	elif world != null:
 		view.title = "Around The World · " + world.label()
 		view.short_title = world.label()
-		view.score = "%d throw%s" % [world.trace.length(), "" if world.trace.length() == 1 else "s"]
+		view.score = "%d Throw%s" % [world.trace.length(), "" if world.trace.length() == 1 else "s"]
 		view.frames = world.objective()
 		view.text = view.title + " · " + view.score + " · " + view.frames
 	elif puzzle != null and puzzle.is_pattern(): # W20-23
@@ -3438,7 +3442,7 @@ func _refresh_hud() -> void:
 		view.score = ScoreLog._n(shown)
 	elif division.practice:
 		view.text = "Practice · No target · Score %d · %s · No unlocks" % [shown, frames]
-		view.title = "Practice · No unlocks"
+		view.title = "Practice · No Unlocks"
 		view.score = ScoreLog._n(shown)
 	else:
 		var index: int = division.match_index + 1
@@ -3479,9 +3483,9 @@ func _refresh_hud() -> void:
 func _describe(report: Dictionary) -> String:
 	var knockdowns: Dictionary = report.knockdown_log
 	if knockdowns.gutter:
-		return "Gutter — pinfall doesn't count; rack respotted."
+		return "Gutter — Pinfall doesn't count. Rack respotted."
 	var fallen: Array = report.roll_result.fallen_positions
-	var text := "%d down %s · %s" % [fallen.size(), str(fallen), report.roll_result.accuracy]
+	var text := "%d Down %s · %s" % [fallen.size(), str(fallen), report.roll_result.accuracy]
 	if not knockdowns.standing.is_empty():
 		text += " · Standing %s" % str(knockdowns.standing)
 	return text
@@ -3584,7 +3588,7 @@ func _on_pins_swap(from_tile: String, to_tile: String) -> void:
 		elif RunInventory.plain_wood(other) and from.begins_with("reserve:"):
 			other = null
 		var moved_name: String = _names.get(moved.item_id, moved.item_id)
-		shop_message = ("Swapped %s and %s: the %s goes to the %s." % [moved_name, _names.get(other.item_id, other.item_id), moved_name, _spot_name(to)]) if other != null \
+		shop_message = ("Swapped %s and %s: The %s goes to the %s." % [moved_name, _names.get(other.item_id, other.item_id), moved_name, _spot_name(to)]) if other != null \
 			else "Moved %s to %s." % [moved_name, ("the " if to.begins_with("rack:") else "") + _spot_name(to)]
 		_checkpoint("shop")
 	else:
@@ -3610,7 +3614,7 @@ func _on_pins_sell(tile_name: String) -> void:
 func _pin_entry(entry: Dictionary, where: String, position: int) -> Dictionary:
 	var item_id := String(entry.get("item_id", ""))
 	if item_id.is_empty():
-		return {"item_id": "", "mod": "", "text": "%s: empty" % where}
+		return {"item_id": "", "mod": "", "text": "%s: Empty" % where}
 	var item: Dictionary = run.item(item_id)
 	var mod := String(entry.get("mod", ""))
 	var lines: Array = ["%s: %s" % [where, item.get("name", item_id)], Sentence.cap(_effect_text(item))]
@@ -3621,7 +3625,7 @@ func _pin_entry(entry: Dictionary, where: String, position: int) -> Dictionary:
 		if position > 0 and run.reaches(mod) and run.mod_links.has(position):
 			lines.append("%s reaches the %d-pin." % [_names.get(mod, mod), int(run.mod_links[position])])
 	if position > 0 and run.mended_spot == position:
-		lines.append("The Repair Bench mends this spot: its modification works through Rust.")
+		lines.append("The Repair Bench mends this spot: Its modification works through Rust.")
 	return {"item_id": item_id, "mod": mod, "text": "\n".join(lines)}
 
 func _inspect_card(card: Dictionary, origin: Control) -> void:
@@ -3988,7 +3992,7 @@ func _tour_clear(visit_pit: bool) -> void:
 	run.drop_consumed(equipment.exhausted.duplicate())
 	var bonus := 3 if int(tour.route)==1 else 0
 	settlement = run.settle_match(division.frames_played+2-division.frames_per_match(),RivalRules.frozen(division.rules()),bonus)
-	tour.half_points += [2,3,4][int(tour.route)]
+	tour.half_points += [2,int(Tour.Config.data.high_stakes.half_points),4][int(tour.route)]
 	tour.highest = maxi(tour.highest,division.target())
 	if division.match_index < 2:
 		if visit_pit:
@@ -4009,13 +4013,11 @@ func _pit() -> void:
 	var m: Dictionary = division.spec.matches[division.match_index+1]
 	var board = Board.show_on(self, "Pit Stop")
 	Board.tally(board.rows, ["Pay","Interest","Cash","Points"], ["$%d"%settlement.payout,"$%d"%settlement.interest,"$%d"%run.money,Tour.points(tour)])
-	var next := Board.strip(board.rows)
-	Board.icon(next,Board.TARGET,32)
-	Board.ink(next,m.name+" · "+_lane_text(m.lane_condition))
+	var next := Board.header(board.rows,m.name+" · "+_lane_text(m.lane_condition),19,Board.Ui.IVORY,Board.TARGET)
 	Board.plate(next,Tour.compact(m.target))
 	if m.kind=="checkpoint": Board.seals(board.rows,tour,true)
 	board.action("Play "+m.name,_tour_continue)
-	board.action("Manage pins",_pit_pins,false,board.rows,preload("res://assets/ui/cards/pin.svg"))
+	board.action("Manage Pins",_pit_pins,false,board.rows,preload("res://assets/ui/cards/pin.svg"))
 	var deck_box := Board.inset(board.rows)
 	Board.ink(deck_box,"Deck",18,Board.Ui.SEA_GLASS)
 	var tiles := HFlowContainer.new()
@@ -4053,7 +4055,7 @@ func _routes() -> void:
 	_checkpoint("routes")
 	var board = Board.show_on(self, "Checkpoint Cleared", "Choose a route before shopping.")
 	Board.tally(board.rows,["Leg","Points","Cash"],[tour.leg,Tour.points(tour),"$%d"%run.money])
-	board.routes(Tour.offers(tour,Tour.power(run,_catalogue)),_choose_route)
+	board.routes(Tour.offers(tour,Tour.power(run,_catalogue),func(rules,card): return Tour.worth(run,_catalogue,rules,card)),_choose_route)
 
 func _choose_route(card: Dictionary) -> void:
 	destination = card
@@ -4083,11 +4085,12 @@ func _tour_result() -> void:
 	if save_store!=null: save_store.clear("endless")
 	var board = Board.show_on(self, "Tour’s End", "Leg %d · %s · %s"%[tour.leg,String(tour.league).capitalize(),division.current().name])
 	Board.tally(board.rows,["Score","Target","Points"],[Tour.compact(division.match_score),Tour.compact(division.target()),Tour.points(tour)])
-	Board.tally(board.rows,["Cleared","Best frame","Best target"],[tour.leg-1,Tour.compact(tour.best),Tour.compact(tour.highest)])
-	board.line("Routes taken")
+	Board.tally(board.rows,["Cleared","Best Frame","Best Target"],[tour.leg-1,Tour.compact(tour.best),Tour.compact(tour.highest)])
+	board.line("Routes Taken")
 	Board.tally(board.rows,Tour.Routes,tour.routes)
 	board.line(", ".join(tour.visited).capitalize())
-	Board.tally(board.rows,["Best leg","Medal"],[records.leg,records.get("medal","—")])
+	Board.tally(board.rows,["Best Leg","Medal"],[records.leg,records.get("medal","—")])
+	attempt_finished.emit("lost") # TOP10-TOUR: its end asks for initials on the way out
 	board.action("Clubhouse",func(): menu_requested.emit())
 
 func _tour_intro() -> void:
@@ -4108,8 +4111,8 @@ func _tour_intro() -> void:
 func _world_result() -> void:
 	state = "division_over"
 	_update_status()
-	var sheet = Board.show_on(self, "Around The World", world.medal() + " · Board closed")
-	Board.tally(sheet.rows, ["Throws","Best","Streak","Bull tries"], [world.trace.length(),world.best,world.longest,world.closing_attempts])
+	var sheet = Board.show_on(self, "Around The World", world.medal() + " · Board Closed")
+	Board.tally(sheet.rows, ["Throws","Best","Streak","Bull Tries"], [world.trace.length(),world.best,world.longest,world.closing_attempts])
 	var dial := Dial.new()
 	dial.dial_only = true
 	dial.game = world
@@ -4126,6 +4129,7 @@ func _world_result() -> void:
 	row.name = "WorldActions"
 	row.add_theme_constant_override("separation", 12)
 	sheet.add_child(row)
+	attempt_finished.emit("won") # TOP10-PROMPT: its end asks for initials on the way out
 	for pair in [["Play Again", world_again.emit], ["Return", world_left.emit]]:
 		var button := Button.new()
 		button.text = pair[0]

@@ -155,6 +155,8 @@ suites:
       python3 tools/qa.py e2e --journey JPUZZLE
       python3 tools/qa.py e2e --journey JWORLD
       xvfb-run -a python3 tools/qa.py e2e --journey JWORLD --rendered
+      python3 tools/qa.py scores
+      xvfb-run -a python3 tools/qa.py scores --rendered
       python3 tools/qa.py e2e --journey JENDLESS
       xvfb-run -a python3 tools/qa.py e2e --journey JENDLESS --rendered
       xvfb-run -a python3 tools/qa.py e2e --journey JPUZZLE --rendered
@@ -520,6 +522,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J22L06ART --rendered
       python3 tools/qa.py e2e --journey JAVSP2B
       xvfb-run -a python3 tools/qa.py e2e --journey JAVSP2B --rendered
+      python3 tools/qa.py e2e --journey JAVFO2B
+      xvfb-run -a python3 tools/qa.py e2e --journey JAVFO2B --rendered
   - name: Royal items' effects and sounds (AV-R4)
     shard: art
     run: |
@@ -531,6 +535,13 @@ suites:
     shard: art
     run: |
       for journey in JAVSP3A JAVSP3B JAVSP3C JAVSP3D JAVSP3E; do
+        python3 tools/qa.py e2e --journey $journey
+        xvfb-run -a python3 tools/qa.py e2e --journey $journey --rendered
+      done
+  - name: Foundry items' effects and sounds (AV-FO3)
+    shard: art
+    run: |
+      for journey in JAVFO3A JAVFO3B JAVFO3C JAVFO3D; do
         python3 tools/qa.py e2e --journey $journey
         xvfb-run -a python3 tools/qa.py e2e --journey $journey --rendered
       done

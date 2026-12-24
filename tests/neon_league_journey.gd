@@ -235,7 +235,7 @@ func _save_and_resume() -> void:
 	# UI-75: Continue and New Run share the row, half each.
 	_check(scene.enter.text == "New Run" and scene.continue_button.get_parent() == scene.enter.get_parent()
 		and is_equal_approx(scene.continue_button.global_position.y, scene.enter.global_position.y)
-		and absf(scene.continue_button.size.x - scene.enter.size.x) <= 1.0 and scene.continue_button.text.contains("\nmatch ")
+		and absf(scene.continue_button.size.x - scene.enter.size.x) <= 1.0 and scene.continue_button.text.contains("\nMatch ")
 		and is_equal_approx(scene.continue_button.size.y, scene.enter.size.y)
 		and (scene.enter.get_theme_stylebox("normal") as StyleBoxFlat).border_width_bottom == (scene.continue_button.get_theme_stylebox("normal") as StyleBoxFlat).border_width_bottom
 		and (scene.enter.get_theme_stylebox("normal") as StyleBoxFlat).shadow_size == (scene.continue_button.get_theme_stylebox("normal") as StyleBoxFlat).shadow_size,

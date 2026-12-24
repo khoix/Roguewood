@@ -89,7 +89,7 @@ func _treasury() -> void:
 	var savings: int = Upgrades.savings(_run)
 	var pins: int = savings / Upgrades.RACK_SAVINGS
 	_pending.append({"id": TREASURY, "details": {"op": "payout", "amount": bonus, "count": pins, "savings": savings, "match": int(settled.get("match", 0))},
-		"text": "Treasury · %d rack pin%s count as $%d held: interest +$%d" % [pins, "" if pins == 1 else "s", savings, bonus]})
+		"text": "Treasury · %d Rack Pin%s count as $%d held: Interest +$%d" % [pins, "" if pins == 1 else "s", savings, bonus]})
 
 func _show(id: String, details: Dictionary, text: String) -> void:
 	var before: int = lab.motion.sound.played

@@ -81,6 +81,7 @@ The batches, in order:
 - [ ] Every item's unlock and shop weight.
 - [ ] Gates: each first clear, the title, and the goals.
 - [ ] `content/career/unlocks.json`.
+- [ ] **Run codes** (W20-17): the League, both kits and every new item gate added to the **ends** of `LEAGUES`, `KITS` and `GATES` in `src/rules/run_code.gd` (run_code_test names what is missing), and the League to `leagues` (and `gateCount`) in `server/scores.mjs` (`qa.py scores`). The production score server is updated with that release.
 - [ ] Fixture registries mirrored (every `content/fixtures/*_unlocks.json`); `qa.py content` passes.
 - [ ] **League Board:** its position, its lock text naming its own gate (KIT-FIX), and its access rule (`src/clubhouse/clubhouse_model.gd`; ROYAL-ACCESS's `access_count`, LEAGUE-ACCESS's `access_reach`).
 - [ ] Bootstrap's League list (out of `PENDING_LEAGUES`) and `LOADING_SETS` (`src/bootstrap/bootstrap.gd`); `HouseUiTheme.KITS` in `src/presentation/house_ui_theme.gd` (frames: its own, or House's, as Salvage and Royal use).

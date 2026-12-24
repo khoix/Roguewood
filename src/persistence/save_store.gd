@@ -12,19 +12,22 @@ extends RefCounted
 ## then the backup; an unreadable file is quarantined as <kind>.corrupt.json (never
 ## silently deleted) and the caller is told what happened.
 const FORMAT := "roguewood"
-const KINDS := ["attempt", "career", "endless"]
+const KINDS := ["attempt", "career", "endless", "seed"]
 
 var directory := ""
 ## kind -> {from_version: Callable(payload) -> payload}; each step moves one version up.
 var migrations: Dictionary = {}
 ## kind -> current schema version
-var versions: Dictionary = {"attempt": 2, "career": 2, "endless": 1}
+## SEED-SAVE: "seed" is a run code's run, an attempt with its code beside it (`shared`), so
+## it shares the attempt's version and chain.
+var versions: Dictionary = {"attempt": 2, "career": 2, "endless": 1, "seed": 2}
 
 ## A store with the game's migration chains (attempt v1 -> v2, ADR 008; Career
 ## v1 -> v2, ADR 010).
 static func create(dir_path: String) -> RefCounted:
 	var store = load("res://src/persistence/save_store.gd").new()
-	store.migrations = {"attempt": {1: load("res://src/persistence/attempt_snapshot.gd").migrate_v1},
+	var attempt := {1: load("res://src/persistence/attempt_snapshot.gd").migrate_v1}
+	store.migrations = {"attempt": attempt, "seed": attempt,
 		"career": {1: load("res://src/persistence/career_profile.gd").migrate_v1}}
 	store.directory = ProjectSettings.globalize_path(dir_path) if dir_path.begins_with("user://") or dir_path.begins_with("res://") else dir_path
 	DirAccess.make_dir_recursive_absolute(store.directory)
@@ -80,7 +83,7 @@ func read(kind: String) -> Dictionary:
 	if main_present:
 		_quarantine(kind)
 	if backup.ok:
-		var notice := "The latest %s save could not be read (%s); restored the previous checkpoint." % [kind, main.error] if main_present else ""
+		var notice := "The latest %s save could not be read (%s). Restored the previous checkpoint." % [kind, main.error] if main_present else ""
 		return backup.merged({"source": "backup", "notice": notice})
 	if main_present or FileAccess.file_exists(path(kind, ".bak")):
 		return {"ok": false, "error": main.error if main_present else backup.error,

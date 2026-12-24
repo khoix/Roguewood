@@ -35,6 +35,8 @@ var salvage_s3_shop: Node
 var salvage_s4_shop: Node
 var royal_shop: Node
 var spectral_shop: Node
+var foundry_shop: Node
+var foundry_lane: Node2D
 func _ready() -> void:
 	name = "AbilityDirector"
 	marquee = TextureRect.new()
@@ -132,6 +134,14 @@ func _ready() -> void:
 	spectral_shop.lab = lab
 	spectral_shop.director = self
 	lab.motion.add_child(spectral_shop)
+	foundry_shop = preload("res://src/presentation/foundry_shop.gd").new()
+	foundry_shop.lab = lab
+	foundry_shop.director = self
+	lab.motion.add_child(foundry_shop)
+	foundry_lane = preload("res://src/presentation/foundry_lane.gd").new()
+	foundry_lane.lab = lab
+	foundry_lane.director = self
+	lab.motion.add_child(foundry_lane)
 func _process(_delta: float) -> void:
 	if lab.run != null:
 		marquee.visible = lab.run.charms.any(func(e): return e.item_id == "charm.opening_act")
@@ -186,7 +196,9 @@ func cue(id: String, event: String, skipped: bool, details: Dictionary = {}) -> 
 	if skipped: return
 	glyph.show_cue(recipe,lab.settings.reduced_motion or lab.settings.reduced_flash,Assets.slot(id,"icon"),details)
 	if event == "encounter": intro_glyph.show_cue(recipe,lab.settings.reduced_motion or lab.settings.reduced_flash,Assets.slot(id,"icon"))
-	if details.get("zero",false): return # The explicit Crown zero is legible, without a success sound.
+	# An explained zero (Crown, an overheated Hot Iron) or a cost (Safety Valve's −1 Mult)
+	# is legible, without a success sound.
+	if details.get("zero",false) or details.get("lost",false): return
 	# Distinct confirmed breaks are separate causes even at 4x score speed.
 	# Keep the four-voice/priority limit, without debouncing adjacent rack slots.
 	var audio_key := id + ":%d" % int(details.position) if details.has("position") else id
@@ -213,6 +225,9 @@ func _tally_step(step: Dictionary, index: int, skipped: bool) -> void:
 	var scored: Dictionary = lab.scored_frames[-1]
 	var broken := preload("res://src/presentation/glass_presentation.gd").broken_position(scored,lab.run.rack,step,index)
 	if broken > 0:
+		if String(step.get("lost","")) == "pin_mod.hairline_crack": # W20-16: its own draw, not a Glass Pin's break
+			cue("pin_mod.hairline_crack","cracked",skipped,{"position":broken,"positions":[broken],"step":index,"phase":"cracked","caption":"CRACKED"})
+			return
 		cue("pin.glass","after_bank_break",skipped,{"position":broken,"step":index})
 		return
 	if not scored.has("frame"): return
@@ -226,6 +241,8 @@ func _tally_step(step: Dictionary, index: int, skipped: bool) -> void:
 		var pre_owners: Dictionary = preload("res://src/presentation/modification_events.gd").owners(scored.frame,Assets._items,pre_snapshot)
 		for missed in preload("res://src/presentation/house_tactical_events.gd").missed(scored.frame,pre_owners,scored.result):
 			cue(missed.id,missed.phase,skipped,missed)
+		for unpaid in preload("res://src/presentation/foundry_events.gd").unpaid(scored.frame,pre_owners):
+			cue(unpaid.id,unpaid.phase,skipped,unpaid)
 	if not row.has("event"): return
 	var event: Dictionary = row.event
 	var snapshot: Dictionary = lab.motion.modifications.snapshots.get(int(scored.get("frame_number",lab.frame_number)),{})
@@ -269,6 +286,12 @@ func _tally_step(step: Dictionary, index: int, skipped: bool) -> void:
 	var haunted: Array = spectral.project(scored.frame,event,opening.owners(scored.frame,Assets._items,snapshot))
 	activations = activations.filter(func(a): return a.id not in spectral.IDS)
 	activations.append_array(haunted)
+	# W20-16 (AV-FO3): Foundry's items, the same way: payments and costs by effect index,
+	# the Rivet's pull and the Safety Valve's floor. No generic cue for a modification.
+	var foundry = preload("res://src/presentation/foundry_events.gd")
+	var forged: Array = foundry.project(scored.frame,event,opening.owners(scored.frame,Assets._items,snapshot),snapshot.get("loadout",{}).get("pin_mod_links",{}))
+	activations = activations.filter(func(a): return a.id not in foundry.IDS and a.id not in foundry.COSTS)
+	activations.append_array(forged)
 	# W17-3: under Frugal House the house keeps every item payout (the log strikes it);
 	# a kept payout plays no coin and no sound, whichever item owns it (Tin, Gold, Charms).
 	if event.get("op","") == "payout":
@@ -368,7 +391,7 @@ func _world_cue(id: String, event: String, point: Vector2, details: Dictionary =
 ## Highlight actual counted slots without replacing the rack's roll colours,
 ## position labels or standing outlines. The resolver-owned count stays on the cue.
 func counted_rack_positions() -> Array:
-	if not glyph.enabled or glyph.style == null or glyph.style.item_id not in ["charm.front_line","charm.corner_pockets","charm.head_pin","charm.back_row","pin_mod.keystone","pin_mod.lantern","ball_mod.echo_charge","consumable.double_take","consumable.pin_count","charm.cleanup_crew"] + preload("res://src/presentation/salvage_s5_events.gd").COUNTED + preload("res://src/presentation/royal_events.gd").IDS + preload("res://src/presentation/spectral_events.gd").IDS or glyph.age >= glyph.style.duration: return []
+	if not glyph.enabled or glyph.style == null or glyph.style.item_id not in ["charm.front_line","charm.corner_pockets","charm.head_pin","charm.back_row","pin_mod.keystone","pin_mod.lantern","ball_mod.echo_charge","consumable.double_take","consumable.pin_count","charm.cleanup_crew"] + preload("res://src/presentation/salvage_s5_events.gd").COUNTED + preload("res://src/presentation/royal_events.gd").IDS + preload("res://src/presentation/spectral_events.gd").IDS + preload("res://src/presentation/foundry_events.gd").IDS or glyph.age >= glyph.style.duration: return []
 	return glyph.details.get("positions",[]).duplicate()
 func _draw_counted_rack() -> void:
 	var view: Control = lab.score_panel.rack_view

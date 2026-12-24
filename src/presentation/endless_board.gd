@@ -14,7 +14,7 @@ var focused := false
 var max_width := 694.0
 var rows := VBoxContainer.new()
 
-static func show_on(host: Node, heading: String, caption := ""):
+static func show_on(host: Node, heading: String, caption := "", art: Texture2D = CYCLE):
 	var board = load("res://src/presentation/endless_board.gd").new()
 	board.name = "EndlessBoard"
 	board.color = Ui.SCRIM
@@ -40,7 +40,7 @@ static func show_on(host: Node, heading: String, caption := ""):
 	fit.call()
 	var title := strip(board.rows)
 	title.alignment = BoxContainer.ALIGNMENT_CENTER
-	icon(title, CYCLE, 32)
+	icon(title, art, 32)
 	ink(title, heading, 29, Ui.BRASS, false)
 	if not caption.is_empty(): board.line(caption)
 	return board
@@ -50,6 +50,25 @@ static func strip(parent: Control) -> HBoxContainer:
 	row.add_theme_constant_override("separation", 6)
 	parent.add_child(row)
 	return row
+
+## HEADER-1 (owner, 2026-12-23: "Some headers, like “Court Order” aren't properly
+## centered. Usually ones with an icon left of them."): an icon and its title centred on
+## the row as one, as a sheet's own heading is. The two sides share the rest equally, so
+## a tag added to the returned right side does not push the title off centre.
+static func header(parent: Control, value: String, pixels: int, color := Ui.IVORY, art: Texture2D = null, extent := 32) -> HBoxContainer:
+	var row := strip(parent)
+	row.name = "Header"
+	var left := Control.new()
+	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(left)
+	var middle := strip(row)
+	if art!=null: icon(middle, art, extent)
+	ink(middle, value, pixels, color, false)
+	var right := strip(row)
+	right.alignment = BoxContainer.ALIGNMENT_END
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return right
 
 static func inset(parent: Control) -> VBoxContainer:
 	var panel := PanelContainer.new()
@@ -125,7 +144,6 @@ static func seals(parent: Control, card: Dictionary, details := false) -> void:
 	for i in card.rules.size():
 		var id: String = card.rules[i]
 		var box := inset(parent)
-		var row := strip(box)
 		var badge := RivalArt.rule_badge(id)
 		if badge==null:
 			match id:
@@ -135,10 +153,9 @@ static func seals(parent: Control, card: Dictionary, details := false) -> void:
 				"locked_line": badge = LOCK
 				"crosswind","wrong_hand","speed_limit": badge = preload("res://assets/ui/cards/ball.svg")
 				_: badge = TARGET
-		icon(row, badge, 32)
 		var title := id.trim_prefix("boss_rule.").capitalize()
-		ink(row, title, 20, Ui.BRASS)
-		if Tour.grade(card,id)>0: ink(row, "Grade %d"%card.grade, 16, Ui.SEA_GLASS, false)
+		var side := header(box, title, 20, Ui.BRASS, badge)
+		if Tour.grade(card,id)>0: ink(side, "Grade %d"%card.grade, 16, Ui.SEA_GLASS, false)
 		if details:
 			var desc := descriptions[i].trim_prefix(title+" · ").trim_prefix(title+" — ")
 			ink(box, desc.left(1).to_upper()+desc.substr(1), 19)
@@ -188,12 +205,13 @@ func action(label: String, callback: Callable, locked := false, parent: Control 
 		button.custom_minimum_size.y = 66
 	button.add_theme_font_size_override("font_size", 21)
 	parent.add_child(button)
+	if art: Ui.centre_words(button, 46)
 	button.pressed.connect(func():
 		if not visible: return
 		hide()
 		get_parent().remove_child(self)
 		queue_free()
-		callback.call())
+		callback.call(), CONNECT_DEFERRED) # the viewport is still handling the press
 	if not locked and not focused:
 		button.grab_focus()
 		focused = true
@@ -208,18 +226,59 @@ func kit_tile(parent: Control, league: String, kit: Dictionary, best: int, avail
 	else: ink(head, "Win the title", 17, Ui.BRASS, false)
 	action(kit.name, callback, not available, box, Art.slot(kit.id,"icon") if available else LOCK)
 
+## W20-13: a League feature's two lanes (DivisionRun.route_preview), Safe Lane first.
+func lanes(route: Dictionary, condition: String, callback: Callable) -> void:
+	if not condition.is_empty(): line("Lane · " + condition)
+	var row := strip(rows) # side by side on a phone too: the two compare at a glance
+	row.add_theme_constant_override("separation", 10)
+	for high in [false, true]:
+		var box := inset(row)
+		tally(box, ["Target", "Pay"], [str(int(route.high if high else route.normal)), "$%d" % int(route.high_pay if high else route.base_pay)])
+		action("High Stakes" if high else "Safe Lane", callback.bind(high), false, box).name = "HighRoute" if high else "SafeRoute"
+	line("A missed target ends the run.")
+
+## TOUR-SCALE (owner, 2026-12-23: "for the routes prompt, thematically color each option by
+## its league"): a finished route card in its League's dress (LeagueCarousel.LOOKS): felt,
+## edge, plates and button. The focus ring stays the screen's own.
+static func dress(card: PanelContainer, league: String) -> void:
+	var look: Dictionary = Carousel.LOOKS.get(league, Carousel.LOOKS.house)
+	card.add_theme_stylebox_override("panel", _tint(Score.inset_style(8), look.felt, look.edge, 2))
+	for part in card.find_children("*", "Control", true, false):
+		if part is PanelContainer:
+			var style: StyleBoxFlat = part.get_theme_stylebox("panel")
+			if style.bg_color==Score.plate_style().bg_color: _tint(style, look.edge, look.edge.darkened(0.4))
+			else: _tint(style, look.felt_dark, look.inner)
+		elif part is Label:
+			var color: Color = part.get_theme_color("font_color")
+			if color==Ui.BRASS: part.add_theme_color_override("font_color", look.edge.lerp(look.ink, 0.35))
+			elif color!=Ui.INK: part.add_theme_color_override("font_color", look.ink)
+		elif part is Button:
+			for state in ["normal","hover","pressed","hover_pressed"]:
+				var style := _tint(Score.inset_style(8), look.felt_dark if "pressed" in state else look.felt.lerp(look.edge, 0.4 if state=="hover" else 0.25), look.edge, 3)
+				part.add_theme_stylebox_override(state, style)
+			part.add_theme_color_override("font_color", look.ink)
+
+static func _tint(style: StyleBoxFlat, fill: Color, edge: Color, width := 0) -> StyleBoxFlat:
+	style.bg_color = fill
+	style.border_color = edge
+	if width>0: style.set_border_width_all(width)
+	return style
+
 func routes(cards: Array, callback: Callable) -> void:
 	if cards.size()==3: max_width = 1060.0
 	var layout := grid(cards.size())
 	for card in cards:
 		var box := inset(layout)
-		var head := strip(box)
-		ink(head, "Leg %d · %s"%[card.leg,String(card.league).capitalize()], 21, Ui.BRASS)
-		ink(head, card.source, 17, Ui.SEA_GLASS, false)
+		var side := header(box, "Leg %d · %s"%[card.leg,String(card.league).capitalize()], 21, Ui.BRASS)
+		if int(card.route)!=1: ink(side, card.source, 17, Ui.SEA_GLASS, false) # TOUR-SCALE: High Stakes never says how it is set
 		targets(box, card)
 		seals(box, card)
 		var pay := strip(box)
-		icon(pay, MONEY, 24)
-		ink(pay, ["Standard pay","Double base pay","$9 bonus + Rare"][int(card.route)], 17)
-		ink(pay, ["1 pt","1.5 pts","2 pts"][int(card.route)]+" / match", 17, Ui.SEA_GLASS)
+		var base := strip(pay) # each half centred, the coin beside its words
+		base.alignment = BoxContainer.ALIGNMENT_CENTER
+		base.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		icon(base, MONEY, 24)
+		ink(base, ["Standard Pay","Double Base Pay","$9 Bonus + Rare"][int(card.route)], 17, Ui.IVORY, false)
+		ink(pay, ["1 Pt","%d Pts"%(int(Tour.Config.data.high_stakes.half_points)/2),"2 Pts"][int(card.route)]+" / match", 17, Ui.SEA_GLASS)
 		action(Tour.Routes[int(card.route)], callback.bind(card), false, box)
+		dress(box.get_parent(), card.league)

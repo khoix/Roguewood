@@ -81,18 +81,18 @@ func _run() -> void:
 	await _tap(tile)
 	await process_frame
 	var pills: Array = menu.detail.find_child("Medals", true, false).get_children().map(func(p): return p.get_node("Text").text)
-	_check(menu.selected.puzzle.id == DIAMOND and pills == ["Bronze · 4 frames", "Silver · 3 frames", "Gold · 2 frames"] and scene.puzzle_menu != null,
+	_check(menu.selected.puzzle.id == DIAMOND and pills == ["Bronze · 4 Frames", "Silver · 3 Frames", "Gold · 2 Frames"] and scene.puzzle_menu != null,
 		"W20-23: Diamond shows its frame medals, and a tap only selects it (%s)" % str(pills))
 	await _footer_row("the pattern page")
 	await _capture_both("pattern_list")
 	# The rack builder.
 	await _focus_accept(menu.play_button)
 	_check(menu.page == "build" and menu.title.text == "Diamond" and menu.tray_buttons.size() == 1 and menu.brush == "pin.wood"
-		and menu.start_button.disabled and menu.start_button.text == "Start" and menu.fill_note.text == "10 spots to fill", "W20-24: Play opens the rack builder, its tray Wood alone, Start waiting for ten pins")
+		and menu.start_button.disabled and menu.start_button.text == "Start" and menu.fill_note.text == "10 Spots to Fill", "W20-24: Play opens the rack builder, its tray Wood alone, Start waiting for ten pins")
 	await _footer_row("the build page")
 	await _capture_both("build_empty")
 	await _tap(menu.spot_buttons[5])
-	_check(menu.built == {"5": "pin.wood"} and menu.fill_note.text == "9 spots to fill", "W20-24: a tapped spot takes the tray's pin (%s)" % str(menu.built))
+	_check(menu.built == {"5": "pin.wood"} and menu.fill_note.text == "9 Spots to Fill", "W20-24: a tapped spot takes the tray's pin (%s)" % str(menu.built))
 	await _action("ui_cancel")
 	_check(menu.page == "pattern" and menu.selected.get("puzzle", {}).get("id") == DIAMOND, "W20-24: Back from the builder returns to the patterns, on Diamond")
 	await _focus_accept(menu.play_button)

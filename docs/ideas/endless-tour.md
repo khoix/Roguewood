@@ -78,13 +78,13 @@ After a cleared Checkpoint, show two or three route cards before the shop. Each 
 | Route | Effect on the coming leg | Rewards | Offered from |
 | --- | --- | --- | --- |
 | Safe Lane | Standard targets | Normal pay and 1 Tour Point per cleared match | Leg 1 |
-| High Stakes | All three targets +25% | Double the $3 base pay and earn 1.5 Tour Points per cleared match | Leg 1 |
+| High Stakes | Targets follow the player: 60, 80 and 100% of a usual match with this build, at least 10% over Safe Lane; +25% on the first leg. The game never says so (TOUR-SCALE, 2026-12-23) | Double the $3 base pay and earn 3 Tour Points per cleared match | Leg 1 |
 | Gauntlet | Add a Checkpoint rule or raise a rule one grade, with standard target scaling | 2 Tour Points per cleared match, a $9 Checkpoint bonus and a guaranteed Rare or better offer in the next shop after clearing it | Leg 9 (stage 2) |
 
 - **The route also picks the League.** Draw cards from unvisited Leagues in the current lap. When only one League is left, every card names it and varies the risk. Previewing a card consumes no rule or League. Only the selected card advances the tour.
 - **Commit before shopping.** Lock the route and its posted targets together. Open the shop with the League, all three targets and the Checkpoint plaque visible. Buying, rearranging or reloading cannot change the route.
-- **Risk applies to one leg.** The 1.1 × R(n−1) term uses the leg’s base requirement, before the route’s +25%. A single High Stakes choice cannot raise every later target.
-- **Tour Points.** Add points on each clear, keeping the points earned in a partially completed leg. Show leg reached first and use Tour Points to break ties. Track legs cleared separately so losing the Opener of leg 9 still shows eight clears. D14 recommends deferring a separate Endless Top 10 ranked by Tour Points.
+- **Risk applies to one leg.** The 1.1 × R(n−1) term uses the leg’s base requirement, before the route’s own increase. A single High Stakes choice cannot raise every later target.
+- **Tour Points.** Add points on each clear, keeping the points earned in a partially completed leg. Show leg reached first and use Tour Points to break ties. Track legs cleared separately so losing the Opener of leg 9 still shows eight clears. The shared Endless Tour Top 10 ranks the same way (TOP10-TOUR; owner, 2026-12-23: "Primarily by leg, and include tour points as well. Leg ranking tiebreakers settled by points.").
 - **Balance check.** As in W20-13, an accurate player should sometimes prefer each riskier route and sometimes turn it down. Compare choices on matched seeds, including the benefit of spending the extra pay at the following shop.
 
 **Proposed first-leg treatment for EN-1.** Offer Safe Lane and High Stakes for the same seeded League after kit selection. Display the rules before commitment. Start the Opener directly, with the first shop earned by clearing the first Checkpoint.

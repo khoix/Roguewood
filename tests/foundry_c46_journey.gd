@@ -13,9 +13,9 @@ extends "res://tests/foundry_c41_journey.gd"
 ##            Value; before roll 2 the Hard Hat braces the pins: every pin roll 2 knocks
 ##            down is the ball's own, and each pays +10 Value;
 ##   the feature: a new match, so Quench is spent;
-##   the feature's shop: the Smelter melts the two Charms into one uncommon Charm (the
-##            first item, then its partner, on the placement sheet); the Pattern Shop
-##            casts another Ruby Pin onto the 1-spot for its price +$2;
+##   the feature's shop: the Smelter melts the first Charm into an uncommon one in its slot
+##            (picked, then confirmed, on the placement sheet); the Pattern Shop casts
+##            another Ruby Pin onto the 1-spot for $1 less than its price;
 ##   Gauge (Pressure Gauge): Blowdown, $2 paid as it is played, lifts the needle for a
 ##            small frame, which banks in full; the next frame is under the needle again.
 ## Every bank equals an independent resolution with the rules in force after each
@@ -94,6 +94,9 @@ func _tap_card(uid: String) -> bool:
 func _landscape(label: String) -> void:
 	root.size = LANDSCAPE
 	for i in 4: await process_frame
+	var panel = lab.shop_panel
+	if panel.is_visible_in_tree() and panel.choice_sheet.visible:
+		_check(panel._dim.get_global_rect().encloses(root.get_visible_rect()), "%s: the whole screen stays dimmed behind the sheet when it turns (%s)" % [label, panel._dim.size])
 	await _capture(label)
 	root.size = PORTRAIT
 	for i in 4: await process_frame
@@ -113,7 +116,7 @@ func _opener() -> void:
 	await _aim()
 	# Frame 1: Quench, then a strike that fells the Glass Pin.
 	var quench := await _deal("consumable.quench")
-	await _confirm_tactic(quench, "Quench: No pin cracks for the rest of this match.", "Quench the rack")
+	await _confirm_tactic(quench, "Quench: No pin cracks for the rest of this match.", "Quench the Rack")
 	_check(lab.state == "aim" and lab.match_quenched and not lab.equipment.options().any(func(o): return o.uid == quench), "Quench is played and spent; the match is quenched")
 	played["quench"] = true
 	var glass_state: int = lab.run.effects_state
@@ -172,7 +175,7 @@ func _opener() -> void:
 ## Before roll 2: the Hard Hat, confirmed on its sheet.
 func _brace() -> void:
 	var hat := await _deal("consumable.hard_hat")
-	await _confirm_tactic(hat, "Hard Hat: On this roll only the ball can knock pins down", "Brace the pins", "c46_hard_hat")
+	await _confirm_tactic(hat, "Hard Hat: On this roll only the ball can knock pins down", "Brace the Pins", "c46_hard_hat")
 	_check(lab.state == "aim" and Tactics.braced(lab.frame_actions, 2), "the pins are braced for roll 2")
 	played["brace"] = true
 
@@ -180,12 +183,12 @@ func _brace() -> void:
 func _workshop() -> void:
 	var run = lab.run
 	var panel = lab.shop_panel
-	_check(panel.workshop_row.visible and panel.smelt_button.text == "Smelter · Melt two" and not panel.smelt_button.disabled and panel.cast_button.text == "Pattern Shop · Copy" and not panel.cast_button.disabled,
+	_check(panel.workshop_row.visible and panel.smelt_button.text == "Smelter · Melt One" and not panel.smelt_button.disabled and panel.cast_button.text == "Pattern Shop · Copy" and not panel.cast_button.disabled,
 		"the shop shows both workshop buttons, ready: %s / %s" % [panel.smelt_button.text, panel.cast_button.text])
 	_check(_fits([panel.smelt_button, panel.cast_button, panel.continue_button]), "the workshop row fits the screen; the shop is no wider for it")
 	_check(_whole(panel.smelt_button) and _whole(panel.cast_button), "both workshop labels are shown whole")
 	var shown: String = panel.smelt_button.text
-	panel.smelt_button.text = "Smelter · " + "Melt two of one kind and rarity into one rarer ".repeat(3)
+	panel.smelt_button.text = "Smelter · " + "Melt an item into a random rarer one ".repeat(3)
 	for i in 2: await process_frame
 	_check(_fits([panel.smelt_button, panel.cast_button, panel.continue_button]), "a label of any length is cut short: the row never widens the shop")
 	panel.smelt_button.text = shown
@@ -197,28 +200,31 @@ func _workshop() -> void:
 	await _capture("c46_workshop_landscape")
 	root.size = PORTRAIT
 	for i in 4: await process_frame
-	# The Smelter: the first Charm, then its partner.
+	# The Smelter: the first Charm, into a rarer one in its slot.
 	await _tap(panel.smelt_button)
 	await process_frame
 	var refs: Array = lab._choice.get("targets", [])
-	_check(lab._choice.get("kind", "") == "smelt" and panel.choice_prompt.text == "Smelter: pick the first item to melt" and "charm:1" in refs and "charm:2" in refs,
-		"the Smelter asks for the first item (%s): %s" % [str(refs), panel.choice_prompt.text])
-	await _pick(refs.find("charm:1"))
-	_check(lab._choice.get("kind", "") == "smelt_with" and panel.choice_prompt.text == "Smelter: melt the Flat Bonus with which?" and lab._choice.get("targets", []) == ["charm:2"],
-		"then for its partner, the other common Charm: %s" % panel.choice_prompt.text)
+	_check(lab._choice.get("kind", "") == "smelt" and panel.choice_prompt.text == "Smelter: Pick an item to melt" and "charm:1" in refs and "charm:2" in refs,
+		"the Smelter asks for one item (%s): %s" % [str(refs), panel.choice_prompt.text])
+	var money: int = run.money
+	for ref in ["charm:2", "charm:1"]: # the sheet's first focus is not a pick; moving to a tile is
+		panel.choice_button(refs.find(ref)).grab_focus()
+		await process_frame
+	_check(panel.choice_confirm.text == "Melt" and run.charms[0].item_id == CHARMS[0], "nothing melts before the confirm (%s)" % panel.choice_confirm.text)
+	_check(panel.choice_detail.text.contains("Melts into a random Uncommon Charm"), "the sheet says what it becomes: " + panel.choice_detail.text)
 	await _capture("c46_smelt_pick")
 	await _landscape("c46_smelt_pick_landscape")
-	var money: int = run.money
-	await _pick(0)
-	var poured: String = run.charms[0].item_id if run.charms.size() == 1 else ""
-	_check(run.charms.size() == 1 and run.item(poured).rarity == "uncommon" and run.item(poured).category == "charm" and run.money == money and lab.shop.smelted == lab.shop.visit,
-		"both melt into one uncommon Charm, %s, for nothing" % poured)
-	_check(lab.shop_message == "Smelter: The Flat Bonus and the House Favorite melted down into the %s." % run.name_of(poured), "the shop says so: " + lab.shop_message)
+	await _pick(refs.find("charm:1"))
+	var poured: String = run.charms[0].item_id if run.charms.size() == 2 else ""
+	_check(run.charms.size() == 2 and run.charms[1].item_id == CHARMS[1] and run.item(poured).rarity == "uncommon" and run.item(poured).category == "charm" and run.money == money and lab.shop.smelted == lab.shop.visit,
+		"the first melts into an uncommon Charm, %s, for nothing; the second stays" % poured)
+	_check(lab.shop_message == "Smelter: The Flat Bonus melted down into the %s." % run.name_of(poured), "the shop says so: " + lab.shop_message)
 	_check(panel.smelt_button.text == "Smelter · Used" and panel.smelt_button.disabled and _whole(panel.smelt_button), "the Smelter is done for this visit")
 	played["smelt"] = true
 	await _capture("c46_smelted")
 	# The Pattern Shop: another Ruby Pin, onto the 1-spot.
 	var price: int = lab.shop.cast_price("pin.ruby", run)
+	_check(price == 4, "a copy of the $5 Ruby Pin costs $%d" % price)
 	if run.money < price:
 		run.credit(price - run.money, "fixture: journey shop budget")
 		lab._refresh_shop()
@@ -226,11 +232,11 @@ func _workshop() -> void:
 	await _tap(panel.cast_button)
 	await process_frame
 	var ids: Array = lab._choice.get("targets", [])
-	_check(lab._choice.get("kind", "") == "cast" and panel.choice_prompt.text == "Pattern Shop: pick an item to copy" and "cast:pin.ruby" in ids and not ids.any(func(t): return t.begins_with("cast:charm.")) and "cast:pin.wood" not in ids,
+	_check(lab._choice.get("kind", "") == "cast" and panel.choice_prompt.text == "Pattern Shop: Pick an item to copy" and "cast:pin.ruby" in ids and not ids.any(func(t): return t.begins_with("cast:charm.")) and "cast:pin.wood" not in ids,
 		"the Pattern Shop offers the run's own items to copy, never Wood or a Charm (%s)" % str(ids))
 	await _pick(ids.find("cast:pin.ruby"))
 	var spots: Array = lab._choice.get("targets", [])
-	_check(lab._choice.get("kind", "") == "cast_place" and panel.choice_prompt.text == "Cast the Ruby Pin · $%d: set it" % price and "rack:1" in spots, "then where it goes: %s" % panel.choice_prompt.text)
+	_check(lab._choice.get("kind", "") == "cast_place" and panel.choice_prompt.text == "Cast the Ruby Pin · $%d: Set it" % price and "rack:1" in spots, "then where it goes: %s" % panel.choice_prompt.text)
 	await _capture("c46_cast_place")
 	await _landscape("c46_cast_place_landscape")
 	money = run.money
@@ -277,7 +283,7 @@ func _gauge() -> void:
 		print("J03C46 fixture: $%d held for Blowdown" % lab.run.money)
 	var blow := await _deal("consumable.blowdown")
 	var money: int = lab.run.money
-	await _confirm_tactic(blow, "Blowdown: Pressure Gauge is lifted for this frame, so it banks in full.", "Blow down · $2")
+	await _confirm_tactic(blow, "Blowdown: Pressure Gauge is lifted for this frame, so it banks in full.", "Blow Down · $2")
 	_check(lab.state == "aim" and lab.run.money == money - 2 and lab.run.ledger[-1].kind == "tactic" and lab.active_rules().is_empty(), "Blowdown is paid for and lifts the needle ($%d to $%d)" % [money, lab.run.money])
 	_check(lab.hud.badge.text.contains("Pressure Gauge lifted this frame"), "the badge says so: " + lab.hud.badge.text)
 	_check(lab.motion.tacticals.marker.text.contains("Blowdown · Pressure Gauge lifted · THIS FRAME ONLY"), "and the hand's marker: " + lab.motion.tacticals.marker.text)

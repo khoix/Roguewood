@@ -3,18 +3,18 @@ extends RefCounted
 ## on E18-C42's and E18-C43's primitives, each scored through the real FrameBuilder and
 ## resolver (and the run's inventory for what a pin keeps after the frame):
 ## - balls: the Spark Ball (E17-D01) bursts the pins around the first pin it hits; the
-##   Wrecking Ball pays +10 for each pin it knocks down itself, and a pin another pin
+##   Wrecking Ball pays +20 for each pin it knocks down itself, and a pin another pin
 ##   topples keeps half its Value (mass 1.6, hook 0.5);
-## - ball modifications: Lead Core (E17-D04; mass ×1.2, hook ×0.85); Hot Iron (+2 Mult for
+## - ball modifications: Lead Core (E17-D04; mass ×1.2, hook ×0.85); Hot Iron (+4 Mult for
 ##   each roll in a row thrown with it; the fourth overheats); the Flux Coat (hops the
 ##   Rolling Mill's grooves and rolls over the Slag Heap's lumps; hook ×0.8); the
 ##   Shrapnel Coat (a blast beside the gutter; −1 Mult on a roll that stays on the lane);
 ## - pin modifications: Lead Weight (E17-D04; +15 Value, mass ×1.3); the Rivet (a chosen
 ##   neighbour falls with it); Hairline Crack (+25 Value, one fall in three cracks it);
 ##   Heat Sink (+20 Value when a blast fells its pin);
-## - Charms: Blast Radius (+15 per pin a blast fells), Dead Weight (+1 Mult per heavy pin,
+## - Charms: Blast Radius (+30 per pin a blast fells), Dead Weight (+2 Mult per heavy pin,
 ##   −1 per light one), Clean Hit (+3 Mult when every pin fell to the ball itself) and
-##   the Safety Valve (once a match a small frame banks a fifth; −1 Mult every frame).
+##   the Safety Valve (once a match a small frame banks half the target; −1 Mult every frame).
 ## Each is the primitive W20-5 or W20-6 built and tested on its fixture item. They stayed
 ## out of every League but Foundry's own sets and fixtures (ContentSet.PENDING) until
 ## Foundry went live (W20-12).
@@ -44,6 +44,10 @@ const TWINS := {"ball.spark": "ball.test_spark", "ball.wrecking": "ball.test_wre
 	"pin_mod.rivet": "pin_mod.test_rivet", "pin_mod.hairline_crack": "pin_mod.test_hairline", "pin_mod.heat_sink": "pin_mod.test_heat_sink",
 	"charm.blast_radius": "charm.test_blast_radius", "charm.dead_weight": "charm.test_dead_weight", "charm.clean_hit": "charm.test_clean_hit",
 	"charm.safety_valve": "charm.test_safety_valve"}
+## W20-14 raised these amounts after W20-5 and W20-6 built the fixtures: item -> effect
+## index -> its amount now (handoffs/KIT-FO.md).
+const TUNED := {"ball.wrecking": {0: 20}, "charm.dead_weight": {0: 2}, "charm.blast_radius": {0: 30}, "ball_mod.hot_iron": {0: 4},
+	"charm.safety_valve": {0: 50}}
 
 static func run() -> Array[String]:
 	var failures: Array[String] = []
@@ -172,7 +176,10 @@ static func _twins(items: Dictionary, failures: Array[String]) -> void:
 	for id in TWINS:
 		var real: Dictionary = items[id]
 		var twin: Dictionary = fixtures[TWINS[id]]
-		var same: bool = _plain(real.effects) == _plain(twin.effects)
+		var effects: Array = twin.effects.duplicate(true)
+		for index in TUNED.get(id, {}):
+			effects[index].amount = TUNED[id][index]
+		var same: bool = _plain(real.effects) == _plain(effects)
 		for key in ["physics", "heat", "rivet", "reach", "uncrackable", "relays_direct"]:
 			if key == "physics" and id == "ball.wrecking":
 				continue # W20-5's direct-hit fixture had no weight; the Wrecking Ball's is below
@@ -191,10 +198,10 @@ static func _balls(catalogue: Dictionary, items: Dictionary, failures: Array[Str
 	var house := _resolve(catalogue, _loadout(), [C42._caused(1, hits, ALL)])
 	var wreck := _resolve(catalogue, _loadout(), [C42._caused(1, hits, ALL, "ball.wrecking")])
 	var per: Array = _events(wreck, "roll:1").filter(func(e): return e.get("per", "") == "direct")
-	_expect(house.ok and wreck.ok and per.size() == 1 and int(per[0].count) == 3 and wreck.pin_value == house.pin_value + 30.0 - 35.0,
-		"a Wrecking strike: +10 for each of its three hits, and the seven toppled Wood Pins keep 5 each (%s against %s)" % [str(wreck.get("pin_value", wreck.get("errors"))), str(house.get("pin_value"))], failures)
+	_expect(house.ok and wreck.ok and per.size() == 1 and int(per[0].count) == 3 and wreck.pin_value == house.pin_value + 60.0 - 35.0,
+		"a Wrecking strike: +20 for each of its three hits, and the seven toppled Wood Pins keep 5 each (%s against %s)" % [str(wreck.get("pin_value", wreck.get("errors"))), str(house.get("pin_value"))], failures)
 	var clean := _resolve(catalogue, _loadout(), [C42._caused(1, [[1, "ball"], [3, "ball"]], ALL, "ball.wrecking"), C42._caused(2, [[2, "ball"]], [2, 4, 5, 6, 7, 8, 9, 10])])
-	_expect(clean.ok and clean.pin_value == 30.0 + 20.0, "an open frame of its own hits keeps every Value and pays +10 for its roll's two (%s)" % str(clean.get("pin_value", clean.get("errors"))), failures)
+	_expect(clean.ok and clean.pin_value == 30.0 + 40.0, "an open frame of its own hits keeps every Value and pays +20 for its roll's two (%s)" % str(clean.get("pin_value", clean.get("errors"))), failures)
 
 static func _hot_iron(catalogue: Dictionary, failures: Array[String]) -> void:
 	var run = _inventory(catalogue, _all("pin.wood"))
@@ -207,8 +214,8 @@ static func _hot_iron(catalogue: Dictionary, failures: Array[String]) -> void:
 		heats.append(int(built.frame.rolls[0].get("heat", 0)))
 		mults.append(result.mult)
 		run.apply_frame(result, built.frame)
-	_expect(heats == [1, 2, 3, 4, 1, 2] and mults == [6.0, 8.0, 10.0, 4.0, 6.0, 8.0],
-		"Hot Iron: +2, +4, +6 Mult for rolls in a row with it; the fourth overheats for nothing and the count starts again (%s, %s)" % [str(heats), str(mults)], failures)
+	_expect(heats == [1, 2, 3, 4, 1, 2] and mults == [8.0, 12.0, 16.0, 4.0, 8.0, 12.0],
+		"Hot Iron: +4, +8, +12 Mult for rolls in a row with it; the fourth overheats for nothing and the count starts again (%s, %s)" % [str(heats), str(mults)], failures)
 	var cold := Builder.build(run.loadout(), catalogue, strike)
 	run.apply_frame(Rules.resolve(cold.frame), cold.frame)
 	_expect(run.heat == 0, "a roll without it ends the count", failures)
@@ -298,8 +305,8 @@ static func _charms(catalogue: Dictionary, failures: Array[String]) -> void:
 	var rest := Scoring.report(2, [], [1, 4, 6, 7, 10])
 	var radius := _resolve(catalogue, _loadout({}, {}, ["charm.blast_radius"]), [blasted, rest])
 	var quiet := _resolve(catalogue, _loadout({}, {}, ["charm.blast_radius"]), [Scoring.report(1, [3, 2, 5, 8, 9], ALL), rest])
-	_expect(radius.ok and radius.pin_value == 50.0 + 45.0 and quiet.ok and quiet.pin_value == 50.0,
-		"Blast Radius: +15 for each of the three pins the blast knocked down (8 through its pin); nothing without a blast (%s, %s)" % [str(radius.get("pin_value")), str(quiet.get("pin_value"))], failures)
+	_expect(radius.ok and radius.pin_value == 50.0 + 90.0 and quiet.ok and quiet.pin_value == 50.0,
+		"Blast Radius: +30 for each of the three pins the blast knocked down (8 through its pin); nothing without a blast (%s, %s)" % [str(radius.get("pin_value")), str(quiet.get("pin_value"))], failures)
 	var strike := [Scoring.report(1, ALL.duplicate(), ALL)]
 	var base := _resolve(catalogue, _loadout(), strike)
 	var heavy := _resolve(catalogue, _loadout({8: "pin.oak"}, {"pin_mods": {2: "pin_mod.lead_weight"}}, ["charm.dead_weight"]), strike)
@@ -307,8 +314,8 @@ static func _charms(catalogue: Dictionary, failures: Array[String]) -> void:
 	var built := Builder.build(_loadout({}, {}, ["charm.dead_weight"]), catalogue, strike)
 	for i in 3: built.frame.pins[i]["mass"] = 0.8
 	var light := Rules.resolve(built.frame)
-	_expect(heavy.ok and heavy.mult == base.mult + 2.0 and plain.ok and plain.mult == base.mult and light.ok and light.mult == base.mult - 3.0,
-		"Dead Weight: +1 Mult for each heavy pin (an Oak Pin, a Lead Weight), nothing for Wood, −1 for each light one (%s, %s, %s)" % [str(heavy.get("mult")), str(plain.get("mult")), str(light.get("mult"))], failures)
+	_expect(heavy.ok and heavy.mult == base.mult + 4.0 and plain.ok and plain.mult == base.mult and light.ok and light.mult == base.mult - 3.0,
+		"Dead Weight: +2 Mult for each heavy pin (an Oak Pin, a Lead Weight), nothing for Wood, −1 for each light one (%s, %s, %s)" % [str(heavy.get("mult")), str(plain.get("mult")), str(light.get("mult"))], failures)
 	var own := [C42._caused(1, [[1, "ball"], [3, "ball"]], ALL), C42._caused(2, [[2, "ball"], [5, "ball"]], [2, 4, 5, 6, 7, 8, 9, 10])]
 	var toppled := [C42._caused(1, [[1, "ball"], [3, "ball"], [6, "pin", 3]], ALL), C42._caused(2, [[2, "ball"]], [2, 4, 5, 7, 8, 9, 10])]
 	var clean := _resolve(catalogue, _loadout({}, {}, ["charm.clean_hit"]), own)
@@ -321,8 +328,8 @@ static func _safety_valve(catalogue: Dictionary, failures: Array[String]) -> voi
 	var weak := [Scoring.report(1, [1, 2], ALL), Scoring.report(2, [3], [3, 4, 5, 6, 7, 8, 9, 10])]
 	var target := {"match_target": 400}
 	var floored := _resolve(catalogue, _loadout({}, {}, ["charm.safety_valve"]), weak, {}, target)
-	_expect(floored.ok and floored.score == 80 and floored.floored and RivalRules.bank(["boss_rule.pressure_gauge"], floored).score == 80,
-		"the Safety Valve: a frame banking 30 of a 400 target banks a fifth, 80, which Pressure Gauge passes (%s)" % str(floored.get("score", floored.get("errors"))), failures)
+	_expect(floored.ok and floored.score == 200 and floored.floored and RivalRules.bank(["boss_rule.pressure_gauge"], floored).score == 200,
+		"the Safety Valve: a frame banking 30 of a 400 target banks half, 200, which Pressure Gauge passes (%s)" % str(floored.get("score", floored.get("errors"))), failures)
 	var used := _resolve(catalogue, _loadout({}, {}, ["charm.safety_valve"]), weak, {}, {"match_target": 400, "floor_used": true})
 	_expect(used.ok and used.score == 30 and not used.has("floored"), "once a match: a used floor raises nothing", failures)
 	var strike := [Scoring.report(1, ALL.duplicate(), ALL)]
@@ -333,28 +340,28 @@ static func _safety_valve(catalogue: Dictionary, failures: Array[String]) -> voi
 static func _words(items: Dictionary, failures: Array[String]) -> void:
 	var texts := {
 		"ball.spark": "Bursts the pins around the first pin it hits",
-		"ball.wrecking": "+10 Value per pin the ball knocks down itself · Pins other pins topple on its roll score half of their Value · Hook ×0.5 · Mass ×1.6",
+		"ball.wrecking": "+20 Value per pin the ball knocks down itself · Pins other pins topple on its roll score half of their Value · Hook ×0.5 · Mass ×1.6",
 		"ball_mod.lead_core": "Hook ×0.85 · Mass ×1.2",
-		"ball_mod.hot_iron": "+2 Mult per roll in a row with it (not overheated) · Roll 4 in a row with it overheats, and the count starts again",
+		"ball_mod.hot_iron": "+4 Mult per roll in a row with it (not overheated) · Roll 4 in a row with it overheats, and the count starts again",
 		"ball_mod.flux_coat": "Hook ×0.8 · Its ball hops the Rolling Mill's grooves, whatever its spin · Its ball rolls over the Slag Heap's lumps",
 		"ball_mod.shrapnel_coat": "−1 Mult (stayed on the lane), never below 1 · When its ball drops into a gutter, it bursts at the gutter's edge beside the nearest pins",
 		"pin_mod.lead_weight": "+15 Value when down · Mass ×1.3",
-		"pin_mod.rivet": "Riveted to a neighbour you choose: when either falls, the other falls at the frame's end",
+		"pin_mod.rivet": "Riveted to a neighbour you choose: When either falls, the other falls at the frame's end",
 		"pin_mod.hairline_crack": "+25 Value when down · When down, a 33% chance to crack into Wood and lose its modification",
 		"pin_mod.heat_sink": "+20 Value when down (knocked down by a blast)",
-		"charm.blast_radius": "+15 Value per pin a blast knocks down",
-		"charm.dead_weight": "+1 Mult per pin heavier than Wood on the rack · −1 Mult per pin lighter than Wood on the rack, never below 1",
+		"charm.blast_radius": "+30 Value per pin a blast knocks down",
+		"charm.dead_weight": "+2 Mult per pin heavier than Wood on the rack · −1 Mult per pin lighter than Wood on the rack, never below 1",
 		"charm.clean_hit": "+3 Mult (every pin fell to the ball itself)",
-		"charm.safety_valve": "Once a match, a frame that would bank under a fifth of the target banks a fifth · −1 Mult, never below 1",
+		"charm.safety_valve": "Once a match, a frame that would bank under half of the target banks half · −1 Mult, never below 1",
 	}
 	for id in texts:
 		var text := ScoreLog.item_text(items[id])
 		_expect(text == texts[id], "%s reads \"%s\": %s" % [id, texts[id], text], failures)
 	# G2 (Wave 19): each face names the item's signature effect, not only its first.
-	var faces := {"ball.spark": ["Bursts on impact", "First pin it hits"], "ball.wrecking": ["+10 Value", "Per pin it hits"], "ball_mod.lead_core": ["Hook ×0.85", "Mass ×1.2"],
-		"ball_mod.hot_iron": ["+2 Mult", "Per roll in a row"], "ball_mod.flux_coat": ["Rides the steel", "Grooves and slag"], "ball_mod.shrapnel_coat": ["Gutter blast", "When it drops in"],
+	var faces := {"ball.spark": ["Bursts on impact", "First pin it hits"], "ball.wrecking": ["+20 Value", "Per pin it hits"], "ball_mod.lead_core": ["Hook ×0.85", "Mass ×1.2"],
+		"ball_mod.hot_iron": ["+4 Mult", "Per roll in a row"], "ball_mod.flux_coat": ["Rides the steel", "Grooves and slag"], "ball_mod.shrapnel_coat": ["Gutter blast", "When it drops in"],
 		"pin_mod.lead_weight": ["+15 Value", "Mass ×1.3"], "pin_mod.rivet": ["Riveted pair", "One falls, both fall"], "pin_mod.hairline_crack": ["+25 Value", "Cracks 1 in 3"],
-		"pin_mod.heat_sink": ["+20 Value", "Felled by a blast"], "charm.blast_radius": ["+15 Value", "Per pin blasted"], "charm.dead_weight": ["+1 Mult", "Per heavy pin"],
+		"pin_mod.heat_sink": ["+20 Value", "Felled by a blast"], "charm.blast_radius": ["+30 Value", "Per pin blasted"], "charm.dead_weight": ["+2 Mult", "Per heavy pin"],
 		"charm.clean_hit": ["+3 Mult", "Ball's own hits only"], "charm.safety_valve": ["Saves a frame", "Once a match"]}
 	for id in faces:
 		var face := CardView.summary(items[id])

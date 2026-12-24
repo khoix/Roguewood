@@ -357,7 +357,7 @@ func _show_detail() -> void:
 			_pill(medals, "Best", str(int(record.best)), l.ink, true)
 	else:
 		var frames := int(puzzle.frames)
-		line.text = "%s · %d frames. Build your rack, then leave only these pins standing." % [TIER_NAMES.get(String(puzzle.get("tier", "")), "Pattern"), frames]
+		line.text = "%s · %d Frames. Build your rack, then leave only these pins standing." % [TIER_NAMES.get(String(puzzle.get("tier", "")), "Pattern"), frames]
 		var medals := HFlowContainer.new()
 		medals.name = "Medals"
 		medals.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -368,7 +368,7 @@ func _show_detail() -> void:
 			var medal: String = Puzzles.MEDALS[i]
 			var within := int(puzzle.medals[medal])
 			if medal == "silver" and within == int(puzzle.medals.gold): continue # a two-frame puzzle: gold or bronze
-			_pill(medals, medal.capitalize(), "%d frame%s" % [within, "" if within == 1 else "s"], MEDAL_INK[medal], i <= earned)
+			_pill(medals, medal.capitalize(), "%d Frame%s" % [within, "" if within == 1 else "s"], MEDAL_INK[medal], i <= earned)
 		if selected.get("locked", false):
 			var lock := _label(info, "Locked", 17, l.accent)
 			lock.text = "Locked · Win more pins in the Leagues."
@@ -521,7 +521,7 @@ func _refresh_build() -> void:
 		spot_buttons[spot].queue_redraw()
 	if start_button != null:
 		start_button.disabled = not rack_full()
-		fill_note.text = "Rack full · Ready to start" if rack_full() else "%d spot%s to fill" % [10 - built.size(), "" if 10 - built.size() == 1 else "s"]
+		fill_note.text = "Rack full · Ready to start" if rack_full() else "%d Spot%s to Fill" % [10 - built.size(), "" if 10 - built.size() == 1 else "s"]
 
 ## A build spot: its pin's art (or an empty socket), its number, a brass ring when
 ## the pattern needs it standing.
@@ -702,7 +702,7 @@ func _draw_tile(tile: Button) -> void:
 		var cap_size := int(16 * k)
 		tile.draw_multiline_string(FONT, Vector2(text_x, name_y + 8 * k + cap_size), TYPES[kind].caption, align, text_w, cap_size, 2, Color(l.edge, 0.8))
 		if kind == "world":
-			var detail_text := "Best · %d throws" % circuit.best if circuit.best else "Perfect game · 31"
+			var detail_text := "Best · %d Throws" % circuit.best if circuit.best else "Perfect game · 31"
 			if circuit.trace and not circuit.finished(): detail_text = "Resume · " + circuit.label()
 			tile.draw_string(FONT,Vector2(text_x,name_y + 12*k + cap_size*3),detail_text,align,text_w,cap_size,l.ink)
 			return
@@ -815,7 +815,7 @@ func _world_page() -> void:
 		instruction.size_flags_horizontal = SIZE_EXPAND_FILL
 		instruction.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if circuit.best: # owner, 2026-12-21: no "no roll cap" notice; the best alone
-		_pill(detail, "Best", "%d throws" % circuit.best, palette().ink, true) # owner, 2026-12-22: a pill
+		_pill(detail, "Best", "%d Throws" % circuit.best, palette().ink, true) # owner, 2026-12-22: a pill
 		detail.get_child(-1).size_flags_horizontal = SIZE_SHRINK_CENTER
 	# The footer's action, beside Back, as on the other challenge pages.
 	play_button = action_button

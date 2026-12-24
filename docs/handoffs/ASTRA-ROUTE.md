@@ -8,7 +8,7 @@
 - **Source:** branch `astra53/roguewood` (rules, buttons and their tests), rewritten so each League's numbers are content.
 
 ## What it does
-Twice a run, in all six Leagues, the shop after an opener shows two buttons in its Next box:
+Twice a run, in all six Leagues, a pane asks for the lane after the opener, before the shop opens (W20-14; W20-13 shipped it as two buttons in the shop's Next box):
 
 | | House | Neon | Salvage | Royal | Spectral | Foundry | Base pay |
 |---|---|---|---|---|---|---|---|
@@ -18,7 +18,7 @@ Twice a run, in all six Leagues, the shop after an opener shows two buttons in i
 | High Stakes | 16500 | 14000 | 18000 | 21500 | 16000 | 15500 | $23 on a win |
 
 - A miss ends the run, as any lost match does.
-- The first pick sticks. Buying, selling, rerolling, melting, casting or playing on without a pick takes Safe Lane (Astra's rule; the melt and the cast are newer than Astra's branch).
+- The first pick sticks, and the shop can't be read or used before it: it stands behind the pane in coarse pixel blocks, which clear on the pick (owner, 2026-12-22: "Let's just switch to a pane choice prompt overlay, and pixel blur the background shop."). W20-13 let a player read the offers first, and shopping or playing on without a pick took Safe Lane (Astra's rule).
 - The Next line then shows the target and "High Stakes · $23 base" or "Safe Lane"; the payout slip says "High Stakes: $20 of the payout".
 - A save keeps the choice alone. A run saved before this item, in that shop too, plays as before.
 - The Endless Tour keeps its own per-leg routes; its legs drop the Leagues' `high_stakes`.

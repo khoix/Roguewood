@@ -17,7 +17,7 @@ const LINES := {
 	"house": ["Somebody's re-chalking the scoreboard.", "The shoe counter smells like Tuesday.", "The pins are gossiping in the back.",
 		"Bring your own luck. We supply the pins.", "Lane four swears it's level.", "The regulars saved you a seat. Not a good one."],
 	"neon": ["Charging the glow sticks.", "Don't stare directly at the gutter lights.", "Every pin here has a nickname.",
-		"The arcade cabinets are watching.", "Brightness: maximum. Subtlety: off.", "The floor is lava. The lane is laser."],
+		"The arcade cabinets are watching.", "Brightness: Maximum. Subtlety: Off.", "The floor is lava. The lane is laser."],
 	"salvage": ["Hammering the dents out of lane three.", "The rust is load-bearing.", "Tightening the bolts that hold the bolts.",
 		"One person's scrap is another's strike.", "Someone sold the pinsetter. Someone else bought it back.", "Mind the sparks. They bite."],
 	"royal": ["The Herald is practising your name.", "Lord Tally is counting the counters.", "Mind the carpet. It's older than the kingdom.",

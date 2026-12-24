@@ -35,7 +35,7 @@ static func _fresh(graph: Dictionary, failures: Array[String]) -> void:
 	_expect(rows.size() == 7 and rows[0].id == "league.house" and rows[0].access.is_empty() and Model.record_line(rows[0]) == "House League · Not played yet"
 		and rows[1].id == "league.neon" and rows[1].access.is_empty() and Model.record_line(rows[1]) == "Neon League · Not played yet"
 		and rows[2].id == "league.salvage" and rows[2].access.is_empty() and Model.record_line(rows[2]) == "Salvage League · Not played yet"
-		and rows[3].id == "league.royal" and rows[3].access == "Locked: 1 of these: Win the House League; Win the Neon League; Win the Salvage League; or reach Division 8 in any 2 of the House League, the Neon League and the Salvage League"
+		and rows[3].id == "league.royal" and rows[3].access == "Locked: 1 of these: Win the House League; Win the Neon League; Win the Salvage League. Or reach Division 8 in any 2 of the House League, the Neon League and the Salvage League"
 		and rows[4].id == "league.spectral" and rows[4].access == "Locked: 2 of these: Win the House League; Win the Neon League; Win the Salvage League; Win the Royal League"
 		and rows[5].id == "league.foundry" and rows[5].access == "Locked: 3 of these: Win the House League; Win the Neon League; Win the Salvage League; Win the Royal League; Win the Spectral League",
 		"a fresh board: the House, Neon, Salvage and campaign Leagues open, Royal locked behind one of their titles or Division 8 in two of them, Spectral behind two of four, Foundry behind three of five (LEAGUE-ACCESS, E22-L06), nothing played: %s / %s / %s" % [rows[3].access, rows[4].access, rows[5].access], failures)
@@ -43,7 +43,7 @@ static func _fresh(graph: Dictionary, failures: Array[String]) -> void:
 	var deep := Career.fresh()
 	deep.records["league.neon"] = {"best_division": 8}
 	var royal_row: Dictionary = Model.board(deep, graph)[3]
-	_expect(royal_row.access == "Locked: 1 of these: Win the House League; Win the Neon League; Win the Salvage League; or reach Division 8 in 1 more of the House League and the Salvage League",
+	_expect(royal_row.access == "Locked: 1 of these: Win the House League; Win the Neon League; Win the Salvage League. Or reach Division 8 in 1 more of the House League and the Salvage League",
 		"Division 8 in the Neon League: one more of the other two: %s" % royal_row.access, failures)
 	deep.records["league.salvage"] = {"best_division": 8}
 	_expect(Model.board(deep, graph)[3].access.is_empty(), "and in the Salvage League too: Royal is open", failures)
@@ -84,12 +84,12 @@ static func _after_play(graph: Dictionary, failures: Array[String]) -> void:
 	_expect(_entry(binder, "pin.wood").state == "mastered" and _entry(binder, "charm.flat_bonus").state == "discovered"
 		and _entry(binder, "charm.encore").state == "available" and _entry(binder, "charm.gold_rush").state == "available",
 		"all four states: Mastered (owned in a win), Discovered, Available (unlocked or never owned)", failures)
-	_expect(Model.inspect(_entry(binder, "pin.wood"), graph.catalogue).contains("Owned in 2 runs; in 1 League win.")
+	_expect(Model.inspect(_entry(binder, "pin.wood"), graph.catalogue).contains("Owned in 2 runs and 1 League win.")
 		and Model.inspect(_entry(binder, "charm.flat_bonus"), graph.catalogue).contains("Win a League with it in your build to master it."), "inspect shows history", failures)
 	_expect(Model.binder(career, graph, graph.catalogue, "pin").all(func(e): return e.category == "pin") and Model.binder(career, graph, graph.catalogue, "pin").size() == 32,
 		"the binder filters by category", failures)
 	var row: Dictionary = Model.board(career, graph)[0]
-	_expect(row.titles == 1 and row.attempts == 1 and row.best_total == 4000 and Model.record_line(row).contains("Best Division 2 · Best total 4000 · Best frame 600 · 1 title"),
+	_expect(row.titles == 1 and row.attempts == 1 and row.best_total == 4000 and Model.record_line(row).contains("Best Division 2 · Best total 4000 · Best frame 600 · 1 Title"),
 		"the board shows records and titles", failures)
 	var shelf := Model.trophies(career, graph)
 	var earned: Array = shelf.filter(func(t): return t.earned).map(func(t): return t.id)
@@ -124,15 +124,9 @@ static func _after_play(graph: Dictionary, failures: Array[String]) -> void:
 			_expect(not picture.is_empty() and Art.has_art(picture), "UI-95: beating %s shows %s, with art" % [rival_id, picture], failures)
 		var trophy := Model.award_asset(graph, "championship:" + league_id)
 		_expect(trophy == Model.asset_id("trophy", league_id) and Art.has_art(trophy), "UI-95: the %s title shows its trophy (%s)" % [league_id, trophy], failures)
-	# Every mastery goal shows its ribbon (Spectral's three landed with pack 2, W19-13).
-	# E22-L06: Foundry's three ribbons are pack-2 art (W20-15); until then they show the
-	# marked placeholder. When they land, empty this list.
-	var ribbons_to_come := ["mastery.heavy_hitter", "mastery.demolition", "mastery.under_pressure"]
+	# Every mastery goal shows its ribbon (Foundry's three landed with pack 2, W20-15).
 	for objective in graph.objectives:
 		var goal_ribbon := Model.award_asset(graph, "mastery:" + objective.id)
-		if objective.id in ribbons_to_come:
-			_expect(not Art.has_art(goal_ribbon), "UI-95: %s shows the placeholder until W20-15 (%s); empty ribbons_to_come when its art lands" % [objective.id, goal_ribbon], failures)
-			continue
 		_expect(Art.has_art(goal_ribbon), "UI-95: %s shows its ribbon (%s)" % [objective.id, goal_ribbon], failures)
 	var cleared := Career.fresh()
 	cleared.unlocked = ["gate.house_champion_cleared"]

@@ -74,7 +74,7 @@ static func run() -> Array[String]:
 	_expect(graph.get("errors", []).is_empty() and graph.leagues.has("league.royal") and graph.get("league_of_set", {}).get("royal", "") == "league.royal",
 		"the registry lists the Royal League: %s" % str(graph.get("errors", [])), failures)
 	var fresh := {"unlocked": [], "first_clears": {}, "championships": {}, "mastery": {}, "records": {}}
-	_expect(UnlockGraph.league_access(graph, fresh, "league.royal") == "Locked: Needs 1 of: House League champion, Neon League champion, Salvage League champion; or Division 8 reached in 2 of: House League, Neon League, Salvage League",
+	_expect(UnlockGraph.league_access(graph, fresh, "league.royal") == "Locked: Needs 1 of: House League champion, Neon League champion, Salvage League champion. Or Division 8 reached in 2 of: House League, Neon League, Salvage League",
 		"it is locked for a new Career, naming the three titles and the reach route: %s" % UnlockGraph.league_access(graph, fresh, "league.royal"), failures)
 	# LEAGUE-ACCESS (owner, 2026-12-22: "One title (or two D8s) unlocks Royal"; "not
 	# clearing D8s, getting to D8"): any one of the first three titles opens it ...
@@ -87,7 +87,7 @@ static func run() -> Array[String]:
 		var career := fresh.duplicate(true)
 		for id in records: career.records[id] = {"best_division": records[id]}
 		return UnlockGraph.league_access(graph, career, "league.royal")
-	_expect(reach.call({"league.house": 8}) == "Locked: Needs 1 of: House League champion, Neon League champion, Salvage League champion; or Division 8 reached in 1 more of: Neon League, Salvage League",
+	_expect(reach.call({"league.house": 8}) == "Locked: Needs 1 of: House League champion, Neon League champion, Salvage League champion. Or Division 8 reached in 1 more of: Neon League, Salvage League",
 		"Division 8 in one League: one more to go, and that League is not asked for again: %s" % reach.call({"league.house": 8}), failures)
 	_expect(not reach.call({"league.house": 8, "league.neon": 7}).is_empty() and not reach.call({"league.house": 8, "league.spectral": 8, "league.royal": 8}).is_empty(),
 		"Division 7 is not enough, and only the House, Neon and Salvage Leagues count", failures)

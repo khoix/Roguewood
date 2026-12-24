@@ -29,10 +29,10 @@ extends RefCounted
 ##                    shelf: an item the run has sold, at half its price; each item rises
 ##                    once a run (Shop.RISEN).
 ## W20-9 (Foundry, E18-C46; new patterns, D13):
-##   smelt (Smelter): once each visit, two owned items of one category and rarity melt
-##                    into one random item of the next rarity up (Shop.smelt).
+##   smelt (Smelter): once each visit, an owned item melts into a random one of its
+##                    category, a rarity up (Shop.smelt; two into one until W20-14).
 ##   cast (Pattern Shop): once each visit, another copy of an owned item, not offered,
-##                    at its price +$2 (Shop.cast).
+##                    for $1 less than its price (Shop.cast; +$2 until W20-14).
 const Economy = preload("res://src/rules/economy.gd")
 const KINDS := {"shop_upgrade.punch_card": "free_reroll", "shop_upgrade.pin_caddy": "reserve_slot", "shop_upgrade.clearance_tag": "discount",
 	"shop_upgrade.savings_book": "interest_cap", "shop_upgrade.extra_shelf": "extra_offer", "shop_upgrade.spotlight_sign": "rarity_shift",
@@ -41,7 +41,7 @@ const KINDS := {"shop_upgrade.punch_card": "free_reroll", "shop_upgrade.pin_cadd
 	"shop_upgrade.royal_warrant": "positional_offer", "shop_upgrade.treasury": "rack_savings", # E18-C32
 	"shop_upgrade.clairvoyance": "reroll_vision", "shop_upgrade.wake_the_dead": "sold_return", # W19-9a
 	"shop_upgrade.smelter": "smelt", "shop_upgrade.pattern_shop": "cast"} # W20-9
-const CAST_MARKUP := 2 # W20-9: the Pattern Shop's copy costs its price and this
+const CAST_DISCOUNT := 1 # W20-14 (G17): the Pattern Shop's copy costs this much under its price
 const POSITIONAL := "positional"
 const RACK_SAVINGS := 3
 const SELL_BONUS := 1
@@ -58,21 +58,21 @@ static func kind(item_id: String) -> String:
 static func describe(item_id: String) -> String:
 	match kind(item_id):
 		"free_reroll": return "First reroll each visit is free · Kept"
-		"reserve_slot": return "+%d reserve slot · Kept" % RESERVE_BONUS
+		"reserve_slot": return "+%d Reserve Slot · Kept" % RESERVE_BONUS
 		"discount": return "Offers cost $%d less (min $%d) · Kept" % [DISCOUNT, MIN_PRICE]
 		"interest_cap": return "Interest cap $%d → $%d · Kept" % [Economy.INTEREST_CAP, Economy.INTEREST_CAP + INTEREST_BONUS]
-		"extra_offer": return "+1 shop offer, any category · Kept"
+		"extra_offer": return "+1 Shop Offer, any category · Kept"
 		"rarity_shift": return "Rarer offers: Uncommon %d%%, rare %d%% · Kept" % [SPOTLIGHT_WEIGHTS.uncommon, SPOTLIGHT_WEIGHTS.rare]
 		"sell_bonus": return "Sales return $%d more · Kept" % SELL_BONUS
-		"specialist_offer": return "+1 offer from the League's specialists · Kept"
+		"specialist_offer": return "+1 Offer from the League's specialists · Kept"
 		"mend_spot": return "One rack spot's modification works through Rust · Kept"
 		"sell_mods": return "Sell a modification on its own · Kept"
 		"positional_offer": return "The first offer is always a positional item · Kept"
 		"rack_savings": return "Interest counts each non-Wood rack pin as $%d held · Kept" % RACK_SAVINGS
 		"reroll_vision": return "See the first reroll's offers before you pay · Kept"
-		"sold_return": return "+1 offer: An item you sold, at half price · Kept"
-		"smelt": return "Once a visit: Melt two of one kind and rarity into one rarer · Kept"
-		"cast": return "Once a visit: Copy an item you own, price +$%d · Kept" % CAST_MARKUP
+		"sold_return": return "+1 Offer: An item you sold, at half price · Kept"
+		"smelt": return "Once a visit: Melt an item into a random rarer one · Kept"
+		"cast": return "Once a visit: Copy an item you own for $%d less · Kept" % CAST_DISCOUNT
 	return ""
 
 ## True when the run owns an upgrade of this kind. inventory: a RunInventory (or null).

@@ -49,7 +49,7 @@ static func run() -> Array[String]:
 	fuse.id = "pin.refusal_base"
 	fuse.pool_weight = 1
 	fuse.erase("physics")
-	for key in ["mechanics", "automated_validation", "artwork"]:
+	for key in ["mechanics", "automated_validation", "artwork", "effects_audio"]:
 		fuse.completeness[key] = false
 	var design: Dictionary = batches[0].data.landed.filter(func(l): return l.id == "pin.fuse")[0].design.duplicate(true)
 	for slot in design.asset_ids:

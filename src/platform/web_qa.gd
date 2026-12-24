@@ -22,7 +22,7 @@ func _process(delta: float) -> void:
 	var status := snapshot()
 	var key := "%s|%s|%d|%s|%s" % [status.screen, status.get("state", ""), int(status.get("history", 0)), JSON.stringify(status.get("data", {})) + JSON.stringify(status.get("about", {})), str(status.get("loading", {}).get("shown", false))]
 	# On a software renderer the periodic snapshot can be many wall-clock seconds apart.
-	key += "|" + str(status.art)
+	key += "|" + str(status.art) + JSON.stringify(status.get("top10", {}))
 	key += "|" + str(status.get("reticle", {}).get("magnified", false))
 	key += "|" + str(status.get("slip", {}).get("open", false)) + "|" + str(status.window)
 	if key != _last or _clock >= 1.0:
@@ -82,7 +82,7 @@ func snapshot() -> Dictionary:
 	if title != null and title.get("install_button") != null:
 		out.title.install = title.install_button.is_visible_in_tree()
 		out.title.install_platform = preload("res://src/bootstrap/install_guide.gd").default_platform()
-	for pair in [["enter", shell.enter], ["continue", shell.continue_button]]:
+	for pair in [["enter", shell.enter], ["continue", shell.continue_button], ["continue_seed", shell.seed_button]]:
 		var button: Button = pair[1]
 		out[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center())}
 	# BETA-1: the build's label on the title's and the Clubhouse's logos.
@@ -105,7 +105,26 @@ func snapshot() -> Dictionary:
 			var button: Button = pair[1]
 			about[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center()), "text": button.text, "disabled": button.disabled}
 		out.about = about
+	# W20-17: the Top 10 and Try Seed (tests/web/scores_journey.mjs).
+	if shell.scores != null:
+		var prompt = shell.scores
+		var trying := {"open": prompt.visible, "note": prompt.note.text, "code": prompt.code_text.text}
+		for pair in [["entry", shell.club_menu_list.get_node("ClubTrySeed")], ["paste", prompt.paste_button], ["try", prompt.try_button], ["back", prompt.close_button]]:
+			var button: Button = pair[1]
+			trying[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center())}
+		out.try_seed = trying
+	if shell.clubhouse != null and shell.clubhouse.scores_page != null:
+		var sheet = shell.clubhouse.scores_page
+		var open: bool = sheet.visible
+		var top := {"open": open, "board": sheet.board, "note": sheet.note.text, "code": sheet.code_text.text, "rows": sheet.row_buttons().size() if open else 0}
+		if top.rows > 0: top.first = _point(to_window * sheet.row_buttons()[0].get_global_rect().get_center())
+		for pair in [["entry", shell.clubhouse.tab_buttons.scores], ["leagues", sheet.tabs.league], ["endless", sheet.tabs.endless], ["world", sheet.tabs.world], ["copy", sheet.copy_button], ["try", sheet.try_button]]:
+			var button: Button = pair[1]
+			top[pair[0]] = {"visible": button.is_visible_in_tree(), "at": _point(to_window * button.get_global_rect().get_center()), "text": button.text}
+		out.top10 = top
 	var lab = shell.lab
+	if lab != null and is_instance_valid(lab) and not lab.shared.is_empty():
+		out.shared = {"seed": int(lab.equipment_seed), "kit": lab.content.kit.id, "league": lab.content.id}
 	if lab != null and is_instance_valid(lab) and lab.lane != null:
 		out.state = lab.state
 		out.history = lab.history.size()

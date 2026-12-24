@@ -51,7 +51,7 @@ func _draw() -> void:
 		"ladder": _ladder()
 		"target": _target()
 		"lane": _lane()
-		"charge": _charge()
+		"Charge": _charge()
 		"ring": _ring()
 		"formula": _formula()
 		"retrigger": _retrigger()
@@ -146,7 +146,7 @@ func _legend() -> void:
 	for roll in 2:
 		var at := Vector2(10 + roll * 40, 113)
 		draw_circle(at, 4.0, ROLL_COLORS[roll])
-		draw_string(font, at + Vector2(7, 4), "roll %d" % (roll + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, MUTED)
+		draw_string(font, at + Vector2(7, 4), "Roll %d" % (roll + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, MUTED)
 
 # --- The score sheet ---
 
@@ -222,7 +222,7 @@ func _ladder() -> void:
 		var here := Vector2(xs[progress - 1], y - 18)
 		draw_circle(here, 5.0, Color("2b3a55"))
 		draw_arc(here, 5.0, 0.0, TAU, 16, SEA_GLASS, 1.5, true)
-		_text(font, "you", here + Vector2(0, -9), 10, SEA_GLASS)
+		_text(font, "You", here + Vector2(0, -9), 10, SEA_GLASS)
 	if trophy:
 		_cup(Vector2(right + 18.0, y), 1.0)
 	if steps == 8:
@@ -259,7 +259,7 @@ func _target() -> void:
 		draw_rect(pip, Color(IVORY, 0.1 if i == 1 else 0.3))
 		draw_rect(pip, IVORY, false, 1.0)
 		_text(font, "F%d" % (i + 1), pip.get_center() + Vector2(0, 4), 10, IVORY)
-	_text(font, "2 frames", Vector2(140, 105), 10, MUTED)
+	_text(font, "2 Frames", Vector2(140, 105), 10, MUTED)
 
 # --- The lane, seen from above, foul line at the bottom ---
 
@@ -283,11 +283,11 @@ func _lane() -> void:
 	var oil_y := foul - (foul - top) * (Lane.OIL_END_F / Lane.HEAD_PIN_F)
 	if spec.get("oil", false):
 		draw_rect(Rect2(lane.position.x, oil_y, width, foul - oil_y), Color(SEA_GLASS, 0.32))
-		_bracket(Vector2(lane.end.x + gutter + 4, oil_y), Vector2(lane.end.x + gutter + 4, foul), "oil", SEA_GLASS)
-		_bracket(Vector2(lane.end.x + gutter + 4, top + 14), Vector2(lane.end.x + gutter + 4, oil_y), "dry", IVORY)
+		_bracket(Vector2(lane.end.x + gutter + 4, oil_y), Vector2(lane.end.x + gutter + 4, foul), "Oil", SEA_GLASS)
+		_bracket(Vector2(lane.end.x + gutter + 4, top + 14), Vector2(lane.end.x + gutter + 4, oil_y), "Dry", IVORY)
 	if zone == "backend":
 		draw_rect(Rect2(lane.position.x, top + 14, width, oil_y - top - 14), Color(BRASS, 0.22))
-		_bracket(Vector2(lane.position.x - gutter - 4, top + 14), Vector2(lane.position.x - gutter - 4, oil_y), "backend", BRASS, -1.0)
+		_bracket(Vector2(lane.position.x - gutter - 4, top + 14), Vector2(lane.position.x - gutter - 4, oil_y), "Backend", BRASS, -1.0)
 	# The pins, small, at the far end.
 	for position in range(1, 11):
 		var at := spot(position, Vector2(cx, top + 16), 5.0 if zone != "boards" else 8.0, 3.6)
@@ -297,16 +297,16 @@ func _lane() -> void:
 		var edge := lane.end.x if side() > 0 else lane.position.x
 		var two := Vector2(edge - side() * board * 2.0, foul + 2)
 		draw_rect(Rect2(minf(edge, two.x), top, board * 2.0, foul - top), Color(BRASS, 0.45))
-		_text(font, "2 boards", Vector2(cx + side() * (width * 0.5 + 26), 60), 10, BRASS)
-		_text(font, "39 boards", Vector2(cx, foul + 7), 9, IVORY)
+		_text(font, "2 Boards", Vector2(cx + side() * (width * 0.5 + 26), 60), 10, BRASS)
+		_text(font, "39 Boards", Vector2(cx, foul + 7), 9, IVORY)
 	match path:
 		"straight": _roll(_straight_line(cx, foul, top), IVORY)
 		"hook": _roll(_hook_line(cx, foul, top, oil_y), SEA_GLASS)
 		"both":
 			_roll(_straight_line(cx, foul, top), IVORY, false)
 			_roll(_hook_line(cx, foul, top, oil_y), SEA_GLASS)
-			_text(font, "straight", Vector2(cx - side() * 46, 70), 10, IVORY)
-			_text(font, "curved", Vector2(cx + side() * 46, 70), 10, SEA_GLASS)
+			_text(font, "Straight", Vector2(cx - side() * 46, 70), 10, IVORY)
+			_text(font, "Curved", Vector2(cx + side() * 46, 70), 10, SEA_GLASS)
 		"gutter":
 			var points := PackedVector2Array()
 			var gx := lane.end.x + gutter * 0.5 if side() > 0 else lane.position.x - gutter * 0.5
@@ -316,7 +316,7 @@ func _lane() -> void:
 				var x := lerpf(cx + side() * 6.0, gx, smoothstep(0.0, 0.45, t))
 				points.append(Vector2(x, y))
 			_roll(points, Color(MULT_RED, 0.95))
-			_text(font, "gutter", Vector2(gx + side() * 22, 44), 10, MULT_RED)
+			_text(font, "Gutter", Vector2(gx + side() * 22, 44), 10, MULT_RED)
 
 func _straight_line(cx: float, foul: float, top: float) -> PackedVector2Array:
 	var points := PackedVector2Array()
@@ -372,7 +372,7 @@ func _charge() -> void:
 	var tip := at + Vector2.from_angle(end) * 34.0
 	var along := Vector2.from_angle(end + turn * PI * 0.5)
 	draw_colored_polygon(PackedVector2Array([tip + along * 7.0, tip + along.rotated(PI * 0.5) * 5.0 - along * 2.0, tip - along.rotated(PI * 0.5) * 5.0 - along * 2.0]), BRASS)
-	_text(font, "swirl", at + Vector2(0, 50), 11, BRASS)
+	_text(font, "Swirl", at + Vector2(0, 50), 11, BRASS)
 	var meter := Rect2(124, 22, 14, 76)
 	_rounded(meter, Color(IVORY, 0.12), 3.0)
 	var fill := 0.82
@@ -381,7 +381,7 @@ func _charge() -> void:
 		if t >= fill: break
 		draw_rect(Rect2(meter.position.x + 2, meter.end.y - 2 - (i + 1) * (meter.size.y - 4) / 16.0, meter.size.x - 4, (meter.size.y - 4) / 16.0 - 1), SEA_GLASS.lerp(BRASS, t))
 	draw_rect(meter, IVORY, false, 1.0)
-	_text(font, "charge", Vector2(meter.get_center().x, meter.end.y + 13), 10, IVORY)
+	_text(font, "Charge", Vector2(meter.get_center().x, meter.end.y + 13), 10, IVORY)
 
 # --- The target ring's grades ---
 
@@ -431,7 +431,7 @@ func _formula() -> void:
 		_text(font, b[1], rect.get_center() + Vector2(0, 7), 18 if b[1].length() < 4 else 15, b[2] if lit or glow.is_empty() else Color(b[2], 0.55))
 	_text(font, "×", Vector2(66, 66), 16, IVORY)
 	_text(font, "=", Vector2(113, 65), 12, IVORY)
-	var notes := {"value": "pins + cards", "mult": "the multiplier", "score": "into the match"}
+	var notes := {"value": "Pins + cards", "mult": "The multiplier", "score": "Into the match"}
 	_text(font, notes.get(glow, ""), Vector2(BOX.x * 0.5, 102), 10, BRASS)
 
 # --- A retrigger: the pin scores twice ---

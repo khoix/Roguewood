@@ -38,7 +38,8 @@ const FOUNDRY := ["ball.cannonball", "ball.counterweight", "ball.spark", "ball.s
 	"consumable.blowdown", "consumable.hard_hat", "consumable.powder_keg", "consumable.quench",
 	"pin.boiler", "pin.crucible", "pin.detonator", "pin.fuse", "pin.tempered",
 	"pin_mod.hairline_crack", "pin_mod.heat_sink", "pin_mod.lead_weight", "pin_mod.rivet", "shop_upgrade.pattern_shop", "shop_upgrade.smelter"]
-## Pack 1 (W20-4): the unlock spine's art. The rest is W20-14's pack.
+## Pack 1 (W20-4): the unlock spine's art. The rest is pack 2 (W20-15); the Spark Ball,
+## the Splitter Ball and the Fuse Pin keep E17-D01's.
 const DRAWN := ["ball.counterweight", "pin.tempered", "pin.detonator", "pin.boiler", "charm.molten_core", "pin.crucible"]
 const RIVALS := ["rival.gauge", "rival.iron_mae", "rival.glassjaw", "rival.foreman_kole", "rival.iron_mae_champion"]
 const TITLES := ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion", "gate.royal_champion", "gate.spectral_champion"]
@@ -64,12 +65,12 @@ static func run() -> Array[String]:
 	var forge: Dictionary = foundry.kits[1]
 	_expect(foundry.kits.size() == 2 and foundry.kit.id == "kit.foundry" and foundry.kit.unlock == "initial"
 		and foundry.kit.pins == ["pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.iron", "pin.wood", "pin.wood", "pin.iron"]
-		and foundry.kit.deck.count("ball.hammer") == 2 and foundry.kit.deck.count("ball.workhorse") == 2 and foundry.kit.deck.count("ball.spare_ball") == 2 and int(foundry.kit.money) == 6
+		and foundry.kit.deck.count("ball.wrecking") == 2 and foundry.kit.deck.count("ball.hammer") == 2 and foundry.kit.deck.count("ball.spark") == 2 and foundry.kit.deck.size() == 6 and int(foundry.kit.money) == 6
 		and forge.id == "kit.forge" and forge.unlock == "gate.foundry_champion"
-		and forge.pins == ["pin.oak", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.iron", "pin.wood", "pin.wood", "pin.iron"]
-		and forge.deck.count("ball.hammer") == 2 and forge.deck.count("ball.workhorse") == 2 and forge.deck.size() == 4 and int(forge.money) == 10
+		and forge.pins == ["pin.wood", "pin.tempered", "pin.tempered", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood"]
+		and forge.deck.count("ball.counterweight") == 2 and forge.deck.count("ball.wrecking") == 2 and forge.deck.size() == 4 and int(forge.money) == 6
 		and foundry.kits.all(func(k): return ContentSet.validate_kit(k, foundry.catalogue).is_empty()),
-		"D6: the Foundry Kit (Iron Pins at 7 and 10; two Hammer, Workhorse and Spare Balls; $6) is initial and the Forge Kit (an Oak head pin; two Hammer and two Workhorse Balls; $10) waits for the title", failures)
+		"KIT-FO: the Foundry Kit (Iron Pins at 7 and 10; two Wrecking, Hammer and Spark Balls; $6) is initial and the Forge Kit (Tempered Pins at 2 and 3; two Counterweights and two Wrecking Balls; $6) waits for the title", failures)
 	var items := {}
 	for item in foundry.catalogue.items:
 		items[item.id] = item
@@ -138,18 +139,39 @@ static func _specialists(foundry: Dictionary, items: Dictionary, failures: Array
 	var tagged: Array = FOUNDRY.filter(func(id): return foundry.specialists.tags.any(func(t): return t in items[id].synergy_tags))
 	_expect(tagged.size() >= 18 and tagged.all(func(id): return biased.pool_weight(items[id]) == 2.0), "a specialist counts twice in Foundry: %s" % str(tagged), failures)
 
-## The art: pack 1's six spine items (W20-4) have every art slot (pins and balls their
-## in-play look, static, from foundry_identity.gdshader) and the flag; the rivals have
-## sheets and plaques.
+## The art: pack 1's six spine items (W20-4) and pack 2's other 27 (W20-15) have every
+## art slot (pins and balls their in-play look, static, from foundry_identity.gdshader)
+## and the flag; Hot Iron glows on its ball; the three ribbons and both kits have
+## theirs (G8); the rivals have sheets and plaques.
 static func _art(items: Dictionary, failures: Array[String]) -> void:
-	for id in DRAWN:
+	var drawn: Array = FOUNDRY.filter(func(id): return id not in ["ball.spark", "ball.splitter", "pin.fuse"])
+	_expect(drawn.size() == 33, "33 Foundry items have Foundry's Nano art (%d)" % drawn.size(), failures)
+	var cells := {}
+	for id in drawn:
 		var a: Dictionary = items[id].assets
 		var slots := ["icon", "card", "rarity_treatment", "reduced_motion"] + (["in_play"] if items[id].category in ["pin", "ball"] else [])
-		_expect(items[id].completeness.artwork and slots.all(func(s): return ResourceLoader.exists(a[s]))
-			and (load(a.card) as AtlasTexture).atlas.resource_path.ends_with("source.foundry_items.png"), "%s: its Nano art resolves" % id, failures)
-	for look in [["pin.tempered", 0], ["pin.detonator", 1], ["pin.boiler", 2], ["pin.crucible", 3], ["ball.counterweight", 4]]:
-		var material: Material = load(items[look[0]].assets.in_play)
+		var sheet := "source.foundry_items.png" if id in DRAWN else "source.foundry_items_2.png"
+		var resolves: bool = items[id].completeness.artwork and slots.all(func(s): return ResourceLoader.exists(a[s]))
+		_expect(resolves and (load(a.card) as AtlasTexture).atlas.resource_path.ends_with(sheet), "%s: its Nano art resolves (%s)" % [id, sheet], failures)
+		if not resolves: continue
+		var views: Array = ["icon", "card", "reduced_motion"].map(func(s): return (load(a[s]) as AtlasTexture).region)
+		_expect(views[0] == views[1] and views[1] == views[2] and not cells.has([sheet, views[0]]), "%s: its icon, card and still card are its own cell of the sheet" % id, failures)
+		cells[[sheet, views[0]]] = id
+	for goal in ["heavy_hitter", "demolition", "under_pressure"]:
+		_expect(ResourceLoader.exists("res://assets/clubhouse/ribbon.%s.png" % goal), "the %s ribbon is drawn" % goal, failures)
+	for kit in ["kit.foundry", "kit.forge"]:
+		var a: Dictionary = items[kit].assets
+		_expect(items[kit].completeness.artwork and ["icon", "card", "rarity_treatment", "reduced_motion"].all(func(s): return ResourceLoader.exists(a[s]))
+			and (load(a.card) as AtlasTexture).atlas.resource_path == "res://assets/items/kits/%s.png" % kit, "%s: its Nano art resolves (G8)" % kit, failures)
+	for look in [["pin.tempered", 0], ["pin.detonator", 1], ["pin.boiler", 2], ["pin.crucible", 3], ["ball.counterweight", 4], ["ball.wrecking", 5], ["ball.cannonball", 6]]:
+		var material: Material = load(items[look[0]].assets.in_play) if ResourceLoader.exists(items[look[0]].assets.in_play) else null
 		_expect(material is ShaderMaterial and int(material.get_shader_parameter("identity")) == look[1] and not "TIME" in material.shader.code, "%s's in-play look is its own, and static" % look[0], failures)
+	var brand: PackedScene = load(items["ball_mod.hot_iron"].assets.in_play) if ResourceLoader.exists(items["ball_mod.hot_iron"].assets.in_play) else null
+	_expect(brand != null, "Hot Iron has its glow in play", failures)
+	if brand != null:
+		var glow: Node3D = brand.instantiate()
+		_expect(glow.item_id == "ball_mod.hot_iron" and glow.find_children("*", "CollisionObject3D", true, false).is_empty(), "Hot Iron's glow is dressing only", failures)
+		glow.free()
 	for rival in RIVALS:
 		_expect(RivalArt.portrait(rival, "defeated") != null and ResourceLoader.exists("res://assets/clubhouse/plaque.%s.png" % rival.trim_prefix("rival.")),
 			"%s has its sheet and plaque" % rival, failures)

@@ -61,7 +61,7 @@ func _house() -> void:
 	await _tap(lab.card_hand.lane_button)
 	for i in 3: await process_frame
 	var view = lab.lane_view
-	_check(view.visible and view.title.text == "The lane: House Oil", "Lane opens the lane from above: '%s'" % view.title.text)
+	_check(view.visible and view.title.text == "The Lane: House Oil", "Lane opens the lane from above: '%s'" % view.title.text)
 	_check(view.spec_shown.oil_left == LaneSpec.OIL_END_F and view.spec_shown.oil_right == LaneSpec.OIL_END_F and view.spec_shown.zones.is_empty(), "House Oil: oil to 40 ft, nothing else")
 	_check(view.get_viewport_rect().encloses(view.sheet.get_global_rect()) and view.map.size.y >= 280.0, "portrait: the sheet fits the screen, the map tall (%s)" % str(view.sheet.get_global_rect()))
 	_centred(view, "House Oil")
@@ -78,7 +78,7 @@ func _warped() -> void:
 	for i in 3: await process_frame
 	var view = lab.lane_view
 	var zones: Array = view.spec_shown.zones
-	_check(view.title.text == "The lane: Warped Boards" and zones.size() == 1 and zones[0].kind == "warp" and zones[0].from == LaneSpec.WARP_START_F and zones[0].to == LaneSpec.WARP_END_F,
+	_check(view.title.text == "The Lane: Warped Boards" and zones.size() == 1 and zones[0].kind == "warp" and zones[0].from == LaneSpec.WARP_START_F and zones[0].to == LaneSpec.WARP_END_F,
 		"Warped Boards: its band from 20 to 40 ft (%s)" % view.title.text)
 	_check(view.notes.text.contains("right gutter"), "the notes say where it pushes: %s" % view.notes.text)
 	_centred(view, "Warped Boards")
@@ -88,7 +88,7 @@ func _warped() -> void:
 
 func _others() -> void:
 	var view = lab.lane_view
-	view.open(view.spec(LaneSpec.TWO_TONE, RivalRules.lane_rules(["boss_rule.narrow_lane"]), "Two-Tone", "The lane's two halves hook differently.\nNarrow Lane: Each gutter edge is two boards in; crossing it is a gutter ball."))
+	view.open(view.spec(LaneSpec.TWO_TONE, RivalRules.lane_rules(["boss_rule.narrow_lane"]), "Two-Tone", "The lane's two halves hook differently.\nNarrow Lane: Each gutter edge is two boards in. Crossing it is a gutter ball."))
 	for i in 3: await process_frame
 	_check(view.notes.find_child("Modification", false, false) != null, "a rule in force reads as its own box")
 	_centred(view, "Two-Tone, Narrow Lane")

@@ -69,6 +69,8 @@ func _simulate(tree: SceneTree, key: String, rack: Dictionary, launch: Dictionar
 	results[key] = world.report.duplicate(true)
 	if bool(rules.get("braced", false)):
 		results[key]["loose_met"] = met
+	if rules.has("mill_hold") or rules.has("slag_hold"):
+		results[key]["held"] = world.get("held") # W20-16: where the Flux Coat held (never in a report)
 	if world.tracker != null: # E18-C20: when the ball first met a pin (not in the digest)
 		results[key]["first_contact_tick"] = world.tracker.first_contact_tick
 	viewport.queue_free()
@@ -442,7 +444,10 @@ func _foundry(tree: SceneTree, fixtures: Array) -> void:
 		["foundry.heavy_slag", full, line, 0, {"slag": on_line, "mass_scale": 1.35}, Lane.SLAG_HEAP],
 		["foundry.slag_aside", full, line, 0, {"slag": aside}, Lane.SLAG_HEAP],
 		["foundry.held_slag", full, line, 0, {"slag": on_line, "oil_hold": true}, Lane.SLAG_HEAP],
-		["foundry.rolled_slag", full, line, 0, {"slag": on_line, "slag_hold": true}, Lane.SLAG_HEAP]]
+		["foundry.rolled_slag", full, line, 0, {"slag": on_line, "slag_hold": true}, Lane.SLAG_HEAP],
+		["foundry.coat_house", full, line, 0, {"mill_hold": true, "slag_hold": true}],
+		["foundry.coat_curve", full, curve, 0, {"mill_hold": true}, Lane.ROLLING_MILL],
+		["foundry.coat_aside", full, line, 0, {"slag": aside, "slag_hold": true}, Lane.SLAG_HEAP]]
 	var heavy_keys: Array = []
 	for sx in [0.0, 0.04, 0.08, 0.11, 0.14, 0.18]:
 		for power in [0.5, 0.8]:
@@ -471,6 +476,17 @@ func _foundry(tree: SceneTree, fixtures: Array) -> void:
 	_check(same.call("foundry.slag_line", "foundry.slag_line#1"), "Slag Heap rolls repeat exactly")
 	_check(same.call("foundry.slag_aside", "foundry.line") and results.get("foundry.slag_aside", {}).get("slag_hits", [-1]).is_empty(), "Slag Heap: a lump off the ball's line does nothing")
 	_check(same.call("foundry.held_slag", "foundry.line") and same.call("foundry.rolled_slag", "foundry.line"), "an oil-holding ball, or one that rolls over the lumps, meets the Slag Heap as House Oil")
+	# W20-16: LaneWorld records where the Flux Coat held, for its cue: once at the steel,
+	# where a straight ball would have ridden a groove, and once at each lump it rolled over.
+	var held := func(key: String) -> Array: return results.get(key, {}).get("held") if results.get(key, {}).get("held") is Array else [{}]
+	var groove_hold: Array = held.call("foundry.hopped_mill")
+	var lump_hold: Array = held.call("foundry.rolled_slag")
+	_check(groove_hold.size() == 1 and groove_hold[0].get("kind", "") == "groove" and float(groove_hold[0].f) >= Lane.MILL_START_F and float(groove_hold[0].f) < Lane.MILL_START_F + 0.2,
+		"the Flux Coat's hold on the Rolling Mill is recorded once, where the steel begins (%s)" % str(groove_hold))
+	_check(lump_hold.size() == 1 and lump_hold[0].get("kind", "") == "lump" and is_equal_approx(float(lump_hold[0].x), 0.05) and is_equal_approx(float(lump_hold[0].f), 9.0),
+		"and on the Slag Heap at the lump it rolled over (%s)" % str(lump_hold))
+	_check(held.call("foundry.coat_house").is_empty() and held.call("foundry.coat_curve").is_empty() and held.call("foundry.coat_aside").is_empty(),
+		"nothing on House Oil, for a curve that hops the grooves anyway, or beside a lump")
 	var pins := {1.0: 0, 2.5: 0}
 	var strikes := {1.0: 0, 2.5: 0}
 	for key in heavy_keys:

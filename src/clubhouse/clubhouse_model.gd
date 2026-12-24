@@ -17,8 +17,8 @@ const Career = preload("res://src/persistence/career_profile.gd")
 const UnlockGraph = preload("res://src/career/unlock_graph.gd")
 ## Categories a player collects; boss rules appear on rival plaques instead.
 const BINDER_CATEGORIES := ["ball", "pin", "charm", "consumable", "ball_mod", "pin_mod", "shop_upgrade", "kit"]
-const CATEGORY_NAMES := {"ball": "Balls", "pin": "Pins", "charm": "Charms", "consumable": "Tactical", "ball_mod": "Ball mods",
-	"pin_mod": "Pin mods", "shop_upgrade": "Upgrades", "kit": "Kits"}
+const CATEGORY_NAMES := {"ball": "Balls", "pin": "Pins", "charm": "Charms", "consumable": "Tactical", "ball_mod": "Ball Mods",
+	"pin_mod": "Pin Mods", "shop_upgrade": "Upgrades", "kit": "Kits"}
 const STATE_NAMES := {"locked": "Locked", "available": "Available", "discovered": "Discovered", "mastered": "Mastered"}
 
 ## Asset ID for a Clubhouse slot: trophy.<league>, ribbon.<objective>, plaque.<rival>,
@@ -103,7 +103,7 @@ static func _access(career: Dictionary, graph: Dictionary, league_id: String) ->
 	if not reach.is_empty():
 		var done := UnlockGraph.reached(league, records)
 		var left: Array = reach.leagues.filter(func(id): return id not in done)
-		text += "; or reach Division %d in %s%d %sof %s" % [int(reach.division), "any " if done.is_empty() else "", int(reach.count) - done.size(), "more " if not done.is_empty() else "",
+		text += ". Or reach Division %d in %s%d %sof %s" % [int(reach.division), "any " if done.is_empty() else "", int(reach.count) - done.size(), "more " if not done.is_empty() else "",
 			_listed(left.map(func(id): return "the " + String(graph.leagues.get(id, {}).get("name", id))))]
 	return text
 
@@ -111,7 +111,7 @@ static func _access(career: Dictionary, graph: Dictionary, league_id: String) ->
 static func record_line(row: Dictionary) -> String:
 	if row.attempts == 0 and row.practice_best_frame == 0:
 		return "%s · Not played yet" % row.name
-	var text := "%s · %d run%s · Best Division %d · Best total %d · Best frame %d · %d title%s" % [row.name, row.attempts,
+	var text := "%s · %d Run%s · Best Division %d · Best total %d · Best frame %d · %d Title%s" % [row.name, row.attempts,
 		"" if row.attempts == 1 else "s", row.best_division, row.best_total, row.best_frame, row.titles, "" if row.titles == 1 else "s"]
 	if row.practice_best_frame > 0:
 		text += " · Practice best frame %d" % row.practice_best_frame
@@ -150,9 +150,9 @@ static func inspect(entry: Dictionary, catalogue: Dictionary) -> String:
 		"locked":
 			lines.append("Unlock: " + String(entry.requirement).trim_suffix(".") + ". It then joins the pool from your next run.")  # a goal's text ends in its own full stop
 		"available":
-			lines.append("In the pool; not owned in a run yet.")
+			lines.append("In the pool. Not owned in a run yet.")
 		_:
-			lines.append("Owned in %d run%s; in %d League win%s." % [entry.attempts, "" if entry.attempts == 1 else "s", entry.league_wins, "" if entry.league_wins == 1 else "s"])
+			lines.append("Owned in %d run%s and %d League win%s." % [entry.attempts, "" if entry.attempts == 1 else "s", entry.league_wins, "" if entry.league_wins == 1 else "s"])
 	if entry.state == "discovered":
 		lines.append("Win a League with it in your build to master it.")
 	if not String(item.get("downside", "")).is_empty():
@@ -164,12 +164,12 @@ static func trophies(career: Dictionary, graph: Dictionary, sets: Array = []) ->
 	var out: Array = []
 	for league_id in leagues(graph, sets):
 		var wins := int(career.championships.get(league_id, {}).get("wins", 0))
-		out.append({"kind": "trophy", "id": league_id, "name": "%s title" % graph.leagues[league_id].name, "earned": wins > 0,
+		out.append({"kind": "trophy", "id": league_id, "name": "%s Title" % graph.leagues[league_id].name, "earned": wins > 0,
 			"detail": ("Won %d time%s" % [wins, "" if wins == 1 else "s"]) if wins > 0 else "Win the %s" % graph.leagues[league_id].name,
 			"asset": asset_id("trophy", league_id)})
 	for objective in graph.get("objectives", []):
 		var done: bool = career.mastery.has(objective.id)
-		out.append({"kind": "ribbon", "id": objective.id, "name": "%s ribbon" % objective.name, "earned": done,
+		out.append({"kind": "ribbon", "id": objective.id, "name": "%s Ribbon" % objective.name, "earned": done,
 			"detail": objective.reward if done else objective.text, "asset": asset_id("ribbon", objective.id)})
 	var rival_ids: Array = graph.get("rivals", {}).keys()
 	rival_ids.sort()
@@ -178,7 +178,7 @@ static func trophies(career: Dictionary, graph: Dictionary, sets: Array = []) ->
 		if not rival.plaque:
 			continue
 		var cleared: bool = career.first_clears.has(rival_id)
-		out.append({"kind": "plaque", "id": rival_id, "name": "%s plaque" % rival.name, "earned": cleared,
+		out.append({"kind": "plaque", "id": rival_id, "name": "%s Plaque" % rival.name, "earned": cleared,
 			"detail": "First cleared" if cleared else source_text(graph, rival.league + ":" + rival_id), "asset": asset_id("plaque", rival_id)})
 	for cosmetic in graph.get("cosmetics", []):
 		var earned := milestone_count(career, cosmetic.requires.keys()[0]) >= int(cosmetic.requires.values()[0])
@@ -211,7 +211,7 @@ static func story(slot: Dictionary, career: Dictionary, graph: Dictionary) -> Di
 			if earned:
 				var wins := int(won.get("wins", 0))
 				out.tiles = [[str(wins), "Title" if wins == 1 else "Titles"], [str(int(record.get("attempts", 0))), "Runs"],
-					[str(int(record.get("best_total", 0))), "Best total"]]
+					[str(int(record.get("best_total", 0))), "Best Total"]]
 				var when := "First won on run %d of your Career" % int(won.get("first_attempt", 0))
 				if wins > 1:
 					when += ", most recently on run %d" % int(won.get("last_attempt", 0))
@@ -226,7 +226,7 @@ static func story(slot: Dictionary, career: Dictionary, graph: Dictionary) -> Di
 				add_box.call("SheetStory", "To earn", ", ".join(parts) + ".")
 				if int(record.get("attempts", 0)) > 0 and divisions > 0:
 					out.progress = {"now": mini(int(record.get("best_division", 0)), divisions), "of": divisions,
-						"note": "best Division in %d run%s" % [int(record.attempts), "" if int(record.attempts) == 1 else "s"]}
+						"note": "Best Division in %d run%s" % [int(record.attempts), "" if int(record.attempts) == 1 else "s"]}
 			add_box.call("SheetReward", "Opened" if earned else "Opens", gate_rewards(graph, league.get("championship", {}).get("gates", [])))
 			if earned and not champion.is_empty(): # UI-93: a line only once the title is won
 				out.quote = {"rival": champion.rival, "mood": "defeated"}
