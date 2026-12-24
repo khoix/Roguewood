@@ -458,13 +458,13 @@ Base: main after the "Wave 19 closed" merge; branch `claude/roguewood-wave20` (D
 - **Wave 20 gaps** (the owner's rule; it starts with the watch list only):
   - [ ] **G11** (balance, watch list), carried from Wave 19 unchanged (owner, 2026-12-17: "Carry G11 forward"); W20-12's balance check re-measures it: with Foundry live, every League passes its budgets; Neon's novice Division 1 still sits on its floor (27 of 60) and Salvage's average title is 0.117 of its 0.20 ceiling (handoffs/E22-L06.md).
 
-## Nature League claims (coordinator: Claude, 2026-12-22; the wave after Foundry's)
+## Nature League claims: Wave 21 (coordinator: Claude, 2026-12-22; owner, 2026-12-24: "So Nature League will be Wave 21.")
 The owner asked for the spec and the build plan while Foundry goes on, and approved the plan ("Yes, all of it", 2026-12-22): https://claude.ai/artifact/BT24c5tLdqNBrkAQDrFc43. Bees and honey are supplemental to the League (owner). The spec and the art prompts come now on `claude/project-thread-8ak8x0`; **the gameplay code starts when Wave 20 closes**. The full build order is in handoffs/E17-L07.md.
   - [x] **NATURE-1, E17-L07, the Nature spec** (DONE 2026-12-22; handoffs/E17-L07.md; `qa.py content`, unit, integration, `apply_balance.py --check`; five mutations caught) [§0, §1]: content/leagues/nature.json (Wren, Briar, Queenie and Burl recur; Briar is champion with Overgrowth plus Hibernation on Moss; any four of the first six titles), the four rivals on the roster with their lines, E17-D40 (four boss rules, Rainfall, Moss, two interim kits), the 31-item plan with the owner's Honeycomb Pin and Tanglevine, `Authored.TARGETS` raised to 313. Pending: no content set, not in the registry, the Coming Soon card stays.
   - [x] **NATURE-3, AV-NA1, the Nano prompts for art pack 1** (DONE 2026-12-22; docs only) [§3]: docs/art/briefs/NATURE-NANO-prompts.md, ten images (four rivals, the champion, five plaques, nine rooms, the trophy, the six earned items), with five references cut from Foundry's originals and sent to the owner, not committed. The owner generates; Claude reviews what comes back and cuts it at go-live.
   - **PR #187** for NATURE-1 and NATURE-3 (CI #1018 PASS on `b86dc72`; docs only after it): **merged** (owner, 2026-12-22; main `238ad45`).
   - [x] **NATURE-LANES, the lanes that fight straight throws** (DONE 2026-12-24; owner's request; handoffs/E17-L07.md) [§0, §1]: Thorns replaces Rainfall and Wind joins as the third lane, with a new schedule (nine of fourteen features and bosses from Division 2 on Thorns or Wind), Moss Wrap's wording, `Authored.TARGETS` raised to 314 and both lanes measured in a scratch probe. Design only; the code comes with step 4.
-  - **PR #202** for NATURE-LANES: **merged** (owner, 2026-12-24; main `00af1fc`)
+  - **PR #202** for NATURE-LANES (CI #1058 PASS on `e309f42`; docs only after it): **merged** (owner, 2026-12-24; main `00af1fc`)
   - [ ] **NATURE-2 and NATURE-4 onward** wait for Wave 20's close (NATURE-2: honey, regrowth and vines, the primitives; High).
 
 ## Wave 19 close
