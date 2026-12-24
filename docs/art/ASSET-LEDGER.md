@@ -2700,3 +2700,15 @@ owner approved it by ear (2026-12-24), after a first version judged too long and
 |---|---|---|
 | `tools/author_shop_sounds.py` | | `68a7164901a5780db73b03cf8e3fa6fbb3d4e320ef381c1a2f311aa73467c272` |
 | `assets/audio/shop_purchase.wav` | 750 ms | `3aa7f271e0854b4395f0ae13ef1564dcdd4bd167f6b9be56accdb3d8546319bb` |
+
+## GOALS-CARDS, the Goals page's small pictures (Claude, 2026-12-24)
+
+62 files in `assets/clubhouse/goals/`: `ribbon.<goal>.png` (within 220 x 300) and
+`card.<item>.png` (within 176 x 176), each the shipped ribbon or item card listed above,
+trimmed and scaled down by `tools/author_goal_art.py`. No new artwork; the sources'
+provenance applies. `--check` names any that is missing or left over.
+
+| Output | SHA-256 |
+|---|---|
+| `tools/author_goal_art.py` | `198c39e7cc4c7be257ca4dd404794524326ef4282f0b7a00b1e7d96adeb4f3b4` |
+| `assets/clubhouse/goals/*.png`, joined in name order | `6fc525f5b78b1bde073561de4892e1b751508c7ba6ffb45d04baf2d93d134c85` |

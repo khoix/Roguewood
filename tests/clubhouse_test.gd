@@ -154,6 +154,19 @@ static func _goals(graph: Dictionary, failures: Array[String]) -> void:
 	var rows := Model.goals(career, graph)
 	_expect(rows.filter(func(g): return g.done).map(func(g): return g.id) == ["mastery.spare_hand"] and rows.filter(func(g): return g.tracked).map(func(g): return g.id) == ["mastery.mixed_rack"],
 		"the Goals page shows done and tracked states", failures)
+	# GOALS-CARDS: each goal under its League, with the items it wins, and a small copy
+	# of every picture the page draws (tools/author_goal_art.py).
+	var Page = load("res://src/clubhouse/goals_page.gd")
+	for i in rows.size():
+		var goal: Dictionary = rows[i]
+		_expect(objectives[i].has("league") and goal.league_name == graph.leagues[goal.league].name and Page.LOOKS.has(String(goal.league).get_slice(".", 1)),
+			"%s names its League (%s)" % [goal.id, goal.league], failures)
+		for asset in [goal.asset] + goal.items.map(func(item): return "card." + item.id):
+			_expect(ResourceLoader.exists(Page.ART_DIR + asset + ".png"), "%s has a small %s (run tools/author_goal_art.py)" % [goal.id, asset], failures)
+	var curve: Dictionary = rows.filter(func(g): return g.id == "mastery.true_curve")[0]
+	_expect(curve.items.size() == 2 and {"id": "charm.banana_ball", "name": "Banana Ball"} in curve.items and {"id": "ball_mod.spin_wax", "name": "Spin Wax"} in curve.items,
+		"True Curve wins the Banana Ball and Spin Wax: %s" % str(curve.items), failures)
+	_expect(Page.SLOTS == Career.TRACK_LIMIT, "the tray has a slot for each goal that can be followed", failures)
 	_expect(Career.validate(Career.normalized({"first_clears": {}, "unlocked": [], "awards": {}, "intros_seen": {}, "attempts": 0, "championships": {}, "mastery": {},
 		"totals": {}, "tally": {}, "records": {}, "items": {}})).is_empty(), "a schema 2 Career saved before tracking still validates", failures)
 
