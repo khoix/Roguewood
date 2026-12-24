@@ -413,6 +413,7 @@ STAGES = {"J09": 3, "J07": 10, "J10": 3, "J11": 2}
 # Owner (2026-11-19): every new run gets its own seed; a restored run keeps it.
 JOURNEYS["JSEED"] = ("res://tests/run_seed_journey.gd", "ROGUEWOOD_JSEED_OK", "artifacts/run-seed", (), 600, ["--fixed-fps", "60"])
 STAGES["JSEED"] = 2
+CONTENT["JSEED"] = "house" # SEED-SAVE: a code's run in another League, beside the player's own
 # DATA-1 (owner, 2026-12-04): export and import player data between games.
 JOURNEYS["JDATA"] = ("res://tests/player_data_journey.gd", "ROGUEWOOD_JDATA_OK", "artifacts/player-data", (), 600, ["--fixed-fps", "60"])
 STAGES["JDATA"] = 4

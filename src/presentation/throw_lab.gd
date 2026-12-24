@@ -253,7 +253,7 @@ var career: Dictionary = {}
 var attempt := 1
 var career_attempt := 0
 ## W20-17: the start a run code named (RunCode.parse), {} for the player's own run. Its shop
-## has the code's items; nothing it does counts for the Career, and nothing is saved.
+## has the code's items; nothing it does counts for the Career, and it is saved apart.
 var shared := {}
 ## ContentSet.career_graph() for this content's registry (the shell hands it in).
 var career_graph: Dictionary = {}
@@ -2256,7 +2256,8 @@ func _checkpoint(phase: String) -> void:
 	if not tour.is_empty():
 		payload.tour = tour
 		payload.destination = destination
-	var errors: Array[String] = save_store.write("attempt" if tour.is_empty() else "endless", payload)
+	if not shared.is_empty(): payload.shared = shared
+	var errors: Array[String] = save_store.write("seed" if not shared.is_empty() else "attempt" if tour.is_empty() else "endless", payload)
 	_span("save", saving)
 	if not errors.is_empty():
 		push_warning("Attempt not saved: " + str(errors))
@@ -2265,7 +2266,7 @@ func _checkpoint(phase: String) -> void:
 	checkpoint_written.emit(phase)
 
 func _save_career() -> void:
-	if save_store != null:
+	if save_store != null and shared.is_empty(): # a shared seed has a throwaway Career
 		var errors: Array[String] = save_store.write("career", CareerProfile.normalized(career))
 		if not errors.is_empty():
 			push_warning("Career not saved: " + str(errors))

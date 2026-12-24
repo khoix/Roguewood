@@ -57,6 +57,7 @@ var back: Button
 var league: OptionButton
 var carousel: Control # UI-75: the League cards; `league` keeps the choice
 var run_actions: HBoxContainer
+var play_box: VBoxContainer
 var kit: OptionButton
 var kit_entries: Array = [] # KIT-1: the picker's rows (KitCarry.picker), one per kit item
 var kit_entries_set := "" # the content set they were listed for
@@ -181,6 +182,8 @@ var title: Control
 ## E10 saves: user://saves, or --save-dir=<path> for tests.
 var store: RefCounted
 var continue_button: Button
+var seed_gap: Control # between the two rows
+var seed_button: Button # SEED-SAVE: continue the run started from a run code
 var notice: Label
 var save_notice := ""
 ## The content set every attempt this run plays (E13): the slice, or --content=lab.
@@ -283,7 +286,7 @@ func _ready() -> void:
 	play.add_theme_stylebox_override("panel", play_style)
 	play.mouse_filter = Control.MOUSE_FILTER_PASS # UI-77: a drag on the card scrolls the board
 	panel.add_child(play)
-	var play_box := VBoxContainer.new()
+	play_box = VBoxContainer.new()
 	play_box.name = "PlayBox"
 	play_box.add_theme_constant_override("separation", 6)
 	play.add_child(play_box)
@@ -363,6 +366,11 @@ func _ready() -> void:
 	for action in [continue_button, enter]:
 		action.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		action.size_flags_stretch_ratio = 1.0
+	seed_gap = Control.new()
+	play_box.add_child(seed_gap)
+	seed_button = _button(play_box, "Continue Seed Run", "ContinueSeed", 0) # _place_seed_action
+	seed_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	seed_button.pressed.connect(_continue_seed)
 	notice = Label.new()
 	notice.name = "SaveNotice"
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -520,7 +528,7 @@ func _title_done() -> void:
 	_awaiting_title = false
 	screen = "menu"
 	_play_clubhouse_music()
-	(continue_button if continue_button.visible else enter).grab_focus()
+	_first_action().grab_focus()
 
 func _button(parent: Node, label: String, node_name: String, width: float) -> Button:
 	var button := Button.new()
@@ -825,7 +833,7 @@ func ask_leave_run(then: Callable = Callable()) -> void:
 	var saved: bool = content.id not in ["tutorial", "practice"]
 	var title := "Leave Puzzle?" if content.has("puzzle_record") else "Leave Practice?"
 	var what := "Your run is saved. Continue it from the Clubhouse." if saved else "Head back to the Clubhouse."
-	if not _shared_run.is_empty(): what = "This shared seed ends here. Your own run and Career are as you left them."
+	if not _shared_run.is_empty(): what = "This seed run is saved. Continue it from the Clubhouse."
 	_ask("Leave This Run?" if saved else title, what,
 		"Leave", func():
 			close_menu()
@@ -1057,8 +1065,9 @@ func _offer_score(entry: Dictionary) -> void:
 	await scores.offer(entry)
 	_score_offered = true
 
-## Try Seed: the start a code names, on a throwaway Career with nothing saved. The board's
-## League, the Career and the saved run are as they were when it ends.
+## Try Seed: the start a code names, on a throwaway Career. The board's League, the Career
+## and the player's own saved run are as they were when it ends. SEED-SAVE (owner,
+## 2026-12-24): the run is saved too, apart from the player's own, so it can be continued.
 func _try_run(context: Dictionary) -> void:
 	if screen != "menu" or not RunCode.valid(context): return
 	if _return_league.is_empty(): _return_league = content.id
@@ -1264,6 +1273,7 @@ func reset_player_data() -> void:
 	store.clear("career")
 	store.clear("attempt")
 	store.clear("endless")
+	store.clear("seed")
 	var kept := {}
 	for key in SESSION_ONLY_SETTINGS:
 		if throw_settings.has(key): kept[key] = throw_settings[key]
@@ -1519,15 +1529,18 @@ func _load_career() -> void:
 	if not unknown.is_empty():
 		save_notice = ("%s\n" % save_notice if not save_notice.is_empty() else "") + "Your Career holds %d unlock(s) this version does not use. They are kept." % unknown.size()
 
-## The saved attempt, if it can be resumed: {ok, payload, notice}.
-func _saved_attempt() -> Dictionary:
-	var read: Dictionary = store.read("attempt")
+## The saved attempt, if it can be resumed: {ok, payload, notice}. `kind` "seed": the run
+## started from a run code.
+func _saved_attempt(kind := "attempt") -> Dictionary:
+	var read: Dictionary = store.read(kind)
 	if not read.ok:
 		return read
+	if kind == "seed" and not RunCode.valid(read.payload.get("shared", {})):
+		return {"ok": false, "notice": ""}
 	# An attempt saved in another League on the board is continued in that League.
 	var saved_set := String(read.payload.get("content_set", "lab"))
 	var target: Dictionary = content
-	if saved_set != content.id and saved_set in league_sets:
+	if saved_set != content.id and (saved_set in league_sets or kind == "seed"):
 		target = ContentSet.load_set(saved_set, int(read.payload.get("seed", 1)))
 	var problems := Snapshot.validate(read.payload, target.catalogue, target.id)
 	if not problems.is_empty():
@@ -1545,6 +1558,14 @@ func _continue_attempt() -> void:
 			content = ContentSet.load_set(saved.content_set, int(saved.payload.get("seed", 1)))
 			league.select(league_sets.find(saved.content_set))
 		_begin_attempt(int(saved.payload.attempt), saved.payload)
+
+func _continue_seed() -> void:
+	var saved := _saved_attempt("seed")
+	if not saved.ok: return
+	if _return_league.is_empty(): _return_league = content.id
+	content = ContentSet.load_set(saved.content_set)
+	_begin_attempt(int(saved.payload.attempt), saved.payload, saved.payload.shared)
+
 ## A fresh seed for a new run (random_runs).
 func new_run_seed() -> int:
 	var rng := RandomNumberGenerator.new()
@@ -1634,7 +1655,6 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}, shared: Dictionary = {
 		lab.settings.practice = false
 		lab.settings.equipment = "deck"
 		lab.career = CareerProfile.fresh()
-		lab.save_store = null
 	if content.id in ["tutorial", "practice"]:
 		# UI-13: a practice lane. A throwaway Career and no saves, so nothing counts;
 		# the same seed every time, so the cards and the first shop never change.
@@ -1984,9 +2004,10 @@ func _show_menu(turned: bool = false) -> void:
 	else:
 		enter.text = "New Run" if saved.ok else "Start Run"
 	if saved.ok:
-		continue_button.text = "Continue Run %d\nmatch %d" % [int(saved.payload.attempt), int(saved.payload.lab.match_number)]
+		continue_button.text = "Continue Run %d\nMatch %d" % [int(saved.payload.attempt), int(saved.payload.lab.match_number)]
 	_refresh_carousel()
-	var notes: Array = [save_notice, saved.get("notice", "")].filter(func(n): return not n.is_empty())
+	if not turned: _saved_seed = _saved_attempt("seed")
+	var notes: Array = [save_notice, saved.get("notice", ""), _saved_seed.get("notice", "")].filter(func(n): return not n.is_empty())
 	notice.text = "\n".join(notes)
 	notice.visible = not notice.text.is_empty() # UI-9: no empty gap under the action
 	save_notice = ""
@@ -2007,13 +2028,39 @@ func _show_menu(turned: bool = false) -> void:
 	else:
 		Clubhouse.primary_style(continue_button if saved.ok else enter, 20 if saved.ok else 26)
 		Clubhouse.secondary_style(enter if saved.ok else continue_button)
-	for action in [continue_button, enter]:
+	_place_seed_action(turned, saved.ok, special)
+	for action in [continue_button, enter, seed_button]:
 		action.custom_minimum_size.y = 68
 	run_actions.queue_sort() # the row sets both heights again
 	if special: _reveal_mode_action.call_deferred()
 	details.add_theme_color_override("font_color", Color("9aa8a6") if details.text == "The lanes are waiting." else Color(1.0, 0.75, 0.5))
 	if not carousel.has_focus(): # turning the cards with the keys keeps them in hand
-		(continue_button if continue_button.visible else enter).grab_focus()
+		_first_action().grab_focus()
+
+## SEED-SAVE (owner, 2026-12-24: "A game crashed while I was trying a seed, and I was given
+## no opportunity to resume the game after restart. Typically there is a continue run
+## option."): with no run of the player's own saved, the seed run's Continue stands where
+## Continue Run does, beside Start Run; with one, on a row of its own below.
+var _saved_seed := {"ok": false} # read when the board opens, not at each turn of the carousel (PERF-9)
+
+func _place_seed_action(turned: bool, own_run: bool, special: bool) -> void:
+	seed_button.visible = _saved_seed.ok and not special
+	if _saved_seed.ok and not turned:
+		seed_button.text = "Continue Seed Run\n%s · Match %d" % [String(_saved_seed.payload.content_set).capitalize(), int(_saved_seed.payload.lab.match_number)]
+	var row: Node = play_box if own_run else run_actions
+	if seed_button.get_parent() != row: seed_button.reparent(row, false)
+	row.move_child(seed_button, seed_gap.get_index() + 1 if own_run else 0)
+	seed_gap.visible = own_run and seed_button.visible
+	if own_run:
+		Clubhouse.secondary_style(seed_button, 20)
+	else:
+		Clubhouse.primary_style(seed_button, 20)
+		if seed_button.visible: Clubhouse.secondary_style(enter)
+
+## The board's action to take: the run to continue, if there is one.
+func _first_action() -> Button:
+	if continue_button.visible: return continue_button
+	return seed_button if seed_button.visible and seed_button.get_parent() == run_actions else enter
 
 ## UI-75: one title card per League on the board, in its look, with its trophy and
 ## first room, and a line from its record.
