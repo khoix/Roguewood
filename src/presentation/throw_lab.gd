@@ -2794,7 +2794,7 @@ func _next_match_parts() -> Dictionary:
 func _next_match_short() -> String:
 	if not destination.is_empty(): return Tour.describe(destination)
 	if division.practice:
-		return "Next: A practice match"
+		return "Next: A Practice Match"
 	var next: Dictionary = division.upcoming()
 	var where := "Division %d " % int(next.division) if division.division_count() > 1 else ""
 	var text := "Next: %s%s · Target %d" % [where, next.match.name, int(next.match.target)]
@@ -4110,7 +4110,7 @@ func _tour_intro() -> void:
 func _world_result() -> void:
 	state = "division_over"
 	_update_status()
-	var sheet = Board.show_on(self, "Around The World", world.medal() + " · Board closed")
+	var sheet = Board.show_on(self, "Around The World", world.medal() + " · Board Closed")
 	Board.tally(sheet.rows, ["Throws","Best","Streak","Bull Tries"], [world.trace.length(),world.best,world.longest,world.closing_attempts])
 	var dial := Dial.new()
 	dial.dial_only = true

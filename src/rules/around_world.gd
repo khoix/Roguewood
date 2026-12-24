@@ -25,9 +25,9 @@ func finished() -> bool:
 	return target == 23
 
 func label() -> String:
-	if finished(): return "Board closed"
-	if target == 21: return "Outer bull"
-	if target == 22: return "Inner bull"
+	if finished(): return "Board Closed"
+	if target == 21: return "Outer Bull"
+	if target == 22: return "Inner Bull"
 	return "Target %d" % target
 
 func objective() -> String:

@@ -121,7 +121,7 @@ func _run() -> void:
 			await _both("dart")
 	await _both("finish")
 	_check(lab.world.finished() and lab.world.best==expected,"Expected throw count")
-	_check(lab.banner_words().get("subtitle") == "Board closed", "The sign follows the board to its close")
+	_check(lab.banner_words().get("subtitle") == "Board Closed", "The sign follows the board to its close")
 	# Owner, 2026-12-22 play notes: the dart stays in the bull on the finish; "Return"
 	# goes back to the menu, which then reads as a new game, with the best in a pill.
 	var finish_dial = lab.get_node("EndlessBoard").find_children("*", "Control", true, false).filter(func(c): return c.get_script() == lab.world_board.get_script())
