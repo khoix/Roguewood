@@ -18,6 +18,7 @@ var frame := 0
 var cycled := false
 var reshuffles := 0
 var tactical_rolls: Array = []
+var returned: Array = [] # W21-9 (E18-C50): ball cards back in the hand after a strike; they stay for the next frame
 var rng_seed := 0
 var _rng := RandomNumberGenerator.new()
 
@@ -46,7 +47,7 @@ func sync(uid_items: Dictionary) -> void:
 	for uid in cards.keys():
 		if not uid_items.has(uid):
 			cards.erase(uid)
-			for pile in [draw_pile, hand, discard, exhausted]:
+			for pile in [draw_pile, hand, discard, exhausted, returned]:
 				pile.erase(uid)
 	for uid in uid_items:
 		cards[uid] = uid_items[uid]
@@ -67,12 +68,14 @@ func start_match() -> void:
 	_shuffle(draw_pile)
 	hand = []
 	discard = []
+	returned = []
 	frame = 0
 	cycled = false
 	tactical_rolls = []
 
 ## Frame start: keep at most one card from the previous hand, discard the rest,
-## then draw up to the hand size. The first frame of a match just draws.
+## then draw up to the hand size. The first frame of a match just draws. A card returned to
+## the hand (recall) stays as well as the kept one.
 func start_frame(retain: String = "") -> Array[String]:
 	var errors: Array[String] = []
 	if frame > 0 and not retain.is_empty() and retain not in hand:
@@ -80,9 +83,10 @@ func start_frame(retain: String = "") -> Array[String]:
 		return errors
 	if frame > 0:
 		for uid in hand.duplicate():
-			if uid != retain:
+			if uid != retain and uid not in returned:
 				hand.erase(uid)
 				discard.append(uid)
+	returned = []
 	while hand.size() < HAND_SIZE and _draw_one():
 		pass
 	frame += 1
@@ -141,6 +145,16 @@ func play(uid: String, roll_index: int) -> Array[String]:
 			errors.append("card cannot be played: " + cards[uid])
 	return errors
 
+## W21-9 (E18-C50, the Homing Ball): a thrown ball card comes back from the discard pile to
+## the hand and stays for the next frame of the match. False when it is not there.
+func recall(uid: String) -> bool:
+	if uid not in discard or kind(cards.get(uid, "")) != "ball":
+		return false
+	discard.erase(uid)
+	hand.append(uid)
+	returned.append(uid)
+	return true
+
 func can_cycle() -> bool:
 	return not cycled and not hand.is_empty()
 
@@ -169,7 +183,8 @@ func counts() -> Dictionary:
 func to_dict() -> Dictionary:
 	return {"schema_version": SCHEMA_VERSION, "model": MODEL, "cards": cards.duplicate(), "draw_pile": draw_pile.duplicate(),
 		"hand": hand.duplicate(), "discard": discard.duplicate(), "exhausted": exhausted.duplicate(), "frame": frame,
-		"cycled": cycled, "reshuffles": reshuffles, "tactical_rolls": tactical_rolls.duplicate(), "seed": str(rng_seed), "rng_state": str(_rng.state)}
+		"cycled": cycled, "reshuffles": reshuffles, "tactical_rolls": tactical_rolls.duplicate(), "seed": str(rng_seed), "rng_state": str(_rng.state)} \
+		.merged({"returned": returned.duplicate()} if not returned.is_empty() else {})
 
 static func from_dict(data: Dictionary) -> RefCounted:
 	var deck = load("res://src/rules/card_deck.gd").new()
@@ -180,6 +195,7 @@ static func from_dict(data: Dictionary) -> RefCounted:
 	deck.cycled = bool(data.cycled)
 	deck.reshuffles = int(data.reshuffles)
 	deck.tactical_rolls = data.tactical_rolls.map(func(r): return int(r))
+	deck.returned = data.get("returned", []).duplicate()
 	deck.rng_seed = int(data.seed)
 	deck._rng.seed = deck.rng_seed
 	deck._rng.state = int(data.rng_state)

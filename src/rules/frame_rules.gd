@@ -240,14 +240,36 @@ extends RefCounted
 ## - vines: roll `vined` (pins the tie to a falling pin pulled down), each named by an event
 ##   of phase "linked", as a rivet's pins are; never the ball's own (`direct`).
 ##
+## W21-9 (E18-C50, Nature's item rules; docs/handoffs/E18-C50.md) adds, all optional:
+## - seasons (src/rules/seasons.gd): context `season` and condition `season` (a list of them;
+##   the frame's is one). A pin with its own `season` (Evergreen) is judged in that one;
+## - counts an owner keeps: per `years` (a roll's `years`, the thrown card's in the deck), per
+##   `rooted` (a pin's: the frames in a row it has stood on its spot), per `spot` (a pin's
+##   rack spot, 1..10), condition `growth_min` (the owner's growth is at least n), condition
+##   `nth_fall` (a pin's fallen effects: this is its nth, 2nth… fall, the falls before the
+##   frame being its growth);
+## - `per_step` on a ×Mult: with a `per` count, the multiplier is 1 + per_step × count;
+## - condition `chance` (a pin's fallen effects, a whole percent): this fall's draw is under
+##   it. The draws are facts, not rolled here: pin `luck` holds one (0..99) for each fall, and
+##   a fall without one never pays;
+## - per `toppled_rising`: 1 + 2 + … + n for the n pins that fell but not to the ball itself
+##   (Food Chain: each pays more than the last);
+## - op `bank_share` (a Charm's charm effect, a whole percent 1..100): that share of context
+##   `harvest` (what the run's last Autumn frame banked), rounded down, joins what the frame
+##   banks; one event of phase "share", after the bank and before a floor;
+## - pin `also` (Graft): pin items the pin counts as besides its own, for `fallen` and
+##   `standing` counts of an item, `materials` and the first or last pin down. It is one pin
+##   in every other count.
+##
 ## E18-C20 adds context `pin_value_scale` (Dull Pins, 0 < scale <= 1): every Value a
 ## pin adds (its own effects, its modification's, and copies or retriggers of them)
 ## is scaled and rounded down per effect; the event keeps the full amount as
 ## `dulled_from`. Charm and ball Value and every Mult are unchanged.
+const Seasons = preload("res://src/rules/seasons.gd")
 const SCOPES = ["roll", "frame", "match", "run"]
 const OPS = ["add_value", "add_mult", "multiply_mult", "payout", "grow_value"]
 const V2_OPS = ["retrigger", "transform", "lose_mult", "lose_value", "copy_right", "copy_neighbour", "copy_left", "retrigger_bonus", "copy_previous",
-	"toppled_value", "crack", "charge", "bank_floor"]
+	"toppled_value", "crack", "charge", "bank_floor", "bank_share"]
 ## E18-C35: what a retrigger repeats, by its owner's trigger (the first is the default).
 ## A roll's: the first pin it knocked down directly, the last pin it knocked down, each
 ## pin it knocked down directly, or roll 1's pins in knockdown order (`limit` caps the
@@ -255,7 +277,7 @@ const V2_OPS = ["retrigger", "transform", "lose_mult", "lose_value", "copy_right
 ## first or last pin down.
 const RETRIGGER_TARGETS := {"ball": ["first_direct", "last_fallen", "direct", "first_roll"], "fallen": ["next_fallen"], "charm": ["first_fallen", "last_fallen"]}
 ## Ops a resolver applies itself rather than as score steps.
-const STRUCTURAL := ["retrigger", "copy_right", "copy_left", "copy_neighbour", "retrigger_bonus", "copy_previous", "toppled_value", "bank_floor"]
+const STRUCTURAL := ["retrigger", "copy_right", "copy_left", "copy_neighbour", "retrigger_bonus", "copy_previous", "toppled_value", "bank_floor", "bank_share"]
 const GRADES = {"miss": 0, "clean": 0, "sweet": 1, "perfect": 2} # Mult a frame's best release adds
 ## BAL-1 (owner, 2026-11-20): "It seems odd to credit the player with a clean throw,
 ## but give them nothing for it." A release inside the ring (clean or better) adds a
@@ -269,7 +291,7 @@ const RUST := "boss_rule.rust" # per `mended` (E18-C28)
 const CONDITIONS := ["category", "match_frame", "standing_count", "curved", "all_house", "streak_min", "leave_min", "behind", "last_fallen",
 	"rebounded", "felled_curved", "first_hit", "left_side", "lane", "accurate", "all_neighbours_fallen", "linked_fallen", "rule", "unmodified", "modified_min",
 	"first_fallen", "at", "slot", "felled_roll", "all_direct", "felled_direct", "overheat", "prev_bank_min", "prev_bank_under", "match_kind",
-	"felled_blast", "heavy_ball", "heavy_pin", "gutter", "honeyed", "regrown"]
+	"felled_blast", "heavy_ball", "heavy_pin", "gutter", "honeyed", "regrown", "season", "growth_min", "nth_fall", "chance"]
 ## E18-C42: the kinds of match a frame can be played in (DivisionRun's, and Practice).
 const MATCH_KINDS := ["opener", "feature", "boss", "practice", "checkpoint"]
 const COURT_ORDER := "boss_rule.court_order"
@@ -281,8 +303,8 @@ const FADING_SCALE := 0.5 # Fading: a first-roll pin's Value
 const BLAST_DOORS := "boss_rule.blast_doors"
 const LANE_ALIASES := {"lane.house": "lane_condition.house_oil", "lane.dry": "lane_condition.dry_backend"}
 const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified", "materials", "mended", "sold", "money", "rows_cleared", "second_roll", "granted_retriggers",
-	"direct", "charge", "heat", "bank_streak", "blasted", "blasts", "mass_above", "mass_below", "heavy_pins", "light_pins", "heavy_direct", "powder", "honeyed", "regrown"]
-const PIN_ONLY_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
+	"direct", "charge", "heat", "bank_streak", "blasted", "blasts", "mass_above", "mass_below", "heavy_pins", "light_pins", "heavy_direct", "powder", "honeyed", "regrown", "years", "rooted", "spot", "toppled_rising"]
+const PIN_ONLY_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours", "rooted", "spot"]
 ## Each rack spot's neighbours: the spots one pin-spacing apart (E18-C21; the same
 ## adjacency as Nudge, checked against the lane's geometry in rules_test).
 const NEIGHBOURS := {1: [2, 3], 2: [1, 3, 4, 5], 3: [1, 2, 5, 6], 4: [2, 5, 7, 8], 5: [2, 3, 4, 6, 8, 9],
@@ -298,7 +320,8 @@ const HONEY_MAX := 1000
 ## W20-10 (E18-C47): the most a run's blast store holds (Powder Room's +10 Mult).
 const POWDER_MAX := 10
 ## E18-C42: each new op's owner (in a frame), trigger and whole amount range.
-const SHAPED := {"toppled_value": ["ball.", "ball", 0, 99], "crack": ["pin.", "fallen", 1, 100], "charge": ["pin.", "standing", 1, 1000000], "bank_floor": ["charm.", "charm", 1, 100]}
+const SHAPED := {"toppled_value": ["ball.", "ball", 0, 99], "crack": ["pin.", "fallen", 1, 100], "charge": ["pin.", "standing", 1, 1000000], "bank_floor": ["charm.", "charm", 1, 100],
+	"bank_share": ["charm.", "charm", 1, 100]}
 
 ## W19-12b: the balance simulations value every shop offer by building and resolving
 ## frames from the same synthetic reports their played frames check. While `trusted`,
@@ -350,7 +373,9 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		"modified": {}, "unscaled": {}, "rival_rules": context.get("rival_rules", []).duplicate(), "sold": int(context.get("sold_count", 0)), "money": int(context.get("money", 0)), "decree": int(context.get("decree", 0)), "keg": int(context.get("keg", 0)),
 		"first_fallen": first_fallen, "first_item": "", "charm_count": frame.charms.size(), "added": {},
 		"up": up, "again": again, "now": {}, "second": {"blocked": {}, "toppled": {}, "direct": {}, "blasted": {}}, "regrown": {}, "honey": {}, "last_second": false,
-		"faded": {}, "frozen": bool(context.get("charm_freeze", false)), "powder_before": int(context.get("powder", 0))}
+		"faded": {}, "frozen": bool(context.get("charm_freeze", false)), "powder_before": int(context.get("powder", 0)),
+		"season": String(context.get("season", "")), "seasons": {}, "luck": {}, "harvest": int(context.get("harvest", 0)),
+		"also_fallen": {}, "also_standing": {}, "last_also": [], "first_also": [], "toppled_falls": 0}
 	for roll in rolls: # W21-2: the pins that grew back, and whether the last pin down was one of them
 		for position in roll.get("regrown", []):
 			facts.regrown[int(position)] = true
@@ -359,6 +384,10 @@ static func resolve(frame: Dictionary) -> Dictionary:
 	for pin in pins:
 		if pin.has("honey"):
 			facts.honey[int(pin.position)] = int(pin.honey)
+		if pin.has("season"): # E18-C50: Evergreen's
+			facts.seasons[int(pin.position)] = String(pin.season)
+		if pin.has("luck"):
+			facts.luck[int(pin.position)] = pin.luck
 	if bool(context.get("fading", false)): # E18-C34: the pins roll 1 knocked down
 		for position in rolls[0].fallen_positions:
 			facts.faded["pin:%d" % int(position)] = true
@@ -390,6 +419,10 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		if not facts.direct.has(position) or (again.has(position) and not facts.second.direct.has(position)):
 			facts.all_direct = false
 	facts["directs"] = facts.direct.size() + facts.second.direct.size()
+	for roll in rolls: # E18-C50: the pins that fell, but not to the ball itself
+		if roll.has("direct"):
+			facts.rolls[int(roll.roll_index)]["toppled"] = roll.fallen_positions.size() - roll.direct.size()
+			facts.toppled_falls += roll.fallen_positions.size() - roll.direct.size()
 	# W20-6 (E18-C43): mass and blasts. A pin's mass against Wood's; the pins blasts felled.
 	facts["pin_mass"] = {}
 	for pin in pins:
@@ -431,10 +464,17 @@ static func resolve(frame: Dictionary) -> Dictionary:
 			facts.fallen[pin.item_id] = int(facts.fallen.get(pin.item_id, 0)) + falls
 		if up.has(int(pin.position)): # W21-2: a regrown pin left standing fell once and stands
 			facts.standing[pin.item_id] = int(facts.standing.get(pin.item_id, 0)) + 1
+		for other in pin.get("also", []): # E18-C50: a grafted pin counts as its neighbour's kind too
+			if falls > 0:
+				facts.also_fallen[other] = int(facts.also_fallen.get(other, 0)) + falls
+			if up.has(int(pin.position)):
+				facts.also_standing[other] = int(facts.also_standing.get(other, 0)) + 1
 		if int(pin.position) == last_fallen:
 			facts.last_item = pin.item_id
+			facts.last_also = pin.get("also", [])
 		if int(pin.position) == first_fallen:
 			facts.first_item = pin.item_id
+			facts.first_also = pin.get("also", [])
 		if bool(pin.get("modified", false)):
 			facts.modified[int(pin.position)] = true
 		if bool(pin.get("unscaled", false)):
@@ -516,6 +556,10 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		return {"ok": false, "errors": ["score exceeds exact supported numeric range"]}
 	var score: int = floori(total)
 	state.events.append({"phase": "bank", "score": score, "pin_value": state.value, "mult": state.mult})
+	var share := _bank_share(state, frame.charms, score) # E18-C50: a share of the Autumn frame's points
+	score += share
+	if score > MAX_SAFE_SCORE:
+		return {"ok": false, "errors": ["score exceeds exact supported numeric range"]}
 	var floored := false
 	if match_target > 0 and not bool(context.get("floor_used", false)): # E18-C42: a bank floor, once a match
 		var floor_at := _bank_floor(frame.charms, facts)
@@ -547,6 +591,8 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		out.facts["prev_bank"] = int(facts.match_banks[-1])
 	if floored:
 		out["floored"] = true
+	if share > 0:
+		out["share"] = share
 	return out
 
 ## W21-2 (E18-C48): the rack spots standing after a frame's rolls, as a set: a pin that
@@ -641,6 +687,35 @@ static func _bank_floor(charms: Array, facts: Dictionary) -> Dictionary:
 						best["copy_of"] = owners[k].item_id
 						best["copy_slot"] = copy_target(charms, i) + 1
 	return best
+
+## E18-C50 (Winter Store): what the Charms' `bank_share`s add to a frame that banked `score`,
+## each Charm in slot order, a copy Charm with what it copies, one that does nothing with
+## nothing. Each writes its event.
+static func _bank_share(state: Dictionary, charms: Array, score: int) -> int:
+	var added := 0
+	for i in charms.size():
+		if _off(charms, i, state.facts):
+			continue
+		var owners := [charms[i]]
+		if is_copy(charms[i]) and copy_target(charms, i) >= 0:
+			owners.append(charms[copy_target(charms, i)])
+		for k in owners.size():
+			var charm := _at_slot(owners[k], i)
+			for index in charm.effects.size():
+				var effect: Dictionary = charm.effects[index]
+				if effect.op != "bank_share" or effect.trigger != "charm" or not _holds(effect, state.facts, charm):
+					continue
+				var amount := int(state.facts.harvest) * int(effect.amount) / 100
+				if amount <= 0:
+					continue
+				var event := {"phase": "share", "source": "charm:%d" % (i + 1), "effect_index": index, "percent": int(effect.amount), "harvest": int(state.facts.harvest),
+					"amount": amount, "from": score + added, "score": score + added + amount, "pin_value": state.value, "mult": state.mult}
+				if k > 0:
+					event["copy_of"] = owners[k].item_id
+					event["copy_slot"] = copy_target(charms, i) + 1
+				state.events.append(event)
+				added += amount
+	return added
 
 ## Every repeat this frame grants, by the pin repeated: [cause, effect index] each,
 ## in owner order (rolls, pins, Charms). E18-C35: a retrigger's `target` (see
@@ -883,12 +958,12 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 			"last_fallen":
 				# E18-C35: a rack spot too (1: the head pin fell last).
 				var last: int = facts.last_fallen
-				var ended: bool = (last == int(wanted)) if not wanted is String else (int(owner.get("position", 0)) == last and _that_fall(effect, facts, last, bool(facts.last_second)) if wanted == "self" else facts.last_item == wanted)
+				var ended: bool = (last == int(wanted)) if not wanted is String else (int(owner.get("position", 0)) == last and _that_fall(effect, facts, last, bool(facts.last_second)) if wanted == "self" else facts.last_item == wanted or wanted in facts.last_also)
 				if last == 0 or not ended: return false
 			"first_fallen":
 				# DC-R1: a rack spot (1 = the head pin) as well as "self" or a pin item id.
 				var first: int = facts.first_fallen
-				var led: bool = (first == int(wanted)) if not wanted is String else (int(owner.get("position", 0)) == first and _that_fall(effect, facts, first, false) if wanted == "self" else facts.first_item == wanted)
+				var led: bool = (first == int(wanted)) if not wanted is String else (int(owner.get("position", 0)) == first and _that_fall(effect, facts, first, false) if wanted == "self" else facts.first_item == wanted or wanted in facts.first_also)
 				if first == 0 or not led: return false
 			"at":
 				if int(owner.get("position", 0)) not in wanted.map(func(p): return int(p)): return false
@@ -949,6 +1024,16 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 				if owner.has("position"):
 					back = facts.now.has(int(owner.position)) if effect.get("trigger") == "fallen" else facts.regrown.has(int(owner.position))
 				if back != bool(wanted): return false
+			"season": # E18-C50: the frame's, or an evergreen pin's own
+				if String(facts.seasons.get(int(owner.get("position", 0)), facts.season)) not in wanted: return false
+			"growth_min":
+				if int(owner.get("growth", 0)) < int(wanted): return false
+			"nth_fall": # E18-C50: a pin's growth counts its falls before this frame
+				if (int(owner.get("growth", 0)) + (2 if facts.now.has(int(owner.get("position", 0))) else 1)) % int(wanted) != 0: return false
+			"chance": # E18-C50: this fall's own draw
+				var draws: Array = facts.luck.get(int(owner.get("position", 0)), [])
+				var nth := 1 if facts.now.has(int(owner.get("position", 0))) else 0
+				if nth >= draws.size() or int(draws[nth]) >= int(wanted): return false
 			"felled_curved", "first_hit":
 				# A pin's own facts: the roll that knocked the owner down.
 				var by: Dictionary = facts.rolls.get(int(facts.fallen_at.get(int(owner.get("position", 0)), 0)), {})
@@ -979,7 +1064,16 @@ static func _count(per: String, owner: Dictionary, facts: Dictionary) -> int:
 		"modified":
 			return facts.modified.size()
 		"materials": # E18-C28
-			return facts.fallen.size()
+			return facts.fallen.size() + facts.also_fallen.keys().filter(func(id): return not facts.fallen.has(id)).size() # E18-C50: a graft's too
+		"years": # E18-C50: the thrown card's in the deck
+			return int(owner.get("years", 0))
+		"rooted":
+			return int(owner.get("rooted", 0))
+		"spot":
+			return int(owner.get("position", 0))
+		"toppled_rising":
+			var n := int(facts.rolls.get(int(owner.roll_index), {}).get("toppled", 0)) if owner.has("roll_index") else int(facts.toppled_falls)
+			return n * (n + 1) / 2
 		"mended":
 			return facts.modified.size() if RUST in facts.rival_rules else 0
 		"sold":
@@ -1048,7 +1142,7 @@ static func _count(per: String, owner: Dictionary, facts: Dictionary) -> int:
 		"fallen", "standing":
 			var bucket: Dictionary = facts[kind]
 			if not item_id.is_empty():
-				return int(bucket.get(item_id, 0))
+				return int(bucket.get(item_id, 0)) + int(facts["also_" + kind].get(item_id, 0))
 			var n := 0
 			for id in bucket:
 				n += int(bucket[id])
@@ -1083,6 +1177,9 @@ static func _apply_effects(state: Dictionary, owner: Dictionary, trigger: String
 			if count <= 0:
 				continue
 			event.amount = amount * count
+			if op == "multiply_mult": # E18-C50: ×1 and per_step more for each
+				event.amount = roundf((amount + float(effect.per_step) * count) * 1000.0) / 1000.0
+				event["per_step"] = float(effect.per_step)
 			event["per"] = effect.per
 			event["count"] = count
 			event["base"] = amount
@@ -1100,6 +1197,8 @@ static func _apply_effects(state: Dictionary, owner: Dictionary, trigger: String
 			_block(event, state.facts, source)
 		if effect.has("condition"):
 			event["condition"] = effect.condition.duplicate(true)
+			if effect.condition.has("season") and owner.has("season"): # E18-C50: judged in its own season
+				event["evergreen"] = true
 		if trigger == "fallen" and not state.facts.now.is_empty() and state.facts.now.has(int(owner.get("position", 0))): # W21-2: a regrown pin's second fall
 			event["regrown"] = true
 		if effect.has("into"):
@@ -1146,7 +1245,11 @@ static func validate(frame: Dictionary) -> Array[String]:
 			errors.append("frame.context must be an object")
 		else:
 			_unknown_keys(context, ["match_frame", "strike_streak", "match_score", "match_target", "lane_condition", "pin_value_scale", "rival_rules", "sold_count", "money",
-				"decree", "single_roll", "first_pin_required", "mult_cap", "silence", "charm_freeze", "fading", "direct_only", "match_banks", "match_kind", "floor_used", "keg", "powder"], errors)
+				"decree", "single_roll", "first_pin_required", "mult_cap", "silence", "charm_freeze", "fading", "direct_only", "match_banks", "match_kind", "floor_used", "keg", "powder", "season", "harvest"], errors)
+			if context.has("season") and not context.season in Seasons.ORDER: # E18-C50
+				errors.append("context.season is spring, summer, autumn or winter")
+			if context.has("harvest") and not _integer_between(context.harvest, 0, 1000000000000):
+				errors.append("context.harvest is what the last Autumn frame banked")
 			for key in ["single_roll", "first_pin_required", "silence", "charm_freeze", "fading", "direct_only", "floor_used"]:
 				if context.has(key) and typeof(context[key]) != TYPE_BOOL:
 					errors.append("context.%s must be a boolean" % key)
@@ -1194,7 +1297,15 @@ static func validate(frame: Dictionary) -> Array[String]:
 		if not pin is Dictionary:
 			errors.append("pin must be an object")
 			continue
-		_unknown_keys(pin, ["position", "item_id", "effects", "retriggers"] + (["growth", "modified", "unscaled", "charge", "mass", "honey"] if v2 else []), errors)
+		_unknown_keys(pin, ["position", "item_id", "effects", "retriggers"] + (["growth", "modified", "unscaled", "charge", "mass", "honey", "season", "luck", "rooted", "also"] if v2 else []), errors)
+		if pin.has("season") and not pin.season in Seasons.ORDER: # E18-C50
+			errors.append("pin season is spring, summer, autumn or winter")
+		if pin.has("luck") and (not pin.luck is Array or pin.luck.size() > 2 or not pin.luck.all(func(d): return _integer_between(d, 0, 99))):
+			errors.append("pin luck holds a draw, 0..99, for each fall")
+		if not _integer_between(pin.get("rooted", 0), 0, 1000000):
+			errors.append("pin rooted must be a whole count of frames")
+		if pin.has("also") and (not pin.also is Array or not pin.also.all(func(id): return _valid_id(id, "pin.") and id != pin.get("item_id"))):
+			errors.append("pin also lists other pin items it counts as")
 		if pin.has("mass") and not (_number(pin.mass) and float(pin.mass) >= 0.1 and float(pin.mass) <= 10.0): # W20-6
 			errors.append("pin mass must be a number 0.1..10")
 		if not _integer_between(pin.get("honey", 0), 0, HONEY_MAX): # W21-2: what the pin's honey pays
@@ -1225,7 +1336,9 @@ static func validate(frame: Dictionary) -> Array[String]:
 			errors.append("roll must be an object")
 			continue
 		_unknown_keys(roll, ["roll_index", "ball_id", "fallen_positions", "accuracy", "effects"] + (["first_direct", "curved", "last_fallen", "first_fallen", "rebounded", "left_side", "growth", "modified", "order", "direct",
-			"heat", "overheat", "riveted", "mass", "blasted", "blasts", "gutter", "regrown", "vined"] if v2 else []), errors)
+			"heat", "overheat", "riveted", "mass", "blasted", "blasts", "gutter", "regrown", "vined", "years"] if v2 else []), errors)
+		if not _integer_between(roll.get("years", 0), 0, 100000): # E18-C50: the thrown card's in the deck
+			errors.append("roll years must be a whole count")
 		# W20-6 (E18-C43): the thrown ball's mass, the pins blasts felled and how many blasts.
 		if roll.has("mass") and not (_number(roll.mass) and float(roll.mass) >= 0.1 and float(roll.mass) <= 10.0):
 			errors.append("roll mass must be a number 0.1..10")
@@ -1312,7 +1425,7 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 		if not effect is Dictionary:
 			errors.append("effect must be an object")
 			continue
-		_unknown_keys(effect, ["op", "amount", "trigger", "scope"] + (["condition", "per", "per_every", "per_max"] if v2 else []) + (["into"] if v2 and effect.get("op") == "transform" else [])
+		_unknown_keys(effect, ["op", "amount", "trigger", "scope"] + (["condition", "per", "per_every", "per_max", "per_step"] if v2 else []) + (["into"] if v2 and effect.get("op") == "transform" else [])
 			+ (["target", "limit"] if v2 and effect.get("op") == "retrigger" else []), errors)
 		if effect.get("op") == "transform" and (effect.get("trigger") != "fallen" or not _integer_between(effect.get("amount"), 1, 100) or not _valid_id(effect.get("into"), "pin.") or effect.has("per")):
 			errors.append("transform is a fallen pin's 1..100 percent chance to become another pin (into), unscaled")
@@ -1379,6 +1492,15 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 						"felled_blast", "heavy_ball", "heavy_pin", "gutter", "honeyed", "regrown"]:
 					if c.has(key) and typeof(c[key]) != TYPE_BOOL:
 						errors.append("condition.%s must be a boolean" % key)
+				# E18-C50: seasons, an owner's own counts and a fall's draw.
+				if c.has("season") and (not c.season is Array or c.season.is_empty() or not c.season.all(func(k): return k in Seasons.ORDER)):
+					errors.append("condition.season lists seasons")
+				if c.has("growth_min") and not _integer_between(c.growth_min, 1, 1000):
+					errors.append("condition.growth_min is a whole count of at least 1")
+				if c.has("nth_fall") and (not _integer_between(c.nth_fall, 2, 10) or prefix != "pin." or effect.get("trigger") != "fallen"):
+					errors.append("condition.nth_fall is 2..10, on a pin's fallen effects")
+				if c.has("chance") and (not _integer_between(c.chance, 1, 99) or prefix != "pin." or effect.get("trigger") != "fallen"):
+					errors.append("condition.chance is a percent 1..99, on a pin's fallen effects")
 				for key in ["felled_curved", "first_hit"]:
 					if c.has(key) and (prefix != "pin." or effect.get("trigger") != "fallen"):
 						errors.append("condition.%s belongs to a pin's fallen effects" % key)
@@ -1391,21 +1513,25 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 		for key in ["per_every", "per_max"]:
 			if effect.has(key) and (not effect.has("per") or not _integer_between(effect[key], 1, 100)):
 				errors.append("%s is a whole 1..100 that shapes a per count" % key)
+		if effect.has("per_step") and (effect.get("op") != "multiply_mult" or not effect.has("per") or effect.get("amount") != 1 or not _number(effect.per_step) or effect.per_step <= 0 or effect.per_step > 10):
+			errors.append("per_step is what each count adds to a ×1 Mult") # E18-C50
 		if effect.has("per"):
 			var per: Variant = effect.per
 			var kind: String = String(per).get_slice(":", 0) if per is String else ""
 			if kind not in PER_KINDS or not _valid_per(String(per)):
 				errors.append("unsupported per count")
-			elif effect.get("op") == "multiply_mult" or (effect.get("op") == "payout" and not effect.has("per_max")):
+			elif (effect.get("op") == "multiply_mult" and not effect.has("per_step")) or (effect.get("op") == "payout" and not effect.has("per_max")):
 				errors.append("only additions, Mult losses, growth and capped payouts scale per count") # W20-6: a Mult loss per count (Dead Weight)
 			elif kind in PIN_ONLY_PER and prefix != "pin.":
-				errors.append("neighbour counts belong to a pin's effects")
+				errors.append("neighbour, rooted and spot counts belong to a pin's effects")
 			elif kind == "fallen_roll" and prefix != "ball.":
 				errors.append("fallen_roll counts a roll's own pins")
 			elif kind == "charge" and prefix != "pin.": # E18-C42
 				errors.append("charge counts a pin's own store")
 			elif kind == "heat" and prefix != "ball.":
 				errors.append("heat counts a roll's own rolls in a row")
+			elif kind == "years" and prefix != "ball.": # E18-C50
+				errors.append("years counts the thrown card's own")
 		if not effect.get("scope") in SCOPES:
 			errors.append("unsupported effect scope")
 		if not effect.get("trigger") in triggers:

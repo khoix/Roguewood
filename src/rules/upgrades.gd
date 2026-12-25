@@ -33,6 +33,9 @@ extends RefCounted
 ##                    category, a rarity up (Shop.smelt; two into one until W20-14).
 ##   cast (Pattern Shop): once each visit, another copy of an owned item, not offered,
 ##                    for $1 less than its price (Shop.cast; +$2 until W20-14).
+## W21-9 (Nature, E18-C50; its card comes with W21-13):
+##   keep_offer (Greenhouse): one offer can be kept for the next visit, in its own slot and
+##                    through rerolls, $1 cheaper for each visit it waits (Shop.keep).
 const Economy = preload("res://src/rules/economy.gd")
 const KINDS := {"shop_upgrade.punch_card": "free_reroll", "shop_upgrade.pin_caddy": "reserve_slot", "shop_upgrade.clearance_tag": "discount",
 	"shop_upgrade.savings_book": "interest_cap", "shop_upgrade.extra_shelf": "extra_offer", "shop_upgrade.spotlight_sign": "rarity_shift",
@@ -40,7 +43,9 @@ const KINDS := {"shop_upgrade.punch_card": "free_reroll", "shop_upgrade.pin_cadd
 	"shop_upgrade.repair_bench": "mend_spot", "shop_upgrade.scrap_stall": "sell_mods",
 	"shop_upgrade.royal_warrant": "positional_offer", "shop_upgrade.treasury": "rack_savings", # E18-C32
 	"shop_upgrade.clairvoyance": "reroll_vision", "shop_upgrade.wake_the_dead": "sold_return", # W19-9a
-	"shop_upgrade.smelter": "smelt", "shop_upgrade.pattern_shop": "cast"} # W20-9
+	"shop_upgrade.smelter": "smelt", "shop_upgrade.pattern_shop": "cast", # W20-9
+	"shop_upgrade.greenhouse": "keep_offer"} # E18-C50
+const KEPT_DISCOUNT := 1 # E18-C50: what a kept offer drops by each visit it waits
 const CAST_DISCOUNT := 1 # W20-14 (G17): the Pattern Shop's copy costs this much under its price
 const POSITIONAL := "positional"
 const RACK_SAVINGS := 3
@@ -72,6 +77,7 @@ static func describe(item_id: String) -> String:
 		"reroll_vision": return "See the first reroll's offers before you pay · Kept"
 		"sold_return": return "+1 Offer: An item you sold, at half price · Kept"
 		"smelt": return "Once a visit: Melt an item into a random rarer one · Kept"
+		"keep_offer": return "Keep one offer for the next visit: $%d cheaper each visit it waits · Kept" % KEPT_DISCOUNT
 		"cast": return "Once a visit: Copy an item you own for $%d less · Kept" % CAST_DISCOUNT
 	return ""
 

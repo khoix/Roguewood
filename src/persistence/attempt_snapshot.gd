@@ -51,6 +51,10 @@ static func build(parts: Dictionary, content: Dictionary, content_set: String = 
 	# a Quick Fix lifting Rust for the rest of the match. Optional, like frame_actions.
 	if not parts.lab.get("frame_growth", {}).is_empty():
 		lab["frame_growth"] = parts.lab.frame_growth.duplicate(true)
+	# E18-C50: the ball card each roll was thrown with, and the frame's luck so far.
+	for key in ["frame_cards", "frame_luck"]:
+		if not parts.lab.get(key, {}).is_empty():
+			lab[key] = parts.lab[key].duplicate(true)
 	if bool(parts.lab.get("match_mended", false)):
 		lab["match_mended"] = true
 	if bool(parts.lab.get("match_quenched", false)): # W20-9: a Quench this match. Optional, like match_mended.
@@ -177,12 +181,21 @@ static func normalized_lab(lab: Dictionary) -> Dictionary:
 	for roll in out.get("frame_growth", {}):
 		growth[int(roll)] = int(out.frame_growth[roll])
 	out["frame_growth"] = growth
+	var cards := {} # E18-C50
+	for roll in out.get("frame_cards", {}):
+		cards[int(roll)] = String(out.frame_cards[roll])
+	out["frame_cards"] = cards
+	var luck := {}
+	for spot in out.get("frame_luck", {}):
+		luck[int(spot)] = out.frame_luck[spot].map(func(d): return int(d))
+	out["frame_luck"] = luck
 	var leave: Dictionary = out.get("frame_leave", {}) # W21-2
-	if leave.has("honey"):
-		var honey := {}
-		for spot in leave.honey:
-			honey[int(spot)] = int(leave.honey[spot])
-		leave.honey = honey
+	for key in ["honey", "kept"]: # E18-C50: and the honey the frame began with
+		if leave.has(key):
+			var honey := {}
+			for spot in leave[key]:
+				honey[int(spot)] = int(leave[key][spot])
+			leave[key] = honey
 	if leave.has("regrown"):
 		leave.regrown = leave.regrown.map(func(p): return int(p))
 	if leave.has("drawn"): # E18-C49: those Overgrowth grew

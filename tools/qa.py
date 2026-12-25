@@ -273,6 +273,9 @@ CONTENT["J03C48"] = "foundry_c41"
 # E18-C49 (W21-8): Nature's rules and lanes on their own fixture League.
 JOURNEYS["J03C49"] = ("res://tests/nature_c49_journey.gd", "ROGUEWOOD_J03C49_OK", "artifacts/e18-c49", ("c49_thorns", "c49_wind", "c49_wind_landscape", "c49_wind_locked", "c49_migration", "c49_honeytrap", "c49_overgrowth", "c49_hibernation"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C49"] = "nature_c49"
+# E18-C50 (W21-9): seasons and the Nature items' other rules, on fixture items.
+JOURNEYS["J03C50"] = ("res://tests/nature_c50_journey.gd", "ROGUEWOOD_J03C50_OK", "artifacts/e18-c50", ("c50_spring", "c50_autumn_log", "c50_winter_log", "c50_replant", "c50_kept_honey"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C50"] = "nature_c49"
 JOURNEYS["J03C30"] = ("res://tests/royal_c30_journey.gd", "ROGUEWOOD_J03C30_OK", "artifacts/e18-c30", ("c30_lord_tally", "c30_herald", "c30_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C30"] = "royal_c29"
 JOURNEYS["J03C31"] = ("res://tests/royal_c31_journey.gd", "ROGUEWOOD_J03C31_OK", "artifacts/e18-c31", ("c31_lord_tally", "c31_herald", "c31_champion"), 900, ["--fixed-fps", "60"])

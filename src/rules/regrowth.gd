@@ -8,14 +8,22 @@ extends RefCounted
 ##   rule's honey (Honeytrap) sticks and pays nothing.
 ## - Regrowth: a pin with `regrows` that fell on roll 1 stands up again before roll 2, clean
 ##   of honey. A rule or a Charm may add some at random.
+## W21-9 (E18-C50): honey a Charm keeps from earlier frames (Queen Bee: `kept`, what the
+##   frame began with) stays under what this frame's bees add, and pays as its pin falls on
+##   either roll. Replant stands one more fallen pin back up, by the player's choice.
+const HONEY_MAX := 1000 # as FrameRules.HONEY_MAX
 
 ## loadout: the frame's, as the rules in force leave it. report: roll 1's. more: what the
-## rules and Charms add: `honey` ([Value per source]) and `regrow` (how many more fallen
-## pins grow back, drawn with `draw`(n) -> 0..n-1 from the spots in order).
-## Returns {honey: {spot: Value}, regrown: [spots], drawn: [those `regrow` added]}, each
-## only when there is any.
+## rules and Charms add: `honey` ([Value per source]), `regrow` (how many more fallen
+## pins a rule grows back, drawn with `draw`(n) -> 0..n-1 from the spots in order) and
+## `charm_regrow` (how many a Charm does, drawn after them), and `kept` {spot: Value}.
+## Returns {honey: {spot: Value}, regrown: [spots], drawn: [those `regrow` added], kept},
+## each only when there is any.
 static func between(loadout: Dictionary, item_of: Callable, report: Dictionary, more: Dictionary = {}, draw: Callable = Callable()) -> Dictionary:
 	var out := {}
+	var kept: Dictionary = more.get("kept", {})
+	if not kept.is_empty():
+		out = {"honey": kept.duplicate(), "kept": kept.duplicate()}
 	var fallen: Array = report.roll_result.fallen_positions.map(func(p): return int(p))
 	fallen.sort()
 	var left: Array = report.knockdown_log.standing.map(func(p): return int(p))
@@ -37,15 +45,37 @@ static func between(loadout: Dictionary, item_of: Callable, report: Dictionary, 
 		var value := 0
 		for amount in bees:
 			value += int(amount)
-		out["honey"] = {}
+		out.get_or_add("honey", {})
 		for position in left:
-			out.honey[position] = value
+			out.honey[position] = mini(int(kept.get(position, 0)) + value, HONEY_MAX)
 	var rest: Array = fallen.filter(func(p): return p not in back)
-	for i in mini(int(more.get("regrow", 0)), rest.size()):
+	var by_rule := mini(int(more.get("regrow", 0)), rest.size())
+	for i in mini(by_rule + int(more.get("charm_regrow", 0)), rest.size()):
 		var spot := int(rest.pop_at(int(draw.call(rest.size()))))
 		back.append(spot)
-		out["drawn"] = out.get("drawn", []) + [spot]
+		if i < by_rule:
+			out["drawn"] = out.get("drawn", []) + [spot]
 	if not back.is_empty():
 		back.sort()
 		out["regrown"] = back
+	return out
+
+## Replant (E18-C50): `leave` with the fallen pin at `position` standing again.
+static func replant(leave: Dictionary, position: int) -> Dictionary:
+	var out := leave.duplicate(true)
+	var back: Array = out.get("regrown", [])
+	if position not in back:
+		back.append(position)
+		back.sort()
+	out["regrown"] = back
+	return out
+
+## What `keepers` (the working Charms' items) do between the rolls, and to honey: how many
+## pins they grow back (`regrows`, Wildwood) and the Value kept honey gains a frame
+## (`keeps_honey`, Queen Bee; 0: honey washes off).
+static func charms(keepers: Array) -> Dictionary:
+	var out := {"regrow": 0, "keeps": 0}
+	for charm in keepers:
+		out.regrow += int(bool(charm.get("regrows", false)))
+		out.keeps += int(charm.get("keeps_honey", 0))
 	return out

@@ -6,6 +6,7 @@ const Contracts = preload("res://src/contracts/contracts.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const ItemPhysics = preload("res://src/simulation/item_physics.gd")
+const Seasons = preload("res://src/rules/seasons.gd")
 const LAB_CATALOGUE := "res://content/fixtures/lab_catalogue.json"
 
 ## The throw lab's fixed loadout: ten Wood pins, no Charms. Not a catalogue claim.
@@ -108,6 +109,12 @@ static func last_fallen(knockdown_log: Dictionary) -> int:
 ## rolls: `honey` (spot -> the Value its honey pays; 0 only sticks) and `regrown` (the
 ## spots that grew back before roll 2). Honey's Value joins its pin's effects, named Honey
 ## in the log. A pin a vine pulled down (cause "vine") is listed in its roll's `vined`.
+## W21-9 (E18-C50): the context may carry the frame's `season`, the `harvest` the run has
+## stored (Winter Store) and `luck` (spot -> a draw 0..99 for each of its falls); the
+## loadout, `pin_rooted` (spot -> frames in a row there) and `roll_years` (roll -> the
+## thrown card's years in the deck). A modification that `grafts` makes its pin count as its
+## linked neighbour's item too (`also`); one that is `evergreen` gives its pin the season its
+## effects pay the most in.
 const HONEY := "Honey"
 static func _spread(loadout: Dictionary, catalogue: Dictionary, pins: Array, owners: Dictionary, errors: Array[String]) -> void:
 	var links: Dictionary = loadout.get("pin_mod_links", {})
@@ -173,6 +180,10 @@ static func _rivet(loadout: Dictionary, catalogue: Dictionary, rolls: Array) -> 
 			last["riveted"] = last.get("riveted", []) + [other]
 			pulled = true
 
+## A value kept by rack spot or roll, whose keys a save turns into strings.
+static func _at(by: Dictionary, key: int, otherwise: Variant) -> Variant:
+	return by.get(key, by.get(str(key), otherwise))
+
 static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, extras: Dictionary = {}, context: Dictionary = {}, reference_roll: Dictionary = {}) -> Dictionary:
 	var errors: Array[String] = []
 	var honey: Dictionary = context.get("honey", {})
@@ -219,6 +230,17 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 			relays.append(position)
 		if not mod_id.is_empty():
 			pins[-1]["modified"] = true
+		# E18-C50: the frames it has stood here (Ivy), its falls' draws (Clover), its kinds (Graft).
+		var rooted := int(_at(loadout.get("pin_rooted", {}), position, 0))
+		if rooted > 0:
+			pins[-1]["rooted"] = rooted
+		var luck: Array = _at(context.get("luck", {}), position, [])
+		if not luck.is_empty():
+			pins[-1]["luck"] = luck.map(func(d): return int(d))
+		if bool(weight.get("grafts", false)):
+			var kin := String(_at(loadout.pins, int(_at(loadout.get("pin_mod_links", {}), position, 0)), ""))
+			if not kin.is_empty() and kin != pin.id:
+				pins[-1]["also"] = [kin]
 		# W20-6 (E18-C43): the pin's mass against Wood's (its material and its modification).
 		var mass := float(ItemPhysics.pin(pin, weight).mass_scale)
 		if absf(mass - 1.0) > 1e-9:
@@ -227,6 +249,11 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		if "boss_rule.dull_pins" in pin.get("resists", []):
 			pins[-1]["unscaled"] = true
 	_spread(loadout, catalogue, pins, owners, errors)
+	for pin in pins: # E18-C50: Evergreen, once every effect the pin has is on it
+		if bool(item(catalogue, String(_at(pin_mods, int(pin.position), ""))).get("evergreen", false)):
+			var own := Seasons.best(pin.effects, String(context.get("season", "")))
+			if not own.is_empty():
+				pin["season"] = own
 	var rolls: Array = []
 	if not reference_roll.is_empty(): rolls.append(reference_roll)
 	var heat := int(loadout.get("heat", 0)) # E18-C42: rolls in a row with a heat item
@@ -272,6 +299,9 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		var grown := int(roll_growth.get(int(result.roll_index), roll_growth.get(str(int(result.roll_index)), 0)))
 		if grown > 0:
 			rolls[-1]["growth"] = grown
+		var years := int(_at(loadout.get("roll_years", {}), int(result.roll_index), 0)) # E18-C50: the Heartwood Ball's
+		if years > 0:
+			rolls[-1]["years"] = years
 		for flag in ["rebounded", "left_side", "gutter"]: # W20-6: a gutter ball (the Shrapnel Coat's tradeoff)
 			if bool(report.knockdown_log.get(flag, false)):
 				rolls[-1][flag] = true
@@ -320,6 +350,10 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		frame_context["keg"] = int(context.keg)
 	if int(loadout.get("powder", 0)) > 0: # W20-10: the run's blast store (Powder Room)
 		frame_context["powder"] = int(loadout.powder)
+	if not String(context.get("season", "")).is_empty(): # E18-C50
+		frame_context["season"] = String(context.season)
+	if int(context.get("harvest", 0)) > 0:
+		frame_context["harvest"] = int(context.harvest)
 	if context.has("lane_condition"):
 		frame_context["lane_condition"] = String(context.lane_condition)
 	if context.has("pin_value_scale") and float(context.pin_value_scale) < 1.0:

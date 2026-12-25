@@ -94,6 +94,7 @@ const Streams = preload("res://src/procedural/random_streams.gd")
 const League = preload("res://src/rules/league_run.gd")
 const ItemPhysics = preload("res://src/simulation/item_physics.gd")
 const Tactics = preload("res://src/rules/tactics.gd")
+const Seasons = preload("res://src/rules/seasons.gd")
 const Regrowth = preload("res://src/rules/regrowth.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
 const LeagueTheme = preload("res://src/presentation/league_theme.gd")
@@ -226,6 +227,8 @@ var match_frame := 1
 var _equipment_model := ""
 var _kept_last_frame := ""
 var frame_mods: Dictionary = {} # roll index -> ball modification of the thrown card
+var frame_cards: Dictionary = {} # E18-C50: roll index -> the ball card thrown (its uid)
+var frame_luck: Dictionary = {} # E18-C50: rack spot -> a draw (0..99) for each of its falls this frame
 var frame_growth: Dictionary = {} # E18-C22: roll index -> the thrown card's growth
 var match_mended := false # E18-C26: a Quick Fix lifted Rust for the rest of this match
 var match_quenched := false # W20-9: a Quench stopped every crack for the rest of this match
@@ -820,7 +823,7 @@ func _next_spot_of(position: int) -> int:
 	if state != "frame_done":
 		return position
 	var by := RunInventory.RACK_SIZE - run.shifted if division.match_over() else int(RivalRules.shifts(active_rules()))
-	return (position - 1 - by + RunInventory.RACK_SIZE) % RunInventory.RACK_SIZE + 1
+	return run.spot_before(position, by) # E18-C50: and a Goose Pin's own move
 
 ## PIN-PICK: Choose on the Pins view answers the tactic's question.
 func _on_tactic_pick(tile_name: String) -> void:
@@ -886,6 +889,12 @@ func _play_tactic(fields: Dictionary) -> void:
 			var paid: Array[String] = run.pay(Tactics.BLOWDOWN_COST, "tactic", action.item_id)
 			if not paid.is_empty():
 				push_error("Blowdown not paid: " + str(paid))
+		"replant": # E18-C50
+			frame_leave = Regrowth.replant(frame_leave, int(action.position))
+			rack = LaneWorld.regrow(rack, [int(action.position)])
+		"turn_season":
+			run.turn_season()
+			action["season"] = season()
 		"move_mod":
 			var moved: Array[String] = run.refit(int(action.position), int(action.to))
 			if not moved.is_empty():
@@ -896,7 +905,7 @@ func _play_tactic(fields: Dictionary) -> void:
 	_tactic = {}
 	tactic_sheet.hide()
 	_end_pick()
-	if action.kind in ["waive_rule", "mend_match", "second_roll", "decree", "swap_charms", "keg", "quench", "brace", "blowdown"]: # the rack is unchanged
+	if action.kind in ["waive_rule", "mend_match", "second_roll", "decree", "swap_charms", "keg", "quench", "brace", "blowdown", "turn_season"]: # the rack is unchanged
 		state = "aim"
 		_checkpoint("aim")
 		_update_status()
@@ -1117,6 +1126,9 @@ static func kept_shader_count() -> int:
 ## rebuilding a lane for a state that is already saved.
 func _new_roll(save: bool = true) -> void:
 	_league_note = ""
+	if run != null and frame_reports.is_empty(): # E18-C50: a frame begins with the honey Queen Bee kept
+		var kept: Dictionary = run.kept_honey() if _nature_charms().keeps > 0 else {}
+		frame_leave = {"honey": kept, "kept": kept.duplicate()} if not kept.is_empty() else {}
 	# A player can return to the board before banking the first frame in D8.
 	if division.division_number() == Tour.UNLOCK_DIVISION and not _uncounted() and tour.is_empty():
 		var record: Dictionary = career.records.get(_league_key(), {})
@@ -1343,8 +1355,13 @@ func blast_rules() -> Dictionary:
 	if Tactics.braced(frame_actions, frame_reports.size() + 1): # W20-9: Hard Hat's roll
 		out["braced"] = true
 	var honey := RivalRules.honey(active_rules(), frame_leave.get("honey", {})) # W21-2: the pins honey holds this roll
-	if not honey.is_empty():
-		out["sticky"] = honey.keys()
+	var up: Array = rack.standing.map(func(e): return int(e.position)) # E18-C50: kept honey stays listed after its pin falls
+	var fallen := {}
+	for report in frame_reports:
+		for p in report.roll_result.fallen_positions: fallen[int(p)] = true
+	var sticky: Array = honey.keys().filter(func(p): return p in up and not fallen.has(int(p)))
+	if not sticky.is_empty():
+		out["sticky"] = sticky
 	var vines := Tactics.vines(frame_actions, frame_reports) # W21-2: the ties still holding
 	if not vines.is_empty():
 		out["vines"] = vines
@@ -1365,7 +1382,8 @@ func card_rules(thrown: Dictionary = {}) -> Dictionary:
 	var used: bool = frame_reports.any(func(r): return bool(r.knockdown_log.get("rebounded", false)))
 	var tactic_id: String = String(thrown.get("tactical", _item_of(armed_tactical) if not armed_tactical.is_empty() else ""))
 	# E18-C35: phasing can be a roll's own (Phase Coat on roll 2).
-	return ItemPhysics.roll_rules(run.item(ball_id), run.item(mod_id) if not mod_id.is_empty() else {}, used, run.item(tactic_id) if not tactic_id.is_empty() else {}, int(thrown.get("roll_index", frame_reports.size() + 1)))
+	return ItemPhysics.roll_rules(run.item(ball_id), run.item(mod_id) if not mod_id.is_empty() else {}, used, run.item(tactic_id) if not tactic_id.is_empty() else {}, int(thrown.get("roll_index", frame_reports.size() + 1)),
+		run.card_strikes(String(thrown.get("card", armed_ball)))) # E18-C50: the Acorn Ball's weight
 
 ## Strobe's narrowed ring zones (1.0 otherwise), for the ring's colour.
 func zone_scale() -> float:
@@ -1511,7 +1529,8 @@ func _resume_commit(pending: Dictionary) -> void:
 	# The same card physics as when it was thrown, from the saved input.
 	var saved: Dictionary = pending.get("input", {}).get("equipment", {})
 	_arm_lane_rules({"ball_id": String(pending.launch.get("ball_id", HOUSE)), "mod": String(saved.get("mod", "")) if saved.get("mod") != null else "",
-		"tactical": String(saved.get("tactical", "")) if saved.get("tactical") != null else "", "roll_index": int(pending.launch.get("roll_index", frame_reports.size() + 1))})
+		"tactical": String(saved.get("tactical", "")) if saved.get("tactical") != null else "", "card": String(saved.get("card", "")) if saved.get("card") != null else "",
+		"roll_index": int(pending.launch.get("roll_index", frame_reports.size() + 1))})
 	lane.wind = float(pending.get("wind", 0.0))
 	var errors := lane.commit(pending.launch)
 	if not errors.is_empty():
@@ -1536,6 +1555,8 @@ func _play_armed() -> void:
 		elif equipment.MODEL == "deck" and not run.card_mod(armed_ball).is_empty():
 			frame_mods[roll_index] = run.card_mod(armed_ball)
 			_last_input.equipment.mod = frame_mods[roll_index]
+		if errors.is_empty() and equipment.MODEL == "deck":
+			frame_cards[roll_index] = armed_ball # E18-C50
 		# E18-C22: the card's growth (modifications carried) goes with the roll.
 		if equipment.MODEL == "deck" and run.cards.has(armed_ball) and int(run.cards[armed_ball].get("growth", 0)) > 0:
 			frame_growth[roll_index] = int(run.cards[armed_ball].growth)
@@ -1573,6 +1594,8 @@ func _on_roll_finished(report: Dictionary) -> void:
 		world_hit = before if world.target > before else 0 # ASTRA-WORLD-3: the dart flies on the next aim
 	if report.has("ghost_path"): # E18-C34: the next roll's Ghost Line
 		ghost_path = report.ghost_path.duplicate()
+	if run != null: # E18-C50: the Clover Pins it felled are lucky or not from now on; saved below
+		frame_luck = run.draw_luck(report.roll_result.fallen_positions, frame_luck)
 	if Array(report.get("moss_path", [])).size() > 1: # E18-C49: moss grows on this roll's line
 		moss.append(report.moss_path.duplicate())
 	history.append(report)
@@ -1649,13 +1672,27 @@ func _advance() -> void:
 ## W21-2 (E18-C48): what grows back and what turns sticky before roll 2 (Regrowth), kept
 ## with the frame and saved with the checkpoint the new roll writes.
 func _between_rolls(report: Dictionary) -> void:
-	frame_leave = {}
 	if run == null:
+		frame_leave = {}
 		return
-	frame_leave = Regrowth.between(RivalRules.frame_loadout(active_rules(), run.loadout(), run.item), run.item, report,
-		RivalRules.between_rolls(active_rules()), run._draw_effect) # E18-C49: Overgrowth and Honeytrap
+	var more := RivalRules.between_rolls(active_rules()) # E18-C49: Overgrowth and Honeytrap
+	more["charm_regrow"] = _nature_charms().regrow # E18-C50: Wildwood, and what Queen Bee kept
+	more["kept"] = frame_leave.get("kept", {})
+	frame_leave = Regrowth.between(RivalRules.frame_loadout(active_rules(), run.loadout(), run.item), run.item, report, more, run._draw_effect)
 	if frame_leave.has("regrown"):
 		rack = LaneWorld.regrow(rack, frame_leave.regrown)
+
+## E18-C50: what the working Charms do between the rolls and to honey (Regrowth.charms).
+func _nature_charms() -> Dictionary:
+	return Regrowth.charms(working_charms().map(func(id): return run.item(String(id))))
+
+## E18-C50: the season of the frame being played (in the shop, of the next match's first).
+func season() -> String:
+	return run.season(match_frame if state != "shop" else 1)
+
+## The player is shown it in the Nature League, and in any while an owned item reads it.
+func season_shown() -> bool:
+	return run != null and world == null and puzzle == null and not practice_lane() and (String(content.get("id", "")).begins_with("nature") or run.reads_season())
 
 ## The frame's rule context before it banks: its place in the match, the strike streak
 ## and the match score against its target (0 in Practice, which has none).
@@ -1668,6 +1705,7 @@ func frame_context() -> Dictionary:
 		"decree": Tactics.decree(frame_actions), # E18-C32: Royal Decree's spot this frame (0: none)
 		"keg": Tactics.keg(frame_actions), # W20-9: the Powder Keg's spot this frame (0: none)
 		"honey": RivalRules.honey(active_rules(), frame_leave.get("honey", {})), "regrown": frame_leave.get("regrown", []), # W21-2: before roll 2
+		"season": season(), "harvest": run.harvest, "luck": frame_luck, # E18-C50
 		"match_banks": division.match_points.duplicate(), "match_kind": String(division.current().get("kind", "")), # E18-C42: the previous frames' banks; the kind of match
 		"floor_used": run.floor_used} # E18-C42: a bank floor already used this match
 
@@ -1694,6 +1732,13 @@ func _frame_inputs(preview: bool = false) -> Dictionary:
 		loadout["roll_growth"] = frame_growth.duplicate()
 	if pending and run.cards.has(armed_ball) and int(run.cards[armed_ball].get("growth", 0)) > 0:
 		loadout.get_or_add("roll_growth", {})[2] = int(run.cards[armed_ball].growth)
+	var years := {} # E18-C50: the thrown cards' years in the deck (the armed card's, as above)
+	for roll in frame_cards:
+		years[int(roll)] = run.card_years(String(frame_cards[roll]))
+	if pending:
+		years[2] = run.card_years(armed_ball)
+	if years.values().any(func(n): return n > 0):
+		loadout["roll_years"] = years
 	var context: Dictionary = RivalRules.frame_context(active_rules(), frame_context())
 	if not tour.is_empty():
 		Tour.regrade(context,tour)
@@ -1770,6 +1815,14 @@ func _score_frame() -> void:
 			steps[-1]["cracked"] = true # E18-C41: GlassPresentation dresses it as Wood too (E18-C42: a crack effect's too)
 		if change.get("crack", false): # W20-16: the modification that cracked it, for its own cue
 			steps[-1]["lost"] = String(change.get("lost", ""))
+	# E18-C50: what the frame leaves on the run for Nature's items: the pins that stayed put and
+	# the honey still on them, the Autumn frame's store, and the card that threw a strike.
+	run.settle_pins(built.frame.rolls, inputs.context.get("honey", {}), _nature_charms().keeps)
+	run.store_harvest(season(), int(banked.score))
+	if String(result.category) == "strike" and frame_cards.has(1):
+		run.card_struck(frame_cards[1])
+		if equipment.MODEL == "deck" and bool(run.item(_item_of(frame_cards[1])).get("returns", false)):
+			equipment.recall(frame_cards[1])
 	Tactics.restore_swaps(run, frame_actions) # a Reserve Call lasts one frame; saved with the frame below
 	# UI-64: the frame's mark (X, / or the pins down) for League's End
 	var outcome: Dictionary = division.record_frame(banked.score, Division.frame_mark(String(result.category), 10 - Rules.standing_after(built.frame.rolls).size()))
@@ -1884,6 +1937,7 @@ func _next_rack(visit_pit := false) -> void:
 		return
 	if division.match_over():
 		run.restore_rack() # E18-C49: Migration's moves end with the match
+		run.wander() # E18-C50: a Goose Pin's do not
 		if not tour.is_empty():
 			if division.outcome=="lost": _tour_result()
 			else: _tour_clear(visit_pit)
@@ -1898,6 +1952,7 @@ func _next_rack(visit_pit := false) -> void:
 	var carried: Dictionary = frame_reports[-1].rack_after if puzzle != null and puzzle.is_pattern() and not frame_reports.is_empty() else {}
 	if RivalRules.shifts(active_rules()): # E18-C49: Migration (a Rule Waiver this frame stops it)
 		run.shift_rack()
+	run.wander() # E18-C50
 	_advance_frame()
 	if not carried.is_empty(): rack = carried
 	match_frame += 1
@@ -1950,6 +2005,8 @@ func _advance_frame() -> void:
 	frame_actions = []
 	frame_leave = {}
 	frame_mods = {}
+	frame_cards = {}
+	frame_luck = {}
 	frame_growth = {}
 	rack = Lane.fresh_rack()
 	next_rack.hide()
@@ -2360,7 +2417,7 @@ func _checkpoint(phase: String) -> void:
 			"score": s.result.score, "income": s.income, "match_over": s.match_over, "match_won": s.match_won, "frame_number": s.frame_number}
 	var lab := {"frame_number": frame_number, "roll_index": roll_index, "match_number": match_number, "match_frame": match_frame,
 		"total_score": total_score, "launch_serial": _launch_serial, "rack": rack, "frame_reports": frame_reports,
-		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "match_mended": match_mended, "match_quenched": match_quenched, "frame_leave": frame_leave, "ghost_path": ghost_path, "moss": moss, "match_asleep": match_asleep, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
+		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "frame_cards": frame_cards, "frame_luck": frame_luck, "match_mended": match_mended, "match_quenched": match_quenched, "frame_leave": frame_leave, "ghost_path": ghost_path, "moss": moss, "match_asleep": match_asleep, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
 		"settlement": settlement, "last_scored": last_scored, "pending": pending_launch if phase == "committed" else null,
 		"result": _result_view if phase == "division_over" else null}
 	lab["run_highlights"] = _run_highlights
@@ -2421,6 +2478,8 @@ func _restore(payload: Dictionary) -> void:
 	frame_actions = lab.get("frame_actions", [])
 	frame_mods = lab.frame_mods
 	frame_growth = lab.get("frame_growth", {})
+	frame_cards = lab.get("frame_cards", {})
+	frame_luck = lab.get("frame_luck", {})
 	frame_leave = lab.get("frame_leave", {})
 	match_mended = bool(lab.get("match_mended", false))
 	match_quenched = bool(lab.get("match_quenched", false))
@@ -3544,6 +3603,8 @@ func _refresh_hud() -> void:
 	var m: Dictionary = division.current()
 	var left: int = division.frames_left()
 	var frames := "%d Frame%s Left" % [left, "" if left == 1 else "s"]
+	if season_shown() and not division.match_over(): # E18-C50: the frame's season
+		frames += " · " + Seasons.name_of(season())
 	var view := {"text": "", "badge": "", "rule_text": "", "frames": frames}
 	if not tour.is_empty():
 		view.title = "Leg %d · %s"%[tour.leg,m.name]

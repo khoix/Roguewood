@@ -58,7 +58,7 @@ static func _standing_effects(preview: Dictionary, built: Dictionary, result: Di
 			if per.get_slice(":", 0) != "standing" and not effect.get("condition", {}).has("standing_count"):
 				continue
 			for pin in frame.pins:
-				if per.contains(":") and per.get_slice(":", 1) != pin.item_id: continue
+				if per.contains(":") and per.get_slice(":", 1) != pin.item_id and per.get_slice(":", 1) not in pin.get("also", []): continue
 				if pin.position in preview.standing and pin.position not in preview.active:
 					preview.active.append(pin.position)
 			var bonus := {"id": charm.item_id, "position": 0}
@@ -77,10 +77,12 @@ static func _order_matters(frame: Dictionary) -> bool:
 	var rolls: Array = frame.rolls if frame.rolls[0].fallen_positions.is_empty() else [frame.rolls[1]]
 	for owner in frame.pins + frame.charms + rolls:
 		for effect in owner.effects:
-			if effect.op in ["retrigger", "copy_previous"]: return true
+			if effect.op in ["retrigger", "copy_previous"] or effect.get("per", "") == "toppled_rising": return true
 			var when: Dictionary = effect.get("condition", {})
 			if when.has("first_hit") or when.has("first_fallen") or when.has("last_fallen"): return true
-	return false
+	# E18-C50: whether a standing Clover Pin pays its luck is drawn as it falls.
+	var first: Array = frame.rolls[0].fallen_positions
+	return frame.pins.any(func(p): return (int(p.position) not in first or int(p.position) in frame.rolls[1].get("regrown", [])) and p.effects.any(func(e): return e.get("condition", {}).has("chance")))
 
 ## A miss with the selected ball and any forced hook. Build it through the normal validated
 ## report path, without disabling validation for gameplay or altering roll one.

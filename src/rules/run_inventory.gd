@@ -6,7 +6,8 @@ extends RefCounted
 ## new inventory.
 ##
 ## Every owned thing is an entry {item_id, paid, mod, mod_paid, growth} (and, on a rack
-## pin, `charge`: the Value it has stored, E18-C42; present only while above 0): paid is the
+## pin, `charge`: the Value it has stored, E18-C42; W21-9's own counts below; each present
+## only while above 0): paid is the
 ## price actually paid (0 for the starting kit), so sale values can never exceed it;
 ## growth is the entry's run-persistent counter (a Grower pin's knockdowns, Patient
 ## Investor's completed matches; ADR 008). It travels with the entry and is lost
@@ -17,6 +18,7 @@ extends RefCounted
 const Economy = preload("res://src/rules/economy.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
+const Seasons = preload("res://src/rules/seasons.gd")
 const SCHEMA_VERSION := 1
 const RACK_SIZE := 10
 const RESERVE_SLOTS := 2
@@ -59,6 +61,19 @@ var floor_used := false
 ## E18-C49 (Migration): how many spots along every rack pin stands from the player's own
 ## order, until the match ends (restore_rack()).
 var shifted := 0
+## W21-9 (E18-C50, Nature's item rules): what a run keeps for them.
+## - season_shift: how far Leap Years have moved the year on (0..3);
+## - harvest: what the last Autumn frame banked, kept while a Charm stores it (Winter Store)
+##   until a Winter frame is bowled.
+## An entry's own counts, each only while an item there uses it:
+## - `rooted` and `root_spot` (a rack pin whose modification counts them, Ivy): the frames in
+##   a row it has stood on that spot; another spot starts the count again;
+## - `honey` (a rack pin): the Value its lasting honey pays, while a Charm keeps honey;
+## - `strikes` (a ball card with `strike_mass`, the Acorn Ball): the strikes it has thrown;
+## - `age` (a ball card that counts years, the Heartwood Ball): the matches finished with it.
+const COUNTS := ["charge", "rooted", "root_spot", "honey", "strikes", "age"]
+var season_shift := 0
+var harvest := 0
 var _catalogue: Dictionary = {}
 var _items: Dictionary = {}
 
@@ -490,6 +505,9 @@ func settle_match(frames_used: int, frozen: bool = false, route_bonus: int = 0) 
 	for entry in rack.values() + reserves:
 		if entry != null:
 			entry.erase("charge")
+	for entry in cards.values(): # E18-C50: a year older every second match
+		if counts(String(entry.item_id), "years"):
+			entry["age"] = int(entry.get("age", 0)) + 1
 	floor_used = false
 	tidy_reserves()
 	return summary
@@ -830,6 +848,123 @@ func move_charm(from: int, to: int) -> Array[String]:
 		charms.insert(to - 1, moved)
 	return errors
 
+# --- E18-C50: Nature's item rules ------------------------------------------------
+
+## The season of a frame (from 1) of the run's current match.
+func season(match_frame: int) -> String:
+	return Seasons.at(match_number - 1, match_frame, season_shift)
+
+## Leap Year: the year moves on by one season for the rest of the run.
+func turn_season() -> void:
+	season_shift = (season_shift + 1) % Seasons.ORDER.size()
+
+## Whether an owned item reads the season (the player is then shown it).
+func reads_season() -> bool:
+	return entries().any(func(owned): return Seasons.reads(item(owned.entry.item_id)) or Seasons.reads(item(owned.entry.mod)))
+
+## Whether an item has an effect that scales by `per`.
+func counts(item_id: String, per: String) -> bool:
+	return item(item_id).get("effects", []).any(func(e): return String(e.get("per", "")) == per)
+
+## The draws (0..99) for the pins a roll knocked down whose item asks for luck (`chance`,
+## the Clover Pin), added to the frame's `luck` (spot -> a draw for each fall): one a fall,
+## in rack order, on the effects stream. They are drawn as the roll ends, so what a pin that
+## is down pays is settled.
+func draw_luck(fallen: Array, luck: Dictionary) -> Dictionary:
+	var out := luck.duplicate(true)
+	var spots: Array = fallen.map(func(p): return int(p))
+	spots.sort()
+	for position in spots:
+		if rack.has(position) and item(rack[position].item_id).get("effects", []).any(func(e): return e.get("condition", {}).has("chance")):
+			out[position] = out.get(position, []) + [_draw_effect(100)]
+	return out
+
+## The honey the frame begins with: spot -> Value, of the rack pins still sticky.
+func kept_honey() -> Dictionary:
+	var out := {}
+	for position in range(1, RACK_SIZE + 1):
+		if int(rack[position].get("honey", 0)) > 0:
+			out[position] = int(rack[position].honey)
+	return out
+
+## After a frame banks (its rolls and the honey it was scored with): the pins of the rack
+## that have now stood on their spot a frame longer; honey, which stays on a pin that never
+## fell and gains `keeps` (0: it washes off every pin).
+func settle_pins(rolls: Array, honey: Dictionary, keeps: int) -> void:
+	var down := {}
+	for roll in rolls:
+		for p in roll.get("fallen_positions", []):
+			down[int(p)] = true
+	for position in range(1, RACK_SIZE + 1):
+		var entry: Dictionary = rack[position]
+		if counts(String(entry.mod), "rooted"):
+			entry["rooted"] = int(entry.get("rooted", 0)) + 1 if int(entry.get("root_spot", 0)) == position else 1
+			entry["root_spot"] = position
+		else:
+			entry.erase("rooted")
+			entry.erase("root_spot")
+		entry.erase("honey")
+		if keeps > 0 and honey.has(position) and not down.has(position):
+			entry["honey"] = mini(int(honey[position]) + keeps, Rules.HONEY_MAX)
+	for held in reserves: # a pin off the rack for the frame has left its spot
+		if held != null:
+			held.erase("rooted")
+			held.erase("root_spot")
+
+## What the frame banked, for a Charm that stores the Autumn's (Winter Store): the store is
+## the last Autumn frame's, and the next Winter frame bowled spends it.
+func store_harvest(in_season: String, banked: int) -> void:
+	if not charms.any(func(e): return item(e.item_id).get("effects", []).any(func(effect): return effect.op == "bank_share")):
+		harvest = 0
+	elif in_season == "autumn":
+		harvest = maxi(banked, 0)
+	elif in_season == "winter":
+		harvest = 0
+
+## A strike thrown with a ball card: one more on it when its weight grows with them.
+func card_struck(uid: String) -> void:
+	if cards.has(uid) and item(cards[uid].item_id).get("physics", {}).has("strike_mass"):
+		cards[uid]["strikes"] = int(cards[uid].get("strikes", 0)) + 1
+
+## The strikes and the whole years on a ball card (0 for the House Ball).
+func card_strikes(uid: String) -> int:
+	return int(cards[uid].get("strikes", 0)) if cards.has(uid) else 0
+
+func card_years(uid: String) -> int:
+	return Seasons.years(int(cards[uid].get("age", 0))) if cards.has(uid) else 0
+
+## Every wandering pin (the Goose Pin) moves one spot along, 10 around to 1, changing places
+## with the pin there; its modification, growth and honey go with it. One behind another
+## waits for it, so both move one spot. Returns [{from, to}] in the order they moved.
+func wander() -> Array:
+	var moves := _wander_moves(range(1, RACK_SIZE + 1).filter(func(p): return wanders(p)))
+	for move in moves:
+		swap_pins("rack:%d" % move.from, "rack:%d" % move.to)
+	return moves
+
+static func _wander_moves(waiting: Array) -> Array:
+	var moves: Array = []
+	while not waiting.is_empty() and waiting.size() < RACK_SIZE:
+		for i in range(waiting.size() - 1, -1, -1):
+			var to: int = int(waiting[i]) % RACK_SIZE + 1
+			if to not in waiting:
+				moves.append({"from": int(waiting[i]), "to": to})
+				waiting.remove_at(i)
+	return moves
+
+## The spot now of the pin that will stand at `position` once the rack has moved `by` spots
+## along (Migration) and its wandering pins have moved.
+func spot_before(position: int, by: int) -> int:
+	var order: Array = range(1, RACK_SIZE + 1).map(func(p): return (p - 1 - by + RACK_SIZE) % RACK_SIZE + 1)
+	for move in _wander_moves(range(1, RACK_SIZE + 1).filter(func(p): return wanders(order[p - 1]))):
+		var held: int = order[move.from - 1]
+		order[move.from - 1] = order[move.to - 1]
+		order[move.to - 1] = held
+	return order[position - 1]
+
+func wanders(position: int) -> bool:
+	return bool(item(rack[position].item_id).get("wanders", false))
+
 func _set_pin(ref: String, entry: Variant) -> void:
 	if ref.begins_with("rack:"):
 		rack[int(ref.split(":")[1])] = entry
@@ -897,6 +1032,12 @@ func loadout() -> Dictionary:
 		out["heat"] = heat
 	if powder > 0:
 		out["powder"] = powder # W20-10: the run's blast store
+	var rooted := {} # E18-C50: Ivy's frames on its spot
+	for position in range(1, RACK_SIZE + 1):
+		if int(rack[position].get("rooted", 0)) > 0 and int(rack[position].get("root_spot", 0)) == position and counts(String(rack[position].mod), "rooted"):
+			rooted[position] = int(rack[position].rooted)
+	if not rooted.is_empty():
+		out["pin_rooted"] = rooted
 	return out
 
 ## The deck's cards as uid -> item id.
@@ -935,6 +1076,10 @@ func to_dict() -> Dictionary:
 		out["floor_used"] = true # additive (E18-C42)
 	if shifted > 0:
 		out["shifted"] = shifted # additive (E18-C49)
+	if season_shift > 0:
+		out["season_shift"] = season_shift # additive (E18-C50)
+	if harvest > 0:
+		out["harvest"] = harvest
 	return out
 
 static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
@@ -961,10 +1106,13 @@ static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
 	inventory.powder = clampi(int(data.get("powder", 0)), 0, Rules.POWDER_MAX)
 	inventory.floor_used = bool(data.get("floor_used", false))
 	inventory.shifted = int(data.get("shifted", 0))
+	inventory.season_shift = posmod(int(data.get("season_shift", 0)), Seasons.ORDER.size())
+	inventory.harvest = maxi(int(data.get("harvest", 0)), 0)
 	return inventory
 
 static func _ints(entry: Dictionary) -> Dictionary:
 	var out := {"item_id": entry.item_id, "paid": int(entry.paid), "mod": entry.mod, "mod_paid": int(entry.mod_paid), "growth": int(entry.get("growth", 0))}
-	if int(entry.get("charge", 0)) > 0: # E18-C42: additive, only while a store is held
-		out["charge"] = int(entry.charge)
+	for key in COUNTS: # E18-C42, E18-C50: additive, each only while it counts something
+		if int(entry.get(key, 0)) > 0:
+			out[key] = int(entry[key])
 	return out

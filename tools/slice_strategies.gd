@@ -41,7 +41,8 @@ extends SceneTree
 ## the Rolling Mill and the Slag Heap every build but the random buyer hooks (measured).
 ## E18-C49 (W21-8): NATURE_MODEL says how Nature's lanes and what grows between the rolls
 ## shift the model, from the physics measured in handoffs/E18-C49.md (only when they are in
-## play); `--content=nature_c49` plays its fixture League until Nature goes live.
+## play); `--content=nature_c49` plays its fixture League until Nature goes live. E18-C50: seasons, honey that stays, luck and what Nature's items
+## keep count of are played as in the lab.
 ## KIT-1 (W18-7): `--kit=<kit id>` starts every attempt with that kit, from any live
 ## League (ContentSet.find_kit), for `qa.py kits`' kit and League pairings.
 ## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon|salvage|royal|spectral|foundry] [--profile=average] [--kit=kit.neon]
@@ -524,7 +525,13 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 			var reports: Array = []
 			var mods := {} # W20-14: roll -> the ball modification its card wears
 			var rack: Array = ALL.duplicate()
-			var leave := {} # E18-C49: what came between the rolls (Overgrowth, Honeytrap)
+			# E18-C50: the honey Queen Bee kept, each Clover's draws and the cards thrown.
+			var nature: Dictionary = _nature_charms(run, league.rules(), asleep)
+			var kept: Dictionary = run.kept_honey() if nature.keeps > 0 else {}
+			var leave := {"honey": kept, "kept": kept.duplicate()} if not kept.is_empty() else {} # E18-C49: what came between the rolls (Overgrowth, Honeytrap)
+			var luck := {}
+			var thrown := {}
+			var season: String = run.season(match_frame)
 			for roll_index in [1, 2]:
 				var ball := _pick_ball(strategy, deck, policy, league.rules(), roll_index)
 				var lane := String(league.current_match().get("lane_condition", ""))
@@ -535,6 +542,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 				spin = RivalRules.constrain_launch(league.rules(), {"spin": spin}).spin
 				if not ball.uid.is_empty():
 					deck.play(ball.uid, roll_index)
+					thrown[roll_index] = ball.uid
 				var plan: String = strategy.plan
 				if plan == "leave_one" and not run.charms.any(func(e): return e.item_id == "charm.lone_survivor"):
 					plan = "strike" # nothing pays for a leave yet
@@ -552,19 +560,24 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 				if roll_index == 1 and lane == Lane.GHOST_LINE:
 					ghost = 1 if fallen.size() == ALL.size() else -1
 				reports.append(_report(roll_index, fallen, rack, ball.item_id, spin, rng, league.rules(), _thrown_mass(run, ball.item_id, card_mod, league.rules(), rack), _bursts(run, ball.item_id, fallen)))
+				luck = run.draw_luck(fallen, luck) # E18-C50
 				rack = rack.filter(func(p): return p not in fallen)
 				if rack.is_empty() or roll_index == 2 or RivalRules.single_roll(league.rules()): # E18-C29: One and Done
 					break
-				if not RivalRules.between_rolls(league.rules()).is_empty(): # E18-C49
-					leave = Regrowth.between(run.loadout(), run.item, reports[0], RivalRules.between_rolls(league.rules()), run._draw_effect)
-					rack = rack + leave.get("regrown", [])
+				var more: Dictionary = RivalRules.between_rolls(league.rules()) # E18-C49; E18-C50: and the Charms'
+				more["charm_regrow"] = nature.regrow
+				more["kept"] = kept
+				leave = Regrowth.between(run.loadout(), run.item, reports[0], more, run._draw_effect)
+				rack = rack + leave.get("regrown", [])
 			var context := {"match_frame": match_frame, "strike_streak": run.strike_streak,
 				"match_score": league.match_score, "match_target": league.target(), "rival_rules": league.rules().duplicate(),
 				"sold_count": run.ledger.filter(func(row): return row.kind == "sale").size(), "money": run.money,
-				"match_banks": banks.duplicate(), "match_kind": String(league.current_match().get("kind", "")), "floor_used": run.floor_used} # E18-C42
+				"match_banks": banks.duplicate(), "match_kind": String(league.current_match().get("kind", "")), "floor_used": run.floor_used, # E18-C42
+				"season": season, "harvest": run.harvest, "luck": luck} # E18-C50
 			for key in ["honey", "regrown"]:
 				if leave.has(key): context[key] = leave[key]
-			var built := _played_frame(run, league.rules(), catalogue, reports, mods, context, asleep)
+			var built := _played_frame(run, league.rules(), catalogue, reports, mods, context, asleep,
+				thrown.keys().reduce(func(out, r): return out.merged({r: run.card_years(thrown[r])}), {}))
 			var result := Rules.resolve(built.frame)
 			if not result.ok:
 				push_error("slice sim frame refused: %s" % str(result.errors))
@@ -572,6 +585,11 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 			run.credit_frame(RivalRules.paid(league.rules(), result).result, built.frame)
 			run.apply_frame(result, built.frame, RivalRules.crack_chance(league.rules())) # E18-C41: Brittle Rack
 			var banked: int = RivalRules.bank(league.rules(), result).score
+			run.settle_pins(built.frame.rolls, context.get("honey", {}), nature.keeps) # E18-C50
+			run.store_harvest(season, banked)
+			if result.category == "strike" and thrown.has(1):
+				run.card_struck(thrown[1])
+				if bool(run.item(String(run.cards[thrown[1]].item_id)).get("returns", false)): deck.recall(thrown[1])
 			var dkey := "D%d" % league.division_number()
 			stats.best_frame_by_division[dkey] = stats.best_frame_by_division.get(dkey, []) + [banked]
 			league.record_frame(banked)
@@ -579,6 +597,8 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 				asleep = int(RivalRules.top_charm(built.frame, int(result.score)).get("slot", 0))
 			if RivalRules.shifts(league.rules()) and not league.match_over():
 				run.shift_rack()
+			if not league.match_over():
+				run.wander() # E18-C50
 			banks.append(maxi(banked, 0))
 			if stats.has("play"):
 				stats.play[result.category] += 1
@@ -592,6 +612,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 			if not hand.is_empty():
 				keep = _pick_ball(strategy, deck, policy, league.rules()).uid
 		run.restore_rack() # E18-C49
+		run.wander() # E18-C50: a Goose Pin's own move stays
 		if String(league.current_match().get("kind", "")) == "boss": # W19-12b: survival at each boss
 			var bk := "D%d" % league.division_number()
 			var row: Array = stats.bosses.get(bk, [0, 0, 0.0])
@@ -800,7 +821,7 @@ static func _thrown_mass(run, ball: String, card_mod: String, rules: Array, rack
 ## racked pins that burst as they fall (the Fuse Pin).
 ## A played frame as the lab builds it: the rivals' rules on the loadout and the context,
 ## and (W20-14) the effects of the ball modifications the thrown cards wear.
-static func _played_frame(run, rules: Array, catalogue: Dictionary, reports: Array, mods: Dictionary, context: Dictionary, asleep: int = 0) -> Dictionary:
+static func _played_frame(run, rules: Array, catalogue: Dictionary, reports: Array, mods: Dictionary, context: Dictionary, asleep: int = 0, years: Dictionary = {}) -> Dictionary:
 	var extras := {}
 	for roll in mods:
 		if not String(mods[roll]).is_empty() and RivalRules.mod_plays(rules, run.item(mods[roll])):
@@ -808,7 +829,13 @@ static func _played_frame(run, rules: Array, catalogue: Dictionary, reports: Arr
 	var loadout: Dictionary = RivalRules.frame_loadout(rules, run.loadout(), run.item)
 	if asleep > 0: # E18-C49: Hibernation
 		loadout["charm_asleep"] = range(loadout.charms.size()).map(func(i): return i == asleep - 1)
+	if not years.is_empty(): # E18-C50
+		loadout["roll_years"] = years
 	return Builder.build(loadout, catalogue, reports, extras, RivalRules.frame_context(rules, context))
+
+## E18-C50: what the working Charms do between the rolls and to honey, as the lab reads it.
+static func _nature_charms(run, rules: Array, asleep: int) -> Dictionary:
+	return Regrowth.charms(range(run.charms.size()).filter(func(i): return i != asleep - 1 and not (i == 0 and RivalRules.frozen(rules))).map(func(i): return run.item(run.charms[i].item_id)))
 
 static func _bursts(run, ball: String, fallen: Array) -> Dictionary:
 	return {"contact": ItemPhysics.ball(run.item(ball)).has("contact_burst"),
