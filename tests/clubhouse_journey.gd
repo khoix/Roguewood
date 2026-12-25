@@ -726,6 +726,25 @@ func _install_the_case() -> void:
 		await _case_stands(way)
 	_check(_disk().get("club", {}).get("case_installed", false) == true and button.call() == null, "installed, the button does not come back")
 
+## Owner, 2026-12-25, of the ring left round a tapped trophy: "Anyway we can drop that
+## highlight box?" A finger leaves none; the keys still show where they are.
+func _no_box_after_a_tap() -> void:
+	var club = scene.clubhouse
+	var piece := _shelf("league.house")
+	await _tap(piece)
+	_check(club.binder_preview.visible, "a tapped trophy opens")
+	await _tap(club.preview_close)
+	_check(not club.binder_preview.visible and piece.has_focus() and not club.ringed(piece), "closed by a tap, the trophy has no box round it")
+	await _capture("clubhouse_trophy_tapped")
+	await _action("ui_accept")
+	_check(club.binder_preview.visible, "the keys go on from the same trophy")
+	await _action("ui_accept")
+	_check(not club.binder_preview.visible and club.ringed(piece), "closed by a key, its ring shows where the keys are")
+	await _capture("clubhouse_trophy_keyed")
+	await _tap(piece)
+	await _tap(club.preview_close)
+	_check(not club.ringed(piece), "and a tap takes it away again")
+
 ## The page after an install is the page a fresh visit lays out, piece for piece.
 func _case_stands(way: String) -> void:
 	var club = scene.clubhouse
@@ -941,6 +960,7 @@ func _stage_one_clubhouse() -> void:
 	var owned: Array = lab.run.charms.map(func(e): return e.item_id)
 	await _back_to_clubhouse()
 	await _install_the_case()
+	await _no_box_after_a_tap()
 	await _tab("binder")
 	_check(_state("pin.wood") == "mastered" and _state("ball.echo") == "mastered" and not owned.is_empty() and owned.all(func(id): return _state(id) == "mastered"),
 		"cards owned in the win are Mastered (Charms %s)" % str(owned))
