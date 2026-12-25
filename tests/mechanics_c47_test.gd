@@ -126,7 +126,7 @@ static func _pending(failures: Array[String]) -> void:
 	for set_id in ["house", "neon", "salvage", "royal", "spectral", "foundry", "slice"]:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
 		_expect(IDS.all(func(id): return id in ids), "%s: all nine are in its catalogue" % set_id, failures)
-	_expect(ContentSet.PENDING.is_empty(), "ContentSet.PENDING no longer lists Foundry", failures)
+	_expect(not ContentSet.PENDING.has("league.foundry"), "ContentSet.PENDING no longer lists Foundry", failures)
 	var graph: Dictionary = ContentSet.career_graph()
 	_expect(graph.errors.is_empty() and IDS.all(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph has them", failures)
 	_expect(GOALS.keys().all(func(g): return graph.get("objectives", []).any(func(o): return String(o.id) == g)), "and the three goals: W20-12 bound them", failures)
@@ -310,7 +310,7 @@ static func _blast_items(catalogue: Dictionary, items: Dictionary, failures: Arr
 	var chain: Dictionary = items["charm.chain_reaction"]
 	_expect(_plain(ItemPhysics.charm_rules([chain])) == _plain({"chain_blast": {"radius": 0.35, "impulse": 0.9, "min": 3}}) and ItemPhysics.charm_rules([chain], true).is_empty() and chain.effects.is_empty(),
 		"Chain Reaction brings its chain blast to the lane (once a frame) and scores nothing itself", failures)
-	_expect(fuse.unlock.kind == "mastery" and fuse.unlock.prerequisites == ["gate.mastery_demolition"] and float(fuse.pool_weight) > 0.0 and ContentSet.PENDING.is_empty(), "the Fuse Pin is Demolition's (W20-12), in the pool once that goal is met", failures)
+	_expect(fuse.unlock.kind == "mastery" and fuse.unlock.prerequisites == ["gate.mastery_demolition"] and float(fuse.pool_weight) > 0.0 and not ContentSet.PENDING.has("league.foundry"), "the Fuse Pin is Demolition's (W20-12), in the pool once that goal is met", failures)
 
 ## Powder Room: the run's blast store (+1 a blast, at most 10; −1 on a frame without one).
 static func _powder(catalogue: Dictionary, failures: Array[String]) -> void:

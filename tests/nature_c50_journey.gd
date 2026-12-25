@@ -4,7 +4,7 @@ extends "res://tests/nature_c49_journey.gd"
 ## (--content=nature_c49) and its opener's House Oil. Logged fixture steps add
 ## mechanics_c50's items to this run, as if bought, and make the opener a six-frame match,
 ## so the whole year is bowled in it. Then real input, but for the two cards that have no
-## picker until W21-13 (logged):
+## picker until W21-12 (logged):
 ##   frame 1, Spring: the match bar says so and the Almanac pays Spring's Value. A strike
 ##            brings the Homing Ball back to the hand; the Goose Pin moves along;
 ##   frame 2, Summer: the Heartwood Ball strikes with its card's three years;
@@ -170,7 +170,7 @@ func _deal_all() -> void:
 	_deal()
 	lab._refresh_hand()
 
-## A card with no picker yet (W21-13), played by the same step its picker will call.
+## A card with no picker yet (W21-12), played by the same step its picker will call.
 func _play(kind: String, fields: Dictionary) -> void:
 	var uid: String = lab.equipment.hand.filter(func(u): return lab.run.cards.has(u) and lab.run.cards[u].item_id == "consumable.test_smoker").front()
 	lab.state = "tactic"

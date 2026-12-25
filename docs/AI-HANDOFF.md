@@ -517,8 +517,8 @@ Base: main after the "Wave 20 closed" merge. Session prompt: docs/prompts/claude
   - [ ] **W21-7, TOP10-LATER, a score made while the server is out of reach is sent later** (Medium–High): on the owner's own site, and only for a run that started connected (it has a token, W21-6). The prompt still asks for initials, the score is kept on the device, shown as waiting, and sent when the board next answers. Never sent twice: a post that arrived but whose answer was lost must not make a second row. A score the server refuses (a blocked tag, another version, outside the ten by then) is dropped with a word to the player.
   - W21-6 and W21-7 change the score server, so the owner updates the host with each. The itch.io build itself comes after this wave, once this is proven on the owner's site.
   - [x] **W21-8, NATURE-4, the rivals and the lanes** (DONE 2026-12-25; E18-C49, handoffs/E18-C49.md; CONTRACTS E18-C49; `qa.py unit`, content, integration, `physics` with the digest unchanged, the new J03C49 headless and rendered, JUI61, J03C48; 86 of 87 mutations caught, the last equivalent; the owner approved the thorns' look and the wind gauge; PR #217, CI #1097 PASS, merged 2026-12-25, main `7dfa858`) (High) [§2]: Migration, Overgrowth, Honeytrap and Hibernation; Thorns, Wind (its course tuned here) and Moss.
-  - [x] **W21-9, NATURE-5, seasons and the other item rules** (DONE 2026-12-25; E18-C50, handoffs/E18-C50.md; CONTRACTS E18-C50; `qa.py unit`, content, integration, `physics` with the digest unchanged, the new J03C50 headless and rendered, J03C48, J03C49; simulator reports for House and Foundry identical; 95 of 95 mutations caught) (High) [§4]: on fixture items; Replant, Leap Year and the Greenhouse get their buttons in W21-13.
-  - [ ] **W21-10, NATURE-6, the six earned items** (Medium–High) [§5–7, batch 1].
+  - [x] **W21-9, NATURE-5, seasons and the other item rules** (DONE 2026-12-25; E18-C50, handoffs/E18-C50.md; CONTRACTS E18-C50; `qa.py unit`, content, integration, `physics` with the digest unchanged, the new J03C50 headless and rendered, J03C48, J03C49; simulator reports for House and Foundry identical; 95 of 95 mutations caught; PR #219, CI #1101 PASS, merged 2026-12-25 at the owner's word, main `45d16ec`) (High) [§4]: on fixture items; Replant, Leap Year and the Greenhouse get their buttons in W21-12.
+  - [x] **W21-10, NATURE-6, the six earned items** (DONE 2026-12-25; E18-C51, batch E17-D41, handoffs/E18-C51.md; CONTRACTS E18-C51; `qa.py unit`, content, integration, `physics` with the digest unchanged, the new J03C51 headless and rendered, J03C48 to J03C50; 40 of 40 mutations caught) (Medium–High) [§5–7, batch 1]: Goose Pin, Mushroom Pin, Hive Ball, Winter Store, Wildwood and Heartwood Ball, at shop weight 0 and pending until W21-15.
   - [ ] **W21-11, NATURE-7, the opening pool**, sixteen items (Medium–High) [§5–7, batch 2].
   - [ ] **W21-12, NATURE-8, the tactical cards and the Greenhouse**, five items (Medium–High) [§5–7, batch 3].
   - [ ] **W21-13, NATURE-9, the mastery goals and items**, four items (Medium–High) [§5–7, batch 4].
@@ -555,7 +555,8 @@ The owner asked for the spec and the build plan while Foundry goes on, and appro
   - [x] **NATURE-2** is W21-2 (DONE 2026-12-25; handoffs/E18-C48.md).
   - [x] **NATURE-4** is W21-8 (DONE 2026-12-25; handoffs/E18-C49.md).
   - [x] **NATURE-5** is W21-9 (DONE 2026-12-25; handoffs/E18-C50.md).
-  - [ ] **NATURE-6 to NATURE-14** are W21-10 to W21-18 ("Wave 21 claims" above).
+  - [x] **NATURE-6** is W21-10 (DONE 2026-12-25; handoffs/E18-C51.md).
+  - [ ] **NATURE-7 to NATURE-14** are W21-11 to W21-18 ("Wave 21 claims" above).
 
 ## Wave 19 close
 - **Wave 19 closed** (Claude, 2026-12-17), on `claude/roguewood-wave19` after PR #152:

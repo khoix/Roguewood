@@ -10,7 +10,7 @@ extends "res://tests/foundry_c43_journey.gd"
 ##            honeyed and the 6 grows back; the checkpoint has both, and the same lane comes
 ##            back from it. On the second roll only square hits free the honeyed pins; each
 ##            pays, and the regrown pin that falls again pays twice;
-##   frame 2: a tie between the 7 and the 10 (a logged step: its card comes with W21-13):
+##   frame 2: a tie between the 7 and the 10 (a logged step: its card comes with W21-12):
 ##            the ball fells the 10, and the 7 falls with it across the lane;
 ##   frame 3: the Hive Ball honeys what it leaves, and Beeswax frees it on any contact.
 ## Every bank equals an independent resolution. Run with --fixed-fps 60.

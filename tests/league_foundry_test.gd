@@ -51,7 +51,7 @@ static func run() -> Array[String]:
 	_expect(foundry.errors.is_empty() and foundry.league_id == "league.foundry" and foundry.name == "Foundry League" and foundry.divisions.size() == 8
 		and foundry.unlocks == ContentSet.UNLOCKS and foundry.catalogue.items.size() == house.catalogue.items.size() and foundry.opens == "",
 		"the Foundry League (eight Divisions) loads on the production catalogue and registry, and opens nothing alone: %s" % str(foundry.errors), failures)
-	_expect(ContentSet.PENDING.is_empty() and "foundry" in ContentSet.LEAGUES and ContentSet.LEAGUES.find("foundry") == ContentSet.LEAGUES.find("spectral") + 1,
+	_expect(not ContentSet.PENDING.has("league.foundry") and "foundry" in ContentSet.LEAGUES and ContentSet.LEAGUES.find("foundry") == ContentSet.LEAGUES.find("spectral") + 1,
 		"no Foundry item is pending; Foundry is the sixth League, after Spectral, and its kits carry like the others' (KIT-1)", failures)
 	var targets := func(set_data): return set_data.divisions.map(func(d): return d.matches.map(func(m): return int(m.target)))
 	_expect(targets.call(foundry) == targets.call(house), "its provisional targets follow E24a's curve", failures)

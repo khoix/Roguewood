@@ -471,6 +471,12 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **Tactics:** frame actions `replant` {`position`} and `turn_season` {`season`}; `replant_options(reports, leave, rack)`. **Shop:** `keep(index, inventory)` and `keep_blocked`; a kept offer has `kept` and `waited`, and holds its slot.
 - **Save,** all optional and additive: entries' `rooted`, `root_spot`, `honey`, `strikes`, `age`; run `season_shift` and `harvest`; lab `frame_cards`, `frame_luck` and `frame_leave.kept`; deck `returned`.
 
+**E18-C51 (DC-NA1, W21-10, Nature's earned items):**
+- **Batch E17-D41:** `ball.hive`, `ball.heartwood`, `pin.goose`, `pin.mushroom`, `charm.winter_store`, `charm.wildwood`, on E18-C48's and E18-C50's rules; no new rule. Home League `nature`, shop weight 0.
+- **`ContentSet.PENDING["league.nature"]`** lists them until W21-15; each design block names its gate. A pending League's balls need no look on the lane yet (tests/ball_look_test.gd).
+- **Content set `nature_c51`:** a fixture League of one Division whose kit holds the two pins and the two balls.
+- **Score log:** condition `regrown: false` reads "first fall".
+
 **E22-L03 (the Salvage League live):**
 - **Content set `salvage`:** content/leagues/salvage.json on the production catalogue and registry (`league.salvage`, open from the start, third on the board).
 - **`ContentSet.PENDING` is empty.** A later League lists its items there until it is live. Once unlocked, a League's items join every League's shop (owner, 2026-11-30).

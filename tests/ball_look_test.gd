@@ -3,7 +3,10 @@ extends RefCounted
 ## ball"): every ball in the catalogue wears its own look on the lane. A ball's `in_play`
 ## slot must be a material: ItemAssets.dress_ball puts it on the ball's own mesh, and a
 ## scene there (the Spark, Splitter and Ghost Balls had one) left the plain ball showing.
+## A League still to come (ContentSet.PENDING) gets its looks with its art, at go-live:
+## its balls are checked from the day it leaves that list.
 const Assets = preload("res://src/presentation/item_assets.gd")
+const ContentSet = preload("res://src/rules/content_set.gd")
 const Dressing = preload("res://src/presentation/live_dressing.gd")
 
 static func run() -> Array[String]:
@@ -11,8 +14,10 @@ static func run() -> Array[String]:
 	var items: Array = JSON.parse_string(FileAccess.get_file_as_string("res://content/catalogue.json")).items
 	var balls: Array = items.filter(func(item): return item.category == "ball")
 	if balls.size() < 24: failures.append("ball looks: only %d balls in the catalogue" % balls.size())
+	var waiting: Array = []
+	for league in ContentSet.PENDING: waiting.append_array(ContentSet.PENDING[league])
 	var worn := {}
-	for item in balls:
+	for item in balls.filter(func(i): return i.id not in waiting):
 		var body := Node3D.new()
 		Dressing.new().dress_ball(body)
 		var plain: Material = (body.get_child(0) as MeshInstance3D).material_override
