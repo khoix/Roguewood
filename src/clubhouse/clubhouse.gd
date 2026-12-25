@@ -755,6 +755,21 @@ func _art_side() -> float:
 	if _side_by_side(): return 220.0 if size.y < 800.0 else 240.0
 	return 220.0 if _narrow else 260.0
 
+var _keyed := false # the last press was a key's or a pad's, not a finger's or the mouse's
+
+## Owner, 2026-12-25, of the ring left round a tapped trophy: "Anyway we can drop that
+## highlight box?" The focus stays where the tap was, but only the keys need to see it.
+func ringed(piece: Control) -> bool:
+	return _keyed and piece.has_focus()
+
+func _input(event: InputEvent) -> void:
+	if not event.is_pressed(): return
+	var keyed := not (event is InputEventMouse or event is InputEventScreenTouch or event is InputEventGesture)
+	if keyed == _keyed: return
+	_keyed = keyed
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus != null: focus.queue_redraw()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if binder_preview != null and binder_preview.visible and event.is_action_pressed("ui_cancel"):
 		close_preview()
@@ -1580,12 +1595,12 @@ func _trophy_piece(slot: Dictionary, width: float) -> Control:
 	return piece
 
 ## A shelf piece (or a goal's card) opens on a tap (not a drag that scrolled the page) or on Enter, and
-## shows a brass ring while it has keyboard focus.
+## shows a brass ring while the keys are on it.
 func _tappable(piece: Control, open: Callable, page: ScrollContainer = pages.trophies.get_parent()) -> void:
 	piece.focus_mode = Control.FOCUS_ALL
 	var ring := Art.panel_style(Color(0, 0, 0, 0), Color("fff1c9"), 3)
 	piece.draw.connect(func():
-		if piece.has_focus(): piece.draw_style_box(ring, Rect2(Vector2(-4, -4), piece.size + Vector2(8, 8))))
+		if ringed(piece): piece.draw_style_box(ring, Rect2(Vector2(-4, -4), piece.size + Vector2(8, 8))))
 	piece.focus_entered.connect(piece.queue_redraw)
 	piece.focus_exited.connect(piece.queue_redraw)
 	piece.gui_input.connect(func(event: InputEvent):
