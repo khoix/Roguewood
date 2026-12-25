@@ -761,17 +761,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## UI-89 (owner's play notes, 2026-12-07: "there's a Trophy Case you win to hold your
 ## league titles, but it appears to do nothing. Perhaps the entire Trophies page
-## should be designed as a trophy case."): the page is a walnut cabinet on a teal
-## velvet back, its shelves the sections (League titles, rival plaques, ribbons,
-## Clubhouse), each row of pieces on a plank under a brass nameplate. Winning the
-## trophy case (a League title) glazes it: a brass crown plate, glass and lamps.
-const WALNUT := Color("4a2f1c")
-const WALNUT_LIGHT := Color("8a5a34")
-const WALNUT_DARK := Color("2a1a10")
-const VELVET := Color("0f2328")
+## should be designed as a trophy case."): the page's shelves are the sections (League
+## titles, rival plaques, ribbons, Clubhouse), each row of pieces on a board.
+## CASE-LOOK (owner, 2026-12-25): the page is bare, dusty shelves until the trophy case
+## (a League title) is won, and then a lit cabinet; trophy_looks.gd draws both.
+const Looks = preload("res://src/clubhouse/trophy_looks.gd")
 const CASE_MAX := 1000.0
 const SHELVES := [["trophy", "League titles"], ["plaque", "Rival plaques"], ["ribbon", "Mastery ribbons"], ["decoration", "Clubhouse"]]
 const CASE_ID := "deco.trophy_case"
+var _cased := false # the trophy case is won
 
 func _build_trophies() -> void:
 	trophy_crown = CenterContainer.new()
@@ -785,24 +783,14 @@ func _build_trophies() -> void:
 	var frame := PanelContainer.new()
 	frame.name = "TrophyCase"
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var wood := Art.panel_style(WALNUT, Color("8a6a32"), 2)
-	wood.set_corner_radius_all(10)
-	wood.set_content_margin_all(10)
-	wood.shadow_color = Color(0, 0, 0, 0.45)
-	wood.shadow_size = 10
-	wood.shadow_offset = Vector2(0, 4)
-	frame.add_theme_stylebox_override("panel", wood)
+	frame.draw.connect(func(): if _cased: Looks.draw_cabinet(frame))
 	holder.add_child(frame)
 	var back := PanelContainer.new()
 	back.name = "CaseBack"
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var velvet := Art.panel_style(VELVET, WALNUT_DARK, 3)
-	velvet.set_corner_radius_all(4)
-	velvet.content_margin_left = 12
-	velvet.content_margin_right = 12
-	velvet.content_margin_top = 14
-	velvet.content_margin_bottom = 6
-	back.add_theme_stylebox_override("panel", velvet)
+	back.draw.connect(func():
+		if _cased: Looks.draw_back(back)
+		else: Looks.draw_wall(back))
 	frame.add_child(back)
 	trophy_grid = VBoxContainer.new()
 	trophy_grid.name = "TrophyGrid"
@@ -812,25 +800,9 @@ func _build_trophies() -> void:
 	var glass := Control.new()
 	glass.name = "CaseGlass"
 	glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	glass.draw.connect(func(): _draw_glass(glass))
+	glass.draw.connect(func(): Looks.draw_glass(glass))
 	glass.resized.connect(glass.queue_redraw)
 	back.add_child(glass)
-
-## The glass, once the case is won: a warm lamp along the top, two faint diagonal
-## sheens and a thin bright edge.
-static func _draw_glass(glass: Control) -> void:
-	var s := glass.size
-	if s.x <= 0.0: return
-	var warm := Color(1.0, 0.86, 0.58, 0.20)
-	var clear := Color(1.0, 0.86, 0.58, 0.0)
-	glass.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(s.x, 0), Vector2(s.x, 90), Vector2(0, 90)]),
-		PackedColorArray([warm, warm, clear, clear]))
-	for band in [[0.12, 70.0], [0.22, 26.0], [0.64, 46.0]]:
-		var x: float = s.x * float(band[0])
-		var w: float = band[1]
-		glass.draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x + w, 0), Vector2(x + w - s.y * 0.35, s.y), Vector2(x - s.y * 0.35, s.y)]),
-			Color(1, 1, 1, 0.035))
-	glass.draw_rect(Rect2(Vector2(1, 1), s - Vector2(2, 2)), Color(0.85, 0.95, 1.0, 0.16), false, 1.0)
 
 func _build_goals() -> void:
 	goals_list = GoalsPage.new(pages.goals.get_parent(), _tappable)
@@ -1340,20 +1312,23 @@ func filter_button(key: String) -> Button:
 func _refresh_trophies() -> void:
 	_clear(trophy_grid)
 	var slots: Array = Model.trophies(career, graph, league_sets)
-	var glazed := false
-	for slot in slots:
-		if slot.id == CASE_ID: glazed = slot.earned
-	_crown(glazed)
+	_cased = slots.any(func(s): return s.id == CASE_ID and s.earned)
 	var frame: Control = pages.trophies.get_node("CaseHolder/TrophyCase")
 	var case_width := minf(maxf(size.x - 32.0, 280.0), CASE_MAX)
 	frame.custom_minimum_size.x = case_width
-	frame.get_node("CaseBack/CaseGlass").visible = glazed
-	# The shelf's inside: the case's width less its wood and velvet margins (10 and 12
-	# each side), with room to spare.
+	_crown(case_width)
+	pages.trophies.add_theme_constant_override("separation", 0 if _cased else 16) # the top sits on its cabinet
+	var back: Control = frame.get_node("CaseBack")
+	frame.add_theme_stylebox_override("panel", Looks.frame_style(_cased))
+	back.add_theme_stylebox_override("panel", Looks.back_style(_cased))
+	back.get_node("CaseGlass").visible = _cased
+	# The shelf's inside: the case's width less its margins (26 each side at most), with
+	# room to spare.
 	var inside := case_width - 64.0
 	var gap := 10.0
 	var columns := 3 if _narrow else clampi(int((inside + gap) / (180.0 + gap)), 3, 5)
 	var piece := floorf((inside - gap * (columns - 1)) / columns)
+	var shelf_number := 0
 	for shelf in SHELVES:
 		# UI-91 (owner, 2026-12-07: "it's curious that there's a trophy case trophy in
 		# the trophy case"): the case is the cabinet itself, never a piece on its shelf.
@@ -1373,59 +1348,75 @@ func _refresh_trophies() -> void:
 			tier.name = "Tier"
 			tier.add_theme_constant_override("separation", 0)
 			tier.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if _cased:
+				var headroom := Control.new()
+				headroom.name = "Headroom" # the lamps hang here
+				headroom.custom_minimum_size.y = Looks.HEADROOM
+				headroom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				tier.add_child(headroom)
 			tier.add_child(row)
-			var art_side := _piece_side(piece)
-			tier.draw.connect(func(): _draw_plank(tier, art_side))
+			shelf_number += 1
+			tier.draw.connect(_draw_shelf.bind(tier, row, _piece_side(piece), shelf_number))
 			tier.resized.connect(tier.queue_redraw)
+			row.sort_children.connect(tier.queue_redraw) # the lamps follow the pieces when the screen turns
 			trophy_grid.add_child(tier)
 	drag_through(trophy_grid)
 
-## Over the case: its brass crown plate once won; before, the plain open shelves
-## and how to win the glass.
-func _crown(glazed: bool) -> void:
+## A row's shelf, under its pieces: the cabinet's, lit from above, or a bare board.
+func _draw_shelf(tier: Control, row: Control, side: float, number: int) -> void:
+	if not _cased:
+		Looks.draw_rough_shelf(tier, side, number)
+		return
+	var spots := row.get_children().map(func(piece): return [row.position.x + piece.position.x + piece.size.x / 2, piece.get_meta("earned")])
+	tier.set_meta("lamps", spots.map(func(spot): return spot[0])) # J11 checks them
+	Looks.draw_lit_shelf(tier, side, spots, number)
+
+## Over the shelves: the cabinet's top with its gold plate; before the case, a rough
+## sign and how to win it.
+func _crown(width: float) -> void:
 	_clear(trophy_crown)
-	var column := VBoxContainer.new()
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_theme_constant_override("separation", 6)
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	trophy_crown.add_child(column)
 	var plate := PanelContainer.new()
 	plate.name = "CrownPlate"
 	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("c9a45c") if glazed else WALNUT
-	style.border_color = Color("f0d99b") if glazed else Color("6b4a2c")
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(6)
-	style.content_margin_left = 26
-	style.content_margin_right = 26
-	style.content_margin_top = 4
-	style.content_margin_bottom = 6
-	if glazed:
-		style.shadow_color = Color(1.0, 0.82, 0.45, 0.25)
-		style.shadow_size = 8
-	plate.add_theme_stylebox_override("panel", style)
+	plate.add_theme_stylebox_override("panel", Looks.sign_style(_cased))
 	var words := Label.new()
 	words.name = "CrownText"
-	words.text = "◆  TROPHY CASE  ◆" if glazed else "OPEN SHELVES"
+	words.text = "◆  TROPHY CASE  ◆" if _cased else "TROPHIES"
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	words.add_theme_font_size_override("font_size", 22 if glazed else 18)
-	words.add_theme_color_override("font_color", Color("2a1a0e") if glazed else Color("c9a77a"))
+	words.add_theme_font_size_override("font_size", 23 if _cased else 18)
+	words.add_theme_color_override("font_color", Color("2a1a0e") if _cased else Color("b3a792"))
 	plate.add_child(words)
+	if _cased:
+		var top := MarginContainer.new()
+		top.name = "CaseTop"
+		top.custom_minimum_size = Vector2(width, Looks.TOP_HEIGHT)
+		top.add_theme_constant_override("margin_bottom", 11)
+		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		plate.size_flags_vertical = Control.SIZE_SHRINK_END
+		top.draw.connect(Looks.draw_top.bind(top))
+		top.add_child(plate)
+		trophy_crown.add_child(top)
+		return
+	plate.draw.connect(func(): Looks.draw_board(plate, Rect2(Vector2.ZERO, plate.size), 5))
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 6)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(plate)
-	if not glazed:
-		var hint := Label.new()
-		hint.name = "CaseHint"
-		hint.text = "Win a League title to install the glass trophy case."
-		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		hint.custom_minimum_size.x = minf(maxf(size.x - 48.0, 240.0), 560.0)
-		hint.add_theme_font_size_override("font_size", 17)
-		hint.add_theme_color_override("font_color", Color("9aa8a6"))
-		column.add_child(hint)
+	var hint := Label.new()
+	hint.name = "CaseHint"
+	hint.text = "Win a League title to install the glass trophy case."
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size.x = minf(maxf(size.x - 48.0, 240.0), 560.0)
+	hint.add_theme_font_size_override("font_size", 17)
+	hint.add_theme_color_override("font_color", Color("9aa8a6"))
+	column.add_child(hint)
+	trophy_crown.add_child(column)
 
-## A shelf's label: a small brass plate with its name, and the count won.
+## A shelf's label, a small brass plate in the cabinet and plain words before it, and
+## the count won.
 func _shelf_heading(title: String, won: int, total: int) -> Control:
 	var line := HBoxContainer.new()
 	line.name = "Shelf_" + title.replace(" ", "")
@@ -1433,24 +1424,15 @@ func _shelf_heading(title: String, won: int, total: int) -> Control:
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tag := PanelContainer.new()
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("1a2f34")
-	style.border_color = Color("8a6a32")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(3)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 1
-	style.content_margin_bottom = 2
-	tag.add_theme_stylebox_override("panel", style)
+	tag.add_theme_stylebox_override("panel", Looks.heading_style(_cased))
 	var name_label := Label.new()
 	name_label.text = title.to_upper()
 	name_label.add_theme_font_size_override("font_size", 15)
-	name_label.add_theme_color_override("font_color", Color("d8b873"))
+	name_label.add_theme_color_override("font_color", Color("24180e") if _cased else Color("9d9484"))
 	tag.add_child(name_label)
 	line.add_child(tag)
 	var rule := ColorRect.new()
-	rule.color = Color("3a5158")
+	rule.color = Color("b08c48") if _cased else Color("2b3436")
 	rule.custom_minimum_size.y = 1
 	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1460,30 +1442,23 @@ func _shelf_heading(title: String, won: int, total: int) -> Control:
 	count.name = "Count"
 	count.text = "%d/%d" % [won, total]
 	count.add_theme_font_size_override("font_size", 15)
-	count.add_theme_color_override("font_color", Color("f0d99b") if won > 0 else Color("6f7c7b"))
+	count.add_theme_color_override("font_color", Looks.PALE if _cased else (Color("f0d99b") if won > 0 else Color("6f7c7b")))
 	line.add_child(count)
 	return line
-
-## A plank under a row's pieces, at the foot of their art: a lit front edge, the
-## board, and its shadow on the velvet. The nameplates sit on its front.
-static func _draw_plank(tier: Control, top: float) -> void:
-	var w := tier.size.x
-	tier.draw_rect(Rect2(-12, top, w + 24, 3), WALNUT_LIGHT)
-	tier.draw_rect(Rect2(-12, top + 3, w + 24, 9), WALNUT)
-	tier.draw_rect(Rect2(-12, top + 12, w + 24, 1), WALNUT_DARK)
-	tier.draw_polygon(PackedVector2Array([Vector2(-12, top + 13), Vector2(w + 12, top + 13), Vector2(w + 12, top + 19), Vector2(-12, top + 19)]),
-		PackedColorArray([Color(0, 0, 0, 0.35), Color(0, 0, 0, 0.35), Color(0, 0, 0, 0), Color(0, 0, 0, 0)]))
 
 func _piece_side(width: float) -> float:
 	return minf(width - 16.0, 132.0 if _narrow else 140.0)
 
-## One piece on a shelf: its art standing on the plank (lit when won, a dark
-## silhouette when not), its brass nameplate and a line on how it was or is won.
+## One piece on a shelf: its art standing on the board (a dark silhouette until won) and
+## its nameplate. CASE-LOOK (owner, 2026-12-25: "on the open shelves, don't provide the
+## label for trophies you haven't won yet. And don't let the player tap on them to get
+## more details."): before the case, a piece not yet won is only its silhouette.
 ## The node keeps the names tools and tests read: "Trophy_<id>", "Art", and "Name"
 ## (hidden; " (not yet)" marks a piece not yet won).
 func _trophy_piece(slot: Dictionary, width: float) -> Control:
 	var piece := VBoxContainer.new()
 	piece.name = "Trophy_" + slot.id.replace(".", "_")
+	piece.set_meta("earned", slot.earned)
 	piece.custom_minimum_size.x = width
 	piece.add_theme_constant_override("separation", 0)
 	piece.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -1491,22 +1466,12 @@ func _trophy_piece(slot: Dictionary, width: float) -> Control:
 	var stage := CenterContainer.new()
 	stage.name = "Stage"
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if slot.earned:
-		var glow := Control.new()
-		glow.custom_minimum_size = Vector2(side, side)
-		glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		glow.draw.connect(func():
-			var c := glow.size * Vector2(0.5, 0.55)
-			for i in 6:
-				glow.draw_circle(c, side * (0.52 - i * 0.07), Color(1.0, 0.85, 0.55, 0.035)))
-		stage.add_child(glow)
 	var art := Art.slot(slot.asset, side, slot.earned)
-	if not slot.earned and art is TextureRect:
-		art.modulate = Color(0.0, 0.02, 0.03, 0.8) # a silhouette waiting for its piece
+	if art is TextureRect: art.modulate = Looks.art_tint(slot.earned, _cased)
 	stage.add_child(art)
 	piece.add_child(stage)
 	var ledge := Control.new()
-	ledge.name = "Ledge" # the plank is drawn here, under the art
+	ledge.name = "Ledge" # the board is drawn here, under the art
 	ledge.custom_minimum_size.y = 20
 	ledge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	piece.add_child(ledge)
@@ -1515,20 +1480,12 @@ func _trophy_piece(slot: Dictionary, width: float) -> Control:
 	hidden.text = slot.name + ("" if slot.earned else " (not yet)")
 	hidden.visible = false
 	piece.add_child(hidden)
+	var known: bool = slot.earned or _cased
 	var plate := PanelContainer.new()
 	plate.name = "Plate"
 	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("b8955a") if slot.earned else Color("1d2e33")
-	style.border_color = Color("f0d99b") if slot.earned else Color("34474c")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(3)
-	style.content_margin_left = 8
-	style.content_margin_right = 8
-	style.content_margin_top = 2
-	style.content_margin_bottom = 3
-	plate.add_theme_stylebox_override("panel", style)
+	plate.add_theme_stylebox_override("panel", Looks.plate_style(slot.earned, _cased))
 	var words := Label.new()
 	words.name = "PlateText"
 	words.text = String(slot.name).trim_suffix(" Title").trim_suffix(" Plaque").trim_suffix(" Ribbon")
@@ -1536,8 +1493,9 @@ func _trophy_piece(slot: Dictionary, width: float) -> Control:
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.custom_minimum_size.x = width - 18.0
 	words.add_theme_font_size_override("font_size", 15)
-	words.add_theme_color_override("font_color", Color("24180e") if slot.earned else Color("7d8a89"))
+	words.add_theme_color_override("font_color", Looks.plate_ink(slot.earned, _cased))
 	plate.add_child(words)
+	plate.visible = known
 	piece.add_child(plate)
 	# UI-92 (owner, 2026-12-07: "If the captions aren't providing unique details,
 	# remove them"): the nameplate only; a silhouette already says not won, and the
@@ -1546,7 +1504,7 @@ func _trophy_piece(slot: Dictionary, width: float) -> Control:
 	bottom.custom_minimum_size.y = 6
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	piece.add_child(bottom)
-	_tappable(piece, func(): _open_trophy(slot, piece))
+	if known: _tappable(piece, func(): _open_trophy(slot, piece))
 	return piece
 
 ## A shelf piece (or a goal's card) opens on a tap (not a drag that scrolled the page) or on Enter, and
