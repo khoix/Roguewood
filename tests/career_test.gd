@@ -24,6 +24,7 @@ static func run() -> Array[String]:
 	_championships(failures)
 	_practice(failures)
 	_pool_snapshot(failures)
+	_case(failures)
 	_migration(failures)
 	return failures
 
@@ -302,6 +303,16 @@ static func _pool_snapshot(failures: Array[String]) -> void:
 		"equipment": preload("res://src/rules/card_deck.gd").create_with(run.deck_cards(), 1)}
 	_expect(not Snapshot.build(parts, {}, "slice").has("career_attempt") and Snapshot.build(parts.merged({"career_attempt": 4}), {}, "slice").career_attempt == 4,
 		"attempt snapshots record their Career uid additively", failures)
+
+## CASE-INSTALL: the case is put up once, the save keeps it, and a Career from before it
+## loads as not put up yet.
+static func _case(failures: Array[String]) -> void:
+	var career := Career.fresh()
+	career.erase("club")
+	_expect(Career.validate(career).is_empty() and not Career.case_installed(career) and not Career.case_installed(Career.normalized(career)), "an older Career's trophy case is not put up yet", failures)
+	Career.install_case(career)
+	var back: Dictionary = Career.normalized(JSON.parse_string(JSON.stringify(career)))
+	_expect(Career.case_installed(career) and Career.case_installed(back), "a case put up stays up through a save", failures)
 
 static func _migration(failures: Array[String]) -> void:
 	var dir := ProjectSettings.globalize_path("user://career_test")

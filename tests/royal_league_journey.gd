@@ -193,6 +193,7 @@ func _royal_next_attempt() -> void:
 	await _focus_accept(lab.hud.menu_button)
 	await _through_awards()
 	await _wait_for(func(): return scene.screen == "menu", "back to the menu", 400)
+	await _to_lanes()
 	_check(scene.content.id == "royal" and scene.enter.text == "Start Run" and scene.carousel.selected == ROYAL_INDEX, "the board stays on the Royal League")
 	var trophy: Array = ClubModel.trophies(scene.career, scene.career_graph).filter(func(t): return t.id == "league.royal")
 	_check(trophy.size() == 1 and trophy[0].earned, "the Royal League trophy is on the shelf")

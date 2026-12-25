@@ -389,6 +389,7 @@ func _ready() -> void:
 	store = SaveStore.create(save_dir)
 	_load_career()
 	clubhouse.graph = career_graph
+	clubhouse.settings = throw_settings
 	clubhouse.career_changed.connect(_save_career)
 	_build_session_menu()
 	_build_club_menu()
@@ -1944,6 +1945,7 @@ func exit_to_clubhouse(slow: bool = false) -> void:
 		_show_menu()
 		return
 	var awards: bool = lab.has_method("awards_pending") and lab.awards_pending()
+	var case_won: bool = awards and lab.trophy_case_pending()
 	var entry := _run_to_post()
 	if not slow and not awards:
 		session_menu.hide()
@@ -1977,6 +1979,7 @@ func exit_to_clubhouse(slow: bool = false) -> void:
 	# The Clubhouse, at once: no fade in (UI-25).
 	exiting = false
 	_show_menu()
+	if case_won and clubhouse.case_waiting(): clubhouse.offer_case() # CASE-INSTALL
 	curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	curtain.color.a = 0.0
 	curtain_layer.hide()

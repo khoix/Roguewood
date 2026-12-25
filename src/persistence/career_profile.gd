@@ -25,6 +25,8 @@ extends RefCounted
 ##                  added by normalized(); empty means the first three open goals)
 ##   puzzles        puzzle id -> {medal, best}: Puzzle Challenge's best medal and
 ##                  best score (W20-20; optional within schema 2, like tracked)
+##   club           the player's Clubhouse: {case_installed}: the won trophy case is put
+##                  up (CASE-INSTALL; optional within schema 2, like tracked)
 ##
 ## Every award is banked the moment it is earned, before the attempt snapshot
 ## records the step that earned it, and every update is idempotent: a gate is held
@@ -43,7 +45,7 @@ const CROWN_JEWELS := ["pin.ruby", "pin.gold", "pin.throne"] # E18-C33: Crown Je
 
 static func fresh() -> Dictionary:
 	return {"first_clears": {}, "unlocked": [], "awards": {}, "intros_seen": {}, "attempts": 0, "championships": {},
-		"mastery": {}, "totals": {}, "tally": {}, "records": {}, "items": {}, "tracked": [], "tutorial": {}, "puzzles": {}, "endless": {}}
+		"mastery": {}, "totals": {}, "tally": {}, "records": {}, "items": {}, "tracked": [], "tutorial": {}, "puzzles": {}, "endless": {}, "club": {}}
 
 ## Fills missing keys (and drops unknown ones) so older in-memory records fit.
 static func normalized(data: Dictionary) -> Dictionary:
@@ -67,7 +69,7 @@ static func validate(data: Variant) -> Array[String]:
 		errors.append("not a record")
 		return errors
 	for key in fresh():
-		if not data.has(key) and key not in ["tracked", "tutorial", "puzzles", "endless"]: # all arrived within schema 2 (E16, UI-13, W20-20)
+		if not data.has(key) and key not in ["tracked", "tutorial", "puzzles", "endless", "club"]: # all arrived within schema 2 (E16, UI-13, W20-20, CASE-INSTALL)
 			errors.append("missing " + key)
 	return errors
 
@@ -96,6 +98,13 @@ static func record_puzzle(career: Dictionary, puzzle_id: String, medal: String, 
 		return false
 	career.puzzles[puzzle_id] = {"medal": medal if better_medal else String(entry.medal), "best": maxi(score, int(entry.get("best", 0)))}
 	return true
+
+## CASE-INSTALL: the player put the won trophy case up. It is asked for once.
+static func case_installed(career: Dictionary) -> bool:
+	return bool(career.get("club", {}).get("case_installed", false))
+
+static func install_case(career: Dictionary) -> void:
+	career.get_or_add("club", {})["case_installed"] = true
 
 ## Begins an attempt: returns its uid. Counting starts with its first banked frame.
 static func begin_attempt(career: Dictionary) -> int:
