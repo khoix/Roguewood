@@ -827,7 +827,7 @@ func _binder_groups(club) -> void:
 	for i in 14: await process_frame
 	_check(grid.get_child_count() == 54 and grid.get_child(0) == first and page.scroll_vertical == at,
 		"the page's end brings the next 27, under the cards already there (%d)" % grid.get_child_count())
-	_check(await _binder_to_end(club) == 242, "scrolling on brings every card (%d)" % grid.get_child_count())
+	_check(await _binder_to_end(club) == 275, "scrolling on brings every card (%d)" % grid.get_child_count())
 	_check(page.get_global_rect().end.y - grid.get_child(-1).get_global_rect().end.y <= 40.0 and club.pages.binder.find_child("BinderNote", true, false) == null,
 		"the page ends at its last card, with no note under it")
 	# A wide window: a group is as near 27 as full rows allow, and a group never ends mid-row.
@@ -854,7 +854,7 @@ func _binder_groups(club) -> void:
 func _stage_one_clubhouse() -> void:
 	var club = scene.clubhouse
 	await _tab("binder", true)
-	_check(club.binder_counts.text == "86 Locked · 156 Available · 0 Discovered · 0 Mastered", "a fresh binder: %s" % club.binder_counts.text)
+	_check(club.binder_counts.text == "97 Locked · 178 Available · 0 Discovered · 0 Mastered", "a fresh binder: %s" % club.binder_counts.text)
 	var tiles: Array = club.binder_stats.get_children().map(func(t): return t.get_child(0).get_child(0).text + " " + t.get_child(0).get_child(1).text)
 	_check(" · ".join(tiles) == club.binder_counts.text, "the binder's tiles show the same counts: %s" % str(tiles))
 	var cards: Array = club.binder_grid.get_children()
@@ -878,7 +878,7 @@ func _stage_one_clubhouse() -> void:
 	await _focus_accept(club.filter_button("charm"))
 	_check(club.category == "charm" and club.binder_grid.get_child_count() == 27 and club.pages.binder.get_parent().scroll_vertical == 0,
 		"a category opens at its top with its first 27 cards (BINDER-GROUPS)")
-	_check(await _binder_to_end(club) == 101, "the Charms filter shows the hundred and one Charms (Salvage's, Royal's, Spectral's and Foundry's included, E22-L06)")
+	_check(await _binder_to_end(club) == 110, "the Charms filter shows the hundred and ten Charms (Nature's included, E22-L07)")
 	await _focus_accept(club.filter_button("charm")) # its top again
 	# UI-90: the cards near the screen get their pictures a few a frame; those far
 	# down the page wait until they are scrolled near.

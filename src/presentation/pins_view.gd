@@ -45,6 +45,7 @@ var picking := false # PIN-PICK: a question is open
 var _allowed: Array = [] # PIN-PICK: the tile names the question accepts
 var _source := "" # PIN-PICK: the pin a second question moves
 var _asked: Array = [] # G28: the open question as asked, to ask it again when the phone turns
+var _misfits := 0 # frames in a row the sheet has not fitted its content
 var _texts: Dictionary = {} # tile name -> its description
 var _entries: Dictionary = {} # tile name -> its entry (manage: item_id, sellable, value)
 var _selected := ""
@@ -251,9 +252,14 @@ func _fit() -> void:
 	sheet.position = ((viewport_size - sheet.size) * 0.5).floor().max(Vector2.ZERO)
 
 ## The wrapped text can settle after the fit it asked for, and say nothing (W21-15: with
-## Larger Text, the shop's pins could open twice the screen's height): fit it again.
+## Larger Text, the shop's pins could open twice the screen's height): fit it again. A
+## text still settling reads too tall for a frame, so only a height that stays wrong counts.
 func _process(_delta: float) -> void:
-	if visible and not is_equal_approx(sheet.size.y, sheet.get_combined_minimum_size().y): _fit()
+	var fits := not visible or is_equal_approx(sheet.size.y, sheet.get_combined_minimum_size().y)
+	_misfits = 0 if fits else _misfits + 1
+	if _misfits < 3: return
+	_misfits = 0
+	_fit()
 
 func _add(parent: Control, node_name: String, entry: Dictionary, caption: String, tile_size: Vector2) -> void:
 	_tiles.append(_make(parent, node_name, entry, caption, tile_size))

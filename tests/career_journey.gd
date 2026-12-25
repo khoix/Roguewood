@@ -120,7 +120,7 @@ func _lose() -> void:
 	await _wait_for(func(): return lab.hud.result.visible, "loss screen")
 
 func _stage_one() -> void:
-	_check(scene.career.attempts == 0 and scene.career_line.text.begins_with("Career: 0 Rivals Cleared · 0 Championships · 0/18 Mastery Goals")
+	_check(scene.career.attempts == 0 and scene.career_line.text.begins_with("Career: 0 Rivals Cleared · 0 Championships · 0/21 Mastery Goals")
 		and not scene.career_line.text.contains("Goals: "), "a fresh Career: the menu shows the summary and no goals")
 	_check(scene.career_goals.get_child_count() == 0 and not scene.career_goals.visible and not scene.following.visible,
 		"with no goal followed the board has no goals list")
@@ -223,5 +223,5 @@ func _stage_three() -> void:
 	_check(disk.unlocked == ["gate.surveyor_cleared"] and disk.mastery.is_empty(), "practice grants no unlocks")
 	await _focus_accept(scene.back)
 	await _wait_for(func(): return scene.screen == "menu", "Clubhouse again")
-	_check(scene.career_line.text.begins_with("Career: 1 Rival Cleared · 0 Championships · 0/18 Mastery Goals · 3 Runs"), "the menu summary after three attempts")
+	_check(scene.career_line.text.begins_with("Career: 1 Rival Cleared · 0 Championships · 0/21 Mastery Goals · 3 Runs"), "the menu summary after three attempts")
 	await _capture("career_menu")
