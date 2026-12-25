@@ -2726,3 +2726,28 @@ font's own licence (OFL 1.1).
 |---|---|
 | `docs/art/ui/patch_letters.py` | `1912becfb85e2d3ee34132fbdb1bfb9cccd6b3ce9d401a071a33e6515c9b8078` |
 | `assets/ui/fonts/PixelifySansClear.ttf` | `c79b0a03cc222003d1f46321dc06fe83a21a092715a9c935124ff8c780c7198b` |
+
+## W21-14 — Nature League celebrations and stings (Claude, 2026-12-25)
+
+Twenty original code-drawn alley-screen storyboards on the UI-A9-H contract (252 × 90; play, skip, duration, finished; reduced motion holds the final tableau; reduced flash keeps every light steady, with no shake or flash), in a clearing of the wood that has grown through the old alley: trunks and slanting light, a ragged canopy, a mossy floor and a bark frame with a sprig at each corner, in four seasons with petals, fireflies, falling leaves or snow adrift.
+- **Strikes:** In Full Bloom, High Summer, Swept Away, Snowed Under, Timber!
+- **Spares:** Squirreled Away, Sprung Up, Knock on Wood, Made a Splash, Tied Together.
+- **Rivals,** each turning the rival's rule on them: Wren (Flown South, Moved Along), Briar (Overgrown, Cut Back), Queenie (Stuck Fast, The Bees Moved Out), Burl (Out Until Spring, Rude Awakening), and Briar, Nature Champion (The Crown Comes Down, The Wood Is Yours).
+
+Geometry and motion are authored in `assets/ui/alley_screen/nature/{nature_kit,celebration}.gd`; each `.tscn` selects its variant from the script's `VARIANTS`. No external reference image, stock animation, borrowed gag layout or sample. Pixelify Sans and the RivalArt portraits are reused unchanged under their own entries; Nature's portraits are cut and wired in W21-15, and until then the frame shows a "?". Names come from context. The scene list (`celebrations.json`) is copied into Nature's manifest when its theme is bound (W21-15).
+
+Three original deterministic PCM stings from `python3 tools/author_nature_celebration_stings.py`: 44.1 kHz mono, signed 16-bit, peak at most -6 dBFS.
+- **Voices:** a hollow log, wooden bars, small birds, dry leaves and a woodland horn, all synthesised.
+- **Durations:** strike 0.85 s, spare 0.65 s, boss 1.25 s, the same as the other sets.
+- **Loudness:** each -20.5 dBFS RMS after the Royal set's soft clip (peaks -6.8, -8.7, -6.5 dBFS).
+- **Not auditioned** by Claude (no listening); the owner's preview clip carries them.
+
+| Source/output | SHA-256 |
+|---|---|
+| `assets/ui/alley_screen/nature/nature_kit.gd` | `05c29011eefec804f232b1a6bc305205ffb65ba1f0a3244db2dc248856f845d6` |
+| `assets/ui/alley_screen/nature/celebration.gd` | `c0a7bcab6e8b771a804ef34072733580b2fdb97204d0c17b35a945c2cf2d3caa` |
+| `assets/ui/alley_screen/nature/celebrations.json` | `4e9b650e7afe595832a3f7e09c38d269fe1bb69da9caeaf2076e3ec283c028eb` |
+| `tools/author_nature_celebration_stings.py` | `84231c1bf0bc1fecdaf4f2eca5fec2a1fbd05b899dcf5b0be3743803e37febae` |
+| `assets/ui/alley_screen/nature/strike.wav` | `05903bcea21c465d1a8da3009e52e37aec925f17d708fc61ec3e79772e77fbc4` |
+| `assets/ui/alley_screen/nature/spare.wav` | `159698022d717989b0d35991ef4d07ec360ae66fafc8522b667f045237bc752c` |
+| `assets/ui/alley_screen/nature/boss_defeated.wav` | `eea27f37e8c3a58cd98dbd835883325066342f448227eda3948f622bb869d7ff` |

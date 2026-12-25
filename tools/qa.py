@@ -617,6 +617,10 @@ JOURNEYS["JUIA9SP"] = ("res://tests/spectral_celebration_journey.gd", "ROGUEWOOD
 # its scene list waits beside the scenes for W20-12, E22-L06).
 JOURNEYS["JUIA9FO"] = ("res://tests/foundry_celebration_journey.gd", "ROGUEWOOD_UIA9FO_OK", "artifacts/w20-11/scenes",
                        ("strike_drop_forge", "spare_sparks", "boss_iron_mae_champion_cast_reduced"), 300, [])
+# W21-14 (Claude, 2026-12-25): the twenty Nature celebrations (Nature is not live yet; its
+# scene list waits beside the scenes for W21-15, E22-L07).
+JOURNEYS["JUIA9NA"] = ("res://tests/nature_celebration_journey.gd", "ROGUEWOOD_UIA9NA_OK", "artifacts/w21-14/scenes",
+                       ("strike_blossom", "spare_squirrel", "boss_briar_champion_oak_reduced"), 300, [])
 
 JOURNEYS["JUIA9HV"] = ("res://tests/house_celebration_live_journey.gd", "ROGUEWOOD_UIA9HV_OK", "artifacts/ui-a9-h/live",
                        ("live_strike", "live_spare", "celebration_strike", "scoring", "strike", "spare", "open"), 300, ["--fixed-fps", "60"])
