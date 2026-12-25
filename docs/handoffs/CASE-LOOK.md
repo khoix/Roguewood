@@ -15,6 +15,8 @@
 - **Names kept:** `Trophy_<id>`, "Art", the hidden "Name", `CrownText`, `CaseHint`, `CaseGlass`, `TrophyCase`. New: `CaseTop` and each row's `Headroom`, both only with the case won.
 - **Lamps follow their pieces:** a row's shelf is drawn again whenever its pieces are laid out. Without that, turning the phone left the lamps where the pieces had been.
 
+- **No box after a tap** (owner, 2026-12-25: "Anyway we can drop that highlight box?"): the ring round a piece is the keys' own marker, and closing a tapped trophy left it on. `Clubhouse.ringed` now shows it only while a keyboard or pad is in use, on the shelves and the Goals cards alike. J11 checks both ways.
+
 ## Verification
 - `qa.py unit`, `content`; J11 headless and rendered, J11ART, JAVS5B, JAVN4BC, JAVN5BC and J22L03TROPHY rendered: PASS.
 - J11 checks both looks: the sign and the hint; silhouettes with no label that do not open; a plaque won before the title that does; every piece labelled in the case; each lamp over its piece with the phone turned and turned back (this one fails with the redraw taken out).
