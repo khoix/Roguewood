@@ -10,8 +10,8 @@ extends Control
 ## - Trophies: League titles, mastery ribbons, rival plaques and club decorations;
 ## - Goals: every mastery objective as a card with its ribbon, progress and rewards
 ##   (goals_page.gd); follow up to three.
-## It only reads the Career (ClubhouseModel), except for tracked goals, which it
-## changes and announces with career_changed so the shell saves them. Art comes by
+## It only reads the Career (ClubhouseModel), except for tracked goals and the trophy
+## case's install, which it changes and announces with career_changed so the shell saves them. Art comes by
 ## asset ID through ClubhouseArt. E16-ART supplies final identities. No new currency.
 signal career_changed
 const Model = preload("res://src/clubhouse/clubhouse_model.gd")
@@ -769,7 +769,11 @@ const Looks = preload("res://src/clubhouse/trophy_looks.gd")
 const CASE_MAX := 1000.0
 const SHELVES := [["trophy", "League titles"], ["plaque", "Rival plaques"], ["ribbon", "Mastery ribbons"], ["decoration", "Clubhouse"]]
 const CASE_ID := "deco.trophy_case"
-var _cased := false # the trophy case is won
+const CaseInstall = preload("res://src/clubhouse/case_install.gd")
+var settings: Dictionary = {} # the shell's: Reduced Motion, Reduced Flash and the sound levels
+var _cased := false # the trophy case is won and put up
+var _waiting := false # CASE-INSTALL: won, and waiting for the player to install it
+var installing: CaseInstall # the scene while it plays, or null
 
 func _build_trophies() -> void:
 	trophy_crown = CenterContainer.new()
@@ -783,13 +787,13 @@ func _build_trophies() -> void:
 	var frame := PanelContainer.new()
 	frame.name = "TrophyCase"
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.draw.connect(func(): if _cased: Looks.draw_cabinet(frame))
+	frame.draw.connect(func(): if frame.get_meta("cased", false): Looks.draw_cabinet(frame))
 	holder.add_child(frame)
 	var back := PanelContainer.new()
 	back.name = "CaseBack"
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	back.draw.connect(func():
-		if _cased: Looks.draw_back(back)
+		if frame.get_meta("cased", false): Looks.draw_back(back)
 		else: Looks.draw_wall(back))
 	frame.add_child(back)
 	trophy_grid = VBoxContainer.new()
@@ -811,6 +815,7 @@ func _build_goals() -> void:
 	pages.goals.add_child(goals_list)
 
 func show_tab(tab: String) -> void:
+	end_install()
 	current_tab = tab
 	if scores_page != null and tab != "scores" and scores_page.visible: scores_page.close()
 	for name_key in tabs:
@@ -1310,10 +1315,16 @@ func filter_button(key: String) -> Button:
 	return binder_filters.get_node_or_null("Filter" + (key.capitalize().replace(" ", "") if not key.is_empty() else "All"))
 
 func _refresh_trophies() -> void:
+	end_install()
+	_lay_trophies()
+
+func _lay_trophies() -> void:
 	_clear(trophy_grid)
 	var slots: Array = Model.trophies(career, graph, league_sets)
-	_cased = slots.any(func(s): return s.id == CASE_ID and s.earned)
+	_waiting = case_waiting()
+	_cased = not _waiting and _case_won()
 	var frame: Control = pages.trophies.get_node("CaseHolder/TrophyCase")
+	frame.set_meta("cased", _cased) # each page draws as it was laid out: the install shows both
 	var case_width := minf(maxf(size.x - 32.0, 280.0), CASE_MAX)
 	frame.custom_minimum_size.x = case_width
 	_crown(case_width)
@@ -1356,18 +1367,19 @@ func _refresh_trophies() -> void:
 				tier.add_child(headroom)
 			tier.add_child(row)
 			shelf_number += 1
-			tier.draw.connect(_draw_shelf.bind(tier, row, _piece_side(piece), shelf_number))
+			tier.draw.connect(_draw_shelf.bind(tier, row, _piece_side(piece), shelf_number, _cased))
 			tier.resized.connect(tier.queue_redraw)
 			row.sort_children.connect(tier.queue_redraw) # the lamps follow the pieces when the screen turns
 			trophy_grid.add_child(tier)
 	drag_through(trophy_grid)
 
 ## A row's shelf, under its pieces: the cabinet's, lit from above, or a bare board.
-func _draw_shelf(tier: Control, row: Control, side: float, number: int) -> void:
-	if not _cased:
-		Looks.draw_rough_shelf(tier, side, number)
+func _draw_shelf(tier: Control, row: Control, side: float, number: int, cased: bool) -> void:
+	if not cased:
+		if tier.has_meta("loose"): Looks.draw_brackets(tier, side, number, tier.size.x) # the install has its board
+		else: Looks.draw_rough_shelf(tier, side, number)
 		return
-	var spots := row.get_children().map(func(piece): return [row.position.x + piece.position.x + piece.size.x / 2, piece.get_meta("earned")])
+	var spots := row.get_children().map(func(piece): return [row.position.x + piece.position.x + piece.size.x / 2, piece.get_meta("earned"), piece.get_meta("power", 1.0)])
 	tier.set_meta("lamps", spots.map(func(spot): return spot[0])) # J11 checks them
 	Looks.draw_lit_shelf(tier, side, spots, number)
 
@@ -1406,14 +1418,72 @@ func _crown(width: float) -> void:
 	column.add_child(plate)
 	var hint := Label.new()
 	hint.name = "CaseHint"
-	hint.text = "Win a League title to install the glass trophy case."
+	hint.text = "Your Trophy Case Has Arrived" if _waiting else "Win a League title to install the glass trophy case."
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size.x = minf(maxf(size.x - 48.0, 240.0), 560.0)
 	hint.add_theme_font_size_override("font_size", 17)
-	hint.add_theme_color_override("font_color", Color("9aa8a6"))
+	hint.add_theme_color_override("font_color", Color("f0d99b") if _waiting else Color("9aa8a6"))
 	column.add_child(hint)
+	if _waiting: column.add_child(_install_button())
 	trophy_crown.add_child(column)
+	drag_through(trophy_crown)
+
+## CASE-INSTALL (owner, 2026-12-25: "When the player wins the trophy case, does anything
+## happen to introduce them to their new case? Do they have to install it?", then "Build
+## it" on the clip): the won case waits on the Trophies page behind this button.
+func _install_button() -> Control:
+	var install := Button.new()
+	install.name = "InstallCase"
+	install.text = "Install Trophy Case"
+	install.custom_minimum_size = Vector2(330, 62)
+	install.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	primary_style(install, 25)
+	var glow := func(amount: float):
+		for key in ["normal", "hover", "pressed"]:
+			var plate: StyleBoxFlat = install.get_theme_stylebox(key)
+			plate.shadow_color = Color(1.0, 0.80, 0.38, 0.30 + 0.35 * amount)
+			plate.shadow_size = int(8 + 12 * amount)
+			plate.shadow_offset = Vector2.ZERO
+	glow.call(0.6)
+	if not bool(settings.get("reduced_motion", false)):
+		install.ready.connect(func():
+			var breath := install.create_tween().set_loops()
+			for to in [1.0, 0.0]:
+				breath.tween_method(glow, 1.0 - to, to, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT))
+	install.pressed.connect(install_case)
+	var pad := MarginContainer.new()
+	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pad.add_theme_constant_override("margin_top", 8)
+	pad.add_theme_constant_override("margin_bottom", 12) # its glow stays clear of the shelves
+	pad.add_child(install)
+	return pad
+
+func _case_won() -> bool:
+	return Model.trophies(career, graph, league_sets).any(func(s): return s.id == CASE_ID and s.earned)
+
+## The trophy case is won and not put up yet.
+func case_waiting() -> bool:
+	return not Career.case_installed(career) and _case_won()
+
+## From the awards that brought the case: the Trophies page, with its button in hand.
+func offer_case() -> void:
+	show_tab("trophies")
+	pages.trophies.get_parent().scroll_vertical = 0
+	var install: Button = trophy_crown.find_child("InstallCase", true, false)
+	if install != null: install.grab_focus()
+
+## Puts the case up. It is saved at the tap, so a scene cut short leaves it installed.
+func install_case() -> void:
+	if installing != null or not case_waiting(): return
+	Career.install_case(career)
+	career_changed.emit()
+	installing = CaseInstall.new()
+	installing.begin(self)
+
+## The page as the install leaves it, at once (a skip, another tab, a turned phone).
+func end_install() -> void:
+	if installing != null: installing.finish()
 
 ## A shelf's label, a small brass plate in the cabinet and plain words before it, and
 ## the count won.

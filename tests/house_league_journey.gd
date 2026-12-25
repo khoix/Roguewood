@@ -430,6 +430,7 @@ func _tournament() -> void:
 	await _capture("j22_awards_kept_end")
 	await _focus_accept(ceremony.continue_button)
 	await _wait_for(func(): return scene.screen == "menu", "back to the menu", 400)
+	await _to_lanes()
 	_check(not scene.kit.is_item_disabled(1) and scene.kit.get_item_text(1) == "Tournament Kit", "the title opens the Tournament Kit")
 	scene.kit.grab_focus()
 	await _action("ui_accept")
@@ -450,3 +451,11 @@ func _capture(label: String) -> void:
 	var image := root.get_texture().get_image()
 	if image == null or image.is_empty() or image.save_png(artifact_dir.path_join(label + ".png")) != OK:
 		_check(false, "Cannot capture " + label)
+
+## CASE-INSTALL: the awards that bring the trophy case end on the Trophies page; the next
+## run starts from Lanes, with the case left waiting.
+func _to_lanes() -> void:
+	var club = scene.clubhouse
+	_check(club.current_tab == ("trophies" if club.case_waiting() else "board"), "the awards end where the case is, or on Lanes (%s)" % club.current_tab)
+	await _focus_accept(club.tab_buttons.board)
+	_check(club.current_tab == "board" and scene.enter.is_visible_in_tree(), "Lanes opens for the next run")

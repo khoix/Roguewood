@@ -2094,6 +2094,10 @@ func _queue_awards() -> void:
 func awards_pending() -> bool:
 	return not _pending_awards.is_empty()
 
+## CASE-INSTALL: the run waiting for its awards won the Clubhouse's trophy case.
+func trophy_case_pending() -> bool:
+	return _pending_awards.get("awards", {}).get("trophies", []).any(func(t): return t.id == "deco.trophy_case")
+
 ## UI-25: plays the waiting ceremony over the result sheet and returns when its
 ## Continue is pressed; it stays on screen, with its music, for what follows.
 func present_pending_awards() -> void:

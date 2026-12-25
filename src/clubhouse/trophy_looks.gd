@@ -74,6 +74,10 @@ static func art_tint(earned: bool, cased: bool) -> Color:
 	if earned: return Color(1.12, 1.10, 1.05) if cased else Color(0.80, 0.78, 0.74)
 	return Color(0.0, 0.05, 0.06, 0.72) if cased else Color(0.0, 0.01, 0.015, 0.92)
 
+## The same in the cabinet while its lamps are still off (the install).
+static func unlit_tint(earned: bool) -> Color:
+	return Color(0.42, 0.44, 0.48) if earned else Color(0.0, 0.03, 0.04, 0.80)
+
 # ---- Before the case
 
 ## Patches of old brick showing through the wall behind the shelves.
@@ -93,7 +97,7 @@ static func draw_wall(wall: Control) -> void:
 			wall.draw_rect(Rect2(corner + Vector2(1, 1), brick - Vector2(3, 3)), Color(0.42, 0.30, 0.25, random.randf_range(0.10, 0.15)))
 
 ## A weathered board: a worn top edge, grain and chipped ends.
-static func draw_board(on: Control, area: Rect2, seed_value: int) -> void:
+static func draw_board(on: CanvasItem, area: Rect2, seed_value: int) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = seed_value
 	on.draw_rect(area, Color("4c443b"))
@@ -106,7 +110,7 @@ static func draw_board(on: Control, area: Rect2, seed_value: int) -> void:
 	for i in 5:
 		on.draw_rect(Rect2(area.position + Vector2(0.0 if i % 2 else area.size.x - 3, random.randf_range(0, area.size.y - 3)), Vector2(3, 3)), Color("131d22"))
 
-static func _draw_web(on: Control, corner: Vector2, toward: Vector2, reach: float) -> void:
+static func draw_web(on: CanvasItem, corner: Vector2, toward: Vector2, reach: float) -> void:
 	var thread := Color(0.78, 0.80, 0.78, 0.30)
 	var rays: Array[Vector2] = []
 	for i in 5:
@@ -121,29 +125,57 @@ static func _draw_web(on: Control, corner: Vector2, toward: Vector2, reach: floa
 			on.draw_line(corner + sag, corner + b, thread, 1.0, true)
 
 ## One bare shelf under a row's art (`top` is the art's foot): iron brackets, a slightly
-## crooked board, dust along it, and a cobweb on some.
+## crooked board, dust along it, and a cobweb on some. The install (case_install.gd)
+## draws the parts one by one, to blow the dust off and let the board fall.
 static func draw_rough_shelf(tier: Control, top: float, number: int) -> void:
+	var width := tier.size.x
+	draw_brackets(tier, top, number, width)
+	tier.draw_set_transform(Vector2(width / 2, top), tilt(number))
+	draw_loose_board(tier, number, width)
+	draw_dust(tier, number, width)
+	tier.draw_set_transform(Vector2.ZERO)
+	for web in webs(top, number, width): draw_web(tier, web[0], web[1], web[2])
+
+static func tilt(number: int) -> float:
+	return [0.004, -0.005, 0.0, 0.003, -0.003][number % 5]
+
+## The board's two ends, and the random numbers after them (its dust's).
+static func _ends(number: int, width: float) -> Array:
 	var random := RandomNumberGenerator.new()
 	random.seed = 100 + number
-	var width := tier.size.x
 	var left := -8.0 + random.randf_range(0, 5)
-	var right := width + 8.0 - random.randf_range(0, 5)
-	for x in [left + 5, right - 9]:
-		tier.draw_rect(Rect2(x, top + 10, 4, 30), Color("3b4346"))
-		tier.draw_rect(Rect2(x, top + 10, 1, 30), Color("5b6467"))
-		tier.draw_rect(Rect2(x + 1, top + 33, 2, 2), Color("8a6f57"))
-	tier.draw_set_transform(Vector2(width / 2, top), [0.004, -0.005, 0.0, 0.003, -0.003][number % 5])
-	var middle := Vector2(width / 2, 0)
-	tier.draw_rect(Rect2(Vector2(left + 4, 13) - middle, Vector2(right - left - 8, 5)), Color(0, 0, 0, 0.28))
-	draw_board(tier, Rect2(Vector2(left, 0) - middle, Vector2(right - left, 13)), 200 + number)
+	return [left, width + 8.0 - random.randf_range(0, 5), random]
+
+static func draw_brackets(on: CanvasItem, top: float, number: int, width: float) -> void:
+	var ends := _ends(number, width)
+	for x in [ends[0] + 5, ends[1] - 9]:
+		on.draw_rect(Rect2(x, top + 10, 4, 30), Color("3b4346"))
+		on.draw_rect(Rect2(x, top + 10, 1, 30), Color("5b6467"))
+		on.draw_rect(Rect2(x + 1, top + 33, 2, 2), Color("8a6f57"))
+
+## The board, and the dust on it, both around the middle of its top edge.
+static func draw_loose_board(on: CanvasItem, number: int, width: float) -> void:
+	var ends := _ends(number, width)
+	var span: float = ends[1] - ends[0]
+	on.draw_rect(Rect2(ends[0] + 4 - width / 2, 13, span - 8, 5), Color(0, 0, 0, 0.28))
+	draw_board(on, Rect2(ends[0] - width / 2, 0, span, 13), 200 + number)
+
+static func draw_dust(on: CanvasItem, number: int, width: float) -> void:
+	var ends := _ends(number, width)
+	var random: RandomNumberGenerator = ends[2]
 	for i in int(width / 4.0):
-		var x := random.randf_range(left + 2, right - 4)
+		var x := random.randf_range(ends[0] + 2, ends[1] - 4)
 		var drift := 0.5 + 0.5 * sin(x * 0.031 + number * 1.7)
-		tier.draw_rect(Rect2(Vector2(x, -1.0 - drift * 1.5) - middle, Vector2(random.randf_range(2, 7), 2.0 + drift)), Color(0.72, 0.68, 0.60, 0.22 + 0.30 * drift))
-	tier.draw_set_transform(Vector2.ZERO)
-	if number % 3 == 1: _draw_web(tier, Vector2(left + 9, top + 13), Vector2(1, 1), 20)
-	if number % 3 == 2: _draw_web(tier, Vector2(right - 9, top - 1), Vector2(-1, -1), 46)
-	if number % 4 == 3: _draw_web(tier, Vector2(right - 9, top + 13), Vector2(-1, 1), 20)
+		on.draw_rect(Rect2(Vector2(x - width / 2, -1.0 - drift * 1.5), Vector2(random.randf_range(2, 7), 2.0 + drift)), Color(0.72, 0.68, 0.60, 0.22 + 0.30 * drift))
+
+## A shelf's cobwebs: [corner, the way it opens, reach].
+static func webs(top: float, number: int, width: float) -> Array:
+	var ends := _ends(number, width)
+	var out: Array = []
+	if number % 3 == 1: out.append([Vector2(ends[0] + 9, top + 13), Vector2(1, 1), 20.0])
+	if number % 3 == 2: out.append([Vector2(ends[1] - 9, top - 1), Vector2(-1, -1), 46.0])
+	if number % 4 == 3: out.append([Vector2(ends[1] - 9, top + 13), Vector2(-1, 1), 20.0])
+	return out
 
 # ---- The cabinet
 
@@ -227,8 +259,8 @@ static func _draw_bay(tier: Control, front: Rect2) -> void:
 	tier.draw_polygon(PackedVector2Array([b[0], b[1], b[1] + Vector2(0, 24), b[0] + Vector2(0, 24)]),
 		PackedColorArray([Color(0, 0, 0, 0.4), Color(0, 0, 0, 0.4), Color(0, 0, 0, 0), Color(0, 0, 0, 0)]))
 
-## One shelf of the cabinet: its inside, a rail of lamps (`spots`: [x, won]), the light
-## each throws, and the polished board the pieces of side `side` stand on.
+## One shelf of the cabinet: its inside, a rail of lamps (`spots`: [x, won, power: 1 lit,
+## 0 not switched on yet]), the light each throws, and the polished board the pieces of side `side` stand on.
 static func draw_lit_shelf(tier: Control, side: float, spots: Array, number: int) -> void:
 	var top := HEADROOM + side
 	var width := tier.size.x
@@ -237,7 +269,8 @@ static func draw_lit_shelf(tier: Control, side: float, spots: Array, number: int
 	tier.draw_rect(Rect2(-8, 1, width + 16, 1), GOLD)
 	for spot in spots:
 		var x: float = spot[0]
-		var strength := 1.0 if spot[1] else 0.30
+		var power: float = spot[2]
+		var strength := (1.0 if spot[1] else 0.30) * power
 		var near := Color(1, 0.88, 0.60, 0.17 * strength)
 		var far := Color(1, 0.80, 0.48, 0.055 * strength)
 		for i in 5:
@@ -246,7 +279,7 @@ static func draw_lit_shelf(tier: Control, side: float, spots: Array, number: int
 			tier.draw_polygon(PackedVector2Array([Vector2(x - a, 14), Vector2(x + a, 14), Vector2(x + b, top), Vector2(x - b, top)]),
 				PackedColorArray([near, near, far, far]))
 		if spot[1]:
-			for i in 6: tier.draw_circle(Vector2(x, HEADROOM + side * 0.52), side * (0.50 - i * 0.07), Color(1, 0.86, 0.55, 0.045))
+			for i in 6: tier.draw_circle(Vector2(x, HEADROOM + side * 0.52), side * (0.50 - i * 0.07), Color(1, 0.86, 0.55, 0.045 * power))
 	tier.draw_rect(Rect2(-10, top, width + 20, 3), PALE.darkened(0.12))
 	tier.draw_rect(Rect2(-10, top + 3, width + 20, 9), Color("7a4a27"))
 	_draw_grain(tier, Rect2(-10, top + 4, width + 20, 7), 300 + number, false)
@@ -256,18 +289,19 @@ static func draw_lit_shelf(tier: Control, side: float, spots: Array, number: int
 	for spot in spots:
 		var x: float = spot[0]
 		var won: bool = spot[1]
-		if won:
-			tier.draw_rect(Rect2(x - side * 0.42, top, side * 0.84, 3), BULB)
+		var power: float = spot[2]
+		if won and power > 0.0:
+			tier.draw_rect(Rect2(x - side * 0.42, top, side * 0.84, 3), Color(BULB, power))
 			for i in 3: # the pool of light on the shelf's floor
 				var half := side * (0.46 - i * 0.07)
 				var inner := side * (0.40 - i * 0.07)
 				tier.draw_colored_polygon(PackedVector2Array([Vector2(x - half, top), Vector2(x - inner, top - 13), Vector2(x + inner, top - 13), Vector2(x + half, top)]),
-					Color(1, 0.88, 0.60, 0.10))
+					Color(1, 0.88, 0.60, 0.10 * power))
 		tier.draw_rect(Rect2(x - 2, 3, 4, 5), DIM_GOLD)
-		tier.draw_colored_polygon(PackedVector2Array([Vector2(x - 6, 7), Vector2(x + 6, 7), Vector2(x + 12, 15), Vector2(x - 12, 15)]), GOLD if won else DIM_GOLD)
-		tier.draw_rect(Rect2(x - 9, 15, 18, 3), BULB if won else Color("c9a765"))
-		if won:
-			for i in 4: tier.draw_circle(Vector2(x, 17), 6.0 + i * 5, Color(1, 0.9, 0.6, 0.10))
+		tier.draw_colored_polygon(PackedVector2Array([Vector2(x - 6, 7), Vector2(x + 6, 7), Vector2(x + 12, 15), Vector2(x - 12, 15)]), DIM_GOLD.lerp(GOLD, power) if won else DIM_GOLD)
+		tier.draw_rect(Rect2(x - 9, 15, 18, 3), Color("4a3a20").lerp(BULB if won else Color("c9a765"), power))
+		if won and power > 0.0:
+			for i in 4: tier.draw_circle(Vector2(x, 17), 6.0 + i * 5, Color(1, 0.9, 0.6, 0.10 * power))
 
 ## The glass over the shelves: wide and thin shines all the way down, a bright edge and
 ## one glint. `glass` fills the back inside its margins, so it is drawn out to the brass.
