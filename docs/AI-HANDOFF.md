@@ -25,7 +25,7 @@ The owner asked for tests that take less time and fewer tokens. For both agents:
   - a push of only docs or Markdown runs nothing;
   - package installs are capped and retried (`tools/ci_retry.sh`), so a mirror outage fails in minutes.
   - code that already passed is not tested again (QA-10, `tools/ci_already_passed.py`): a PR's merge into main, or the same commit pushed to a second branch, shows skipped shards and a notice naming the run that passed;
-  - three jobs (game, art 1/2, art 2/2), each running three commands at a time; every command's log is in the job's `journeys-*` artifact (`artifacts/qa/matrix/`), and a failure's is printed at the end of the test step.
+  - six jobs (game, art 1/2 and 2/2, sim 1/3 to 3/3), each running three commands at a time; every command's log is in the job's `journeys-*` artifact (`artifacts/qa/matrix/`), and a failure's is printed at the end of the test step.
 - **Rendered journeys draw only the frames a capture waits for** (plus every 30th), through `src/platform/qa_render.gd` (the `QaRender` autoload, inert in the game). The logic still runs every frame, and `_draw()` errors still surface. `--draw=all` draws every frame. Verified identical captures before it became the default; see handoffs/QA.md.
 - **The slice strategy simulation** runs 50 seeded games per strategy by default (it only has to run); `python3 tools/qa.py slice --runs 400` regenerates ADR 008's balance report.
 - **Tokens:** read logs and captures only when a check fails or a visual needs judging; use one long background wait, not repeated check-ins.
