@@ -33,8 +33,12 @@ var _left_handed := false
 var body: BoxContainer
 var actions: BoxContainer
 var header: HBoxContainer
-const FAN_OVERLAP := 0.3 # of a card's width
-const KEEP_OVERLAP := 0.5 # the most a keep fan overlaps (UI-9)
+## Of a card's width, and the most a keep fan overlaps (UI-9). With Larger Text on
+## (W21-4) the cards stand side by side, so no effect is hidden under the next card.
+static var FAN_OVERLAP: float:
+	get: return UiTheme.pick(0.3, 0.03)
+static var KEEP_OVERLAP: float:
+	get: return UiTheme.pick(0.5, 0.03)
 ## UI-8 (owner's play notes, 2026-11-15): choosing a card to keep after a frame, the
 ## hand has no Cycle or Inspect button; the cards fan the whole section, and two quick
 ## taps on the same card inspect it (the second tap undoes the first, so the keep
@@ -220,7 +224,7 @@ func _card_size() -> Vector2:
 			# the hand, so Cycle and Pins stay on screen in a short landscape.
 			if custom_minimum_size.y > 0.0:
 				var rows := ceili(count / 2.0)
-				var room := custom_minimum_size.y - keep_reserve() + FAN_DROP - actions.get_combined_minimum_size().y - 10.0 - gap * (rows - 1)
+				var room := custom_minimum_size.y - keep_reserve() + FAN_DROP - (0.0 if UiTheme.large and not actions.visible else actions.get_combined_minimum_size().y + 10.0) - gap * (rows - 1)
 				width = minf(width, maxf(room / rows, 60.0) / CardView.ASPECT)
 		"fan":
 			width = width_available / (1.0 + (1.0 - FAN_OVERLAP) * (count - 1))
@@ -252,9 +256,19 @@ func set_mode(new_mode: String, left_handed: bool = false) -> void:
 		header.move_child(status_row, 1 if left_handed else 0) # UI-62: the icons stay at the cards' top left
 	else:
 		body.add_child(actions)
-	info.add_theme_font_size_override("font_size", 16 if mode == "flank" else 18)
+	_size_words()
 	for button in [cycle_button, pins_button, lane_button]:
 		button.custom_minimum_size = Vector2(0 if mode == "flank" else 96, 44)
+	_size_cards()
+
+func _size_words() -> void:
+	info.add_theme_font_size_override("font_size", UiTheme.pick(16 if mode == "flank" else 18, 22))
+	for button in [cycle_button, pins_button, lane_button]:
+		if UiTheme.large: button.add_theme_font_size_override("font_size", 25)
+		else: button.remove_theme_font_size_override("font_size")
+
+func _large_text_changed() -> void:
+	_size_words()
 	_size_cards()
 
 func _size_cards() -> void:

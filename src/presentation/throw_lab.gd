@@ -61,6 +61,7 @@ const PURCHASE_SOUND = preload("res://assets/audio/shop_purchase.wav")
 var world_hit := 0 # the number just cleared, for the dart
 var world_darts := 0 # darts thrown (tests)
 const AnchorPuzzle = preload("res://src/presentation/anchor_puzzle.gd")
+const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const MatchPanels = preload("res://src/presentation/match_panels.gd")
 const SettingsPanel = preload("res://src/presentation/throw_settings_panel.gd")
 const AssistPanel = preload("res://src/presentation/assist_panel.gd")
@@ -551,6 +552,7 @@ func _ready() -> void:
 	charm_view = CharmQuickView.new()
 	add_child(charm_view)
 	panels.charms_tapped.connect(_on_charm_tapped)
+	panels.rival_tapped.connect(func(): hud.toggle_rules()) # W21-4
 	charm_view.dismissed.connect(_on_charm_view_dismissed)
 	roll_details = SecondRollDetails.new()
 	add_child(roll_details)
@@ -936,7 +938,7 @@ func _refresh_hand() -> void:
 		# hand section so there's room for another button"): no pile counts.
 		header = ""
 		if state == "frame_done":
-			header = "Keep a card? (optional) · Hold or double-tap to inspect" if not division.match_over() else "Match over — the deck recombines and reshuffles"
+			header = UiTheme.pick("Keep a card? (optional) · Hold or double-tap to inspect", "Keep a card? (optional)") if not division.match_over() else UiTheme.pick("Match over — the deck recombines and reshuffles", "Match over")
 		elif cycling:
 			header = "Select discard:" # UI-72 (owner, 2026-12-04), one line
 	else:
@@ -3640,6 +3642,14 @@ func _inspect_card(card: Dictionary, origin: Control) -> void:
 	if state not in ["aim", "frame_done"]: return
 	inspector.inspect(card, origin, settings.reduced_motion)
 
+## W21-4: Larger Text was turned on or off (the shell tells every screen, children
+## first): the match is laid out again where it stands.
+func _large_text_changed() -> void:
+	_refresh_hand()
+	_layout_resolution()
+	_update_status()
+	if state == "shop": _refresh_shop()
+
 ## UI-2: places every match control in the approved layout (MatchPanels.compute):
 ## the top bar, the slip/rival/Charms panels, the prompt, assist controls, the
 ## score and Next Rack. The hand is placed with its cards (_refresh_hand).
@@ -3664,13 +3674,19 @@ func _layout_resolution() -> void:
 	var room := MatchPanels.menu_room(size) + (MatchPanels.menu_rect(size).size.x + 8.0 if puzzle != null else 0.0)
 	hud.layout_regions(regions.top_bar, regions.bubble, portrait and not compact, compact, MatchPanels.menu_rect(size).end.y + 8.0, room)
 	panels.rail_hidden = state == "frame_done" # the hand and the review take its place
+	# W21-4: sideways on a tablet or an older phone, Larger Text's review has no room between the flanks.
+	var review_wide: bool = UiTheme.large and not portrait and size.x < 1160.0 and state in ["scoring", "frame_done"]
+	panels.details_hidden = review_wide
 	panels.apply(regions, state not in ["shop", "intro", "division_over"])
 	if world != null: panels.slip.hide()
 	panels.hand_toggle.text = "Hand %d" % (card_hand.buttons.size() if card_hand else 0)
 	_place_prompt()
-	var inner: float = 12.0 if portrait else regions.hand.size.x + 40.0
+	var inner: float = 12.0 if portrait else regions.hand.size.x + UiTheme.pick(40.0, 32.0)
 	score_panel.offset_left = inner
 	score_panel.offset_right = -inner
+	if review_wide:
+		if left_hand: score_panel.offset_left = 12.0
+		else: score_panel.offset_right = -12.0
 	# The frame review fills the lower part and stops above the action row at the
 	# bottom edge, where Next Rack appears once the frame is done (owner, 2026-11-11:
 	# the button belongs at the bottom, not between the hand and the review). In
@@ -3678,18 +3694,22 @@ func _layout_resolution() -> void:
 	var action := Rect2(inner, size.y - 12.0 - NEXT_RACK_HEIGHT, size.x - 2.0 * inner, NEXT_RACK_HEIGHT)
 	if not portrait:
 		action = Rect2(size.x / 2.0 - 180.0, action.position.y, 360.0, NEXT_RACK_HEIGHT)
+		if review_wide: action.position.x = (score_panel.offset_left + size.x + score_panel.offset_right) * 0.5 - 180.0
 	# UI-9: on a tall phone the review starts a little lower (620 from the bottom, was
 	# 680), so the keep section above it has room for bigger cards; the log scrolls.
 	var score_top := maxf(450.0, size.y - 620.0) if portrait else maxf(size.y - 636.0, regions.top_bar.end.y + 8.0)
+	if UiTheme.large and portrait and puzzle != null and puzzle.visible: # W21-4: under the puzzle's own panel
+		score_top = maxf(score_top, puzzle.position.y + puzzle.get_combined_minimum_size().y + 8.0)
 	_score_top = score_top
 	score_panel.offset_top = score_top - size.y
 	score_panel.offset_bottom = action.position.y - 8.0 - size.y
 	score_panel.fit(portrait)
+	if UiTheme.large and portrait and puzzle != null and size.y < 1040.0: score_panel.log_scroll.custom_minimum_size.y = 30.0 # a short screen: the list gives way
 	shop_panel.offset_top = regions.top_bar.end.y + 12.0
 	if state == "shop" and shop_panel._shelf.visible != (not portrait):
 		_refresh_shop.call_deferred() # the shop reflows between its two layouts
 	if puzzle != null and not portrait:
-		action = Rect2(size.x / 2.0 - 260.0, action.position.y, 520.0, NEXT_RACK_HEIGHT) # room for Retry and Next
+		action = Rect2(action.get_center().x - 260.0, action.position.y, 520.0, NEXT_RACK_HEIGHT) # room for Retry and Next
 	if pit_stop.visible:
 		const GAP := 12.0
 		action.size.x = floorf((action.size.x - GAP) / 2.0)
@@ -3783,7 +3803,8 @@ func _place_prompt() -> void:
 		_toasted[key] = true
 		toasts.show_toast(line, alert)
 	prompt.text = "\n".join(hint)
-	prompt.add_theme_font_size_override("font_size", 17 if portrait else 16)
+	if UiTheme.large: prompt.text = prompt.text.replace(" · ", "\n") # W21-4: a line each
+	prompt.add_theme_font_size_override("font_size", UiTheme.pick(17 if portrait else 16, 23))
 	toasts.reduced_motion = settings.reduced_motion
 	toasts.hint_wanted = aiming and not prompt.text.is_empty() and not (_hint_dismissed and state == "aim")
 	prompt.visible = toasts.hint_wanted

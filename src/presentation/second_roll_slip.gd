@@ -2,6 +2,7 @@ extends Button
 ## The slip is one large touch target. The tiny rack uses the same orientation
 ## and spot numbers as the alley, with the head pin nearest the player.
 const Lane = preload("res://src/simulation/lane_spec.gd")
+const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const INK := Color("211a19")
 const BONUS := Color("993d12")
 const TEAL := Color("095550")
@@ -75,14 +76,31 @@ func _draw() -> void:
 	var left := 0.0 if tall else rack_size + 4
 	var width := size.x - left - 12
 	var middle := (size.y + (64 if tall else 0)) * 0.5
+	if UiTheme.large: # W21-4: each as big as its line allows, the estimate over two
+		_large_lines(left, middle, width)
+		_arrow()
+		return
 	_line(summary(), left, middle - 11, width, 18, BONUS if not preview.active.is_empty() else INK)
 	_line(stakes(), left, middle + 10, width, 16, BONUS if preview.sweep else TEAL)
+	_arrow()
+
+func _large_lines(left: float, middle: float, width: float) -> void:
+	var least := UiTheme.floor_px()
+	var ink := BONUS if preview.sweep else TEAL
+	var parts := stakes().split(" · ")
+	var step := 21.0
+	var top := middle - step * parts.size() * 0.5
+	_line(summary(), left, top, width, least + 1, BONUS if not preview.active.is_empty() else INK, least)
+	for i in parts.size():
+		_line(parts[i], left, top + step * (i + 1), width, least, ink, least)
+
+func _arrow() -> void:
 	var tip := Vector2(size.x - 3, size.y * 0.5)
 	draw_polyline(PackedVector2Array([tip + Vector2(-5, -5), tip, tip + Vector2(-5, 5)]), INK, 2.0, true)
 
-func _line(label: String, left: float, middle: float, width: float, px: int, ink: Color) -> void:
+func _line(label: String, left: float, middle: float, width: float, px: int, ink: Color, least: int = 12) -> void:
 	var font := get_theme_font("font")
-	while px > 12 and font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+	while px > least and font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
 		px -= 1
 	if font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
 		label = "Score estimates"

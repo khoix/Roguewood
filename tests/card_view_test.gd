@@ -3,6 +3,7 @@ extends RefCounted
 ## and its states, without a scene tree.
 const CardView = preload("res://src/presentation/card_view.gd")
 const ItemAssets = preload("res://src/presentation/item_assets.gd")
+const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 
 static func run() -> Array[String]:
 	var failures: Array[String] = []
@@ -79,8 +80,39 @@ static func run() -> Array[String]:
 	card.set_item("charm.trophy_case")
 	_expect(not card.art_pending and not card._parts.pending.visible and card.art.modulate.a == 1.0, "a card with art shows it at full strength", failures)
 	card.free()
+	failures.append_array(_large_faces())
 	failures.append_array(_font_covers_text())
 	return failures
+
+## W21-4: with Larger Text on, every item's name, hint and condition shows whole on the
+## smallest shop card, each at the setting's floor or more; off, the face is as it was.
+static func _large_faces() -> Array[String]:
+	var failures: Array[String] = []
+	var card := CardView.new()
+	card.size = Vector2(150, 214)
+	card.set_item("charm.trophy_case")
+	card._layout()
+	var before := _face(card)
+	UiTheme.set_large(true)
+	for item in ItemAssets._items.values():
+		card.set_item(item.id)
+		card._layout()
+		for part in ["name", "hint", "detail"]:
+			var label: Label = card._parts[part]
+			if label.text.is_empty(): continue
+			var px := label.get_theme_font_size("font_size")
+			_expect(label.visible and px >= UiTheme.floor_px(), "Larger Text: %s's %s shows at %d px or more (%d, %s)" % [item.id, part, UiTheme.floor_px(), px, "shown" if label.visible else "hidden"], failures)
+	UiTheme.set_large(false)
+	card.set_item("charm.trophy_case")
+	card._layout()
+	_expect(_face(card) == before, "Larger Text off again: the card's face is exactly what it was", failures)
+	card.free()
+	return failures
+
+static func _face(card: CardView) -> Array:
+	var face: Array = []
+	for part in card._parts.values(): face.append([part.visible, part.position, part.size, part.get_theme_font_size("font_size") if part is Label else 0])
+	return face
 
 ## Every character the game can show has a glyph in the bundled font. A desktop
 ## borrows a missing one from a system font; a browser cannot, and a phone draws a
@@ -88,6 +120,7 @@ static func run() -> Array[String]:
 static func _font_covers_text() -> Array[String]:
 	var failures: Array[String] = []
 	var font: FontFile = load("res://assets/ui/fonts/PixelifySans.ttf")
+	var clear: FontFile = load(UiTheme.CLEAR_FONT) # W21-4: Larger Text's letters
 	var missing := {}
 	var pending: Array = ["res://src", "res://content"]
 	while not pending.is_empty():
@@ -99,7 +132,7 @@ static func _font_covers_text() -> Array[String]:
 			var text := FileAccess.get_file_as_string(dir.path_join(file))
 			for i in text.length():
 				var code := text.unicode_at(i)
-				if code > 126 and not font.has_char(code):
+				if code > 126 and not (font.has_char(code) and clear.has_char(code)):
 					missing[String.chr(code)] = dir.path_join(file)
 	for symbol in missing:
 		failures.append("the font has no glyph for '%s' (U+%04X), used in %s" % [symbol, symbol.unicode_at(0), missing[symbol]])

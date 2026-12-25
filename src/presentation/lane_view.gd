@@ -165,9 +165,9 @@ func open(lane_spec: Dictionary) -> void:
 	var tall := clampf(viewport_size.y - 430.0, 300.0, 560.0)
 	if landscape:
 		width = minf(960.0, viewport_size.x - 32.0)
-		tall = clampf(viewport_size.y - 170.0, 240.0, 600.0)
-	map.custom_minimum_size = Vector2(minf(width - 40.0, 420.0) if landscape else 0.0, tall)
-	notes_frame.custom_minimum_size.x = clampf(width - 460.0, 260.0, 480.0) if landscape else 0.0
+		tall = clampf(viewport_size.y - UiTheme.pick(170.0, 190.0), 240.0, 600.0)
+	map.custom_minimum_size = Vector2(minf(width - 40.0, UiTheme.pick(420.0, 480.0)) if landscape else 0.0, tall)
+	notes_frame.custom_minimum_size.x = clampf(width - UiTheme.pick(460.0, 520.0), 260.0, 480.0) if landscape else 0.0
 	map.spec = lane_spec
 	map.queue_redraw()
 	notes.text = String(lane_spec.get("text", ""))
@@ -200,6 +200,7 @@ class LaneMap extends Control:
 	const F_MAX := 19.35 # just past the rack's back row
 	const GUTTER_PX := 9.0
 	const TICKS_PX := 46.0 # the distance marks' column on the left
+	func ticks_px() -> float: return UiTheme.pick(TICKS_PX, 60.0)
 	const LANE_SHARE := 0.45 # of the map's width, the rest for the labels
 	const FOOT_INV := 1.0 / 0.3048
 
@@ -208,13 +209,14 @@ class LaneMap extends Control:
 	## Where the lane is drawn: its surface, between the gutters. The whole
 	## drawing (distance marks, lane, labels) is centred in the map (UI-63).
 	func lane_rect() -> Rect2:
-		var lane_w := clampf((size.x - TICKS_PX) * LANE_SHARE, 90.0, 170.0)
+		var lane_w := clampf((size.x - ticks_px()) * LANE_SHARE, 90.0, 170.0)
+		if UiTheme.large: lane_w = clampf(size.x - content_width(0.0) - 4.0, 80.0, lane_w) # the labels are not cut
 		var left := maxf(0.0, floorf((size.x - content_width(lane_w)) * 0.5))
-		return Rect2(left + TICKS_PX + GUTTER_PX, 14.0, lane_w, size.y - 40.0)
+		return Rect2(left + ticks_px() + GUTTER_PX, 14.0, lane_w, size.y - 40.0)
 
 	## The drawing's width: distance marks, gutters, lane and the widest label.
 	func content_width(lane_w: float) -> float:
-		return TICKS_PX + GUTTER_PX * 2.0 + lane_w + LABEL_GAP + labels_width()
+		return ticks_px() + GUTTER_PX * 2.0 + lane_w + LABEL_GAP + labels_width()
 
 	func labels_width() -> float:
 		var font := get_theme_default_font()
@@ -223,7 +225,7 @@ class LaneMap extends Control:
 		for i in items.size():
 			var lines := String(items[i].text).split("\n")
 			for j in lines.size():
-				widest = maxf(widest, 3.0 * i + font.get_string_size(lines[j], HORIZONTAL_ALIGNMENT_LEFT, -1, 17 if j == 0 else 15).x)
+				widest = maxf(widest, 3.0 * i + font.get_string_size(lines[j], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.drawn_px(17 if j == 0 else 15)).x)
 		return widest
 
 	## The point on the map of lane offset x (m, + to the right) and distance f (m).
@@ -362,9 +364,9 @@ class LaneMap extends Control:
 		# Distance marks every 10 ft, on the left.
 		for ft in range(0, 70, 10):
 			var y := at(0.0, ft * FOOT).y
-			var left := r.position.x - GUTTER_PX - TICKS_PX
-			draw_line(Vector2(left + TICKS_PX - 6.0, y), Vector2(r.position.x - GUTTER_PX, y), Color(MARK, 0.6), 1.0)
-			draw_string(font, Vector2(left, y + 5.0), "%d ft" % ft, HORIZONTAL_ALIGNMENT_RIGHT, TICKS_PX - 10.0, 14, Color(MARK, 0.8))
+			var left := r.position.x - GUTTER_PX - ticks_px()
+			draw_line(Vector2(left + ticks_px() - 6.0, y), Vector2(r.position.x - GUTTER_PX, y), Color(MARK, 0.6), 1.0)
+			draw_string(font, Vector2(left, y + 5.0), "%d ft" % ft, HORIZONTAL_ALIGNMENT_RIGHT, ticks_px() - 10.0, UiTheme.drawn_px(14), Color(MARK, 0.8))
 		_labels(font, r)
 
 	## Labels on the right, each with a bracket over the stretch it names; pushed
@@ -385,7 +387,7 @@ class LaneMap extends Control:
 			var lines := String(item.text).split("\n")
 			var y := maxf((y0 + y1) * 0.5 - lines.size() * 9.0 + 14.0, last + 6.0)
 			for j in lines.size():
-				draw_string(font, Vector2(x + 18.0, y + j * 19.0), lines[j], HORIZONTAL_ALIGNMENT_LEFT, width - 20.0, 17 if j == 0 else 15, item.color.lightened(0.35) if j == 0 else Color(MARK, 0.85))
+				draw_string(font, Vector2(x + 18.0, y + j * 19.0), lines[j], HORIZONTAL_ALIGNMENT_LEFT, width - 20.0, UiTheme.drawn_px(17 if j == 0 else 15), item.color.lightened(0.35) if j == 0 else Color(MARK, 0.85))
 			last = y + (lines.size() - 1) * 19.0 + 8.0
 
 	## The labels, top of the map first.

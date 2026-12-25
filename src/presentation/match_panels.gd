@@ -8,6 +8,7 @@ const SecondRollSlip = preload("res://src/presentation/second_roll_slip.gd")
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const ItemAssets = preload("res://src/presentation/item_assets.gd")
 const RivalArt = preload("res://src/presentation/rival_art.gd")
+const CardView = preload("res://src/presentation/card_view.gd")
 const MARGIN := 24.0
 const FLANK := 0.19 # of the screen width, landscape
 const FLANK_MIN := 240.0 # below this, or under 1.5:1, landscape folds
@@ -54,6 +55,9 @@ var charm_head: BoxContainer
 ## Portrait's Charm rail leaves while a frame is reviewed: the hand and the review
 ## take the whole screen below the info row then (the lab sets this before apply).
 var rail_hidden := false
+## W21-4: on a sideways screen that is not a wide phone's, the Larger Text review needs the
+## details' side too (the lab sets this before apply).
+var details_hidden := false
 var practice := false # UI-39: How to Play's practice lane (no rival, no Charms)
 const RAIL_WIDTH := 52.0
 var _charm_frame: StyleBox
@@ -86,6 +90,7 @@ func _ready() -> void:
 	rival_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rival_row.add_child(rival_portrait)
 	rival_text = _text(rival_row, "RivalText", UiTheme.IVORY)
+	rival.gui_input.connect(_on_rival_input)
 	# The Charms: a heading with the slot count, then the identities, which wrap to
 	# the room they have (rows in landscape's panel, one column in portrait's rail).
 	charms = _panel("CharmsRow", "panel")
@@ -202,18 +207,22 @@ static func compute(screen: Vector2, left_handed: bool, hand_height: float, comp
 		# UI-5: the bar starts at the top (the session buttons are one menu button
 		# at its right), so the lane gains the row they took.
 		var bar_w := w - 2 * m # the menu button is inside the bar (UI-8)
-		r.top_bar = Rect2(m, m, bar_w, 100 + bar_extra)
-		var row_y := m + 108.0 + bar_extra
+		# W21-4: Larger Text gives the bar, the info row and the rail the room its sizes need.
+		var bar_h: float = UiTheme.pick(100.0, 118.0) + bar_extra
+		var info_h: float = UiTheme.pick(56.0, 78.0)
+		var rail_w: float = UiTheme.pick(RAIL_WIDTH, RAIL_WIDTH + 18.0)
+		r.top_bar = Rect2(m, m, bar_w, bar_h)
+		var row_y := m + bar_h + 8.0
 		# The row is the slip and the rival; the Charms are a rail down the lane's
 		# right flank, where six of them fit (in the row, three ran off the screen).
 		var slip_w := floorf((w - 2 * m - 8) * 0.52)
-		r.slip = Rect2(m, row_y, slip_w, 56)
-		r.rival = Rect2(m + slip_w + 8, row_y, w - 2 * m - 8 - slip_w, 56)
-		r.charms = Rect2(w - m - RAIL_WIDTH, row_y + 64, RAIL_WIDTH, 0) # as tall as its Charms
+		r.slip = Rect2(m, row_y, slip_w, info_h)
+		r.rival = Rect2(m + slip_w + 8, row_y, w - 2 * m - 8 - slip_w, info_h)
+		r.charms = Rect2(w - m - rail_w, row_y + info_h + 8.0, rail_w, 0) # as tall as its Charms
 		r.hand = Rect2(m, h - m - hand_height, w - 2 * m, hand_height)
-		r.lane = Rect2(m, row_y + 64, w - 2 * m, r.hand.position.y - 8 - row_y - 64)
+		r.lane = Rect2(m, row_y + info_h + 8.0, w - 2 * m, r.hand.position.y - 16.0 - row_y - info_h)
 		r.prompt = Rect2(m, r.hand.position.y - 8, w - 2 * m, 0) # bottom edge
-		r.kit = Rect2(m, row_y + 68, 64, 0)
+		r.kit = Rect2(m, row_y + info_h + 12.0, 64, 0)
 		r.bubble = Rect2(m, row_y, w - 2 * m, 0)
 		r.corridor = Rect2(w * 0.3, r.lane.position.y, w * 0.4, r.lane.size.y)
 		if compact:
@@ -235,15 +244,38 @@ static func compute(screen: Vector2, left_handed: bool, hand_height: float, comp
 		r.rival = Rect2(detail_x, top + 164, side, 142)
 		r.charms = Rect2(detail_x, top + 322, side, 136)
 		r.details = Rect2(detail_x, top, side, h - top - MARGIN)
+		if UiTheme.large: _large_flanks(r, w, h, left_handed)
+		top = r.hand.position.y
+		side = r.hand.size.x
+		detail_x = r.rival.position.x
 		r.lane = Rect2(MARGIN, top, w - 2 * MARGIN, h - top - MARGIN)
 		r.corridor = Rect2(w * 0.32, top, w * 0.36, h - top - MARGIN)
 		var inner := MARGIN + side + 16
 		r.prompt = Rect2(inner, h - MARGIN, w - 2 * inner, 0) # bottom edge, between the flanks
 		r.kit = Rect2(inner, top, 64, 0)
-		r.bubble = Rect2(detail_x, r.rival.position.y, side, 0)
+		r.bubble = Rect2(detail_x, r.rival.position.y, r.rival.size.x, 0)
 	# Portrait puts the ball lower (UI-3) so the pins clear the info row on short screens.
 	r.ball_y = r.lane.position.y + r.lane.size.y * (BALL_AT_PORTRAIT if r.portrait else BALL_AT)
 	return r
+
+## W21-4: sideways with Larger Text, everything stays on the screen (no fold): a wider
+## hand whose cards can show their effects, and the slip in one row so that the rival
+## and the Charms fit under it.
+const LARGE_HAND := 306.0
+const LARGE_DETAILS := 270.0
+static func _large_flanks(r: Dictionary, w: float, h: float, left_handed: bool) -> void:
+	r.fold = false
+	r.erase("fold_bar")
+	var top := LANDSCAPE_TOP + 78.0
+	var x := MARGIN if left_handed else w - MARGIN - LARGE_DETAILS
+	r.hand = Rect2(w - MARGIN - LARGE_HAND if left_handed else MARGIN, top, LARGE_HAND, h - top - 12.0)
+	r.slip = Rect2(x, top, LARGE_DETAILS, 96)
+	r.rival = Rect2(x, top + 104, LARGE_DETAILS, 150)
+	r.charms = Rect2(x, top + 262, LARGE_DETAILS, 150)
+	r.details = Rect2(x, top, LARGE_DETAILS, h - top - 12.0)
+
+func _large_text_changed() -> void:
+	_slip_drawn = ""
 
 ## Places the panels for `layout` (compute()); `playing` hides them outside a match.
 func apply(layout: Dictionary, playing: bool) -> void:
@@ -252,14 +284,14 @@ func apply(layout: Dictionary, playing: bool) -> void:
 	fold_bar.visible = playing and fold and not practice # UI-39: no hand or details to fold
 	if fold:
 		_place(fold_bar, layout.fold_bar)
-	var details_shown: bool = playing and (not fold or show_details) and not layout.get("compact", false)
+	var details_shown: bool = playing and (not fold or show_details) and not layout.get("compact", false) and not details_hidden
 	var portrait: bool = layout.portrait
 	charms.add_theme_stylebox_override("panel", _charm_plate if portrait else _charm_frame)
 	charm_head.vertical = portrait
 	charm_heading.text = "Charms" if portrait else "CHARMS"
-	charm_heading.add_theme_font_size_override("font_size", 13 if portrait else 18)
+	charm_heading.add_theme_font_size_override("font_size", UiTheme.pick(13, 18) if portrait else UiTheme.pick(18, 22))
 	charm_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if portrait else HORIZONTAL_ALIGNMENT_LEFT
-	charm_count.add_theme_font_size_override("font_size", 16 if portrait else 18)
+	charm_count.add_theme_font_size_override("font_size", UiTheme.pick(16 if portrait else 18, 23))
 	charm_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if portrait else HORIZONTAL_ALIGNMENT_RIGHT
 	for pair in [[slip, "slip"], [rival, "rival"], [charms, "charms"]]:
 		pair[0].visible = details_shown
@@ -271,10 +303,23 @@ func apply(layout: Dictionary, playing: bool) -> void:
 		charms.visible = false
 	if _strip is FlowContainer:
 		_strip.alignment = FlowContainer.ALIGNMENT_CENTER if portrait else FlowContainer.ALIGNMENT_BEGIN
-	rival_portrait.custom_minimum_size = Vector2(34, 34) if portrait else Vector2(64, 64)
-	rival_text.add_theme_font_size_override("font_size", 15 if portrait else 18)
-	rival_text.max_lines_visible = 2 if portrait else 4
+	rival_portrait.custom_minimum_size = Vector2.ONE * (UiTheme.pick(34, 48) if portrait else 64)
+	rival_text.add_theme_font_size_override("font_size", UiTheme.pick(15 if portrait else 18, 21))
+	rival_text.max_lines_visible = UiTheme.pick(2, 3) if portrait else 4
+	rival.mouse_filter = Control.MOUSE_FILTER_STOP if UiTheme.large and portrait else Control.MOUSE_FILTER_IGNORE
 	_draw_slip() # a rotation redraws the slip for its new room
+	_fit_rival()
+
+## W21-4: the largest of Larger Text's sizes at which the rival's lines all show.
+func _fit_rival() -> void:
+	if not UiTheme.large or not regions.has("rival"): return
+	var room: float = regions.rival.size.x - rival.get_theme_stylebox("panel").get_minimum_size().x
+	if rival_portrait.visible: room -= rival_portrait.custom_minimum_size.x + rival_text.get_parent().get_theme_constant("separation")
+	for px in range(21, UiTheme.floor_px() - 1, -1):
+		rival_text.add_theme_font_size_override("font_size", px)
+		var lines := 0
+		for line in rival_text.text.split("\n"): lines += CardView.text_lines(line, px, room)
+		if lines <= rival_text.max_lines_visible: return
 
 func _place(control: Control, rect: Rect2) -> void:
 	control.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -372,29 +417,32 @@ func _draw_slip() -> void:
 	# Portrait with two frames: SCORE, vertically centred left of the total, then the boxes, all
 	# centred and bigger (owner's play note, 2026-12-17). Three frames need the room:
 	# SCORE goes back above the total. Landscape stacks the score above the boxes.
-	var side := portrait and per <= 2
+	# Larger Text (W21-4) keeps that row in both orientations, with SCORE above the total.
+	var lg := UiTheme.large
+	var side := (portrait and per <= 2) or lg
 	var gap := 4.0 if side else (2.0 if portrait else 8.0)
-	var box := Vector2(50, 42) if side else (Vector2(42, 42) if portrait else Vector2(64, 64))
-	var word_size := 14
+	var box := Vector2(62 if portrait else 66, 60) if lg else (Vector2(50, 42) if side else (Vector2(42, 42) if portrait else Vector2(64, 64)))
+	var word_size := 20 if lg else 14
 	var word_w := 0.0
 	if side:
 		word_w = slip_heading.get_theme_font("font").get_string_size("SCORE", HORIZONTAL_ALIGNMENT_LEFT, -1, word_size).x
 	var card_gap := 10.0 if side else 8.0
 	# Portrait keeps at least 90 px for the run score beside the boxes.
-	var box_room := (room.x - card_gap - maxf(90.0, word_w + 60.0)) if portrait else room.x
+	var box_room := (room.x - card_gap - maxf(90.0, word_w + (12.0 if lg else 60.0))) if portrait or lg else room.x
 	box.x = minf(box.x, floorf((box_room - gap * (per - 1)) / per))
-	slip_card.vertical = not portrait
+	slip_card.vertical = not portrait and not lg
 	slip_card.add_theme_constant_override("separation", int(card_gap))
 	slip_frames.add_theme_constant_override("separation", int(gap))
-	slip_score.vertical = not side
-	slip_score.add_theme_constant_override("separation", 8 if side else -4)
+	slip_score.vertical = not side or lg
+	slip_score.add_theme_constant_override("separation", -8 if lg else (8 if side else -4))
 	slip_heading.visible = not side
 	slip_word.visible = side
 	slip_heading.add_theme_font_size_override("font_size", 12 if portrait else 16)
 	slip_word.get_node("Score").add_theme_font_size_override("font_size", word_size)
 	slip_total.text = _n(_slip_args.total)
 	var score_room := (room.x - card_gap - (box.x * per + gap * (per - 1)) - (word_w + 8.0 if side else 0.0)) if portrait else room.x
-	_fit(slip_total, 32 if side else (26 if portrait else 38), score_room)
+	if lg: score_room = room.x - card_gap - (box.x * per + gap * (per - 1))
+	_fit(slip_total, 34 if lg else (32 if side else (26 if portrait else 38)), score_room)
 	while slip_frames.get_child_count() < per:
 		_frame_box()
 	for i in slip_frames.get_child_count():
@@ -414,8 +462,8 @@ func _draw_slip() -> void:
 		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if played else HORIZONTAL_ALIGNMENT_CENTER
 		mark.add_theme_color_override("font_color", (SLIP_RUST if mark.text in ["X", "/"] else SLIP_BROWN) if played else Color(SLIP_BROWN, 0.5))
 		pts.text = _n(points[i]) if played and i < points.size() else "" # a save from before W19-13 kept only marks
-		mark.add_theme_font_size_override("font_size", 14 if side else (13 if portrait else 18))
-		_fit(pts, 22 if side else (20 if portrait else 28), box.x - 4.0)
+		mark.add_theme_font_size_override("font_size", 20 if lg else (14 if side else (13 if portrait else 18)))
+		_fit(pts, 28 if lg else (22 if side else (20 if portrait else 28)), box.x - 4.0)
 
 ## Sets `label`'s font size to `size`, or smaller until its text fits `width`.
 func _fit(label: Label, size: int, width: float) -> void:
@@ -450,6 +498,7 @@ func show_rival(rival_entry: Dictionary, rule_line: String, boss_now: bool) -> v
 		rival_text.text = "%s\n%s" % [name_line, rule_line] if boss_now else "BOSS AHEAD\n%s\n%s" % [name_line, rule_line]
 		if not quote.is_empty() and boss_now:
 			rival_text.text += "\n“%s”" % quote
+	_fit_rival()
 
 var quote := ""
 ## The rival's latest spoken line (E12 reactions).
@@ -510,7 +559,21 @@ func _process(_delta: float) -> void:
 
 ## Controls that take touches (the lab never starts a throw over them).
 func blocking_controls() -> Array:
-	return [fold_bar, charms, slip] if second_roll.visible else [fold_bar, charms]
+	var blocks := [fold_bar, charms]
+	if second_roll.visible: blocks.append(slip)
+	if _rival_opens_rules(): blocks.append(rival)
+	return blocks
+
+## W21-4: upright with Larger Text the bar has no room for the rule badge, and the
+## panel under it names the boss anyway, so a tap on that panel opens the rules.
+signal rival_tapped
+func _rival_opens_rules() -> bool:
+	return UiTheme.large and rival.visible and bool(regions.get("portrait", false))
+
+func _on_rival_input(event: InputEvent) -> void:
+	if not _rival_opens_rules(): return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		rival_tapped.emit()
 
 ## UI-47 (owner, 2026-11-24): a tap (not a drag) on the Charm rail, in global
 ## coordinates; ThrowLab finds the Charm under it and opens its quick view.

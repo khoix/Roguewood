@@ -19,6 +19,7 @@ const TitleScreen = preload("res://src/bootstrap/title_screen.gd")
 const Soundtrack = preload("res://src/presentation/soundtrack.gd")
 const UiSounds = preload("res://src/presentation/ui_sounds.gd")
 const ClubOptions = preload("res://src/clubhouse/clubhouse_options.gd")
+const LargeText = preload("res://src/presentation/large_text.gd")
 const GlossaryPage = preload("res://src/clubhouse/glossary_page.gd")
 const PlayerData = preload("res://src/persistence/player_data.gd")
 const DataFiles = preload("res://src/platform/data_files.gd")
@@ -96,6 +97,9 @@ var tap_sound: AudioStreamPlayer
 var ui_sounds: UiSounds
 var club_menu_button: Button
 var sound_entry: Button # UI-15: the session menu's Sound & Effects
+var large_text: LargeText # W21-4
+var large_text_entry: CheckButton # W21-4: Larger Text, on the session menu's Game Settings page
+var club_large_text: CheckButton # and on the Clubhouse menu's
 var graphics_entry: Button # PERF-1: the session menu's Graphics (on its Game Settings page)
 var settings_entry: Button # the session menu's Game Settings, as the Clubhouse's
 var settings_list: VBoxContainer # the session menu's Game Settings page
@@ -204,6 +208,8 @@ const LOADING_SETS := ["house", "neon", "salvage", "royal", "spectral", "foundry
 
 func _ready() -> void:
 	_load_settings()
+	large_text = LargeText.new() # W21-4
+	add_child(large_text)
 	if "--text-case-guard" in OS.get_cmdline_user_args():
 		add_child(preload("res://src/presentation/text_case_guard.gd").new())
 	ui_sounds = UiSounds.new()
@@ -755,6 +761,7 @@ func _build_session_menu() -> void:
 	settings_list.add_child(heading)
 	options = _button(settings_list, "Throw Settings", "ThrowOptions", 320)
 	options.pressed.connect(func(): _open_page("throw"))
+	large_text_entry = _large_text_toggle(settings_list)
 	# PERF-1 (owner, 2026-11-21): resolution, texture detail and the performance log.
 	graphics_entry = _button(settings_list, "Graphics", "GraphicsOptions", 320)
 	graphics_entry.pressed.connect(func(): _open_page("graphics"))
@@ -1091,6 +1098,7 @@ func _build_game_settings(sheet: Control) -> void:
 	_button(club_settings_list, "Throw Settings", "ClubOptions", 320).pressed.connect(func():
 		club_menu.hide()
 		club_options.open("throw"))
+	club_large_text = _large_text_toggle(club_settings_list)
 	_button(club_settings_list, "Graphics", "ClubGraphics", 320).pressed.connect(func():
 		club_menu.hide()
 		graphics().open(func():
@@ -1280,6 +1288,7 @@ func reset_player_data() -> void:
 	throw_settings.clear()
 	throw_settings.merge(kept)
 	ClubOptions.SettingsPanel.with_defaults(throw_settings)
+	_apply_large_text()
 	save_settings()
 	_load_career()
 	save_notice = "Player data reset."
@@ -1383,6 +1392,34 @@ func _load_settings() -> void:
 			if defaults.has(key) and typeof(value) != typeof(defaults[key]): continue
 			if typeof(value) in [TYPE_BOOL, TYPE_FLOAT, TYPE_STRING, TYPE_DICTIONARY]: throw_settings[key] = value
 	_settings_hash = throw_settings.hash()
+	_apply_large_text()
+
+## W21-4 (owner, 2026-12-24): one switch for the clearer letters and the larger text,
+## on both Game Settings pages, off by default.
+func _large_text_toggle(list: VBoxContainer) -> CheckButton:
+	var toggle := CheckButton.new()
+	toggle.name = "LargeTextToggle"
+	toggle.text = "Larger Text"
+	toggle.custom_minimum_size = Vector2(320, 56)
+	toggle.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	toggle.set_pressed_no_signal(UiTheme.large)
+	toggle.toggled.connect(func(on: bool):
+		throw_settings.large_text = on
+		_apply_large_text())
+	list.add_child(toggle)
+	return toggle
+
+## Lays the whole game out again when the setting has changed.
+func _apply_large_text() -> void:
+	var on := bool(throw_settings.get("large_text", false))
+	for toggle in [large_text_entry, club_large_text]:
+		if toggle != null: toggle.set_pressed_no_signal(on)
+	if UiTheme.large == on: return
+	UiTheme.set_large(on)
+	if large_text == null: return # nothing is laid out yet
+	large_text.refresh()
+	_viewport_layout()
+	get_tree().root.propagate_call("_large_text_changed")
 
 func save_settings() -> void:
 	_settings_hash = throw_settings.hash()
@@ -2192,7 +2229,7 @@ func _viewport_layout() -> void:
 	var window := get_window()
 	# UI-3 (owner phone trial, 2026-11-08): portrait lays out 540 wide, so every
 	# label reads about a third larger on a phone; the screens are re-fitted for it.
-	window.content_scale_size = Vector2i(1280,720) if window.size.x > window.size.y else Vector2i(540,960)
+	window.content_scale_size = UiTheme.pick(Vector2i(1280,720), Vector2i(1024,576)) if window.size.x > window.size.y else Vector2i(540,960)
 	_place_menu.call_deferred()
 
 const Tour = preload("res://src/rules/endless_run.gd")

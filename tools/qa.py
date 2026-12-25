@@ -427,6 +427,10 @@ CONTENT["JLOAD"] = "house"
 # ABOUT-1: the Clubhouse menu's About page, its version details and update check.
 JOURNEYS["JABOUT"] = ("res://tests/about_journey.gd", "ROGUEWOOD_JABOUT_OK", "artifacts/about", ("beta_clubhouse", "beta_title", "about_native", "about_update", "about_landscape", "game_settings_landscape"), 300, [])
 CONTENT["JABOUT"] = "house"
+# W21-4 (TEXT-2): the Larger Text setting: no text too small or cut short in either
+# orientation, and off again everything is what it was.
+JOURNEYS["JLARGE"] = ("res://tests/large_text_journey.gd", "ROGUEWOOD_JLARGE_OK", "artifacts/large-text", tuple("large_" + view + side for view in ["club_settings", "club_board", "club_binder", "club_trophies", "club_goals", "menu_settings", "aim", "second_roll", "review", "shop", "offer", "inventory"] for side in ["", "_wide"]), 600, ["--fixed-fps", "60"])
+CONTENT["JLARGE"] = "house"
 # Wave 2: retain the complete J11 flow and add Clubhouse art/layout assertions.
 JOURNEYS["J11ART"] = ("res://tests/art_club_journey.gd", "ROGUEWOOD_J11_OK", "artifacts/e16-art/native",
     ("clubhouse_locked_720", "clubhouse_mastered_1280", "clubhouse_trophies_bottom_720", "clubhouse_discovered_1280"), 1200, ["--fixed-fps", "60"])

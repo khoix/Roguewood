@@ -170,6 +170,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey JLOAD --rendered
       python3 tools/qa.py e2e --journey JABOUT
       xvfb-run -a python3 tools/qa.py e2e --journey JABOUT --rendered
+      python3 tools/qa.py e2e --journey JLARGE
+      xvfb-run -a python3 tools/qa.py e2e --journey JLARGE --rendered
       python3 tools/qa.py e2e --journey J12
       xvfb-run -a python3 tools/qa.py e2e --journey J12 --rendered
       python3 tools/qa.py experiment

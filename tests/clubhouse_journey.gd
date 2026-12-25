@@ -93,7 +93,7 @@ func _ui12_menu() -> void:
 	var settings: VBoxContainer = scene.club_settings_list
 	await _tap(scene.club_menu_list.get_node("ClubGameSettings"))
 	var choices: Array = settings.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
-	_check(scene.club_menu.visible and settings.visible and not scene.club_menu_list.visible and choices == ["Throw Settings", "Graphics", "Manage Data", "About", "Back"]
+	_check(scene.club_menu.visible and settings.visible and not scene.club_menu_list.visible and choices == ["Throw Settings", "Larger Text", "Graphics", "Manage Data", "About", "Back"]
 		and settings.get_node("ClubOptions").has_focus(), "W19-13h: Game Settings offers Throw Settings, Graphics, Manage Data and About (%s)" % str(choices))
 	await _capture("game_settings")
 	await _action("ui_cancel")
