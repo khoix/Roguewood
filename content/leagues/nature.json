@@ -219,7 +219,11 @@
           "target": 2200,
           "lanes": [
             "lane_condition.thorns"
-          ]
+          ],
+          "high_stakes": {
+            "target": 6000,
+            "pay": 20
+          }
         },
         {
           "id": "match.nature_d3_boss",
@@ -387,7 +391,11 @@
           "target": 8500,
           "lanes": [
             "lane_condition.moss"
-          ]
+          ],
+          "high_stakes": {
+            "target": 15500,
+            "pay": 20
+          }
         },
         {
           "id": "match.nature_d6_boss",

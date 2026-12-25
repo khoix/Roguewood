@@ -129,7 +129,7 @@ test("only a finished run on a League's schedule can post, on either lane", () =
     const matches = schedule.map(m => [m.target, m.target, 1]);
     const total = rows => rows.reduce((sum, [points]) => sum + points, 0);
     const card = rows => validate({ ...sample, league: spec.id.split(".")[1], kit: "kit.court", seed: 2147483646,
-      pool: "ffffffffffff", opens: "3f", build: "abcdef0", matches: rows, score: total(rows) });
+      pool: "1ffffffffffffff", opens: "7f", build: "abcdef0", matches: rows, score: total(rows) });
     assert.equal(card(matches).matches, 24, spec.id);
     const stakes = schedule.flatMap((m, i) => m.high_stakes ? [i] : []);
     assert.deepEqual(stakes, [7, 16], spec.id + ": High Stakes at the Division 3 and 6 features");
@@ -147,8 +147,8 @@ test("only a finished run on a League's schedule can post, on either lane", () =
   }
   for (const bad of [
     { seed: 0 }, { seed: 2147483647 }, { seed: 1.2 }, { seed: "123" }, { score: 198 }, { initials: "<b>" }, { initials: "abc" }, { initials: "A1C" },
-    { initials: "XYZ\n" }, { version: "RW1" }, { version: "RW3" }, { build: "test" }, { league: "tutorial" }, { league: "nature" }, { league: "__proto__" },
-    { kit: "kit.fake" }, { pool: "1000000000000" }, { pool: "00" }, { pool: "" }, { pool: 0 }, { pool: "F" }, { opens: "40" }, { opens: "07" }, { opens: null }, { privateData: true },
+    { initials: "XYZ\n" }, { version: "RW1" }, { version: "RW3" }, { build: "test" }, { league: "tutorial" }, { league: "lunar" }, { league: "__proto__" },
+    { kit: "kit.fake" }, { pool: "200000000000000" }, { pool: "00" }, { pool: "" }, { pool: 0 }, { pool: "F" }, { opens: "80" }, { opens: "07" }, { opens: null }, { privateData: true },
     { matches: [] }, { matches: [[199, 200, 1]] }, { matches: [[199, 250, 2]] }, { matches: [[199, 200]] }, { matches: {} },
     { matches: [[199, 200, 3]] }, { matches: [[199, 200, 0]] }, { score: 200, matches: [[200, 200, 2]] },
     { score: 201, matches: [[202, 200, 1], [-1, 350, 2]] },

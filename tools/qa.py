@@ -110,6 +110,7 @@ JOURNEYS = {
     "J22L04": ("res://tests/royal_league_journey.gd", "ROGUEWOOD_J22L04_OK", "artifacts/e22-l04", ("j22r_locked", "j22r_board", "j22r_lord_tally", "j22r_d2_inlay", "j22r_d3_crowned", "j22_routes_d3", "j22_routes_d3_landscape", "j22_routes_d6", "j22_routes_d6_landscape", "j22r_champion", "j22r_title", "j22r_attempt2"), 1800, ["--fixed-fps", "60"]),
     "J22L05": ("res://tests/spectral_league_journey.gd", "ROGUEWOOD_J22L05_OK", "artifacts/e22-l05", ("j22s_locked", "j22s_board", "j22s_hush", "j22s_d2_mirror", "j22s_d3_ghost_line", "j22_routes_d3", "j22_routes_d3_landscape", "j22_routes_d6", "j22_routes_d6_landscape", "j22s_champion", "j22s_title", "j22s_attempt2"), 1800, ["--fixed-fps", "60"]),
     "J22L06": ("res://tests/foundry_league_journey.gd", "ROGUEWOOD_J22L06_OK", "artifacts/e22-l06", ("j22f_locked", "j22f_board", "j22f_gauge", "j22f_d2_rolling_mill", "j22f_d3_slag_heap", "j22_routes_d3", "j22_routes_d3_landscape", "j22_routes_d6", "j22_routes_d6_landscape", "j22f_kole", "j22f_champion", "j22f_title", "j22f_attempt2"), 1800, ["--fixed-fps", "60"]),
+    "J22L07": ("res://tests/nature_league_journey.gd", "ROGUEWOOD_J22L07_OK", "artifacts/e22-l07", ("j22e_locked", "j22e_board", "j22e_wren", "j22e_d2_wind", "j22e_regrown", "j22e_d3_thorns", "j22e_queenie", "j22e_honey", "j22_routes_d3", "j22_routes_d3_landscape", "j22_routes_d6", "j22_routes_d6_landscape", "j22e_d6_moss", "j22e_burl", "j22e_champion", "j22e_title", "j22e_attempt2"), 1800, ["--fixed-fps", "60"]),
     "J03C04": ("res://tests/mods_c04_journey.gd", "ROGUEWOOD_J03C04_OK", "artifacts/e18-c04", ("c04_shop", "c04_strike", "c04_open"), 900, ["--fixed-fps", "60"]),
     "J03C03": ("res://tests/crown_c03_journey.gd", "ROGUEWOOD_J03C03_OK", "artifacts/e18-c03", ("c03_split", "c03_strike"), 600, ["--fixed-fps", "60"]),
     "J03C01": ("res://tests/charm_c01_journey.gd", "ROGUEWOOD_J03C01_OK", "artifacts/e18-c01", ("c01_strike", "c01_streak", "c01_spare", "c01_open"), 600, ["--fixed-fps", "60"]),
@@ -202,7 +203,7 @@ JOURNEYS["J22L02LIVEART"] = _neon_live[:3] + (_neon_live[3] + ("live_pin_deck_no
 # Content set per journey (E13, ADR 008): mechanism journeys keep the lab fixtures;
 # the shell journey and J06 stage 1 play the production slice (the game's default).
 CONTENT = {"J03C18": "neon", "J03C05": "house_c05", "J09": "slice", "J02": "lab", "J03": "lab", "J04": "lab", "J05": "lab", "J07": "lab", "J08": "lab"}
-CONTENT.update({"J21R03": "house_c05", "J21R04": "house_c05", "J22L01": "house", "J22L02": "house", "J22L03": "house", "J22L04": "house", "J22L05": "house", "J22L06": "house"})
+CONTENT.update({"J21R03": "house_c05", "J21R04": "house_c05", "J22L01": "house", "J22L02": "house", "J22L03": "house", "J22L04": "house", "J22L05": "house", "J22L06": "house", "J22L07": "house"})
 CONTENT.update({"J03C13": "neon_c13"})
 CONTENT["JWORLD"] = "house"
 CONTENT["JPUZZLE"] = "house"
@@ -619,8 +620,8 @@ JOURNEYS["JUIA9SP"] = ("res://tests/spectral_celebration_journey.gd", "ROGUEWOOD
 # its scene list waits beside the scenes for W20-12, E22-L06).
 JOURNEYS["JUIA9FO"] = ("res://tests/foundry_celebration_journey.gd", "ROGUEWOOD_UIA9FO_OK", "artifacts/w20-11/scenes",
                        ("strike_drop_forge", "spare_sparks", "boss_iron_mae_champion_cast_reduced"), 300, [])
-# W21-14 (Claude, 2026-12-25): the twenty Nature celebrations (Nature is not live yet; its
-# scene list waits beside the scenes for W21-15, E22-L07).
+# W21-14 (Claude, 2026-12-25): the twenty Nature celebrations (live since
+# W21-15, E22-L07).
 JOURNEYS["JUIA9NA"] = ("res://tests/nature_celebration_journey.gd", "ROGUEWOOD_UIA9NA_OK", "artifacts/w21-14/scenes",
                        ("strike_blossom", "spare_squirrel", "boss_briar_champion_oak_reduced"), 300, [])
 

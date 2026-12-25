@@ -151,7 +151,8 @@
     "league.salvage",
     "league.royal",
     "league.spectral",
-    "league.foundry"
+    "league.foundry",
+    "league.nature"
   ],
   "budgets": {
     "note": "qa.py balance: 60 fixed-seed runs per League and profile with the smart buyer, House-kit-only and the random buyer. The intended difficulty, as bounds: an accurate, thinking player wins titles but not most; an average one reaches Division 3 often and rarely wins; a novice usually clears Division 1; nobody progresses without buying, and buying at random rarely wins.",

@@ -162,6 +162,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J22L05 --rendered
       python3 tools/qa.py e2e --journey J22L06
       xvfb-run -a python3 tools/qa.py e2e --journey J22L06 --rendered
+      python3 tools/qa.py e2e --journey J22L07
+      xvfb-run -a python3 tools/qa.py e2e --journey J22L07 --rendered
       python3 tools/qa.py e2e --journey J11
       xvfb-run -a python3 tools/qa.py e2e --journey J11 --rendered
       python3 tools/qa.py e2e --journey JTUT
@@ -536,6 +538,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J22L05ART --rendered
       python3 tools/qa.py e2e --journey J22L06ART
       xvfb-run -a python3 tools/qa.py e2e --journey J22L06ART --rendered
+      python3 tools/qa.py e2e --journey J22L07ART
+      xvfb-run -a python3 tools/qa.py e2e --journey J22L07ART --rendered
       python3 tools/qa.py e2e --journey JAVSP2B
       xvfb-run -a python3 tools/qa.py e2e --journey JAVSP2B --rendered
       python3 tools/qa.py e2e --journey JAVFO2B
