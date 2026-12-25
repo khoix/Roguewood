@@ -330,6 +330,12 @@
                     },
                     "gutter": {
                       "type": "boolean"
+                    },
+                    "honeyed": {
+                      "type": "boolean"
+                    },
+                    "regrown": {
+                      "type": "boolean"
                     }
                   },
                   "required": [],
@@ -337,7 +343,7 @@
                 },
                 "per": {
                   "type": "string",
-                  "pattern": "^((growth|retriggers|accurate|fallen_roll|modified|fallen_neighbours|standing_neighbours|modified_neighbours|materials|mended|sold|money|rows_cleared|second_roll|granted_retriggers|direct|charge|heat|blasted|blasts|mass_above|mass_below|heavy_pins|light_pins|heavy_direct|powder)|bank_streak:([1-9][0-9]?|100)|(fallen|standing)(:[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*)?|fallen_at:([1-9]|10)(,([1-9]|10))*)$"
+                  "pattern": "^((growth|retriggers|accurate|fallen_roll|modified|fallen_neighbours|standing_neighbours|modified_neighbours|materials|mended|sold|money|rows_cleared|second_roll|granted_retriggers|direct|charge|heat|blasted|blasts|mass_above|mass_below|heavy_pins|light_pins|heavy_direct|powder|honeyed|regrown)|bank_streak:([1-9][0-9]?|100)|(fallen|standing)(:[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*)?|fallen_at:([1-9]|10)(,([1-9]|10))*)$"
                 },
                 "into": {
                   "type": "string",
@@ -691,6 +697,14 @@
                   "angle"
                 ],
                 "additionalProperties": false
+              },
+              "honey_reach": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 0.5
+              },
+              "honey_off": {
+                "type": "boolean"
               }
             },
             "required": [],
@@ -740,6 +754,17 @@
             "type": "integer",
             "minimum": 2,
             "maximum": 10
+          },
+          "honeys": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "regrows": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
           }
         },
         "required": [

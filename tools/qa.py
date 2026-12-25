@@ -266,6 +266,9 @@ CONTENT["J03C46"] = "foundry_c46"
 # E18-C47 (W20-10): Foundry's mastery items and its goals' metrics on their own fixture League.
 JOURNEYS["J03C47"] = ("res://tests/foundry_c47_journey.gd", "ROGUEWOOD_J03C47_OK", "artifacts/e18-c47", ("c47_hand", "c47_hand_landscape", "c47_chain", "c47_light", "c47_cannonball", "c47_cannonball_landscape", "c47_redline", "c47_redline_landscape"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C47"] = "foundry_c47"
+# E18-C48 (W21-2): Nature's primitives on fixture items in the real game.
+JOURNEYS["J03C48"] = ("res://tests/nature_c48_journey.gd", "ROGUEWOOD_J03C48_OK", "artifacts/e18-c48", ("c48_honey", "c48_honey_log", "c48_honey_log_landscape", "c48_vine_log", "c48_beeswax"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C48"] = "foundry_c41"
 JOURNEYS["J03C30"] = ("res://tests/royal_c30_journey.gd", "ROGUEWOOD_J03C30_OK", "artifacts/e18-c30", ("c30_lord_tally", "c30_herald", "c30_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C30"] = "royal_c29"
 JOURNEYS["J03C31"] = ("res://tests/royal_c31_journey.gd", "ROGUEWOOD_J03C31_OK", "artifacts/e18-c31", ("c31_lord_tally", "c31_herald", "c31_champion"), 900, ["--fixed-fps", "60"])

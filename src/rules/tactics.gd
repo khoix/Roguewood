@@ -229,6 +229,16 @@ static func keg(actions: Array) -> int:
 static func braced(actions: Array, roll: int) -> bool:
 	return actions.any(func(a): return a.kind == "brace" and int(a.roll) == roll)
 
+## W21-2 (E18-C48): the frame's ties (Tanglevine's `tangle` actions, two standing pins
+## each) that still hold: a tie is spent once either pin has fallen, so a pin that grew
+## back is free. `reports`: the frame's rolls so far.
+static func vines(actions: Array, reports: Array) -> Array:
+	var down := {}
+	for report in reports:
+		for position in report.roll_result.fallen_positions:
+			down[int(position)] = true
+	return actions.filter(func(a): return a.kind == "tangle" and not a.spots.any(func(p): return down.has(int(p)))).map(func(a): return a.spots.map(func(p): return int(p)))
+
 ## W20-9 (Quench): true when a pin of the run's rack can crack under these rules: Brittle
 ## Rack in force (a fallen pin other than Wood may crack), or a rack pin (or its
 ## modification) that cracks or breaks into Wood (Hairline Crack, a Glass Pin).
@@ -323,6 +333,8 @@ static func text(action: Dictionary, names: Dictionary) -> String:
 			return "Quench: No pin cracks for the rest of this match."
 		"brace":
 			return "Hard Hat: Only the ball could knock pins down on roll %d, +10 Value for each." % int(action.roll)
+		"tangle": # W21-2
+			return "Tanglevine: Pins %d and %d were tied together this frame." % [int(action.spots[0]), int(action.spots[1])]
 		"blowdown":
 			return "Blowdown: Pressure Gauge was lifted for this frame ($%d paid)." % BLOWDOWN_COST
 	return ""

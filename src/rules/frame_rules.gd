@@ -221,6 +221,22 @@ extends RefCounted
 ##   `powder` (the store after this frame: each blast adds one, at most POWDER_MAX, and a
 ##   frame without a blast takes one away; powder_after()). RunInventory keeps the store.
 ##
+## W21-2 (E18-C48, Nature's primitives; docs/handoffs/E18-C48.md) adds, all optional:
+## - regrowth: roll 2's `regrown` (pins that fell on roll 1 and stood up again before roll
+##   2). Such a pin may fall again on roll 2, and scores once per fall: every pin's first
+##   fall in rack order, then each second fall, judged by roll 2's facts (what felled it,
+##   Fading, Blast Doors, repeats). What stands at the end is what the rack holds then, so a
+##   regrown pin left standing leaves the frame open. A store (`charge`) pays once. Per
+##   `fallen` counts falls, `regrown` the regrown pins that fell again. Condition `regrown`:
+##   on a pin's fallen effects, this fall is its second; on its other effects, it grew back;
+##   elsewhere, any pin did;
+## - honey: pin `honey` (the Value its honey pays, 0 for honey that only sticks): the pin
+##   was honeyed before it fell, so it lasts for its first fall. FrameBuilder adds the Value
+##   as an effect of the pin. Per `honeyed` counts the honeyed pins that fell; condition
+##   `honeyed`: on a pin's effects, that pin; elsewhere, any pin of the rack;
+## - vines: roll `vined` (pins the tie to a falling pin pulled down), each named by an event
+##   of phase "linked", as a rivet's pins are; never the ball's own (`direct`).
+##
 ## E18-C20 adds context `pin_value_scale` (Dull Pins, 0 < scale <= 1): every Value a
 ## pin adds (its own effects, its modification's, and copies or retriggers of them)
 ## is scaled and rounded down per effect; the event keeps the full amount as
@@ -250,7 +266,7 @@ const RUST := "boss_rule.rust" # per `mended` (E18-C28)
 const CONDITIONS := ["category", "match_frame", "standing_count", "curved", "all_house", "streak_min", "leave_min", "behind", "last_fallen",
 	"rebounded", "felled_curved", "first_hit", "left_side", "lane", "accurate", "all_neighbours_fallen", "linked_fallen", "rule", "unmodified", "modified_min",
 	"first_fallen", "at", "slot", "felled_roll", "all_direct", "felled_direct", "overheat", "prev_bank_min", "prev_bank_under", "match_kind",
-	"felled_blast", "heavy_ball", "heavy_pin", "gutter"]
+	"felled_blast", "heavy_ball", "heavy_pin", "gutter", "honeyed", "regrown"]
 ## E18-C42: the kinds of match a frame can be played in (DivisionRun's, and Practice).
 const MATCH_KINDS := ["opener", "feature", "boss", "practice", "checkpoint"]
 const COURT_ORDER := "boss_rule.court_order"
@@ -261,7 +277,7 @@ const FADING_SCALE := 0.5 # Fading: a first-roll pin's Value
 const BLAST_DOORS := "boss_rule.blast_doors"
 const LANE_ALIASES := {"lane.house": "lane_condition.house_oil", "lane.dry": "lane_condition.dry_backend"}
 const PER_KINDS := ["growth", "retriggers", "fallen", "standing", "accurate", "fallen_at", "fallen_neighbours", "standing_neighbours", "modified_neighbours", "fallen_roll", "modified", "materials", "mended", "sold", "money", "rows_cleared", "second_roll", "granted_retriggers",
-	"direct", "charge", "heat", "bank_streak", "blasted", "blasts", "mass_above", "mass_below", "heavy_pins", "light_pins", "heavy_direct", "powder"]
+	"direct", "charge", "heat", "bank_streak", "blasted", "blasts", "mass_above", "mass_below", "heavy_pins", "light_pins", "heavy_direct", "powder", "honeyed", "regrown"]
 const PIN_ONLY_PER := ["fallen_neighbours", "standing_neighbours", "modified_neighbours"]
 ## Each rack spot's neighbours: the spots one pin-spacing apart (E18-C21; the same
 ## adjacency as Nudge, checked against the lane's geometry in rules_test).
@@ -272,6 +288,9 @@ const ROWS := [[1], [2, 3], [4, 5, 6], [7, 8, 9, 10]]
 const DEFERRED := ["payout", "grow_value", "transform", "crack", "charge"]
 ## W20-6: how far from standard a mass must be to count as heavier or lighter.
 const MASS_EPSILON := 1e-6
+## W21-2 (E18-C48): a fall's id is its spot, and a regrown pin's second fall its spot + AGAIN.
+const AGAIN := 10
+const HONEY_MAX := 1000
 ## W20-10 (E18-C47): the most a run's blast store holds (Powder Room's +10 Mult).
 const POWDER_MAX := 10
 ## E18-C42: each new op's owner (in a frame), trigger and whole amount range.
@@ -294,15 +313,20 @@ static func resolve(frame: Dictionary) -> Dictionary:
 	var rolls: Array = frame.rolls.duplicate(true)
 	rolls.sort_custom(func(a, b): return a.roll_index < b.roll_index)
 	var fallen: Dictionary = {}
+	var again: Dictionary = {} # W21-2: the regrown pins that fell a second time
 	var accuracy: int = 0
 	for roll in rolls:
 		accuracy = maxi(accuracy, GRADES[roll.accuracy])
 		for position in roll.fallen_positions:
-			fallen[int(position)] = int(roll.roll_index)
+			if fallen.has(int(position)):
+				again[int(position)] = true
+			else:
+				fallen[int(position)] = int(roll.roll_index)
+	var up := standing_after(rolls)
 	var category: String = "open"
 	if rolls[0].fallen_positions.size() == 10:
 		category = "strike"
-	elif fallen.size() == 10:
+	elif up.is_empty():
 		category = "spare"
 	var context: Dictionary = frame.get("context", {})
 	var last_fallen := 0
@@ -313,7 +337,7 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		if first_fallen == 0 and int(roll.get("first_fallen", 0)) > 0:
 			first_fallen = int(roll.first_fallen)
 	var match_target := int(context.get("match_target", 0))
-	var facts := {"category": category, "match_frame": int(context.get("match_frame", 1)), "standing_count": 10 - fallen.size(),
+	var facts := {"category": category, "match_frame": int(context.get("match_frame", 1)), "standing_count": up.size(),
 		"curved": rolls.any(func(r): return bool(r.get("curved", false))), "all_house": rolls.all(func(r): return r.ball_id == HOUSE),
 		"streak": int(context.get("strike_streak", 0)) + 1 if category == "strike" else 0, "retriggers": 0, "fallen": {}, "standing": {},
 		"leave": 10 - rolls[0].fallen_positions.size(), "behind": match_target > 0 and int(context.get("match_score", 0)) * 2 < match_target,
@@ -321,7 +345,16 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		"rolls": {}, "lane": lane_id(String(context.get("lane_condition", "lane.house"))), "pin_value_scale": float(context.get("pin_value_scale", 1.0)),
 		"modified": {}, "unscaled": {}, "rival_rules": context.get("rival_rules", []).duplicate(), "sold": int(context.get("sold_count", 0)), "money": int(context.get("money", 0)), "decree": int(context.get("decree", 0)), "keg": int(context.get("keg", 0)),
 		"first_fallen": first_fallen, "first_item": "", "charm_count": frame.charms.size(), "added": {},
+		"up": up, "again": again, "now": {}, "second": {"blocked": {}, "toppled": {}, "direct": {}, "blasted": {}}, "regrown": {}, "honey": {}, "last_second": false,
 		"faded": {}, "frozen": bool(context.get("charm_freeze", false)), "powder_before": int(context.get("powder", 0))}
+	for roll in rolls: # W21-2: the pins that grew back, and whether the last pin down was one of them
+		for position in roll.get("regrown", []):
+			facts.regrown[int(position)] = true
+		if int(roll.get("last_fallen", 0)) > 0:
+			facts.last_second = _second(roll, int(roll.last_fallen), again)
+	for pin in pins:
+		if pin.has("honey"):
+			facts.honey[int(pin.position)] = int(pin.honey)
 	if bool(context.get("fading", false)): # E18-C34: the pins roll 1 knocked down
 		for position in rolls[0].fallen_positions:
 			facts.faded["pin:%d" % int(position)] = true
@@ -333,25 +366,26 @@ static func resolve(frame: Dictionary) -> Dictionary:
 			var direct: Array = roll.direct.map(func(p): return int(p))
 			for position in roll.fallen_positions:
 				if int(position) not in direct:
-					facts.blocked["pin:%d" % int(position)] = true
+					(facts.second if _second(roll, int(position), again) else facts).blocked["pin:%d" % int(position)] = true
 	var order: Array = [] # E18-C35: the frame's knockdown order
 	# E18-C42: the pins each roll's ball knocked down itself (and what a relay pin toppled).
 	facts["direct"] = {}
 	facts["all_direct"] = not fallen.is_empty()
 	for roll in rolls:
-		order.append_array(_order(roll))
+		order.append_array(_order(roll).map(func(p): return _fall_id(roll, p, again)))
 		facts.rolls[int(roll.roll_index)] = {"curved": bool(roll.get("curved", false)), "rebounded": bool(roll.get("rebounded", false)), "first_direct": int(roll.get("first_direct", 0)),
 			"left_side": bool(roll.get("left_side", false)), "accurate": GRADES[roll.accuracy] > 0, "fallen": roll.fallen_positions.size(),
 			"modified": bool(roll.get("modified", false)), "direct": Array(roll.get("direct", [])).size(),
 			"heat": int(roll.get("heat", 0)), "overheat": bool(roll.get("overheat", false)),
 			"mass": float(roll.get("mass", 1.0)), "blasted": Array(roll.get("blasted", [])).size(), "blasts": int(roll.get("blasts", 0)), "gutter": bool(roll.get("gutter", false))}
 		for position in roll.get("direct", []):
-			facts.direct[int(position)] = true
+			(facts.second if _second(roll, int(position), again) else facts).direct[int(position)] = true
 		if not roll.fallen_positions.is_empty() and not roll.has("direct"):
 			facts.all_direct = false
 	for position in fallen:
-		if not facts.direct.has(position):
+		if not facts.direct.has(position) or (again.has(position) and not facts.second.direct.has(position)):
 			facts.all_direct = false
+	facts["directs"] = facts.direct.size() + facts.second.direct.size()
 	# W20-6 (E18-C43): mass and blasts. A pin's mass against Wood's; the pins blasts felled.
 	facts["pin_mass"] = {}
 	for pin in pins:
@@ -360,7 +394,7 @@ static func resolve(frame: Dictionary) -> Dictionary:
 	facts["blasts"] = 0
 	for roll in rolls:
 		for position in roll.get("blasted", []):
-			facts.blasted[int(position)] = true
+			(facts.second if _second(roll, int(position), again) else facts).blasted[int(position)] = true
 		facts.blasts += int(roll.get("blasts", 0))
 		var heavy_direct := 0
 		if float(roll.get("mass", 1.0)) > 1.0 + MASS_EPSILON:
@@ -368,6 +402,7 @@ static func resolve(frame: Dictionary) -> Dictionary:
 				if float(facts.pin_mass.get(int(position), 1.0)) > 1.0 + MASS_EPSILON:
 					heavy_direct += 1
 		facts.rolls[int(roll.roll_index)]["heavy_direct"] = heavy_direct
+	facts["blast_falls"] = facts.blasted.size() + facts.second.blasted.size()
 	# E18-C42: bank thresholds on this match's earlier frames, and the kind of match.
 	facts["target"] = match_target
 	facts["match_banks"] = Array(context.get("match_banks", [])).map(func(b): return int(b))
@@ -385,10 +420,13 @@ static func resolve(frame: Dictionary) -> Dictionary:
 			continue
 		for position in roll.fallen_positions:
 			if int(position) not in roll.direct.map(func(p): return int(p)):
-				facts.toppled["pin:%d" % int(position)] = share
+				(facts.second if _second(roll, int(position), again) else facts).toppled["pin:%d" % int(position)] = share
 	for pin in pins:
-		var bucket: Dictionary = facts.fallen if fallen.has(int(pin.position)) else facts.standing
-		bucket[pin.item_id] = int(bucket.get(pin.item_id, 0)) + 1
+		var falls := (1 if fallen.has(int(pin.position)) else 0) + (1 if again.has(int(pin.position)) else 0)
+		if falls > 0:
+			facts.fallen[pin.item_id] = int(facts.fallen.get(pin.item_id, 0)) + falls
+		if up.has(int(pin.position)): # W21-2: a regrown pin left standing fell once and stands
+			facts.standing[pin.item_id] = int(facts.standing.get(pin.item_id, 0)) + 1
 		if int(pin.position) == last_fallen:
 			facts.last_item = pin.item_id
 		if int(pin.position) == first_fallen:
@@ -403,37 +441,55 @@ static func resolve(frame: Dictionary) -> Dictionary:
 	for roll in rolls: # E18-C42: pins a rivet pulled down at the frame's end
 		for position in roll.get("riveted", []):
 			state.events.append({"phase": "linked", "spot": int(position), "roll": int(roll.roll_index), "pin_value": state.value, "mult": state.mult})
-	var granted := _grants(frame, rolls, pins, fallen, order, facts) # position -> [[cause, effect index]], one per repeat
-	var silenced := 0
+	for roll in rolls: # W21-2: the pins that grew back before the roll, and those a vine pulled down on it
+		for kind in ["regrown", "vined"]:
+			for position in roll.get(kind, []):
+				state.events.append({"phase": "linked", "kind": kind, "spot": int(position), "roll": int(roll.roll_index), "pin_value": state.value, "mult": state.mult})
+	var falls: Array = [] # [pin, fall id]: every pin's first fall, then (W21-2) the second falls
 	for pin in pins:
 		if fallen.has(int(pin.position)):
-			var source := "pin:%d" % pin.position
-			_apply_effects(state, pin, "fallen", source)
-			var causes: Array = []
-			for i in int(pin.get("retriggers", 0)):
-				causes.append(["", -1])
-			causes.append_array(granted.get(int(pin.position), []))
-			if bool(context.get("silence", false)): # E18-C34: Silence stops every repeat
-				silenced += mini(causes.size(), MAX_RETRIGGERS)
-				continue
+			falls.append([pin, int(pin.position)])
+	for pin in pins:
+		if again.has(int(pin.position)):
+			var spent: Dictionary = pin.duplicate()
+			spent.erase("charge") # its store was released by its first fall
+			falls.append([spent, int(pin.position) + AGAIN])
+	var granted := _grants(frame, rolls, pins, fallen, order, facts) # fall id -> [[cause, effect index]], one per repeat
+	var silenced := 0
+	for fall in falls:
+		var pin: Dictionary = fall[0]
+		var kept := _enter(facts, fall[1])
+		var source := "pin:%d" % pin.position
+		_apply_effects(state, pin, "fallen", source)
+		var causes: Array = []
+		for i in int(pin.get("retriggers", 0)):
+			causes.append(["", -1])
+		causes.append_array(granted.get(fall[1], []))
+		if bool(context.get("silence", false)): # E18-C34: Silence stops every repeat
+			silenced += mini(causes.size(), MAX_RETRIGGERS)
+		else:
 			for repeat in range(mini(causes.size(), MAX_RETRIGGERS)):
 				facts.retriggers += 1
 				_apply_effects(state, pin, "fallen", source, repeat + 1, causes[repeat][0], 0, int(causes[repeat][1]))
+		_leave(facts, kept)
 	# E18-C29 (P4): a pin that copies a neighbour's Value, once every pin has fallen.
-	for pin in pins:
-		if fallen.has(int(pin.position)):
-			_copy_neighbour(state, pin)
+	for fall in falls:
+		var kept := _enter(facts, fall[1])
+		_copy_neighbour(state, fall[0])
+		_leave(facts, kept)
 	# E18-C35: the Echo Pin repeats the pin down just before it (its Value and Mult).
-	for pin in pins:
-		if fallen.has(int(pin.position)):
-			_copy_previous(state, pin, pins, order)
+	for fall in falls:
+		var kept := _enter(facts, fall[1])
+		_copy_previous(state, fall[0], pins, order, fall[1])
+		_leave(facts, kept)
 	facts["silenced"] = silenced # W19-12b: per granted_retriggers counts these too
 	if silenced > 0:
 		state.events.append({"phase": "rule", "rule": SILENCE, "silenced": silenced, "pin_value": state.value, "mult": state.mult})
-	if not facts.blocked.is_empty(): # E18-C41: Blast Doors
-		state.events.append({"phase": "rule", "rule": BLAST_DOORS, "blocked": facts.blocked.size(), "pin_value": state.value, "mult": state.mult})
+	var blocked: int = facts.blocked.size() + facts.second.blocked.size()
+	if blocked > 0: # E18-C41: Blast Doors
+		state.events.append({"phase": "rule", "rule": BLAST_DOORS, "blocked": blocked, "pin_value": state.value, "mult": state.mult})
 	for pin in pins:
-		if not fallen.has(int(pin.position)):
+		if up.has(int(pin.position)):
 			_apply_effects(state, pin, "standing", "pin:%d" % pin.position)
 	for roll in rolls:
 		_apply_effects(state, roll, "ball", "roll:%d" % roll.roll_index)
@@ -489,6 +545,67 @@ static func resolve(frame: Dictionary) -> Dictionary:
 		out["floored"] = true
 	return out
 
+## W21-2 (E18-C48): the rack spots standing after a frame's rolls, as a set: a pin that
+## fell is down unless it grew back and has not fallen since.
+static func standing_after(rolls: Array) -> Dictionary:
+	var down := {}
+	var ordered := rolls.duplicate()
+	ordered.sort_custom(func(a, b): return int(a.roll_index) < int(b.roll_index))
+	for roll in ordered:
+		for position in roll.get("regrown", []):
+			down.erase(int(position))
+		for position in roll.fallen_positions:
+			down[int(position)] = true
+	var up := {}
+	for position in range(1, 11):
+		if not down.has(position):
+			up[position] = true
+	return up
+
+## W21-2: whether a pin's fall on this roll is its second of the frame, and that fall's id.
+static func _second(roll: Dictionary, position: int, again: Dictionary) -> bool:
+	return int(roll.roll_index) == 2 and again.has(position)
+
+static func _fall_id(roll: Dictionary, position: int, again: Dictionary) -> int:
+	return position + AGAIN if _second(roll, position, again) else position
+
+## W21-2: the pin facts that belong to a fall, by spot or by "pin:N" source.
+const FALL_FACTS := {"fallen_at": false, "faded": true, "blocked": true, "toppled": true, "direct": false, "blasted": false}
+
+## W21-2: while a regrown pin's second fall is judged, its spot reads that fall's facts
+## (roll 2 felled it, and how). Returns what _leave puts back; nothing for a first fall.
+static func _enter(facts: Dictionary, id: int) -> Dictionary:
+	if id <= AGAIN or facts.now.has(id - AGAIN):
+		return {}
+	var position := id - AGAIN
+	var kept := {"spot": position}
+	facts.now[position] = true
+	for key in FALL_FACTS:
+		var at: Variant = "pin:%d" % position if FALL_FACTS[key] else position
+		if facts[key].has(at):
+			kept[key] = facts[key][at]
+			facts[key].erase(at)
+		if key == "fallen_at":
+			facts[key][at] = 2
+		elif facts.second.get(key, {}).has(at):
+			facts[key][at] = facts.second[key][at]
+	return kept
+
+static func _leave(facts: Dictionary, kept: Dictionary) -> void:
+	if kept.is_empty():
+		return
+	facts.now.erase(kept.spot)
+	for key in FALL_FACTS:
+		var at: Variant = "pin:%d" % kept.spot if FALL_FACTS[key] else kept.spot
+		facts[key].erase(at)
+		if kept.has(key):
+			facts[key][at] = kept[key]
+
+## W21-2: whether the fall being judged is the pin's second (`second`) or its first; any
+## fall for a pin that fell once, and for effects that are not a fall's.
+static func _that_fall(effect: Dictionary, facts: Dictionary, position: int, second: bool) -> bool:
+	return effect.get("trigger") != "fallen" or not facts.again.has(position) or facts.now.has(position) == second
+
 ## W20-10 (E18-C47): the run's blast store after a frame: each blast adds one, at most
 ## POWDER_MAX; a frame without a blast takes one away, never below 0.
 static func powder_after(before: int, blasts: int) -> int:
@@ -537,18 +654,23 @@ static func _grants(frame: Dictionary, rolls: Array, pins: Array, fallen: Dictio
 			var effect: Dictionary = roll.effects[index]
 			if effect.op != "retrigger" or not _holds(effect, facts, roll):
 				continue
-			for target in _roll_targets(effect, roll, rolls):
-				if fallen.has(target):
+			var on: Dictionary = rolls[0] if String(effect.get("target", "")) == "first_roll" else roll
+			for spot in _roll_targets(effect, roll, rolls):
+				var target := _fall_id(on, spot, facts.again)
+				if fallen.has(spot):
 					_grant(granted, target, "roll:%d" % roll.roll_index, index, int(effect.amount) + bonus)
 					bonus = 0
 	for pin in pins:
-		var at := order.find(int(pin.position))
-		if not fallen.has(int(pin.position)) or at < 0 or at + 1 >= order.size():
-			continue
-		for index in pin.effects.size():
-			var effect: Dictionary = pin.effects[index]
-			if effect.op == "retrigger" and effect.trigger == "fallen" and _holds(effect, facts, pin):
-				_grant(granted, int(order[at + 1]), "pin:%d" % int(pin.position), index, int(effect.amount))
+		for id in [int(pin.position), int(pin.position) + AGAIN]: # W21-2: each fall repeats the next one
+			var at := order.find(id)
+			if at < 0 or at + 1 >= order.size():
+				continue
+			var kept := _enter(facts, id)
+			for index in pin.effects.size():
+				var effect: Dictionary = pin.effects[index]
+				if effect.op == "retrigger" and effect.trigger == "fallen" and _holds(effect, facts, pin):
+					_grant(granted, int(order[at + 1]), "pin:%d" % int(pin.position), index, int(effect.amount))
+			_leave(facts, kept)
 	for i in frame.charms.size():
 		if i == 0 and bool(facts.frozen):
 			continue
@@ -561,8 +683,11 @@ static func _grants(frame: Dictionary, rolls: Array, pins: Array, fallen: Dictio
 				var effect: Dictionary = charm.effects[index]
 				if effect.op != "retrigger" or effect.trigger != "charm" or not _holds(effect, facts, charm):
 					continue
-				var target := int(facts.last_fallen if String(effect.get("target", "first_fallen")) == "last_fallen" else facts.first_fallen)
+				var ending := String(effect.get("target", "first_fallen")) == "last_fallen"
+				var target := int(facts.last_fallen if ending else facts.first_fallen)
 				if fallen.has(target):
+					if ending and bool(facts.last_second):
+						target += AGAIN
 					_grant(granted, target, "charm:%d" % (i + 1), index, int(effect.amount))
 	return granted
 
@@ -630,6 +755,8 @@ static func _copy_neighbour(state: Dictionary, pin: Dictionary) -> void:
 			continue
 		var event := {"phase": "fallen", "source": source, "op": "add_value", "amount": best, "scope": effect.scope, "repeat": 0,
 			"effect_index": index, "copy_spot": from}
+		if state.facts.now.has(int(pin.position)): # W21-2: a regrown pin's second fall
+			event["regrown"] = true
 		_decree(event, state.facts)
 		if float(state.facts.pin_value_scale) < 1.0 and not state.facts.unscaled.has(source):
 			event["dulled_from"] = best
@@ -647,19 +774,21 @@ static func _copy_neighbour(state: Dictionary, pin: Dictionary) -> void:
 ## add_mult) of the pin that fell just before it in the frame's knockdown order, judged as
 ## that pin's conditions; nothing when it fell first. The Values are the owner's own
 ## (Royal Decree, Dull Pins and Fading judge the owner's spot), with `echo_spot`.
-static func _copy_previous(state: Dictionary, pin: Dictionary, pins: Array, order: Array) -> void:
+static func _copy_previous(state: Dictionary, pin: Dictionary, pins: Array, order: Array, id: int) -> void:
 	var echo := -1
 	for index in pin.effects.size():
 		if echo < 0 and pin.effects[index].op == "copy_previous" and pin.effects[index].trigger == "fallen" and _holds(pin.effects[index], state.facts, pin):
 			echo = index
 	if echo < 0:
 		return
-	var at := order.find(int(pin.position))
+	var at := order.find(id)
 	if at <= 0:
 		return
+	var before := int(order[at - 1]) # W21-2: that fall's facts too, if it was a second one
 	for other in pins:
-		if int(other.position) != int(order[at - 1]):
+		if int(other.position) != (before - AGAIN if before > AGAIN else before):
 			continue
+		var kept := _enter(state.facts, before)
 		var basic: Dictionary = other.duplicate()
 		basic.effects = other.effects.filter(func(e): return e.op in ["add_value", "add_mult"])
 		var from: int = state.events.size()
@@ -667,6 +796,7 @@ static func _copy_previous(state: Dictionary, pin: Dictionary, pins: Array, orde
 		for event in state.events.slice(from):
 			event["echo_spot"] = int(other.position)
 			event.effect_index = echo
+		_leave(state.facts, kept)
 
 ## E18-C32: Royal Decree doubles a Value its spot's pin adds (before Dull Pins).
 static func _decree(event: Dictionary, facts: Dictionary) -> void:
@@ -740,12 +870,12 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 			"last_fallen":
 				# E18-C35: a rack spot too (1: the head pin fell last).
 				var last: int = facts.last_fallen
-				var ended: bool = (last == int(wanted)) if not wanted is String else (int(owner.get("position", 0)) == last if wanted == "self" else facts.last_item == wanted)
+				var ended: bool = (last == int(wanted)) if not wanted is String else (int(owner.get("position", 0)) == last and _that_fall(effect, facts, last, bool(facts.last_second)) if wanted == "self" else facts.last_item == wanted)
 				if last == 0 or not ended: return false
 			"first_fallen":
 				# DC-R1: a rack spot (1 = the head pin) as well as "self" or a pin item id.
 				var first: int = facts.first_fallen
-				var led: bool = (first == int(wanted)) if not wanted is String else (int(owner.get("position", 0)) == first if wanted == "self" else facts.first_item == wanted)
+				var led: bool = (first == int(wanted)) if not wanted is String else (int(owner.get("position", 0)) == first and _that_fall(effect, facts, first, false) if wanted == "self" else facts.first_item == wanted)
 				if first == 0 or not led: return false
 			"at":
 				if int(owner.get("position", 0)) not in wanted.map(func(p): return int(p)): return false
@@ -772,7 +902,8 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 			"linked_fallen":
 				# SPREAD-2: the pin and its linked spot, down in the same roll.
 				var own := int(owner.get("position", 0))
-				var together: bool = wanted is int and facts.fallen_at.has(own) and facts.fallen_at.has(int(wanted)) and int(facts.fallen_at[own]) == int(facts.fallen_at[int(wanted)])
+				var together: bool = wanted is int and facts.fallen_at.has(own) and facts.fallen_at.has(int(wanted)) \
+					and (int(facts.fallen_at[own]) == int(facts.fallen_at[int(wanted)]) or (int(facts.fallen_at[own]) == 2 and facts.again.has(int(wanted)))) # W21-2: its second fall too
 				if not together: return false
 			"all_direct": # E18-C42: every pin that fell, the ball's own (Clean Hit)
 				if bool(facts.all_direct) != bool(wanted): return false
@@ -797,6 +928,14 @@ static func _holds(effect: Dictionary, facts: Dictionary, owner: Dictionary = {}
 				if facts.match_kind not in wanted: return false
 			"felled_roll": # E18-C35: the roll that knocked the owner pin down
 				if int(facts.fallen_at.get(int(owner.get("position", 0)), 0)) != int(wanted): return false
+			"honeyed": # W21-2: the owner pin's honey (gone by a second fall); elsewhere any pin's
+				var sticky: bool = (facts.honey.has(int(owner.position)) and _that_fall(effect, facts, int(owner.position), false)) if owner.has("position") else not facts.honey.is_empty()
+				if sticky != bool(wanted): return false
+			"regrown": # W21-2: the owner pin's second fall, or that it grew back; elsewhere any pin did
+				var back: bool = not facts.regrown.is_empty()
+				if owner.has("position"):
+					back = facts.now.has(int(owner.position)) if effect.get("trigger") == "fallen" else facts.regrown.has(int(owner.position))
+				if back != bool(wanted): return false
 			"felled_curved", "first_hit":
 				# A pin's own facts: the roll that knocked the owner down.
 				var by: Dictionary = facts.rolls.get(int(facts.fallen_at.get(int(owner.get("position", 0)), 0)), {})
@@ -837,12 +976,16 @@ static func _count(per: String, owner: Dictionary, facts: Dictionary) -> int:
 		"rows_cleared": # E18-C32: rows whose every spot fell
 			return ROWS.filter(func(row): return row.all(func(p): return facts.fallen_at.has(p))).size()
 		"direct": # E18-C42: a roll's own direct pins; elsewhere the frame's
-			return int(facts.rolls.get(int(owner.roll_index), {}).get("direct", 0)) if owner.has("roll_index") else facts.direct.size()
+			return int(facts.rolls.get(int(owner.roll_index), {}).get("direct", 0)) if owner.has("roll_index") else int(facts.directs)
 		"charge": # E18-C42: the owner pin's store
 			return int(owner.get("charge", 0))
 		# W20-6 (E18-C43): blasts and mass.
 		"blasted":
-			return int(facts.rolls.get(int(owner.roll_index), {}).get("blasted", 0)) if owner.has("roll_index") else facts.blasted.size()
+			return int(facts.rolls.get(int(owner.roll_index), {}).get("blasted", 0)) if owner.has("roll_index") else int(facts.blast_falls)
+		"honeyed": # W21-2: the honeyed pins that fell
+			return facts.honey.keys().filter(func(p): return facts.fallen_at.has(p)).size()
+		"regrown": # W21-2: the regrown pins that fell again
+			return facts.again.size()
 		"blasts":
 			return int(facts.rolls.get(int(owner.roll_index), {}).get("blasts", 0)) if owner.has("roll_index") else int(facts.blasts)
 		"mass_above", "mass_below":
@@ -886,7 +1029,7 @@ static func _count(per: String, owner: Dictionary, facts: Dictionary) -> int:
 			for q in NEIGHBOURS.get(int(owner.get("position", 0)), []):
 				match kind:
 					"fallen_neighbours": n += 1 if facts.fallen_at.has(int(q)) else 0
-					"standing_neighbours": n += 0 if facts.fallen_at.has(int(q)) else 1
+					"standing_neighbours": n += 1 if facts.up.has(int(q)) else 0
 					"modified_neighbours": n += 1 if facts.modified.has(int(q)) else 0
 			return n
 		"fallen", "standing":
@@ -944,6 +1087,8 @@ static func _apply_effects(state: Dictionary, owner: Dictionary, trigger: String
 			_block(event, state.facts, source)
 		if effect.has("condition"):
 			event["condition"] = effect.condition.duplicate(true)
+		if trigger == "fallen" and not state.facts.now.is_empty() and state.facts.now.has(int(owner.get("position", 0))): # W21-2: a regrown pin's second fall
+			event["regrown"] = true
 		if effect.has("into"):
 			event["into"] = effect.into
 		if not cause.is_empty():
@@ -1036,9 +1181,11 @@ static func validate(frame: Dictionary) -> Array[String]:
 		if not pin is Dictionary:
 			errors.append("pin must be an object")
 			continue
-		_unknown_keys(pin, ["position", "item_id", "effects", "retriggers"] + (["growth", "modified", "unscaled", "charge", "mass"] if v2 else []), errors)
+		_unknown_keys(pin, ["position", "item_id", "effects", "retriggers"] + (["growth", "modified", "unscaled", "charge", "mass", "honey"] if v2 else []), errors)
 		if pin.has("mass") and not (_number(pin.mass) and float(pin.mass) >= 0.1 and float(pin.mass) <= 10.0): # W20-6
 			errors.append("pin mass must be a number 0.1..10")
+		if not _integer_between(pin.get("honey", 0), 0, HONEY_MAX): # W21-2: what the pin's honey pays
+			errors.append("pin honey must be a whole Value")
 		if not _integer_between(pin.get("charge", 0), 0, 1000000): # E18-C42: the pin's store
 			errors.append("pin charge must be a whole store")
 		if pin.has("unscaled") and typeof(pin.unscaled) != TYPE_BOOL:
@@ -1059,12 +1206,13 @@ static func validate(frame: Dictionary) -> Array[String]:
 	var roll_indices: Dictionary = {}
 	var fallen: Dictionary = {}
 	var first_count: int = -1
+	var regrown := _regrown(frame.rolls, errors)
 	for roll in frame.rolls:
 		if not roll is Dictionary:
 			errors.append("roll must be an object")
 			continue
 		_unknown_keys(roll, ["roll_index", "ball_id", "fallen_positions", "accuracy", "effects"] + (["first_direct", "curved", "last_fallen", "first_fallen", "rebounded", "left_side", "growth", "modified", "order", "direct",
-			"heat", "overheat", "riveted", "mass", "blasted", "blasts", "gutter"] if v2 else []), errors)
+			"heat", "overheat", "riveted", "mass", "blasted", "blasts", "gutter", "regrown", "vined"] if v2 else []), errors)
 		# W20-6 (E18-C43): the thrown ball's mass, the pins blasts felled and how many blasts.
 		if roll.has("mass") and not (_number(roll.mass) and float(roll.mass) >= 0.1 and float(roll.mass) <= 10.0):
 			errors.append("roll mass must be a number 0.1..10")
@@ -1077,7 +1225,7 @@ static func validate(frame: Dictionary) -> Array[String]:
 			errors.append("roll heat must be a count of rolls in a row, at least 1")
 		if roll.has("overheat") and (typeof(roll.overheat) != TYPE_BOOL or not roll.has("heat")):
 			errors.append("roll overheat is a boolean on a roll with heat")
-		for key in ["order", "direct", "riveted", "blasted"]: # E18-C35: knockdown order, and the ball's own in it; E18-C42: a rivet's pins; W20-6: a blast's
+		for key in ["order", "direct", "riveted", "blasted", "vined"]: # E18-C35: knockdown order, and the ball's own in it; E18-C42: a rivet's pins; W20-6: a blast's
 			if roll.has(key) and (not roll[key] is Array or not roll.get("fallen_positions") is Array or not _subset(roll[key], roll.fallen_positions)):
 				errors.append("%s lists distinct pins that fell that roll" % key)
 		if roll.has("modified") and typeof(roll.modified) != TYPE_BOOL:
@@ -1107,12 +1255,14 @@ static func validate(frame: Dictionary) -> Array[String]:
 		else:
 			if roll.get("roll_index") == 1:
 				first_count = roll.fallen_positions.size()
+			var here := {}
 			for position in roll.fallen_positions:
 				if not _integer_between(position, 1, 10):
 					errors.append("fallen position must be 1..10")
-				elif fallen.has(int(position)):
+				elif here.has(int(position)) or (fallen.has(int(position)) and int(position) not in regrown):
 					errors.append("pin cannot fall twice in a frame")
 				else:
+					here[int(position)] = true
 					fallen[int(position)] = true
 		_validate_owner(roll, "ball_id", "ball.", ["ball", "after_bank"], errors, v2)
 	if first_count == 10 and frame.rolls.size() != 1:
@@ -1211,7 +1361,7 @@ static func _validate_owner(owner: Dictionary, id_key: String, prefix: String, t
 				if c.has("heavy_pin") and prefix != "pin.":
 					errors.append("condition.heavy_pin belongs to a pin's effects")
 				for key in ["curved", "all_house", "behind", "rebounded", "felled_curved", "first_hit", "left_side", "accurate", "unmodified", "all_direct", "felled_direct", "overheat",
-						"felled_blast", "heavy_ball", "heavy_pin", "gutter"]:
+						"felled_blast", "heavy_ball", "heavy_pin", "gutter", "honeyed", "regrown"]:
 					if c.has(key) and typeof(c[key]) != TYPE_BOOL:
 						errors.append("condition.%s must be a boolean" % key)
 				for key in ["felled_curved", "first_hit"]:
@@ -1271,6 +1421,23 @@ static func _retrigger_owner(effect: Dictionary, prefix: String) -> bool:
 	if effect.get("op") == "retrigger_bonus":
 		return prefix == "ball." and effect.get("trigger") == "ball" and not effect.has("target")
 	return {"ball.": "ball", "pin.": "fallen", "charm.": "charm"}.get(prefix, "") == effect.get("trigger") and (effect.get("trigger") != "fallen" or effect.get("target") == "next_fallen")
+
+## W21-2 (E18-C48): the spots that grew back before roll 2: distinct pins roll 1 knocked
+## down. Only they may fall twice.
+static func _regrown(rolls: Array, errors: Array[String]) -> Array:
+	var out: Array = []
+	var first: Array = []
+	for roll in rolls:
+		if roll is Dictionary and roll.get("roll_index") == 1 and roll.get("fallen_positions") is Array:
+			first = roll.fallen_positions
+	for roll in rolls:
+		if not roll is Dictionary or not roll.has("regrown"):
+			continue
+		if roll.get("roll_index") != 2 or not roll.regrown is Array or roll.regrown.is_empty() or not first.all(func(p): return _integer_between(p, 1, 10)) or not _subset(roll.regrown, first):
+			errors.append("regrown lists distinct pins roll 1 knocked down, on roll 2")
+		else:
+			out = roll.regrown.map(func(p): return int(p))
+	return out
 
 static func _subset(listed: Array, fallen: Array) -> bool:
 	var seen := {}

@@ -104,6 +104,11 @@ static func last_fallen(knockdown_log: Dictionary) -> int:
 ## heat item before this frame) and `pin_charge` (position -> the store a pin holds).
 ## W20-10 (E18-C47): and `powder` (the run's blast store before this frame), which
 ## becomes the frame's context `powder`.
+## W21-2 (E18-C48): the context may carry what Regrowth made of the frame between its
+## rolls: `honey` (spot -> the Value its honey pays; 0 only sticks) and `regrown` (the
+## spots that grew back before roll 2). Honey's Value joins its pin's effects, named Honey
+## in the log. A pin a vine pulled down (cause "vine") is listed in its roll's `vined`.
+const HONEY := "Honey"
 static func _spread(loadout: Dictionary, catalogue: Dictionary, pins: Array, owners: Dictionary, errors: Array[String]) -> void:
 	var links: Dictionary = loadout.get("pin_mod_links", {})
 	var pin_mods: Dictionary = loadout.get("pin_mods", {})
@@ -149,10 +154,11 @@ static func _rivet(loadout: Dictionary, catalogue: Dictionary, rolls: Array) -> 
 			pairs.append([from, to])
 	if pairs.is_empty():
 		return
+	var up := Rules.standing_after(rolls) # W21-2: a regrown pin that still stands is up
 	var down := {}
-	for roll in rolls:
-		for p in roll.fallen_positions:
-			down[int(p)] = true
+	for p in range(1, 11):
+		if not up.has(p):
+			down[p] = true
 	var last: Dictionary = rolls[-1]
 	var pulled := true
 	while pulled:
@@ -169,6 +175,7 @@ static func _rivet(loadout: Dictionary, catalogue: Dictionary, rolls: Array) -> 
 
 static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, extras: Dictionary = {}, context: Dictionary = {}, reference_roll: Dictionary = {}) -> Dictionary:
 	var errors: Array[String] = []
+	var honey: Dictionary = context.get("honey", {})
 	if reference_roll.is_empty() and not is_complete(reports, bool(context.get("single_roll", false))):
 		errors.append("frame is not complete")
 	var pins: Array = []
@@ -196,8 +203,14 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 					effect_owners.append(mod.id)
 		owners["pin:%d" % position] = effect_owners
 		var pin_growth: Dictionary = loadout.get("pin_growth", {})
+		var sticky: Variant = honey.get(position, honey.get(str(position)))
+		if sticky != null and int(sticky) > 0: # W21-2: a honeyed pin pays as it falls
+			effects.append({"op": "add_value", "amount": int(sticky), "trigger": "fallen", "scope": "frame", "condition": {"honeyed": true}})
+			effect_owners.append(HONEY)
 		pins.append({"position": position, "item_id": pin.id, "effects": effects,
 			"growth": int(pin_growth.get(position, pin_growth.get(str(position), 0)))})
+		if sticky != null:
+			pins[-1]["honey"] = int(sticky)
 		var pin_charge: Dictionary = loadout.get("pin_charge", {}) # E18-C42: the Boiler Pin's store
 		var stored := int(pin_charge.get(position, pin_charge.get(str(position), 0)))
 		if stored > 0:
@@ -269,6 +282,11 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		var blast_felled := blasted(report.knockdown_log, result.fallen_positions)
 		if not blast_felled.is_empty():
 			rolls[-1]["blasted"] = blast_felled
+		var pulled: Array = knockdown_order(report.knockdown_log, result.fallen_positions).filter(func(p): return report.knockdown_log.knockdowns.any(func(e): return int(e.position) == p and e.cause == "vine"))
+		if not pulled.is_empty(): # W21-2: the pins a vine pulled down
+			rolls[-1]["vined"] = pulled
+		if int(result.roll_index) == 2 and not context.get("regrown", []).is_empty(): # W21-2
+			rolls[-1]["regrown"] = context.regrown.map(func(p): return int(p))
 		if not Array(report.knockdown_log.get("blasts", [])).is_empty():
 			rolls[-1]["blasts"] = report.knockdown_log.blasts.size()
 		# E18-C25: a roll thrown with a ball modification (for `unmodified`).

@@ -133,6 +133,7 @@ func run(tree: SceneTree, report_path: String) -> Array[String]:
 	await _blasting(tree, fixtures)
 	await _foundry_mass(tree, fixtures)
 	await _braced(tree, fixtures)
+	await _nature(tree, fixtures)
 	await _cards(tree, fixtures)
 	await _puzzles(tree)
 	await _whole_ball(tree)
@@ -674,6 +675,72 @@ func _braced(tree: SceneTree, fixtures: Array) -> void:
 		"a blast (pin 3's fall, the Spark's contact) moves no braced pin (%s, %s)" % [str(log_of.call("brace.keg").get("blasts", [])), str(log_of.call("brace.spark").get("blasts", []))])
 	print("PHYSICS braced pocket=%s (plain %s) light=%s (plain %s) keg=%s spark=%s" % [str(fell.call("brace.pocket")), str(fell.call("pocket#0")), str(fell.call("brace.light")),
 		str(fell.call("blast.light")), str(fell.call("brace.keg")), str(fell.call("brace.spark"))])
+
+## W21-2 (E18-C48): Nature's primitives on a real lane. Honey: a honeyed pin falls to a
+## square hit alone (the ball's line within 8 cm of its centre), stays exactly where it
+## stands otherwise, and nothing else moves it; Beeswax frees it on any contact, Smoker
+## leaves no honey. Vines: the tied pin falls on the same tick wherever it stands, topples
+## in view, and comes free of its honey. A tie or honey on pins that are not there does
+## nothing; a roll without either is untouched (the digest).
+func _nature(tree: SceneTree, fixtures: Array) -> void:
+	var by := {}
+	for fixture in fixtures:
+		by[fixture.id] = fixture
+	var full: Dictionary = rack_of(by.pocket.rack)
+	var pocket := launch_of(by.pocket, "p")
+	var at := func(x: float) -> Dictionary: return launch_of({"start_x": x / Lane.LANE_HALF_WIDTH, "angle_deg": 0.0, "power": 0.6}, "h")
+	var five := {"sticky": [5]}
+	var two: Dictionary = at.call(Lane.spot(2).x)
+	var left: Dictionary = at.call(Lane.spot(2).x - 0.06) # drives the 2 into the 5
+	var phantom := {"pins": {5: {"mass_scale": 1.0, "bounce": Lane.PIN_BOUNCE, "phantom": true}}}
+	var spark := {"balls": {"ball.house": {"mass_scale": 1.0, "spin_response": 1.0, "contact_burst": {"radius": 0.35, "impulse": 0.9}}}}
+	await _run_jobs(tree, [
+		["honey.square", rack_of([5]), at.call(0.07), 0, five],
+		["honey.off", rack_of([5]), at.call(0.1), 0, five],
+		["honey.off_left", rack_of([5]), at.call(-0.1), 0, five],
+		["honey.plain", rack_of([5]), at.call(0.1), 0, {}],
+		["honey.wax", rack_of([5]), at.call(0.1), 0, five.merged({"honey_reach": 0.5})],
+		["honey.smoke", rack_of([5]), at.call(0.1), 0, five.merged({"honey_off": true})],
+		["honey.rack", full, pocket, 0, {"sticky": range(1, 11)}],
+		["honey.rack#1", full, pocket, 0, {"sticky": range(1, 11)}],
+		["honey.some", full, pocket, 0, {"sticky": [5, 9]}],
+		["honey.gone", rack_of([5]), at.call(0.1), 0, {"sticky": [9]}],
+		["honey.spark", rack_of([5, 8, 9]), at.call(0.0), 0, {"sticky": [8, 9]}, "lane.house", spark],
+		["honey.phantom", rack_of([2, 5]), left, 0, {"sticky": [5]}, "lane.house", phantom],
+		["honey.phantom_plain", rack_of([2, 5]), left, 0, {}, "lane.house", phantom],
+		["vine.far", rack_of([2, 10]), two, 0, {"vines": [[2, 10]]}],
+		["vine.far#1", rack_of([2, 10]), two, 0, {"vines": [[2, 10]]}],
+		["vine.none", rack_of([2, 10]), two, 0, {}],
+		["vine.honey", rack_of([2, 10]), two, 0, {"vines": [[10, 2]], "sticky": [10]}],
+		["vine.brace", rack_of([2, 10]), two, 0, {"vines": [[2, 10]], "braced": true}],
+		["vine.gone", rack_of([2, 10]), two, 0, {"vines": [[2, 7]]}],
+		["vine.missed", rack_of([2, 10]), at.call(0.15), 0, {"vines": [[2, 10]]}]])
+	var log_of := func(key: String) -> Dictionary: return results.get(key, {}).get("knockdown_log", {})
+	var fell := func(key: String) -> Array: return results.get(key, {}).get("roll_result", {}).get("fallen_positions", [-1])
+	var same := func(a: String, b: String) -> bool: return not results.get(a, {}).is_empty() and results.get(a, {}).get("final_state") == results.get(b, {}).get("final_state")
+	for key in results.keys().filter(func(k): return String(k).begins_with("honey.") or String(k).begins_with("vine.")):
+		_check(Contracts.validate("knockdown_log", log_of.call(key)).is_empty() and Contracts.validate_log_for_result(results[key].roll_result, log_of.call(key)).is_empty(), key + ": a valid log")
+	_check(fell.call("honey.square") == [5] and fell.call("honey.off") == [] and fell.call("honey.off_left") == [] and fell.call("honey.plain") == [5],
+		"a honeyed pin falls to a square hit alone; the same wide hit fells a plain pin")
+	var stood: Dictionary = results.get("honey.off", {}).get("rack_after", {"standing": [{"x": 9.0, "f": 9.0}]}).standing[0]
+	_check(Vector2(stood.x, stood.f).distance_to(Lane.spot(5)) < 1e-6, "and otherwise stays exactly on its spot")
+	_check(fell.call("honey.wax") == [5] and fell.call("honey.smoke") == [5], "Beeswax frees it on any contact, and Smoker's roll has no honey")
+	_check(log_of.call("honey.off").get("honeyed", []) == [5] and not log_of.call("honey.smoke").has("honeyed") and not log_of.call("honey.gone").has("honeyed") and not log_of.call("honey.plain").has("honeyed"), "the log names the pins honey held")
+	_check(same.call("honey.gone", "honey.plain") and same.call("honey.smoke", "honey.plain"), "honey on a pin that is not there, or lifted, changes nothing")
+	_check(log_of.call("honey.rack").get("knockdowns", [{"cause": ""}]).all(func(k): return k.cause == "ball") and fell.call("honey.rack").size() < fell.call("pocket#0").size(), "on a honeyed rack only the ball knocks pins down (%s)" % str(fell.call("honey.rack")))
+	_check(same.call("honey.rack", "honey.rack#1") and int(results.get("honey.rack", {}).get("final_state", {}).size()) > 0, "a honeyed roll repeats exactly")
+	_check(log_of.call("honey.some").get("knockdowns", []).filter(func(k): return int(k.position) in [5, 9]).all(func(k): return k.cause == "ball") and fell.call("honey.some").size() > 2, "the plain pins of a part-honeyed rack still topple each other (%s)" % str(fell.call("honey.some")))
+	_check(not log_of.call("honey.spark").get("blasts", []).is_empty() and log_of.call("honey.spark").blasts[0].moved == [], "a blast moves no honeyed pin")
+	_check(not log_of.call("honey.phantom").is_empty() and not bool(results["honey.phantom"].knockdown_log.knockdowns.any(func(k): return int(k.position) == 5 and k.cause == "ball")), "a phantom pin is never the ball's, honeyed or not")
+	_check(5 in fell.call("honey.phantom") and same.call("honey.phantom", "honey.phantom_plain"), "and honey never holds it, or nothing could knock it down (%s)" % str(fell.call("honey.phantom")))
+	var pull: Dictionary = log_of.call("vine.far").get("knockdowns", [{}, {}]).back()
+	_check(fell.call("vine.far") == [2, 10] and fell.call("vine.none") == [2] and pull.get("cause", "") == "vine" and int(pull.get("source_position", 0)) == 2 and int(pull.get("tick", 0)) == int(log_of.call("vine.far").knockdowns[0].tick), "the ball fells the 2, and the 10 falls with it on the same tick (%s)" % str(pull))
+	for key in ["vine.far", "vine.honey", "vine.brace"]:
+		var pose: Array = results.get(key, {}).get("final_state", {}).get("10", [0, 0, 0, 0, 0, 0, 1])
+		_check(fell.call(key) == [2, 10] and rad_to_deg((Quaternion(pose[3], pose[4], pose[5], pose[6]) * Vector3.UP).angle_to(Vector3.UP)) > 45.0, key + ": the pulled pin topples in view, free of what held it")
+	_check(same.call("vine.far", "vine.far#1"), "a pull repeats exactly")
+	_check(same.call("vine.gone", "vine.none") and fell.call("vine.missed") == [], "a tie to a pin that is not there does nothing, nor one whose pins both stand")
+	print("PHYSICS nature rack=%s some=%s spark=%s" % [str(fell.call("honey.rack")), str(fell.call("honey.some")), str(fell.call("honey.spark"))])
 
 ## W20-6 (E18-C43): mass in play. The Counterweight's mass follows the rack (light on
 ## Wood, heavier for each heavy pin; Heavy Set makes every pin heavy); a slower roll meets
