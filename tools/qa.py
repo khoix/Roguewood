@@ -282,6 +282,9 @@ CONTENT["J03C51"] = "nature_c51"
 # E18-C52 (W21-11): Nature's opening pool on its own fixture League.
 JOURNEYS["J03C52"] = ("res://tests/nature_c52_journey.gd", "ROGUEWOOD_J03C52_OK", "artifacts/e18-c52", ("c52_hand", "c52_hand_landscape", "c52_homing", "c52_honeycomb", "c52_harvest_log", "c52_graft_pick", "c52_graft_pick_landscape", "c52_thorns", "c52_second_crop_log"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C52"] = "nature_c52"
+# E18-C53 (W21-12): Nature's tactical cards and the Greenhouse, on their own fixture League.
+JOURNEYS["J03C53"] = ("res://tests/nature_c53_journey.gd", "ROGUEWOOD_J03C53_OK", "artifacts/e18-c53", ("c53_leap_year", "c53_leap_year_landscape", "c53_smoker", "c53_smoker_log", "c53_tanglevine_pick", "c53_tanglevine_pick_landscape", "c53_tied", "c53_replant_pick", "c53_replant_pick_landscape", "c53_replanted", "c53_replant_log", "c53_keep", "c53_keep_landscape", "c53_kept", "c53_kept_landscape"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C53"] = "nature_c53"
 JOURNEYS["J03C30"] = ("res://tests/royal_c30_journey.gd", "ROGUEWOOD_J03C30_OK", "artifacts/e18-c30", ("c30_lord_tally", "c30_herald", "c30_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C30"] = "royal_c29"
 JOURNEYS["J03C31"] = ("res://tests/royal_c31_journey.gd", "ROGUEWOOD_J03C31_OK", "artifacts/e18-c31", ("c31_lord_tally", "c31_herald", "c31_champion"), 900, ["--fixed-fps", "60"])

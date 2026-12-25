@@ -500,6 +500,7 @@ func _ready() -> void:
 	shop_panel.offset_right = -12.0
 	shop_panel.offset_bottom = -12.0
 	shop_panel.offer_pressed.connect(_on_offer)
+	shop_panel.offer_kept.connect(_on_keep_offer)
 	shop_panel.reroll_pressed.connect(_on_reroll)
 	shop_panel.sell_pressed.connect(_on_sell)
 	shop_panel.continue_pressed.connect(func():
@@ -666,6 +667,8 @@ func _on_card(uid: String) -> void:
 		return
 	elif armed_tactical != uid and roll_index in equipment.tactical_rolls:
 		_refuse_tactic("One tactical card per roll.")
+	elif armed_tactical != uid and not Tactics.armed_blocked(run.item(_item_of(uid)), blast_rules().get("sticky", [])).is_empty(): # W21-12: Smoker
+		_refuse_tactic(Tactics.armed_blocked(run.item(_item_of(uid)), []))
 	else:
 		armed_tactical = "" if armed_tactical == uid else uid
 	_update_status()
@@ -685,7 +688,8 @@ func _refuse_tactic(reason: String) -> void:
 func _open_tactic(uid: String) -> void:
 	var item_id := _item_of(uid)
 	var reason := Tactics.blocked(item_id, {"roll_index": roll_index, "thrown": frame_reports.size(), "boss": division.is_boss(),
-		"rules": division.rules(), "rack": rack, "run": run, "actions": frame_actions, "mended": match_mended, "quenched": match_quenched})
+		"rules": division.rules(), "rack": rack, "run": run, "actions": frame_actions, "mended": match_mended, "quenched": match_quenched,
+		"reports": frame_reports, "leave": frame_leave})
 	if reason.is_empty() and roll_index in equipment.tactical_rolls:
 		reason = "One tactical card per roll."
 	if not reason.is_empty():
@@ -758,6 +762,24 @@ func _tactic_step() -> void:
 			text = "Blowdown: Pressure Gauge is lifted for this frame, so it banks in full. It costs $%d now." % Tactics.BLOWDOWN_COST
 			labels.append("Blow Down · $%d" % Tactics.BLOWDOWN_COST)
 			values.append(true)
+		"turn_season": # W21-12
+			var next := Seasons.name_of(Seasons.after(season()))
+			text = "Leap Year: Turn %s to %s? The year stays a season ahead." % [Seasons.name_of(season()), next]
+			labels.append("Turn to %s" % next)
+			values.append(true)
+		"replant": # every pin shows: the ones to choose from are down
+			_ask_pins("Replant: Which fallen pin stands up?", Tactics.replant_options(frame_reports, frame_leave, rack), false,
+				"Tap a fallen pin to read it, then Replant. It pays again if it falls again.", "Replant", "", false)
+			return
+		"tangle":
+			var pairs: Array = Tactics.tangle_options(rack, frame_actions, frame_reports)
+			if not _tactic.has("position"):
+				_ask_pins("Tanglevine: Which standing pin do you tie?", pairs.map(func(o): return int(o.position)), false,
+					"Tap a pin to read it, then Choose. You pick the other one next.", "Choose")
+			else:
+				_ask_pins("Tanglevine: Tie pin %d to which pin?" % _tactic.position, pairs.filter(func(o): return o.position == _tactic.position).front().to, false,
+					"Tap any standing pin, near or far, then Tie. When one falls, so does the other.", "Tie", "Pin_%d" % _tactic.position)
+			return
 		"swap_charms": # E18-C38: two questions on the list sheet, a Charm each
 			var charm_label := func(slot): return "Charm %d: %s" % [slot, _names.get(run.charms[slot - 1].item_id, run.charms[slot - 1].item_id)]
 			if not _tactic.has("first"):
@@ -850,10 +872,18 @@ func _on_tactic_choice(index: int) -> void:
 				"displaced": run.rack[value].item_id, "restored": false})
 		"waive_rule":
 			_play_tactic({"rules": division.rules().duplicate()})
-		"mend_match", "second_roll", "quench", "brace", "blowdown":
+		"mend_match", "second_roll", "quench", "brace", "blowdown", "turn_season":
 			_play_tactic({})
 		"decree", "keg":
 			_play_tactic({"position": value, "pin": run.rack[value].item_id})
+		"replant": # W21-12
+			_play_tactic({"position": value})
+		"tangle":
+			if not _tactic.has("position"):
+				_tactic.position = value
+				_tactic_step()
+				return
+			_play_tactic({"spots": [int(_tactic.position), int(value)]})
 		"swap_charms":
 			if not _tactic.has("first"):
 				_tactic.first = value
@@ -905,7 +935,7 @@ func _play_tactic(fields: Dictionary) -> void:
 	_tactic = {}
 	tactic_sheet.hide()
 	_end_pick()
-	if action.kind in ["waive_rule", "mend_match", "second_roll", "decree", "swap_charms", "keg", "quench", "brace", "blowdown", "turn_season"]: # the rack is unchanged
+	if action.kind in ["waive_rule", "mend_match", "second_roll", "decree", "swap_charms", "keg", "quench", "brace", "blowdown", "turn_season", "tangle"]: # the rack is unchanged
 		state = "aim"
 		_checkpoint("aim")
 		_update_status()
@@ -2915,6 +2945,24 @@ func _workshop_tool(kind: String) -> Dictionary:
 	var can: bool = not shop.castable(run).is_empty() # empty once used this visit
 	return {"text": "Pattern Shop · " + ("Used" if cast_used else ("Copy" if can else "None")), "enabled": can}
 
+## W21-12 (E18-C53, the Greenhouse): the offer waits for the next visit, or is let go.
+func _on_keep_offer(index: int) -> void:
+	if state != "shop" or not _choice.is_empty():
+		return
+	var last: Array = shop.offers.filter(func(o): return o.has("kept"))
+	var errors: Array[String] = shop.keep(index, run)
+	if not errors.is_empty():
+		shop_message = "Can't keep: %s." % Sentence.cap(", ".join(errors))
+	else:
+		var name: String = _names.get(shop.offers[index].item_id, "")
+		if not shop.offers[index].has("kept"):
+			shop_message = "Greenhouse: %s let go." % name
+		else:
+			shop_message = "Greenhouse: %s waits for your next visit, $%d cheaper." % [name, Upgrades.KEPT_DISCOUNT]
+			if not last.is_empty(): shop_message += " %s let go." % _names.get(last[0].item_id, "")
+		_checkpoint("shop")
+	_refresh_shop()
+
 ## W20-13 (D11): the feature's lane is picked; the shop opens.
 func _on_route(high: bool) -> void:
 	if division.active.choose_feature_route(high):
@@ -3173,8 +3221,11 @@ func _refresh_shop_view() -> void:
 		var reason := ""
 		if offer_state in ["poor", "blocked"]:
 			reason = String(shop.plan(index, run).reason)
-		offers.append({"text": text, "state": offer_state, "item_id": offer.item_id, "price": offer.price, "status": status, "slot": slot_name, "name": item.name,
-			"kind": "%s · %s" % [slot_name, String(item.rarity).capitalize()], "detail": detail, "reason": reason}) # item_id: presentation art (Codex Wave 1 request)
+		var kept: bool = offer.has("kept") # W21-12: the Greenhouse's
+		if kept and not offer.sold: status = "KEPT"
+		var keep := "" if not shop.keep_blocked(index, run).is_empty() else ("Let Go" if kept else "Keep")
+		offers.append({"keep": keep,"text": text, "state": offer_state, "item_id": offer.item_id, "price": offer.price, "status": status, "slot": slot_name, "name": item.name,
+			"kind": "%s · %s%s" % [slot_name, String(item.rarity).capitalize(), " · Kept" if kept else ""], "detail": detail, "reason": reason}) # item_id: presentation art (Codex Wave 1 request)
 	var pins: Array = []
 	for position in range(1, 11):
 		var pin: Dictionary = run.rack[position]

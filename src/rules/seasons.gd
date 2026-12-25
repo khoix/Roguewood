@@ -21,6 +21,10 @@ static func name_of(season: String) -> String:
 static func years(matches: int) -> int:
 	return maxi(matches, 0) / YEAR_MATCHES
 
+## The season after this one.
+static func after(season: String) -> String:
+	return ORDER[(ORDER.find(season) + 1) % ORDER.size()]
+
 ## The season a pin's own effects pay the most in (Evergreen): the most Value, then the
 ## most Mult; the earliest on a tie, and `now` when no effect asks for a season.
 static func best(effects: Array, now: String) -> String:

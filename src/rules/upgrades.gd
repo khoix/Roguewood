@@ -33,7 +33,7 @@ extends RefCounted
 ##                    category, a rarity up (Shop.smelt; two into one until W20-14).
 ##   cast (Pattern Shop): once each visit, another copy of an owned item, not offered,
 ##                    for $1 less than its price (Shop.cast; +$2 until W20-14).
-## W21-9 (Nature, E18-C50; its card comes with W21-12):
+## W21-12 (Nature, E18-C53; the rule is E18-C50's):
 ##   keep_offer (Greenhouse): one offer can be kept for the next visit, in its own slot and
 ##                    through rerolls, $1 cheaper for each visit it waits (Shop.keep).
 const Economy = preload("res://src/rules/economy.gd")

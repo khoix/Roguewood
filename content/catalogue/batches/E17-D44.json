@@ -1,0 +1,110 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D44",
+ "status": "landed",
+ "note": "Nature League items, batch 3 (NATURE-8, W21-12): the four initial tactical cards and the shop upgrade, written and landed together by E18-C53 on E18-C48's and E18-C50's rules. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until W21-15. What they do is the approved plan's (handoffs/E17-L07.md; Tanglevine is the owner's idea); rarities, prices and limits are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "consumable.smoker",
+   "landed_in": "E18-C53",
+   "design": {
+    "trigger": "Play with a throw while honey holds a standing pin: For that roll honeyed pins fall to any contact, the ball's or another pin's, and still pay their honey. It cannot be armed when no pin is held. Exhausted for the run.",
+    "primitives": [
+     "physics.honey_off"
+    ],
+    "pool": "Initial, from Division 1, once Nature goes live (W21-15 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A bellows smoker; a soft drift of smoke over the honeyed pins as the roll begins, and the bees settle. Reduced motion shows the smoke still.",
+    "asset_ids": {
+     "icon": "icon.consumable.smoker",
+     "card": "card.consumable.smoker",
+     "rarity_treatment": "rarity_treatment.consumable.smoker",
+     "activation": "activation.consumable.smoker",
+     "sound": "sound.consumable.smoker",
+     "reduced_motion": "reduced_motion.consumable.smoker"
+    }
+   }
+  },
+  {
+   "id": "consumable.leap_year",
+   "landed_in": "E18-C53",
+   "design": {
+    "trigger": "Play before either roll: The season moves on by one at once, for this frame and for the rest of the run. Its sheet says which season comes next. Exhausted for the run.",
+    "primitives": [
+     "tactical.turn_season"
+    ],
+    "pool": "Initial, from Division 1, once Nature goes live (W21-15 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A calendar page that turns itself; the season on the match bar changes with it. Reduced motion shows the page turned.",
+    "asset_ids": {
+     "icon": "icon.consumable.leap_year",
+     "card": "card.consumable.leap_year",
+     "rarity_treatment": "rarity_treatment.consumable.leap_year",
+     "activation": "activation.consumable.leap_year",
+     "sound": "sound.consumable.leap_year",
+     "reduced_motion": "reduced_motion.consumable.leap_year"
+    }
+   }
+  },
+  {
+   "id": "consumable.replant",
+   "landed_in": "E18-C53",
+   "design": {
+    "trigger": "Play before roll 2: Choose a pin the first roll knocked down. It stands up again on its own spot as a regrown pin, and pays again if it falls again. Exhausted for the run.",
+    "primitives": [
+     "tactical.replant"
+    ],
+    "pool": "Initial, from Division 1, once Nature goes live (W21-15 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A trowel; the chosen pin rises from its spot through a little turned earth. Reduced motion shows the pin already standing.",
+    "asset_ids": {
+     "icon": "icon.consumable.replant",
+     "card": "card.consumable.replant",
+     "rarity_treatment": "rarity_treatment.consumable.replant",
+     "activation": "activation.consumable.replant",
+     "sound": "sound.consumable.replant",
+     "reduced_motion": "reduced_motion.consumable.replant"
+    }
+   }
+  },
+  {
+   "id": "consumable.tanglevine",
+   "landed_in": "E18-C53",
+   "design": {
+    "trigger": "Play before either roll: Choose two standing pins, any distance apart. For the frame, when one falls the other falls with it. Exhausted for the run.",
+    "primitives": [
+     "tactical.tangle",
+     "physics.vines"
+    ],
+    "pool": "Initial, from Division 1, once Nature goes live (W21-15 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A green vine looped from pin to pin; it pulls taut as the first falls and snaps after the second. Reduced motion shows the loop without the pull.",
+    "asset_ids": {
+     "icon": "icon.consumable.tanglevine",
+     "card": "card.consumable.tanglevine",
+     "rarity_treatment": "rarity_treatment.consumable.tanglevine",
+     "activation": "activation.consumable.tanglevine",
+     "sound": "sound.consumable.tanglevine",
+     "reduced_motion": "reduced_motion.consumable.tanglevine"
+    }
+   }
+  },
+  {
+   "id": "shop_upgrade.greenhouse",
+   "landed_in": "E18-C53",
+   "design": {
+    "trigger": "In the shop, one offer can be kept for the next visit, from its own page: It stays in its slot through rerolls and visits, $1 cheaper for each visit it waits, never under $1. Keeping another lets the last one go. Never the License or a Risen offer.",
+    "primitives": [
+     "shop.keep_offer"
+    ],
+    "pool": "Initial, from Division 1, once Nature goes live (W21-15 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A small glass house over the kept offer, a little greener each visit. Reduced motion shows it still.",
+    "asset_ids": {
+     "icon": "icon.shop_upgrade.greenhouse",
+     "card": "card.shop_upgrade.greenhouse",
+     "rarity_treatment": "rarity_treatment.shop_upgrade.greenhouse",
+     "activation": "activation.shop_upgrade.greenhouse",
+     "sound": "sound.shop_upgrade.greenhouse",
+     "reduced_motion": "reduced_motion.shop_upgrade.greenhouse"
+    }
+   }
+  }
+ ]
+}

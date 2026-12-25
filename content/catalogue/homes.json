@@ -304,6 +304,11 @@
     "charm.busy_bees": "nature",
     "charm.food_chain": "nature",
     "charm.second_crop": "nature",
-    "charm.late_bloomer": "nature"
+    "charm.late_bloomer": "nature",
+    "consumable.smoker": "nature",
+    "consumable.leap_year": "nature",
+    "consumable.replant": "nature",
+    "consumable.tanglevine": "nature",
+    "shop_upgrade.greenhouse": "nature"
   }
 }

@@ -483,6 +483,16 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **`throw_lab._link_said(mod_id, position, to)`:** what a linked modification does, for the shop's line and the Pins view (Spread, Rivet, Graft).
 - **tools/slice_strategies.gd `_nature_scale`** takes the thrown card's modification: `thorn_hold` and `moss_hold` leave the odds as on House Oil.
 
+**E18-C53 (DC-NA3, W21-12, Nature's tactical cards and the Greenhouse):**
+- **Batch E17-D44:** `consumable.smoker`, `consumable.leap_year`, `consumable.replant`, `consumable.tanglevine`, `shop_upgrade.greenhouse`, on E18-C48's and E18-C50's rules. Home League `nature`, unlock initial, shop weight 0, pending with W21-10's and W21-11's.
+- **`Tactics.KINDS`:** `consumable.replant` → `replant` {position}, `consumable.leap_year` → `turn_season` {season}, `consumable.tanglevine` → `tangle` {spots: [a, b]}. `Tactics.blocked`'s `at` gains `reports` and `leave`.
+- **`Tactics.vines(actions, reports)`:** a tie is spent by a fall in the rolls thrown **since it was made** (the action's `roll`), so a pin that grew back can be tied before roll 2. It counted every roll before.
+- **`Tactics.tangle_options(rack, actions, reports)`:** [{position, to}], any two standing pins not already tied to each other.
+- **`Tactics.armed_blocked(item, sticky)`:** why a card thrown with a ball cannot be armed now: one with `honey_off` waits for a honeyed standing pin.
+- **`Seasons.after(season)`**; **`RunInventory.reads_season()`** is also true while a season card is owned.
+- **`ShopPanel.offer_kept(index)`** and `keep_button`: an offer's data carries `keep` ("Keep", "Let Go" or ""); a kept offer's `status` is KEPT.
+- **Content set `nature_c53`:** a fixture League of one Division (House Oil twice, Queenie on the Moss).
+
 **E22-L03 (the Salvage League live):**
 - **Content set `salvage`:** content/leagues/salvage.json on the production catalogue and registry (`league.salvage`, open from the start, third on the board).
 - **`ContentSet.PENDING` is empty.** A later League lists its items there until it is live. Once unlocked, a League's items join every League's shop (owner, 2026-11-30).

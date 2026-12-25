@@ -22,6 +22,7 @@ const ThrowToasts = preload("res://src/presentation/throw_toasts.gd")
 const TourBoard = preload("res://src/presentation/endless_board.gd") # ASTRA-ENDLESS: the next leg's targets and seals
 const RACK_ROWS := [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]]
 signal offer_pressed(index: int)
+signal offer_kept(index: int) # W21-12: the Greenhouse keeps it, or lets it go
 signal reroll_pressed
 signal sell_pressed(ref: String)
 signal continue_pressed
@@ -113,6 +114,7 @@ var offer_price: Label
 var offer_reason: Label
 var buy_button: Button
 var offer_back: Button
+var keep_button: Button # W21-12: shown with a Greenhouse
 var sell_open: Button
 var sell_sheet: PanelContainer
 var sell_title: Label
@@ -404,6 +406,11 @@ func _ready() -> void:
 	offer_back = _button(offer_row, "OfferBack", close_offer)
 	offer_back.text = "Back"
 	offer_back.custom_minimum_size = Vector2(150, 60)
+	keep_button = _button(offer_row, "OfferKeep", func():
+		var index := _offer_index
+		close_offer()
+		offer_kept.emit(index))
+	keep_button.hide()
 	buy_button = _button(offer_row, "OfferBuy", func():
 		var index := _offer_index
 		close_offer()
@@ -532,6 +539,11 @@ func open_offer(index: int) -> void:
 	offer_reason.visible = not offer_reason.text.is_empty()
 	buy_button.text = "Buy $%d" % int(offer.get("price", 0))
 	buy_button.disabled = offer.state != "buy"
+	keep_button.text = String(offer.get("keep", ""))
+	keep_button.visible = not keep_button.text.is_empty()
+	# Three buttons share the row two had.
+	for pair in [[offer_back, 150.0, 104.0], [keep_button, 0.0, 122.0], [buy_button, 190.0, 130.0]]:
+		pair[0].custom_minimum_size.x = pair[2] if keep_button.visible else pair[1]
 	offer_sheet.show()
 	(offer_back if buy_button.disabled else buy_button).grab_focus()
 	# Wrapped text has no height until it has a width: give the sheet its width,
