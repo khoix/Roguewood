@@ -183,6 +183,11 @@ func _fit() -> void:
 			hint.set_meta("words", words)
 			hint.set_meta("wrapped", wrapped)
 		label.text = wrapped
+		pill.update_minimum_size()
+	# G26 (W21-15): the lines now fit the span, so the stack can shrink to it; it kept the
+	# old lines' width for a frame, and a notice stood under the assist panel.
+	update_minimum_size()
+	size.x = _width
 	_settle()
 
 ## Breaks `text` into lines no wider than `room` at word boundaries (its own line

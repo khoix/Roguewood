@@ -44,6 +44,7 @@ var manage := false
 var picking := false # PIN-PICK: a question is open
 var _allowed: Array = [] # PIN-PICK: the tile names the question accepts
 var _source := "" # PIN-PICK: the pin a second question moves
+var _asked: Array = [] # G28: the open question as asked, to ask it again when the phone turns
 var _texts: Dictionary = {} # tile name -> its description
 var _entries: Dictionary = {} # tile name -> its entry (manage: item_id, sellable, value)
 var _selected := ""
@@ -65,7 +66,7 @@ func _ready() -> void:
 	sheet.add_theme_stylebox_override("panel", UiTheme.frame("menu", 20.0, 16.0))
 	add_child(sheet)
 	# The tiles and the wrapped description settle over a frame or two: follow them.
-	resized.connect(_fit_tour_rack)
+	resized.connect(_on_turned)
 	sheet.minimum_size_changed.connect(func(): if visible: _fit.call_deferred())
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
@@ -190,6 +191,7 @@ func open(rack: Array, reserves: Array, hint: String, managing: bool = false, sa
 func open_pick(rack: Array, reserves: Array, question: String, allowed: Array, hint: String, choose_text: String = "Choose", source: String = "") -> void:
 	open(rack, reserves, hint)
 	picking = true
+	_asked = [rack, reserves, question, allowed, hint, choose_text, source]
 	_allowed = allowed.duplicate()
 	_source = source
 	title.text = question
@@ -219,16 +221,25 @@ func _choose() -> void:
 	hide()
 	picked.emit(chosen)
 
-## Rebuild the pit-stop rack when rotating between portrait and landscape.
-func _fit_tour_rack() -> void:
-	if not visible or allow_sales: return
+## The phone turned: the view open is laid out again for the new screen, with the pin that
+## was picked (G28, W21-15; until then only the pit stop's rack was).
+func _on_turned() -> void:
+	if not visible or _tiles.size() < 10: return
+	if picking:
+		var ringed := _selected
+		open_pick.callv(_asked)
+		if ringed in _allowed: select(ringed)
+		return
+	var hint := detail.text if _selected.is_empty() else ""
+	var moving := _moving
 	var rack := []
 	var reserves := []
 	for i in 10: rack.append(_entries["Pin_%d"%(i+1)])
 	for i in _tiles.size()-10: reserves.append(_entries["Reserve_%d"%(i+1)])
 	var chosen := _selected
-	open(rack,reserves,"Select a pin, then Move to swap places.",true,false)
+	open(rack, reserves, hint, manage, allow_sales)
 	if not chosen.is_empty(): select(chosen)
+	if not moving.is_empty(): _toggle_move()
 
 ## Shrinks the sheet to its content and centres it on the screen. The description
 ## wraps, so its height is right only once it has the sheet's width: the width is
@@ -238,6 +249,11 @@ func _fit() -> void:
 	sheet.size = Vector2(sheet.custom_minimum_size.x, 0.0)
 	sheet.size = sheet.get_combined_minimum_size()
 	sheet.position = ((viewport_size - sheet.size) * 0.5).floor().max(Vector2.ZERO)
+
+## The wrapped text can settle after the fit it asked for, and say nothing (W21-15: with
+## Larger Text, the shop's pins could open twice the screen's height): fit it again.
+func _process(_delta: float) -> void:
+	if visible and not is_equal_approx(sheet.size.y, sheet.get_combined_minimum_size().y): _fit()
 
 func _add(parent: Control, node_name: String, entry: Dictionary, caption: String, tile_size: Vector2) -> void:
 	_tiles.append(_make(parent, node_name, entry, caption, tile_size))

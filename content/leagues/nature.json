@@ -37,38 +37,38 @@
       "name": "Meadow Kit",
       "unlock": "initial",
       "pins": [
-        "pin.grower",
+        "pin.honeycomb",
         "pin.wood",
         "pin.wood",
-        "pin.grower",
+        "pin.clover",
         "pin.wood",
-        "pin.grower",
+        "pin.clover",
         "pin.wood",
         "pin.wood",
         "pin.wood",
         "pin.wood"
       ],
       "deck": [
-        "ball.workhorse",
-        "ball.workhorse",
+        "ball.acorn",
+        "ball.acorn",
         "ball.hook",
         "ball.hook",
         "ball.spare_ball",
         "ball.spare_ball"
       ],
       "money": 6,
-      "note": "Interim loadout from shipped items: Grower Pins at 1, 4 and 6, two Workhorse, two Hook and two Spare Balls, $6. The planned loadout is a Honeycomb Pin at the head spot, two Clover Pins, seven Wood and an Acorn Ball; the kit step builds it from Nature's own items, and the loadout is the owner's."
+      "note": "E17-L07's planned loadout, from Nature's own items: a Honeycomb Pin at the head spot, two Clover Pins and seven Wood; two Acorn, two Hook and two Spare Balls, $6. W21-15 measured it in its difficulty band; the interim kit it replaces (three Grower Pins) won far too often (handoffs/E22-L07.md). The loadout is the owner's, settled in W21-16."
     },
     {
       "id": "kit.grove",
       "name": "Grove Kit",
       "unlock": "gate.nature_champion",
       "pins": [
-        "pin.anchor",
-        "pin.grower",
-        "pin.grower",
+        "pin.mushroom",
+        "pin.orchard",
+        "pin.orchard",
         "pin.wood",
-        "pin.grower",
+        "pin.wood",
         "pin.wood",
         "pin.wood",
         "pin.wood",
@@ -76,13 +76,13 @@
         "pin.wood"
       ],
       "deck": [
-        "ball.echo",
-        "ball.echo",
+        "ball.homing",
+        "ball.homing",
         "ball.workhorse",
         "ball.workhorse"
       ],
       "money": 10,
-      "note": "Nature's title kit. Interim loadout from shipped items: an Anchor Pin at the head, Grower Pins at 2, 3 and 5, two Echo and two Workhorse Balls, $10. The planned loadout racks Orchard and Mushroom Pins with a Homing Ball; the loadout is the owner's."
+      "note": "Nature's title kit, E17-L07's planned loadout: a Mushroom Pin at the head, Orchard Pins at 2 and 3 and seven Wood; two Homing and two Workhorse Balls, $10. The loadout is the owner's, settled in W21-16."
     }
   ],
   "championship": {

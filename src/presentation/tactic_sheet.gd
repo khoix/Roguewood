@@ -39,6 +39,7 @@ func _ready() -> void:
 	cancel.pressed.connect(func(): cancelled.emit())
 	column.add_child(cancel)
 	hide()
+	get_viewport().size_changed.connect(func(): if visible: _fit(), CONNECT_DEFERRED) # G28: the phone turned
 
 func open(text: String, labels: Array) -> void:
 	prompt.text = text
@@ -54,10 +55,14 @@ func open(text: String, labels: Array) -> void:
 		button.pressed.connect(func(): chosen.emit(index), CONNECT_DEFERRED)
 		choices.add_child(button)
 	show()
-	var viewport_size := get_viewport_rect().size
-	size = Vector2(minf(560.0, viewport_size.x - 32.0), minf(64.0 * (labels.size() + 2) + 60.0, viewport_size.y - 160.0))
-	position = (viewport_size - size) * 0.5
+	_fit()
 	(choices.get_child(0) if labels.size() > 0 else cancel).grab_focus()
+
+func _fit() -> void:
+	var viewport_size := get_viewport_rect().size
+	(get_child(0) as Control).custom_minimum_size.x = minf(520.0, viewport_size.x - 72.0)
+	size = Vector2(minf(560.0, viewport_size.x - 32.0), minf(64.0 * (choices.get_child_count() + 2) + 60.0, viewport_size.y - 160.0))
+	position = (viewport_size - size) * 0.5
 
 func button(index: int) -> Button:
 	return choices.get_child(index) if index < choices.get_child_count() else null

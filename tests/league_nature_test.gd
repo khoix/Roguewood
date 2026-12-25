@@ -5,8 +5,8 @@ extends RefCounted
 ##   catalogue and registry: eight Divisions, E24a's targets, recurring rivals.
 ## - Openers and the first two bosses keep House Oil; the other features and bosses play
 ##   Thorns, Wind or Moss, as the owner approved them (2026-12-24).
-## - The Meadow Kit (initial) and the Grove Kit (the title) are landed, with their interim
-##   loadouts until W21-16.
+## - The Meadow Kit (initial) and the Grove Kit (the title) are landed with the plan's loadouts,
+##   which the owner settles in W21-16.
 ## - The registry lists the League with its four rival gates, its champion, its title and
 ##   its three mastery goals; the rewards wait for them; nothing is pending.
 ## - All 31 Nature items are offered, each from Division 1; 21 are initial.
@@ -64,10 +64,11 @@ static func run() -> Array[String]:
 	var stakes: Array = nature.divisions.map(func(d): return not d.matches[1].get("high_stakes", {}).is_empty())
 	_expect(stakes == [false, false, true, false, false, true, false, false], "High Stakes are offered at Divisions 3 and 6 (W20-13)", failures)
 	var grove: Dictionary = nature.kits[1]
-	_expect(nature.kits.size() == 2 and nature.kit.id == "kit.meadow" and nature.kit.unlock == "initial" and nature.kit.pins.count("pin.grower") == 3
-		and nature.kit.deck.size() == 6 and int(nature.kit.money) == 6 and grove.id == "kit.grove" and grove.unlock == "gate.nature_champion"
+	_expect(nature.kits.size() == 2 and nature.kit.id == "kit.meadow" and nature.kit.unlock == "initial" and nature.kit.pins[0] == "pin.honeycomb" and nature.kit.pins[3] == "pin.clover" and nature.kit.pins[5] == "pin.clover" and nature.kit.pins.count("pin.wood") == 7
+		and nature.kit.deck.count("ball.acorn") == 2 and nature.kit.deck.count("ball.hook") == 2 and nature.kit.deck.count("ball.spare_ball") == 2 and nature.kit.deck.size() == 6 and int(nature.kit.money) == 6 and grove.id == "kit.grove" and grove.unlock == "gate.nature_champion"
+		and grove.pins[0] == "pin.mushroom" and grove.pins.count("pin.orchard") == 2 and grove.deck.count("ball.homing") == 2 and grove.deck.count("ball.workhorse") == 2 and grove.deck.size() == 4 and int(grove.money) == 10
 		and nature.kits.all(func(k): return ContentSet.validate_kit(k, nature.catalogue).is_empty()),
-		"the Meadow Kit is initial and the Grove Kit waits for the title (interim loadouts until W21-16)", failures)
+		"the Meadow Kit (a Honeycomb Pin at 1, Clover Pins at 4 and 6; two Acorn, Hook and Spare Balls; $6) is initial, and the Grove Kit (a Mushroom Pin, two Orchard Pins; two Homing and two Workhorse Balls; $10) waits for the title", failures)
 	var items := {}
 	for item in nature.catalogue.items:
 		items[item.id] = item

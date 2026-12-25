@@ -18,7 +18,8 @@ extends "res://tests/spectral_league_journey.gd"
 ##              Hibernation; the champion plays Overgrowth with Hibernation); each
 ##              Division's painted room (Nano) under Nature's sign and the Championship;
 ##              every bank equals an independent resolution, regrown and honeyed pins,
-##              moved racks and a sleeping Charm included;
+##              moved racks, the Clovers' luck and a sleeping Charm
+##              included;
 ##   save:      left and resumed in Division 5's opener shop with the board on House;
 ##   title:     the title and five first clears; Nature's celebrations played; the Nature
 ##              trophy; a new attempt has the six rival and title rewards in its pool, and
@@ -96,9 +97,9 @@ func _run() -> void:
 	deck.sort()
 	var rack: Array = range(1, 11).map(func(p): return lab.run.rack[p].item_id)
 	_check(scene.session.league_id == "league.nature" and scene.session.kit_id == "kit.meadow" and lab.run.money == 6
-		and deck == ["ball.hook", "ball.hook", "ball.spare_ball", "ball.spare_ball", "ball.workhorse", "ball.workhorse"]
-		and rack.count("pin.wood") == 7 and [0, 3, 5].all(func(i): return rack[i] == "pin.grower"),
-		"the attempt starts with the Meadow Kit (Growers at 1, 4 and 6; two Workhorse, Hook and Spare Balls): %s, %s and $%d" % [str(deck), str(rack), lab.run.money])
+		and deck == ["ball.acorn", "ball.acorn", "ball.hook", "ball.hook", "ball.spare_ball", "ball.spare_ball"]
+		and rack.count("pin.wood") == 7 and rack[0] == "pin.honeycomb" and rack[3] == "pin.clover" and rack[5] == "pin.clover",
+		"the attempt starts with the Meadow Kit (a Honeycomb Pin at 1, Clovers at 4 and 6; two Acorn, Hook and Spare Balls): %s, %s and $%d" % [str(deck), str(rack), lab.run.money])
 	_check(NATURE_REWARDS.all(func(id): return not _in_pool(id)), "the six rival and title rewards are not in a first attempt's pool")
 	_check(_in_pool("pin.honeycomb") and _in_pool("ball.acorn") and _in_pool("consumable.tanglevine") and _in_pool("shop_upgrade.greenhouse"), "Nature's initial items are in the pool")
 	await _focus_accept(scene.options)
@@ -169,6 +170,7 @@ func _play_match(division: int, m: Dictionary) -> void:
 			await _capture("j22e_%s" % key)
 		if second:
 			await _throw(STRIKE)
+		between["luck"] = lab.frame_luck.duplicate(true) # the Clover Pins' draws (J03C52 checks them against its own)
 		var scored := await _scored()
 		await _check_review_layout(division, frame)
 		var built := Builder.build(loadout, lab.content.catalogue, lab.frame_reports, {}, context.merged(between, true))

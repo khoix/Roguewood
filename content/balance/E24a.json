@@ -242,6 +242,13 @@
           "foundry_pressure",
           "foundry_first",
           "strike_chain"
+        ],
+        "nature": [
+          "nature_beekeeper",
+          "nature_harvest",
+          "nature_second_growth",
+          "nature_first",
+          "strike_chain"
         ]
       },
       "enforce": ["house", "salvage", "royal", "foundry"]

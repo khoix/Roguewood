@@ -366,7 +366,7 @@ static func _nature(specs: Array, roster: Dictionary, ahead: Dictionary, catalog
 	_expect(nature.kits.size() == 2 and kit.id == "kit.meadow" and kit.unlock == "initial" and items.get("kit.meadow", {}).get("category") == "kit"
 		and kit.pins.size() == 10 and int(kit.money) == 6
 		and (kit.pins + kit.deck).all(func(id): return catalogue.items.any(func(i): return i.id == id and i.unlock.kind == "initial")),
-		"the Meadow Kit is initial and carries only items available from the start (interim until the kit step)", failures)
+		"the Meadow Kit is initial and carries only items available from the start", failures)
 	var grove: Dictionary = nature.kits[1]
 	_expect(grove.id == "kit.grove" and grove.unlock == "gate.nature_champion" and items.get("kit.grove", {}).get("category") == "kit",
 		"the Grove Kit waits for the Nature title", failures)

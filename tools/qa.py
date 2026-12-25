@@ -456,6 +456,9 @@ CONTENT["JABOUT"] = "house"
 # orientation, and off again everything is what it was.
 JOURNEYS["JLARGE"] = ("res://tests/large_text_journey.gd", "ROGUEWOOD_JLARGE_OK", "artifacts/large-text", tuple("large_" + view + side for view in ["club_settings", "club_board", "club_binder", "club_trophies", "club_goals", "menu_settings", "aim", "second_roll", "review", "shop", "offer", "inventory"] for side in ["", "_wide"]), 600, ["--fixed-fps", "60"])
 CONTENT["JLARGE"] = "house"
+# W21-15 (gaps G25 to G28): pages stay on the screen, and are laid out again when the phone turns.
+JOURNEYS["JTURN"] = ("res://tests/turned_sheets_journey.gd", "ROGUEWOOD_JTURN_OK", "artifacts/turned", tuple("turn_" + page + large + side for page in ["pins", "pick", "tactic", "offer", "inventory", "sell", "place", "manage"] for large in ["", "_large"] for side in ["", "_wide"]) + ("turn_notice",), 600, ["--fixed-fps", "60"])
+CONTENT["JTURN"] = "house"
 # Wave 2: retain the complete J11 flow and add Clubhouse art/layout assertions.
 JOURNEYS["J11ART"] = ("res://tests/art_club_journey.gd", "ROGUEWOOD_J11_OK", "artifacts/e16-art/native",
     ("clubhouse_locked_720", "clubhouse_mastered_1280", "clubhouse_trophies_bottom_720", "clubhouse_discovered_1280"), 1200, ["--fixed-fps", "60"])
