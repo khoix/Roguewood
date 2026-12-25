@@ -11,6 +11,7 @@ extends ColorRect
 ## `offer` asks for three initials, on letter wheels, when a League run, a Tour or a circuit
 ## ends and its score makes the ten.
 signal try_requested(context: Dictionary)
+signal posted ## the server has the score
 signal closed
 const RunCode = preload("res://src/rules/run_code.gd")
 const Scores = preload("res://src/platform/score_service.gd")
@@ -265,19 +266,25 @@ func look_ahead(entry: Dictionary) -> void:
 ## ({trace}), after `look_ahead`:
 ## asks for initials when it makes the ten, and returns when the player has posted or
 ## skipped. At once when there is nothing to ask: no board, one that does not answer, or a
-## score it would not keep.
-func offer(entry: Dictionary) -> void:
-	if entry.is_empty() or not Scores.available(): return
+## score it would not keep. `may`: asked again once the board has answered, as the player may
+## have moved on by then. True when the score is settled: asked about, or not one to ask
+## about; false when it can be asked about later.
+func offer(entry: Dictionary, may := Callable()) -> bool:
+	if entry.is_empty(): return true
+	if not Scores.available(): return false
 	if _standing.get("state", "") != "ok":
 		if not _ahead.waiting(): look_ahead(entry) # not asked yet, or no answer: once more
 		var until := Time.get_ticks_msec() + PATIENCE
 		while _standing.is_empty() and Time.get_ticks_msec() < until: await get_tree().process_frame
 	_ahead.cancel()
+	var known: bool = _standing.get("state", "") == "ok"
 	var place := Scores.place_for(_standing, _score(entry), int(entry.get("half_points", 0)))
 	_standing = {}
-	if place == 0: return
+	if place == 0: return known
+	if may.is_valid() and not may.call(): return false
 	open(_board_of(entry), entry, place)
 	await closed
+	return true
 
 ## Opens on `on` ("league", "endless" or "world"). `entry`: the finished run, Tour or circuit
 ## it is opened for, {} in the Clubhouse and for its Try Seed; place: the end's prompt (`offer`), the place it would take.
@@ -416,6 +423,7 @@ func _answered(answer: Dictionary) -> void:
 	_fill(answer.rows, int(answer.rank))
 	if answer.posted:
 		_posted = true
+		posted.emit()
 		_show_placed()
 		post_button.disabled = true
 		_say("You placed number %d." % answer.rank if answer.rank > 0 else "Posted. The Top 10 is still ahead of you.")

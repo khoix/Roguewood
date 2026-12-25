@@ -12,6 +12,13 @@ extends "res://tests/slice_journey.gd"
 ## Stage 2, with no server (the GitHub preview): no Top 10 tab, the menu's Try Seed, and a
 ##   run that ends without a prompt.
 ## Stage 3, with a server that does not answer: a run ends without a prompt or a wait.
+## CASE-SCORE (owner, 2026-12-25: "Make sure they don't lose the opportunity to input their
+## score when they install the trophy case. It should happen after the install."): a run that
+## wins the trophy case is asked once the case is up. Stage 4, with the server: after the
+## whole install; after one skipped; on leaving the Trophies page without installing; and a
+## game closed partway through one, which stage 5 opens again on the same saves. Stages 2
+## and 3 win a case too: nothing is owed without a server, and a server that does not answer
+## leaves the score owed.
 const LANDSCAPE := Vector2i(800, 450)
 const PHONE := Vector2i(390, 844)
 const RunCode = preload("res://src/rules/run_code.gd")
@@ -27,8 +34,14 @@ func _run() -> void:
 	root.size = PORTRAIT
 	scene = load("res://src/bootstrap/bootstrap.tscn").instantiate()
 	root.add_child(scene)
+	if stage == 5: # as the game opens for a player: under its title
+		scene._awaiting_title = true
+		scene._open_title()
+		await _stays_unasked(30, "the title screen")
+		await _focus_accept(scene.title.start)
+		await _wait_for(func(): return scene.screen == "menu", "the title gives way", ROLL_FRAMES)
 	await process_frame
-	await _wait_for(func(): return scene.enter.has_focus() or scene.continue_button.has_focus(), "Clubhouse")
+	if stage != 5: await _wait_for(func(): return scene.enter.has_focus() or scene.continue_button.has_focus(), "Clubhouse")
 	if stage == 1:
 		await _focus_accept(scene.enter)
 		await _enter_lane()
@@ -39,9 +52,14 @@ func _run() -> void:
 		if failures.is_empty(): await _post_result()
 		if failures.is_empty(): await _post_circuit()
 		if failures.is_empty(): await _post_tour()
+	elif stage == 4:
+		await _after_the_install()
+	elif stage == 5:
+		await _owed_at_the_start()
 	else:
 		if stage == 2: await _codes_only()
 		if failures.is_empty(): await _no_prompt()
+		if failures.is_empty(): await _no_board_with_a_case()
 	if failures.is_empty(): print("ROGUEWOOD_JTOP10_STAGE%d_OK" % stage)
 	quit(0 if failures.is_empty() else 1)
 
@@ -226,6 +244,125 @@ func _no_prompt() -> void:
 	await _focus_accept(lab.hud.menu_button)
 	await _through_awards()
 	await _to_clubhouse_unasked("a run with no board")
+
+## A run that wins the League title, and with it the trophy case, up to the Trophies page.
+## As if its title were won: the frames thrown are a small, real score's.
+func _win_the_case() -> int:
+	scene.career.championships.clear()
+	scene.career.get("club", {}).clear()
+	await _focus_accept(scene.enter)
+	await _enter_lane()
+	lab.career.championships["league.house"] = {"wins": 1, "first_attempt": lab.career_attempt, "last_attempt": lab.career_attempt}
+	await _lose()
+	_check(lab.trophy_case_pending(), "this run won the trophy case")
+	var score: int = lab.total_score
+	await _focus_accept(lab.hud.menu_button)
+	await _through_awards()
+	await _to_clubhouse_unasked("the way to the Trophies page")
+	if not failures.is_empty(): return -1
+	_check(scene.clubhouse.current_tab == "trophies" and scene.clubhouse.case_waiting(), "the case waits to be installed")
+	await _stays_unasked(40, "the waiting case")
+	return score
+
+func _stays_unasked(frames: int, what: String) -> void:
+	var asked := false
+	for i in frames:
+		await process_frame
+		asked = asked or scene.scores.visible
+	_check(not asked, "%s asks for no initials" % what)
+
+func _start_the_install() -> void:
+	await _tap(scene.clubhouse.trophy_crown.find_child("InstallCase", true, false))
+	_check(scene.clubhouse.installing != null, "the install plays")
+
+func _asked_once(score: int, what: String) -> bool:
+	var sheet: Control = scene.scores
+	if not await _wait_for(func(): return sheet.visible, "the prompt after " + what, ROLL_FRAMES): return false
+	_check(scene.screen == "menu" and scene.clubhouse.installing == null, "asked in the Clubhouse, with nothing playing (%s)" % what)
+	_check(sheet.title.text == "You Made The Top 10!" and sheet.score_plate.text == str(score) and sheet.post_button.is_visible_in_tree() and sheet.wheels[0].has_focus(), "the run's own score (%s: %s)" % [what, sheet.score_plate.text])
+	return failures.is_empty()
+
+## Skip is final: nothing more is asked, wherever the player goes, and the keys go on from
+## the page.
+func _skip_for_good(what: String) -> void:
+	await _focus_accept(scene.scores.close_button)
+	for i in 4: await process_frame
+	var focus: Control = root.gui_get_focus_owner()
+	_check(not scene.scores.visible and not scene.club_menu.visible and focus != null and scene.clubhouse.is_ancestor_of(focus), "back on the page (%s, %s)" % [what, focus])
+	_check(not scene.store.exists("score"), "nothing is owed (%s)" % what)
+	for tab in ["goals", "trophies", "board"]:
+		await _tap(scene.clubhouse.tab_buttons[tab])
+		await _stays_unasked(20, "the %s tab after %s" % [tab, what])
+
+func _after_the_install() -> void:
+	var club: Control = scene.clubhouse
+	var score := await _win_the_case()
+	if score < 0: return
+	await _start_the_install()
+	while club.installing != null and club.installing.now < club.installing.end_at - 0.1 and failures.is_empty():
+		await process_frame
+		if scene.scores.visible: _check(false, "the prompt waits for the end of the install")
+	if not await _asked_once(score, "the whole install"): return
+	_check(club.current_tab == "trophies" and not club.case_waiting(), "over the installed case")
+	await _snap("prompt_after_install")
+	await _skip_for_good("the whole install")
+	score = await _win_the_case()
+	if score < 0: return
+	await _start_the_install()
+	await _wait_for(func(): return club.installing.now >= 1.0, "partway")
+	await _tap(club.installing)
+	if not await _asked_once(score, "a skipped install"): return
+	await _skip_for_good("a skipped install")
+	# Left without installing: asked on the way out, and the case still waits.
+	score = await _win_the_case()
+	if score < 0: return
+	await _tap(club.tab_buttons.goals)
+	if not await _asked_once(score, "leaving the case for later"): return
+	await _capture_menu("prompt_case_left")
+	_check(club.current_tab == "goals" and club.case_waiting(), "the player is where they were going, and the case still waits")
+	await _skip_for_good("leaving the case for later")
+	# Into a run from the menu instead: asked back in the Clubhouse.
+	score = await _win_the_case()
+	if score < 0: return
+	scene.start_practice()
+	await _enter_lane()
+	await _stays_unasked(20, "practice")
+	scene.open_menu()
+	await _focus_accept(scene.back)
+	await _wait_for(func(): return scene.screen == "menu", "the Clubhouse after practice")
+	if not await _asked_once(score, "practice"): return
+	await _skip_for_good("practice")
+	# The game is closed partway through the install (stage 5 opens it again).
+	score = await _win_the_case()
+	if score < 0: return
+	await _start_the_install()
+	await _wait_for(func(): return club.installing.now >= 1.0, "partway")
+	_check(scene.store.exists("score") and not scene.scores.visible, "closed partway, the score is on disk")
+	print("JTOP10 owed score=%d" % score)
+
+## The game opened again: asked at once, the score posted, and never asked again.
+func _owed_at_the_start() -> void:
+	var sheet: Control = scene.scores
+	_check(not scene.clubhouse.case_waiting(), "the case stayed installed")
+	var owed: Dictionary = scene.store.read("score").get("payload", {})
+	if not await _asked_once(int(owed.get("score", 0)), "the game opened again"): return
+	await _capture_menu("prompt_at_the_start")
+	for ch in "own": await _key(ch)
+	await _tap(sheet.post_button)
+	if not await _wait_for(func(): return sheet.note.text.begins_with("You placed"), "the server places it", ROLL_FRAMES): return
+	_check(not scene.store.exists("score"), "posted, it is owed no more, though the board is still open")
+	await _skip_for_good("the posted score")
+
+func _no_board_with_a_case() -> void:
+	await _win_the_case()
+	await _tap(scene.clubhouse.tab_buttons.goals)
+	await _stays_unasked(240, "a case won with no board")
+	_check(scene.store.exists("score") == (stage == 3), "the score is owed only where there is a server to ask")
+
+func _capture_menu(label: String) -> void:
+	if DisplayServer.get_name() == "headless": return
+	await RenderingServer.frame_post_draw
+	_check(root.get_texture().get_image().save_png(artifact_dir.path_join(label + ".png")) == OK, "save " + label)
 
 ## Two open frames: the opener is lost with a small score, or none.
 func _lose(pins := true) -> void:

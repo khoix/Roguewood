@@ -1,9 +1,9 @@
 """JTOP10 (W20-17): the boards and run codes, played against a private score server.
 
 Starts server/serve.mjs on a throwaway file, fills it, plays tests/top_scores_journey.gd,
-restarts the server and checks what it kept; then plays the journey's second stage with
-no server. Run by `python3 tools/qa.py scores [--rendered]`; needs Node 22.13+. It never
-reaches a public board.
+restarts the server and checks what it kept; then plays the stages with no server, with one
+that does not answer, and with a trophy case to install. Run by `python3 tools/qa.py scores [--rendered]`; needs
+Node 22.13+. It never reaches a public board.
 """
 
 import argparse
@@ -68,6 +68,17 @@ def journey(stage, marker, output, saves, rendered, extra=()):
             f"--stage={stage}", f"--artifact-dir={output}", f"--save-dir={saves}", *extra], marker, output / f"stage{stage}.log", timeout=300)
 
 
+def case_journey(path, output, rendered):
+    """CASE-SCORE: the score of a run that won the trophy case, on a board of its own; the
+    game is closed during an install (stage 4) and opened again on the same saves (stage 5)."""
+    with server(Path(path) / "case.sqlite") as endpoint:
+        fill(endpoint)
+        for stage in (4, 5):
+            journey(stage, f"ROGUEWOOD_JTOP10_STAGE{stage}_OK", output, f"{path}/saves4", rendered, [f"--score-url={endpoint}"])
+        board = json.load(urlopen(endpoint, timeout=5))["scores"]
+        assert len(board) == 10 and sum(row["initials"] == "OWN" for row in board) == 1, board
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rendered", action="store_true")
@@ -86,10 +97,11 @@ def main():
             assert [(row["initials"], row["throws"]) for row in circuits] == [("ACE", 31), ("ZOE", 33), ("ZOE", 40), ("ZOE", 71)], circuits
             tours = json.load(urlopen(endpoint + "/endless", timeout=5))["scores"]
             assert [(row["initials"], row["leg"], row["half_points"]) for row in tours] == [("ZOE", 21, 192), ("MID", 3, 27), ("RSK", 2, 10), ("ACE", 1, 6), ("LOW", 1, 4)], tours
-        # The stages without a board are apart from each other, so they play together.
+        # The stages without that board are apart from each other, so they play together.
         with ThreadPoolExecutor() as pool:
             for played in [pool.submit(journey, 2, "ROGUEWOOD_JTOP10_STAGE2_OK", output, f"{path}/saves2", args.rendered),
-                           pool.submit(journey, 3, "ROGUEWOOD_JTOP10_STAGE3_OK", output, f"{path}/saves3", args.rendered, ["--score-url=http://127.0.0.1:9/api/scores"])]:
+                           pool.submit(journey, 3, "ROGUEWOOD_JTOP10_STAGE3_OK", output, f"{path}/saves3", args.rendered, ["--score-url=http://127.0.0.1:9/api/scores"]),
+                           pool.submit(case_journey, path, output, args.rendered)]:
                 played.result()
     print("PASS JTOP10 · boards, posts, shared seeds and codes without a server")
 

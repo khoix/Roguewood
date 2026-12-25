@@ -21,6 +21,8 @@
 - `bootstrap.exit_to_clubhouse` opens the page when the run's awards hold the case (`throw_lab.trophy_case_pending`).
 - Sounds are the game's own, at the effects level.
 
+- A score that makes the Top 10 is asked for once the case is up: CASE-SCORE.md.
+
 ## Verification
 - `qa.py unit`, `content`. J11 headless and rendered plays the whole scene from a real first title, then cuts it short by tap, key, tab and a turned phone, plays the calm version, and after each compares the page with a fresh one. J11ART, JAVS5B, JAVN4BC, JAVN5BC, J22L03TROPHY and JLARGE rendered; J06, J09, J10, JDATA and J22L01 to J22L06 headless: PASS.
 - Looked at in captures at 780x1688, 1688x780 and 1280x720, with Reduced Motion, Reduced Flash and Larger Text, and with two titles.
