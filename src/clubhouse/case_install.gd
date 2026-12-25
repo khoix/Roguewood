@@ -316,6 +316,7 @@ func finish() -> void:
 				if piece.key == hero: piece.node.grab_focus()
 	hide()
 	queue_free()
+	_club.settled.emit()
 
 func _exit_tree() -> void:
 	for voice in _voices:

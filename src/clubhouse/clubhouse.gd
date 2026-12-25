@@ -14,6 +14,7 @@ extends Control
 ## case's install, which it changes and announces with career_changed so the shell saves them. Art comes by
 ## asset ID through ClubhouseArt. E16-ART supplies final identities. No new currency.
 signal career_changed
+signal settled ## a page is open, or its trophy case is up: nothing plays
 const Model = preload("res://src/clubhouse/clubhouse_model.gd")
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const Art = preload("res://src/clubhouse/clubhouse_art.gd")
@@ -825,6 +826,7 @@ func show_tab(tab: String) -> void:
 	binder_preview.hide() # a tab change closes any preview, Binder or trophy
 	if tab == "binder": _binder_top()
 	refresh()
+	settled.emit()
 
 ## Rebuilds the visible page from the Career and graph.
 func refresh() -> void:

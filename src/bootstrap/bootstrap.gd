@@ -152,6 +152,8 @@ const EXIT_HOLD := 0.15
 var curtain_layer: CanvasLayer
 var curtain: ColorRect
 var _score_offered := false # this run's end has had its prompt (TOP10-PROMPT)
+var _asking_owed := false # CASE-SCORE: the owed score is on its way to its prompt
+var _owed_open := false # and that prompt is open
 var exiting := false # leaving a run: its awards, then the fade out
 ## UI-13 (owner, 2026-11-17): "Learn to Bowl", a guided practice match (the coach).
 var coach: TutorialCoach
@@ -391,6 +393,7 @@ func _ready() -> void:
 	clubhouse.graph = career_graph
 	clubhouse.settings = throw_settings
 	clubhouse.career_changed.connect(_save_career)
+	clubhouse.settled.connect(_ask_owed_score, CONNECT_DEFERRED)
 	_build_session_menu()
 	_build_club_menu()
 	confirm = ConfirmOverlay.new()
@@ -536,6 +539,7 @@ func _title_done() -> void:
 	screen = "menu"
 	_play_clubhouse_music()
 	_first_action().grab_focus()
+	_ask_owed_score()
 
 func _button(parent: Node, label: String, node_name: String, width: float) -> Button:
 	var button := Button.new()
@@ -1015,6 +1019,7 @@ func _build_club_menu() -> void:
 	scores.settings = throw_settings
 	add_child(scores)
 	scores.closed.connect(_scores_closed)
+	scores.posted.connect(func(): if _owed_open: store.clear("score"))
 	scores.try_requested.connect(_try_run)
 	if "scores" in clubhouse.tabs:
 		var board := TopTen.new() # TOP10-TAB: the Clubhouse's own
@@ -1034,6 +1039,7 @@ func _club_covered() -> bool:
 
 ## W20-17: back from Try Seed to the menu, or from the run's code to its result.
 func _scores_closed() -> void:
+	if _owed_open: return # back to the page it was asked over
 	if screen == "menu":
 		club_menu.show()
 		club_menu_list.get_node("ClubTrySeed").grab_focus()
@@ -1075,6 +1081,41 @@ func _offer_score(entry: Dictionary) -> void:
 	lab.input_paused = true
 	await scores.offer(entry)
 	_score_offered = true
+
+## CASE-SCORE (owner, 2026-12-25: "Make sure they don't lose the opportunity to input their
+## score when they install the trophy case. It should happen after the install."): the score
+## of a run that won the case is kept on disk until it has been asked about, so nothing the
+## player does with the case, closing the game included, loses it. It is asked in the
+## Clubhouse as soon as the case is up, or is left for later. A board that does not answer
+## leaves it owed: the next page asks again. False when it is not kept, to be asked at once.
+func _owe_score(entry: Dictionary) -> bool:
+	if entry.is_empty() or not TopTen.Scores.available(): return false
+	var errors: Array[String] = store.write("score", entry)
+	return errors.is_empty()
+
+func _ask_owed_score() -> void:
+	if _asking_owed or not _may_ask_owed() or not store.exists("score"): return
+	var owed: Dictionary = store.read("score")
+	if not owed.ok:
+		store.clear("score")
+		return
+	_asking_owed = true
+	var focus: Array[Control] = [null]
+	var settled: bool = await scores.offer(owed.payload, func() -> bool:
+		focus[0] = get_viewport().gui_get_focus_owner()
+		_owed_open = _may_ask_owed()
+		return _owed_open)
+	_asking_owed = false
+	_owed_open = false
+	if not settled: return
+	store.clear("score")
+	if focus[0] != null and is_instance_valid(focus[0]) and focus[0].is_visible_in_tree(): focus[0].grab_focus()
+	elif screen == "menu": clubhouse.tab_buttons[clubhouse.current_tab].grab_focus()
+
+## In the Clubhouse, with nothing over it and no trophy case in the player's hands.
+func _may_ask_owed() -> bool:
+	return not _awaiting_title and not exiting and not _club_covered() and clubhouse.installing == null \
+		and not (clubhouse.current_tab == "trophies" and clubhouse.case_waiting())
 
 ## Try Seed: the start a code names, on a throwaway Career. The board's League, the Career
 ## and the player's own saved run are as they were when it ends. SEED-SAVE (owner,
@@ -1286,6 +1327,7 @@ func reset_player_data() -> void:
 	store.clear("attempt")
 	store.clear("endless")
 	store.clear("seed")
+	store.clear("score")
 	var kept := {}
 	for key in SESSION_ONLY_SETTINGS:
 		if throw_settings.has(key): kept[key] = throw_settings[key]
@@ -1947,6 +1989,7 @@ func exit_to_clubhouse(slow: bool = false) -> void:
 	var awards: bool = lab.has_method("awards_pending") and lab.awards_pending()
 	var case_won: bool = awards and lab.trophy_case_pending()
 	var entry := _run_to_post()
+	if case_won and _owe_score(entry): entry = {} # asked once the case is up
 	if not slow and not awards:
 		session_menu.hide()
 		if not entry.is_empty():

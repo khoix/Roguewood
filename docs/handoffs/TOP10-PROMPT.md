@@ -14,7 +14,7 @@
 ## Calls made
 - **Only a score that would place is asked about.** The server keeps ten; asking for initials it would throw away helps nobody. The owner was told.
 - **No board, no prompt:** none on the GitHub preview, for a shared seed, a Tour leg or a run without a pin; and a board that does not answer holds the player up for three seconds at most.
-- **Skip is final.** A finished run is not kept, so it cannot be posted later.
+- **Skip is final.** A finished run is not kept, so it cannot be posted later. (A run that wins the trophy case is kept until it has been asked about: CASE-SCORE.md.)
 - The board is now asked for when a run that could be posted ends, not only when a player opens it.
 
 ## Validation evidence
