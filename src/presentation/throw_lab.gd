@@ -2567,8 +2567,7 @@ func _finish_buy(index: int, target: String, link_to: int = 0, give_up: String =
 	if errors.is_empty() and link_to > 0:
 		var position := int(target.get_slice(":", 1))
 		if run.link_mod(position, link_to).is_empty():
-			var said := "Bought %s: It holds the %d-pin and the %d-pin together." if bool(run.item(item_id).get("rivet", false)) else "Bought %s: It reaches from the %d-pin to the %d-pin."
-			shop_message = said % [_names.get(item_id, item_id), position, link_to]
+			shop_message = "Bought %s: %s" % [_names.get(item_id, item_id), _link_said(item_id, position, link_to)]
 	if errors.is_empty():
 		_checkpoint("shop") # payment, the item, its link and the sold offer: one transaction
 		_ring_register()
@@ -2675,13 +2674,27 @@ func _ask_link(position: int) -> void:
 		targets.map(func(t): return TextCase.initial(_spot_name(t))), targets.map(func(t): return _link_visual(position, t, mod_id)), rack)
 
 ## W20-8 (E18-C45): what the neighbour pick asks for: the Rivet holds its pin to the
-## neighbour; Spread reaches it.
+## neighbour; Spread reaches it; W21-11 (E18-C52): Graft takes its kind.
 func _link_ask(mod_id: String) -> String:
+	if bool(run.item(mod_id).get("grafts", false)): return "Pick the neighbour to graft from"
 	return "Pick the neighbour to rivet it to" if bool(run.item(mod_id).get("rivet", false)) else "Pick the neighbour it reaches"
+
+## What a link does once it is made, for the shop's line and the Pins view.
+func _link_said(mod_id: String, position: int, to: int) -> String:
+	if bool(run.item(mod_id).get("grafts", false)):
+		return "The %d-pin also counts as the %d-pin's kind, %s." % [position, to, _names.get(run.rack[to].item_id, "")]
+	if bool(run.item(mod_id).get("rivet", false)):
+		return "It holds the %d-pin and the %d-pin together." % [position, to]
+	return "It reaches from the %d-pin to the %d-pin." % [position, to]
 
 func _link_visual(position: int, target: String, mod_id: String) -> Dictionary:
 	var entry: Dictionary = run.entry_at(target)
 	var name: String = _names.get(mod_id, mod_id)
+	if bool(run.item(mod_id).get("grafts", false)):
+		var same: bool = entry.item_id == run.rack[position].item_id
+		return {"target": target, "item_id": entry.item_id, "mod": String(entry.mod), "caption": target.get_slice(":", 1),
+			"detail": "The %d-pin will also count as %s\n%s" % [position, _names.get(entry.item_id, ""), "They are the same kind already: Nothing changes" if same else "For effects that count or name a kind of pin"],
+			"verb": "Graft", "placing": mod_id, "placing_mod": true, "hint": "Tap a neighbour to see its kind."}
 	if bool(run.item(mod_id).get("rivet", false)):
 		return {"target": target, "item_id": entry.item_id, "mod": String(entry.mod), "caption": target.get_slice(":", 1),
 			"detail": "%s holds the %s to the %d-pin\nWhen either falls, the other falls too" % [name, _spot_name(target), position],
@@ -2709,7 +2722,7 @@ func _on_choice(index: int) -> void:
 			var to := int(String(choice.targets[index]).get_slice(":", 1))
 			var mod_id: String = run.rack[int(choice.position)].mod
 			var errors: Array[String] = run.link_mod(int(choice.position), to)
-			shop_message = ("%s reaches from the %d-pin to the %d-pin." % [_names.get(mod_id, mod_id), int(choice.position), to]) if errors.is_empty() else "Can't link: %s." % Sentence.cap(", ".join(errors))
+			shop_message = ("%s: %s" % [_names.get(mod_id, mod_id), _link_said(mod_id, int(choice.position), to)]) if errors.is_empty() else "Can't link: %s." % Sentence.cap(", ".join(errors))
 			if errors.is_empty():
 				_checkpoint("shop")
 			_refresh_shop()
@@ -2833,7 +2846,7 @@ func _finish_smelt(ref: String) -> void:
 	_refresh_shop()
 	var place := ref.trim_prefix(RunInventory.MOD_REF)
 	if ref.begins_with(RunInventory.MOD_REF) and place.begins_with("rack:") and run.reaches(String(result.item_id)):
-		_ask_link(int(place.get_slice(":", 1))) # a poured Spread or Rivet picks its neighbour
+		_ask_link(int(place.get_slice(":", 1))) # a poured Spread, Rivet or Graft picks its neighbour
 
 ## W20-9 (E18-C46): the Pattern Shop. The run's items that can take another copy, as
 ## tiles with the copy's price; then where it goes (the placement sheet, as a purchase).
@@ -2888,7 +2901,7 @@ func _finish_cast(item_id: String, target: String, give_up: String = "") -> void
 		_ring_register()
 	_refresh_shop()
 	if errors.is_empty() and target.begins_with("rack:") and run.reaches(item_id):
-		_ask_link(int(target.get_slice(":", 1))) # a copied Spread or Rivet picks its neighbour
+		_ask_link(int(target.get_slice(":", 1))) # a copied Spread, Rivet or Graft picks its neighbour
 
 ## W20-9: the shop's Smelter and Pattern Shop buttons ({} when the run has neither).
 func _workshop_tool(kind: String) -> Dictionary:
@@ -3824,7 +3837,7 @@ func _pin_entry(entry: Dictionary, where: String, position: int) -> Dictionary:
 	if not mod.is_empty():
 		lines.append("%s: %s" % [_names.get(mod, mod), Sentence.cap(_effect_text(run.item(mod)))])
 		if position > 0 and run.reaches(mod) and run.mod_links.has(position):
-			lines.append("%s reaches the %d-pin." % [_names.get(mod, mod), int(run.mod_links[position])])
+			lines.append(_link_said(mod, position, int(run.mod_links[position])))
 	if position > 0 and run.mended_spot == position:
 		lines.append("The Repair Bench mends this spot: Its modification works through Rust.")
 	return {"item_id": item_id, "mod": mod, "text": "\n".join(lines)}

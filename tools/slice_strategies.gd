@@ -554,7 +554,8 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 				if lane in [Lane.ROLLING_MILL, Lane.SLAG_HEAP, Lane.THORNS, Lane.WIND]: # the lanes read the ball's effective spin (a Cannonball cannot hook)
 					model_spin *= float(ItemPhysics.ball(run.item(ball.item_id)).get("spin_response", 1.0))
 				var fallen := _pinfall(rng, roll_index, rack, ball.item_id, model_spin, plan, run, league.rules(), lane, card_mod, ghost, strategy.get("head_last", false),
-					_nature_scale(lane, Lane.is_curved(model_spin), roll_index, match_frame, leave, strategy.get("random", false)))
+					_nature_scale(lane, Lane.is_curved(model_spin), roll_index, match_frame, leave, strategy.get("random", false),
+						run.item(card_mod) if not RivalRules.mods_off(league.rules()) else {}))
 				if stats.has("play"):
 					stats.play.balls[ball.item_id] = int(stats.play.balls.get(ball.item_id, 0)) + 1
 				if roll_index == 1 and lane == Lane.GHOST_LINE:
@@ -779,9 +780,13 @@ static func _anchor(run, position: int) -> int:
 
 ## E18-C49: what Nature's lanes leave of a first roll's strike odds, and what lies on the
 ## lane between the rolls of a second roll's spare odds (NATURE_MODEL). 1.0 elsewhere.
-static func _nature_scale(lane: String, curved: bool, roll_index: int, match_frame: int, leave: Dictionary, careless: bool) -> float:
+## E18-C52: a card's Moss Wrap (`mod`) rolls through the Thorns and the moss as on House Oil.
+static func _nature_scale(lane: String, curved: bool, roll_index: int, match_frame: int, leave: Dictionary, careless: bool, mod: Dictionary = {}) -> float:
 	if roll_index == 2:
 		return (NATURE_MODEL.honey_spare_scale if leave.has("honey") else 1.0) * (NATURE_MODEL.regrown_spare_scale if leave.has("regrown") else 1.0)
+	var holds: Variant = mod.get("physics")
+	if holds is Dictionary and bool(holds.get({Lane.THORNS: "thorn_hold", Lane.MOSS: "moss_hold"}.get(lane, ""), false)):
+		return 1.0
 	match lane:
 		Lane.THORNS: return NATURE_MODEL.thorns_curve_scale if curved else NATURE_MODEL.thorns_straight_scale
 		Lane.WIND: return 1.0 if curved else NATURE_MODEL.wind_straight_scale

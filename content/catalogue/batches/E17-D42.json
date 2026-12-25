@@ -1,0 +1,181 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D42",
+ "status": "landed",
+ "note": "Nature League items, batch 2a (NATURE-7, W21-11): the opening pool's balls, pins and ball modifications, written and landed together by E18-C52 on E18-C48's and E18-C50's rules. With E17-D43 they are the sixteen initial balls, pins, modifications and Charms. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until W21-15. Amounts are the approved plan's (handoffs/E17-L07.md); rarities and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "ball.acorn",
+   "landed_in": "E18-C52",
+   "design": {
+    "trigger": "Mass ×0.85, and 0.05 more for each strike its card has thrown, up to ×1.5 after thirteen. The strikes are the card's own and last the run. No Value or Mult.",
+    "primitives": [
+     "physics.mass_scale",
+     "physics.strike_mass"
+    ],
+    "pool": "Nature's opening pool: initial, in the shop from the League's first run (W21-15 sets its weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "An acorn-brown ball with a cap at the finger holes; it darkens toward oak as it gains mass. Reduced motion shows the shade alone.",
+    "asset_ids": {
+     "icon": "icon.ball.acorn",
+     "card": "card.ball.acorn",
+     "in_play": "in_play.ball.acorn",
+     "rarity_treatment": "rarity_treatment.ball.acorn",
+     "activation": "activation.ball.acorn",
+     "sound": "sound.ball.acorn",
+     "reduced_motion": "reduced_motion.ball.acorn"
+    }
+   }
+  },
+  {
+   "id": "ball.homing",
+   "landed_in": "E18-C52",
+   "design": {
+    "trigger": "When it throws a strike, its card comes back to the hand for the next frame of the match, beside any card the player keeps.",
+    "primitives": [
+     "rules.returns"
+    ],
+    "pool": "Nature's opening pool: initial, in the shop from the League's first run (W21-15 sets its weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A blue-grey ball with a folded pigeon wing on each side; its card flies back to the hand. Reduced motion shows the card already there.",
+    "asset_ids": {
+     "icon": "icon.ball.homing",
+     "card": "card.ball.homing",
+     "in_play": "in_play.ball.homing",
+     "rarity_treatment": "rarity_treatment.ball.homing",
+     "activation": "activation.ball.homing",
+     "sound": "sound.ball.homing",
+     "reduced_motion": "reduced_motion.ball.homing"
+    }
+   }
+  },
+  {
+   "id": "pin.honeycomb",
+   "landed_in": "E18-C52",
+   "design": {
+    "trigger": "+10 Value when it falls. If the first roll knocks it down and leaves any pin standing, bees honey every one of those: Each turns sticky, falls only when the ball passes close to its centre, topples no other pin, and pays +25 Value when it falls. Two Honeycomb Pins add their honey together.",
+    "primitives": [
+     "rules.honey"
+    ],
+    "pool": "Nature's opening pool: initial, in the shop from the League's first run (W21-15 sets its weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A pin wrapped in honeycomb; as it falls, a few bees fly to each pin left standing and coat it. Reduced motion shows the coat at once.",
+    "asset_ids": {
+     "icon": "icon.pin.honeycomb",
+     "card": "card.pin.honeycomb",
+     "in_play": "in_play.pin.honeycomb",
+     "rarity_treatment": "rarity_treatment.pin.honeycomb",
+     "activation": "activation.pin.honeycomb",
+     "sound": "sound.pin.honeycomb",
+     "reduced_motion": "reduced_motion.pin.honeycomb"
+    }
+   }
+  },
+  {
+   "id": "pin.orchard",
+   "landed_in": "E18-C52",
+   "design": {
+    "trigger": "When it falls: +5 Value in Spring, +15 in Summer, +45 in Autumn, +5 in Winter.",
+    "primitives": [
+     "rules.season"
+    ],
+    "pool": "Nature's opening pool: initial, in the shop from the League's first run (W21-15 sets its weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A pin of apple wood: blossom in Spring, leaves in Summer, apples in Autumn, bare in Winter. Reduced motion changes it between frames without a transition.",
+    "asset_ids": {
+     "icon": "icon.pin.orchard",
+     "card": "card.pin.orchard",
+     "in_play": "in_play.pin.orchard",
+     "rarity_treatment": "rarity_treatment.pin.orchard",
+     "activation": "activation.pin.orchard",
+     "sound": "sound.pin.orchard",
+     "reduced_motion": "reduced_motion.pin.orchard"
+    }
+   }
+  },
+  {
+   "id": "pin.clover",
+   "landed_in": "E18-C52",
+   "design": {
+    "trigger": "+5 Value when it falls, and one fall in four, drawn as it falls, +50 more. The draw is saved with the frame, so a reload cannot change it.",
+    "primitives": [
+     "rules.chance"
+    ],
+    "pool": "Nature's opening pool: initial, in the shop from the League's first run (W21-15 sets its weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A green pin with a three-leaf clover at its neck; on a lucky fall a fourth leaf opens. Reduced motion shows the four-leaf clover still.",
+    "asset_ids": {
+     "icon": "icon.pin.clover",
+     "card": "card.pin.clover",
+     "in_play": "in_play.pin.clover",
+     "rarity_treatment": "rarity_treatment.pin.clover",
+     "activation": "activation.pin.clover",
+     "sound": "sound.pin.clover",
+     "reduced_motion": "reduced_motion.pin.clover"
+    }
+   }
+  },
+  {
+   "id": "ball_mod.moss_wrap",
+   "landed_in": "E18-C52",
+   "design": {
+    "trigger": "Its ball rolls through the Thorns without losing speed or line, and moss never slows it. The Wind still does. It hooks 0.85 as much.",
+    "primitives": [
+     "physics.thorn_hold",
+     "physics.moss_hold",
+     "physics.spin_response"
+    ],
+    "pool": "Nature's opening pool: initial, in the shop from the League's first run (W21-15 sets its weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A soft green moss skin over the ball; it leaves a few green flecks in the thorns. Reduced motion leaves none.",
+    "asset_ids": {
+     "icon": "icon.ball_mod.moss_wrap",
+     "card": "card.ball_mod.moss_wrap",
+     "in_play": "in_play.ball_mod.moss_wrap",
+     "rarity_treatment": "rarity_treatment.ball_mod.moss_wrap",
+     "activation": "activation.ball_mod.moss_wrap",
+     "sound": "sound.ball_mod.moss_wrap",
+     "reduced_motion": "reduced_motion.ball_mod.moss_wrap"
+    }
+   }
+  },
+  {
+   "id": "ball_mod.beeswax",
+   "landed_in": "E18-C52",
+   "design": {
+    "trigger": "Its ball frees a honeyed pin on any contact, not only a square hit. −1 Mult in a frame where no honeyed pin falls, never below 1.",
+    "primitives": [
+     "physics.honey_reach",
+     "rules.condition_honeyed"
+    ],
+    "pool": "Nature's opening pool: initial, in the shop from the League's first run (W21-15 sets its weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A pale yellow wax shine on the ball; a freed pin's honey melts. Reduced motion removes the honey at once.",
+    "asset_ids": {
+     "icon": "icon.ball_mod.beeswax",
+     "card": "card.ball_mod.beeswax",
+     "in_play": "in_play.ball_mod.beeswax",
+     "rarity_treatment": "rarity_treatment.ball_mod.beeswax",
+     "activation": "activation.ball_mod.beeswax",
+     "sound": "sound.ball_mod.beeswax",
+     "reduced_motion": "reduced_motion.ball_mod.beeswax"
+    }
+   }
+  },
+  {
+   "id": "ball_mod.harvest_edge",
+   "landed_in": "E18-C52",
+   "design": {
+    "trigger": "+6 Mult for each roll its ball throws in an Autumn frame.",
+    "primitives": [
+     "rules.season"
+    ],
+    "pool": "Nature's opening pool: initial, in the shop from the League's first run (W21-15 sets its weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A thin copper band round the ball that glows in Autumn. Reduced motion shows a steady band.",
+    "asset_ids": {
+     "icon": "icon.ball_mod.harvest_edge",
+     "card": "card.ball_mod.harvest_edge",
+     "in_play": "in_play.ball_mod.harvest_edge",
+     "rarity_treatment": "rarity_treatment.ball_mod.harvest_edge",
+     "activation": "activation.ball_mod.harvest_edge",
+     "sound": "sound.ball_mod.harvest_edge",
+     "reduced_motion": "reduced_motion.ball_mod.harvest_edge"
+    }
+   }
+  }
+ ]
+}

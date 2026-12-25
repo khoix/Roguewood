@@ -37,6 +37,15 @@ static func run() -> Array[String]:
 		"ball.hive": ["ball", "Honeys the leave", "+25 Value each"], "ball.heartwood": ["mult", "Up to ×2 Mult", "+0.1 per year"],
 		"pin.goose": ["value", "+5 Value × spot", "Moves every frame"], "pin.mushroom": ["value", "+5, then +20", "Grows back once"],
 		"charm.winter_store": ["charm", "A fifth of Autumn", "Banked in Winter"], "charm.wildwood": ["mult", "×2 Mult", "Spare · Pin regrows"],
+		# E18-C52 (W21-11): Nature's opening pool.
+		"ball.acorn": ["ball", "Gains weight", "Per strike, to ×1.5"], "ball.homing": ["ball", "Returns to hand", "After a strike"],
+		"pin.honeycomb": ["value", "Honeys the leave", "When down on roll 1"], "pin.orchard": ["value", "Up to +45 Value", "Best in Autumn"],
+		"pin.clover": ["value", "+55 Value", "1 in 4 · Else +5"], "ball_mod.moss_wrap": ["ball", "Rolls through", "Thorns and moss"],
+		"ball_mod.beeswax": ["ball", "Frees honey", "On any contact"], "ball_mod.harvest_edge": ["mult", "+6 Mult", "In Autumn"],
+		"pin_mod.graft": ["pin", "Two kinds in one", "A neighbour's too"], "pin_mod.honey_jar": ["value", "+25 Value", "Honeyed pin down"],
+		"pin_mod.ivy": ["value", "+3 Value", "Per frame in place"], "charm.almanac": ["mult", "Pays by season", "Autumn: ×1.5 Mult"],
+		"charm.busy_bees": ["mult", "+3 Mult", "Per honeyed pin"], "charm.food_chain": ["value", "+2, +4, +6 Value", "Pins others topple"],
+		"charm.second_crop": ["value", "+30 Value", "Per regrown pin"], "charm.late_bloomer": ["mult", "×1.75 Mult", "After four matches"],
 	}
 	for id in cases:
 		var got := CardView.summary(ItemAssets._items[id], names)

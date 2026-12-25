@@ -279,6 +279,9 @@ CONTENT["J03C50"] = "nature_c49"
 # E18-C51 (W21-10): Nature's six earned items on their own fixture League.
 JOURNEYS["J03C51"] = ("res://tests/nature_c51_journey.gd", "ROGUEWOOD_J03C51_OK", "artifacts/e18-c51", ("c51_hand", "c51_hand_landscape", "c51_hive", "c51_hive_log", "c51_heartwood_log", "c51_wildwood", "c51_wildwood_log", "c51_store_log", "c51_goose_migration"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C51"] = "nature_c51"
+# E18-C52 (W21-11): Nature's opening pool on its own fixture League.
+JOURNEYS["J03C52"] = ("res://tests/nature_c52_journey.gd", "ROGUEWOOD_J03C52_OK", "artifacts/e18-c52", ("c52_hand", "c52_hand_landscape", "c52_homing", "c52_honeycomb", "c52_harvest_log", "c52_graft_pick", "c52_graft_pick_landscape", "c52_thorns", "c52_second_crop_log"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C52"] = "nature_c52"
 JOURNEYS["J03C30"] = ("res://tests/royal_c30_journey.gd", "ROGUEWOOD_J03C30_OK", "artifacts/e18-c30", ("c30_lord_tally", "c30_herald", "c30_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C30"] = "royal_c29"
 JOURNEYS["J03C31"] = ("res://tests/royal_c31_journey.gd", "ROGUEWOOD_J03C31_OK", "artifacts/e18-c31", ("c31_lord_tally", "c31_herald", "c31_champion"), 900, ["--fixed-fps", "60"])

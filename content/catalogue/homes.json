@@ -288,6 +288,22 @@
     "pin.goose": "nature",
     "pin.mushroom": "nature",
     "charm.winter_store": "nature",
-    "charm.wildwood": "nature"
+    "charm.wildwood": "nature",
+    "ball.acorn": "nature",
+    "ball.homing": "nature",
+    "pin.honeycomb": "nature",
+    "pin.orchard": "nature",
+    "pin.clover": "nature",
+    "ball_mod.moss_wrap": "nature",
+    "ball_mod.beeswax": "nature",
+    "ball_mod.harvest_edge": "nature",
+    "pin_mod.graft": "nature",
+    "pin_mod.honey_jar": "nature",
+    "pin_mod.ivy": "nature",
+    "charm.almanac": "nature",
+    "charm.busy_bees": "nature",
+    "charm.food_chain": "nature",
+    "charm.second_crop": "nature",
+    "charm.late_bloomer": "nature"
   }
 }
