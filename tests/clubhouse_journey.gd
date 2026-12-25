@@ -600,6 +600,116 @@ func _bare_shelves() -> void:
 	club.refresh()
 	for i in 4: await process_frame
 
+## CASE-INSTALL (owner, 2026-12-25, "Build it" on the clip): the awards that bring the
+## trophy case end on the Trophies page, where it waits behind its button. The scene
+## plays to its end or is cut short in every way a player can, and always leaves the
+## page a fresh visit shows.
+func _install_the_case() -> void:
+	var club = scene.clubhouse
+	var button := func() -> Button: return club.trophy_crown.find_child("InstallCase", true, false)
+	var bare := func() -> bool: return club.trophy_crown.find_child("CaseTop", true, false) == null and not club.trophy_grid.get_parent().get_node("CaseGlass").visible
+	_check(club.current_tab == "trophies" and button.call() != null and button.call().has_focus() and bare.call()
+		and club.trophy_crown.find_child("CaseHint", true, false).text == "Your Trophy Case Has Arrived", "the first title's awards end on the bare Trophies page, its button in hand")
+	_check(not _shelf("league.house_campaign").get_node("Plate").visible and _shelf("league.house").get_node("Plate").visible, "until it is up, a piece not yet won has no label")
+	await _capture("clubhouse_case_waiting")
+	# Left alone it waits, and a phone on its side shows the button too.
+	await _tab("goals")
+	await _tab("trophies")
+	_check(button.call() != null and bare.call() and not _disk().get("club", {}).has("case_installed"), "left without installing, the button waits on the page")
+	root.size = Vector2i(PORTRAIT.y, PORTRAIT.x)
+	for i in 10: await process_frame
+	_check(button.call() != null and club.pages.trophies.get_parent().get_global_rect().encloses(button.call().get_global_rect()), "a phone on its side shows the whole button")
+	root.size = PORTRAIT
+	for i in 10: await process_frame
+	# The whole scene, by touch.
+	await _tap(button.call())
+	var show = club.installing
+	_check(show != null and _disk().get("club", {}).get("case_installed", false) == true, "a tap starts the install, and it is saved at once")
+	if show == null: return
+	await _wait_for(func(): return show.now >= 0.7, "the gust", 120)
+	await _tap_at(club.pages.board.get_parent().get_global_rect().position + Vector2(-8, -8)) # beside the page: no skip
+	_check(club.installing == show and show.hero == "Trophy_league_house" and show._behind.visible and _shelf("league.house_campaign").get_node("Plate").modulate.a == 0.0,
+		"the bare page is still there while the cabinet waits, and the title that won it is the one to light last")
+	await _capture("clubhouse_case_gust")
+	await _wait_for(func(): return show.now >= show.LAND - 0.25, "the drop", 180)
+	await _capture("clubhouse_case_drop")
+	await _wait_for(func(): return show.now >= show.LAMPS + 0.6, "the lamps", 300)
+	var lit := func(id: String) -> float: return float(_shelf(id).get_meta("power", 1.0))
+	_check(lit.call("league.house_campaign") > 0.5 and lit.call("league.house") == 0.0 and _shelf("league.house_campaign").get_node("Plate").modulate.a == 0.0
+		and club.trophy_grid.get_parent().get_node("CaseGlass").visible, "behind the glass the lamps come on one by one, the title's not yet, and no name shows")
+	await _capture("clubhouse_case_lamps")
+	await _wait_for(func(): return show.now >= show.title_at + 0.4, "the title", 300)
+	_check(lit.call("league.house") > 0.5 and _shelf("league.house_campaign").get_node("Plate").modulate.a == 0.0, "the title lights last, before the names")
+	await _capture("clubhouse_case_title")
+	var sounds: int = show.played
+	await _wait_for(func(): return club.installing == null, "the install ends by itself", 400)
+	_check(sounds >= 20, "the scene is heard (%d sounds)" % sounds)
+	await _case_stands("played to its end")
+	# Cut short, each time from the button again.
+	for way in ["tap", "key", "tab", "turn", "calm"]:
+		scene.career.club.clear()
+		if way == "calm": scene.throw_settings.reduced_motion = true
+		club.refresh()
+		for i in 4: await process_frame
+		await _focus_accept(button.call())
+		show = club.installing
+		_check(show != null, "the install starts again (%s)" % way)
+		if show == null: continue
+		await _wait_for(func(): return show.now >= {"tap": 2.0, "key": 1.0, "tab": 3.0, "turn": 5.0, "calm": 0.5}[way], "partway (%s)" % way, 400)
+		match way:
+			"tap": await _tap_at(club.pages.trophies.get_parent().get_global_rect().get_center())
+			"key":
+				await _action("ui_accept")
+				_check(_shelf("league.house").has_focus(), "skipped by key, the keys go on from the new trophy")
+			"tab":
+				await _tab("goals")
+				_check(club.installing == null, "another tab ends the install")
+				await _tab("trophies")
+			"turn":
+				root.size = Vector2i(PORTRAIT.y, PORTRAIT.x)
+				for i in 10: await process_frame
+				_check(club.installing == null and _lamps_off() < 1.0, "turning the phone ends the install, each lamp over its piece")
+				root.size = PORTRAIT
+				for i in 10: await process_frame
+			"calm":
+				_check(show.calm and show._ghosts.is_empty() and club.position.y == 0.0 and show._body.position.y == show._rest.y, "with Reduced Motion nothing flies, falls or shakes")
+				await _wait_for(func(): return club.installing == null, "the calm install ends", 400)
+				_check(show == null or not is_instance_valid(show) or show.end_at < 5.0, "and it is shorter")
+				scene.throw_settings.reduced_motion = false
+		_check(club.installing == null, "the install is over (%s)" % way)
+		await _case_stands(way)
+	_check(_disk().get("club", {}).get("case_installed", false) == true and button.call() == null, "installed, the button does not come back")
+
+## The page after an install is the page a fresh visit lays out, piece for piece.
+func _case_stands(way: String) -> void:
+	var club = scene.clubhouse
+	var look := func() -> Array:
+		var out: Array = [club.position, club.pages.trophies.position, club.pages.trophies.modulate, club.trophy_crown.find_child("CrownText", true, false).text]
+		var glass: Control = club.trophy_grid.get_parent().get_node("CaseGlass")
+		out.append_array([glass.get_global_rect(), glass.visible, glass.modulate, glass.get_parent().clip_contents])
+		for piece in club.trophy_grid.find_children("Trophy_*", "VBoxContainer", true, false):
+			var plate: Control = piece.get_node("Plate")
+			out.append([piece.name, piece.get_global_rect(), piece.is_visible_in_tree(), piece.get_node("Stage/Art").modulate, plate.modulate, plate.scale, plate.visible, piece.get_meta("power", 1.0), piece.focus_mode])
+		return out
+	for i in 4: await process_frame
+	_check(club.find_child("BarePage", true, false) == null and club.find_child("CaseInstall", true, false) == null, "the install leaves nothing behind (%s)" % way)
+	var after: Array = look.call()
+	club.refresh()
+	for i in 4: await process_frame
+	var fresh: Array = look.call()
+	var differs: Array = range(after.size()).filter(func(i): return i >= fresh.size() or str(after[i]) != str(fresh[i])).map(func(i): return after[i])
+	_check(differs.is_empty() and after.size() == fresh.size(), "the page is the one a fresh visit shows (%s): %s" % [way, str(differs.slice(0, 2))])
+
+func _tap_at(at: Vector2) -> void:
+	for down in [true, false]:
+		var touch := InputEventMouseButton.new()
+		touch.button_index = MOUSE_BUTTON_LEFT
+		touch.pressed = down
+		touch.position = root.get_final_transform() * at
+		touch.global_position = touch.position
+		Input.parse_input_event(touch)
+		await process_frame
+
 ## How far the worst-placed lamp of the case hangs from its piece's middle.
 func _lamps_off() -> float:
 	var worst := 0.0
@@ -784,6 +894,7 @@ func _stage_one_clubhouse() -> void:
 	# not a fixed one: whichever were owned in the win.
 	var owned: Array = lab.run.charms.map(func(e): return e.item_id)
 	await _back_to_clubhouse()
+	await _install_the_case()
 	await _tab("binder")
 	_check(_state("pin.wood") == "mastered" and _state("ball.echo") == "mastered" and not owned.is_empty() and owned.all(func(id): return _state(id) == "mastered"),
 		"cards owned in the win are Mastered (Charms %s)" % str(owned))

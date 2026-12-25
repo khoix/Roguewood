@@ -589,6 +589,9 @@ func _second_attempt() -> void:
 	await _wait_for(func(): return scene.transition_playing(), "the fade out after the awards", 30)
 	await _wait_for(func(): return scene.screen == "menu" and scene.lab == null, "the awards end in the Clubhouse", 400)
 	_check(scene.clubhouse.visible and not scene.transition_playing(), "after the award screen the Clubhouse, not a new run")
+	# CASE-INSTALL: the first title brings the trophy case, so its page is the one that opens.
+	_check(scene.clubhouse.current_tab == "trophies" and scene.clubhouse.trophy_crown.find_child("InstallCase", true, false).has_focus(), "the first title's awards end on the Trophies page, the case waiting")
+	await _focus_accept(scene.clubhouse.tab_buttons.board)
 	await _focus_accept(scene.enter)
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "Enter League starts attempt 2")
 	lab = scene.lab
