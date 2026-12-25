@@ -630,25 +630,30 @@ func _begin_tutorial(from_step: String = "") -> void:
 	_begin_attempt(1)
 
 func _attach_coach() -> void:
-	if coach != null:
-		coach.queue_free()
+	_drop_coach()
 	coach = TutorialCoach.new()
 	coach.name = "TutorialCoach"
 	coach.lab = lab
 	coach.first_run = tutorial_first_run
 	coach.reduced = bool(throw_settings.get("reduced_motion", false))
 	add_child(coach)
-	lab.chrome = [menu_button, coach.card] # a touch on the coach's card is never a throw
+	lab.chrome.append(coach.card) # a touch on the coach's card is never a throw
 	if not _coach_from.is_empty(): coach.step = maxi(coach._index(_coach_from), 0)
 	coach.finished.connect(_on_coach_finished, CONNECT_DEFERRED)
+
+## COACH-CARD (W21-19): the lane plays on after Keep Practising, so it lets go of the card
+## first. A released game stops when a touch asks a freed card where it is.
+func _drop_coach() -> void:
+	if coach == null: return
+	if is_instance_valid(lab): lab.chrome.erase(coach.card)
+	coach.queue_free()
+	coach = null
 
 func _on_coach_finished(choice: String) -> void:
 	if choice in ["run", "clubhouse", "practice"]:
 		career.tutorial["completed"] = true
 		_save_career()
-	if coach != null:
-		coach.queue_free()
-		coach = null
+	_drop_coach()
 	match choice:
 		"practice": pass # the practice lane plays on, unguided
 		"retry": _begin_tutorial("aim")
@@ -662,9 +667,7 @@ func _on_coach_finished(choice: String) -> void:
 
 ## Back to the League the player had chosen.
 func _end_tutorial() -> void:
-	if coach != null:
-		coach.queue_free()
-		coach = null
+	_drop_coach()
 	if content.id in ["tutorial", "practice"]:
 		content = ContentSet.load_set(_tutorial_return if not _tutorial_return.is_empty() else league_sets[league.selected])
 
