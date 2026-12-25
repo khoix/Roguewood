@@ -33,7 +33,10 @@ static func run() -> Array[String]:
 	var ItemAssets = preload("res://src/presentation/item_assets.gd")
 	var Inspector = preload("res://src/presentation/card_inspector.gd")
 	if Inspector.fallback_for("ball.hook", 2) != null or Inspector.fallback_for("lab.no_such_item", 2) == null:
-		failures.append("PERF-4: only an item without card art gets the fixture illustration")
+		failures.append("PERF-4: only a card the catalogue does not know gets the fixture illustration")
+	ItemAssets._ensure()
+	for item_id in ItemAssets._items:
+		if Inspector.fallback_for(item_id, 2) != null: failures.append("W21-15: %s shows another card's picture" % item_id)
 	ItemAssets.hold(["ball.hook", "charm.trophy_case"])
 	var art_held: Array = ItemAssets.held_paths()
 	if not art_held.has(String(ItemAssets._items["ball.hook"].assets.card)) or not art_held.has(String(ItemAssets._items["charm.trophy_case"].assets.icon)):

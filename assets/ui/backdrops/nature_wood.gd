@@ -98,6 +98,7 @@ func paint(c: CanvasItem, s: Vector2, t: float) -> void:
 
 ## A near tree: a trunk to the top of the screen, spreading roots, a bough of leaves.
 func _tree(c: CanvasItem, foot: Vector2, half: float, top: float, canopy: Color, leaf: Color, n: int) -> void:
+	if foot.y <= top + 8.0: return # the camera is down among the pins: the wood is above the screen
 	c.draw_colored_polygon(PackedVector2Array([Vector2(foot.x - half, top), Vector2(foot.x + half, top), Vector2(foot.x + half + 1.0, foot.y - 5.0),
 		Vector2(foot.x + half * 2.6, foot.y), Vector2(foot.x - half * 2.6, foot.y), Vector2(foot.x - half - 1.0, foot.y - 5.0)]), BARK)
 	px(c, foot.x - half, top, 1, foot.y - 5.0 - top, BARK_EDGE)

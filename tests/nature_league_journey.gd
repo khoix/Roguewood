@@ -33,6 +33,7 @@ const NATURE_REWARDS := ["pin.goose", "pin.mushroom", "ball.hive", "charm.winter
 const NATURE_RULES := {"rival.wren": ["boss_rule.migration"], "rival.briar": ["boss_rule.overgrowth"], "rival.queenie": ["boss_rule.honeytrap"],
 	"rival.burl": ["boss_rule.hibernation"], "rival.briar_champion": ["boss_rule.overgrowth", "boss_rule.hibernation"]}
 const Lane = preload("res://src/simulation/lane_spec.gd")
+const ItemArt = preload("res://src/presentation/item_assets.gd")
 const NATURE_LANES := [Lane.THORNS, Lane.WIND, Lane.MOSS]
 const NATURE_INDEX := 6
 const SIX_TITLES := "House League champion, Neon League champion, Salvage League champion, Royal League champion, Spectral League champion, Foundry League champion"
@@ -100,6 +101,8 @@ func _run() -> void:
 		and deck == ["ball.acorn", "ball.acorn", "ball.hook", "ball.hook", "ball.spare_ball", "ball.spare_ball"]
 		and rack.count("pin.wood") == 7 and rack[0] == "pin.honeycomb" and rack[3] == "pin.clover" and rack[5] == "pin.clover",
 		"the attempt starts with the Meadow Kit (a Honeycomb Pin at 1, Clovers at 4 and 6; two Acorn, Hook and Spare Balls): %s, %s and $%d" % [str(deck), str(rack), lab.run.money])
+	_check(lab.card_hand.buttons.values().all(func(b): return b.art.texture == ItemArt.slot(b.item_id, "card") if ItemArt.slot(b.item_id, "card") != null else b.art_pending),
+		"a card in the hand shows its own picture, or that it is still to come (W21-17), never another ball's")
 	_check(NATURE_REWARDS.all(func(id): return not _in_pool(id)), "the six rival and title rewards are not in a first attempt's pool")
 	_check(_in_pool("pin.honeycomb") and _in_pool("ball.acorn") and _in_pool("consumable.tanglevine") and _in_pool("shop_upgrade.greenhouse"), "Nature's initial items are in the pool")
 	await _focus_accept(scene.options)

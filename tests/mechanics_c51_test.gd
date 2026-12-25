@@ -235,7 +235,7 @@ static func _words(items: Dictionary, failures: Array[String]) -> void:
 		_expect(texts[id].all(func(part): return text.contains(part)), "%s's rules text: %s" % [id, text], failures)
 	var faces := {
 		"ball.hive": ["ball", "Honeys the leave", "+25 Value each"], "ball.heartwood": ["mult", "Up to ×2 Mult", "+0.1 per year"],
-		"pin.goose": ["value", "+5 Value × spot", "Moves every frame"], "pin.mushroom": ["value", "+5, then +20", "Grows back once"],
+		"pin.goose": ["value", "+5 Value × spot", "Moves every frame"], "pin.mushroom": ["value", "+5 Value, then +20", "Grows back once"],
 		"charm.winter_store": ["charm", "A fifth of Autumn", "Banked in Winter"], "charm.wildwood": ["mult", "×2 Mult", "Spare · Pin regrows"],
 	}
 	for id in faces:

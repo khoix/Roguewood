@@ -43,9 +43,39 @@ func _run() -> void:
 	await _stages()
 	await _lanes()
 	await _in_play()
+	await _close_camera()
 	await _sheets()
 	if failures.is_empty(): print("ROGUEWOOD_NATURE_ART_OK")
 	quit(0 if failures.is_empty() else 1)
+
+## W21-15: the camera that follows the ball down to the pins takes the horizon up the
+## screen, over the match's bar. Every League's backdrop still paints there: a shape turned
+## inside out draws nothing and writes an error each redraw (Nature's near trees did).
+class Faults extends Logger:
+	var said: Array = []
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String, _editor: bool, _type: int, _traces: Array[ScriptBacktrace]) -> void:
+		said.append(rationale if not rationale.is_empty() else code)
+
+func _close_camera() -> void:
+	if not _rendered(): return # the headless renderer draws no shapes
+	for name in ["neon_city", "salvage_yard", "royal_palace", "spectral_manor", "foundry_works", "nature_wood"]:
+		var faults := Faults.new()
+		OS.add_logger(faults)
+		var backdrop: Control = load("res://assets/ui/backdrops/%s.gd" % name).new()
+		backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		root.add_child(backdrop)
+		for stage in 9:
+			backdrop.division = mini(stage + 1, 8)
+			backdrop.championship = stage == 8
+			for at in [0.08, 0.12, 0.2, 0.47]:
+				for sky in [0.0, 0.14, 0.24]:
+					backdrop.horizon = at
+					backdrop.sky_top = sky
+					backdrop._refresh()
+					await process_frame
+		OS.remove_logger(faults)
+		backdrop.free()
+		_check(faults.said.is_empty(), "%s paints with the camera down at the pins (%d errors: %s)" % [name, faults.said.size(), str(faults.said.slice(0, 1))])
 
 func _capture(label: String) -> void:
 	var image := await _shot()
