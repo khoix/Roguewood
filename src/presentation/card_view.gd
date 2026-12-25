@@ -10,6 +10,7 @@ const ItemAssets = preload("res://src/presentation/item_assets.gd")
 const ScoreLog = preload("res://src/rules/score_log.gd")
 const Tactics = preload("res://src/rules/tactics.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
+const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const FONT = preload("res://assets/ui/fonts/PixelifySans.ttf")
 const DIR := "res://assets/ui/cards/"
 const NATIVE := Vector2(210, 300)
@@ -515,7 +516,7 @@ func _layout() -> void:
 	_back.position = r.position
 	_back.size = r.size
 	var s := r.size.x / NATIVE.x
-	var compact := s < COMPACT_SCALE
+	var compact := _is_compact()
 	var place := func(key: String, rect: Rect2) -> void:
 		_parts[key].position = rect.position * s
 		_parts[key].size = rect.size * s
@@ -547,11 +548,113 @@ func _layout() -> void:
 	_font(_parts.rarity, 14 * s, 10, INK)
 	_font(_parts.stamp, 30 * s, 14, Color("b8322a"))
 	_font(_parts.price, 20 * s, 12, BRASS)
-	_font(_parts.tag, 14, 14, INK)
+	_font(_parts.tag, UiTheme.drawn_px(14), 14, INK)
 	_font(_parts.pending, 13 * s, 9, Color(SEA_GLASS, 0.55))
 	for key in ["rule_icon", "hint", "detail"]:
 		_parts[key].visible = not compact and face_up
+	_plain_face(not UiTheme.large)
+	if UiTheme.large and s > 0.0: _large_face(s, place) # not before it has a size
 	_refresh()
+
+func _is_compact() -> bool:
+	return card_rect().size.x / NATIVE.x < COMPACT_SCALE and not UiTheme.large
+
+## W21-4: the face with Larger Text on (owner's pick, 2026-12-25). The rarity word goes
+## (the frame shows it, and holding the card names it) and the picture gives up height,
+## as much as the words need: the effect and its condition wrap under it on the card's
+## own paper, and a long name takes a second line. When even that has no room the
+## condition stays for the hold view, so nothing is ever cut mid-word.
+const PAPER := Color("f4e6cd")
+const LARGE_ART := 74.0 # native px the picture always keeps
+const LINE_TIGHT := -4 # line spacing of the wrapped words
+var _plate: ColorRect # paper over the frame's lower lines
+var _banner: ColorRect # paper under a name of two lines
+var _detail_fits := true
+
+func _plain_face(on: bool) -> void:
+	if _plate == null:
+		if on: return
+		for key in ["Plate", "Banner"]:
+			var paper := ColorRect.new()
+			paper.name = key
+			paper.color = PAPER
+			paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_face.add_child(paper)
+			_face.move_child(paper, _parts.frame.get_index() + 1)
+		_plate = _face.get_node("Plate")
+		_banner = _face.get_node("Banner")
+	_plate.visible = not on
+	_banner.visible = not on
+	for key in ["name", "hint", "detail"]:
+		var label: Label = _parts[key]
+		label.clip_text = on
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if on else TextServer.OVERRUN_NO_TRIMMING
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF if on else TextServer.AUTOWRAP_WORD_SMART
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if on or key == "name" else VERTICAL_ALIGNMENT_TOP
+		if on: label.remove_theme_constant_override("line_spacing")
+		else: label.add_theme_constant_override("line_spacing", LINE_TIGHT)
+
+## The largest size from `px` down to `least` at which `words` take the fewest lines.
+static func _wrapped(words: String, px: int, least: int, room: float) -> Dictionary:
+	while least > 10 and Array(words.replace("-", "- ").split(" ", false)).any(func(word: String) -> bool: return FONT.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, least).x > room):
+		least -= 1 # a word is never broken: on a very small card the longest ones shrink
+	var fewest := text_lines(words, least, room)
+	for size in range(maxi(px, least), least - 1, -1):
+		if text_lines(words, size, room) == fewest: return {"px": size, "lines": fewest}
+	return {"px": least, "lines": fewest}
+
+static func text_lines(words: String, px: int, room: float) -> int:
+	var lines := 1
+	var at := 0.0
+	for word in words.replace("-", "- ").split(" ", false):
+		var piece: String = word if word.ends_with("-") else word + " "
+		var width := FONT.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		if at > 0.0 and at + width > room:
+			lines += 1
+			at = 0.0
+		at += FONT.get_string_size(piece, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	return lines
+
+## The height wrapped words really take: the pitch of their lines, without the empty
+## space the font keeps above its capitals.
+static func _lines_height(px: int, lines: int) -> float:
+	return (FONT.get_height(px) + LINE_TIGHT) * lines
+
+func _large_face(s: float, place: Callable) -> void:
+	var least := UiTheme.floor_px()
+	var named := _wrapped(_parts.name.text, roundi(25 * s), least, 182.0 * s)
+	var hinted := _wrapped(_hint, roundi(29 * s), least, 144.0 * s)
+	var detailed := _wrapped(_detail, roundi(24 * s), least, 180.0 * s)
+	var name_h := 32.0 if named.lines == 1 else _lines_height(named.px, named.lines) / s
+	var hint_h := maxf(34.0, _lines_height(hinted.px, hinted.lines) / s)
+	var detail_h := 0.0 if _detail.is_empty() else _lines_height(detailed.px, detailed.lines) / s
+	var art_top := 9.0 + name_h
+	_detail_fits = art_top + LARGE_ART + hint_h + detail_h + 8.0 <= 286.0
+	if not _detail_fits: detail_h = 0.0
+	var top := minf(178.0, 286.0 - hint_h - detail_h - 8.0)
+	place.call("name", Rect2(15, 8, 182, name_h))
+	_banner.position = Vector2(12, 12) * s
+	_banner.size = Vector2(186, art_top - 12.0) * s
+	_plate.position = Vector2(12, top) * s
+	_plate.size = Vector2(186, 285.0 - top) * s
+	place.call("art", Rect2(15, art_top, 180, top - art_top - 1.0) if not art_pending else Rect2(60, art_top + 20.0, 90, 90))
+	place.call("pending", Rect2(15, top - 24.0, 180, 24))
+	place.call("hatch", Rect2(15, art_top, 180, top - art_top))
+	place.call("stamp", Rect2(15, (art_top + top) * 0.5 - 30.0, 180, 60))
+	place.call("badge", Rect2(17, art_top + 3.0, 30, 30))
+	place.call("price", Rect2(108, top - 40.0, 88, 38))
+	place.call("rule_icon", Rect2(15, top + 5.0, 34, 34))
+	place.call("hint", Rect2(53, top + 4.0, 146, hint_h))
+	place.call("detail", Rect2(16, top + 6.0 + hint_h, 182, detail_h))
+	_font(_parts.name, named.px, 10, INK)
+	_font(_parts.hint, hinted.px, 10, INK)
+	_font(_parts.detail, detailed.px, 10, INK)
+	_font(_parts.price, 27 * s, least, BRASS)
+	_font(_parts.stamp, 30 * s, least, Color("b8322a"))
+	_font(_parts.pending, least, least, Color(SEA_GLASS, 0.55))
+
+func _large_text_changed() -> void:
+	_layout()
 
 func _font(label: Label, pixels: float, minimum: int, color: Color) -> void:
 	label.add_theme_font_size_override("font_size", maxi(int(round(pixels)), minimum))
@@ -561,11 +664,13 @@ func _refresh() -> void:
 	if _parts.is_empty(): return
 	_face.visible = face_up
 	_back.visible = not face_up
-	var compact := card_rect().size.x / NATIVE.x < COMPACT_SCALE
+	var compact := _is_compact()
 	_parts.hint.text = _hint
 	_parts.detail.text = _detail
 	for key in ["rule_icon", "hint", "detail"]:
 		_parts[key].visible = not compact
+	if UiTheme.large and not _detail_fits: _parts.detail.visible = false
+	_parts.rarity.visible = not UiTheme.large
 	# Compact cards use a different art recess: the canonical mask does not fit, so
 	# the material is off there (UI-A2). Common is matte everywhere.
 	sheen.visible = not compact and rarity != "common"
@@ -588,6 +693,10 @@ func _refresh() -> void:
 		_parts.price.add_theme_stylebox_override("normal", plate)
 	_parts.tag.visible = not tag_text.is_empty() and face_up
 	_parts.tag.text = tag_text
+	if UiTheme.large: # wide enough for its words, which stay on the card's own width
+		var tab_px: int = _parts.tag.get_theme_font_size("font_size")
+		_parts.tag.size = Vector2(clampf(FONT.get_string_size(tag_text, HORIZONTAL_ALIGNMENT_LEFT, -1, tab_px).x + 14.0, 96.0, _face.size.x), 26.0)
+		_parts.tag.position = Vector2((_face.size.x - _parts.tag.size.x) * 0.5, -26.0)
 	_parts.tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if not _parts.tag.has_theme_stylebox_override("normal"):
 		var tab := StyleBoxFlat.new()
@@ -750,8 +859,9 @@ func set_pull(amount: float) -> void:
 		_peek.add_theme_stylebox_override("normal", back)
 		_face.add_child(_peek)
 	if _peek != null:
+		_peek.add_theme_font_size_override("font_size", UiTheme.drawn_px(14))
 		_peek.text = peek_text
-		var width := maxf(r.size.x * 1.5, 150.0)
+		var width := maxf(r.size.x * 1.5, UiTheme.pick(150.0, 220.0))
 		_peek.size = Vector2(width, 0.0)
 		_peek.reset_size()
 		_peek.size.x = width

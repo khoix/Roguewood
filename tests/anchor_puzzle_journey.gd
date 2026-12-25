@@ -230,7 +230,7 @@ func _run() -> void:
 	await _focus_accept(scene.settings_entry)
 	var settings: Array = scene.settings_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
 	var club: Array = scene.club_settings_list.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
-	_check(settings == ["Throw Settings", "Graphics", "Manage Data", "About", "Back"] and settings == club and not scene.menu_list.visible and scene.options.has_focus(),
+	_check(settings == ["Throw Settings", "Larger Text", "Graphics", "Manage Data", "About", "Back"] and settings == club and not scene.menu_list.visible and scene.options.has_focus(),
 		"Play notes: Game Settings holds the Clubhouse's very entries (%s)" % str(settings))
 	await _capture_both("puzzle_menu_settings")
 	await _focus_accept(scene.data_entry)

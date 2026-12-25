@@ -15,6 +15,9 @@ var art: TextureRect # the card's illustration (UI-1: inside the full-size card)
 var card_view: CardView
 var title: Label
 var detail: RulesText # UI-57
+var hint: Label
+var _box: BoxContainer
+var _words: VBoxContainer
 var close_button: Button
 ## The whole card tilts as one unit (owner, 2026-11-19): it renders into its own
 ## view, which a perspective shader turns toward the pointer.
@@ -49,9 +52,11 @@ func _ready() -> void:
 	_default_frame = style
 	panel.add_theme_stylebox_override("panel",style)
 	add_child(panel)
-	var box := VBoxContainer.new()
+	var box := BoxContainer.new()
+	box.vertical = true
 	box.add_theme_constant_override("separation",10)
 	panel.add_child(box)
+	_box = box
 	title = Label.new()
 	title.add_theme_font_size_override("font_size",28)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -87,7 +92,7 @@ func _ready() -> void:
 	detail.name = "InspectedRules"
 	detail.font_size = 20
 	box.add_child(detail)
-	var hint := Label.new()
+	hint = Label.new()
 	# A phone has no Escape key; Close is the button below.
 	hint.text = "Drag the card to tilt it" + ("" if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios") else " · Escape to close")
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -100,7 +105,33 @@ func _ready() -> void:
 	close_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close_button.pressed.connect(dismiss)
 	box.add_child(close_button)
+	# W21-4: with Larger Text the words stand in a column of their own, beside the card
+	# sideways and under it upright.
+	_words = VBoxContainer.new()
+	_words.add_theme_constant_override("separation", 12)
+	_words.alignment = BoxContainer.ALIGNMENT_CENTER
+	_words.hide()
+	box.add_child(_words)
+	_large_text_changed()
 	hide()
+
+func _large_text_changed() -> void:
+	var on := UiTheme.large
+	_words.visible = on
+	hint.visible = not on # the words it takes the room of matter more
+	title.add_theme_font_size_override("font_size", UiTheme.pick(28, 40))
+	detail.font_size = UiTheme.pick(20, 30)
+	close_button.custom_minimum_size = UiTheme.pick(Vector2(170, 52), Vector2(230, 64))
+	if on: close_button.add_theme_font_size_override("font_size", 30)
+	else: close_button.remove_theme_font_size_override("font_size")
+	for part in [title, detail, close_button]:
+		if part.get_parent() != (_words if on else _box): part.reparent(_words if on else _box, false)
+	if not on:
+		_box.vertical = true
+		_box.add_theme_constant_override("separation", 10)
+		_box.move_child(title, 0)
+		_box.move_child(detail, 2) # after the card, before the hint
+		_box.move_child(close_button, -1)
 
 ## PERF-4 (the owner's phone log, 2026-11-24): this fixture art is a 1983 x 793 sheet;
 ## building it for every card dealt decoded the sheet again each time (15-50 ms per
@@ -135,7 +166,7 @@ func inspect(card: Dictionary, origin: Control, reduce: bool) -> void:
 	if not downside.is_empty(): rules += "\nTradeoff: " + downside
 	# Full rules live here; the card face carries only the short rule.
 	detail.text = "%s · %s\n%s" % [card.kind.capitalize(),card.get("rarity","common").capitalize(),rules]
-	detail.custom_minimum_size.x = 420
+	detail.custom_minimum_size.x = UiTheme.pick(420, 470)
 	show()
 	# The card's own finish (a card without its own art keeps the plain one).
 	art.texture = _item_texture if _item_texture else illustration(int(card.get("art_index", 0)))
@@ -171,6 +202,9 @@ func dismiss() -> void:
 
 func _process(_delta: float) -> void:
 	if not visible: return
+	if UiTheme.large:
+		_box.vertical = size.y >= size.x
+		_box.add_theme_constant_override("separation", 12 if _box.vertical else 26)
 	_fit_card(Vector2(210, 300) if size.x > size.y else Vector2(240, 344))
 	panel.size = panel.get_combined_minimum_size()
 	panel.position = (size-panel.size)/2

@@ -137,7 +137,7 @@ func _others() -> void:
 func _centred(view, label: String) -> void:
 	var map = view.map
 	var r: Rect2 = map.lane_rect()
-	var left: float = r.position.x - map.GUTTER_PX - map.TICKS_PX
+	var left: float = r.position.x - map.GUTTER_PX - map.ticks_px()
 	var right: float = map.size.x - (left + map.content_width(r.size.x))
 	_check(left > 8.0 and absf(left - right) <= 1.5, "%s: the lane drawing is centred (margins %.0f and %.0f)" % [label, left, right])
 	# The capitals rule: every line of every label on the map starts with a capital.

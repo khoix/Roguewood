@@ -2714,3 +2714,15 @@ provenance applies. `--check` names any that is missing or left over.
 |---|---|
 | `tools/author_goal_art.py` | `198c39e7cc4c7be257ca4dd404794524326ef4282f0b7a00b1e7d96adeb4f3b4` |
 | `assets/clubhouse/goals/*.png`, joined in name order | `6fc525f5b78b1bde073561de4892e1b751508c7ba6ffb45d04baf2d93d134c85` |
+
+## TEXT-2, the Larger Text setting's letters (Claude, 2026-12-25)
+
+`assets/ui/fonts/PixelifySansClear.ttf` is `PixelifySans.ttf` with a redrawn B and 7
+(`docs/art/ui/patch_letters.py`), used only while Larger Text is on. The two outlines are
+original for Roguewood, on the font's own pixel grid with the same widths, under the
+font's own licence (OFL 1.1).
+
+| Output | SHA-256 |
+|---|---|
+| `docs/art/ui/patch_letters.py` | `1912becfb85e2d3ee34132fbdb1bfb9cccd6b3ce9d401a071a33e6515c9b8078` |
+| `assets/ui/fonts/PixelifySansClear.ttf` | `c79b0a03cc222003d1f46321dc06fe83a21a092715a9c935124ff8c780c7198b` |

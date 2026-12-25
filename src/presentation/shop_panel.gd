@@ -52,7 +52,7 @@ var continue_button: Button
 var rack_label: Label
 var owned_list: Container # UI-12: the Sell tiles (HFlowContainer "Owned")
 var charm_box: VBoxContainer # UI-32: the Inventory's Charm section (heading, row, hint), first
-var charm_row: HBoxContainer # the Charms in scoring order, reordered by drag and drop
+var charm_row: Container # the Charms in scoring order, reordered by drag and drop
 var charm_hint: Label
 var items_heading: Label
 var ledger: PanelContainer # UI-32: the payout and rack, as a slip (summary and rack_label keep the text)
@@ -104,6 +104,7 @@ var preview_short: Label
 ## UI-79: the next match, styled (see _show_next); `preview_short` keeps the line as text.
 var next_box: PanelContainer
 var offer_sheet: PanelContainer
+var _offer_middle: BoxContainer # the card, and its words under it (W21-4: or beside it)
 var offer_card: CardView
 var offer_title: Label
 var offer_kind: Label
@@ -297,11 +298,7 @@ func _ready() -> void:
 	charm_heading.text = "Charms · Scored Left to Right"
 	charm_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	charm_heading.add_theme_color_override("font_color", UiTheme.BRASS)
-	charm_row = HBoxContainer.new()
-	charm_row.name = "CharmRow"
-	charm_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	charm_row.add_theme_constant_override("separation", 6)
-	charm_box.add_child(charm_row)
+	_build_charm_row()
 	charm_hint = _label(charm_box, "CharmHint", 16)
 	charm_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	charm_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -377,17 +374,26 @@ func _ready() -> void:
 	offer_price.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	offer_price.size_flags_stretch_ratio = 0.3
 	offer_price.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	_offer_middle = BoxContainer.new()
+	_offer_middle.vertical = true
+	_offer_middle.add_theme_constant_override("separation", 8)
+	offer_box.add_child(_offer_middle)
 	offer_card = CardView.new()
 	offer_card.name = "OfferCard"
 	offer_card.focus_mode = Control.FOCUS_NONE
 	offer_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	offer_card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	offer_box.add_child(offer_card)
-	offer_kind = _label(offer_box, "OfferKind", 18)
+	_offer_middle.add_child(offer_card)
+	var offer_words := VBoxContainer.new()
+	offer_words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	offer_words.alignment = BoxContainer.ALIGNMENT_CENTER
+	offer_words.add_theme_constant_override("separation", 8)
+	_offer_middle.add_child(offer_words)
+	offer_kind = _label(offer_words, "OfferKind", 18)
 	offer_kind.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	offer_kind.add_theme_color_override("font_color", UiTheme.BRASS)
-	offer_detail = _rules(offer_box, "OfferDetail", 22)
-	offer_reason = _label(offer_box, "OfferReason", 20)
+	offer_detail = _rules(offer_words, "OfferDetail", 22)
+	offer_reason = _label(offer_words, "OfferReason", 20)
 	offer_reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	offer_reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	offer_reason.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
@@ -507,7 +513,12 @@ func open_offer(index: int) -> void:
 	close_sell()
 	_offer_index = index
 	var screen := get_viewport_rect().size
-	var width := floorf(clampf(minf(screen.x - 160.0, (screen.y - 420.0) / CardView.ASPECT), 150.0, 300.0))
+	# W21-4: sideways, Larger Text has no height for the words under the card.
+	var beside: bool = UiTheme.large and screen.x > screen.y
+	_offer_middle.vertical = not beside
+	_offer_middle.add_theme_constant_override("separation", 20 if beside else 8)
+	var width := 210.0 if beside else floorf(clampf(minf(screen.x - 160.0, (screen.y - 420.0) / CardView.ASPECT), 150.0, 300.0))
+	var sheet_width := 780.0 if beside else 520.0
 	offer_card.custom_minimum_size = Vector2(width, floorf(width * CardView.ASPECT))
 	offer_card.set_item(String(offer.item_id), {}, String(offer.get("name", "")))
 	offer_card.show_face(true)
@@ -525,13 +536,13 @@ func open_offer(index: int) -> void:
 	(offer_back if buy_button.disabled else buy_button).grab_focus()
 	# Wrapped text has no height until it has a width: give the sheet its width,
 	# then fit its height once the labels have wrapped.
-	_fit_sheet(offer_sheet, Vector2(520.0, 10000.0))
+	_fit_sheet(offer_sheet, Vector2(sheet_width, 10000.0))
 	offer_sheet.modulate.a = 0.0
 	for i in 2:
 		await get_tree().process_frame
 		if not is_inside_tree() or not offer_sheet.visible or _offer_index != index: return
 		offer_sheet.size.y = 0.0
-		_fit_sheet(offer_sheet, Vector2(520.0, offer_sheet.get_combined_minimum_size().y))
+		_fit_sheet(offer_sheet, Vector2(sheet_width, offer_sheet.get_combined_minimum_size().y))
 	offer_sheet.modulate.a = 1.0
 
 func close_offer() -> void:
@@ -558,12 +569,26 @@ func _fit_sell() -> void:
 	var screen := get_viewport_rect().size
 	var columns := maxi(1, int((minf(560.0, screen.x - 32.0) - 48.0 + 8.0) / (_sell_tile_size().x + 8.0)))
 	var rows := ceili(owned_list.get_child_count() / float(columns))
-	var charms := (_charm_tile_size().y + 90.0) if charm_box.visible else 0.0
+	var charm_rows := ceili(charm_row.get_child_count() / 3.0) if UiTheme.large else 1
+	var charms := (_charm_tile_size().y * charm_rows + 90.0) if charm_box.visible else 0.0
 	var items := ((_sell_tile_size().y + 8.0) * rows + 36.0) if owned_list.get_child_count() > 0 else 0.0
 	_fit_sheet(sell_sheet, Vector2(560.0, charms + items + 190.0))
 
+## One row, or with Larger Text (W21-4) rows of three, whose tiles have room for the names.
+func _build_charm_row() -> void:
+	if charm_row != null:
+		charm_box.remove_child(charm_row)
+		charm_row.queue_free()
+	charm_row = HFlowContainer.new() if UiTheme.large else HBoxContainer.new()
+	charm_row.name = "CharmRow"
+	charm_row.set("alignment", BoxContainer.ALIGNMENT_CENTER) # the same value for both kinds
+	for gap in ["separation", "h_separation", "v_separation"]: charm_row.add_theme_constant_override(gap, 6)
+	charm_box.add_child(charm_row)
+	charm_box.move_child(charm_row, 1) # under the heading
+
 ## Five Charms fit one row on a phone.
 func _charm_tile_size() -> Vector2:
+	if UiTheme.large: return Vector2(144, 122)
 	var screen := get_viewport_rect().size
 	var width := floorf(clampf((minf(560.0, screen.x - 32.0) - 60.0 - 6.0 * 4.0) / 5.0, 64.0, 100.0))
 	return Vector2(width, floorf(width * 1.22))
@@ -579,6 +604,7 @@ func _word_fit(tile: Button, text: String, largest: int, smallest: int) -> int:
 
 func _sell_tile_size() -> Vector2:
 	var screen := get_viewport_rect().size
+	if UiTheme.large: return Vector2(142, 158) if screen.y >= 820.0 else Vector2(150, 136) # W21-4: whole words, and the price under them
 	return Vector2(112, 128) if screen.y >= 820.0 else Vector2(96, 108)
 
 ## The tapped item, large, with its place, modification and price; Sell confirms.
@@ -773,6 +799,13 @@ func _button(parent: Control, node_name: String, action: Callable, flags: int = 
 	parent.add_child(button)
 	return button
 
+## W21-4: upright with Larger Text, two columns of cards big enough to read; more than
+## three rows scroll above the pinned actions.
+func _large_offer_size(area: Vector2, count: int) -> Vector2:
+	var rows := ceili(count / 2.0)
+	var height := floorf(clampf((area.y - 32.0 - 68.0 - 150.0 - 8.0 * (rows - 1)) / maxf(rows, 1), 200.0, 231.0))
+	return Vector2(floorf(height / CardView.ASPECT), height)
+
 ## view: {title, summary, money, offers: [{text, state}], reroll_cost, can_reroll,
 ## rack, sellables: [{ref, label, item_id, mod, name, value,
 ## detail}] (Charms by their `charm:N` refs, in the Inventory's Charm row), payout and
@@ -804,7 +837,7 @@ func show_view(view: Dictionary) -> void:
 			_main.move_child(offers_grid, _main.get_node("TabRoom").get_index() + 1)
 		_shelf.visible = landscape
 		_scroll_home.call_deferred()
-	offers_grid.columns = view.get("columns", 3)
+	offers_grid.columns = 2 if UiTheme.large and not landscape else view.get("columns", 3) # W21-4
 	while offer_buttons.size() < view.offers.size():
 		_add_offer_button()
 	# Portrait keeps the cards compact so the actions and sales stay on screen;
@@ -821,6 +854,7 @@ func show_view(view: Dictionary) -> void:
 		var height := clampf(room / maxf(rows, 1), 150.0, 214.0)
 		var width := floorf(minf(minf(150.0, (area.x - 40.0 - 14.0 - 16.0) / 3.0), height / CardView.ASPECT))
 		card_size = Vector2(width, floorf(width * CardView.ASPECT))
+		if UiTheme.large: card_size = _large_offer_size(area, view.offers.size())
 	if landscape:
 		var rows := ceili(view.offers.size() / float(offers_grid.columns))
 		var room := (get_parent_area_size().y - offset_top + offset_bottom) - 40.0 - 8.0 * (rows - 1)
@@ -869,6 +903,7 @@ func show_view(view: Dictionary) -> void:
 	if lifted != null: _end_charm_drag() # a rebuild ends any lift
 	var focused_ref := ""
 	var focused := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	if (charm_row is HFlowContainer) != UiTheme.large: _build_charm_row()
 	for box in [owned_list, charm_row]:
 		for child in box.get_children():
 			if child == focused: focused_ref = String(child.get_meta("ref", ""))
@@ -902,8 +937,8 @@ func show_view(view: Dictionary) -> void:
 			var slot := int(ref.get_slice(":", 1))
 			# UI-94: whole words only; a long word shrinks the text rather than breaking.
 			tile.autowrap_mode = TextServer.AUTOWRAP_WORD
-			tile.add_theme_constant_override("icon_max_width", int(tile.custom_minimum_size.x * 0.52)) # room for two lines
-			tile.add_theme_font_size_override("font_size", _word_fit(tile, caption, 13, 9))
+			tile.add_theme_constant_override("icon_max_width", int(tile.custom_minimum_size.x * UiTheme.pick(0.52, 0.4))) # room for two lines
+			tile.add_theme_font_size_override("font_size", _word_fit(tile, caption, 13, 9) if not UiTheme.large else UiTheme.floor_px())
 			var number := Label.new() # the scoring position
 			number.name = "Slot"
 			number.text = str(slot)
@@ -1248,14 +1283,14 @@ func _follow(at: Vector2) -> void:
 		var ring := charm_row.get_child(i).get_node_or_null("Selected")
 		if ring != null: ring.visible = i + 1 == target and target != _lift_slot
 
-## The Charm slot under a point: the nearest tile across, within the row's height.
+## The Charm slot under a point: the nearest tile, within the row's height.
 func _slot_at(at: Vector2) -> int:
 	var row := charm_row.get_global_rect().grow(24.0)
 	if not row.has_point(at): return 0
 	var best := 0
 	var nearest := INF
 	for i in charm_row.get_child_count():
-		var away := absf(charm_row.get_child(i).get_global_rect().get_center().x - at.x)
+		var away: float = charm_row.get_child(i).get_global_rect().get_center().distance_to(at)
 		if away < nearest:
 			nearest = away
 			best = i + 1

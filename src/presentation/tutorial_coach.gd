@@ -167,7 +167,7 @@ func _build_steps() -> void:
 		# Owner (2026-11-18): one step that points at the item to buy; the rest of the
 		# shop stays readable under a light dim, and only that item takes a tap.
 		{"id": "shop", "title": "The Pro Shop", "text": "Between matches, buy balls, pins, Charms and more. Try it: Tap the %s." % _workshop_name(),
-			"enter": _shop_dealt, "done": func(): return lab.shop_panel.offer_sheet.visible or lab.shop_panel.choice_sheet.visible, "light": true, "below": true,
+			"enter": _shop_dealt, "scroll": _workshop_offer, "done": func(): return lab.shop_panel.offer_sheet.visible or lab.shop_panel.choice_sheet.visible, "light": true, "below": true,
 			"rect": func(): return _rect_of(_workshop_offer()), "gesture": "tap", "point": func(): return _rect_of(_workshop_offer()).get_center()},
 		{"id": "confirm_buy", "title": "Buy", "text": "Its full rule and price are here. Tap Buy.", "light": true,
 			"enter": func(): return lab.state == "shop" and lab.shop_panel.offer_sheet.visible,
@@ -177,16 +177,20 @@ func _build_steps() -> void:
 			"enter": func(): return lab.state == "shop" and lab.shop_panel.choice_sheet.visible,
 			"done": _workshop_sold, "rect": func(): return _rect_of(lab.shop_panel.choice_sheet), "gesture": "tap", "point": _pin_point},
 		{"id": "sell", "title": "Sell", "light": true, "text": "Short of money? Sell what you no longer need. Open Inventory.",
-			"enter": _shop_idle, "done": func(): return lab.shop_panel.sell_sheet.visible,
+			"enter": _shop_idle, "scroll": func(): return lab.shop_panel.sell_open, "done": func(): return lab.shop_panel.sell_sheet.visible,
 			"rect": func(): return _rect_of(lab.shop_panel.sell_open), "gesture": "tap", "point": func(): return _rect_of(lab.shop_panel.sell_open).get_center()},
 		{"id": "sell_sheet", "title": "Your Items", "text": "Tap an item to see what it sells for, then Sell or Back. Tap Done when you are finished.", "card": false,
 			"enter": func(): return lab.state == "shop" and lab.shop_panel.sell_sheet.visible, "done": func(): return not lab.shop_panel.sell_sheet.visible,
 			"rect": func(): return _rect_of(lab.shop_panel.sell_sheet), "gesture": "tap", "point": func(): return _rect_of(lab.shop_panel.sell_close).get_center()},
-		{"id": "rival", "title": "The Boss", "text": "Every Division ends with a boss. Their rule changes the game: The Surveyor allows no curve. Tap the badge any time to read it.",
+		{"id": "rival", "title": "The Boss", "text": "Every Division ends with a boss. Their rule changes the game: The Surveyor allows no curve. %s any time to read it." % ("Tap their panel by the score" if _panel_opens_rules() else "Tap the badge"),
 			"enter": _shop_idle, "rect": func(): return _rect_of(lab.hud.badge), "pause": true},
 		{"id": "ready", "title": "You're Ready!", "text": "That is a Roguewood run: Throw, score, shop, beat the boss. Win Divisions to climb the League.",
 			"enter": _shop_idle, "final": true, "pause": true},
 	]
+
+## W21-4: upright with Larger Text the bar has no badge; the rival's panel opens the rule.
+func _panel_opens_rules() -> bool:
+	return UiTheme.large and root.get_viewport_rect().size.y >= root.get_viewport_rect().size.x
 
 func _target() -> int:
 	return int(lab.division.target()) if lab != null and lab.division != null else 0
@@ -298,6 +302,7 @@ func current_id() -> String:
 
 func _show(s: Dictionary) -> void:
 	_shown = true
+	if s.has("scroll"): lab.shop_panel._scroll.ensure_control_visible(s.scroll.call()) # W21-4: Larger Text's shop scrolls
 	_time = 0.0
 	if s.has("on_enter"): s.on_enter.call()
 	# Only the main steps are numbered; the ones a throw may skip (a second roll, a

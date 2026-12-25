@@ -4,6 +4,7 @@ const Lane = preload("res://src/simulation/lane_spec.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Assets = preload("res://src/presentation/item_assets.gd")
 const FONT = preload("res://assets/ui/fonts/PixelifySans.ttf")
+const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const PANEL_IDS = ["pin.compass","charm.split_pattern","charm.long_game"]
 const PANEL_NAMES = ["Compass", "Split", "Long"]
 var lab: Control
@@ -69,25 +70,25 @@ func _process(delta: float) -> void:
  queue_redraw()
 func _draw() -> void:
  if lab.lane == null or lab.state not in ["aim","holding","rolling"] or lab.settings_panel.visible or not lab.motion.sound.enabled: return
- var anchor := Vector2(14,100 if lab.state == "rolling" else 184)
+ var anchor := Vector2(14,100 if lab.state == "rolling" else UiTheme.pick(184,228))
  var row := 0
  for i in PANEL_IDS.size():
   if not owns(PANEL_IDS[i]): continue
   var at := anchor+Vector2(0,row*30); row += 1
   var active: bool = compass_active if i == 0 else lane_key == ("lane_condition.two_tone" if i == 1 else "lane_condition.long_oil")
   var ink := Color("a5ded5") if active else Color("9a9cab")
-  draw_style_box(plate,Rect2(at,Vector2(220,28)))
+  draw_style_box(plate,Rect2(at,Vector2(UiTheme.pick(220,256),28)))
   if icons[i]: draw_texture_rect(icons[i],Rect2(at+Vector2(3,4),Vector2(20,20)),false,ink)
-  draw_string(FONT,at+Vector2(26,20),PANEL_NAMES[i]+": "+lane_name,HORIZONTAL_ALIGNMENT_LEFT,194,16,ink)
+  draw_string(FONT,at+Vector2(26,20),PANEL_NAMES[i]+": "+lane_name,HORIZONTAL_ALIGNMENT_LEFT,UiTheme.pick(194,230),UiTheme.drawn_px(16),ink)
  if owns("charm.dry_run") and (lab.state in ["aim","holding"] or side_age < 1.5):
   var a: Vector2 = lab.screen_point(Lane.world(-Lane.LANE_HALF_WIDTH,Lane.TWO_TONE_LEFT_END_F,.02))
   var b: Vector2 = lab.screen_point(Lane.world(0,Lane.TWO_TONE_LEFT_END_F,.02))
   var ink := Color("f4e6cd") if side_seen and side_left else Color("8b8293")
   draw_line(a+Vector2(0,5),b+Vector2(0,5),ink,3,true)
-  draw_string(FONT,a+Vector2(0,25),"Dry Run · "+(("LEFT" if side_left else "RIGHT")+" 34ft" if side_seen else "34ft"),HORIZONTAL_ALIGNMENT_LEFT,-1,13,ink)
+  draw_string(FONT,a+Vector2(0,25),"Dry Run · "+(("LEFT" if side_left else "RIGHT")+" 34ft" if side_seen else "34ft"),HORIZONTAL_ALIGNMENT_LEFT,-1,UiTheme.drawn_px(13),ink)
  if owns("charm.long_game") and lane_key == "lane_condition.long_oil":
   var at: Vector2 = lab.screen_point(Lane.world(-Lane.LANE_HALF_WIDTH,47,.02))
   var end: Vector2 = lab.screen_point(Lane.world(Lane.LANE_HALF_WIDTH,47,.02))
   draw_line(at,end,Color("637f90"),2,true)
-  draw_string(FONT,at+Vector2(0,-6),"47ft",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("a5ded5"))
+  draw_string(FONT,at+Vector2(0,-6),"47ft",HORIZONTAL_ALIGNMENT_LEFT,-1,UiTheme.drawn_px(12),Color("a5ded5"))
   draw_arc(end-Vector2(12,0),9,PI*.15,PI*1.5,12,Color("b99359"),2,true)
