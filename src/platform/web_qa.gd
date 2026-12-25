@@ -74,6 +74,9 @@ func snapshot() -> Dictionary:
 	if gfx != null:
 		out.graphics = {"resolution": gfx.level("resolution"), "textures": gfx.level("textures"), "log": gfx.log_entries.size(),
 			"lost": gfx.log_entries.any(func(e): return String(e.get("what", "")).contains("context lost"))}
+		# CRASH-1: what earlier sessions left, this one's place, and what a note costs (JW04).
+		out.crash = {"entries": gfx.crash.entries, "where": gfx.crash._game.get("where", ""), "text": gfx.crash.text(), "usec": gfx.crash.write_usec, "worst": gfx.crash.worst_usec,
+			"log": gfx.log_entries.back() if not gfx.log_entries.is_empty() else {}}
 	# UI-7: the title screen, while it is up (its start is the whole screen).
 	var title: Control = shell.title
 	out.title = {"visible": title != null and title.is_visible_in_tree(), "at": _point(to_window * title.get_global_rect().get_center()) if title != null else [0, 0]}

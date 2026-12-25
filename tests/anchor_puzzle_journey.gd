@@ -65,6 +65,8 @@ func _puzzle() -> void:
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "puzzle ready")
 	lab = scene.lab
 	lab.trial_log_path = ""
+	var place: String = root.get_node("Graphics").crash.place(scene)
+	_check(place.begins_with("Puzzle · Lms ") and place.ends_with(" · Frame 1 · Roll 1 · Aim"), "CRASH-1: the crash record names a puzzle (%s)" % place)
 
 ## W20-22 (owner, 2026-12-18): Play Puzzle opens the Puzzle Challenge menu, before
 ## the loading screen: the type, then the challenge. Keys only, as a keyboard player.

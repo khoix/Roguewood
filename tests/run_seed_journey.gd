@@ -122,6 +122,8 @@ func _crash_in_a_seed_run() -> void:
 	await _throw(LEAVE)
 	await _aim()
 	_check(lab.roll_index == 2, "between two rolls")
+	var place: String = root.get_node("Graphics").crash.place(scene)
+	_check(place == "Seed Run · Neon League · Division 1 · Match 1 · Frame 1 · Roll 2 · Aim", "CRASH-1: the crash record names a seed run (%s)" % place)
 	_check(_own_files() == own, "a seed run writes neither the player's own run nor the Career")
 	var file := FileAccess.open(scene.store.directory.path_join(KEPT), FileAccess.WRITE)
 	file.store_string(JSON.stringify({"own": own, "hand": lab.equipment.options(), "standing": lab.rack, "unlocked": lab.shop.unlocked, "open": lab.shop.open_leagues}))
