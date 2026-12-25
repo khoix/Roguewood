@@ -1,0 +1,47 @@
+{
+  "note": "W21-14 (Claude, 2026-12-25): the Nature League's celebrations and stings. Nature is not live yet; when its theme is bound (W21-15, E22-L07), these three keys are copied into assets/leagues/nature/manifest.json, which LeagueTheme reads.",
+  "celebrations": {
+    "strike": [
+      "res://assets/ui/alley_screen/nature/strike_blossom.tscn",
+      "res://assets/ui/alley_screen/nature/strike_high_summer.tscn",
+      "res://assets/ui/alley_screen/nature/strike_leaf_fall.tscn",
+      "res://assets/ui/alley_screen/nature/strike_snowfall.tscn",
+      "res://assets/ui/alley_screen/nature/strike_timber.tscn"
+    ],
+    "spare": [
+      "res://assets/ui/alley_screen/nature/spare_squirrel.tscn",
+      "res://assets/ui/alley_screen/nature/spare_toadstools.tscn",
+      "res://assets/ui/alley_screen/nature/spare_woodpecker.tscn",
+      "res://assets/ui/alley_screen/nature/spare_pond.tscn",
+      "res://assets/ui/alley_screen/nature/spare_vine.tscn"
+    ],
+    "boss_defeated": {
+      "rival.wren": [
+        "res://assets/ui/alley_screen/nature/boss_wren_flock.tscn",
+        "res://assets/ui/alley_screen/nature/boss_wren_shift.tscn"
+      ],
+      "rival.briar": [
+        "res://assets/ui/alley_screen/nature/boss_briar_overgrown.tscn",
+        "res://assets/ui/alley_screen/nature/boss_briar_shears.tscn"
+      ],
+      "rival.queenie": [
+        "res://assets/ui/alley_screen/nature/boss_queenie_honey.tscn",
+        "res://assets/ui/alley_screen/nature/boss_queenie_hive.tscn"
+      ],
+      "rival.burl": [
+        "res://assets/ui/alley_screen/nature/boss_burl_asleep.tscn",
+        "res://assets/ui/alley_screen/nature/boss_burl_alarm.tscn"
+      ],
+      "rival.briar_champion": [
+        "res://assets/ui/alley_screen/nature/boss_briar_champion_crown.tscn",
+        "res://assets/ui/alley_screen/nature/boss_briar_champion_oak.tscn"
+      ]
+    }
+  },
+  "celebration_sounds": {
+    "strike": "res://assets/ui/alley_screen/nature/strike.wav",
+    "spare": "res://assets/ui/alley_screen/nature/spare.wav",
+    "boss_defeated": "res://assets/ui/alley_screen/nature/boss_defeated.wav"
+  },
+  "celebrations_complete": true
+}

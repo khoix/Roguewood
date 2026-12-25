@@ -681,6 +681,8 @@ suites:
     run: |
       python3 tools/qa.py e2e --journey JUIA9FO
       xvfb-run -a python3 tools/qa.py e2e --journey JUIA9FO --rendered
+      python3 tools/qa.py e2e --journey JUIA9NA
+      xvfb-run -a python3 tools/qa.py e2e --journey JUIA9NA --rendered
   - name: House celebration sound routing (UI-A9-H)
     shard: art
     run: |
