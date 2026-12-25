@@ -81,8 +81,10 @@ const SETS := {
 	"foundry_c46": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/foundry_c46_league.json", "unlocks": "res://content/fixtures/foundry_c46_unlocks.json"},
 	# J03C47 only (E18-C47): Foundry's nine mastery items, on House Oil.
 	"foundry_c47": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/foundry_c47_league.json", "unlocks": "res://content/fixtures/foundry_c47_unlocks.json"},
-	# J03C49 only (E18-C49): the Nature rules and lanes on three short Divisions.
+	# J03C49 and J03C50 (E18-C49): the Nature rules and lanes on three short Divisions.
 	"nature_c49": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/nature_c49_league.json", "unlocks": "res://content/fixtures/nature_c49_unlocks.json"},
+	# J03C51 only (E18-C51): Nature's six earned items, in its kit and Charms.
+	"nature_c51": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/nature_c51_league.json", "unlocks": "res://content/fixtures/nature_c51_unlocks.json"},
 }
 ## KIT-1 (W18-7): the live Leagues whose kits can carry into one another, in board order.
 const LEAGUES := ["house", "neon", "salvage", "royal", "spectral", "foundry"]
@@ -114,7 +116,8 @@ static func find_kit(kit_id: String, set_id: String) -> Dictionary:
 ## entry when it bound the League, E22-L04 Royal's (its 27 items, E18-C30 to E18-C33),
 ## E22-L05 Spectral's (its 30, E18-C36 to E18-C40) and E22-L06 Foundry's (its 36,
 ## E18-C44 to E18-C47); a later League lists its items here until it is live.
-const PENDING := {}
+## Nature's (E18-C51 on) wait for W21-15.
+const PENDING := {"league.nature": ["ball.hive", "ball.heartwood", "pin.goose", "pin.mushroom", "charm.winter_store", "charm.wildwood"]}
 
 ## The catalogue without the items of Leagues not yet live, unless `league_id` is one.
 static func without_pending(catalogue: Dictionary, league_id: String) -> Dictionary:

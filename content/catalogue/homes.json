@@ -282,6 +282,12 @@
     "boss_rule.hibernation": "nature",
     "lane_condition.thorns": "nature",
     "lane_condition.wind": "nature",
-    "lane_condition.moss": "nature"
+    "lane_condition.moss": "nature",
+    "ball.hive": "nature",
+    "ball.heartwood": "nature",
+    "pin.goose": "nature",
+    "pin.mushroom": "nature",
+    "charm.winter_store": "nature",
+    "charm.wildwood": "nature"
   }
 }

@@ -33,6 +33,10 @@ static func run() -> Array[String]:
 		"pin.detonator": ["pin", "Ball's own hits", "Pins it topples"], "pin.boiler": ["value", "Stores +40 Value", "Per frame standing"],
 		"charm.molten_core": ["mult", "×2 Mult", "Heavy-ball strike"], "ball.splitter": ["ball", "Splits in two", "At 15 ft"],
 		"pin.crucible": ["value", "+15 Value", "Per pin blasted"],
+		# E18-C51 (W21-10): Nature's earned items, each by its signature effect.
+		"ball.hive": ["ball", "Honeys the leave", "+25 Value each"], "ball.heartwood": ["mult", "Up to ×2 Mult", "+0.1 per year"],
+		"pin.goose": ["value", "+5 Value × spot", "Moves every frame"], "pin.mushroom": ["value", "+5, then +20", "Grows back once"],
+		"charm.winter_store": ["charm", "A fifth of Autumn", "Banked in Winter"], "charm.wildwood": ["mult", "×2 Mult", "Spare · Pin regrows"],
 	}
 	for id in cases:
 		var got := CardView.summary(ItemAssets._items[id], names)

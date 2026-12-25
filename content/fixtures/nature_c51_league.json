@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "id": "league.nature_c51",
+  "name": "Nature League (E18-C51 fixture)",
+  "batch": "E18-C51",
+  "note": "Test fixture for J03C51 only (--content=nature_c51): Nature's six earned items in the real game. The kit racks a Goose Pin at 1 and Mushroom Pins at 6 and 10 among seven Wood Pins, and deals the Hive Ball and the Heartwood Ball beside a Hook Ball; one Division, whose opener and feature are on House Oil and whose boss is Wren (Migration) on the Wind. The rival is nature.json's, without a Career reward. Not a League players see; the real Nature League goes live with W21-15.",
+  "kit": {
+    "id": "kit.house",
+    "name": "House Kit",
+    "pins": [
+      "pin.goose",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.mushroom",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.mushroom"
+    ],
+    "deck": [
+      "ball.hive",
+      "ball.heartwood",
+      "ball.hook"
+    ],
+    "money": 6
+  },
+  "divisions": [
+    {
+      "schema_version": 1,
+      "division": 1,
+      "name": "Nature earned fixture · Division 1",
+      "frames_per_match": 3,
+      "matches": [
+        {
+          "id": "match.c51_d1_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 60
+        },
+        {
+          "id": "match.c51_d1_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 80
+        },
+        {
+          "id": "match.c51_d1_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 1800,
+          "rival": "rival.wren",
+          "lane_condition": "lane_condition.wind"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.wren",
+          "name": "Wren",
+          "initials": "WR",
+          "rule": "boss_rule.migration",
+          "intro": "Wren watches the birds and knows when they leave. Under Migration every pin moves one spot along after each frame, and spot 10 wraps around to spot 1: The rack you built for frame 1 is not the one you meet in frame 2. Bring pins that pay on any spot, and Charms that don't mind where they stand.",
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          },
+          "reactions": {
+            "entrance": "Hush. They're about to fly.",
+            "confident": "Your best pin just flew south.",
+            "impressed": "Oh! I'm writing that one down.",
+            "threatened": "You're scaring off the whole flock.",
+            "defeated": "First one I've seen in years. Yours.",
+            "victorious": "They always leave. So did your lead."
+          }
+        }
+      ]
+    }
+  ]
+}

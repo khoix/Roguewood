@@ -32,7 +32,7 @@ extends RefCounted
 ##     Value for each pin the ball knocks down itself.
 ##   tactical.blowdown (Blowdown): in a match with Pressure Gauge, $2 paid when played:
 ##     Pressure Gauge is lifted for the rest of the frame (active_rules). Once a frame.
-## W21-9 (E18-C50, Nature; their cards and pickers come with W21-13):
+## W21-9 (E18-C50, Nature; their cards and pickers come with W21-12):
 ##   replant (Replant): before roll 2, a pin roll 1 knocked down stands up again on its own
 ##     spot, as a regrown pin (Regrowth.replant).
 ##   turn_season (Leap Year): the season moves on by one for the rest of the run

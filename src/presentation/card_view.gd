@@ -366,6 +366,10 @@ const SHORT := {
 	"pin_mod.lead_weight": {"detail": "Mass ×1.3"}, "pin_mod.hairline_crack": {"detail": "Cracks 1 in 3"},
 	"pin_mod.heat_sink": {"detail": "Felled by a blast"}, "charm.blast_radius": {"detail": "Per pin blasted"},
 	"charm.dead_weight": {"detail": "Per heavy pin"}, "charm.clean_hit": {"detail": "Ball's own hits only"},
+	# W21-10 (E18-C51, DC-NA1): Nature's earned items.
+	"ball.hive": {"hint": "Honeys the leave", "detail": "+25 Value each"}, "ball.heartwood": {"hint": "Up to ×2 Mult", "detail": "+0.1 per year"},
+	"pin.goose": {"hint": "+5 Value × spot", "detail": "Moves every frame"}, "pin.mushroom": {"hint": "+5, then +20", "detail": "Grows back once"},
+	"charm.winter_store": {"hint": "A fifth of Autumn", "detail": "Banked in Winter"}, "charm.wildwood": {"hint": "×2 Mult", "detail": "Spare · Pin regrows"},
 }
 
 ## The short rule for a card face: an icon (value, mult, money or the category),

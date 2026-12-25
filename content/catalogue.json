@@ -14996,6 +14996,349 @@
         "unlock_assigned": true,
         "integrated": false
       }
+    },
+    {
+      "id": "ball.hive",
+      "name": "Hive Ball",
+      "category": "ball",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 9,
+      "resale_price": 4,
+      "effects": [],
+      "limits": {
+        "max_owned": 2,
+        "charges": 0,
+        "exhaustion": "cycle"
+      },
+      "downside": "Slow to turn: It hooks 0.7 as much, and the pins it honeys fall only to a square hit, so the spare is harder.",
+      "synergy_tags": [
+        "honey",
+        "spare",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "honeys": 25,
+      "physics": {
+        "spin_response": 0.7
+      }
+    },
+    {
+      "id": "ball.heartwood",
+      "name": "Heartwood Ball",
+      "category": "ball",
+      "rarity": "epic",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 11,
+      "resale_price": 5,
+      "effects": [
+        {
+          "op": "multiply_mult",
+          "amount": 1,
+          "trigger": "ball",
+          "scope": "frame",
+          "per": "years",
+          "per_step": 0.1,
+          "per_max": 10
+        }
+      ],
+      "limits": {
+        "max_owned": 2,
+        "charges": 0,
+        "exhaustion": "cycle"
+      },
+      "downside": "Slow to grow: It adds nothing in its first year, and needs ten years, twenty matches, to reach ×2 Mult.",
+      "synergy_tags": [
+        "season",
+        "growth",
+        "mult",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "pin.goose",
+      "name": "Goose Pin",
+      "category": "pin",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 8,
+      "resale_price": 4,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 5,
+          "trigger": "fallen",
+          "scope": "frame",
+          "per": "spot"
+        }
+      ],
+      "limits": {
+        "max_owned": 2,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Never settles: It moves one spot after every frame and pushes the pin there back one, and near the front it is worth less than Wood.",
+      "synergy_tags": [
+        "positional",
+        "rack",
+        "value",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "wanders": true
+    },
+    {
+      "id": "pin.mushroom",
+      "name": "Mushroom Pin",
+      "category": "pin",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 8,
+      "resale_price": 4,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 5,
+          "trigger": "fallen",
+          "scope": "frame",
+          "condition": {
+            "regrown": false
+          }
+        },
+        {
+          "op": "add_value",
+          "amount": 20,
+          "trigger": "fallen",
+          "scope": "frame",
+          "condition": {
+            "regrown": true
+          }
+        }
+      ],
+      "limits": {
+        "max_owned": 4,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "A harder spare: It stands up again before the second roll, and its first fall pays less than Wood.",
+      "synergy_tags": [
+        "regrowth",
+        "spare",
+        "value",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "regrows": true
+    },
+    {
+      "id": "charm.winter_store",
+      "name": "Winter Store",
+      "category": "charm",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 9,
+      "resale_price": 4,
+      "effects": [
+        {
+          "op": "bank_share",
+          "amount": 20,
+          "trigger": "charm",
+          "scope": "frame",
+          "condition": {
+            "season": [
+              "winter"
+            ]
+          }
+        }
+      ],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Pays only in Winter: A match won in one frame may skip its Winter, and an Autumn frame after it replaces the store.",
+      "synergy_tags": [
+        "season",
+        "bank",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "charm.wildwood",
+      "name": "Wildwood",
+      "category": "charm",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 10,
+      "resale_price": 5,
+      "effects": [
+        {
+          "op": "multiply_mult",
+          "amount": 2,
+          "trigger": "charm",
+          "scope": "frame",
+          "condition": {
+            "category": [
+              "spare"
+            ],
+            "regrown": true
+          }
+        }
+      ],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Every spare is harder: One fallen pin always stands up again before the second roll, and only a spare pays.",
+      "synergy_tags": [
+        "regrowth",
+        "spare",
+        "mult",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "regrows": true
     }
   ]
 }

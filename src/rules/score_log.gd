@@ -506,7 +506,7 @@ static func condition_text(condition: Dictionary, facts: Dictionary = {}, names:
 			"heavy_pin": parts.append("heavier than Wood" if v else "not heavier than Wood")
 			"gutter": parts.append("dropped into a gutter" if v else "stayed on the lane")
 			"honeyed": parts.append("honeyed" if v else "no honey") # W21-2
-			"regrown": parts.append("grew back" if v else "before growing back")
+			"regrown": parts.append("grew back" if v else "first fall")
 			# E18-C50: seasons, counted falls, luck and growth.
 			"season": parts.append("in " + " or ".join(v.map(func(k): return Seasons.name_of(k))))
 			"growth_min": parts.append("once grown to %d" % int(v))
