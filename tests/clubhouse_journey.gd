@@ -145,8 +145,8 @@ func _ui12_menu() -> void:
 	_check(scene.ui_sounds.played == taps + 1 and scene.ui_sounds.last_kind == "select", "a tab tap makes the select sound")
 
 ## PERF-1 (owner, 2026-11-21): Graphics, from the Clubhouse menu: Resolution and
-## Texture Detail (Low, Normal, High; Normal by default) and the Performance log, all
-## saved on the device. Low texture detail draws large art from a smaller copy (only
+## Texture Detail (Low, Normal, High; Normal by default), then the Performance log and
+## the crash record from About (ABOUT-2), all saved on the device. Low texture detail draws large art from a smaller copy (only
 ## a rendered run draws, so the art is checked there); Normal puts the art back.
 func _perf1_graphics() -> void:
 	var gfx: Node = root.get_node("Graphics")
@@ -211,6 +211,21 @@ func _perf1_graphics() -> void:
 	if DisplayServer.get_name() != "headless" and art != null:
 		_check(art.texture.resource_path == source_path, "PERF-1: Normal puts the art back (%s)" % art.texture.resource_path)
 	_check(root.msaa_3d == Viewport.MSAA_DISABLED, "PERF-1: Normal resolution draws the lane as before")
+	_check(gfx.page.find_children("*", "CheckButton", true, false).is_empty() and not gfx.page.is_ancestor_of(gfx.log_label) and not gfx.page.is_ancestor_of(gfx.crash_list),
+		"ABOUT-2: Graphics holds neither the Performance Log nor the Crash Record")
+	await _capture("graphics")
+	await _action("ui_cancel")
+	_check(not gfx.is_open() and scene.club_menu.visible and scene.club_settings_list.get_node("ClubGraphics").has_focus(), "PERF-1: Escape on Graphics goes back to Game Settings")
+	# ABOUT-2 (owner, 2026-12-25): "move the crash record and the performance log from
+	# under Graphics to two separate buttons under About."
+	var about: Control = scene.club_about
+	await _tap(scene.club_settings_list.get_node("ClubAbout"))
+	for i in 2: await process_frame
+	await _tap(about.log_entry)
+	await process_frame
+	_check(gfx.is_open() and gfx.page == gfx.pages.log and not scene.club_menu.visible and gfx.log_toggle.has_focus() and gfx.hud_toggle.disabled and gfx.readout == null and not gfx.crash_list.is_visible_in_tree(),
+		"ABOUT-2: About's Performance Log opens its own page")
+	await _capture("performance_log_off")
 	# The Performance log: a long frame is recorded with where the game was.
 	await _tap(gfx.log_toggle)
 	_check(gfx.settings.perf_log and gfx.readout.visible, "PERF-1: the Performance log turns on, with its corner readout")
@@ -219,6 +234,11 @@ func _perf1_graphics() -> void:
 	var screen: Vector2 = gfx.readout.get_viewport_rect().size
 	_check(corner.end.x <= screen.x - 20.0 and corner.end.x >= screen.x - 40.0 and corner.end.y <= screen.y - 20.0 and corner.end.y >= screen.y - 40.0 and corner.size.y > 0.0,
 		"PERF-2c: the readout sits in the bottom-right corner, kept in from the rounded corner (%s in %s)" % [str(corner), str(screen)])
+	# Owner, 2026-12-25: "under Performance Log, provide an option for hiding the FPS HUD."
+	await _tap(gfx.hud_toggle)
+	var kept = JSON.parse_string(FileAccess.get_file_as_string(gfx.save_dir.path_join("graphics.json")))
+	_check(gfx.settings.perf_log and not gfx.readout.visible and kept is Dictionary and kept.perf_hud == false and kept.perf_log == true, "ABOUT-2: Show FPS HUD off hides the readout, saved, with the log still on (%s)" % str(kept))
+	await _capture_wide("performance_log_no_hud")
 	await process_frame
 	OS.delay_msec(int(gfx.LONG_FRAME_MS) + 60)
 	await process_frame
@@ -258,18 +278,40 @@ func _perf1_graphics() -> void:
 	await process_frame
 	await process_frame
 	_check(gfx.long_frames == before, "PERF-3: a gap while the app was away is not logged")
+	await _tap(gfx.hud_toggle)
+	_check(gfx.readout.visible and gfx.settings.perf_hud, "ABOUT-2: and on shows it again")
+	await _capture_wide("performance_log")
+	# A later session with the log on starts with the HUD up, and with it hidden, without.
+	for hud in [true, false]:
+		gfx.settings.perf_hud = hud
+		gfx._save()
+		var later: Node = load("res://src/platform/graphics.gd").new()
+		later.save_dir = gfx.save_dir
+		later._load()
+		later._show_readout()
+		_check(later.settings.perf_log and (later.readout != null and later.readout.visible) == hud, "ABOUT-2: the next start keeps the HUD %s" % ("shown" if hud else "hidden"))
+		later.free()
+	gfx.set_value("perf_hud", true)
 	await _tap(gfx.copy_button)
 	_check(gfx.copy_button.text == "Copied", "PERF-1: Copy Log copies the log")
 	await _tap(gfx.find_child("GraphicsClearLog", true, false))
 	await _tap(gfx.log_toggle)
 	_check(not gfx.settings.perf_log and not gfx.readout.visible and gfx.log_entries.is_empty(), "PERF-1: Clear empties the log; it turns off")
+	await _tap(gfx.pages.log.find_child("PerformanceLogBack", true, false))
+	_check(not gfx.is_open() and scene.club_menu.visible and about.visible and about.log_entry.has_focus(), "ABOUT-2: Back on the Performance Log returns to About")
+	await _tap(about.crash_entry)
+	await process_frame
+	_check(gfx.is_open() and gfx.page == gfx.pages.crash and not scene.club_menu.visible and gfx.crash_list.copy_button.has_focus() and not gfx.log_toggle.is_visible_in_tree(),
+		"ABOUT-2: About's Crash Record opens its own page")
+	await _capture("crash_record_empty")
 	await _crash_record(gfx)
 	await _action("ui_cancel")
-	_check(not gfx.is_open() and scene.club_menu.visible and scene.club_settings_list.get_node("ClubGraphics").has_focus(), "PERF-1: Escape on Graphics goes back to Game Settings")
+	_check(not gfx.is_open() and scene.club_menu.visible and about.visible and about.crash_entry.has_focus(), "ABOUT-2: Escape on the Crash Record returns to About")
+	await _tap(about.back)
 	await _tap(scene.club_settings_list.get_node("GameSettingsBack"))
 	await _tap(scene.club_menu_list.get_node("CloseClubMenu"))
 
-## CRASH-1 (W21-1): the crash record, on with the log off, on the Graphics page.
+## CRASH-1 (W21-1): the crash record, on with the log off, on its page from About.
 func _crash_record(gfx: Node) -> void:
 	var record: Node = gfx.crash
 	_check(record._game.where == "Clubhouse · Lanes" and record.entries.is_empty() and gfx.crash_list.count.text == "No Crashes" and gfx.crash_list.clear_button.disabled,
@@ -289,17 +331,21 @@ func _crash_record(gfx: Node) -> void:
 	var slips: Array = gfx.crash_list.slips.get_children()
 	_check(gfx.crash_list.count.text == "3 Crashes" and slips.size() == 3 and gfx.crash_list.more.visible and _shown_text(slips[0]).contains("Seed Run · Neon League"),
 		"CRASH-1: the newest three are shown, the background one is not counted (%s, %d)" % [gfx.crash_list.count.text, slips.size()])
-	await _capture("crash_record")
-	var size := root.size
-	root.size = Vector2i(1280, 720)
-	for i in 4: await process_frame
-	await _capture("crash_record_wide")
-	root.size = size
-	for i in 4: await process_frame
+	await _capture_wide("crash_record")
 	await _tap(gfx.crash_list.copy_button)
 	_check(gfx.crash_list.copy_button.text == "Copied", "CRASH-1: Copy Record copies it")
 	await _tap(gfx.crash_list.clear_button)
 	_check(record.entries.is_empty() and gfx.crash_list.slips.get_child_count() == 0 and gfx.crash_list.count.text == "No Crashes", "CRASH-1: Clear empties the record")
+
+## A capture upright, then sideways.
+func _capture_wide(label: String) -> void:
+	await _capture(label)
+	var size := root.size
+	root.size = Vector2i(1280, 720)
+	for i in 4: await process_frame
+	await _capture(label + "_wide")
+	root.size = size
+	for i in 4: await process_frame
 
 func _shown_text(node: Node) -> String:
 	return " ".join(node.find_children("*", "Label", true, false).map(func(l): return l.text))

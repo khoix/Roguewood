@@ -10,8 +10,9 @@ extends Node
 ##   its long side; Normal draws the art as shipped (as before); High draws large art
 ##   with smoothed mipmaps, so it stays clean when shown small.
 ## - Performance log: records every frame that takes longer than 150 ms (where the
-##   game was, GPU memory) and a lost WebGL context, with a corner readout; the log can
-##   be copied from the page to send.
+##   game was, GPU memory) and a lost WebGL context, with a corner readout (the FPS HUD,
+##   which its own switch hides); the log can
+##   be copied from its page to send.
 ## At the defaults nothing here runs: no sweep, no readout, nothing changed.
 ## PERF-2 (the owner's phone log, 2026-11-21: GPU memory climbed from 136 to 385 MB at
 ## Low before the page reloaded): copies are kept only while something draws them,
@@ -22,7 +23,7 @@ const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const CrashRecord = preload("res://src/platform/crash_record.gd")
 const CrashList = preload("res://src/presentation/crash_list.gd")
 const LEVELS := ["low", "normal", "high"]
-const DEFAULTS := {"resolution": "normal", "textures": "normal", "perf_log": false}
+const DEFAULTS := {"resolution": "normal", "textures": "normal", "perf_log": false, "perf_hud": true}
 const LOW_DENSITY := 2.0
 const TEXTURE_CAP := 512
 const LONG_FRAME_MS := 150.0
@@ -46,14 +47,15 @@ var long_frames := 0
 var swapped := 0 # textures drawn from a Low or High copy
 var crash: Node # CRASH-1: the record that is always on, whether or not the log is
 var crash_list: Control
-var page: CanvasLayer
+var page: CanvasLayer # the page that is open, or was last: one of `pages`
+var pages := {} # ABOUT-2: "graphics", and About's "crash" and "log"
 var readout: Label
 var resolution_choice: OptionButton
 var texture_choice: OptionButton
 var log_toggle: CheckButton
+var hud_toggle: CheckButton
 var log_label: Label
 var copy_button: Button
-var back_button: Button
 var _on_back: Callable
 var _copies := {} # source path (or runtime texture id) -> weak reference to its copy
 var _recent: Array = [] # PERF-2: copies kept briefly after use, oldest first
@@ -86,6 +88,7 @@ func _ready() -> void:
 	crash.settings = settings
 	add_child(crash)
 	_apply_resolution()
+	_show_readout()
 	_read_context_loss()
 	# PERF-3: marks at the start and end of every frame's _process calls, for each
 	# long frame's script time (the engine's own monitor is a periodic sample).
@@ -202,7 +205,8 @@ func set_value(key: String, value) -> void:
 		"textures": _restart_sweep()
 		"perf_log":
 			_last_usec = 0
-			if readout != null: readout.visible = value
+			_show_readout()
+		"perf_hud": _show_readout()
 	_refresh_page()
 
 func level(key: String) -> String:
@@ -292,7 +296,7 @@ func _sweep(delta: float) -> void:
 	sweep_worst_usec = maxi(sweep_worst_usec, sweep_usec)
 
 func _treat_node(node: Node) -> void:
-	if node == page or (page != null and page.is_ancestor_of(node)): return
+	if pages.values().any(func(sheet): return node == sheet or sheet.is_ancestor_of(node)): return
 	for prop in _texture_props(node):
 		var current = node.get(prop)
 		if not (current is Texture2D): continue
@@ -514,7 +518,7 @@ func _process(delta: float) -> void:
 	_away = false
 	_last_usec = now
 	_added = 0
-	if readout != null and Engine.get_process_frames() % 15 == 0:
+	if readout != null and readout.visible and Engine.get_process_frames() % 15 == 0:
 		readout.text = "%d fps · %d Long · %.0f MB" % [Engine.get_frames_per_second(), long_frames, _vram()]
 	if _log_dirty and Time.get_ticks_msec() / 1000.0 - _log_saved_at >= 2.0: _save_log()
 
@@ -620,13 +624,16 @@ func clear_log() -> void:
 func is_open() -> bool:
 	return page != null and page.visible
 
-## Opens the Graphics page over everything; `on_back` runs when Back closes it.
-func open(on_back: Callable = Callable()) -> void:
+## Opens a page over everything: Graphics, or the Crash Record ("crash") or Performance
+## Log ("log") from About (ABOUT-2); `on_back` runs when Back closes it.
+func open(on_back: Callable = Callable(), which: String = "graphics") -> void:
 	_on_back = on_back
-	if page == null: _build_page()
+	if pages.is_empty(): _build_pages()
+	page = pages[which]
 	_refresh_page()
 	page.show()
-	resolution_choice.grab_focus()
+	({"graphics": resolution_choice, "crash": crash_list.copy_button, "log": log_toggle}[which] as Control).grab_focus()
+	page.get_meta("scroll").scroll_vertical = 0 # a page opens at its top, wherever its first button is
 
 func go_back() -> void:
 	if not is_open(): return
@@ -638,46 +645,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		go_back()
 
-func _build_page() -> void:
-	page = CanvasLayer.new()
-	page.name = "GraphicsPage"
-	page.layer = 90
-	page.hide()
-	add_child(page)
-	var root := Control.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.theme = UiTheme.build()
-	page.add_child(root)
-	var dim := ColorRect.new()
-	dim.name = "GraphicsDim"
-	dim.color = UiTheme.SCRIM # UI-35: one scrim behind every overlay
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.gui_input.connect(func(event):
-		if (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed: go_back.call_deferred())
-	root.add_child(dim)
-	var panel := PanelContainer.new()
-	panel.name = "GraphicsPanel"
-	panel.add_theme_stylebox_override("panel", UiTheme.frame("menu", 20.0, 18.0))
-	root.add_child(panel)
-	var place := func():
-		var view: Vector2 = root.size
-		var width := minf(view.x - 24.0, 640.0)
-		panel.position = Vector2((view.x - width) * 0.5, 88.0)
-		panel.size = Vector2(width, view.y - 100.0)
-	root.resized.connect(place)
-	place.call_deferred()
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
-	panel.add_child(scroll)
-	var box := VBoxContainer.new()
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override("separation", 12)
-	scroll.add_child(box)
-	var title := Label.new()
-	title.text = "Graphics"
-	title.add_theme_font_size_override("font_size", 30)
-	box.add_child(title)
+func _build_pages() -> void:
+	var box := _sheet("graphics", "Graphics")
 	resolution_choice = _choice(box, "Resolution", "GraphicsResolution", "resolution", {
 		"low": "Low: At most 2× the screen's pixel density. Lighter on a phone's GPU.",
 		"normal": "Normal: The screen's own pixel density.",
@@ -686,21 +655,30 @@ func _build_page() -> void:
 		"low": "Low: Large art drawn from a smaller copy (512 px). Uses much less GPU memory.",
 		"normal": "Normal: The art as made.",
 		"high": "High: Large art smoothed when shown small (mipmaps). Uses more GPU memory."})
+	_back(box, "GraphicsBack")
+	# ABOUT-2 (owner, 2026-12-25): "move the crash record and the performance log from
+	# under Graphics to two separate buttons under About."
+	box = _sheet("crash", "Crash Record", false) # its count sits beside the heading
 	crash_list = CrashList.new()
 	crash_list.record = crash
 	box.add_child(crash_list)
+	_back(box, "CrashRecordBack")
+	box = _sheet("log", "Performance Log")
 	log_toggle = CheckButton.new()
 	log_toggle.name = "GraphicsPerfLog"
-	log_toggle.text = "Performance Log"
+	log_toggle.text = "Keep a Log"
 	log_toggle.custom_minimum_size = Vector2(0, 56)
 	log_toggle.toggled.connect(func(on): set_value("perf_log", on))
 	box.add_child(log_toggle)
-	var hint := Label.new()
-	hint.text = "Records every frame over %d ms and any lost WebGL context, with where the game was. Copy the log to send it." % int(LONG_FRAME_MS)
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.add_theme_font_size_override("font_size", 18)
-	hint.add_theme_color_override("font_color", Color("c9d3cf"))
-	box.add_child(hint)
+	box.add_child(_hint("Records every frame over %d ms and any lost WebGL context, with where the game was. Copy the log to send it." % int(LONG_FRAME_MS)))
+	# Owner, 2026-12-25: "under Performance Log, provide an option for hiding the FPS HUD."
+	hud_toggle = CheckButton.new()
+	hud_toggle.name = "PerformanceHud"
+	hud_toggle.text = "Show FPS HUD"
+	hud_toggle.custom_minimum_size = Vector2(0, 56)
+	hud_toggle.toggled.connect(func(on): set_value("perf_hud", on))
+	box.add_child(hud_toggle)
+	box.add_child(_hint("Frame rate, long frames and GPU memory, in the corner while a log is kept. Hiding it changes nothing in the log."))
 	log_label = Label.new()
 	log_label.name = "GraphicsLogText"
 	log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -724,14 +702,87 @@ func _build_page() -> void:
 	clear.custom_minimum_size = Vector2(140, 56)
 	clear.pressed.connect(clear_log)
 	row.add_child(clear)
-	back_button = Button.new()
-	back_button.name = "GraphicsBack"
-	back_button.text = "Back"
-	back_button.custom_minimum_size = Vector2(220, 64)
-	back_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	back_button.pressed.connect(go_back)
-	box.add_child(back_button)
-	# The corner readout while the log is on (frame rate, long frames, GPU memory).
+	_back(box, "PerformanceLogBack")
+
+## A page of this node's: a scrim, and a panel as tall as what it holds, up to the
+## screen's height, where it scrolls. Returns the box its rows go in. `titled` is false for
+## a page whose rows bring their own heading.
+func _sheet(key: String, heading: String, titled: bool = true) -> VBoxContainer:
+	var layer := CanvasLayer.new()
+	layer.name = heading.replace(" ", "") + "Page"
+	layer.layer = 90
+	layer.hide()
+	pages[key] = layer
+	add_child(layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.theme = UiTheme.build()
+	layer.add_child(root)
+	var dim := ColorRect.new()
+	dim.name = "Dim"
+	dim.color = UiTheme.SCRIM # UI-35: one scrim behind every overlay
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.gui_input.connect(func(event):
+		if (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed: go_back.call_deferred())
+	root.add_child(dim)
+	var panel := PanelContainer.new()
+	panel.name = "Panel"
+	var frame := UiTheme.frame("menu", 20.0, 18.0)
+	panel.add_theme_stylebox_override("panel", frame)
+	root.add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	panel.add_child(scroll)
+	layer.set_meta("scroll", scroll)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 12)
+	scroll.add_child(box)
+	var place := func():
+		var view: Vector2 = root.size
+		var width := minf(view.x - 24.0, 640.0)
+		var height := minf(box.get_combined_minimum_size().y + frame.get_minimum_size().y, view.y - 100.0)
+		panel.position = Vector2((view.x - width) * 0.5, maxf(88.0, (view.y - height) * 0.5))
+		panel.size = Vector2(width, height)
+	root.resized.connect(place)
+	box.minimum_size_changed.connect(place)
+	place.call_deferred()
+	if not titled: return box
+	var title := Label.new()
+	title.name = "Title"
+	title.text = heading
+	title.add_theme_font_size_override("font_size", 30)
+	box.add_child(title)
+	return box
+
+func _hint(words: String) -> Label:
+	var hint := Label.new()
+	hint.text = words
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_font_size_override("font_size", 18)
+	hint.add_theme_color_override("font_color", Color("c9d3cf"))
+	return hint
+
+func _back(box: VBoxContainer, node_name: String) -> void:
+	var button := Button.new()
+	button.name = node_name
+	button.text = "Back"
+	button.custom_minimum_size = Vector2(220, 64)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	button.pressed.connect(go_back)
+	box.add_child(button)
+
+## The corner readout (frame rate, long frames, GPU memory): up while the log is on and
+## its FPS HUD is not hidden, from the start of a session as from the page's switches.
+func _show_readout() -> void:
+	var shown := bool(settings.perf_log) and bool(settings.perf_hud)
+	if readout == null:
+		if not shown: return
+		_build_readout()
+	readout.visible = shown
+
+func _build_readout() -> void:
 	var layer := CanvasLayer.new()
 	layer.name = "GraphicsReadout"
 	layer.layer = 95
@@ -756,7 +807,6 @@ func _build_page() -> void:
 	readout.add_theme_font_size_override("font_size", 14)
 	readout.add_theme_color_override("font_outline_color", Color.BLACK)
 	readout.add_theme_constant_override("outline_size", 4)
-	readout.visible = bool(settings.perf_log)
 	layer.add_child(readout)
 
 func _choice(box: VBoxContainer, heading: String, node_name: String, key: String, notes: Dictionary) -> OptionButton:
@@ -781,13 +831,15 @@ func _choice(box: VBoxContainer, heading: String, node_name: String, key: String
 	return choice
 
 func _refresh_page() -> void:
-	if page == null: return
+	if pages.is_empty(): return
 	for pair in [[resolution_choice, "resolution"], [texture_choice, "textures"]]:
 		var choice: OptionButton = pair[0]
 		choice.select(LEVELS.find(level(pair[1])))
 		choice.get_meta("note").text = choice.get_meta("notes")[level(pair[1])]
 	crash_list.refresh()
 	log_toggle.set_pressed_no_signal(bool(settings.perf_log))
+	hud_toggle.set_pressed_no_signal(bool(settings.perf_hud))
+	hud_toggle.disabled = not bool(settings.perf_log)
 	copy_button.text = "Copy Log"
 	var shown: Array = log_entries.slice(maxi(0, log_entries.size() - 12))
 	var lines: Array = []

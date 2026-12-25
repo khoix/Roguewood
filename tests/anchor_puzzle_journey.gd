@@ -242,6 +242,14 @@ func _run() -> void:
 	await _focus_accept(scene.about_entry)
 	_check(scene.club_about.is_visible_in_tree() and scene._menu_sheet.is_ancestor_of(scene.club_about), "Play notes: About opens in the run's menu")
 	await _capture_both("puzzle_menu_about")
+	# ABOUT-2 (owner, 2026-12-25): the Crash Record and the Performance Log from a run's About.
+	var gfx: Node = root.get_node("Graphics")
+	for entry in [["crash", scene.club_about.crash_entry], ["log", scene.club_about.log_entry]]:
+		await _focus_accept(entry[1])
+		_check(gfx.is_open() and gfx.page == gfx.pages[entry[0]] and not scene.session_menu.visible and lab.input_paused, "ABOUT-2: %s opens over the paused puzzle" % entry[1].text)
+		await _action("ui_cancel")
+		_check(not gfx.is_open() and scene.session_menu.visible and scene.club_about.is_visible_in_tree() and not scene.menu_list.visible and entry[1].has_focus() and lab.input_paused,
+			"ABOUT-2: Escape on %s returns to the run's About" % entry[1].text)
 	await _action("ui_cancel")
 	_check(scene.settings_list.visible and not scene.club_about.is_visible_in_tree() and scene.about_entry.has_focus(), "Play notes: Escape on About returns to Game Settings")
 	await _action("ui_cancel")

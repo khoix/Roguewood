@@ -10,6 +10,8 @@ extends "res://tests/slice_journey.gd"
 ##     Again; a newer one on the server offers Update Now, which saves the settings
 ##     and updates once; a failed check says so and Check Again checks again; the page
 ##     fits in landscape.
+##   Both hold ABOUT-2's Crash Record and Performance Log buttons (owner, 2026-12-25);
+##     J11 opens them.
 ##   BETA-1 (owner, 2026-12-10: "Beta" under the title on the GitHub preview, "bottom
 ##   right, near the D"): the game starts with the build labelled "Beta" (as
 ##   `web_post.py --label=Beta` makes the preview); the Clubhouse's logo and the title
@@ -100,7 +102,7 @@ func _settled(control: Control, label: String) -> void:
 
 func _on_screen(page: Control) -> bool:
 	var view: Rect2 = scene.get_viewport_rect()
-	for node in [page.rows, page.status, page.back] + ([page.action] if page.action.visible else []):
+	for node in [page.rows, page.status, page.crash_entry, page.log_entry, page.back] + ([page.action] if page.action.visible else []):
 		if not view.encloses(node.get_global_rect()): return false
 	return true
 
@@ -117,6 +119,8 @@ func _unstamped() -> void:
 	_check(not page.action.visible and page.status.text == "This build doesn't check for updates." and page.back.has_focus(),
 		"an unstamped build offers no check, and Back has the focus (%s)" % page.status.text)
 	_check(_on_screen(page), "the page fits in portrait")
+	_check(page.find_children("*", "Button", true, false).filter(func(c): return c.is_visible_in_tree()).map(func(c): return c.text) == ["Crash Record", "Performance Log", "Back"],
+		"ABOUT-2: About offers the Crash Record and the Performance Log")
 	await _capture("about_native")
 	await _action("ui_accept")
 	await _wait_for(func(): return scene.club_settings_list.visible and not page.visible, "Back to Game Settings")
@@ -160,6 +164,20 @@ func _stamped() -> void:
 	for i in 3: await process_frame
 	_check(_on_screen(page), "the page fits in landscape")
 	await _capture("about_landscape")
+	scene.throw_settings.large_text = true # ABOUT-2: the shortest screen the page meets
+	scene._apply_large_text()
+	for i in 4: await process_frame
+	_check(_on_screen(page) and not page.records.vertical, "ABOUT-2: and with Larger Text on, its two records side by side")
+	await _capture("about_landscape_large")
+	root.size = PORTRAIT
+	for i in 4: await process_frame
+	_check(_on_screen(page) and page.records.vertical, "ABOUT-2: and upright, one above the other")
+	await _capture("about_large")
+	scene.throw_settings.large_text = false
+	scene._apply_large_text()
+	root.size = LANDSCAPE
+	for i in 4: await process_frame
+	_check(_on_screen(page) and page.records.vertical, "ABOUT-2: off, the page is as it was")
 	page.back.grab_focus()
 	await _action("ui_accept")
 	await _wait_for(func(): return scene.club_settings_list.visible, "Back to Game Settings, in landscape")
