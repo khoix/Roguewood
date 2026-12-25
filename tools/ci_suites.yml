@@ -198,8 +198,8 @@ suites:
     run: |
       python3 tools/qa.py import
       python3 tools/qa.py slice
-      # W19-12b: in this order, each sim part gets about half the committed builds
-      for league in nature foundry spectral house neon salvage royal; do
+      # W19-12b, W21-15: in this order, each sim part gets about half the work (Nature is the longest)
+      for league in nature spectral house foundry royal neon salvage; do
       python3 tools/qa.py balance --league $league
       done
   - name: Import the project for the art shard

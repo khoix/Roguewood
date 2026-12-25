@@ -539,6 +539,7 @@ static func new_stats(match_count: int) -> Dictionary:
 
 ## One attempt: shop between matches, deck frames, synthetic pinfall, real scoring.
 static func _attempt(name: String, strategy: Dictionary, seed_value: int, content: Dictionary, unlocked: bool, stats: Dictionary) -> void:
+	_valued.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_value, "pinfall"]) # the same throws for every strategy on a seed
 	var policy := RandomNumberGenerator.new()
@@ -1139,7 +1140,18 @@ static func _prepared_value(run, loadout: Dictionary, catalogue: Dictionary, pre
 		return _frame_value(run, loadout, catalogue, [], normal)
 	return (1.0 - PREP_WEIGHT) * _frame_value(run, loadout, catalogue, [], normal) + PREP_WEIGHT * _frame_value(run, loadout, catalogue, prep, boss)
 
+static var _valued := {} # one run's rack and Charms already weighed -> their value
+
+## What a rack and its Charms are worth a frame. The same ones come up again and again in a
+## shop (the base before each purchase, an offer still there after another is bought), and
+## their value never changes within a run, so each is worked out once (W21-15: Nature's
+## smart buyer weighs four seasons, and ran past CI's hour).
 static func _frame_value(run, loadout: Dictionary, catalogue: Dictionary, rules: Array = [], deal: Dictionary = {}) -> float:
+	var key := var_to_str([loadout, rules, deal])
+	if not _valued.has(key): _valued[key] = _weigh_frame(run, loadout, catalogue, rules, deal)
+	return _valued[key]
+
+static func _weigh_frame(run, loadout: Dictionary, catalogue: Dictionary, rules: Array, deal: Dictionary) -> float:
 	var total := 0.0
 	var plays := [[ALL, []], [[1, 2, 3, 4, 5, 6, 7, 8], [9]]]
 	var weights := [float(profile.strike), 1.0 - float(profile.strike)]
@@ -1183,16 +1195,33 @@ static func _frame_value(run, loadout: Dictionary, catalogue: Dictionary, rules:
 	var cicadas: Array = loadout.pins.keys().filter(func(p): return run.item(loadout.pins[p]).effects.any(func(e): return e.get("condition", {}).has("nth_fall")))
 	var keepers := Regrowth.charms(loadout.charms.map(func(id): return run.item(id)))
 	var harvest := 0.0
+	# A frame no item can tell from one already weighed (a season none asks for, a draw that
+	# pays or misses alike) is worth the same: it is not weighed again.
+	var asked := {}
+	var stores: bool = catalogue.items.any(func(i): return i.get("effects", []).any(func(e): return e.op == "bank_share"))
+	var seen := {}
+	if turns > 1:
+		for item in catalogue.items:
+			for e in item.get("effects", []):
+				for season in e.get("condition", {}).get("season", []): asked[season] = true
 	for turn in turns:
 		var before := total
+		var alike := []
 		if turns > 1:
+			alike = [Seasons.ORDER[turn] if asked.has(Seasons.ORDER[turn]) else "", int(harvest) if stores else 0, turn if not cicadas.is_empty() else 0,
+				clovers.map(func(p): return [(int(p) + turn) % 4, (int(p) + turn + 2) % 4].map(func(d): return run.item(loadout.pins[p]).effects.map(func(e): return 25 * d < int(e.get("condition", {}).get("chance", 0)))))]
+			if seen.has(alike):
+				total += seen[alike] / turns
+				if Seasons.ORDER[turn] == "autumn": harvest = (total - before) * turns
+				continue
 			context["season"] = Seasons.ORDER[turn]
 			context["harvest"] = int(harvest)
-			loadout = loadout.duplicate(true)
+			if not cicadas.is_empty(): loadout = loadout.merged({"pin_growth": loadout.pin_growth.duplicate()}, true)
 			for p in clovers: context.get_or_add("luck", {})[int(p)] = [25 * ((int(p) + turn) % 4), 25 * ((int(p) + turn + 2) % 4)]
 			for p in cicadas: loadout.pin_growth[p] = turn
 		var value := _turn_value(run, loadout, catalogue, rules, context, plays, weights, ball, cleanup, spin, keepers.regrow)
 		if value < 0.0: return -1.0
+		seen[alike] = value
 		total += value / turns
 		if turns > 1 and Seasons.ORDER[turn] == "autumn": harvest = (total - before) * turns
 	return total

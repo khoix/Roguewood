@@ -124,12 +124,12 @@ The batches, in order:
 - [ ] `league_<id>_test` (set, targets, lanes, rivals, kits, items, rewards, registry, goals, specialists, theme).
 - [ ] **J22L0n**: the full League end to end (board, attempt, all eight Divisions with banks checked independently, save and resume, title, rewards in attempt 2).
 - [ ] **J22L0nART**: stages in both orientations, finishes, pins and balls in play, item art, celebrations, rivals, plaques, trophy.
-- [ ] J10, J11, J11ART, JLOAD (`music_load_test`), `league_spec_test`, and the earlier Leagues' J22L0x.
+- [ ] J10, J11, J11ART, JLOAD (`music_load_test`), `league_spec_test`, and the earlier Leagues' J22L0x. Counts to move: goals (J10), the Binder's totals and Charms (J11), README's collection line and League table. A journey that rerolls until its items come sets `lab.shop.open_leagues`, so a new League's items don't crowd them out (W21-15).
 - [ ] Registered in `qa.py` JOURNEYS, `tools/ci_suites.yml` and the AGENTS.md journey list. Missed before: AGENTS.md still stops at J22L03 (Royal's J22L04 was never added).
 
 **Web**
 - [ ] `qa.py web` (JW01); a League that adds fetched files also updates `tools/web_sw.py`, `src/platform/web_qa.gd` and `tests/web/web_journey.mjs` (MUSIC-LOAD did for the tracks).
-- [ ] `index.pck` under the 50 MB soft limit (owner, 2026-12-14; Wave 19's G12); record the size (WEB-SIZE).
+- [ ] `index.pck` under the soft limit, 55 MB since Nature (W21-15; 50 MB before, owner, 2026-12-14; Wave 19's G12); record the size (WEB-SIZE).
 
 ## 9. Kits from the League's own items (as KIT-2; High)
 - [ ] Claude probes loadouts; **[Owner]** picks them.

@@ -221,7 +221,7 @@
             "lane_condition.thorns"
           ],
           "high_stakes": {
-            "target": 6000,
+            "target": 5800,
             "pay": 20
           }
         },
@@ -393,7 +393,7 @@
             "lane_condition.moss"
           ],
           "high_stakes": {
-            "target": 15500,
+            "target": 16500,
             "pay": 20
           }
         },

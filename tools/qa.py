@@ -702,7 +702,7 @@ def run(args, marker=None, log_path=None, timeout=120):
 # G12 (owner, 2026-12-14): a soft limit of 50 MB, never a failure. Over it, `web` still
 # passes; its PASS line, and a local run's own warning, say so (CI does not fail on size).
 # G23 (W21-15): 55 MB with Nature live (50.86 MB, from 47.31), leaving room for its art
-# pack 2 (W21-17). The coordinator's call, 2026-12-25, put to the owner with the PR.
+# pack 2 (W21-17). Claude's call, 2026-12-25, for the owner to change (PR of W21-15).
 WEB_PCK_BUDGET_MB = 55
 PASS_NOTE = "" # WEB-SIZE: what a command adds to its PASS line
 

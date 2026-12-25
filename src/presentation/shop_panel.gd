@@ -692,6 +692,16 @@ func close_sell_confirm() -> void:
 	var tile := sell_button(ref)
 	if tile != null and tile.is_visible_in_tree(): tile.grab_focus()
 
+## The item's picture on a tile. One still to be painted shows its card's own dimmed mark,
+## so a pin never looks like an empty spot (W21-15).
+func _draw_on(tile: Button, item_id: String) -> void:
+	tile.icon = ItemAssets.slot(item_id, "icon") as Texture2D if not item_id.is_empty() else null
+	var pending := tile.icon == null and not item_id.is_empty()
+	if pending: tile.icon = load(CardView.DIR + CardView.category_icon(item_id) + ".svg")
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		if pending: tile.add_theme_color_override("icon_%s_color" % state, Color(1, 1, 1, 0.45))
+		else: tile.remove_theme_color_override("icon_%s_color" % state)
+
 ## A square tile: the item's art, its modification's badge, a short caption. A press
 ## from a finger or the mouse is told apart from focus and accept (_pointer).
 ## `corner` (UI-51, owner 2026-11-25: "Put the numbers for each pin card in the top left
@@ -703,7 +713,7 @@ func _tile(parent: Control, node_name: String, item_id: String, mod: String, cap
 	tile.text = "" if corner else caption
 	tile.custom_minimum_size = tile_size
 	tile.set_meta("art_tile", true) # ModificationArt badges it but keeps its art
-	tile.icon = ItemAssets.slot(item_id, "icon") as Texture2D if not item_id.is_empty() else null
+	_draw_on(tile, item_id)
 	tile.set_meta("own_item", item_id) # PERF-2: the id, not the texture (which would keep its full-size sheet)
 	tile.expand_icon = true
 	tile.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1200,7 +1210,7 @@ func _preview(index: int, on: bool) -> void:
 		# Larger while previewed, so the new modification reads at a glance.
 		ModArt._badge(tile, placing if on else String(v.get("mod", "")), int(tile.custom_minimum_size.x * 0.46) if on else extent)
 	else:
-		tile.icon = (ItemAssets.slot(placing, "icon") as Texture2D) if on else (ItemAssets.slot(String(tile.get_meta("own_item", "")), "icon") as Texture2D if not String(tile.get_meta("own_item", "")).is_empty() else null)
+		_draw_on(tile, placing if on else String(tile.get_meta("own_item", "")))
 		ModArt._badge(tile, String(v.get("keeps_mod", "")) if on else String(v.get("mod", "")), extent)
 	tile.set_meta("previewing", placing if on else "")
 	if on and is_inside_tree():
