@@ -10,8 +10,8 @@ extends RefCounted
 ## - pin modifications: Graft (a neighbour's kind too), Honey Jar (+25 honeyed; bees), Ivy
 ##   (+3 Value a frame in place);
 ## - Charms: Almanac, Busy Bees (bees), Food Chain, Second Crop, Late Bloomer.
-## They stay out of every League but Nature's own sets and fixtures (ContentSet.PENDING)
-## until Nature goes live (W21-15). J03C52 plays them in the real game.
+## They stayed out of every League but Nature's own sets and fixtures (ContentSet.PENDING)
+## until Nature went live (E22-L07, W21-15). J03C52 plays them in the real game.
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Builder = preload("res://src/rules/frame_builder.gd")
 const Regrowth = preload("res://src/rules/regrowth.gd")
@@ -41,7 +41,7 @@ static func run() -> Array[String]:
 	var items := {}
 	for item in catalogue.items:
 		items[item.id] = item
-	_expect(content.errors.is_empty() and IDS.size() == 16 and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and not items[id].completeness.integrated and float(items[id].pool_weight) == 0.0 and items[id].unlock == {"kind": "initial", "prerequisites": []}), "the sixteen are in the Nature fixture's catalogue (J03C52), implemented, initial, at shop weight 0: %s" % str(content.errors), failures)
+	_expect(content.errors.is_empty() and IDS.size() == 16 and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and not items[id].completeness.integrated and float(items[id].pool_weight) == 1.0 and items[id].unlock == {"kind": "initial", "prerequisites": []}), "the sixteen are in the Nature fixture's catalogue (J03C52), implemented, initial, at shop weight 1: %s" % str(content.errors), failures)
 	if not IDS.all(func(id): return items.has(id)):
 		return failures
 	_pending(items, failures)
@@ -77,13 +77,14 @@ static func _strike() -> Dictionary:
 static func _run(catalogue: Dictionary, pins: Dictionary = {}, charms: Array = [], deck: Array = []) -> RefCounted:
 	return C50._run(catalogue, pins, {}, charms, deck)
 
+## W21-15 (E22-L07): Nature is live, and its items are shared once unlocked (as Foundry's).
 static func _pending(items: Dictionary, failures: Array[String]) -> void:
 	for set_id in ContentSet.LEAGUES + ["slice"]:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(not IDS.any(func(id): return id in ids), "%s: none of the sixteen is in its catalogue" % set_id, failures)
-	_expect(IDS.all(func(id): return id in ContentSet.PENDING.get("league.nature", [])), "ContentSet.PENDING lists the sixteen for Nature", failures)
+		_expect(IDS.all(func(id): return id in ids), "%s: all sixteen are in its catalogue" % set_id, failures)
+	_expect(not ContentSet.PENDING.has("league.nature"), "ContentSet.PENDING no longer lists Nature", failures)
 	var graph: Dictionary = ContentSet.career_graph()
-	_expect(graph.errors.is_empty() and not IDS.any(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph leaves them out", failures)
+	_expect(graph.errors.is_empty() and IDS.all(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph has them", failures)
 	var homes: Dictionary = Contracts.read_json("res://content/catalogue/homes.json").homes
 	_expect(IDS.all(func(id): return homes.get(id) == "nature"), "their home League is Nature", failures)
 	var by_name := {}

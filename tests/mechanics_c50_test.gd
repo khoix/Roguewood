@@ -96,7 +96,6 @@ static func fixtures() -> Dictionary:
 		pick.call("charm", "charm.test_wildwood", [_e("multiply_mult", 2, "charm", {"condition": {"category": ["spare"], "regrown": true}})], {"regrows": true}),
 		pick.call("charm", "charm.test_queen_bee", [], {"keeps_honey": 10}),
 		pick.call("charm", "charm.test_compost", [_e("add_value", 1, "charm", {"per": "growth"}), _e("grow_value", 2, "charm", {"per": "regrown", "scope": "run"})]),
-		pick.call("shop_upgrade", "shop_upgrade.greenhouse", []),
 	])
 	return base
 

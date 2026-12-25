@@ -2,135 +2,8 @@
   "schema_version": 1,
   "batch": "E17-D40",
   "status": "authored",
-  "note": "The definitions the Nature League spec (E17-L07; owner, 2026-12-22) needs: its four boss rules (Migration, Overgrowth, Honeytrap, Hibernation), its three lane conditions, Thorns (lane.thorn_scatter) and Wind (lane.wind), which fight straight throws (owner, 2026-12-24; Thorns in place of Rainfall), and Moss (lane.moss_growth, fights repeating a line), and its two kits, the Meadow Kit (initial) and the Grove Kit (the Nature title), with interim loadouts from shipped items. The rules and lanes land with Nature's rivals and lanes, after the honey and regrowth primitives; the kits land when the League goes live (E22-L07). E18-C49 (W21-8) landed the four boss rules and the three lanes.",
-  "definitions": [
-    {
-      "item": {
-        "id": "kit.meadow",
-        "name": "Meadow Kit",
-        "category": "kit",
-        "rarity": "common",
-        "pool_weight": 0,
-        "unlock": {
-          "kind": "initial",
-          "prerequisites": []
-        },
-        "earliest_division": 1,
-        "purchase_price": 0,
-        "resale_price": 0,
-        "effects": [],
-        "limits": {
-          "max_owned": 1,
-          "charges": 0,
-          "exhaustion": "none"
-        },
-        "downside": "Slow to start: Its pins pay off only if you keep them for many frames.",
-        "synergy_tags": [
-          "growth",
-          "spare",
-          "nature"
-        ],
-        "incompatibilities": [],
-        "assets": {
-          "icon": "",
-          "card": "",
-          "in_play": "",
-          "rarity_treatment": "",
-          "activation": "",
-          "sound": "",
-          "reduced_motion": ""
-        },
-        "completeness": {
-          "authored": true,
-          "mechanics": false,
-          "automated_validation": false,
-          "artwork": false,
-          "effects_audio": false,
-          "unlock_assigned": true,
-          "integrated": false
-        }
-      },
-      "design": {
-        "trigger": "Start a Nature League attempt with Grower Pins at 1, 4 and 6 and seven Wood pins, a deck of two Workhorse Balls, two Hook Balls and two Spare Balls (the House Ball is always available) and $6. Interim loadout from shipped items; the kit step rebuilds it from Nature's own (a Honeycomb Pin at the head spot, two Clover Pins and an Acorn Ball), and the loadout is the owner's.",
-        "primitives": [
-          "kit.loadout"
-        ],
-        "pool": "Starting kit: chosen on the League Board for the Nature League; available when the League opens (any four of the first six titles).",
-        "presentation_needs": "A kit card of a wildflower meadow with a honeycomb-patterned pin at the front of the rack, in late golden light; the binder shows its loadout.",
-        "asset_ids": {
-          "icon": "icon.kit.meadow",
-          "card": "card.kit.meadow",
-          "rarity_treatment": "rarity_treatment.kit.meadow",
-          "activation": "activation.kit.meadow",
-          "sound": "sound.kit.meadow",
-          "reduced_motion": "reduced_motion.kit.meadow"
-        }
-      }
-    },
-    {
-      "item": {
-        "id": "kit.grove",
-        "name": "Grove Kit",
-        "category": "kit",
-        "rarity": "common",
-        "pool_weight": 0,
-        "unlock": {
-          "kind": "initial",
-          "prerequisites": []
-        },
-        "earliest_division": 1,
-        "purchase_price": 0,
-        "resale_price": 0,
-        "effects": [],
-        "limits": {
-          "max_owned": 1,
-          "charges": 0,
-          "exhaustion": "none"
-        },
-        "downside": "Four ball cards instead of six, and an Anchor Pin at the head makes strikes come less easily.",
-        "synergy_tags": [
-          "growth",
-          "standing",
-          "nature"
-        ],
-        "incompatibilities": [],
-        "assets": {
-          "icon": "",
-          "card": "",
-          "in_play": "",
-          "rarity_treatment": "",
-          "activation": "",
-          "sound": "",
-          "reduced_motion": ""
-        },
-        "completeness": {
-          "authored": true,
-          "mechanics": false,
-          "automated_validation": false,
-          "artwork": false,
-          "effects_audio": false,
-          "unlock_assigned": true,
-          "integrated": false
-        }
-      },
-      "design": {
-        "trigger": "Start a Nature League attempt with an Anchor Pin at the head, Grower Pins at 2, 3 and 5 and six Wood pins, a deck of two Echo Balls and two Workhorse Balls and $10. Interim loadout from shipped items; the kit step racks Orchard and Mushroom Pins with a Homing Ball, and the loadout is the owner's.",
-        "primitives": [
-          "kit.loadout"
-        ],
-        "pool": "Starting kit: unlocked by the Nature League title (gate.nature_champion). Marked initial here until the League goes live and the registry declares the gate; the League spec names it.",
-        "presentation_needs": "A kit card of an old orchard under a great oak, with fruit and mushrooms round the rack; the binder shows its loadout.",
-        "asset_ids": {
-          "icon": "icon.kit.grove",
-          "card": "card.kit.grove",
-          "rarity_treatment": "rarity_treatment.kit.grove",
-          "activation": "activation.kit.grove",
-          "sound": "sound.kit.grove",
-          "reduced_motion": "reduced_motion.kit.grove"
-        }
-      }
-    }
-  ],
+  "note": "The definitions the Nature League spec (E17-L07; owner, 2026-12-22) needs: its four boss rules (Migration, Overgrowth, Honeytrap, Hibernation), its three lane conditions, Thorns (lane.thorn_scatter) and Wind (lane.wind), which fight straight throws (owner, 2026-12-24; Thorns in place of Rainfall), and Moss (lane.moss_growth, fights repeating a line), and its two kits, the Meadow Kit (initial) and the Grove Kit (the Nature title), with interim loadouts from shipped items. The rules and lanes land with Nature's rivals and lanes, after the honey and regrowth primitives; the kits land when the League goes live (E22-L07). E18-C49 (W21-8) landed the four boss rules and the three lanes. E22-L07 (W21-15) landed the two kits when the League went live.",
+  "definitions": [],
   "landed": [
     {
       "id": "boss_rule.migration",
@@ -273,6 +146,46 @@
           "activation": "activation.lane_condition.moss",
           "sound": "sound.lane_condition.moss",
           "reduced_motion": "reduced_motion.lane_condition.moss"
+        }
+      }
+    },
+    {
+      "id": "kit.meadow",
+      "landed_in": "E22-L07",
+      "design": {
+        "trigger": "Start a Nature League attempt with Grower Pins at 1, 4 and 6 and seven Wood pins, a deck of two Workhorse Balls, two Hook Balls and two Spare Balls (the House Ball is always available) and $6. Interim loadout from shipped items; the kit step rebuilds it from Nature's own (a Honeycomb Pin at the head spot, two Clover Pins and an Acorn Ball), and the loadout is the owner's.",
+        "primitives": [
+          "kit.loadout"
+        ],
+        "pool": "Starting kit: chosen on the League Board for the Nature League; available when the League opens (any four of the first six titles).",
+        "presentation_needs": "A kit card of a wildflower meadow with a honeycomb-patterned pin at the front of the rack, in late golden light; the binder shows its loadout.",
+        "asset_ids": {
+          "icon": "icon.kit.meadow",
+          "card": "card.kit.meadow",
+          "rarity_treatment": "rarity_treatment.kit.meadow",
+          "activation": "activation.kit.meadow",
+          "sound": "sound.kit.meadow",
+          "reduced_motion": "reduced_motion.kit.meadow"
+        }
+      }
+    },
+    {
+      "id": "kit.grove",
+      "landed_in": "E22-L07",
+      "design": {
+        "trigger": "Start a Nature League attempt with an Anchor Pin at the head, Grower Pins at 2, 3 and 5 and six Wood pins, a deck of two Echo Balls and two Workhorse Balls and $10. Interim loadout from shipped items; the kit step racks Orchard and Mushroom Pins with a Homing Ball, and the loadout is the owner's.",
+        "primitives": [
+          "kit.loadout"
+        ],
+        "pool": "Starting kit: unlocked by the Nature League title (gate.nature_champion); E22-L07 registered the gate.",
+        "presentation_needs": "A kit card of an old orchard under a great oak, with fruit and mushrooms round the rack; the binder shows its loadout.",
+        "asset_ids": {
+          "icon": "icon.kit.grove",
+          "card": "card.kit.grove",
+          "rarity_treatment": "rarity_treatment.kit.grove",
+          "activation": "activation.kit.grove",
+          "sound": "sound.kit.grove",
+          "reduced_motion": "reduced_motion.kit.grove"
         }
       }
     }

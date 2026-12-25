@@ -319,6 +319,8 @@ JOURNEYS["J22L05ART"] = ("res://tests/spectral_art_journey.gd", "ROGUEWOOD_SPECT
 CONTENT["J22L05ART"] = "spectral"
 JOURNEYS["J22L06ART"] = ("res://tests/foundry_art_journey.gd", "ROGUEWOOD_FOUNDRY_ART_OK", "artifacts/e22-l06-art", tuple("foundry_d%d%s_%s" % (d, "c" if c else "", view) for d,c in [(i,False) for i in range(1,9)]+[(8,True)] for view in ["portrait","landscape"]) + ("foundry_lane_house_oil", "foundry_lane_rolling_mill", "foundry_lane_slag_heap", "foundry_in_play_pins", "foundry_in_play_counterweight", "foundry_in_play_wrecking", "foundry_in_play_cannonball", "foundry_in_play_splitter", "foundry_in_play_spark", "foundry_spark_armed", "foundry_in_play_hot_iron", "foundry_items_game_sizes", "foundry_items_game_sizes_2", "foundry_items_game_sizes_3", "foundry_celebrations", "foundry_celebrations_2", "foundry_rivals_plaques_trophy"), 300, ["--fixed-fps", "60"])
 CONTENT["J22L06ART"] = "foundry"
+JOURNEYS["J22L07ART"] = ("res://tests/nature_art_journey.gd", "ROGUEWOOD_NATURE_ART_OK", "artifacts/e22-l07-art", tuple("nature_d%d%s_%s" % (d, "c" if c else "", view) for d,c in [(i,False) for i in range(1,9)]+[(8,True)] for view in ["portrait","landscape"]) + ("nature_lane_house_oil", "nature_lane_thorns", "nature_lane_wind", "nature_lane_moss", "nature_in_play_pins", "nature_in_play_hive", "nature_in_play_heartwood", "nature_in_play_acorn", "nature_in_play_homing", "nature_growth_lane", "nature_growth_pins", "nature_items_game_sizes", "nature_celebrations", "nature_celebrations_2", "nature_rivals_plaques_trophy"), 300, ["--fixed-fps", "60"])
+CONTENT["J22L07ART"] = "nature"
 JOURNEYS["J22L03TROPHY"] = ("res://tests/salvage_trophy_contact.gd", "ROGUEWOOD_SALVAGE_TROPHY_OK", "artifacts/e22-l03-art/trophy", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
 JOURNEYS["JAVS1"] = ("res://tests/salvage_s1_art_journey.gd", "ROGUEWOOD_J03C23_OK", "artifacts/av-s1/native", tuple("s1_%s_%s_%s" % (boss, view, motion) for boss in ["moll", "grimewell", "rust"] for view in ["portrait", "landscape"] for motion in ["normal", "reduced"]) + tuple("s1_%s_rack_detail" % boss for boss in ["moll", "grimewell", "rust"]) + tuple("s1_paid_" + id + "_" + op for id, op in [("pin_chain","add_value"),("pin_polished","add_value"),("pin_mod_copper_coating","add_value"),("pin_mod_copper_coating","payout"),("ball_rebuilt","add_mult"),("ball_mod_title_weld","add_mult"),("charm_carbon_copy","add_mult")]) + ("s1_paid_polished_dull", "s1_paid_title_rust") + tuple("s1_" + boss + "_effects_off" for boss in ["moll", "grimewell", "rust"]), 1200, ["--fixed-fps", "60"])
 CONTENT["JAVS1"] = "salvage_c20"
@@ -883,7 +885,7 @@ def main():
     parser.add_argument("--runs", type=int, default=50,
                         help="slice: seeded games per strategy. QA-7: 50 shows the simulation still runs; 400 regenerates ADR 008's balance report")
     parser.add_argument("--journey", choices=sorted(JOURNEYS), default="J01")
-    parser.add_argument("--league", choices=["house", "neon", "salvage", "royal", "spectral", "foundry"],
+    parser.add_argument("--league", choices=["house", "neon", "salvage", "royal", "spectral", "foundry", "nature"],
                         help="balance and kits: one League only (W19-12b: CI runs balance one League per command); batch: balance:house")
     parser.add_argument("--rendered", action="store_true", help="Use a real display; on Linux run via xvfb-run")
     parser.add_argument("--draw", choices=["all", "captures"],
@@ -960,7 +962,7 @@ def _dispatch(args):
         # same budgets and flags each pairing outside them. It reports; it does not fail.
         balance = json.loads((ROOT / "content/balance/E24a.json").read_text())
         budgets = balance["budgets"]
-        leagues = ("house", "neon", "salvage", "royal", "spectral", "foundry")
+        leagues = ("house", "neon", "salvage", "royal", "spectral", "foundry", "nature")
         if args.league: # W19-12b: CI runs one League per command (the sim shard allows each an hour)
             leagues = (args.league,)
         profiles = ("novice", "average", "accurate")

@@ -8,9 +8,9 @@ extends RefCounted
 ## - Second Growth (25 regrown pins across the Career): Compost;
 ## - Four Seasons (a strike in every season of one run): the Cicada Pin and Evergreen.
 ## The items' rules are E18-C50's, tested on its fixtures; here each carries them exactly.
-## The items stay out of every League but Nature's own sets and fixtures
-## (ContentSet.PENDING), and the goals out of the Career graph, until Nature goes live
-## (W21-15). J03C54 plays the items and completes the goals in the real game.
+## They stayed out of every League but Nature's own sets and fixtures
+## (ContentSet.PENDING), and the goals out of the Career graph, until E22-L07 bound them.
+## J03C54 plays the items and completes the goals in the real game.
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Builder = preload("res://src/rules/frame_builder.gd")
 const Regrowth = preload("res://src/rules/regrowth.gd")
@@ -26,6 +26,7 @@ const C50 = preload("res://tests/mechanics_c50_test.gd")
 const C52 = preload("res://tests/mechanics_c52_test.gd")
 const ALL := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const IDS := ["pin.cicada", "pin_mod.evergreen", "charm.queen_bee", "charm.compost"]
+const GATE_OF := {"pin.cicada": "gate.mastery_four_seasons", "pin_mod.evergreen": "gate.mastery_four_seasons", "charm.queen_bee": "gate.mastery_beekeeper", "charm.compost": "gate.mastery_second_growth"}
 ## Each goal: its metric, threshold, scope and the items it unlocks (the approved plan).
 const GOALS := {"mastery.beekeeper": ["honeyed_pins", 40, "career", ["charm.queen_bee"]],
 	"mastery.second_growth": ["regrown_pins", 25, "career", ["charm.compost"]],
@@ -38,8 +39,8 @@ static func run() -> Array[String]:
 	var items := {}
 	for item in catalogue.items:
 		items[item.id] = item
-	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and not items[id].completeness.integrated and float(items[id].pool_weight) == 0.0 and items[id].unlock == {"kind": "initial", "prerequisites": []}),
-		"the four are in the Nature fixture's catalogue (J03C54), implemented, initial, at shop weight 0: %s" % str(content.errors), failures)
+	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and not items[id].completeness.integrated and float(items[id].pool_weight) == 1.0 and items[id].unlock == {"kind": "mastery", "prerequisites": [GATE_OF[id]]}),
+		"the four are in the Nature fixture's catalogue (J03C54), implemented, behind their goals, at shop weight 1: %s" % str(content.errors), failures)
 	if not IDS.all(func(id): return items.has(id)):
 		return failures
 	_pending(items, failures)
@@ -57,22 +58,24 @@ static func _expect(condition: bool, label: String, failures: Array[String]) -> 
 	if not condition:
 		failures.append("mechanics_c54: " + label)
 
+## W21-15 (E22-L07): Nature is live, and its items are shared once unlocked (as Foundry's).
 static func _pending(items: Dictionary, failures: Array[String]) -> void:
 	for set_id in ContentSet.LEAGUES + ["slice"]:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(not IDS.any(func(id): return id in ids), "%s: none of the four is in its catalogue" % set_id, failures)
-	_expect(IDS.all(func(id): return id in ContentSet.PENDING.get("league.nature", [])), "ContentSet.PENDING lists the four for Nature", failures)
+		_expect(IDS.all(func(id): return id in ids), "%s: all four are in its catalogue" % set_id, failures)
+	_expect(not ContentSet.PENDING.has("league.nature"), "ContentSet.PENDING no longer lists Nature", failures)
 	var graph: Dictionary = ContentSet.career_graph()
-	_expect(graph.errors.is_empty() and not IDS.any(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph leaves them out", failures)
-	_expect(not GOALS.keys().any(func(g): return graph.get("objectives", []).any(func(o): return String(o.id) == g)), "and the three goals", failures)
+	_expect(graph.errors.is_empty() and IDS.all(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph has them", failures)
+	_expect(GOALS.keys().all(func(g): return graph.get("objectives", []).any(func(o): return String(o.id) == g and o.league == "league.nature")), "and the three goals: W21-15 bound them", failures)
 	var homes: Dictionary = Contracts.read_json("res://content/catalogue/homes.json").homes
 	_expect(IDS.all(func(id): return homes.get(id) == "nature"), "their home League is Nature", failures)
 	var d45: Dictionary = Authored.load_all().map(func(b): return b.data).filter(func(d): return d.batch == "E17-D45").front()
 	_expect(d45.definitions.is_empty() and d45.landed.map(func(l): return l.id) == IDS and d45.landed.all(func(l): return l.landed_in == "E18-C54"), "batch E17-D45 lands the four in E18-C54", failures)
 	_expect(d45.mastery_goals.map(func(g): return g.id) == GOALS.keys(), "and carries the three goals", failures)
 	_expect(IDS.filter(func(id): return "honey" in items[id].synergy_tags) == ["charm.queen_bee"], "one of the four is a bee item", failures)
-	_expect(ContentSet.PENDING["league.nature"].size() == 31, "Nature's thirty-one items are all here (%d)" % ContentSet.PENDING["league.nature"].size(), failures)
-	var bees: Array = Contracts.read_json("res://content/catalogue.json").items.filter(func(i): return i.id in ContentSet.PENDING["league.nature"] and "honey" in i.synergy_tags)
+	var nature: Array = Contracts.read_json("res://content/catalogue.json").items.filter(func(i): return homes.get(i.id) == "nature" and i.category not in ["boss_rule", "lane_condition", "kit"])
+	_expect(nature.size() == 31, "Nature's thirty-one items are all here (%d)" % nature.size(), failures)
+	var bees: Array = nature.filter(func(i): return "honey" in i.synergy_tags)
 	_expect(bees.size() == 7, "seven of them bee items: Bees and honey are supplemental (%d)" % bees.size(), failures)
 	_expect(IDS.all(func(id): return "nature" in items[id].synergy_tags and String(items[id].downside).length() > 20), "each is tagged Nature and names its tradeoff", failures)
 
@@ -131,7 +134,7 @@ static func _goals(items: Dictionary, failures: Array[String]) -> void:
 			_expect(shape[3].all(func(id): return String(g.reward).contains(items[id].name)) and (shape[0] == "season_strikes" or String(g.text).contains(str(shape[1]))), "%s's reward names what it unlocks: %s" % [g.id, g.reward], failures)
 		# The fixture's registry binds the same goal, so J03C54 completes the real ones.
 		var bound: Array = Contracts.read_json("res://content/fixtures/nature_c54_unlocks.json").objectives.filter(func(o): return o.id == g.id)
-		_expect(bound.size() == 1 and g.keys().all(func(key): return bound[0].get(key) == g[key]) and bound[0].league == "league.nature_c54", "%s is bound to the fixture League as written" % g.id, failures)
+		_expect(bound.size() == 1 and g.keys().all(func(key): return bound[0].get(key) == g[key]) and bound[0].league == "league.nature", "%s is bound to the Nature League as written" % g.id, failures)
 	if by_id.size() != 3:
 		_expect(false, "the batch carries three goals", failures)
 		return

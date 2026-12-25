@@ -55,7 +55,8 @@
         "league.salvage": 7700,
         "league.royal": 8000,
         "league.spectral": 7100,
-        "league.foundry": 6000
+        "league.foundry": 6000,
+        "league.nature": 6000
       }
     },
     {
@@ -67,7 +68,8 @@
         "league.salvage": 18000,
         "league.royal": 21500,
         "league.spectral": 16000,
-        "league.foundry": 15500
+        "league.foundry": 15500,
+        "league.nature": 15500
       }
     }
   ],

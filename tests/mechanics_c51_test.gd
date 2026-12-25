@@ -10,8 +10,8 @@ extends RefCounted
 ## - Winter Store (Burl's): a fifth of the Autumn frame's points joins the Winter frame;
 ## - Wildwood (the champion's): one fallen pin grows back each frame; ×2 Mult on a spare
 ##   that fells a regrown pin again.
-## They stay out of every League but Nature's own sets and fixtures (ContentSet.PENDING)
-## until Nature goes live (W21-15). J03C51 plays them in the real game.
+## They stayed out of every League but Nature's own sets and fixtures (ContentSet.PENDING)
+## until Nature went live (E22-L07, W21-15). J03C51 plays them in the real game.
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Builder = preload("res://src/rules/frame_builder.gd")
 const Regrowth = preload("res://src/rules/regrowth.gd")
@@ -29,7 +29,7 @@ const ALL := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const WOOD_STRIKE := 140.0 # ten Wood Pins and a strike's own 40
 const WOOD_SPARE := 120.0 # and a spare's own 20
 const IDS := ["ball.hive", "ball.heartwood", "pin.goose", "pin.mushroom", "charm.winter_store", "charm.wildwood"]
-## The gate that will offer each (W21-15): E17-L07's spine, as leagues/nature.json grants it.
+## The gate that offers each: E17-L07's spine, as leagues/nature.json grants it.
 const SPINE := {"pin.goose": "gate.wren_cleared", "pin.mushroom": "gate.briar_cleared", "ball.hive": "gate.queenie_cleared", "charm.winter_store": "gate.burl_cleared",
 	"charm.wildwood": "gate.nature_champion_cleared", "ball.heartwood": "gate.nature_champion"}
 
@@ -40,8 +40,8 @@ static func run() -> Array[String]:
 	var items := {}
 	for item in catalogue.items:
 		items[item.id] = item
-	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and not items[id].completeness.integrated and float(items[id].pool_weight) == 0.0),
-		"the six are in the Nature fixture's catalogue (J03C51), implemented, at shop weight 0: %s" % str(content.errors), failures)
+	_expect(content.errors.is_empty() and IDS.all(func(id): return items.has(id) and items[id].completeness.mechanics and not items[id].completeness.integrated and float(items[id].pool_weight) == 1.0),
+		"the six are in the Nature fixture's catalogue (J03C51), implemented, at shop weight 1: %s" % str(content.errors), failures)
 	if not IDS.all(func(id): return items.has(id)):
 		return failures
 	_pending(failures)
@@ -90,14 +90,15 @@ static func _between(catalogue: Dictionary, loadout: Dictionary, first: Dictiona
 	var kept := Regrowth.charms(charms.map(item_of))
 	return Regrowth.between(loadout, item_of, first, {"charm_regrow": kept.regrow}, func(_n: int) -> int: return 0)
 
+## W21-15 (E22-L07): Nature is live, and its items are shared once unlocked (as Foundry's).
 static func _pending(failures: Array[String]) -> void:
 	for set_id in ContentSet.LEAGUES + ["slice"]:
 		var ids: Array = ContentSet.load_set(set_id).catalogue.items.map(func(i): return i.id)
-		_expect(not IDS.any(func(id): return id in ids), "%s: none of the six is in its catalogue" % set_id, failures)
-	_expect(IDS.all(func(id): return id in ContentSet.PENDING.get("league.nature", [])), "ContentSet.PENDING lists the six for Nature", failures)
+		_expect(IDS.all(func(id): return id in ids), "%s: all six are in its catalogue" % set_id, failures)
+	_expect(not ContentSet.PENDING.has("league.nature"), "ContentSet.PENDING no longer lists Nature", failures)
 	var graph: Dictionary = ContentSet.career_graph()
-	_expect(graph.errors.is_empty() and not IDS.any(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph leaves them out", failures)
-	# Nor does the fixture's own shop offer one: weight 0 until W21-15.
+	_expect(graph.errors.is_empty() and IDS.all(func(id): return graph.catalogue.items.any(func(i): return i.id == id)), "the production Career graph has them", failures)
+	# Each waits for its gate: a shop with none open offers none of the six.
 	var catalogue: Dictionary = ContentSet.load_set("nature_c51").catalogue
 	var offered: Array = []
 	for shop_seed in 40:
@@ -106,12 +107,12 @@ static func _pending(failures: Array[String]) -> void:
 		var shop = Shop.create(catalogue, shop_seed)
 		shop.open_visit(run)
 		offered.append_array(shop.offers.map(func(o): return o.item_id))
-	_expect(offered.size() > 100 and not IDS.any(func(id): return id in offered), "and no shop offers one yet", failures)
+	_expect(offered.size() > 100 and not IDS.any(func(id): return id in offered), "and no shop offers one before its gate is open", failures)
 	var homes: Dictionary = Contracts.read_json("res://content/catalogue/homes.json").homes
 	_expect(IDS.all(func(id): return homes.get(id) == "nature"), "their home League is Nature", failures)
 
-## The approved spine: each reward's gate is one nature.json already grants, and its design
-## block says so for W21-15.
+## The approved spine: each reward's gate is one nature.json grants, its item waits for it, and its
+## design block says so.
 static func _spine(failures: Array[String]) -> void:
 	var designs: Dictionary = Authored.designs(Authored.load_all())
 	var spec: Dictionary = LeagueSpecs.load_all().filter(func(s): return s.data.id == "league.nature").front().data
@@ -121,8 +122,10 @@ static func _spine(failures: Array[String]) -> void:
 			for gate in rival.first_clear.unlocks: granted[gate] = true
 	for gate in spec.championship.gates: granted[gate] = true
 	_expect(_same(SPINE.values(), granted.keys()), "the League grants one gate for each of the six (%s)" % str(granted.keys()), failures)
+	var items := {}
+	for item in Contracts.read_json("res://content/catalogue.json").items: items[item.id] = item
 	for id in SPINE:
-		_expect(designs.has(id) and String(designs[id].pool).contains("(%s;" % SPINE[id]), "%s's design names its gate, %s" % [id, SPINE[id]], failures)
+		_expect(designs.has(id) and String(designs[id].pool).contains("(%s)" % SPINE[id]) and items[id].unlock.prerequisites == [SPINE[id]], "%s waits for its gate, %s, and its design names it" % [id, SPINE[id]], failures)
 
 static func _same(a: Array, b: Array) -> bool:
 	return a.size() == b.size() and a.all(func(x): return x in b)

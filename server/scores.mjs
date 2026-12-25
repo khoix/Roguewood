@@ -4,8 +4,8 @@
 
 // Both follow src/rules/run_code.gd, whose lists are bit positions; scores.test.mjs
 // compares them.
-export const leagues = ["house", "neon", "salvage", "royal", "spectral", "foundry"];
-export const gateCount = 48;
+export const leagues = ["house", "neon", "salvage", "royal", "spectral", "foundry", "nature"];
+export const gateCount = 57;
 
 // D12: "initials pass a short blocklist", on every board. Whole tags only.
 export const blockedInitials = new Set(["ASS", "COK", "CUM", "CUN", "DIK", "FAG", "FGT", "FUC", "FUK",

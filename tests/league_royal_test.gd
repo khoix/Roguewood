@@ -102,7 +102,7 @@ static func run() -> Array[String]:
 		and UnlockGraph.opened_by_reach(graph, [], {"league.neon": {"best_division": 8}}, "league.neon", 7).is_empty()
 		and UnlockGraph.opened_by_reach(graph, ["gate.salvage_champion"], two, "league.neon", 7).is_empty(),
 		"the lab says Royal is open when a run first reaches Division 8 in the second League, not the first, nor again, nor once a title had opened it", failures)
-	_expect(Clubhouse.gate_rewards(graph, ["gate.neon_champion"]).ends_with("the Royal League and a step toward the Spectral League and Foundry League."), "the Neon title's sheet: %s" % Clubhouse.gate_rewards(graph, ["gate.neon_champion"]), failures)
+	_expect(Clubhouse.gate_rewards(graph, ["gate.neon_champion"]).ends_with("the Royal League and a step toward the Spectral League, Foundry League and Nature League."), "the Neon title's sheet: %s" % Clubhouse.gate_rewards(graph, ["gate.neon_champion"]), failures)
 	crowned.unlocked = ["gate.house_champion_cleared", "gate.royal_champion", "gate.spectral_champion"]
 	_expect(not UnlockGraph.league_access(graph, crowned, "league.royal").is_empty(), "other gates do not count toward it", failures)
 	for gate in REWARDS.values():

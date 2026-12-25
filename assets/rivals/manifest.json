@@ -230,5 +230,35 @@
     "rule": "boss_rule.heavy_set",
     "reward": "",
     "lane": ""
+  },
+  "rival.wren": {
+    "source": "res://assets/rivals/wren.png",
+    "rule": "boss_rule.migration",
+    "reward": "",
+    "lane": ""
+  },
+  "rival.briar": {
+    "source": "res://assets/rivals/briar.png",
+    "rule": "boss_rule.overgrowth",
+    "reward": "",
+    "lane": ""
+  },
+  "rival.queenie": {
+    "source": "res://assets/rivals/queenie.png",
+    "rule": "boss_rule.honeytrap",
+    "reward": "",
+    "lane": ""
+  },
+  "rival.burl": {
+    "source": "res://assets/rivals/burl.png",
+    "rule": "boss_rule.hibernation",
+    "reward": "",
+    "lane": ""
+  },
+  "rival.briar_champion": {
+    "source": "res://assets/rivals/briar_champion.png",
+    "rule": "boss_rule.overgrowth",
+    "reward": "",
+    "lane": ""
   }
 }

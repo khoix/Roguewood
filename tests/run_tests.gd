@@ -55,7 +55,7 @@ func _initialize() -> void:
 		for fixture_name in ["house_c05_unlocks.json", "neon_c13_unlocks.json", "salvage_c20_unlocks.json", "royal_c29_unlocks.json", "spectral_c34_unlocks.json", "foundry_c41_unlocks.json", "foundry_c44_unlocks.json", "foundry_c45_unlocks.json", "nature_c49_unlocks.json", "nature_c51_unlocks.json", "nature_c52_unlocks.json", "nature_c53_unlocks.json", "nature_c54_unlocks.json"]:
 			var fixture: Dictionary = Contracts.read_json("res://content/fixtures/" + fixture_name)
 			for key in live:
-				if key not in ["batch", "note", "leagues"] and fixture.get(key) != _with_ahead(live[key], fixture_name, key):
+				if key not in ["batch", "note", "leagues"] and fixture.get(key) != live[key]:
 					failures.append("%s: %s differs from the production registry; regenerate it" % [fixture_name, key])
 			if fixture.get("leagues", []).slice(0, live.leagues.size()) != live.leagues:
 				failures.append("%s: its Leagues must start with the production Leagues" % fixture_name)
@@ -156,16 +156,6 @@ func _initialize() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 ## Physics fixtures need live physics ticks; run with --fixed-fps for speed.
-## What a fixture registry binds ahead of production: Nature's mastery goals and their
-## gates (nature_c54, E18-C54), until W21-15 binds them for real.
-func _with_ahead(live: Variant, fixture_name: String, key: String) -> Variant:
-	if fixture_name != "nature_c54_unlocks.json" or key not in ["gates", "objectives"]:
-		return live
-	var goals: Array = JSON.parse_string(FileAccess.get_file_as_string("res://content/catalogue/batches/E17-D45.json")).mastery_goals
-	if key == "gates":
-		return live + goals.map(func(g): return {"id": g.gates[0], "kind": "mastery", "name": g.name})
-	return live + goals.map(func(g): return g.merged({"league": "league.nature_c54"}))
-
 func _physics(args: Array) -> void:
 	var report := ""
 	for arg in args:

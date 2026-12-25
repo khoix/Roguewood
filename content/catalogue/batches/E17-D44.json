@@ -2,7 +2,7 @@
  "schema_version": 1,
  "batch": "E17-D44",
  "status": "landed",
- "note": "Nature League items, batch 3 (NATURE-8, W21-12): the four initial tactical cards and the shop upgrade, written and landed together by E18-C53 on E18-C48's and E18-C50's rules. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until W21-15. What they do is the approved plan's (handoffs/E17-L07.md; Tanglevine is the owner's idea); rarities, prices and limits are provisional (E24).",
+ "note": "Nature League items, batch 3 (NATURE-8, W21-12): the four initial tactical cards and the shop upgrade, written and landed together by E18-C53 on E18-C48's and E18-C50's rules. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until W21-15. What they do is the approved plan's (handoffs/E17-L07.md; Tanglevine is the owner's idea); rarities, prices and limits are provisional (E24). E22-L07 (W21-15) set the weights, the gates and the goals when the League went live.",
  "definitions": [],
  "landed": [
   {
@@ -13,7 +13,7 @@
     "primitives": [
      "physics.honey_off"
     ],
-    "pool": "Initial, from Division 1, once Nature goes live (W21-15 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "pool": "Initial, from Division 1; shop weight 1 since the League went live (E22-L07).",
     "presentation_needs": "A bellows smoker; a soft drift of smoke over the honeyed pins as the roll begins, and the bees settle. Reduced motion shows the smoke still.",
     "asset_ids": {
      "icon": "icon.consumable.smoker",
@@ -33,7 +33,7 @@
     "primitives": [
      "tactical.turn_season"
     ],
-    "pool": "Initial, from Division 1, once Nature goes live (W21-15 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "pool": "Initial, from Division 1; shop weight 1 since the League went live (E22-L07).",
     "presentation_needs": "A calendar page that turns itself; the season on the match bar changes with it. Reduced motion shows the page turned.",
     "asset_ids": {
      "icon": "icon.consumable.leap_year",
@@ -53,7 +53,7 @@
     "primitives": [
      "tactical.replant"
     ],
-    "pool": "Initial, from Division 1, once Nature goes live (W21-15 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "pool": "Initial, from Division 1; shop weight 1 since the League went live (E22-L07).",
     "presentation_needs": "A trowel; the chosen pin rises from its spot through a little turned earth. Reduced motion shows the pin already standing.",
     "asset_ids": {
      "icon": "icon.consumable.replant",
@@ -74,7 +74,7 @@
      "tactical.tangle",
      "physics.vines"
     ],
-    "pool": "Initial, from Division 1, once Nature goes live (W21-15 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "pool": "Initial, from Division 1; shop weight 1 since the League went live (E22-L07).",
     "presentation_needs": "A green vine looped from pin to pin; it pulls taut as the first falls and snaps after the second. Reduced motion shows the loop without the pull.",
     "asset_ids": {
      "icon": "icon.consumable.tanglevine",
@@ -94,7 +94,7 @@
     "primitives": [
      "shop.keep_offer"
     ],
-    "pool": "Initial, from Division 1, once Nature goes live (W21-15 sets its shop weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "pool": "Initial, from Division 1; shop weight 1 since the League went live (E22-L07).",
     "presentation_needs": "A small glass house over the kept offer, a little greener each visit. Reduced motion shows it still.",
     "asset_ids": {
      "icon": "icon.shop_upgrade.greenhouse",

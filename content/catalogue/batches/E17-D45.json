@@ -2,7 +2,7 @@
  "schema_version": 1,
  "batch": "E17-D45",
  "status": "landed",
- "note": "Nature League items, batch 4 (NATURE-9, W21-13): the mastery items and goals, written and landed together by E18-C54. The approved plan's three goals (handoffs/E17-L07.md): Beekeeper (40 honeyed pins knocked down across the Career) unlocks the Queen Bee; Second Growth (25 regrown pins across the Career) unlocks Compost; Four Seasons (a strike in every season of one run) unlocks the Cicada Pin and Evergreen. The metrics are honeyed_pins, regrown_pins and season_strikes. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until W21-15 binds the goals and gates. Rarities, prices and limits are provisional (E24).",
+ "note": "Nature League items, batch 4 (NATURE-9, W21-13): the mastery items and goals, written and landed together by E18-C54. The approved plan's three goals (handoffs/E17-L07.md): Beekeeper (40 honeyed pins knocked down across the Career) unlocks the Queen Bee; Second Growth (25 regrown pins across the Career) unlocks Compost; Four Seasons (a strike in every season of one run) unlocks the Cicada Pin and Evergreen. The metrics are honeyed_pins, regrown_pins and season_strikes. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until W21-15 binds the goals and gates. Rarities, prices and limits are provisional (E24). E22-L07 (W21-15) set the weights, the gates and the goals when the League went live.",
  "definitions": [],
  "landed": [
   {
@@ -14,7 +14,7 @@
      "rules.condition_nth_fall",
      "rules.grow_value"
     ],
-    "pool": "Mastery: Four Seasons, once Nature goes live (W21-15 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League.",
+    "pool": "Mastery: Four Seasons (gate.mastery_four_seasons); shop weight 1 since the League went live (E22-L07).",
     "presentation_needs": "A cicada husk in pale wood that cracks a little further with each fall and opens on the fourth. Reduced motion shows the crack for its count.",
     "asset_ids": {
      "icon": "icon.pin.cicada",
@@ -35,7 +35,7 @@
     "primitives": [
      "pin.evergreen"
     ],
-    "pool": "Mastery: Four Seasons, once Nature goes live (W21-15 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League.",
+    "pool": "Mastery: Four Seasons (gate.mastery_four_seasons); shop weight 1 since the League went live (E22-L07).",
     "presentation_needs": "A sprig that stays green through every season's light. Reduced motion shows the sprig still.",
     "asset_ids": {
      "icon": "icon.pin_mod.evergreen",
@@ -56,7 +56,7 @@
     "primitives": [
      "frame.keeps_honey"
     ],
-    "pool": "Mastery: Beekeeper, once Nature goes live (W21-15 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League.",
+    "pool": "Mastery: Beekeeper (gate.mastery_beekeeper); shop weight 1 since the League went live (E22-L07).",
     "presentation_needs": "A queen bee with a small gold crown, her workers circling the pins that kept their honey. Reduced motion shows her still.",
     "asset_ids": {
      "icon": "icon.charm.queen_bee",
@@ -79,7 +79,7 @@
      "rules.grow_value",
      "rules.per_regrown"
     ],
-    "pool": "Mastery: Second Growth, once Nature goes live (W21-15 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League.",
+    "pool": "Mastery: Second Growth (gate.mastery_second_growth); shop weight 1 since the League went live (E22-L07).",
     "presentation_needs": "A wooden compost bin that fills as pins fall again, steam rising in the morning. Reduced motion shows it filled to its count.",
     "asset_ids": {
      "icon": "icon.charm.compost",
