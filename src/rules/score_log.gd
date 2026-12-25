@@ -106,6 +106,9 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 				elif String(event.rule) == "boss_rule.charm_freeze":
 					var charm := String(event.get("charm", ""))
 					step.text = "Charm Freeze: %s, the leftmost Charm, did nothing" % names.get(charm, charm.get_slice(".", 1).replace("_", " ").capitalize())
+				elif String(event.rule) == "boss_rule.hibernation": # E18-C49
+					var charm := String(event.get("charm", ""))
+					step.text = "Hibernation: %s slept and did nothing" % names.get(charm, charm.get_slice(".", 1).replace("_", " ").capitalize())
 				else:
 					step.text = "Mult Cap: Mult is held at %s (was %s)" % [_n(mult), _n(event.from)]
 			"after_bank":

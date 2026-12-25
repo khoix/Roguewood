@@ -26,7 +26,11 @@ const CODE_FINISHES := {"lane_condition.inlay": "res://assets/leagues/royal/lane
 	"lane_condition.ghost_line": "res://assets/leagues/spectral/lane_visual.lane_condition.ghost_line.tres",
 	# E18-C41: Foundry's, before its theme.
 	"lane_condition.rolling_mill": "res://assets/leagues/foundry/lane_visual.lane_condition.rolling_mill.tres",
-	"lane_condition.slag_heap": "res://assets/leagues/foundry/lane_visual.lane_condition.slag_heap.tres"}
+	"lane_condition.slag_heap": "res://assets/leagues/foundry/lane_visual.lane_condition.slag_heap.tres",
+	# E18-C49: Nature's, before its theme.
+	"lane_condition.thorns": "res://assets/leagues/nature/lane_visual.lane_condition.thorns.tres",
+	"lane_condition.wind": "res://assets/leagues/nature/lane_visual.lane_condition.wind.tres",
+	"lane_condition.moss": "res://assets/leagues/nature/lane_visual.lane_condition.moss.tres"}
 
 var manifest: Dictionary = {}
 var stage_id := "" # the environment id on show

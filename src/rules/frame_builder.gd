@@ -296,6 +296,7 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 		_rivet(loadout, catalogue, rolls)
 	var charms: Array = []
 	var charm_growth: Array = loadout.get("charm_growth", [])
+	var asleep: Array = loadout.get("charm_asleep", [])
 	for i in loadout.charms.size():
 		var charm_id: String = loadout.charms[i]
 		var charm := item(catalogue, charm_id)
@@ -303,6 +304,8 @@ static func build(loadout: Dictionary, catalogue: Dictionary, reports: Array, ex
 			errors.append("unknown Charm item: %s" % charm_id)
 			continue
 		charms.append({"item_id": charm.id, "effects": charm.effects.duplicate(true), "growth": int(charm_growth[i]) if i < charm_growth.size() else 0})
+		if i < asleep.size() and bool(asleep[i]): # E18-C49: Hibernation
+			charms[-1]["asleep"] = true
 	var frame_context := {"match_frame": int(context.get("match_frame", 1)), "strike_streak": int(context.get("strike_streak", 0))}
 	for key in ["match_score", "match_target"]:
 		if context.has(key):

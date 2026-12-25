@@ -245,6 +245,19 @@ static func compute(screen: Vector2, left_handed: bool, hand_height: float, comp
 	r.ball_y = r.lane.position.y + r.lane.size.y * (BALL_AT_PORTRAIT if r.portrait else BALL_AT)
 	return r
 
+## E18-C49: where the weathervane stands, always on the left: down the lane's left flank in
+## portrait, across from the Charm rail; in landscape at the top, beside whichever of
+## `columns` (the hand, the slip) shows on the left.
+static func vane_at(layout: Dictionary, columns: Array) -> Vector2:
+	if layout.portrait:
+		return Vector2(PORTRAIT_MARGIN, layout.charms.position.y)
+	var clear := MARGIN
+	for column: Control in columns:
+		var taken := column.get_global_rect()
+		if column.is_visible_in_tree() and taken.get_center().x < layout.lane.get_center().x:
+			clear = maxf(clear, taken.end.x + 12.0)
+	return Vector2(clear, layout.lane.position.y)
+
 ## Places the panels for `layout` (compute()); `playing` hides them outside a match.
 func apply(layout: Dictionary, playing: bool) -> void:
 	regions = layout

@@ -39,6 +39,9 @@ extends SceneTree
 ## blasts (a Spark Ball's burst, each Fuse Pin that falls; FOUNDRY_MODEL), so the mass
 ## and blast items pay as in the lab; Heavy Set spares a heavier ball by its mass, and on
 ## the Rolling Mill and the Slag Heap every build but the random buyer hooks (measured).
+## E18-C49 (W21-8): NATURE_MODEL says how Nature's lanes and what grows between the rolls
+## shift the model, from the physics measured in handoffs/E18-C49.md (only when they are in
+## play); `--content=nature_c49` plays its fixture League until Nature goes live.
 ## KIT-1 (W18-7): `--kit=<kit id>` starts every attempt with that kit, from any live
 ## League (ContentSet.find_kit), for `qa.py kits`' kit and League pairings.
 ## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon|salvage|royal|spectral|foundry] [--profile=average] [--kit=kit.neon]
@@ -65,6 +68,7 @@ const Deck = preload("res://src/rules/card_deck.gd")
 const Builder = preload("res://src/rules/frame_builder.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
+const Regrowth = preload("res://src/rules/regrowth.gd")
 const ItemPhysics = preload("res://src/simulation/item_physics.gd")
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
@@ -213,6 +217,15 @@ const SPECTRAL_MODEL := {"mirror_curve_scale": 0.0, "ghost_follow": 0.05}
 const FOUNDRY_MODEL := {"mill_straight_scale": 0.5, "slag_straight_scale": 0.5, "slag_curve_scale": 0.85,
 	"heavy_set_by_mass": [[1.0, 0.15], [1.15, 0.65], [1.35, 0.94]], "blast_direct": 2, "blast_third": 0.7,
 	"spark_moves": [5, 7], "fuse_moves": [0, 2], "direct": 2, "direct_third": 0.4, "spark_direct": 1, "spark_second": 0.25}
+## How Nature's lanes and rules shift the ordinary-player model (synthetic, from the physics
+## measured in handoffs/E18-C49.md and E18-C48.md): the Thorns leave a straight ball almost
+## no strikes and a curve nearly all; the Wind costs a straight ball a fifth and a curve
+## nothing; on the Moss a player who moves over between frames keeps nearly all their
+## strikes and one who doesn't (the random buyer) about half, once the match has a first
+## line. Honey on what the first roll left halves the spares, and a pin grown back costs a
+## third. Migration and Hibernation are played as the lab plays them.
+const NATURE_MODEL := {"thorns_straight_scale": 0.05, "thorns_curve_scale": 0.95, "wind_straight_scale": 0.8,
+	"moss_moved_scale": 0.95, "moss_repeat_scale": 0.5, "honey_spare_scale": 0.48, "regrown_spare_scale": 0.68}
 ## W20-14: whether a roll counts the ball's own hits as measured (240 throws a cell, wide
 ## aim: 2.4 pins, 1.2 for the Spark Ball, whose burst fells most of what it met) or the one
 ## pin the earlier Leagues' budgets were tuned with. Set by simulate(): Foundry only.
@@ -404,6 +417,9 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 	if set_id == "foundry":
 		summary["content"] = set_id
 		summary["foundry_model"] = FOUNDRY_MODEL
+	if set_id.begins_with("nature"):
+		summary["content"] = set_id
+		summary["nature_model"] = NATURE_MODEL
 	var all: Dictionary = strategies(set_id)
 	if compare:
 		var probes := comparison_strategies()
@@ -499,6 +515,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 		var match_frame := 0
 		var keep := ""
 		var ghost := 0 # the Ghost Line's last first roll this match: 1 a strike, -1 not, 0 none yet
+		var asleep := 0 # E18-C49: the Charm slot Hibernation has asleep this match (1-based)
 		var banks: Array = [] # E18-C42: this match's banked frames, as the lab's match_points
 		while not league.match_over():
 			match_frame += 1
@@ -507,12 +524,13 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 			var reports: Array = []
 			var mods := {} # W20-14: roll -> the ball modification its card wears
 			var rack: Array = ALL.duplicate()
+			var leave := {} # E18-C49: what came between the rolls (Overgrowth, Honeytrap)
 			for roll_index in [1, 2]:
 				var ball := _pick_ball(strategy, deck, policy, league.rules(), roll_index)
 				var lane := String(league.current_match().get("lane_condition", ""))
 				# W20-12: on Foundry's lanes a thinking player hooks (measured: a hook hops the
 				# Mill's grooves and rolls past the Slag Heap's lumps; handoffs/E22-L06.md).
-				var foundry_lane: bool = lane in [Lane.ROLLING_MILL, Lane.SLAG_HEAP] and not strategy.get("random", false)
+				var foundry_lane: bool = lane in [Lane.ROLLING_MILL, Lane.SLAG_HEAP, Lane.THORNS] and not strategy.get("random", false) # E18-C49: and on the Thorns
 				var spin: float = 0.6 if (strategy.spin or ball.item_id == "ball.hook" or foundry_lane) else 0.0
 				spin = RivalRules.constrain_launch(league.rules(), {"spin": spin}).spin
 				if not ball.uid.is_empty():
@@ -525,9 +543,10 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 				var card_mod: String = run.card_mod(ball.uid) if not ball.uid.is_empty() else ""
 				mods[roll_index] = card_mod
 				var model_spin := 0.0 if strategy.get("fixed_pinfall", false) else spin
-				if lane in [Lane.ROLLING_MILL, Lane.SLAG_HEAP]: # the lanes read the ball's effective spin (a Cannonball cannot hook)
+				if lane in [Lane.ROLLING_MILL, Lane.SLAG_HEAP, Lane.THORNS, Lane.WIND]: # the lanes read the ball's effective spin (a Cannonball cannot hook)
 					model_spin *= float(ItemPhysics.ball(run.item(ball.item_id)).get("spin_response", 1.0))
-				var fallen := _pinfall(rng, roll_index, rack, ball.item_id, model_spin, plan, run, league.rules(), lane, card_mod, ghost, strategy.get("head_last", false))
+				var fallen := _pinfall(rng, roll_index, rack, ball.item_id, model_spin, plan, run, league.rules(), lane, card_mod, ghost, strategy.get("head_last", false),
+					_nature_scale(lane, Lane.is_curved(model_spin), roll_index, match_frame, leave, strategy.get("random", false)))
 				if stats.has("play"):
 					stats.play.balls[ball.item_id] = int(stats.play.balls.get(ball.item_id, 0)) + 1
 				if roll_index == 1 and lane == Lane.GHOST_LINE:
@@ -536,10 +555,16 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 				rack = rack.filter(func(p): return p not in fallen)
 				if rack.is_empty() or roll_index == 2 or RivalRules.single_roll(league.rules()): # E18-C29: One and Done
 					break
-			var built := _played_frame(run, league.rules(), catalogue, reports, mods, {"match_frame": match_frame, "strike_streak": run.strike_streak,
+				if not RivalRules.between_rolls(league.rules()).is_empty(): # E18-C49
+					leave = Regrowth.between(run.loadout(), run.item, reports[0], RivalRules.between_rolls(league.rules()), run._draw_effect)
+					rack = rack + leave.get("regrown", [])
+			var context := {"match_frame": match_frame, "strike_streak": run.strike_streak,
 				"match_score": league.match_score, "match_target": league.target(), "rival_rules": league.rules().duplicate(),
 				"sold_count": run.ledger.filter(func(row): return row.kind == "sale").size(), "money": run.money,
-				"match_banks": banks.duplicate(), "match_kind": String(league.current_match().get("kind", "")), "floor_used": run.floor_used}) # E18-C42
+				"match_banks": banks.duplicate(), "match_kind": String(league.current_match().get("kind", "")), "floor_used": run.floor_used} # E18-C42
+			for key in ["honey", "regrown"]:
+				if leave.has(key): context[key] = leave[key]
+			var built := _played_frame(run, league.rules(), catalogue, reports, mods, context, asleep)
 			var result := Rules.resolve(built.frame)
 			if not result.ok:
 				push_error("slice sim frame refused: %s" % str(result.errors))
@@ -550,6 +575,10 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 			var dkey := "D%d" % league.division_number()
 			stats.best_frame_by_division[dkey] = stats.best_frame_by_division.get(dkey, []) + [banked]
 			league.record_frame(banked)
+			if match_frame == 1 and RivalRules.sleeps(league.rules()): # E18-C49: Hibernation, Migration
+				asleep = int(RivalRules.top_charm(built.frame, int(result.score)).get("slot", 0))
+			if RivalRules.shifts(league.rules()) and not league.match_over():
+				run.shift_rack()
 			banks.append(maxi(banked, 0))
 			if stats.has("play"):
 				stats.play[result.category] += 1
@@ -562,6 +591,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 			var hand: Array = deck.options()
 			if not hand.is_empty():
 				keep = _pick_ball(strategy, deck, policy, league.rules()).uid
+		run.restore_rack() # E18-C49
 		if String(league.current_match().get("kind", "")) == "boss": # W19-12b: survival at each boss
 			var bk := "D%d" % league.division_number()
 			var row: Array = stats.bosses.get(bk, [0, 0, 0.0])
@@ -665,7 +695,7 @@ static func _pick_ball(strategy: Dictionary, deck, policy: RandomNumberGenerator
 	return {"uid": "", "item_id": "ball.house"}
 
 ## Seeded pinfall for one roll: which racked pins fall, first direct hit first.
-static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, ball: String, spin: float, plan: String, run, rules: Array = [], lane: String = "", card_mod: String = "", ghost: int = 0, head_last: bool = false) -> Array:
+static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, ball: String, spin: float, plan: String, run, rules: Array = [], lane: String = "", card_mod: String = "", ghost: int = 0, head_last: bool = false, nature: float = 1.0) -> Array:
 	var order: Array = rack.duplicate()
 	for i in range(order.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
@@ -711,6 +741,7 @@ static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, b
 			chance *= FOUNDRY_MODEL.slag_curve_scale if curved else FOUNDRY_MODEL.slag_straight_scale
 		if "boss_rule.heavy_set" in rules: # W20-12: any ball heavier than the House Ball (its modification and the Counterweight's rack too)
 			chance *= _heavy_set_scale(_thrown_mass(run, ball, card_mod, rules, rack))
+		chance *= nature # E18-C49
 		if ball == "ball.hook" and curved and rng.randf() < HOOK_OVERCURVE:
 			return order.slice(0, rng.randi_range(3, 6))
 		if plan == "strike" and rng.randf() < chance:
@@ -718,12 +749,23 @@ static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, b
 		return order.slice(0, rng.randi_range(int(profile.first[0]), int(profile.first[1])))
 	if plan == "leave_one" and order.size() >= 2 and rng.randf() < LEAVE_ONE:
 		return order.slice(0, order.size() - 1)
-	if rng.randf() < float(profile.spare) + (0.05 if ball == "ball.hammer" else 0.0):
+	if rng.randf() < (float(profile.spare) + (0.05 if ball == "ball.hammer" else 0.0)) * nature:
 		return order
 	return order.slice(0, rng.randi_range(0, order.size() - 1))
 
 static func _anchor(run, position: int) -> int:
 	return 1 if run.rack[position].item_id == "pin.anchor" else 0
+
+## E18-C49: what Nature's lanes leave of a first roll's strike odds, and what lies on the
+## lane between the rolls of a second roll's spare odds (NATURE_MODEL). 1.0 elsewhere.
+static func _nature_scale(lane: String, curved: bool, roll_index: int, match_frame: int, leave: Dictionary, careless: bool) -> float:
+	if roll_index == 2:
+		return (NATURE_MODEL.honey_spare_scale if leave.has("honey") else 1.0) * (NATURE_MODEL.regrown_spare_scale if leave.has("regrown") else 1.0)
+	match lane:
+		Lane.THORNS: return NATURE_MODEL.thorns_curve_scale if curved else NATURE_MODEL.thorns_straight_scale
+		Lane.WIND: return 1.0 if curved else NATURE_MODEL.wind_straight_scale
+		Lane.MOSS: return 1.0 if match_frame == 1 else (NATURE_MODEL.moss_repeat_scale if careless else NATURE_MODEL.moss_moved_scale)
+	return 1.0
 
 ## W20-12: what Heavy Set leaves of a ball's strike odds, by its thrown mass (FOUNDRY_MODEL).
 static func _heavy_set_scale(mass: float) -> float:
@@ -758,12 +800,15 @@ static func _thrown_mass(run, ball: String, card_mod: String, rules: Array, rack
 ## racked pins that burst as they fall (the Fuse Pin).
 ## A played frame as the lab builds it: the rivals' rules on the loadout and the context,
 ## and (W20-14) the effects of the ball modifications the thrown cards wear.
-static func _played_frame(run, rules: Array, catalogue: Dictionary, reports: Array, mods: Dictionary, context: Dictionary) -> Dictionary:
+static func _played_frame(run, rules: Array, catalogue: Dictionary, reports: Array, mods: Dictionary, context: Dictionary, asleep: int = 0) -> Dictionary:
 	var extras := {}
 	for roll in mods:
 		if not String(mods[roll]).is_empty() and RivalRules.mod_plays(rules, run.item(mods[roll])):
 			extras[roll] = [mods[roll]]
-	return Builder.build(RivalRules.frame_loadout(rules, run.loadout(), run.item), catalogue, reports, extras, RivalRules.frame_context(rules, context))
+	var loadout: Dictionary = RivalRules.frame_loadout(rules, run.loadout(), run.item)
+	if asleep > 0: # E18-C49: Hibernation
+		loadout["charm_asleep"] = range(loadout.charms.size()).map(func(i): return i == asleep - 1)
+	return Builder.build(loadout, catalogue, reports, extras, RivalRules.frame_context(rules, context))
 
 static func _bursts(run, ball: String, fallen: Array) -> Dictionary:
 	return {"contact": ItemPhysics.ball(run.item(ball)).has("contact_burst"),

@@ -258,6 +258,149 @@ const SLAG_COUNT := 3
 const SLAG_RADIUS := 0.07 # m: a ball whose centre passes this close rolls over the lump
 const SLAG_IMPULSE := 0.5 # N·s sideways, away from the lump's centre
 
+## Nature lane conditions (E18-C49, owner 2026-12-24: Thorns and Wind fight straight
+## throws, Moss a repeated line).
+## Thorns grow in THORN_COUNT clumps scattered between 8 and 45 ft, anew each match
+## (thorn_clumps(), from the attempt's seed and the match, so a saved attempt meets the
+## same ones), never in a row: two hold the far corners (from THORN_FAR_F), one each side,
+## one stands within THORN_NEAR_F and the others fall anywhere between, drawn again until
+## every straight line from any start to the middle of the rack crosses one
+## (thorns_block()). The boards outside THORN_REACH stay clear on both sides, for a curve.
+## A ball whose centre crosses a
+## clump keeps THORN_KEEP of its speed and spin and is knocked sideways, away from the
+## clump's centre, by THORN_IMPULSE N·s (a heavier ball less), once per clump per roll.
+## Wind blows across the whole lane at up to WIND_MAX m/s², whatever the ball's mass,
+## left or right, never weaker than WIND_MIN but for the moment it swings across. It
+## changes gradually while the player aims (wind_at(), from the attempt's seed, match,
+## frame and roll) and the caller locks it at the release (LaneWorld.wind). A ball with
+## side spin at or past the curve threshold is not pushed (rides_grooves()).
+## Moss grows where the match's earlier rolls ran, between 10 and 45 ft: each leaves a
+## strip MOSS_HALF_WIDTH to either side of its line (`moss_samples()` lateral offsets, one
+## every MOSS_STEP), and a ball on any strip is dragged by MOSS_DRAG newtons per m/s, as
+## Grit does, and slides off it sideways at MOSS_SHED m/s², away from its middle. (Drag
+## alone cost a repeated hook its strikes and a repeated straight throw almost nothing;
+## with the slide both lose about the same, E18-C49.) The match's first roll meets none.
+## The oil and hook are unchanged on all.
+const THORNS := "lane_condition.thorns"
+const WIND := "lane_condition.wind"
+const MOSS := "lane_condition.moss"
+const THORN_COUNT := 6
+const THORN_START_F := 2.4384 # 8 ft
+const THORN_NEAR_F := 3.9624 # 13 ft: one clump always stands this near, plain to see from the foul line
+const THORN_END_F := 13.716 # 45 ft
+const THORN_FAR_F := 11.5824 # 38 ft: from here on, one clump each side holds the widest lines
+const THORN_INNER := 0.14 # m from the centre line: where the other clumps are centred
+const THORN_REACH := 0.26 # m from the centre line: no clump grows past it
+const THORN_FAR_REACH := 0.215 # m: nor the two far ones past this, where a curve comes back in
+const THORN_RADIUS := [0.09, 0.12] # m: a ball whose centre passes this close is caught
+const THORN_GAP := 0.45 # m between two clumps' centres, at least
+const THORN_KEEP := 0.55 # of the ball's speed and spin
+const THORN_SLOWEST := 2.0 # m/s: no clump slows a ball below this, so none creeps for ten seconds
+const THORN_IMPULSE := 0.8 # N·s sideways, away from the clump's centre
+const THORN_AIM := 0.1 # m either side of the head pin a straight strike line may end
+const WIND_MIN := 0.04 # m/s²
+const WIND_MAX := 0.14
+const WIND_LEG := 2.5 # s from one of the course's marks to the next (measured, E18-C49)
+const WIND_SWING := 0.4 # s the wind takes to swing across
+const WIND_TURN := 0.45 # how often the next mark is on the other side
+const MOSS_START_F := 3.048 # 10 ft
+const MOSS_END_F := 13.716 # 45 ft
+const MOSS_STEP := 0.3048 # one sample a foot
+const MOSS_HALF_WIDTH := 0.04 # m either side of an earlier roll's line: three boards
+const MOSS_DRAG := 1.0 # N per m/s
+const MOSS_SHED := 0.08 # m/s² away from the strip's middle
+
+## The Thorns' clumps for one match ({x, f, r} each, metres), from a seed the caller makes
+## of the attempt's seed and the match (hash([seed, match id])). Deterministic.
+static func thorn_clumps(seed: int) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	while true:
+		var clumps: Array = []
+		var grow := func(r: float, x: float, f: float) -> void:
+			var at := Vector2(snappedf(x, 0.001), snappedf(f, 0.001))
+			if clumps.all(func(c): return Vector2(c.x, c.f).distance_to(at) > THORN_GAP):
+				clumps.append({"x": at.x, "f": at.y, "r": r})
+		for side in [-1.0, 1.0]:
+			var r := snappedf(rng.randf_range(THORN_RADIUS[0], THORN_RADIUS[1]), 0.001)
+			grow.call(r, side * (THORN_FAR_REACH - r - rng.randf_range(0.0, 0.03)), rng.randf_range(THORN_FAR_F, THORN_END_F))
+		grow.call(snappedf(rng.randf_range(THORN_RADIUS[0], THORN_RADIUS[1]), 0.001), rng.randf_range(-THORN_INNER, THORN_INNER), rng.randf_range(THORN_START_F, THORN_NEAR_F))
+		for attempt in 60:
+			if clumps.size() == THORN_COUNT:
+				break
+			grow.call(snappedf(rng.randf_range(THORN_RADIUS[0], THORN_RADIUS[1]), 0.001), rng.randf_range(-THORN_INNER, THORN_INNER), rng.randf_range(THORN_NEAR_F, THORN_FAR_F))
+		if clumps.size() == THORN_COUNT and thorns_block(clumps):
+			return clumps
+	return []
+
+## Whether every straight line from a start on the lane to within THORN_AIM of the head
+## pin's line crosses a clump.
+static func thorns_block(clumps: Array) -> bool:
+	for i in range(-21, 22):
+		var from := i * 0.02
+		for j in range(-5, 6):
+			var to := j * THORN_AIM / 5.0
+			var caught := false
+			for c in clumps:
+				if absf(from + (to - from) * (c.f - BALL_START_F) / (TARGET_PLANE_F - BALL_START_F) - c.x) <= c.r:
+					caught = true
+					break
+			if not caught:
+				return false
+	return true
+
+## The wind (m/s², + to the bowler's right) `seconds` into a roll's course, from a seed the
+## caller makes of the attempt's seed, match, frame and roll. The course runs smoothly from
+## one mark to the next, a mark every WIND_LEG seconds; between marks on opposite sides it
+## drops to WIND_MIN, swings across in WIND_SWING and rises again. Deterministic.
+static func wind_at(seed: int, seconds: float) -> float:
+	var leg := int(floor(maxf(seconds, 0.0) / WIND_LEG))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var side := 1.0 if rng.randf() < 0.5 else -1.0
+	var from := side * rng.randf_range(WIND_MIN, WIND_MAX)
+	var to := from
+	for mark in leg + 1:
+		if mark > 0:
+			from = to
+		if rng.randf() < WIND_TURN:
+			side = -side
+		to = side * rng.randf_range(WIND_MIN, WIND_MAX)
+	var at := maxf(seconds, 0.0) - leg * WIND_LEG
+	if signf(from) == signf(to):
+		return lerpf(from, to, smoothstep(0.0, WIND_LEG, at))
+	var turn := (WIND_LEG - WIND_SWING) * 0.5
+	if at < turn:
+		return lerpf(from, signf(from) * WIND_MIN, smoothstep(0.0, turn, at))
+	if at < turn + WIND_SWING:
+		return lerpf(signf(from) * WIND_MIN, signf(to) * WIND_MIN, smoothstep(turn, turn + WIND_SWING, at))
+	return lerpf(signf(to) * WIND_MIN, to, smoothstep(turn + WIND_SWING, WIND_LEG, at))
+
+## How strong a wind is, from 0 (gentlest) to 1 (strongest).
+static func wind_strength(wind: float) -> float:
+	return clampf((absf(wind) - WIND_MIN) / (WIND_MAX - WIND_MIN), 0.0, 1.0)
+
+## How many samples a Moss strip holds.
+static func moss_samples() -> int:
+	return int(round((MOSS_END_F - MOSS_START_F) / MOSS_STEP)) + 1
+
+## How far a ball at (f, x) is from the middle of the nearest of the match's strips it is
+## on (`strips`: earlier rolls' sampled lines; + to its right), NAN when it is on none. A
+## line that left the lane early ends there.
+static func moss_offset(strips: Array, f: float, x: float) -> float:
+	if f < MOSS_START_F or f >= MOSS_END_F or absf(x) > LANE_HALF_WIDTH:
+		return NAN
+	var at := (f - MOSS_START_F) / MOSS_STEP
+	var i := int(floor(at))
+	var nearest := NAN
+	for path in strips:
+		if i + 1 >= path.size():
+			continue
+		var off: float = x - lerpf(float(path[i]), float(path[i + 1]), at - i)
+		if absf(off) <= MOSS_HALF_WIDTH and (is_nan(nearest) or absf(off) < absf(nearest)):
+			nearest = off
+	return nearest
+
 ## The centre of the Rolling Mill's groove nearest lane offset x.
 static func groove_x(x: float) -> float:
 	return GROOVE_OFFSET + roundf((x - GROOVE_OFFSET) / GROOVE_SPACING) * GROOVE_SPACING

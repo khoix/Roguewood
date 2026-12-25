@@ -14,6 +14,8 @@ extends Control
 ##   45 ft with the match's previous line drawn in it (E18-C34);
 ## - the Rolling Mill's steel from 15 to 45 ft with its grooves, and the Slag Heap's band
 ##   from 20 to 40 ft with this match's lumps (E18-C41);
+## - the Thorns' band from 8 to 45 ft with this match's clumps, the Wind over the whole
+##   lane, and the Moss's band from 10 to 45 ft with this match's strips (E18-C49);
 ## - Narrow Lane's lost boards;
 ## - distance marks every 10 ft;
 ## - the lane's description and the rules in force that change the roll.
@@ -34,7 +36,11 @@ const MIRROR := Color(0.86, 0.92, 1.0)
 const GHOST := Color(0.55, 0.95, 0.9)
 const STEEL := Color(0.62, 0.68, 0.76)
 const SLAG := Color(1.0, 0.48, 0.16)
-const ZONE_COLOURS := {"grit": GRIT, "warp": WARP, "inlay": BRASS, "crown": CROWN, "mirror": MIRROR, "ghost": GHOST, "mill": STEEL, "slag": SLAG}
+const THORN := Color(0.93, 0.5, 0.42)
+const BRAMBLE := Color(0.24, 0.3, 0.12)
+const BREEZE := Color(0.72, 0.9, 1.0)
+const MOSS := Color(0.55, 0.8, 0.28)
+const ZONE_COLOURS := {"thorns": THORN, "wind": BREEZE, "moss": MOSS, "grit": GRIT, "warp": WARP, "inlay": BRASS, "crown": CROWN, "mirror": MIRROR, "ghost": GHOST, "mill": STEEL, "slag": SLAG}
 const NARROW := Color(0.95, 0.35, 0.3)
 const WOOD := Color("c59a62")
 const WOOD_DARK := Color("8f6a3e")
@@ -56,7 +62,8 @@ var spec_shown: Dictionary = {}
 ## edge (m from the centre), text}. `rules` is LaneWorld.rules (RivalRules.lane_rules).
 ## `ghost_path`: the Ghost Line's previous line this match (E18-C34), drawn in its band.
 ## `slag`: the Slag Heap's lumps this match (E18-C41, LaneSpec.slag_lumps), drawn in its band.
-static func spec(condition: String, rules: Dictionary, name: String, text: String, ghost_path: Array = [], slag: Array = []) -> Dictionary:
+## `nature` (E18-C49): `thorns`, this match's clumps, and `moss`, its earlier lines.
+static func spec(condition: String, rules: Dictionary, name: String, text: String, ghost_path: Array = [], slag: Array = [], nature: Dictionary = {}) -> Dictionary:
 	var out := {"name": name, "oil_left": Lane.oil_end(condition, -0.1), "oil_right": Lane.oil_end(condition, 0.1),
 		"dry": condition in Lane.DRY_BACKEND, "zones": [], "edge": float(rules.get("gutter_edge", Lane.LANE_HALF_WIDTH)), "text": text}
 	if condition == Lane.GRIT:
@@ -82,6 +89,14 @@ static func spec(condition: String, rules: Dictionary, name: String, text: Strin
 	if condition == Lane.SLAG_HEAP:
 		out.zones.append({"kind": "slag", "from": Lane.SLAG_START_F, "to": Lane.SLAG_END_F, "lumps": slag.duplicate(true),
 			"label": "Slag · %d–%d ft\nKnocks it aside" % [_ft(Lane.SLAG_START_F), _ft(Lane.SLAG_END_F)]})
+	if condition == Lane.THORNS:
+		out.zones.append({"kind": "thorns", "from": Lane.THORN_START_F, "to": Lane.THORN_END_F, "clumps": nature.get("thorns", []).duplicate(true),
+			"label": "Thorns · %d–%d ft\nCurve around them" % [_ft(Lane.THORN_START_F), _ft(Lane.THORN_END_F)]})
+	if condition == Lane.WIND:
+		out.zones.append({"kind": "wind", "from": 0.0, "to": Lane.HEAD_PIN_F, "label": "Wind · All the way\nCurves ignore it"})
+	if condition == Lane.MOSS:
+		out.zones.append({"kind": "moss", "from": Lane.MOSS_START_F, "to": Lane.MOSS_END_F, "strips": nature.get("moss", []).duplicate(true),
+			"label": ("Moss · %d–%d ft\nKeep off old lines" if not nature.get("moss", []).is_empty() else "Moss · %d–%d ft\nNone grown yet") % [_ft(Lane.MOSS_START_F), _ft(Lane.MOSS_END_F)]})
 	return out
 
 static func _ft(metres: float) -> int:
@@ -176,7 +191,16 @@ func open(lane_spec: Dictionary) -> void:
 	show()
 	move_to_front()
 	_fit()
+	# A new note is measured before it is laid out, and when it comes out as tall as the
+	# last lane's the sheet never says its size changed (E18-C49: Wind, then Moss). So the
+	# sheet is fitted again as its boxes settle, all before the frame is drawn.
+	_settle.call_deferred(4)
 	close_button.grab_focus()
+
+func _settle(times: int) -> void:
+	if not visible: return
+	_fit()
+	if times > 1: _settle.call_deferred(times - 1)
 
 func _fit() -> void:
 	var viewport_size := get_viewport_rect().size
@@ -327,6 +351,45 @@ class LaneMap extends Control:
 						draw_circle(c, radius + 2.5, Color(SLAG, 0.9))
 						draw_circle(c, radius, Color(0.16, 0.13, 0.12))
 						draw_arc(c, radius * 0.55, 0.4, 2.6, 8, Color(SLAG.lightened(0.3), 0.9), 1.5)
+				"thorns":
+					# A bramble at each clump (E18-C49): a dark tangle as wide as the stretch
+					# that catches a ball, with pale thorns round it.
+					draw_rect(band, Color(BRAMBLE, 0.28))
+					draw_rect(band, Color(THORN, 0.8), false, 1.5)
+					for clump in zone.get("clumps", []):
+						var c := at(float(clump.x), float(clump.f))
+						var radius := maxf(at(float(clump.r), 0.0).x - at(0.0, 0.0).x, 5.0)
+						for spike in 9:
+							var out := Vector2.from_angle(TAU * spike / 9.0)
+							draw_line(c + out * radius * 0.6, c + out * (radius + 4.0), Color(0.95, 0.88, 0.7), 1.6)
+						draw_circle(c, radius, BRAMBLE)
+						draw_arc(c, radius * 0.6, 0.3, 3.4, 10, BRAMBLE.lightened(0.35), 1.6)
+						draw_arc(c + Vector2(radius * 0.15, 0.0), radius * 0.35, 3.4, 6.2, 8, THORN, 1.6)
+				"wind":
+					# The wind blows either way (E18-C49): long gust strokes in both directions.
+					draw_rect(band, Color(BREEZE, 0.12))
+					var gust := maxf(band.size.y / 9.0, 20.0)
+					var gy := band.position.y + gust * 0.5
+					var way := 1.0
+					while gy < band.end.y:
+						var gx := r.position.x + r.size.x * (0.5 - way * 0.3)
+						var tip := Vector2(gx + way * r.size.x * 0.6, gy)
+						draw_line(Vector2(gx, gy), tip, Color(1, 1, 1, 0.85), 2.2, true)
+						draw_polyline(PackedVector2Array([tip + Vector2(-way * 9.0, -6.0), tip, tip + Vector2(-way * 9.0, 6.0)]), Color(1, 1, 1, 0.85), 2.2, true)
+						way = -way
+						gy += gust
+				"moss":
+					# A green strip on every earlier line of the match (E18-C49).
+					draw_rect(band, Color(MOSS, 0.14))
+					draw_rect(band, Color(MOSS, 0.8), false, 1.5)
+					var broad := (at(Lane.MOSS_HALF_WIDTH, 0.0).x - at(0.0, 0.0).x) * 2.0
+					for path in zone.get("strips", []):
+						var line := PackedVector2Array()
+						for i in path.size():
+							line.append(at(clampf(float(path[i]), -Lane.LANE_HALF_WIDTH, Lane.LANE_HALF_WIDTH), Lane.MOSS_START_F + i * Lane.MOSS_STEP))
+						if line.size() > 1:
+							draw_polyline(line, MOSS.darkened(0.45), broad + 3.0)
+							draw_polyline(line, MOSS, maxf(broad - 1.0, 3.0))
 				"crown":
 					draw_rect(band, Color(CROWN, 0.26))
 					draw_rect(band, Color(CROWN, 0.95), false, 2.0)

@@ -735,6 +735,26 @@
       "mult",
       "strike",
       "growth"
+    ],
+    "boss_rule.migration": [
+      "baseline",
+      "value",
+      "mult"
+    ],
+    "boss_rule.overgrowth": [
+      "strike",
+      "spare",
+      "clearing"
+    ],
+    "boss_rule.honeytrap": [
+      "strike",
+      "precision",
+      "accuracy"
+    ],
+    "boss_rule.hibernation": [
+      "value",
+      "growth",
+      "baseline"
     ]
   },
   "cosmetics": [

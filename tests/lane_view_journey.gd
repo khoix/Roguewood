@@ -130,7 +130,23 @@ func _others() -> void:
 	_check(view.map.spec.zones.any(func(z): return z.kind == "slag" and z.lumps.size() == LaneSpec.SLAG_COUNT), "the Slag Heap's map carries the match's lumps")
 	_centred(view, "Slag Heap")
 	await _capture("ui61_slag")
+	await _nature(view, "")
 	view.close()
+
+## E18-C49: Nature's three lanes: this match's thorns, the wind, and the moss on the
+## match's earlier lines. Opened one after another, the sheet always fits its own note
+## (the Moss's comes out as tall as the Wind's, so nothing says that it changed).
+func _nature(view, suffix: String) -> void:
+	var strips := [range(LaneSpec.moss_samples()).map(func(i): return 0.3 - 0.0075 * i), range(LaneSpec.moss_samples()).map(func(_i): return -0.1)]
+	for shown in [[LaneSpec.THORNS, "Thorns", "Thorn clumps lie scattered across the middle of the lane, across every straight line to the pocket. Each one a ball hits slows it and knocks it sideways, so curve around them."],
+			[LaneSpec.WIND, "Wind", "A crosswind pushes every straight throw sideways. It keeps shifting until you let go. Curved throws ignore it."],
+			[LaneSpec.MOSS, "Moss", "Moss grows over every line already rolled this match. Roll the same line again and the ball drags, slides off it and hits softer."]]:
+		view.open(view.spec(shown[0], {}, shown[1], shown[2], [], [], {"thorns": LaneSpec.thorn_clumps(49), "moss": strips}))
+		for i in 3: await process_frame
+		_check(view.map.spec.zones.size() == 1 and view.map.spec.zones[0].get("clumps", []).size() == (LaneSpec.THORN_COUNT if shown[0] == LaneSpec.THORNS else 0) and view.map.spec.zones[0].get("strips", []).size() == (2 if shown[0] == LaneSpec.MOSS else 0), "the map of %s carries what lies on it" % shown[1])
+		_check(is_equal_approx(view.sheet.size.y, view.sheet.get_combined_minimum_size().y) and view.get_viewport_rect().encloses(view.sheet.get_global_rect()), "%s: the sheet fits its content, on screen (%s)" % [shown[1], str(view.sheet.get_global_rect())])
+		_centred(view, shown[1] + suffix.replace("_", ", "))
+		await _capture("ui61_" + String(shown[1]).to_lower() + suffix)
 
 ## UI-63: the drawing (distance marks, lane, labels) sits in the middle of the
 ## map, its margins equal to within a pixel.
@@ -173,4 +189,5 @@ func _landscape() -> void:
 	for i in 3: await process_frame
 	_centred(view, "Slag Heap, landscape")
 	await _capture("ui61_slag_landscape")
+	await _nature(view, "_landscape")
 	await _tap(view.close_button)

@@ -12,7 +12,8 @@ extends RefCounted
 ## loadout: the frame's, as the rules in force leave it. report: roll 1's. more: what the
 ## rules and Charms add: `honey` ([Value per source]) and `regrow` (how many more fallen
 ## pins grow back, drawn with `draw`(n) -> 0..n-1 from the spots in order).
-## Returns {honey: {spot: Value}, regrown: [spots]}, each only when there is any.
+## Returns {honey: {spot: Value}, regrown: [spots], drawn: [those `regrow` added]}, each
+## only when there is any.
 static func between(loadout: Dictionary, item_of: Callable, report: Dictionary, more: Dictionary = {}, draw: Callable = Callable()) -> Dictionary:
 	var out := {}
 	var fallen: Array = report.roll_result.fallen_positions.map(func(p): return int(p))
@@ -41,7 +42,9 @@ static func between(loadout: Dictionary, item_of: Callable, report: Dictionary, 
 			out.honey[position] = value
 	var rest: Array = fallen.filter(func(p): return p not in back)
 	for i in mini(int(more.get("regrow", 0)), rest.size()):
-		back.append(rest.pop_at(int(draw.call(rest.size()))))
+		var spot := int(rest.pop_at(int(draw.call(rest.size()))))
+		back.append(spot)
+		out["drawn"] = out.get("drawn", []) + [spot]
 	if not back.is_empty():
 		back.sort()
 		out["regrown"] = back

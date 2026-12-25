@@ -56,6 +56,9 @@ var heat := 0
 var powder := 0
 ## E18-C42: a bank floor (Safety Valve) has raised a frame this match; cleared at its end.
 var floor_used := false
+## E18-C49 (Migration): how many spots along every rack pin stands from the player's own
+## order, until the match ends (restore_rack()).
+var shifted := 0
 var _catalogue: Dictionary = {}
 var _items: Dictionary = {}
 
@@ -833,6 +836,34 @@ func _set_pin(ref: String, entry: Variant) -> void:
 	else:
 		reserves[int(ref.split(":")[1]) - 1] = entry
 
+## E18-C49 (Migration): every rack pin moves one spot along, with its modification, its
+## growth and its store, and the last wraps to the first. A link between neighbours moves
+## with its two pins; loadout() plays it only while they are still neighbours.
+func shift_rack() -> void:
+	_rotate_rack(1)
+	shifted = (shifted + 1) % RACK_SIZE
+
+## The rack back in the player's own order (the match is over).
+func restore_rack() -> void:
+	if shifted == 0:
+		return
+	_rotate_rack(RACK_SIZE - shifted)
+	shifted = 0
+	for position in mod_links.keys(): # one made on a moved rack (Strip and Refit) may not reach at home
+		if mod_links[position] not in Rules.NEIGHBOURS[position]:
+			mod_links.erase(position)
+
+func _rotate_rack(by: int) -> void:
+	var along := func(spot: int) -> int: return (spot - 1 + by) % RACK_SIZE + 1
+	var moved := {}
+	for position in range(1, RACK_SIZE + 1): # in spot order, as the rack is read
+		moved[position] = rack[(position - 1 - by + RACK_SIZE) % RACK_SIZE + 1]
+	rack = moved
+	var links := {}
+	for position in mod_links:
+		links[along.call(position)] = along.call(int(mod_links[position]))
+	mod_links = links
+
 # --- Play views ----------------------------------------------------------------
 
 ## FrameBuilder loadout: rack pins, their modifications and Charms in slot order.
@@ -850,7 +881,7 @@ func loadout() -> Dictionary:
 		"pin_growth": pin_growth, "charm_growth": charms.map(func(e): return int(e.get("growth", 0)))}
 	var links := {}
 	for position in mod_links:
-		if pin_mods.has(position) and reaches(pin_mods[position]):
+		if pin_mods.has(position) and reaches(pin_mods[position]) and int(mod_links[position]) in Rules.NEIGHBOURS[position]: # E18-C49: Migration may have parted them
 			links[position] = int(mod_links[position])
 	if not links.is_empty():
 		out["pin_mod_links"] = links
@@ -902,6 +933,8 @@ func to_dict() -> Dictionary:
 		out["powder"] = powder # additive (W20-10)
 	if floor_used:
 		out["floor_used"] = true # additive (E18-C42)
+	if shifted > 0:
+		out["shifted"] = shifted # additive (E18-C49)
 	return out
 
 static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
@@ -927,6 +960,7 @@ static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
 	inventory.heat = int(data.get("heat", 0))
 	inventory.powder = clampi(int(data.get("powder", 0)), 0, Rules.POWDER_MAX)
 	inventory.floor_used = bool(data.get("floor_used", false))
+	inventory.shifted = int(data.get("shifted", 0))
 	return inventory
 
 static func _ints(entry: Dictionary) -> Dictionary:

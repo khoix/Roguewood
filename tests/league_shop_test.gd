@@ -9,7 +9,7 @@ const ContentSet = preload("res://src/rules/content_set.gd")
 const CareerProfile = preload("res://src/persistence/career_profile.gd")
 const Contracts = preload("res://src/contracts/contracts.gd")
 const ThrowLab = preload("res://src/presentation/throw_lab.gd")
-const HOMES := ["house", "neon", "salvage", "royal", "spectral", "foundry"]
+const HOMES := ["house", "neon", "salvage", "royal", "spectral", "foundry", "nature"]
 
 static func run() -> Array[String]:
 	var failures: Array[String] = []
