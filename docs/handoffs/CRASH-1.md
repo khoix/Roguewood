@@ -6,7 +6,7 @@
 - **Paths:** new `src/platform/crash_record.gd`, `src/presentation/crash_list.gd`, `tests/crash_test.gd`, `tests/web/crash_journey.mjs` (JW04); `tools/author_loader.py` (`SESSION`) and the generated `export_presets.cfg`; `src/platform/graphics.gd`, `src/platform/web_qa.gd`, `tools/qa.py`. Also G24: `tools/capture_ball_art.gd` makes its own folder.
 
 ## What the player has
-- **Graphics page, above the Performance Log: Crash Record.** Always on, no switch. A count, and the newest three endings as slips: what happened, when, where the game was, GPU memory (at the end and at its most), the last long frame, and whether an error was noted. **Copy Record** copies all of it; **Clear** empties it.
+- (Since ABOUT-2, 2026-12-25, its own page from About.) **Graphics page, above the Performance Log: Crash Record.** Always on, no switch. A count, and the newest three endings as slips: what happened, when, where the game was, GPU memory (at the end and at its most), the last long frame, and whether an error was noted. **Copy Record** copies all of it; **Clear** empties it.
 - Nothing is sent. It stays on the device, and is not part of Export Player Data (as Graphics is not).
 
 ## What it tells apart

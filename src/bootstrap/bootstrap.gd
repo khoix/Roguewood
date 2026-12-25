@@ -770,7 +770,7 @@ func _build_session_menu() -> void:
 	options = _button(settings_list, "Throw Settings", "ThrowOptions", 320)
 	options.pressed.connect(func(): _open_page("throw"))
 	large_text_entry = _large_text_toggle(settings_list)
-	# PERF-1 (owner, 2026-11-21): resolution, texture detail and the performance log.
+	# PERF-1 (owner, 2026-11-21): resolution and texture detail.
 	graphics_entry = _button(settings_list, "Graphics", "GraphicsOptions", 320)
 	graphics_entry.pressed.connect(func(): _open_page("graphics"))
 	data_entry = _button(settings_list, "Manage Data", "ManageData", 320)
@@ -931,8 +931,8 @@ func _open_page(page: String) -> void:
 	if lab == null: return
 	session_menu.hide()
 	_menu_page = page
-	if page == "graphics":
-		graphics().open(_page_back.bind("graphics"))
+	if page in ["graphics", "crash", "log"]:
+		graphics().open(_page_back.bind(page), page)
 	elif page == "sound":
 		lab.motion.sound.open()
 	else:
@@ -944,6 +944,9 @@ func _page_back(page: String) -> void:
 	_menu_page = ""
 	open_menu()
 	if page == "sound": sound_entry.grab_focus()
+	elif page in ["crash", "log"]: # ABOUT-2: from About
+		menu_list.hide()
+		club_about.resume(page)
 	else: show_session_settings(graphics_entry if page == "graphics" else options)
 
 ## UI-12 (owner's play notes, 2026-11-16): the Clubhouse's menu, at its top right.
@@ -1012,6 +1015,7 @@ func _build_club_menu() -> void:
 	sheet.add_child(club_about)
 	club_about.back_pressed.connect(_shared_page_back.bind("about"))
 	club_about.updating.connect(save_settings)
+	club_about.record_pressed.connect(open_record)
 	club_options = ClubOptions.new()
 	club_options.settings = throw_settings
 	add_child(club_options)
@@ -1383,6 +1387,18 @@ func show_about() -> void:
 	if settings_list != null: settings_list.hide()
 	club_about.open()
 
+## ABOUT-2: About's Crash Record ("crash") or Performance Log ("log"), over either menu;
+## Back returns to About.
+func open_record(page: String) -> void:
+	if in_run():
+		_open_page(page)
+		return
+	club_menu.hide()
+	graphics().open(func():
+		if screen != "menu": return
+		club_menu.show()
+		club_about.resume(page), page)
+
 func _show_club_entries() -> void:
 	club_how_list.hide()
 	if club_settings_list != null: club_settings_list.hide()
@@ -1516,7 +1532,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _menu_page != "" and lab != null and event.is_action_pressed("ui_cancel"):
 		if _menu_page == "glossary": club_glossary.go_back()
 		elif _menu_page == "sound": lab.motion.sound.go_back()
-		elif _menu_page == "graphics": graphics().go_back()
+		elif _menu_page in ["graphics", "crash", "log"]: graphics().go_back()
 		else: lab.settings_panel.go_back()
 		get_viewport().set_input_as_handled()
 	elif session_menu != null and session_menu.visible and settings_list.visible and event.is_action_pressed("ui_cancel"):

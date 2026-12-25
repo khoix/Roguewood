@@ -3,11 +3,14 @@ extends VBoxContainer
 ## version details, and a check for a newer one (BuildInfo). Opening the page checks;
 ## Update Now, once the server has a newer build, reloads into it (the Career and any
 ## run are saved as they are made; the shell saves the settings first).
+## ABOUT-2 (owner, 2026-12-25): the Crash Record and the Performance Log open from here,
+## each with its own button; the shell opens them (`record_pressed`) and comes back.
 const BuildInfo = preload("res://src/platform/build_info.gd")
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 
 signal back_pressed
 signal updating
+signal record_pressed(page: String) # "crash" or "log": the pages in platform/graphics.gd
 
 ## Set by the shell: makes a button the menu's way (parent, label, node name, width).
 var make_button: Callable
@@ -17,6 +20,9 @@ var save_versions := {}
 var rows: GridContainer
 var status: Label
 var action: Button
+var records: BoxContainer # holds the next two
+var crash_entry: Button
+var log_entry: Button
 var back: Button
 var _state := ""
 
@@ -46,6 +52,14 @@ func build() -> void:
 	add_child(gap)
 	action = make_button.call(self, "Check for Updates", "UpdateAction", 320)
 	action.pressed.connect(_on_action)
+	records = BoxContainer.new()
+	records.name = "Records"
+	records.add_theme_constant_override("separation", 10)
+	add_child(records)
+	crash_entry = make_button.call(records, "Crash Record", "AboutCrashRecord", 320)
+	crash_entry.pressed.connect(func(): record_pressed.emit("crash"))
+	log_entry = make_button.call(records, "Performance Log", "AboutPerformanceLog", 320)
+	log_entry.pressed.connect(func(): record_pressed.emit("log"))
 	back = make_button.call(self, "Back", "AboutBack", 320)
 	back.pressed.connect(func(): back_pressed.emit())
 	set_process(false)
@@ -70,6 +84,29 @@ func open() -> void:
 	set_process(true)
 	show()
 	(action if action.visible else back).grab_focus()
+
+## The two pages' buttons stand one above the other, or side by side where the screen is
+## too short for that (sideways with Larger Text on).
+func _fit() -> void:
+	records.vertical = get_viewport().get_visible_rect().size.y >= 640.0
+	add_theme_constant_override("separation", 10 if records.vertical else 5)
+
+func _large_text_changed() -> void:
+	_fit()
+
+func _notification(what: int) -> void: # the page moves between the two menus' sheets
+	if what == NOTIFICATION_ENTER_TREE:
+		get_viewport().size_changed.connect(_fit)
+		_fit()
+	elif what == NOTIFICATION_EXIT_TREE:
+		get_viewport().size_changed.disconnect(_fit)
+
+## Back from the Crash Record or the Performance Log: the page as it was left, with no
+## second check.
+func resume(page: String) -> void:
+	set_process(true)
+	show()
+	(crash_entry if page == "crash" else log_entry).grab_focus()
 
 func close() -> void:
 	set_process(false)

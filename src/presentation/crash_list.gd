@@ -1,5 +1,5 @@
 extends VBoxContainer
-## CRASH-1 (W21-1): the crash record on the Graphics page, above the Performance Log. The
+## CRASH-1 (W21-1): the Crash Record's page, from About (ABOUT-2; until then on Graphics). The
 ## newest few endings as slips: what happened, when, where the game was and its figures.
 ## Copy Record puts all of it, with the errors and settings, on the clipboard.
 const Ui = preload("res://src/presentation/house_ui_theme.gd")
@@ -21,7 +21,7 @@ func _init() -> void:
 	add_theme_constant_override("separation", 10)
 	var head := HBoxContainer.new()
 	add_child(head)
-	var heading := _ink(head, "Crash Record", 22, Ui.IVORY)
+	var heading := _ink(head, "Crash Record", 30, Ui.IVORY)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	count = _pill(head, "", Ui.SEA_GLASS)
 	count.name = "CrashCount"
