@@ -32,6 +32,11 @@ extends RefCounted
 ##     Value for each pin the ball knocks down itself.
 ##   tactical.blowdown (Blowdown): in a match with Pressure Gauge, $2 paid when played:
 ##     Pressure Gauge is lifted for the rest of the frame (active_rules). Once a frame.
+## W21-9 (E18-C50, Nature; their cards and pickers come with W21-13):
+##   replant (Replant): before roll 2, a pin roll 1 knocked down stands up again on its own
+##     spot, as a regrown pin (Regrowth.replant).
+##   turn_season (Leap Year): the season moves on by one for the rest of the run
+##     (RunInventory.turn_season).
 ## Every play is an action {kind, item_id, roll, ...} kept in the frame's actions and
 ## saved with the attempt, so a reload neither repeats nor loses one.
 const Lane = preload("res://src/simulation/lane_spec.gd")
@@ -239,6 +244,16 @@ static func vines(actions: Array, reports: Array) -> Array:
 			down[int(position)] = true
 	return actions.filter(func(a): return a.kind == "tangle" and not a.spots.any(func(p): return down.has(int(p)))).map(func(a): return a.spots.map(func(p): return int(p)))
 
+## W21-9 (E18-C50, Replant): the pins roll 1 knocked down that can stand back up before roll
+## 2: not one that already grew back, nor one whose spot a Nudged pin has taken.
+static func replant_options(reports: Array, leave: Dictionary, rack: Dictionary) -> Array:
+	if reports.size() != 1:
+		return []
+	var out: Array = reports[0].roll_result.fallen_positions.map(func(p): return int(p)).filter(func(p):
+		return p not in leave.get("regrown", []).map(func(q): return int(q)) and not rack.standing.any(func(s): return Lane.spot(p).distance_to(Vector2(s.x, s.f)) < Lane.PIN_SPACING * 0.5))
+	out.sort()
+	return out
+
 ## W20-9 (Quench): true when a pin of the run's rack can crack under these rules: Brittle
 ## Rack in force (a fallen pin other than Wood may crack), or a rack pin (or its
 ## modification) that cracks or breaks into Wood (Hairline Crack, a Glass Pin).
@@ -335,6 +350,10 @@ static func text(action: Dictionary, names: Dictionary) -> String:
 			return "Hard Hat: Only the ball could knock pins down on roll %d, +10 Value for each." % int(action.roll)
 		"tangle": # W21-2
 			return "Tanglevine: Pins %d and %d were tied together this frame." % [int(action.spots[0]), int(action.spots[1])]
+		"replant": # E18-C50
+			return "Replant: Pin %d was stood back up before roll 2." % int(action.position)
+		"turn_season":
+			return "Leap Year: The season moved on to %s, and stays one ahead for the rest of the run." % String(action.season).capitalize()
 		"blowdown":
 			return "Blowdown: Pressure Gauge was lifted for this frame ($%d paid)." % BLOWDOWN_COST
 	return ""

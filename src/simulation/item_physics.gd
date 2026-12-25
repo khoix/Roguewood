@@ -50,8 +50,9 @@ static func pin(item: Dictionary, mod_item: Dictionary = {}) -> Dictionary:
 ## - W19-9a: a tactical card's `float` (Apparition): the ball floats over the lane, so
 ##   it meets it as House Oil with no lane condition (oil_hold) and runs straight
 ##   (`float`: LaneWorld gives it no side spin).
+## - E18-C50: `strikes`, those the thrown card has bowled, for a ball that grows by them.
 ## An empty result changes nothing.
-static func roll_rules(ball_item: Dictionary, mod_item: Dictionary = {}, rebound_used: bool = false, tactic_item: Dictionary = {}, roll_index: int = 1) -> Dictionary:
+static func roll_rules(ball_item: Dictionary, mod_item: Dictionary = {}, rebound_used: bool = false, tactic_item: Dictionary = {}, roll_index: int = 1, strikes: int = 0) -> Dictionary:
 	var out := {}
 	if bool(ball_item.get("physics", {}).get("oil_hold", false)) or bool(tactic_item.get("physics", {}).get("oil_hold", false)):
 		out["oil_hold"] = true
@@ -75,7 +76,8 @@ static func roll_rules(ball_item: Dictionary, mod_item: Dictionary = {}, rebound
 		out["drift_hold"] = true
 	# W20-8 (E18-C45): the Flux Coat hops the Rolling Mill's grooves and rolls over the
 	# Slag Heap's lumps (LaneWorld's mill_hold and slag_hold, E18-C41).
-	for key in ["mill_hold", "slag_hold"]:
+	# E18-C50: and Moss Wrap rolls through the Thorns and over the Moss, but not the Wind.
+	for key in ["mill_hold", "slag_hold", "thorn_hold", "moss_hold"]:
 		if bool(mod.get(key, false)):
 			out[key] = true
 	if mod.has("honey_reach"): # W21-2: Beeswax frees honeyed pins on a wider hit
@@ -89,11 +91,24 @@ static func roll_rules(ball_item: Dictionary, mod_item: Dictionary = {}, rebound
 	# modification's.
 	if tactic.has("mass_scale"):
 		out["mass_scale"] = float(out.get("mass_scale", 1.0)) * float(tactic.mass_scale)
+	# E18-C50: the Acorn Ball's weight, on top of its own profile, for the strikes thrown.
+	var grown := strike_growth(ball_item, strikes)
+	if grown != 1.0:
+		out["mass_scale"] = float(out.get("mass_scale", 1.0)) * grown
 	# W20-6 (E18-C43): a modification's blast beside the gutter when its ball drops into
 	# one (the Shrapnel Coat).
 	if mod.has("gutter_burst"):
 		out["gutter_burst"] = mod.gutter_burst.duplicate()
 	return out
+
+## E18-C50 (the Acorn Ball): what a ball's `strike_mass` {per, max} makes of its own
+## mass_scale after `strikes` strikes thrown with it: per more for each, up to max.
+static func strike_growth(ball_item: Dictionary, strikes: int) -> float:
+	var physics: Dictionary = ball_item.get("physics", {})
+	if strikes <= 0 or not physics.has("strike_mass"):
+		return 1.0
+	var own := float(physics.get("mass_scale", 1.0))
+	return minf(own + float(physics.strike_mass.per) * strikes, float(physics.strike_mass.max)) / own
 
 ## W20-6 (E18-C43): what the Charms bring to a roll: a Charm's `chain_blast` (Chain
 ## Reaction: a blast that fells `min` or more pins sets off one more at the farthest of

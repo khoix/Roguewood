@@ -128,6 +128,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J03C48 --rendered
       python3 tools/qa.py e2e --journey J03C49
       xvfb-run -a python3 tools/qa.py e2e --journey J03C49 --rendered
+      python3 tools/qa.py e2e --journey J03C50
+      xvfb-run -a python3 tools/qa.py e2e --journey J03C50 --rendered
       python3 tools/qa.py e2e --journey J03C06
       xvfb-run -a python3 tools/qa.py e2e --journey J03C06 --rendered
       python3 tools/qa.py e2e --journey J03C07

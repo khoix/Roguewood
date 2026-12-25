@@ -271,7 +271,8 @@ static func leave_notes(rule_ids: Array, leave: Dictionary) -> Array:
 	for spot in leave.get("drawn", []) if _has(rule_ids, "regrow") else []:
 		notes.append("Overgrowth: Pin %d grew back before the second roll" % int(spot))
 	if _has(rule_ids, "sticky_leave") and not leave.get("honey", {}).is_empty():
-		var n: int = leave.honey.size()
+		var n: int = leave.honey.keys().filter(func(p): return not leave.get("kept", {}).has(p)).size() # E18-C50: not those sticky already
+		if n == 0: return notes
 		notes.append("Honeytrap: %d standing pin%s turned sticky after the first roll" % [n, "" if n == 1 else "s"])
 	return notes
 

@@ -167,13 +167,17 @@ static func _in_enum(value: Variant, options: Array) -> bool:
 ## first-direct-pin retrigger, match-end growth and item physics profiles; a v1
 ## catalogue may use none of them.
 const V2_TRIGGERS := ["match_end", "sold"]
-const V2_OPS := ["retrigger", "transform", "copy_right", "copy_neighbour", "copy_left", "retrigger_bonus", "copy_previous", "toppled_value", "crack", "charge", "bank_floor", "lose_value"] # W20-10: lose_value
+const V2_OPS := ["retrigger", "transform", "copy_right", "copy_neighbour", "copy_left", "retrigger_bonus", "copy_previous", "toppled_value", "crack", "charge", "bank_floor", "lose_value", "bank_share"] # W20-10: lose_value; E18-C50: bank_share
 ## E18-C42 (W20-5): Foundry's item keys and each new op's owners, trigger and whole range.
 const FOUNDRY_KEYS := ["relays_direct", "uncrackable", "rivet", "heat"]
-## W21-2 (E18-C48): Nature's item keys (honey, regrowth).
-const NATURE_KEYS := ["honeys", "regrows"]
+## W21-2 (E18-C48): Nature's item keys (honey, regrowth); W21-9 (E18-C50): a ball that comes
+## back to the hand after a strike, a pin that wanders, a graft, an evergreen modification
+## and a Charm that keeps honey; and what NATURE_TRUE ones belong to.
+const NATURE_KEYS := ["honeys", "regrows", "returns", "wanders", "grafts", "evergreen", "keeps_honey"]
+const NATURE_TRUE := {"regrows": ["pin", "charm"], "returns": ["ball"], "wanders": ["pin"], "grafts": ["pin_mod"], "evergreen": ["pin_mod"]}
 const SHAPED := {"toppled_value": [THROWN, "ball", 0, 99], "crack": [["pin", "pin_mod"], "fallen", 1, 100],
-	"charge": [["pin", "pin_mod"], "standing", 1, 1000000], "bank_floor": [["charm"], "charm", 1, 100]}
+	"charge": [["pin", "pin_mod"], "standing", 1, 1000000], "bank_floor": [["charm"], "charm", 1, 100],
+	"bank_share": [["charm"], "charm", 1, 100]}
 ## E18-C35: a retrigger's owner and its targets (the first is the default): what is
 ## thrown (ball, ball modification, tactical card) on "ball", a pin or its modification
 ## on "fallen" (the next pin down), a Charm on "charm".
@@ -198,19 +202,21 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 				errors.append(item.id + ": a Charm's physics is auto_hook alone, a spin above 0 and at most 1 (W19-9a), or chain_blast alone (E18-C43)")
 			if item.category == "pin_mod" and item.physics.keys() != ["mass_scale"]:
 				errors.append(item.id + ": a pin modification's physics is mass_scale alone (E18-C43)")
-			if item.category == "ball_mod" and item.physics.keys().any(func(k): return k not in ["gutter_rebound", "spin_response", "mass_scale", "drift_hold", "phase_first", "phase_roll", "gutter_burst", "mill_hold", "slag_hold", "honey_reach"]):
-				errors.append(item.id + ": a ball modification's physics is gutter_rebound, spin_response, mass_scale, drift_hold, phasing, gutter_burst, mill_hold, slag_hold or honey_reach (E18-C24, E18-C35, E18-C43, E18-C45, E18-C48)")
+			if item.category == "ball_mod" and item.physics.keys().any(func(k): return k not in ["gutter_rebound", "spin_response", "mass_scale", "drift_hold", "phase_first", "phase_roll", "gutter_burst", "mill_hold", "slag_hold", "honey_reach", "thorn_hold", "moss_hold"]):
+				errors.append(item.id + ": a ball modification's physics is gutter_rebound, spin_response, mass_scale, drift_hold, phasing, gutter_burst, mill_hold, slag_hold, honey_reach, thorn_hold or moss_hold (E18-C24, E18-C35, E18-C43, E18-C45, E18-C48, E18-C50)")
 			# W20-6: a ball's speed, rack-following mass, blast at first contact and split; a
 			# pin's blast when it falls.
-			for key in ["speed_scale", "rack_mass", "contact_burst", "split"]:
+			for key in ["speed_scale", "rack_mass", "contact_burst", "split", "strike_mass"]:
 				if item.physics.has(key) and item.category != "ball": errors.append(item.id + ": %s belongs to a ball" % key)
+			if item.physics.has("strike_mass") and float(item.physics.strike_mass.max) <= float(item.physics.get("mass_scale", 1.0)): errors.append(item.id + ": strike_mass grows the ball's own mass, up to more than it")
 			if item.physics.has("burst") and item.category != "pin": errors.append(item.id + ": a blast when it falls belongs to a pin")
 			if item.physics.has("gutter_burst") and item.category != "ball_mod": errors.append(item.id + ": the blast beside the gutter belongs to a ball modification")
 			if item.physics.has("chain_blast") and item.category != "charm": errors.append(item.id + ": Chain Reaction's blast belongs to a Charm")
 			if item.physics.has("drift_hold") and item.category != "ball_mod": errors.append(item.id + ": the drift hold belongs to a ball modification")
 			# W20-8 (E18-C45): the Flux Coat's holds against Foundry's lanes (the Rolling
 			# Mill's grooves, the Slag Heap's lumps), as True Rail's against Warped Boards.
-			for key in ["mill_hold", "slag_hold"]:
+			# E18-C50: and Moss Wrap's against Nature's (the Thorns, the Moss).
+			for key in ["mill_hold", "slag_hold", "thorn_hold", "moss_hold"]:
 				if item.physics.has(key) and (item.category != "ball_mod" or item.physics[key] != true): errors.append(item.id + ": %s is true on a ball modification" % key)
 			if item.category == "consumable" and item.physics.keys().any(func(k): return k not in ["spin_response", "mass_scale", "oil_hold", "phase_first", "phase_roll", "float", "honey_off"]):
 				errors.append(item.id + ": a tactical card's physics is spin_response, mass_scale, oil_hold, phasing, float or honey_off (E18-C27, E18-C35, W19-9a, E18-C48)")
@@ -253,7 +259,10 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 		# W21-2: what sends bees to the leave (a pin that falls on roll 1, or the ball that threw
 		# it), and what grows back before roll 2 (a pin).
 		if item.has("honeys") and item.category not in ["pin", "ball"]: errors.append(item.id + ": honeys belongs to a pin or a ball")
-		if item.has("regrows") and (item.category != "pin" or item.regrows != true): errors.append(item.id + ": regrows is true on a pin")
+		for key in NATURE_TRUE: # E18-C50 (and regrows on a Charm: one fallen pin a frame, Wildwood)
+			if item.has(key) and (item.category not in NATURE_TRUE[key] or item[key] != true): errors.append(item.id + ": %s is true on a %s" % [key, " or a ".join(NATURE_TRUE[key])])
+		if item.has("grafts") and item.get("reach", "") != "chosen_neighbour": errors.append(item.id + ": a graft reaches its chosen neighbour")
+		if item.has("keeps_honey") and item.category != "charm": errors.append(item.id + ": keeps_honey belongs to a Charm")
 		if item.effects.any(func(e): return e.op in ["copy_right", "copy_left"]) and (item.category != "charm" or item.effects.size() != 1):
 			errors.append(item.id + ": a copy is a Charm's only effect")
 		if ids.has(item.id): errors.append("Duplicate item ID: " + item.id)
@@ -300,7 +309,18 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			var per_kind := String(effect.get("per", "")).get_slice(":", 0)
 			if per_kind == "charge" and item.category not in ["pin", "pin_mod"]: errors.append(item.id + ": charge counts a pin's own store")
 			if per_kind == "heat" and item.category not in THROWN: errors.append(item.id + ": heat counts what is thrown's rolls in a row")
-			if effect.has("per") and effect.op == "multiply_mult": errors.append(item.id + ": multipliers do not scale per count") # W20-6: a Mult loss may (Dead Weight)
+			# E18-C50: seasons are anyone's; luck, counted falls and the counts an owner keeps are not.
+			var when: Dictionary = effect.get("condition", {})
+			var grows: Callable = func(e: Dictionary) -> bool: return e.op == "grow_value" and not e.has("condition") and not e.has("per")
+			if when.has("chance") and (item.category != "pin" or effect.trigger != "fallen"): errors.append(item.id + ": chance is a fall's luck, on a pin's fallen effects")
+			if when.has("nth_fall") and (item.category != "pin" or effect.trigger != "fallen" or not item.effects.any(func(e): return grows.call(e) and e.trigger == "fallen" and e.amount == 1)):
+				errors.append(item.id + ": nth_fall counts the falls of a pin that grows 1 with each")
+			if when.has("growth_min") and (item.category not in ["pin", "charm"] or not item.effects.any(func(e): return e.op == "grow_value")): errors.append(item.id + ": growth_min needs growth of its own")
+			if per_kind == "years" and item.category != "ball": errors.append(item.id + ": years counts a ball card's time in the deck")
+			if per_kind == "rooted" and item.category != "pin_mod": errors.append(item.id + ": rooted counts a pin modification's frames on its spot")
+			if per_kind == "spot" and item.category != "pin": errors.append(item.id + ": spot is a pin's own")
+			if effect.has("per_step") and (effect.op != "multiply_mult" or effect.amount != 1 or not effect.has("per") or effect.has("per_every")): errors.append(item.id + ": per_step is what each count adds to a ×1 Mult")
+			if effect.has("per") and effect.op == "multiply_mult" and not effect.has("per_step"): errors.append(item.id + ": multipliers do not scale per count") # W20-6: a Mult loss may (Dead Weight)
 			if effect.has("per") and effect.op == "payout" and not effect.has("per_max"): errors.append(item.id + ": a payout scales per count only with a cap (per_max)")
 			if (effect.has("per_every") or effect.has("per_max")) and not effect.has("per"): errors.append(item.id + ": per_every and per_max shape a per count")
 			if String(effect.get("per", "")) == "fallen_roll" and item.category not in ["ball", "ball_mod", "consumable"]: errors.append(item.id + ": fallen_roll counts a roll's own pins (balls and what is thrown with them)")

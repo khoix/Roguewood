@@ -461,6 +461,16 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **`LaneView.spec`** takes a last argument `nature` {`thorns`, `moss`}. `MatchPanels.vane_at(layout, columns)` places the wind gauge.
 - **Content set `nature_c49`:** a fixture League of three short Divisions.
 
+**E18-C50 (NATURE-5, W21-9, seasons and Nature's item rules; the items come in W21-10 to W21-13):**
+- **Seasons** (src/rules/seasons.gd): `Seasons.at(match_index, frame, shift)`, from the schedule, never from the frames thrown. `RunInventory.season(match_frame)`; `turn_season()` moves the year on (`season_shift` 0..3, saved).
+- **Item keys:** `returns` (ball), `wanders` (pin), `grafts` and `evergreen` (pin_mod; a graft needs `reach: chosen_neighbour`), `keeps_honey` (Charm, 1..100), `regrows` also on a Charm. Physics: `strike_mass` {`per`, `max`} (ball), `thorn_hold` and `moss_hold` (ball_mod).
+- **Effects:** conditions `season` ([names]), `growth_min`, `nth_fall` and `chance` (a pin's fallen effects); per `years` (ball), `rooted` (pin_mod), `spot` (pin), `toppled_rising`; `per_step` on a ×1 Mult with a `per`; op `bank_share` (a Charm's).
+- **Frame:** context `season` and `harvest`; pin `season`, `luck` ([0..99], one a fall), `rooted`, `also` ([pin ids]); roll `years`. **Luck is a fact:** `RunInventory.draw_luck` draws it as the roll ends; FrameRules never rolls. Event phase `share`, after the bank and before a floor; result `share`; `evergreen: true` on an effect judged in its pin's own season.
+- **After a frame banks** the game calls `settle_pins(rolls, honey, keeps)`, `store_harvest(season, banked)`, `card_struck(uid)` and `CardDeck.recall(uid)`, and `wander()` before the next rack (after Migration's shift, or after `restore_rack()`). `spot_before(position, by)` is where the next rack's pins stand now.
+- **Regrowth:** `more` takes `charm_regrow` and `kept`; the result carries `kept`. `drawn` lists only a rule's pins. `charms(items)` reads the working Charms; `replant(leave, position)`.
+- **Tactics:** frame actions `replant` {`position`} and `turn_season` {`season`}; `replant_options(reports, leave, rack)`. **Shop:** `keep(index, inventory)` and `keep_blocked`; a kept offer has `kept` and `waited`, and holds its slot.
+- **Save,** all optional and additive: entries' `rooted`, `root_spot`, `honey`, `strikes`, `age`; run `season_shift` and `harvest`; lab `frame_cards`, `frame_luck` and `frame_leave.kept`; deck `returned`.
+
 **E22-L03 (the Salvage League live):**
 - **Content set `salvage`:** content/leagues/salvage.json on the production catalogue and registry (`league.salvage`, open from the start, third on the board).
 - **`ContentSet.PENDING` is empty.** A later League lists its items there until it is live. Once unlocked, a League's items join every League's shop (owner, 2026-11-30).

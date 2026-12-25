@@ -1,6 +1,6 @@
 # Roguewood — agent checkpoint
 
-Updated: 2026-12-24. Current state only; everything older is in docs/AI-HANDOFF-HISTORY.md (moved verbatim by QA-6, owner 2026-11-20). E01–E16 DONE and merged; E17–E22 IN_PROGRESS (six Leagues live and complete, Nature to come); E23–E29 NOT_STARTED. Waves 1–20 are closed (**"Wave 20 close"** below). **Wave 21 is open** ("Wave 21 claims" below; session prompt docs/prompts/claude-wave21-session.md). The plan to release is docs/ROADMAP.md. Device gates (E05, E12, E13) and E26 need phone hardware.
+Updated: 2026-12-25. Current state only; everything older is in docs/AI-HANDOFF-HISTORY.md (moved verbatim by QA-6, owner 2026-11-20). E01–E16 DONE and merged; E17–E22 IN_PROGRESS (six Leagues live and complete, Nature to come); E23–E29 NOT_STARTED. Waves 1–20 are closed (**"Wave 20 close"** below). **Wave 21 is open** ("Wave 21 claims" below; session prompt docs/prompts/claude-wave21-session.md). The plan to release is docs/ROADMAP.md. Device gates (E05, E12, E13) and E26 need phone hardware.
 
 ## Read first
 
@@ -516,8 +516,8 @@ Base: main after the "Wave 20 closed" merge. Session prompt: docs/prompts/claude
     - **What it does not do:** the figures still come from the player's device, so it makes a false score much harder, not impossible.
   - [ ] **W21-7, TOP10-LATER, a score made while the server is out of reach is sent later** (Medium–High): on the owner's own site, and only for a run that started connected (it has a token, W21-6). The prompt still asks for initials, the score is kept on the device, shown as waiting, and sent when the board next answers. Never sent twice: a post that arrived but whose answer was lost must not make a second row. A score the server refuses (a blocked tag, another version, outside the ten by then) is dropped with a word to the player.
   - W21-6 and W21-7 change the score server, so the owner updates the host with each. The itch.io build itself comes after this wave, once this is proven on the owner's site.
-  - [x] **W21-8, NATURE-4, the rivals and the lanes** (DONE 2026-12-25; E18-C49, handoffs/E18-C49.md; CONTRACTS E18-C49; `qa.py unit`, content, integration, `physics` with the digest unchanged, the new J03C49 headless and rendered, JUI61, J03C48; 86 of 87 mutations caught, the last equivalent; the owner approved the thorns' look and the wind gauge) (High) [§2]: Migration, Overgrowth, Honeytrap and Hibernation; Thorns, Wind (its course tuned here) and Moss.
-  - [ ] **W21-9, NATURE-5, seasons and the other item rules** (High) [§4].
+  - [x] **W21-8, NATURE-4, the rivals and the lanes** (DONE 2026-12-25; E18-C49, handoffs/E18-C49.md; CONTRACTS E18-C49; `qa.py unit`, content, integration, `physics` with the digest unchanged, the new J03C49 headless and rendered, JUI61, J03C48; 86 of 87 mutations caught, the last equivalent; the owner approved the thorns' look and the wind gauge; PR #217, CI #1097 PASS, merged 2026-12-25, main `7dfa858`) (High) [§2]: Migration, Overgrowth, Honeytrap and Hibernation; Thorns, Wind (its course tuned here) and Moss.
+  - [x] **W21-9, NATURE-5, seasons and the other item rules** (DONE 2026-12-25; E18-C50, handoffs/E18-C50.md; CONTRACTS E18-C50; `qa.py unit`, content, integration, `physics` with the digest unchanged, the new J03C50 headless and rendered, J03C48, J03C49; simulator reports for House and Foundry identical; 95 of 95 mutations caught) (High) [§4]: on fixture items; Replant, Leap Year and the Greenhouse get their buttons in W21-13.
   - [ ] **W21-10, NATURE-6, the six earned items** (Medium–High) [§5–7, batch 1].
   - [ ] **W21-11, NATURE-7, the opening pool**, sixteen items (Medium–High) [§5–7, batch 2].
   - [ ] **W21-12, NATURE-8, the tactical cards and the Greenhouse**, five items (Medium–High) [§5–7, batch 3].
@@ -532,6 +532,7 @@ Base: main after the "Wave 20 closed" merge. Session prompt: docs/prompts/claude
   - [ ] **W21-21, close Wave 21** (last; Medium).
   - [x] **CASE-LOOK, the Trophies page before and after the trophy case** (added mid-wave; DONE 2026-12-25; handoffs/CASE-LOOK.md; `qa.py unit`, content, J11 headless and rendered, J11ART, JAVS5B, JAVN4BC, JAVN5BC and J22L03TROPHY rendered; not tried on a phone; PR #215, CI #1089 PASS, **merged** 2026-12-25, main `200971c`) (owner, 2026-12-25: "There's really no significant difference"; "Build it", on the third preview) (Medium): bare, dusty shelves until the first League title, where a piece not yet won has no label and does not open; then a lit cabinet where everything does.
   - [x] **CASE-INSTALL, the player puts the trophy case up** (added mid-wave; DONE 2026-12-25; handoffs/CASE-INSTALL.md; `qa.py unit`, content, J11 headless and rendered, and sixteen more journeys; not tried on a phone; PR #216, CI #1094 PASS, **merged** 2026-12-25, main `b4d937a`) (owner, 2026-12-25: "does anything happen to introduce them to their new case?"; "Build it", on the clip) (Medium): the first title's awards end on the Trophies page, where a button waits; its tap plays the install, once, which a tap skips and Reduced Motion calms.
+  - [x] **CASE-SCORE, the Top 10 prompt comes after the trophy case is up** (added mid-wave; DONE 2026-12-25; handoffs/CASE-SCORE.md; PR #218, merged 2026-12-25, main `3509b85`).
 - **Coverage** (docs/LEAGUE-CHECKLIST.md, for Nature): §0 and §1 → NATURE-1 and NATURE-LANES (done in Wave 20); §2 → W21-8; §3 → NATURE-3 (done; the images are in); §4 → W21-2, W21-9; §5–7 → W21-10 to W21-13; §8 → W21-14, W21-15; §9 → W21-16; §10 → W21-17; §11 → W21-18; §11b → W21-20.
 - **Wave 21 gaps** (the owner's rule):
   - [ ] **G11** (balance, watch list), carried from Wave 20 (owner, 2026-12-17: "Carry G11 forward"): at the Wave 20 close's matrix every League passes its budgets; Neon's novices still sit on their Division 1 floor, 0.45 of 0.45, and Salvage's average-player smart buyer wins 0.12 of titles against its 0.20 cap. Also thin, from W20-14: Foundry's smart buyer at 0.067 of titles against the 0.06 floor, and House's and Salvage's builds at exactly the three the budget asks for (handoffs/KIT-FO.md). W21-15 measures all of it again with Nature's items in the shop.
@@ -540,7 +541,7 @@ Base: main after the "Wave 20 closed" merge. Session prompt: docs/prompts/claude
   - [ ] **G23** (Web) index.pck is 47.31 MB of the 50 MB soft limit at the Wave 20 close. Foundry added 3.61 MB (2.35 at go-live, 1.26 with its art pack 2), so Nature would pass the limit; found 2026-12-24 by the close's matrix; to be closed by W21-15, which measures it and brings the owner the choice (raise the limit, trim, or PACK-B's League packs).
   - [x] **G24** (closed 2026-12-25 by W21-1) (tests) `tools/capture_ball_art.gd` is the one capture tool that does not make its own folder (`artifacts/e19-a01`), so it fails when it starts before J08A01 has made it, against the rule that every CI command stands alone; found 2026-12-24 by the close's matrix (it passes on its own once the folder exists); one line, to be closed by W21-1.
   - [ ] **G25** (layout) sideways, the shop's offer sheet is taller than the screen for 19 of the items with the longest rules, by up to 45 units, so its buttons sit partly off the bottom; found 2026-12-25 in W21-4 (with Larger Text on, none do); to be closed by W21-15.
-  - [ ] **G26** (layout) the Lane sheet runs past the bottom of the screen on some lanes (Crowned Lane upright, Rolling Mill and Slag Heap sideways), with Close still in reach, and the Narrow Lane's notice sits under the Aim Assist panel; found 2026-12-25 in W21-4; to be closed by W21-8, which adds lanes.
+  - [ ] **G26** (layout) the Lane sheet runs past the bottom of the screen on some lanes (Crowned Lane upright, Rolling Mill and Slag Heap sideways), with Close still in reach, and the Narrow Lane's notice sits under the Aim Assist panel; found 2026-12-25 in W21-4; the sheet closed by W21-8 (checked 2026-12-25 on all 15 lanes, upright and sideways, Larger Text on and off); the notice is still open.
   - [ ] **G27** (layout) the tutorial's last card is a few units wider than a 450-unit phone screen ("Keep Practising", "Back to the Clubhouse"); found 2026-12-25 in W21-4; to be closed by W21-15.
 - **Proposed, waiting for the owner (not in the wave until the owner adds them):** PERF-10 (shop openings and the run-start hitch), from the next phone log; a background build check with a notice in the Clubhouse; PACK-B and PERF-5; medal thresholds for Around The World.
 
@@ -553,7 +554,8 @@ The owner asked for the spec and the build plan while Foundry goes on, and appro
   - **PR #202** for NATURE-LANES (CI #1058 PASS on `e309f42`; docs only after it): **merged** (owner, 2026-12-24; main `00af1fc`)
   - [x] **NATURE-2** is W21-2 (DONE 2026-12-25; handoffs/E18-C48.md).
   - [x] **NATURE-4** is W21-8 (DONE 2026-12-25; handoffs/E18-C49.md).
-  - [ ] **NATURE-5 to NATURE-14** are W21-9 to W21-18 ("Wave 21 claims" above).
+  - [x] **NATURE-5** is W21-9 (DONE 2026-12-25; handoffs/E18-C50.md).
+  - [ ] **NATURE-6 to NATURE-14** are W21-10 to W21-18 ("Wave 21 claims" above).
 
 ## Wave 19 close
 - **Wave 19 closed** (Claude, 2026-12-17), on `claude/roguewood-wave19` after PR #152:

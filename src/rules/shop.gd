@@ -14,6 +14,9 @@ extends RefCounted
 ## half price, and Clairvoyance shows what the visit's first reroll would offer (vision).
 ## W20-9 (Foundry): the Smelter melts an owned item into one a rarity up (smelt), and the
 ## Pattern Shop casts another copy of an owned item (cast); each once a visit.
+## W21-9 (Nature, E18-C50): a Greenhouse keeps one offer for the next visit (keep): the offer
+## carries `kept` and the visits it has `waited`, and holds its own slot until it is bought
+## or let go.
 const Economy = preload("res://src/rules/economy.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
 const RunInventory = preload("res://src/rules/run_inventory.gd")
@@ -43,7 +46,7 @@ var open_leagues: Array = []
 ## An Endless Tour's shop: the first reroll of a visit costs at most $1, and an extra
 ## Equipment and Workshop offer.
 var tour := false
-var offers: Array = [] # {slot, item_id ("" = nothing eligible), price, sold}; the License offer also has division
+var offers: Array = [] # {slot, item_id ("" = nothing eligible), price, sold}; the License offer also has division; a kept one kept and waited
 var visit := 0
 var rerolls := 0 # this visit
 var division := 1
@@ -128,6 +131,9 @@ func open_visit(inventory, at_division: int = 1) -> void:
 	visit += 1
 	rerolls = 0
 	division = at_division
+	for offer in offers:
+		if offer.has("kept"):
+			offer.waited = int(offer.waited) + 1
 	_generate(inventory, [])
 
 ## inventory: the run, for Punch Card (the first reroll in a visit is free).
@@ -147,9 +153,13 @@ func reroll(inventory) -> Array[String]:
 
 func _generate(inventory, previous: Array) -> void:
 	var license: Array = offers.filter(func(o): return o.slot == LICENSE and int(o.get("division", 0)) == division)
+	var kept: Array = offers.filter(func(o): return o.has("kept") and not o.sold and Upgrades.owned(inventory, "keep_offer") and ineligibility(inventory.item(o.item_id), inventory).is_empty())
 	offers = []
 	for slot in _slots(inventory):
-		var taken: Array = offers.map(func(o): return o.item_id)
+		if not kept.is_empty() and int(kept[0].slot) == slot: # E18-C50: a Greenhouse's offer, in its own slot
+			offers.append(kept.pop_front())
+			continue
+		var taken: Array = (offers + kept).map(func(o): return o.item_id)
 		var pick := _pick_slot(slot, inventory, taken + previous)
 		if pick.is_empty():
 			pick = _pick_slot(slot, inventory, taken) # the pool allows no visible change
@@ -186,6 +196,34 @@ func reprice(inventory) -> void:
 	for offer in offers:
 		if not offer.sold and not offer.item_id.is_empty():
 			offer.price = _price(inventory.item(offer.item_id), inventory, int(offer.slot))
+			if int(offer.get("waited", 0)) > 0:
+				offer.price = maxi(Upgrades.MIN_PRICE, int(offer.price) - Upgrades.KEPT_DISCOUNT * int(offer.waited))
+
+## E18-C50 (the Greenhouse): why the offer at `index` cannot be kept for the next visit, or
+## "" when it can: not the License (it stays anyway), nor a Risen one.
+func keep_blocked(index: int, inventory) -> String:
+	if not Upgrades.owned(inventory, "keep_offer"):
+		return "no Greenhouse"
+	if index < 0 or index >= offers.size() or offers[index].item_id.is_empty() or offers[index].sold:
+		return "nothing to keep"
+	return "that offer cannot be kept" if int(offers[index].slot) in [LICENSE, RISEN] else ""
+
+## Keeps the offer at `index` for the next visit, or lets it go when it is the one kept. One
+## at a time: keeping another lets the last one go, with what it had dropped.
+func keep(index: int, inventory) -> Array[String]:
+	var errors: Array[String] = []
+	var why := keep_blocked(index, inventory)
+	if not why.is_empty():
+		errors.append(why)
+		return errors
+	var had: bool = offers[index].has("kept")
+	for offer in offers:
+		offer.erase("kept")
+		offer.erase("waited")
+	if not had:
+		offers[index].merge({"kept": true, "waited": 0})
+	reprice(inventory)
+	return errors
 
 ## Category first, then rarity among those present, then pool weight.
 ## E18-C32: with a Royal Warrant the first slot draws from the positional items of
@@ -454,6 +492,7 @@ func _guarantee_affordable(inventory) -> void:
 	var taken: Array = offers.map(func(o): return o.item_id)
 	var candidates: Array = []
 	for slot in SLOTS.size():
+		if offers[slot].has("kept"): continue
 		var affordable := _pool(SLOTS[slot], inventory, taken).filter(func(i): return _price(i, inventory) <= inventory.money)
 		if not affordable.is_empty():
 			candidates.append([slot, affordable])
@@ -519,6 +558,7 @@ static func from_dict(data: Dictionary, catalogue: Dictionary) -> RefCounted:
 	shop.offers = data.offers.map(func(o):
 		var offer := {"slot": int(o.slot), "item_id": o.item_id, "price": int(o.price), "sold": bool(o.sold)}
 		if o.has("division"): offer["division"] = int(o.division)
+		if o.has("kept"): offer.merge({"kept": true, "waited": int(o.get("waited", 0))})
 		return offer)
 	shop.visit = int(data.visit)
 	shop.rerolls = int(data.rerolls)
@@ -542,6 +582,7 @@ func guarantee_rare(inventory) -> void:
 	for offer in offers:
 		if inventory.item(offer.item_id).get("rarity","") in ["rare","epic"]: return
 	for slot in SLOTS.size():
+		if offers[slot].has("kept"): continue
 		var pool := _pool(SLOTS[slot],inventory,[]).filter(func(item): return item.rarity in ["rare","epic"])
 		if pool.is_empty(): continue
 		var chosen := _weighted(pool)
