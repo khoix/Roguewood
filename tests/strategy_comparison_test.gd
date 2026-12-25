@@ -72,6 +72,7 @@ static func run() -> Array[String]:
 	if ready.get("gates", []) != career.unlocked: failures.append("Career cannot carry an earned kit into an unlocked League")
 	_routes(failures)
 	_measured(failures)
+	_wrapped(failures)
 	_melts_one(failures)
 	Sim.profile = previous_profile
 	Sim.FIRST_SEED = previous_seed
@@ -146,6 +147,17 @@ static func _measured(failures: Array[String]) -> void:
 	if not Sim.MEASURED_HITS: failures.append("The Foundry League does not count the measured hits")
 	Sim.simulate(1, false, "house", "novice", ["house_only"])
 	if Sim.MEASURED_HITS: failures.append("Another League counts Foundry's measured hits")
+
+## E18-C52: a Moss Wrap takes the Thorns and the moss out of a throw's odds, and nothing else.
+static func _wrapped(failures: Array[String]) -> void:
+	var items := {}
+	for item in Sim.ContentSet.load_set("nature_c52").catalogue.items: items[item.id] = item
+	var odds := func(lane: String, mod: String, roll_index: int = 1) -> float:
+		return Sim._nature_scale(lane, false, roll_index, 2, {"honey": {4: 25}} if roll_index == 2 else {}, true, items.get(mod, {}))
+	for case in [[Sim.Lane.THORNS, 0.05, 1.0], [Sim.Lane.MOSS, 0.5, 1.0], [Sim.Lane.WIND, 0.8, 0.8], ["lane.house", 1.0, 1.0]]:
+		for pair in [["", case[1]], ["ball_mod.beeswax", case[1]], ["ball_mod.moss_wrap", case[2]]]:
+			if odds.call(case[0], pair[0]) != pair[1]: failures.append("%s on %s: %.2f of the odds, not %.2f" % [pair[0] if pair[0] else "A bare ball", case[0], odds.call(case[0], pair[0]), pair[1]])
+	if odds.call(Sim.Lane.THORNS, "ball_mod.moss_wrap", 2) != 0.48: failures.append("A Moss Wrap frees honeyed pins")
 
 ## W20-14: the Smelter takes one item, so the buyer melts the least of a mixed row, once a
 ## visit; without the Smelter it melts nothing.

@@ -477,6 +477,12 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **Content set `nature_c51`:** a fixture League of one Division whose kit holds the two pins and the two balls.
 - **Score log:** condition `regrown: false` reads "first fall".
 
+**E18-C52 (DC-NA2, W21-11, Nature's opening pool):**
+- **Batches E17-D42 and E17-D43:** `ball.acorn`, `ball.homing`, `pin.honeycomb`, `pin.orchard`, `pin.clover`, `ball_mod.moss_wrap`, `ball_mod.beeswax`, `ball_mod.harvest_edge`; `pin_mod.graft`, `pin_mod.honey_jar`, `pin_mod.ivy`, `charm.almanac`, `charm.busy_bees`, `charm.food_chain`, `charm.second_crop`, `charm.late_bloomer`, on E18-C48's and E18-C50's rules; no new rule. Home League `nature`, unlock initial, shop weight 0, pending with W21-10's six.
+- **Content set `nature_c52`:** a fixture League of one Division (House Oil, Thorns, Briar on the Moss) whose kit holds the three pins and the two balls.
+- **`throw_lab._link_said(mod_id, position, to)`:** what a linked modification does, for the shop's line and the Pins view (Spread, Rivet, Graft).
+- **tools/slice_strategies.gd `_nature_scale`** takes the thrown card's modification: `thorn_hold` and `moss_hold` leave the odds as on House Oil.
+
 **E22-L03 (the Salvage League live):**
 - **Content set `salvage`:** content/leagues/salvage.json on the production catalogue and registry (`league.salvage`, open from the start, third on the board).
 - **`ContentSet.PENDING` is empty.** A later League lists its items there until it is live. Once unlocked, a League's items join every League's shop (owner, 2026-11-30).

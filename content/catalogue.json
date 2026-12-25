@@ -15339,6 +15339,939 @@
         "integrated": false
       },
       "regrows": true
+    },
+    {
+      "id": "ball.acorn",
+      "name": "Acorn Ball",
+      "category": "ball",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 6,
+      "resale_price": 3,
+      "effects": [],
+      "limits": {
+        "max_owned": 2,
+        "charges": 0,
+        "exhaustion": "cycle"
+      },
+      "downside": "Light at first: It starts at 0.85 of a House Ball's mass, and only the strikes this card throws add to it.",
+      "synergy_tags": [
+        "growth",
+        "strike",
+        "power",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "physics": {
+        "mass_scale": 0.85,
+        "strike_mass": {
+          "per": 0.05,
+          "max": 1.5
+        }
+      }
+    },
+    {
+      "id": "ball.homing",
+      "name": "Homing Ball",
+      "category": "ball",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 6,
+      "resale_price": 3,
+      "effects": [],
+      "limits": {
+        "max_owned": 2,
+        "charges": 0,
+        "exhaustion": "cycle"
+      },
+      "downside": "No Value or Mult of its own, and only a strike brings it back.",
+      "synergy_tags": [
+        "strike",
+        "selection",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "returns": true
+    },
+    {
+      "id": "pin.honeycomb",
+      "name": "Honeycomb Pin",
+      "category": "pin",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 5,
+      "resale_price": 2,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 10,
+          "trigger": "fallen",
+          "scope": "frame"
+        }
+      ],
+      "limits": {
+        "max_owned": 4,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "No honey from a strike or on the second roll, and every pin it honeys is harder to spare.",
+      "synergy_tags": [
+        "honey",
+        "spare",
+        "value",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "honeys": 25
+    },
+    {
+      "id": "pin.orchard",
+      "name": "Orchard Pin",
+      "category": "pin",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 5,
+      "resale_price": 2,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 5,
+          "trigger": "fallen",
+          "scope": "frame",
+          "condition": {
+            "season": [
+              "spring",
+              "winter"
+            ]
+          }
+        },
+        {
+          "op": "add_value",
+          "amount": 15,
+          "trigger": "fallen",
+          "scope": "frame",
+          "condition": {
+            "season": [
+              "summer"
+            ]
+          }
+        },
+        {
+          "op": "add_value",
+          "amount": 45,
+          "trigger": "fallen",
+          "scope": "frame",
+          "condition": {
+            "season": [
+              "autumn"
+            ]
+          }
+        }
+      ],
+      "limits": {
+        "max_owned": 12,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Half the year it is worth less than Wood: 5 Value in Spring and in Winter.",
+      "synergy_tags": [
+        "season",
+        "value",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "pin.clover",
+      "name": "Clover Pin",
+      "category": "pin",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 5,
+      "resale_price": 2,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 5,
+          "trigger": "fallen",
+          "scope": "frame"
+        },
+        {
+          "op": "add_value",
+          "amount": 50,
+          "trigger": "fallen",
+          "scope": "frame",
+          "condition": {
+            "chance": 25
+          }
+        }
+      ],
+      "limits": {
+        "max_owned": 12,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Three falls in four it is worth half a Wood Pin.",
+      "synergy_tags": [
+        "growth",
+        "value",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "ball_mod.moss_wrap",
+      "name": "Moss Wrap",
+      "category": "ball_mod",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 4,
+      "resale_price": 2,
+      "effects": [],
+      "limits": {
+        "max_owned": 4,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Hooks less (0.85×), and the Wind still moves its ball.",
+      "synergy_tags": [
+        "lane",
+        "straight",
+        "modification",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "physics": {
+        "thorn_hold": true,
+        "moss_hold": true,
+        "spin_response": 0.85
+      }
+    },
+    {
+      "id": "ball_mod.beeswax",
+      "name": "Beeswax",
+      "category": "ball_mod",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 4,
+      "resale_price": 2,
+      "effects": [
+        {
+          "op": "lose_mult",
+          "amount": 1,
+          "trigger": "ball",
+          "scope": "frame",
+          "condition": {
+            "honeyed": false
+          }
+        }
+      ],
+      "limits": {
+        "max_owned": 4,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "−1 Mult in a frame where no honeyed pin falls.",
+      "synergy_tags": [
+        "honey",
+        "spare",
+        "modification",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "physics": {
+        "honey_reach": 0.5
+      }
+    },
+    {
+      "id": "ball_mod.harvest_edge",
+      "name": "Harvest Edge",
+      "category": "ball_mod",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 5,
+      "resale_price": 2,
+      "effects": [
+        {
+          "op": "add_mult",
+          "amount": 6,
+          "trigger": "ball",
+          "scope": "frame",
+          "condition": {
+            "season": [
+              "autumn"
+            ]
+          }
+        }
+      ],
+      "limits": {
+        "max_owned": 2,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Nothing in Spring, Summer or Winter.",
+      "synergy_tags": [
+        "season",
+        "mult",
+        "modification",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "pin_mod.graft",
+      "name": "Graft",
+      "category": "pin_mod",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 5,
+      "resale_price": 2,
+      "effects": [],
+      "limits": {
+        "max_owned": 4,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "No Value of its own: It only helps effects that count or name a kind of pin.",
+      "synergy_tags": [
+        "rack",
+        "link",
+        "modification",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "reach": "chosen_neighbour",
+      "grafts": true
+    },
+    {
+      "id": "pin_mod.honey_jar",
+      "name": "Honey Jar",
+      "category": "pin_mod",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 4,
+      "resale_price": 2,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 25,
+          "trigger": "fallen",
+          "scope": "frame",
+          "condition": {
+            "honeyed": true
+          }
+        }
+      ],
+      "limits": {
+        "max_owned": 6,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Nothing unless its pin falls while honeyed.",
+      "synergy_tags": [
+        "honey",
+        "value",
+        "modification",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "pin_mod.ivy",
+      "name": "Ivy",
+      "category": "pin_mod",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 5,
+      "resale_price": 2,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 3,
+          "trigger": "fallen",
+          "scope": "frame",
+          "per": "rooted",
+          "per_max": 10
+        }
+      ],
+      "limits": {
+        "max_owned": 6,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Nothing in its first frame, and moving its pin starts it again.",
+      "synergy_tags": [
+        "growth",
+        "positional",
+        "modification",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "charm.almanac",
+      "name": "Almanac",
+      "category": "charm",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 6,
+      "resale_price": 3,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 40,
+          "trigger": "charm",
+          "scope": "frame",
+          "condition": {
+            "season": [
+              "spring"
+            ]
+          }
+        },
+        {
+          "op": "add_mult",
+          "amount": 6,
+          "trigger": "charm",
+          "scope": "frame",
+          "condition": {
+            "season": [
+              "summer"
+            ]
+          }
+        },
+        {
+          "op": "multiply_mult",
+          "amount": 1.5,
+          "trigger": "charm",
+          "scope": "frame",
+          "condition": {
+            "season": [
+              "autumn"
+            ]
+          }
+        },
+        {
+          "op": "payout",
+          "amount": 2,
+          "trigger": "charm",
+          "scope": "frame",
+          "condition": {
+            "season": [
+              "winter"
+            ]
+          }
+        }
+      ],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "One thing a season: In Winter it adds nothing to the score, only $2.",
+      "synergy_tags": [
+        "season",
+        "mult",
+        "economy",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "charm.busy_bees",
+      "name": "Busy Bees",
+      "category": "charm",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 6,
+      "resale_price": 3,
+      "effects": [
+        {
+          "op": "add_mult",
+          "amount": 3,
+          "trigger": "charm",
+          "scope": "frame",
+          "per": "honeyed"
+        }
+      ],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Nothing without honey: Only honeyed pins that fall pay.",
+      "synergy_tags": [
+        "honey",
+        "mult",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "charm.food_chain",
+      "name": "Food Chain",
+      "category": "charm",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 6,
+      "resale_price": 3,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 2,
+          "trigger": "charm",
+          "scope": "frame",
+          "per": "toppled_rising"
+        }
+      ],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Nothing for the ball's own hits: Only pins other pins topple pay.",
+      "synergy_tags": [
+        "chain",
+        "value",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "charm.second_crop",
+      "name": "Second Crop",
+      "category": "charm",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 5,
+      "resale_price": 2,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 30,
+          "trigger": "charm",
+          "scope": "frame",
+          "per": "regrown"
+        }
+      ],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Nothing unless a pin that grew back falls again.",
+      "synergy_tags": [
+        "regrowth",
+        "value",
+        "spare",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "charm.late_bloomer",
+      "name": "Late Bloomer",
+      "category": "charm",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 8,
+      "resale_price": 4,
+      "effects": [
+        {
+          "op": "multiply_mult",
+          "amount": 1.75,
+          "trigger": "charm",
+          "scope": "frame",
+          "condition": {
+            "growth_min": 4
+          }
+        },
+        {
+          "op": "grow_value",
+          "amount": 1,
+          "trigger": "match_end",
+          "scope": "run"
+        }
+      ],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Nothing at all for its first four matches.",
+      "synergy_tags": [
+        "growth",
+        "mult",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
     }
   ]
 }

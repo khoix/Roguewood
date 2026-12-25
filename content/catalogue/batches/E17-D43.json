@@ -1,0 +1,173 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D43",
+ "status": "landed",
+ "note": "Nature League items, batch 2b (NATURE-7, W21-11): the opening pool's pin modifications and Charms, written and landed together by E18-C52 on E18-C48's and E18-C50's rules. With E17-D42 they are the sixteen initial balls, pins, modifications and Charms. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until W21-15. Amounts are the approved plan's (handoffs/E17-L07.md); rarities and prices are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "pin_mod.graft",
+   "landed_in": "E18-C52",
+   "design": {
+    "trigger": "Its pin also counts as the kind of a neighbour the player picks on the rack map, for every effect that counts or names a kind of pin. The pick belongs to the rack spot, as Spread's does.",
+    "primitives": [
+     "rules.graft",
+     "rules.reach"
+    ],
+    "pool": "Nature's opening pool: initial, in the shop from the League's first run (W21-15 sets its weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A bound cutting tied to the pin, in the colours of the neighbour it was taken from. No motion.",
+    "asset_ids": {
+     "icon": "icon.pin_mod.graft",
+     "card": "card.pin_mod.graft",
+     "in_play": "in_play.pin_mod.graft",
+     "rarity_treatment": "rarity_treatment.pin_mod.graft",
+     "activation": "activation.pin_mod.graft",
+     "sound": "sound.pin_mod.graft",
+     "reduced_motion": "reduced_motion.pin_mod.graft"
+    }
+   }
+  },
+  {
+   "id": "pin_mod.honey_jar",
+   "landed_in": "E18-C52",
+   "design": {
+    "trigger": "+25 Value when its pin falls while honeyed, on top of the honey's own Value.",
+    "primitives": [
+     "rules.condition_honeyed"
+    ],
+    "pool": "Nature's opening pool: initial, in the shop from the League's first run (W21-15 sets its weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A small jar on the pin's neck that glows when the pin is honeyed. Reduced motion shows a steady glow.",
+    "asset_ids": {
+     "icon": "icon.pin_mod.honey_jar",
+     "card": "card.pin_mod.honey_jar",
+     "in_play": "in_play.pin_mod.honey_jar",
+     "rarity_treatment": "rarity_treatment.pin_mod.honey_jar",
+     "activation": "activation.pin_mod.honey_jar",
+     "sound": "sound.pin_mod.honey_jar",
+     "reduced_motion": "reduced_motion.pin_mod.honey_jar"
+    }
+   }
+  },
+  {
+   "id": "pin_mod.ivy",
+   "landed_in": "E18-C52",
+   "design": {
+    "trigger": "+3 Value when its pin falls for each finished frame the pin has stood on the same spot, up to +30 after ten. Moving the pin, by the player or by a rule, starts the count again.",
+    "primitives": [
+     "rules.per_rooted"
+    ],
+    "pool": "Nature's opening pool: initial, in the shop from the League's first run (W21-15 sets its weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "Ivy that climbs the pin a little higher each frame. Reduced motion changes its height between frames.",
+    "asset_ids": {
+     "icon": "icon.pin_mod.ivy",
+     "card": "card.pin_mod.ivy",
+     "in_play": "in_play.pin_mod.ivy",
+     "rarity_treatment": "rarity_treatment.pin_mod.ivy",
+     "activation": "activation.pin_mod.ivy",
+     "sound": "sound.pin_mod.ivy",
+     "reduced_motion": "reduced_motion.pin_mod.ivy"
+    }
+   }
+  },
+  {
+   "id": "charm.almanac",
+   "landed_in": "E18-C52",
+   "design": {
+    "trigger": "Each frame, by its season: +40 Value in Spring, +6 Mult in Summer, ×1.5 Mult in Autumn, $2 in Winter.",
+    "primitives": [
+     "rules.season"
+    ],
+    "pool": "Nature's opening pool: initial, in the shop from the League's first run (W21-15 sets its weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A small weathered book open at the season's page; the page turns with the year. Reduced motion shows the page already turned.",
+    "asset_ids": {
+     "icon": "icon.charm.almanac",
+     "card": "card.charm.almanac",
+     "rarity_treatment": "rarity_treatment.charm.almanac",
+     "activation": "activation.charm.almanac",
+     "sound": "sound.charm.almanac",
+     "reduced_motion": "reduced_motion.charm.almanac"
+    }
+   }
+  },
+  {
+   "id": "charm.busy_bees",
+   "landed_in": "E18-C52",
+   "design": {
+    "trigger": "+3 Mult for each honeyed pin that falls in the frame.",
+    "primitives": [
+     "rules.per_honeyed"
+    ],
+    "pool": "Nature's opening pool: initial, in the shop from the League's first run (W21-15 sets its weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A skep with bees at its door; one flies out for each honeyed pin that falls. Reduced motion shows the count alone.",
+    "asset_ids": {
+     "icon": "icon.charm.busy_bees",
+     "card": "card.charm.busy_bees",
+     "rarity_treatment": "rarity_treatment.charm.busy_bees",
+     "activation": "activation.charm.busy_bees",
+     "sound": "sound.charm.busy_bees",
+     "reduced_motion": "reduced_motion.charm.busy_bees"
+    }
+   }
+  },
+  {
+   "id": "charm.food_chain",
+   "landed_in": "E18-C52",
+   "design": {
+    "trigger": "Each pin another pin topples in the frame pays 2 Value more than the last: +2, +4, +6 and so on, +90 for nine.",
+    "primitives": [
+     "rules.per_toppled_rising"
+    ],
+    "pool": "Nature's opening pool: initial, in the shop from the League's first run (W21-15 sets its weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A carved fish swallowing a smaller fish; a ring lights for each pin toppled in a row. Reduced motion lights the rings without travel.",
+    "asset_ids": {
+     "icon": "icon.charm.food_chain",
+     "card": "card.charm.food_chain",
+     "rarity_treatment": "rarity_treatment.charm.food_chain",
+     "activation": "activation.charm.food_chain",
+     "sound": "sound.charm.food_chain",
+     "reduced_motion": "reduced_motion.charm.food_chain"
+    }
+   }
+  },
+  {
+   "id": "charm.second_crop",
+   "landed_in": "E18-C52",
+   "design": {
+    "trigger": "+30 Value for each regrown pin that falls again.",
+    "primitives": [
+     "rules.per_regrown"
+    ],
+    "pool": "Nature's opening pool: initial, in the shop from the League's first run (W21-15 sets its weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A seed tray with a green shoot for each regrown pin that falls. Reduced motion shows the shoots grown.",
+    "asset_ids": {
+     "icon": "icon.charm.second_crop",
+     "card": "card.charm.second_crop",
+     "rarity_treatment": "rarity_treatment.charm.second_crop",
+     "activation": "activation.charm.second_crop",
+     "sound": "sound.charm.second_crop",
+     "reduced_motion": "reduced_motion.charm.second_crop"
+    }
+   }
+  },
+  {
+   "id": "charm.late_bloomer",
+   "landed_in": "E18-C52",
+   "design": {
+    "trigger": "Nothing until four matches have ended with it seated. From then on ×1.75 Mult every frame for the rest of the run.",
+    "primitives": [
+     "rules.condition_growth_min"
+    ],
+    "pool": "Nature's opening pool: initial, in the shop from the League's first run (W21-15 sets its weight). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A closed bud that opens a little after each match and flowers after the fourth. Reduced motion shows each stage still.",
+    "asset_ids": {
+     "icon": "icon.charm.late_bloomer",
+     "card": "card.charm.late_bloomer",
+     "rarity_treatment": "rarity_treatment.charm.late_bloomer",
+     "activation": "activation.charm.late_bloomer",
+     "sound": "sound.charm.late_bloomer",
+     "reduced_motion": "reduced_motion.charm.late_bloomer"
+    }
+   }
+  }
+ ]
+}

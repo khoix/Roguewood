@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "id": "league.nature_c52",
+  "name": "Nature League (E18-C52 fixture)",
+  "batch": "E18-C52",
+  "note": "Test fixture for J03C52 only (--content=nature_c52): Nature's opening pool in the real game. The kit racks Orchard Pins at 2 and 3, Clover Pins at 7 and 8 and a Honeycomb Pin at 10 among five Wood Pins, and deals an Acorn, a Homing and two Hook Balls; one Division, whose opener is on House Oil, whose feature is on the Thorns and whose boss is Briar (Overgrowth) on the Moss. The rival is nature.json's, without a Career reward. Not a League players see; the real Nature League goes live with W21-15.",
+  "kit": {
+    "id": "kit.house",
+    "name": "House Kit",
+    "pins": [
+      "pin.wood",
+      "pin.orchard",
+      "pin.orchard",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.clover",
+      "pin.clover",
+      "pin.wood",
+      "pin.honeycomb"
+    ],
+    "deck": [
+      "ball.acorn",
+      "ball.homing",
+      "ball.hook",
+      "ball.hook"
+    ],
+    "money": 6
+  },
+  "divisions": [
+    {
+      "schema_version": 1,
+      "division": 1,
+      "name": "Nature pool fixture · Division 1",
+      "frames_per_match": 3,
+      "matches": [
+        {
+          "id": "match.c52_d1_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 60
+        },
+        {
+          "id": "match.c52_d1_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 80,
+          "lane_condition": "lane_condition.thorns"
+        },
+        {
+          "id": "match.c52_d1_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 1800,
+          "rival": "rival.briar",
+          "lane_condition": "lane_condition.moss"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.briar",
+          "name": "Briar",
+          "initials": "BI",
+          "rule": "boss_rule.overgrowth",
+          "intro": "Briar kept these grounds for twenty years, then put down the shears and let it all grow. Under Overgrowth one pin that fell on roll 1 grows back before roll 2, unless you strike. It pays again if you knock it down again. Strike and nothing returns, or make the regrown pin a good one and collect twice.",
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          },
+          "reactions": {
+            "entrance": "I stopped pruning. You'll see why.",
+            "confident": "Cut it down. It comes back.",
+            "impressed": "Not one left to grow. Impressive.",
+            "threatened": "You're clearing faster than I can grow.",
+            "defeated": "Well. You found the path through.",
+            "victorious": "Everything here outlasts you."
+          }
+        }
+      ]
+    }
+  ]
+}

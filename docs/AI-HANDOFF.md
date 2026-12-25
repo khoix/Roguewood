@@ -518,8 +518,8 @@ Base: main after the "Wave 20 closed" merge. Session prompt: docs/prompts/claude
   - W21-6 and W21-7 change the score server, so the owner updates the host with each. The itch.io build itself comes after this wave, once this is proven on the owner's site.
   - [x] **W21-8, NATURE-4, the rivals and the lanes** (DONE 2026-12-25; E18-C49, handoffs/E18-C49.md; CONTRACTS E18-C49; `qa.py unit`, content, integration, `physics` with the digest unchanged, the new J03C49 headless and rendered, JUI61, J03C48; 86 of 87 mutations caught, the last equivalent; the owner approved the thorns' look and the wind gauge; PR #217, CI #1097 PASS, merged 2026-12-25, main `7dfa858`) (High) [§2]: Migration, Overgrowth, Honeytrap and Hibernation; Thorns, Wind (its course tuned here) and Moss.
   - [x] **W21-9, NATURE-5, seasons and the other item rules** (DONE 2026-12-25; E18-C50, handoffs/E18-C50.md; CONTRACTS E18-C50; `qa.py unit`, content, integration, `physics` with the digest unchanged, the new J03C50 headless and rendered, J03C48, J03C49; simulator reports for House and Foundry identical; 95 of 95 mutations caught; PR #219, CI #1101 PASS, merged 2026-12-25 at the owner's word, main `45d16ec`) (High) [§4]: on fixture items; Replant, Leap Year and the Greenhouse get their buttons in W21-12.
-  - [x] **W21-10, NATURE-6, the six earned items** (DONE 2026-12-25; E18-C51, batch E17-D41, handoffs/E18-C51.md; CONTRACTS E18-C51; `qa.py unit`, content, integration, `physics` with the digest unchanged, the new J03C51 headless and rendered, J03C48 to J03C50; 40 of 40 mutations caught) (Medium–High) [§5–7, batch 1]: Goose Pin, Mushroom Pin, Hive Ball, Winter Store, Wildwood and Heartwood Ball, at shop weight 0 and pending until W21-15.
-  - [ ] **W21-11, NATURE-7, the opening pool**, sixteen items (Medium–High) [§5–7, batch 2].
+  - [x] **W21-10, NATURE-6, the six earned items** (DONE 2026-12-25; E18-C51, batch E17-D41, handoffs/E18-C51.md; CONTRACTS E18-C51; `qa.py unit`, content, integration, `physics` with the digest unchanged, the new J03C51 headless and rendered, J03C48 to J03C50; 40 of 40 mutations caught; PR #220, CI #1103 PASS, merged 2026-12-25, main `dc75080`) (Medium–High) [§5–7, batch 1]: Goose Pin, Mushroom Pin, Hive Ball, Winter Store, Wildwood and Heartwood Ball, at shop weight 0 and pending until W21-15.
+  - [x] **W21-11, NATURE-7, the opening pool**, sixteen items (DONE 2026-12-25; E18-C52, batches E17-D42 and E17-D43, handoffs/E18-C52.md; CONTRACTS E18-C52; `qa.py unit`, content, integration, `physics` with the digest unchanged, the new J03C52 headless and rendered, J05, J03C24, J03C45, J03C48 to J03C51; 69 of 69 mutations caught) (Medium–High) [§5–7, batch 2]: at shop weight 0 and pending until W21-15; the Graft picks its neighbour in the shop.
   - [ ] **W21-12, NATURE-8, the tactical cards and the Greenhouse**, five items (Medium–High) [§5–7, batch 3].
   - [ ] **W21-13, NATURE-9, the mastery goals and items**, four items (Medium–High) [§5–7, batch 4].
   - [ ] **W21-14, NATURE-10, the celebrations** (Medium) [§8, celebrations]: twenty scenes and three stings.
@@ -556,7 +556,8 @@ The owner asked for the spec and the build plan while Foundry goes on, and appro
   - [x] **NATURE-4** is W21-8 (DONE 2026-12-25; handoffs/E18-C49.md).
   - [x] **NATURE-5** is W21-9 (DONE 2026-12-25; handoffs/E18-C50.md).
   - [x] **NATURE-6** is W21-10 (DONE 2026-12-25; handoffs/E18-C51.md).
-  - [ ] **NATURE-7 to NATURE-14** are W21-11 to W21-18 ("Wave 21 claims" above).
+  - [x] **NATURE-7** is W21-11 (DONE 2026-12-25; handoffs/E18-C52.md).
+  - [ ] **NATURE-8 to NATURE-14** are W21-12 to W21-18 ("Wave 21 claims" above).
 
 ## Wave 19 close
 - **Wave 19 closed** (Claude, 2026-12-17), on `claude/roguewood-wave19` after PR #152:

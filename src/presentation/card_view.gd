@@ -370,6 +370,14 @@ const SHORT := {
 	"ball.hive": {"hint": "Honeys the leave", "detail": "+25 Value each"}, "ball.heartwood": {"hint": "Up to ×2 Mult", "detail": "+0.1 per year"},
 	"pin.goose": {"hint": "+5 Value × spot", "detail": "Moves every frame"}, "pin.mushroom": {"hint": "+5, then +20", "detail": "Grows back once"},
 	"charm.winter_store": {"hint": "A fifth of Autumn", "detail": "Banked in Winter"}, "charm.wildwood": {"hint": "×2 Mult", "detail": "Spare · Pin regrows"},
+	# W21-11 (E18-C52, DC-NA2): Nature's opening pool.
+	"ball.acorn": {"hint": "Gains weight", "detail": "Per strike, to ×1.5"}, "ball.homing": {"hint": "Returns to hand", "detail": "After a strike"},
+	"pin.honeycomb": {"hint": "Honeys the leave", "detail": "When down on roll 1"}, "pin.orchard": {"hint": "Up to +45 Value", "detail": "Best in Autumn"},
+	"pin.clover": {"hint": "+55 Value", "detail": "1 in 4 · Else +5"}, "ball_mod.moss_wrap": {"hint": "Rolls through", "detail": "Thorns and moss"},
+	"ball_mod.beeswax": {"hint": "Frees honey", "detail": "On any contact"}, "pin_mod.graft": {"hint": "Two kinds in one", "detail": "A neighbour's too"},
+	"pin_mod.honey_jar": {"detail": "Honeyed pin down"}, "pin_mod.ivy": {"detail": "Per frame in place"},
+	"charm.almanac": {"hint": "Pays by season", "detail": "Autumn: ×1.5 Mult"}, "charm.busy_bees": {"detail": "Per honeyed pin"}, "charm.food_chain": {"hint": "+2, +4, +6 Value", "detail": "Pins others topple"},
+	"charm.second_crop": {"detail": "Per regrown pin"}, "charm.late_bloomer": {"detail": "After four matches"},
 }
 
 ## The short rule for a card face: an icon (value, mult, money or the category),

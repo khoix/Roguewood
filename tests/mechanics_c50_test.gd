@@ -91,7 +91,7 @@ static func fixtures() -> Dictionary:
 		pick.call("pin_mod", "pin_mod.test_evergreen", [], {"evergreen": true}),
 		pick.call("charm", "charm.test_almanac", [_e("add_value", 40, "charm", _in(["spring"])), _e("add_mult", 6, "charm", _in(["summer"])), _e("multiply_mult", 1.5, "charm", _in(["autumn"])), _e("payout", 2, "charm", _in(["winter"]))]),
 		pick.call("charm", "charm.test_food_chain", [_e("add_value", 2, "charm", {"per": "toppled_rising"})]),
-		pick.call("charm", "charm.test_late_bloomer", [_e("multiply_mult", 1.75, "charm", {"condition": {"growth_min": 4}}), _e("grow_value", 1, "match_end", {"scope": "run"})]),
+		pick.call("charm", "charm.test_late_bloomer", [_e("multiply_mult", 1.75, "charm", {"condition": {"growth_min": 4}}), _e("grow_value", 1, "match_end").merged({"scope": "run"}, true)]),
 		pick.call("charm", "charm.test_winter_store", [_e("bank_share", 20, "charm", _in(["winter"]))]),
 		pick.call("charm", "charm.test_wildwood", [_e("multiply_mult", 2, "charm", {"condition": {"category": ["spare"], "regrown": true}})], {"regrows": true}),
 		pick.call("charm", "charm.test_queen_bee", [], {"keeps_honey": 10}),
