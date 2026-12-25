@@ -109,18 +109,18 @@ func _ready() -> void:
 var _physics_first: Node
 var _physics_start := 0
 var _physics_usec := 0
-var _lane_viewport := RID()
+var _lane_view: Viewport
 
 ## The lane's 3D view, rendered apart from the root (the log's "render" is the root's).
 func measure_viewport(viewport: Viewport) -> void:
-	_lane_viewport = viewport.get_viewport_rid()
-	RenderingServer.viewport_set_measure_render_time(_lane_viewport, true)
+	_lane_view = viewport
+	RenderingServer.viewport_set_measure_render_time(viewport.get_viewport_rid(), true)
 
 func _physics_step(usec: int) -> void:
 	if _physics_start == 0: _physics_start = usec
 
 func _lane_render() -> float:
-	return RenderingServer.viewport_get_measured_render_time_cpu(_lane_viewport) if _lane_viewport.is_valid() else 0.0
+	return RenderingServer.viewport_get_measured_render_time_cpu(_lane_view.get_viewport_rid()) if is_instance_valid(_lane_view) else 0.0
 
 class PhysicsMark extends Node:
 	var on_step := Callable()

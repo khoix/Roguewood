@@ -134,6 +134,32 @@ func _play_tutorial() -> void:
 	_check(scene.club_how_list.visible and scene.club_how_list.get_node("ClubPlayTutorial").text == "Play Tutorial", "How to Play offers Play Tutorial")
 	await _tap(scene.club_how_list.get_node("ClubPlayTutorial"))
 
+## COACH-CARD (W21-19): Keep Practising leaves the lane with no coach. Its freed card stayed
+## among the controls a touch asks about; that stops a released game at the next touch
+## (the test build only prints an error).
+func _keep_practising() -> void:
+	await _tap(scene.club_menu_button)
+	await _play_tutorial()
+	await _wait_for(func(): return scene.coach != null and scene.coach.card_ready(), "How to Play, to keep practising")
+	coach = scene.coach
+	lab = scene.lab
+	coach._hide_all()
+	coach._shown = false
+	coach.step = coach.steps.size() - 1
+	coach.steps[coach.step].enter = func(): return true # the last card at once, over the lane
+	await _wait_for(func(): return coach.card_ready() and coach.extra_button.is_visible_in_tree(), "the last card")
+	await _tap(coach.extra_button)
+	await _wait_for(func(): return scene.coach == null and not is_instance_valid(coach), "Keep Practising ends the coach")
+	_check(scene.lab == lab and lab.state == "aim", "the practice lane plays on")
+	_check(lab.chrome.all(func(control): return is_instance_valid(control)), "the lane keeps nothing of the freed coach")
+	_check(scene.menu_button in lab.chrome and scene.retry_button in lab.chrome, "the menu's buttons stay out of a throw's way")
+	var ball: Vector2 = lab.ball_screen_position()
+	await _touch(ball, true)
+	await _wait_for(func(): return lab.state == "holding", "a touch still picks the ball up")
+	await _touch(ball, false)
+	scene.exit_to_clubhouse()
+	await _wait_for(func(): return scene.screen == "menu", "back to the Clubhouse from practice")
+
 ## Losing the practice opener: the coach offers a fresh lane, which starts again at Aim.
 func _lose_and_retry() -> void:
 	await _tap(scene.club_menu_button)
@@ -355,6 +381,7 @@ func _run() -> void:
 	coach = scene.coach
 	await _tap(coach.skip_button)
 	await _wait_for(func(): return scene.screen == "menu" and scene.coach == null, "Skip returns to the Clubhouse")
+	await _keep_practising()
 	scene.throw_settings.reduced_motion = true
 	await _tap(scene.club_menu_button)
 	await _play_tutorial()
