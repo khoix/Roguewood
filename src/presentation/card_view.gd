@@ -378,6 +378,10 @@ const SHORT := {
 	"pin_mod.honey_jar": {"detail": "Honeyed pin down"}, "pin_mod.ivy": {"detail": "Per frame in place"},
 	"charm.almanac": {"hint": "Pays by season", "detail": "Autumn: ×1.5 Mult"}, "charm.busy_bees": {"detail": "Per honeyed pin"}, "charm.food_chain": {"hint": "+2, +4, +6 Value", "detail": "Pins others topple"},
 	"charm.second_crop": {"detail": "Per regrown pin"}, "charm.late_bloomer": {"detail": "After four matches"},
+	# W21-12 (E18-C53, DC-NA3): Nature's tactical cards and the Greenhouse.
+	"consumable.smoker": {"hint": "Honey lets go", "detail": "This roll · Still pays"}, "consumable.leap_year": {"hint": "Next season now", "detail": "For the whole run"},
+	"consumable.replant": {"hint": "Stand a pin up", "detail": "Before roll 2"}, "consumable.tanglevine": {"hint": "Ties two pins", "detail": "One falls, both do"},
+	"shop_upgrade.greenhouse": {"hint": "Keep an offer", "detail": "$1 less per visit"},
 }
 
 ## The short rule for a card face: an icon (value, mult, money or the category),

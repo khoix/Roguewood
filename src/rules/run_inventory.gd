@@ -19,6 +19,7 @@ const Economy = preload("res://src/rules/economy.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
 const Seasons = preload("res://src/rules/seasons.gd")
+const Tactics = preload("res://src/rules/tactics.gd")
 const SCHEMA_VERSION := 1
 const RACK_SIZE := 10
 const RESERVE_SLOTS := 2
@@ -858,9 +859,9 @@ func season(match_frame: int) -> String:
 func turn_season() -> void:
 	season_shift = (season_shift + 1) % Seasons.ORDER.size()
 
-## Whether an owned item reads the season (the player is then shown it).
+## Whether an owned item reads the season (the player is then shown it), or a card turns it.
 func reads_season() -> bool:
-	return entries().any(func(owned): return Seasons.reads(item(owned.entry.item_id)) or Seasons.reads(item(owned.entry.mod)))
+	return entries().any(func(owned): return Tactics.kind(String(owned.entry.item_id)) == "turn_season" or Seasons.reads(item(owned.entry.item_id)) or Seasons.reads(item(owned.entry.mod)))
 
 ## Whether an item has an effect that scales by `per`.
 func counts(item_id: String, per: String) -> bool:

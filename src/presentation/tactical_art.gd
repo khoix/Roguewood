@@ -53,6 +53,10 @@ func _process(_delta: float) -> void:
 			"keg": lines.append("Powder Keg · Pin %d bursts as it falls · THIS FRAME ONLY" % int(action.position))
 			"brace": lines.append("Hard Hat · Pins braced · ROLL %d" % int(action.roll))
 			"blowdown": lines.append("Blowdown · Pressure Gauge lifted · THIS FRAME ONLY")
+			# W21-12 (E18-C53): Nature's.
+			"replant": lines.append("Replant · Pin %d stands again · THIS FRAME ONLY" % int(action.position))
+			"turn_season": lines.append("Leap Year · Now %s · A SEASON AHEAD" % String(action.season).capitalize())
+			"tangle": lines.append("Tanglevine · Pins %d and %d tied · THIS FRAME ONLY" % [int(action.spots[0]), int(action.spots[1])])
 	if lab.match_mended: # E18-C26: lasts the match, so it shows on every frame after
 		lines.append("Quick Fix · Rust lifted · THIS MATCH")
 	if lab.match_quenched: # W20-9: likewise

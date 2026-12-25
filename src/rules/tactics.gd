@@ -32,11 +32,14 @@ extends RefCounted
 ##     Value for each pin the ball knocks down itself.
 ##   tactical.blowdown (Blowdown): in a match with Pressure Gauge, $2 paid when played:
 ##     Pressure Gauge is lifted for the rest of the frame (active_rules). Once a frame.
-## W21-9 (E18-C50, Nature; their cards and pickers come with W21-12):
+## W21-12 (E18-C53, Nature; the rules are E18-C48's and E18-C50's):
 ##   replant (Replant): before roll 2, a pin roll 1 knocked down stands up again on its own
 ##     spot, as a regrown pin (Regrowth.replant).
 ##   turn_season (Leap Year): the season moves on by one for the rest of the run
 ##     (RunInventory.turn_season).
+##   tangle (Tanglevine): before either roll, two standing pins are tied for the frame: when
+##     one falls so does the other (LaneWorld `vines`).
+## Smoker is thrown with a ball instead (physics `honey_off`); `armed_blocked` says when.
 ## Every play is an action {kind, item_id, roll, ...} kept in the frame's actions and
 ## saved with the attempt, so a reload neither repeats nor loses one.
 const Lane = preload("res://src/simulation/lane_spec.gd")
@@ -45,7 +48,8 @@ const KINDS := {"consumable.nudge": "relocate_pin", "consumable.reserve_call": "
 	"consumable.quick_fix": "mend_match", "consumable.strip_and_refit": "move_mod",
 	"consumable.second_audience": "second_roll", "consumable.royal_decree": "decree", # E18-C32
 	"consumable.changeling": "swap_charms", # E18-C38
-	"consumable.powder_keg": "keg", "consumable.quench": "quench", "consumable.hard_hat": "brace", "consumable.blowdown": "blowdown"} # W20-9
+	"consumable.powder_keg": "keg", "consumable.quench": "quench", "consumable.hard_hat": "brace", "consumable.blowdown": "blowdown", # W20-9
+	"consumable.replant": "replant", "consumable.leap_year": "turn_season", "consumable.tanglevine": "tangle"} # W21-12
 ## W20-9: what Blowdown costs when it is played, and the Powder Keg's burst (the Fuse
 ## Pin's, E17-D01: radius in m, impulse in N·s).
 const BLOWDOWN_COST := 2
@@ -71,11 +75,15 @@ static func describe(item_id: String) -> String:
 		"quench": return "No pin cracks for the rest of the match"
 		"brace": return "Before roll 2: Only the ball knocks pins down"
 		"blowdown": return "Pressure Gauge match: This frame banks in full · $%d to play" % BLOWDOWN_COST
+		"replant": return "Before roll 2: A fallen pin stands back up, and pays again if it falls"
+		"turn_season": return "Before a roll: The season moves on by one, for the rest of the run"
+		"tangle": return "Before a roll: Tie two standing pins. When one falls, so does the other"
 	return ""
 
 ## Why a tactic cannot be played now ("" when it can). at: {roll_index, thrown (rolls
 ## thrown this frame), boss, rules, rack, run, actions, mended (a Quick Fix this match),
-## quenched (W20-9: a Quench this match)}.
+## quenched (W20-9: a Quench this match), reports and leave (W21-12: the frame's rolls so far
+## and what came between them)}.
 static func blocked(item_id: String, at: Dictionary) -> String:
 	match kind(item_id):
 		"relocate_pin":
@@ -146,6 +154,16 @@ static func blocked(item_id: String, at: Dictionary) -> String:
 				return "Blowdown: Pressure Gauge is already lifted this frame."
 			if int(at.run.money) < BLOWDOWN_COST:
 				return "Blowdown costs $%d to play." % BLOWDOWN_COST
+		"replant": # W21-12
+			if int(at.roll_index) != 2:
+				return "Replant is played before roll 2."
+			if replant_options(at.get("reports", []), at.get("leave", {}), at.rack).is_empty():
+				return "Replant: No fallen pin can stand back up."
+		"tangle":
+			if tangle_options(at.rack, at.actions, at.get("reports", [])).is_empty():
+				return "Tanglevine needs two standing pins that are not tied yet."
+		"turn_season":
+			pass
 		_:
 			return "not an instant tactic"
 	return ""
@@ -236,13 +254,27 @@ static func braced(actions: Array, roll: int) -> bool:
 
 ## W21-2 (E18-C48): the frame's ties (Tanglevine's `tangle` actions, two standing pins
 ## each) that still hold: a tie is spent once either pin has fallen, so a pin that grew
-## back is free. `reports`: the frame's rolls so far.
+## back is free. Only the rolls since the tie was made count, so a pin that grew back can be
+## tied before roll 2. `reports`: the frame's rolls so far.
 static func vines(actions: Array, reports: Array) -> Array:
-	var down := {}
-	for report in reports:
-		for position in report.roll_result.fallen_positions:
-			down[int(position)] = true
-	return actions.filter(func(a): return a.kind == "tangle" and not a.spots.any(func(p): return down.has(int(p)))).map(func(a): return a.spots.map(func(p): return int(p)))
+	return actions.filter(func(a): return a.kind == "tangle" and not reports.slice(int(a.roll) - 1).any(func(r):
+		return r.roll_result.fallen_positions.any(func(p): return a.spots.any(func(q): return int(q) == int(p))))).map(func(a): return a.spots.map(func(p): return int(p)))
+
+## W21-12 (Tanglevine): the standing pins and those each can be tied to, any distance away:
+## [{position, to: [positions]}]. A pair already tied is not offered again.
+static func tangle_options(rack: Dictionary, actions: Array, reports: Array) -> Array:
+	var up: Array = rack.get("standing", []).map(func(s): return int(s.position))
+	up.sort()
+	var tied := vines(actions, reports)
+	return up.map(func(p): return {"position": p, "to": up.filter(func(q): return q != p and not tied.any(func(t): return p in t and q in t))}).filter(func(o): return not o.to.is_empty())
+
+## W21-12: why a card thrown with a ball cannot be armed now ("" when it can): the Smoker
+## waits for a pin that honey holds, so it is never wasted.
+static func armed_blocked(item: Dictionary, sticky: Array) -> String:
+	var physics: Variant = item.get("physics")
+	if physics is Dictionary and bool(physics.get("honey_off", false)) and sticky.is_empty():
+		return "%s is played while honey holds a standing pin." % item.name
+	return ""
 
 ## W21-9 (E18-C50, Replant): the pins roll 1 knocked down that can stand back up before roll
 ## 2: not one that already grew back, nor one whose spot a Nudged pin has taken.
