@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "id": "league.nature_c54",
+  "name": "Nature League (E18-C54 fixture)",
+  "batch": "E18-C54",
+  "note": "Test fixture for J03C54 only (--content=nature_c54): Nature's mastery goals and the four items they unlock in the real game. The kit racks a Mushroom Pin at 6 and a Honeycomb Pin at 10 among eight Wood Pins, and deals two Hook and two Hammer Balls; one Division, whose opener and feature are on House Oil and whose boss is Queenie (Honeytrap) on the Moss. The rival is nature.json's, without a Career reward. Not a League players see; the real Nature League goes live with W21-15.",
+  "kit": {
+    "id": "kit.house",
+    "name": "House Kit",
+    "pins": [
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.mushroom",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.honeycomb"
+    ],
+    "deck": [
+      "ball.hook",
+      "ball.hook",
+      "ball.hammer",
+      "ball.hammer"
+    ],
+    "money": 6
+  },
+  "divisions": [
+    {
+      "schema_version": 1,
+      "division": 1,
+      "name": "Nature mastery fixture · Division 1",
+      "frames_per_match": 3,
+      "matches": [
+        {
+          "id": "match.c54_d1_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 60
+        },
+        {
+          "id": "match.c54_d1_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 80
+        },
+        {
+          "id": "match.c54_d1_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 1800,
+          "rival": "rival.queenie",
+          "lane_condition": "lane_condition.moss"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.queenie",
+          "name": "Queenie",
+          "initials": "QN",
+          "rule": "boss_rule.honeytrap",
+          "intro": "Queenie keeps the hives behind the pin deck, and the bees do as they're told. Under Honeytrap every pin left standing after roll 1 is coated in honey: Only a square hit frees it, and the trap pays no honey bonus of its own. Strike and the bees stay home. Otherwise aim for the middle of the pin.",
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          },
+          "reactions": {
+            "entrance": "Do come in, dear. Mind the bees.",
+            "confident": "Stuck fast. Sweet, isn't it?",
+            "impressed": "Oh, lovely. They never left the hive.",
+            "threatened": "You're making my girls nervous.",
+            "defeated": "Take a jar with you. You've earned it.",
+            "victorious": "Sticky end, I'm afraid, dear."
+          }
+        }
+      ]
+    }
+  ]
+}

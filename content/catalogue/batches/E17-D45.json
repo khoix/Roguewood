@@ -1,0 +1,137 @@
+{
+ "schema_version": 1,
+ "batch": "E17-D45",
+ "status": "landed",
+ "note": "Nature League items, batch 4 (NATURE-9, W21-13): the mastery items and goals, written and landed together by E18-C54. The approved plan's three goals (handoffs/E17-L07.md): Beekeeper (40 honeyed pins knocked down across the Career) unlocks the Queen Bee; Second Growth (25 regrown pins across the Career) unlocks Compost; Four Seasons (a strike in every season of one run) unlocks the Cicada Pin and Evergreen. The metrics are honeyed_pins, regrown_pins and season_strikes. They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until W21-15 binds the goals and gates. Rarities, prices and limits are provisional (E24).",
+ "definitions": [],
+ "landed": [
+  {
+   "id": "pin.cicada",
+   "landed_in": "E18-C54",
+   "design": {
+    "trigger": "Nothing for three falls, then +120 Value on the fourth, and the count starts again. Every fall counts, a regrown one too; the count stays with the pin for the run.",
+    "primitives": [
+     "rules.condition_nth_fall",
+     "rules.grow_value"
+    ],
+    "pool": "Mastery: Four Seasons, once Nature goes live (W21-15 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A cicada husk in pale wood that cracks a little further with each fall and opens on the fourth. Reduced motion shows the crack for its count.",
+    "asset_ids": {
+     "icon": "icon.pin.cicada",
+     "card": "card.pin.cicada",
+     "in_play": "in_play.pin.cicada",
+     "rarity_treatment": "rarity_treatment.pin.cicada",
+     "activation": "activation.pin.cicada",
+     "sound": "sound.pin.cicada",
+     "reduced_motion": "reduced_motion.pin.cicada"
+    }
+   }
+  },
+  {
+   "id": "pin_mod.evergreen",
+   "landed_in": "E18-C54",
+   "design": {
+    "trigger": "Its pin is always in the season its own Value is highest in, whatever the frame's season is.",
+    "primitives": [
+     "pin.evergreen"
+    ],
+    "pool": "Mastery: Four Seasons, once Nature goes live (W21-15 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A sprig that stays green through every season's light. Reduced motion shows the sprig still.",
+    "asset_ids": {
+     "icon": "icon.pin_mod.evergreen",
+     "card": "card.pin_mod.evergreen",
+     "in_play": "in_play.pin_mod.evergreen",
+     "rarity_treatment": "rarity_treatment.pin_mod.evergreen",
+     "activation": "activation.pin_mod.evergreen",
+     "sound": "sound.pin_mod.evergreen",
+     "reduced_motion": "reduced_motion.pin_mod.evergreen"
+    }
+   }
+  },
+  {
+   "id": "charm.queen_bee",
+   "landed_in": "E18-C54",
+   "design": {
+    "trigger": "Honey no longer washes off after a frame: It stays on its pin until the pin falls, and pays +10 Value more for each frame it waited. Honey is the pin's, wherever it is moved; it washes off if this Charm is sold, asleep or frozen for a frame.",
+    "primitives": [
+     "frame.keeps_honey"
+    ],
+    "pool": "Mastery: Beekeeper, once Nature goes live (W21-15 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A queen bee with a small gold crown, her workers circling the pins that kept their honey. Reduced motion shows her still.",
+    "asset_ids": {
+     "icon": "icon.charm.queen_bee",
+     "card": "card.charm.queen_bee",
+     "in_play": "in_play.charm.queen_bee",
+     "rarity_treatment": "rarity_treatment.charm.queen_bee",
+     "activation": "activation.charm.queen_bee",
+     "sound": "sound.charm.queen_bee",
+     "reduced_motion": "reduced_motion.charm.queen_bee"
+    }
+   }
+  },
+  {
+   "id": "charm.compost",
+   "landed_in": "E18-C54",
+   "design": {
+    "trigger": "+2 Value in every later frame of the run for each regrown pin that falls again. It pays what it has gathered in every frame, a strike too.",
+    "primitives": [
+     "rules.per_growth",
+     "rules.grow_value",
+     "rules.per_regrown"
+    ],
+    "pool": "Mastery: Second Growth, once Nature goes live (W21-15 binds the goal, its gate and the shop weight). Until then it is initial with shop weight 0, and ContentSet.PENDING keeps it out of every other League.",
+    "presentation_needs": "A wooden compost bin that fills as pins fall again, steam rising in the morning. Reduced motion shows it filled to its count.",
+    "asset_ids": {
+     "icon": "icon.charm.compost",
+     "card": "card.charm.compost",
+     "in_play": "in_play.charm.compost",
+     "rarity_treatment": "rarity_treatment.charm.compost",
+     "activation": "activation.charm.compost",
+     "sound": "sound.charm.compost",
+     "reduced_motion": "reduced_motion.charm.compost"
+    }
+   }
+  }
+ ],
+ "mastery_goals": [
+  {
+   "id": "mastery.beekeeper",
+   "name": "Beekeeper",
+   "text": "Knock down 40 honeyed pins across your Career.",
+   "metric": "honeyed_pins",
+   "threshold": 40,
+   "scope": "career",
+   "prerequisites": [],
+   "gates": [
+    "gate.mastery_beekeeper"
+   ],
+   "reward": "Beekeeper ribbon for the trophy shelf. The Queen Bee joins the shop pool from your next run."
+  },
+  {
+   "id": "mastery.second_growth",
+   "name": "Second Growth",
+   "text": "Knock down 25 regrown pins across your Career.",
+   "metric": "regrown_pins",
+   "threshold": 25,
+   "scope": "career",
+   "prerequisites": [],
+   "gates": [
+    "gate.mastery_second_growth"
+   ],
+   "reward": "Second Growth ribbon for the trophy shelf. Compost joins the shop pool from your next run."
+  },
+  {
+   "id": "mastery.four_seasons",
+   "name": "Four Seasons",
+   "text": "Roll a strike in Spring, Summer, Autumn and Winter in one run.",
+   "metric": "season_strikes",
+   "threshold": 4,
+   "scope": "attempt",
+   "prerequisites": [],
+   "gates": [
+    "gate.mastery_four_seasons"
+   ],
+   "reward": "Four Seasons ribbon for the trophy shelf. The Cicada Pin and Evergreen join the shop pool from your next run."
+  }
+ ]
+}

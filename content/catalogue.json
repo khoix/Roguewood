@@ -16504,6 +16504,221 @@
         "unlock_assigned": true,
         "integrated": false
       }
+    },
+    {
+      "id": "pin.cicada",
+      "name": "Cicada Pin",
+      "category": "pin",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 8,
+      "resale_price": 4,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 120,
+          "trigger": "fallen",
+          "scope": "frame",
+          "condition": {
+            "nth_fall": 4
+          }
+        },
+        {
+          "op": "grow_value",
+          "amount": 1,
+          "trigger": "fallen",
+          "scope": "run"
+        }
+      ],
+      "limits": {
+        "max_owned": 4,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Nothing at all on three falls of every four, where a Wood Pin pays 10 each time. Its count is lost if it is sold.",
+      "synergy_tags": [
+        "growth",
+        "value",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "pin_mod.evergreen",
+      "name": "Evergreen",
+      "category": "pin_mod",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 7,
+      "resale_price": 3,
+      "effects": [],
+      "limits": {
+        "max_owned": 3,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Nothing on a pin whose Value does not turn with the seasons.",
+      "synergy_tags": [
+        "season",
+        "modification",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "evergreen": true
+    },
+    {
+      "id": "charm.queen_bee",
+      "name": "Queen Bee",
+      "category": "charm",
+      "rarity": "rare",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 8,
+      "resale_price": 4,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "The next frame starts with the honeyed pins still stuck: Strikes are harder until they fall.",
+      "synergy_tags": [
+        "honey",
+        "value",
+        "growth",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      },
+      "keeps_honey": 10
+    },
+    {
+      "id": "charm.compost",
+      "name": "Compost",
+      "category": "charm",
+      "rarity": "uncommon",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 6,
+      "resale_price": 3,
+      "effects": [
+        {
+          "op": "add_value",
+          "amount": 1,
+          "trigger": "charm",
+          "scope": "run",
+          "per": "growth"
+        },
+        {
+          "op": "grow_value",
+          "amount": 2,
+          "trigger": "charm",
+          "scope": "run",
+          "per": "regrown"
+        }
+      ],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Starts at +0, and grows only when a pin that grew back falls again.",
+      "synergy_tags": [
+        "regrowth",
+        "growth",
+        "value",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
     }
   ]
 }

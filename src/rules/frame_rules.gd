@@ -589,6 +589,9 @@ static func resolve(frame: Dictionary) -> Dictionary:
 			"match_score": int(context.get("match_score", 0)), "match_target": match_target, "lane": facts.lane}}
 	if not facts.match_banks.is_empty(): # E18-C42: what the previous frame banked, for the log
 		out.facts["prev_bank"] = int(facts.match_banks[-1])
+	for kind in ["honeyed", "regrown"]: # E18-C54: for the Career's counts
+		if _count(kind, {}, facts) > 0:
+			out.facts[kind] = _count(kind, {}, facts)
 	if floored:
 		out["floored"] = true
 	if share > 0:

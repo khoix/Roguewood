@@ -50,6 +50,9 @@ static func run() -> Array[String]:
 		"consumable.smoker": ["consumable", "Honey lets go", "This roll · Still pays"], "consumable.leap_year": ["consumable", "Next season now", "For the whole run"],
 		"consumable.replant": ["consumable", "Stand a pin up", "Before roll 2"], "consumable.tanglevine": ["consumable", "Ties two pins", "One falls, both do"],
 		"shop_upgrade.greenhouse": ["shop_upgrade", "Keep an offer", "$1 less per visit"],
+		# E18-C54 (W21-13): Nature's mastery items.
+		"pin.cicada": ["value", "+120 Value", "Every fourth fall"], "pin_mod.evergreen": ["pin", "Best season", "All year round"],
+		"charm.queen_bee": ["charm", "Honey stays", "+10 Value a frame"], "charm.compost": ["value", "+2 Value for good", "Per regrown pin"],
 	}
 	for id in cases:
 		var got := CardView.summary(ItemAssets._items[id], names)

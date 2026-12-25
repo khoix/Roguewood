@@ -309,6 +309,10 @@
     "consumable.leap_year": "nature",
     "consumable.replant": "nature",
     "consumable.tanglevine": "nature",
-    "shop_upgrade.greenhouse": "nature"
+    "shop_upgrade.greenhouse": "nature",
+    "pin.cicada": "nature",
+    "pin_mod.evergreen": "nature",
+    "charm.queen_bee": "nature",
+    "charm.compost": "nature"
   }
 }
