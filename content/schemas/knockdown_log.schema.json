@@ -48,7 +48,8 @@
               "ball",
               "pin",
               "environment",
-              "blast"
+              "blast",
+              "vine"
             ]
           },
           "source_position": {
@@ -66,7 +67,8 @@
             "enum": [
               "tilt",
               "off_deck",
-              "lean"
+              "lean",
+              "vine"
             ]
           },
           "struck": {
@@ -196,6 +198,16 @@
     },
     "braced": {
       "type": "boolean"
+    },
+    "honeyed": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+      }
     }
   },
   "required": [

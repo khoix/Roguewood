@@ -110,6 +110,15 @@ var phased := 0
 var _braced: Dictionary = {}
 var _loose: Dictionary = {}
 var _apart: Dictionary = {}
+## W21-2 (E18-C48): the honeyed pins this roll (position -> true). Each waits braced, as
+## under Hard Hat, for a square hit: the ball's line within HONEY_REACH of its centre
+## (rules.honey_reach, Beeswax's any contact). `sticky` in the rules lists their spots.
+const HONEY_REACH := 0.08
+var _sticky: Dictionary = {}
+## W21-2: how a vine topples the pin it pulls: a push at the neck, toward the pin that
+## fell, of this speed times the pin's mass.
+const VINE_SPEED := 1.2
+const VINE_HEIGHT := 0.28
 ## How far ahead (in steps of travel) a phasing ball looks for the pin it will meet,
 ## and the gap that counts as meeting it.
 const PHASE_LOOKAHEAD := 2.0
@@ -345,14 +354,22 @@ func _apply_launch() -> void:
 	_braced.clear()
 	_loose.clear()
 	_apart.clear()
+	_sticky.clear()
+	for spot in rules.get("sticky", []):
+		# W21-2: a phantom pin is never sticky, or nothing could knock it down.
+		if pins.has(int(spot)) and not bool(rules.get("honey_off", false)) and not bool(physics.get("pins", {}).get(int(spot), {}).get("phantom", false)):
+			_sticky[int(spot)] = true
 	for position in pins:
 		pins[position].mass = _pin_mass(position) # E18-C41: the rules at the launch (a Rule Waiver lifts Heavy Set)
-		pins[position].freeze = brace # W20-9: a braced pin waits for the ball (_unbrace)
-		if brace:
+		pins[position].freeze = brace or _sticky.has(position) # W20-9: a braced pin waits for the ball (_unbrace); W21-2: so does a honeyed one
+		if brace or _sticky.has(position):
 			_braced[position] = true
 		if bool(physics.get("pins", {}).get(position, {}).get("phantom", false)):
 			ball.add_collision_exception_with(pins[position]) # E18-C35: a phantom pin
 	tracker = Tracker.new(pins.keys(), gutter_edge(), 1 if bool(rules.get("gutter_rebound", false)) else 0, ball_radius())
+	for pair in rules.get("vines", []): # W21-2: ties between two pins that both stand
+		if pins.has(int(pair[0])) and pins.has(int(pair[1])):
+			tracker.vines.append([int(pair[0]), int(pair[1])])
 	# W20-6: whether anything in this roll can blast (otherwise no blast is looked for).
 	_fall_burst_done = bool(rules.get("fall_burst_used", false))
 	_blasting = profile.has("contact_burst") or rules.has("gutter_burst") or rules.has("chain_blast") or not Dictionary(rules.get("burst_spots", {})).is_empty() \
@@ -388,6 +405,8 @@ func _physics_process(_delta: float) -> void:
 	elif state == "rolling" and tracker.step(observe()):
 		_finish()
 	if state == "rolling":
+		if not tracker.pulled.is_empty():
+			_yank()
 		_phase(_delta)
 		_unbrace(_delta)
 		_rebound()
@@ -706,7 +725,7 @@ func _unbrace(delta: float) -> void:
 			var pin: RigidBody3D = pins[position]
 			var at := Vector2(pin.global_position.x, pin.global_position.z)
 			var t := 0.0 if travel.length_squared() < 1e-12 else clampf((at - from).dot(travel) / travel.length_squared(), 0.0, 1.0)
-			if (from + travel * t).distance_to(at) <= reach:
+			if (from + travel * t).distance_to(at) <= reach and (not _sticky.has(position) or _square(from, travel, at)):
 				near[position] = true
 	var spots: Array = _braced.keys() + _loose.keys()
 	spots.sort()
@@ -731,6 +750,29 @@ func _unbrace(delta: float) -> void:
 			if other != position and not _braced.has(other) and not _apart.has(pair):
 				pins[position].add_collision_exception_with(pins[other])
 				_apart[pair] = true
+
+## W21-2 (honey): whether a ball at `from` moving along `travel` is lined up on a pin at
+## `at`: its line passes within the honey's reach of the pin's centre.
+func _square(from: Vector2, travel: Vector2, at: Vector2) -> bool:
+	return travel.length_squared() > 1e-12 and absf(travel.normalized().cross(at - from)) <= float(rules.get("honey_reach", HONEY_REACH))
+
+## W21-2: a honeyed pin nothing has freed yet, for its look.
+func honeyed(position: int) -> bool:
+	return position in Array(rules.get("sticky", [])).map(func(p): return int(p)) if state in ["ready", "committed"] else _sticky.has(position) and not bool(tracker.pins[position].fallen)
+
+## W21-2 (vines): topples each pin the tracker's ties pulled down, toward the pin that
+## fell, free of honey and of Hard Hat; what it meets on the way down is its own.
+func _yank() -> void:
+	for pull in tracker.pulled:
+		var pin: RigidBody3D = pins[pull[0]]
+		var toward: Vector3 = pins[pull[1]].global_position - pin.global_position
+		toward.y = 0.0
+		_braced.erase(pull[0])
+		_loose.erase(pull[0])
+		_sticky.erase(pull[0])
+		pin.freeze = false
+		pin.apply_impulse((toward.normalized() if toward.length() > 1e-6 else Vector3(0.0, 0.0, -1.0)) * pin.mass * VINE_SPEED, pin.global_transform.basis.y * VINE_HEIGHT)
+	tracker.pulled.clear()
 
 ## Whether a pin still waits for the ball (Hard Hat): braced, or let go just ahead of it.
 func braced(position: int) -> bool:
@@ -832,6 +874,9 @@ func _finish() -> void:
 		report.knockdown_log["phased"] = phased # E18-C35: the pin the ball passed through
 	if bool(rules.get("braced", false)):
 		report.knockdown_log["braced"] = true # W20-9 (Hard Hat): only the ball could knock a pin down
+	var stuck: Array = rules.get("sticky", []).filter(func(p): return pins.has(int(p)))
+	if not stuck.is_empty() and not bool(rules.get("honey_off", false)):
+		report.knockdown_log["honeyed"] = stuck.map(func(p): return int(p)) # W21-2: the pins honey held this roll
 	if lane_condition == Lane.GHOST_LINE:
 		report["ghost_path"] = _path.duplicate() # E18-C34: the next roll's Ghost Line
 	if lane_condition == Lane.SLAG_HEAP:
@@ -854,6 +899,16 @@ static func _pose(body: Node3D) -> Array:
 	var q := body.global_transform.basis.get_rotation_quaternion()
 	var p := body.global_position
 	return [p.x, p.y, p.z, q.x, q.y, q.z, q.w]
+
+## W21-2 (regrowth): the rack roll 1 left with these fallen pins standing in their home
+## spots again, any that would touch a survivor set apart.
+static func regrow(rack: Dictionary, spots: Array) -> Dictionary:
+	var out := rack.duplicate(true)
+	for spot in spots:
+		var at := Lane.spot(int(spot))
+		out.standing.append({"position": int(spot), "x": at.x, "f": at.y})
+	out.standing = resolve_overlaps(out.standing)
+	return out
 
 ## Pinsetter rule: survivors are re-spotted upright at their base. Deterministically
 ## separates any pair that would interpenetrate when set upright.

@@ -441,6 +441,16 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **Content set `foundry_c47`:** the fixture League content/fixtures/foundry_c47_league.json (one Division of three matches, three frames each, on House Oil: the opener, the feature, then Gauge; its kit racks Wood Pins with Oak Pins at 1 and 3 and Fuse Pins at 4 and 7 and deals two Cannonballs, a Spark Ball and a Gold Ball) and its registry foundry_c47_unlocks.json, on the production catalogue.
 - **Rules text:** a `spin_response` of 0 reads "No hook at all". **Card faces** (`CardView.SHORT`) as handoffs/E18-C47.md lists them.
 
+**E18-C48 (NATURE-2, W21-2, honey, regrowth and vines; no catalogue item yet):**
+- **Item keys:** `honeys` (a pin or a ball; the Value each pin it honeys pays, 0 sticks only) and `regrows` (`true`, a pin). **Physics** `honey_reach` (a ball modification's, metres) and `honey_off` (`true`, a tactical card's). All need catalogue v2.
+- **`Regrowth.between(loadout, item_of, report, more = {}, draw)`** (src/rules/regrowth.gd): after roll 1, {`honey`: {spot: Value}, `regrown`: [spots]}, each only when there is any; {} after a strike. `more` is what rules and Charms add: `honey` ([Value per source]) and `regrow` (how many more fallen pins, drawn with `draw(n)`).
+- **`ThrowLab.frame_leave`** holds it for the frame; the checkpoint keeps it (`frame_leave`, optional, additive). `LaneWorld.regrow(rack, spots)` puts the regrown pins on the rack.
+- **LaneWorld rules:** `sticky` ([spots], held until the ball's line passes within `honey_reach`, 0.08 by default, of the centre), `honey_reach`, `honey_off`, `vines` ([[spot, spot]]). `honeyed(position)` says whether honey still holds a pin.
+- **Knockdown log:** cause and reason `vine` (its `source_position` the pin it was tied to, `chain_depth` at least 1); optional `honeyed` ([spots] honey held as the roll began).
+- **FrameBuilder context** `honey` and `regrown`, as `frame_leave` has them. Frame: pin `honey` (0..`FrameRules.HONEY_MAX`), roll `vined`, and roll 2's `regrown`. Only a regrown pin may fall twice.
+- **FrameRules:** condition and per `honeyed` and `regrown`; `standing_after(rolls)` is what stands at the frame's end. **Use it, never "ten less the pins that fell".** Events: phase `linked` with `kind` `vined` or `regrown` (a Rivet's has no `kind`); `regrown: true` on a second fall's own.
+- **Tactics:** the frame action {`kind`: `tangle`, `item_id`, `roll`, `spots`: [a, b]} and `Tactics.vines(actions, reports)`, the ties still holding.
+
 **E22-L03 (the Salvage League live):**
 - **Content set `salvage`:** content/leagues/salvage.json on the production catalogue and registry (`league.salvage`, open from the start, third on the board).
 - **`ContentSet.PENDING` is empty.** A later League lists its items there until it is live. Once unlocked, a League's items join every League's shop (owner, 2026-11-30).

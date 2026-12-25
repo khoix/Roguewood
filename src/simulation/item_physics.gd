@@ -78,7 +78,11 @@ static func roll_rules(ball_item: Dictionary, mod_item: Dictionary = {}, rebound
 	for key in ["mill_hold", "slag_hold"]:
 		if bool(mod.get(key, false)):
 			out[key] = true
+	if mod.has("honey_reach"): # W21-2: Beeswax frees honeyed pins on a wider hit
+		out["honey_reach"] = float(mod.honey_reach)
 	var tactic: Dictionary = tactic_item.get("physics", {})
+	if bool(tactic.get("honey_off", false)): # W21-2: Smoker, no pin sticks this roll
+		out["honey_off"] = true
 	if tactic.has("spin_response"):
 		out["spin_scale"] = float(out.get("spin_scale", 1.0)) * float(tactic.spin_response)
 	# E18-C27: a tactical card's weight for its one throw (Elbow Grease), on top of a

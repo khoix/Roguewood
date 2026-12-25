@@ -8,6 +8,8 @@ const Rival = preload("res://src/rules/rival_rules.gd")
 static func compare(first: Dictionary, catalogue: Dictionary, loadout: Dictionary, extras: Dictionary,
 		context: Dictionary, ball_id: String, rules: Array, forced_spin: float = 0.0) -> Dictionary:
 	var standing: Array = first.knockdown_log.standing.map(func(p): return int(p))
+	for spot in context.get("regrown", []): # W21-2: pins that grew back stand for roll 2 too
+		if int(spot) not in standing: standing.append(int(spot))
 	if standing.is_empty() or Rival.single_roll(rules) or context.get("single_roll", false):
 		return {}
 	standing.sort()
