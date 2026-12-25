@@ -258,8 +258,6 @@ static func sleeps(rule_ids: Array) -> bool:
 static func top_charm(frame: Dictionary, score: int) -> Dictionary:
 	var best := {}
 	for i in frame.charms.size():
-		if bool(frame.charms[i].get("asleep", false)):
-			continue
 		var without := frame.duplicate(true)
 		without.charms[i]["asleep"] = true
 		var points := score - int(Rules.resolve(without).get("score", score))

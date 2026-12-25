@@ -93,7 +93,7 @@ func _wren() -> void:
 	var vane: Control = lab.weathervane
 	for i in 3: await process_frame
 	var shown := vane.get_global_rect()
-	_check(vane.is_visible_in_tree() and lab.get_viewport_rect().encloses(shown) and shown.position.x < 20.0 and shown.size.x <= 60.0, "the weathervane is a small gauge at the screen's left side (%s)" % str(shown))
+	_check(vane.is_visible_in_tree() and lab.get_viewport_rect().encloses(shown) and shown.position.x < 20.0 and shown.size.x <= 60.0 and is_equal_approx(shown.position.y, lab.regions.charms.position.y), "the weathervane is a small gauge at the screen's left side (%s)" % str(shown))
 	_check(not lab.panels.slip.get_global_rect().intersects(shown) and not lab.card_hand.get_global_rect().intersects(shown), "clear of the score slip and the hand")
 	var seen: Array = []
 	for i in 180:

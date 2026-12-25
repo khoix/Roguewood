@@ -825,7 +825,7 @@ func _nature_lanes(tree: SceneTree, fixtures: Array) -> void:
 	_check(same.call("wild.right", "wild.right#1") and is_equal_approx(float(results.get("wild.right", {}).get("wind", 0.0)), Lane.WIND_MAX), "Wind rolls repeat exactly, and the report keeps the wind")
 	_check(same.call("wild.right_curve", "wild.curve") and same.call("wild.right_held", "wild.line") and same.call("wild.right_elsewhere", "wild.line"), "Wind: a curve, an oil-holding ball and every other lane feel none")
 	var slid: float = offset.call("wild.moss") - offset.call("wild.fresh")
-	_check(slid > 0.03 and met.call("wild.moss") > met.call("wild.fresh") and float(results.get("wild.moss", {}).get("moss_run", 0.0)) > 1.0, "Moss: on an earlier line the ball drags and slides off it (%.3f m, first pin at %d against %d)" % [slid, met.call("wild.moss"), met.call("wild.fresh")])
+	_check(slid > 0.03 and met.call("wild.moss") > met.call("wild.fresh") * 1.05 and float(results.get("wild.moss", {}).get("moss_run", 0.0)) > 1.0, "Moss: on an earlier line the ball drags and slides off it (%.3f m, first pin at %d against %d)" % [slid, met.call("wild.moss"), met.call("wild.fresh")])
 	_check(same.call("wild.moss", "wild.moss#1"), "Moss rolls repeat exactly")
 	var left_line: Array = results.get("wild.fresh", {}).get("moss_path", [])
 	_check(same.call("wild.fresh", "wild.line") and left_line.size() == Lane.moss_samples() and left_line.all(func(v): return absf(float(v) - x) < 0.01), "Moss: the match's first roll runs as on House Oil and leaves its line")

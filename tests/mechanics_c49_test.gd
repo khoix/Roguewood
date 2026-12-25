@@ -143,6 +143,14 @@ static func _hibernation(catalogue: Dictionary, failures: Array[String]) -> void
 	_expect(Rules.resolve(frame).ok and Rules.resolve(frame).future_effects.is_empty(), "nor does it pay after the bank", failures)
 	frame.charms[1].asleep = false
 	_expect(Rules.resolve(frame).future_effects.size() == 1, "as it does awake", failures)
+	# Safety Valve's floor (a fifth of 400) goes to sleep with it.
+	var valve := C43._charm("charm.valve", [C43._effect("bank_floor", 20, "charm")])
+	var weak := C43._frame([C43._roll(1, [1, 2], [1]), C43._roll(2, [3], [3])], C43._pins(), [valve])
+	weak.context["match_target"] = 400
+	var raised: Dictionary = Rules.resolve(weak)
+	weak.charms[0]["asleep"] = true
+	var unraised: Dictionary = Rules.resolve(weak)
+	_expect(raised.ok and raised.score == 80 and unraised.ok and unraised.score < 80, "a sleeping Charm raises no small frame (%s, %s)" % [str(raised.get("score", raised.get("errors"))), str(unraised.get("score", unraised.get("errors")))], failures)
 	frame.charms[1].asleep = "yes"
 	_expect(not Rules.validate(frame).is_empty(), "asleep must be a boolean", failures)
 	# A Changeling's swap takes the sleep along with the Charm, and the run's slot is found again.
@@ -164,17 +172,22 @@ static func _thorns(failures: Array[String]) -> void:
 	var sound := 0
 	var scattered := 0
 	var near := 0
+	var held := 0
 	for seed in range(1, 31):
 		var set := Lane.thorn_clumps(seed)
 		if set.size() == Lane.THORN_COUNT and Lane.thorns_block(set) and set.all(func(c): return float(c.f) >= Lane.THORN_START_F and float(c.f) <= Lane.THORN_END_F and absf(float(c.x)) + float(c.r) <= Lane.THORN_REACH + 0.0001):
 			sound += 1
 		if set.any(func(c): return float(c.f) <= Lane.THORN_NEAR_F):
 			near += 1
+		var far := set.filter(func(c): return float(c.f) >= Lane.THORN_FAR_F)
+		if far.any(func(c): return float(c.x) < -0.05) and far.any(func(c): return float(c.x) > 0.05):
+			held += 1
 		# "Make sure you're not using a straight line of thorns" (owner, 2026-12-24).
 		if _off_line(set) > 0.05:
 			scattered += 1
 	_expect(sound == 30, "every match lays six clumps from 8 to 45 ft that cross every straight line and leave both edges clear (%d of 30)" % sound, failures)
 	_expect(near == 30, "one always stands within 13 ft, where the bowler can't miss it (%d of 30)" % near, failures)
+	_expect(held == 30, "and two hold the far corners, one each side (%d of 30)" % held, failures)
 	_expect(scattered == 30, "never in a row (%d of 30)" % scattered, failures)
 	_expect(not Lane.thorns_block(clumps.slice(0, 1)) and not Lane.thorns_block([]), "one clump leaves straight lines open", failures)
 
@@ -227,6 +240,7 @@ static func _moss(failures: Array[String]) -> void:
 	_expect(is_nan(Lane.moss_offset([straight], Lane.MOSS_START_F - 0.01, 0.1)) and is_nan(Lane.moss_offset([straight], Lane.MOSS_END_F, 0.1)) and not is_nan(Lane.moss_offset([straight], Lane.MOSS_START_F, 0.1)), "from 10 to 45 ft only", failures)
 	_expect(absf(Lane.moss_offset([slant], Lane.MOSS_START_F + Lane.MOSS_STEP * 10.5, 0.095)) < 0.0001, "it follows its line between samples", failures)
 	_expect(is_equal_approx(Lane.moss_offset([straight, straight.map(func(x): return x + 0.03)], 8.0, 0.12), -0.01), "where two overlap, the nearer counts", failures)
+	_expect(is_equal_approx(Lane.moss_offset([straight, straight.map(func(x): return x + 0.03)], 8.0, 0.105), 0.005), "whichever grew first", failures)
 	_expect(is_nan(Lane.moss_offset([straight.slice(0, 10)], 8.0, 0.1)) and not is_nan(Lane.moss_offset([straight.slice(0, 10)], 5.0, 0.1)), "a line that left the lane ends there", failures)
 
 static func _saved(failures: Array[String]) -> void:

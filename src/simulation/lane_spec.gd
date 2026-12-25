@@ -324,6 +324,8 @@ static func thorn_clumps(seed: int) -> Array:
 		for side in [-1.0, 1.0]:
 			var r := snappedf(rng.randf_range(THORN_RADIUS[0], THORN_RADIUS[1]), 0.001)
 			grow.call(r, side * (THORN_FAR_REACH - r - rng.randf_range(0.0, 0.03)), rng.randf_range(THORN_FAR_F, THORN_END_F))
+		if clumps.size() < 2: # the second fell too near the first
+			continue
 		grow.call(snappedf(rng.randf_range(THORN_RADIUS[0], THORN_RADIUS[1]), 0.001), rng.randf_range(-THORN_INNER, THORN_INNER), rng.randf_range(THORN_START_F, THORN_NEAR_F))
 		for attempt in 60:
 			if clumps.size() == THORN_COUNT:
