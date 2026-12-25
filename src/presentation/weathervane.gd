@@ -7,6 +7,7 @@ extends Control
 ## without colour or motion. It keeps turning until the release, then holds. Small and
 ## plain, at the side of the screen like a gauge (owner, 2026-12-25).
 const Lane = preload("res://src/simulation/lane_spec.gd")
+const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const WIDE := 52.0 # as wide as the Charm rail across the lane from it
 const TALL := 54.0
 const GENTLE := Color("5cb8ff")
@@ -34,6 +35,7 @@ func show_wind(now: float, locked: bool, still: bool) -> void:
 	wind = now
 	held = locked
 	reduced = still
+	size = Vector2(WIDE, TALL) * UiTheme.pick(1.0, 1.35) # Larger Text
 	queue_redraw()
 
 func _process(delta: float) -> void:

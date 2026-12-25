@@ -14880,7 +14880,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Thorn clumps lie scattered across the middle of the lane, across every straight line to the pocket. Each one a ball hits slows it and knocks it sideways, so curve around them.",
+      "downside": "Thorn clumps lie scattered over every straight line to the pocket. Each one a ball hits slows it and knocks it sideways, so curve around them.",
       "synergy_tags": [
         "straight",
         "lane",

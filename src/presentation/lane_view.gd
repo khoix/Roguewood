@@ -37,7 +37,7 @@ const GHOST := Color(0.55, 0.95, 0.9)
 const STEEL := Color(0.62, 0.68, 0.76)
 const SLAG := Color(1.0, 0.48, 0.16)
 const THORN := Color(0.93, 0.5, 0.42)
-const BRAMBLE := Color(0.24, 0.3, 0.12)
+const BRAMBLE := Color(0.33, 0.6, 0.18)
 const BREEZE := Color(0.72, 0.9, 1.0)
 const MOSS := Color(0.55, 0.8, 0.28)
 const ZONE_COLOURS := {"thorns": THORN, "wind": BREEZE, "moss": MOSS, "grit": GRIT, "warp": WARP, "inlay": BRASS, "crown": CROWN, "mirror": MIRROR, "ghost": GHOST, "mill": STEEL, "slag": SLAG}
@@ -180,9 +180,9 @@ func open(lane_spec: Dictionary) -> void:
 	var tall := clampf(viewport_size.y - 430.0, 300.0, 560.0)
 	if landscape:
 		width = minf(960.0, viewport_size.x - 32.0)
-		tall = clampf(viewport_size.y - 170.0, 240.0, 600.0)
-	map.custom_minimum_size = Vector2(minf(width - 40.0, 420.0) if landscape else 0.0, tall)
-	notes_frame.custom_minimum_size.x = clampf(width - 460.0, 260.0, 480.0) if landscape else 0.0
+		tall = clampf(viewport_size.y - UiTheme.pick(170.0, 190.0), 240.0, 600.0)
+	map.custom_minimum_size = Vector2(minf(width - 40.0, UiTheme.pick(420.0, 480.0)) if landscape else 0.0, tall)
+	notes_frame.custom_minimum_size.x = clampf(width - UiTheme.pick(460.0, 520.0), 260.0, 480.0) if landscape else 0.0
 	map.spec = lane_spec
 	map.queue_redraw()
 	notes.text = String(lane_spec.get("text", ""))
@@ -192,9 +192,10 @@ func open(lane_spec: Dictionary) -> void:
 	move_to_front()
 	_fit()
 	# A new note is measured before it is laid out, and when it comes out as tall as the
-	# last lane's the sheet never says its size changed (E18-C49: Wind, then Moss). So the
-	# sheet is fitted again as its boxes settle, all before the frame is drawn.
-	_settle.call_deferred(4)
+	# last lane's the sheet never says its size changed (E18-C49: Wind, then Moss, or any lane
+	# once the phone was turned). So the sheet is fitted again as its boxes settle, all
+	# before the frame is drawn.
+	_settle.call_deferred(10)
 	close_button.grab_focus()
 
 func _settle(times: int) -> void:
@@ -224,6 +225,7 @@ class LaneMap extends Control:
 	const F_MAX := 19.35 # just past the rack's back row
 	const GUTTER_PX := 9.0
 	const TICKS_PX := 46.0 # the distance marks' column on the left
+	func ticks_px() -> float: return UiTheme.pick(TICKS_PX, 60.0)
 	const LANE_SHARE := 0.45 # of the map's width, the rest for the labels
 	const FOOT_INV := 1.0 / 0.3048
 
@@ -232,13 +234,14 @@ class LaneMap extends Control:
 	## Where the lane is drawn: its surface, between the gutters. The whole
 	## drawing (distance marks, lane, labels) is centred in the map (UI-63).
 	func lane_rect() -> Rect2:
-		var lane_w := clampf((size.x - TICKS_PX) * LANE_SHARE, 90.0, 170.0)
+		var lane_w := clampf((size.x - ticks_px()) * LANE_SHARE, 90.0, 170.0)
+		if UiTheme.large: lane_w = clampf(size.x - content_width(0.0) - 4.0, 80.0, lane_w) # the labels are not cut
 		var left := maxf(0.0, floorf((size.x - content_width(lane_w)) * 0.5))
-		return Rect2(left + TICKS_PX + GUTTER_PX, 14.0, lane_w, size.y - 40.0)
+		return Rect2(left + ticks_px() + GUTTER_PX, 14.0, lane_w, size.y - 40.0)
 
 	## The drawing's width: distance marks, gutters, lane and the widest label.
 	func content_width(lane_w: float) -> float:
-		return TICKS_PX + GUTTER_PX * 2.0 + lane_w + LABEL_GAP + labels_width()
+		return ticks_px() + GUTTER_PX * 2.0 + lane_w + LABEL_GAP + labels_width()
 
 	func labels_width() -> float:
 		var font := get_theme_default_font()
@@ -247,7 +250,7 @@ class LaneMap extends Control:
 		for i in items.size():
 			var lines := String(items[i].text).split("\n")
 			for j in lines.size():
-				widest = maxf(widest, 3.0 * i + font.get_string_size(lines[j], HORIZONTAL_ALIGNMENT_LEFT, -1, 17 if j == 0 else 15).x)
+				widest = maxf(widest, 3.0 * i + font.get_string_size(lines[j], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.drawn_px(17 if j == 0 else 15)).x)
 		return widest
 
 	## The point on the map of lane offset x (m, + to the right) and distance f (m).
@@ -352,19 +355,20 @@ class LaneMap extends Control:
 						draw_circle(c, radius, Color(0.16, 0.13, 0.12))
 						draw_arc(c, radius * 0.55, 0.4, 2.6, 8, Color(SLAG.lightened(0.3), 0.9), 1.5)
 				"thorns":
-					# A bramble at each clump (E18-C49): a dark tangle as wide as the stretch
+					# A bramble at each clump (E18-C49): a green tangle as wide as the stretch
 					# that catches a ball, with pale thorns round it.
-					draw_rect(band, Color(BRAMBLE, 0.28))
+					draw_rect(band, Color(0.24, 0.3, 0.12, 0.28))
 					draw_rect(band, Color(THORN, 0.8), false, 1.5)
 					for clump in zone.get("clumps", []):
 						var c := at(float(clump.x), float(clump.f))
 						var radius := maxf(at(float(clump.r), 0.0).x - at(0.0, 0.0).x, 5.0)
 						for spike in 9:
 							var out := Vector2.from_angle(TAU * spike / 9.0)
-							draw_line(c + out * radius * 0.6, c + out * (radius + 4.0), Color(0.95, 0.88, 0.7), 1.6)
+							draw_line(c + out * radius * 0.6, c + out * (radius + 5.0), Color(1.0, 0.95, 0.78), 2.0)
 						draw_circle(c, radius, BRAMBLE)
-						draw_arc(c, radius * 0.6, 0.3, 3.4, 10, BRAMBLE.lightened(0.35), 1.6)
-						draw_arc(c + Vector2(radius * 0.15, 0.0), radius * 0.35, 3.4, 6.2, 8, THORN, 1.6)
+						for leaf in 3: # its leaves, and a wild rose
+							draw_line(c, c + Vector2.from_angle(TAU * leaf / 3.0 + 0.5) * radius * 0.7, BRAMBLE.darkened(0.4), 1.6)
+						draw_circle(c, radius * 0.28, Color(0.95, 0.35, 0.5))
 				"wind":
 					# The wind blows either way (E18-C49): long gust strokes in both directions.
 					draw_rect(band, Color(BREEZE, 0.12))
@@ -425,9 +429,9 @@ class LaneMap extends Control:
 		# Distance marks every 10 ft, on the left.
 		for ft in range(0, 70, 10):
 			var y := at(0.0, ft * FOOT).y
-			var left := r.position.x - GUTTER_PX - TICKS_PX
-			draw_line(Vector2(left + TICKS_PX - 6.0, y), Vector2(r.position.x - GUTTER_PX, y), Color(MARK, 0.6), 1.0)
-			draw_string(font, Vector2(left, y + 5.0), "%d ft" % ft, HORIZONTAL_ALIGNMENT_RIGHT, TICKS_PX - 10.0, 14, Color(MARK, 0.8))
+			var left := r.position.x - GUTTER_PX - ticks_px()
+			draw_line(Vector2(left + ticks_px() - 6.0, y), Vector2(r.position.x - GUTTER_PX, y), Color(MARK, 0.6), 1.0)
+			draw_string(font, Vector2(left, y + 5.0), "%d ft" % ft, HORIZONTAL_ALIGNMENT_RIGHT, ticks_px() - 10.0, UiTheme.drawn_px(14), Color(MARK, 0.8))
 		_labels(font, r)
 
 	## Labels on the right, each with a bracket over the stretch it names; pushed
@@ -448,7 +452,7 @@ class LaneMap extends Control:
 			var lines := String(item.text).split("\n")
 			var y := maxf((y0 + y1) * 0.5 - lines.size() * 9.0 + 14.0, last + 6.0)
 			for j in lines.size():
-				draw_string(font, Vector2(x + 18.0, y + j * 19.0), lines[j], HORIZONTAL_ALIGNMENT_LEFT, width - 20.0, 17 if j == 0 else 15, item.color.lightened(0.35) if j == 0 else Color(MARK, 0.85))
+				draw_string(font, Vector2(x + 18.0, y + j * 19.0), lines[j], HORIZONTAL_ALIGNMENT_LEFT, width - 20.0, UiTheme.drawn_px(17 if j == 0 else 15), item.color.lightened(0.35) if j == 0 else Color(MARK, 0.85))
 			last = y + (lines.size() - 1) * 19.0 + 8.0
 
 	## The labels, top of the map first.

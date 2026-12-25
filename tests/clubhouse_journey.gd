@@ -93,7 +93,7 @@ func _ui12_menu() -> void:
 	var settings: VBoxContainer = scene.club_settings_list
 	await _tap(scene.club_menu_list.get_node("ClubGameSettings"))
 	var choices: Array = settings.get_children().filter(func(c): return c is Button).map(func(c): return c.text)
-	_check(scene.club_menu.visible and settings.visible and not scene.club_menu_list.visible and choices == ["Throw Settings", "Graphics", "Manage Data", "About", "Back"]
+	_check(scene.club_menu.visible and settings.visible and not scene.club_menu_list.visible and choices == ["Throw Settings", "Larger Text", "Graphics", "Manage Data", "About", "Back"]
 		and settings.get_node("ClubOptions").has_focus(), "W19-13h: Game Settings offers Throw Settings, Graphics, Manage Data and About (%s)" % str(choices))
 	await _capture("game_settings")
 	await _action("ui_cancel")
@@ -575,6 +575,42 @@ func _trophy_scroll_end() -> void:
 	_check((not overflows or view_end - case_end <= 24.0) and case_end - last_end <= 40.0,
 		"the Trophies page ends at the case (page %.0f, case %.0f, last shelf %.0f)" % [view_end, case_end, last_end])
 
+## CASE-LOOK (owner, 2026-12-25: "on the open shelves, don't provide the label for
+## trophies you haven't won yet. And don't let the player tap on them to get more
+## details."): a piece won before the first title keeps both.
+func _bare_shelves() -> void:
+	var club = scene.clubhouse
+	var pieces: Array = club.trophy_grid.find_children("Trophy_*", "VBoxContainer", true, false)
+	_check(not pieces.is_empty() and pieces.all(func(p): return not p.get_node("Plate").visible and p.focus_mode == Control.FOCUS_NONE and p.get_node("Stage/Art").visible),
+		"a piece not yet won is only its silhouette (%d)" % pieces.size())
+	await _tap(_shelf("league.house"))
+	for i in 4: await process_frame
+	_check(not club.binder_preview.visible, "a tap on a silhouette opens nothing")
+	scene.career.first_clears["rival.surveyor"] = {"career_attempt": 1}
+	club.refresh()
+	for i in 4: await process_frame
+	var won: Control = _shelf("rival.surveyor")
+	_check(won.get_node("Plate").visible and not _shelf("rival.custodian").get_node("Plate").visible and not club.trophy_grid.get_parent().get_node("CaseGlass").visible,
+		"a plaque won before the first title has its label, and its neighbours none")
+	await _focus_accept(won)
+	_check(club.binder_preview.visible and club.binder_sheet.find_child("SheetName", true, false).text.begins_with("The Surveyor"), "and it opens")
+	await _focus_accept(club.preview_close)
+	await _capture("clubhouse_trophies_plaque")
+	scene.career.first_clears.erase("rival.surveyor")
+	club.refresh()
+	for i in 4: await process_frame
+
+## How far the worst-placed lamp of the case hangs from its piece's middle.
+func _lamps_off() -> float:
+	var worst := 0.0
+	for tier in scene.clubhouse.trophy_grid.get_children().filter(func(n): return n is VBoxContainer):
+		var row: Control = tier.get_children().filter(func(n): return n is HBoxContainer)[0]
+		if not tier.has_meta("lamps"): return INF
+		for i in row.get_child_count():
+			var piece: Control = row.get_child(i)
+			worst = maxf(worst, absf(tier.get_meta("lamps")[i] - row.position.x - piece.position.x - piece.size.x / 2))
+	return worst
+
 func _earned(id: String) -> bool:
 	var box := _shelf(id)
 	return box != null and not box.find_child("Name", true, false).text.ends_with("(not yet)")
@@ -720,10 +756,12 @@ func _stage_one_clubhouse() -> void:
 	scroll.scroll_vertical = 0
 	encore = await _card("charm.encore")
 	await _capture("clubhouse_locked")
-	# UI-89: before a League title the Trophies page is open shelves, no glass.
+	# UI-89, CASE-LOOK: before a League title the Trophies page is bare shelves, no cabinet.
 	await _tab("trophies")
-	_check(club.trophy_crown.find_child("CrownText", true, false).text == "OPEN SHELVES" and not club.trophy_grid.get_parent().get_node("CaseGlass").visible
-		and club.trophy_crown.find_child("CaseHint", true, false) != null, "before a title the case is open shelves, with how to win the glass")
+	_check(club.trophy_crown.find_child("CrownText", true, false).text == "TROPHIES" and not club.trophy_grid.get_parent().get_node("CaseGlass").visible
+		and club.trophy_crown.find_child("CaseHint", true, false) != null and club.trophy_crown.find_child("CaseTop", true, false) == null,
+		"before a title the shelves are bare, with how to win the glass")
+	await _bare_shelves()
 	await _capture("clubhouse_trophies_open")
 	await _trophy_scroll_end()
 	await _tab("goals")
@@ -762,9 +800,18 @@ func _stage_one_clubhouse() -> void:
 	_check(_earned("league.house") and _earned("rival.surveyor") and _earned("rival.custodian") and _earned("deco.club_sign")
 		and not _earned("league.house_campaign") and not _earned("deco.lane_trim"), "the title, both plaques and the club sign are on the shelf")
 	_check(_shelf("deco.trophy_case") == null, "the trophy case is the cabinet, not a piece on its own shelf (UI-91)")
-	_check(club.trophy_crown.find_child("CrownText", true, false).text.contains("TROPHY CASE") and club.trophy_grid.get_parent().get_node("CaseGlass").visible,
-		"the won trophy case glazes the shelves under a brass crown plate")
+	_check(club.trophy_crown.find_child("CrownText", true, false).text.contains("TROPHY CASE") and club.trophy_grid.get_parent().get_node("CaseGlass").visible
+		and club.trophy_crown.find_child("CaseTop", true, false) != null and club.trophy_crown.find_child("CaseHint", true, false) == null,
+		"the won trophy case is a glazed cabinet under a gold plate")
+	var pieces: Array = club.trophy_grid.find_children("Trophy_*", "VBoxContainer", true, false)
+	_check(not pieces.is_empty() and pieces.all(func(p): return p.get_node("Plate").visible and p.focus_mode == Control.FOCUS_ALL),
+		"CASE-LOOK: in the case every piece has its label and opens, won or not (%d)" % pieces.size())
 	await _capture("clubhouse_trophies")
+	# CASE-LOOK: the lamps stay over their pieces when the phone is turned and turned back.
+	for turned in [Vector2i(PORTRAIT.y, PORTRAIT.x), PORTRAIT]:
+		root.size = turned
+		for i in 40: await process_frame
+		_check(_lamps_off() < 1.0, "each lamp hangs over its piece at %s (off by %.0f)" % [turned, _lamps_off()])
 	# UI-91: a tap opens a piece's preview card. UI-92: the shelf shows only the
 	# nameplate, and the preview says what the shelf cannot, without repeating itself.
 	var house_title: Control = _shelf("league.house")

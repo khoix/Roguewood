@@ -15,6 +15,7 @@ extends Control
 signal chosen(puzzle_id: String, rack: Dictionary)
 signal left
 
+const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const Circuit = preload("res://src/rules/around_world.gd")
 const Dial = preload("res://src/presentation/world_board.gd")
 var circuit := Circuit.new()
@@ -697,10 +698,13 @@ func _draw_tile(tile: Button) -> void:
 		var name_size := int(28 * k)
 		while name_size > 14 and FONT.get_string_size(TYPES[kind].name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x > text_w: name_size -= 2
 		var align := HORIZONTAL_ALIGNMENT_LEFT if wide else HORIZONTAL_ALIGNMENT_CENTER
-		if wide: name_y = r.size.y * 0.36
+		if wide: name_y = r.size.y * UiTheme.pick(0.36, 0.28)
 		tile.draw_string(FONT, Vector2(text_x, name_y), TYPES[kind].name, align, text_w, name_size, l.ink)
-		var cap_size := int(16 * k)
-		tile.draw_multiline_string(FONT, Vector2(text_x, name_y + 8 * k + cap_size), TYPES[kind].caption, align, text_w, cap_size, 2, Color(l.edge, 0.8))
+		var cap_size := UiTheme.drawn_px(int(16 * k))
+		var cap_lines: int = UiTheme.pick(2, 3) # W21-4: larger words can take a third line
+		tile.draw_multiline_string(FONT, Vector2(text_x, name_y + 8 * k + cap_size), TYPES[kind].caption, align, text_w, cap_size, cap_lines, Color(l.edge, 0.8))
+		if UiTheme.large: # what follows moves down by the lines the caption takes past two
+			name_y += maxf(0.0, FONT.get_multiline_string_size(TYPES[kind].caption, HORIZONTAL_ALIGNMENT_LEFT, text_w, cap_size, cap_lines).y - cap_size * 2.0)
 		if kind == "world":
 			var detail_text := "Best · %d Throws" % circuit.best if circuit.best else "Perfect game · 31"
 			if circuit.trace and not circuit.finished(): detail_text = "Resume · " + circuit.label()
@@ -721,7 +725,7 @@ func _draw_tile(tile: Button) -> void:
 			if i < shades.size(): tile.draw_circle(at, pip, shades[i])
 			else: tile.draw_arc(at, pip - 1, 0, TAU, 16, Color(l.edge, 0.4), maxf(1.0, 1.5 * k))
 		var tally := "%d of %d solved" % [done.solved, count]
-		tile.draw_string(FONT, Vector2(x0, y + pip + 20 * k), tally, HORIZONTAL_ALIGNMENT_LEFT, -1, int(15 * k), Color(l.edge, 0.75))
+		tile.draw_string(FONT, Vector2(x0, y + pip + 20 * k), tally, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.drawn_px(int(15 * k)), Color(l.edge, 0.75))
 		return
 	# A challenge: its number top left, its medal top right, its pattern below.
 	var locked: bool = entry.get("locked", false)
@@ -738,8 +742,13 @@ func _draw_tile(tile: Button) -> void:
 	var name_h := 0.0
 	if entry.has("name"):
 		name_h = 16 * k
-		var name_size := int(13 * k)
+		var name_size := UiTheme.drawn_px(int(13 * k))
 		var n: String = entry.name
+		if UiTheme.large and n.contains(" ") and FONT.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x > r.size.x - 8:
+			# W21-4: two lines rather than smaller letters
+			name_h += name_size
+			tile.draw_string(FONT, Vector2(4, r.size.y - 7 * k - name_size), n.get_slice(" ", 0), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 8, name_size, ink)
+			n = n.substr(n.find(" ") + 1)
 		while name_size > 9 and FONT.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x > r.size.x - 8: name_size -= 1
 		tile.draw_string(FONT, Vector2(4, r.size.y - 7 * k), n, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 8, name_size, ink)
 	var top := 6 * k + num_size * 0.6

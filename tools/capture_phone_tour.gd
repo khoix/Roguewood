@@ -7,7 +7,8 @@ extends SceneTree
 ##   xvfb-run -a -s "-screen 0 1700x3000x24" godot --audio-driver Dummy --fixed-fps 60 \
 ##     --path . --script res://tools/capture_phone_tour.gd -- \
 ##     --artifact-dir=<dir> --save-dir=<dir>/saves --size=780x1688
-## Add --landscape to rotate the window. It asserts nothing; journeys do that.
+## Add --landscape to rotate the window, and --large-text for the Larger Text setting
+## (W21-4: new cards and screens are checked in both looks). It asserts nothing; journeys do that.
 const HoldPress = preload("res://tests/hold_press.gd")
 const ROLL_FRAMES := 1800
 const STRIKE := [0.1, 0.0, 0.7]
@@ -105,12 +106,14 @@ func _throw(shot: Array, capture_roll: String = "") -> void:
 
 func _run() -> void:
 	var landscape := false
+	var large := false
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--artifact-dir="): artifact_dir = arg.trim_prefix("--artifact-dir=")
 		if arg.begins_with("--size="):
 			var parts := arg.trim_prefix("--size=").split("x")
 			size = Vector2i(int(parts[0]), int(parts[1]))
 		if arg == "--landscape": landscape = true
+		if arg == "--large-text": large = true
 	if landscape: size = Vector2i(size.y, size.x)
 	DirAccess.make_dir_recursive_absolute(artifact_dir)
 	root.size = size
@@ -118,6 +121,9 @@ func _run() -> void:
 	change_scene_to_file("res://src/bootstrap/bootstrap.tscn")
 	await _settle(30)
 	scene = current_scene
+	if large: # as its switch in Game Settings does
+		scene.club_large_text.button_pressed = true
+		await _settle()
 	await _capture("title")
 	scene.title.start.grab_focus()
 	await _action("ui_accept")
@@ -131,6 +137,9 @@ func _run() -> void:
 	await _capture("board_end")
 	board_scroll.scroll_vertical = 0
 	for tab in ["scores", "binder", "trophies", "goals"]:
+		if not club.tab_buttons.has(tab): # the Top 10 tab is absent where there is no board (G22)
+			print("PHONE TOUR: no %s tab in this build" % tab)
+			continue
 		await _tap(club.tab_buttons[tab])
 		await _settle()
 		await _capture(tab)
@@ -169,9 +178,10 @@ func _run() -> void:
 	lab.trial_log_path = ""
 	await _settle(90)
 	await _capture("aim")
-	await _tap(lab.hud.badge)
+	# Upright with Larger Text the bar has no badge: the rival's panel opens the rule, and the open rule closes itself.
+	await _tap(lab.hud.badge if lab.hud.badge.is_visible_in_tree() else lab.panels.rival)
 	await _capture("rule_panel")
-	await _tap(lab.hud.badge)
+	await _tap(lab.hud.badge if lab.hud.badge.is_visible_in_tree() else lab.hud.rule_panel)
 	# UI-53: the hand's Pins button shows the rack; a card is inspected by holding it.
 	if lab.card_hand.pins_button.visible:
 		await _tap(lab.card_hand.pins_button)

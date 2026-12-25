@@ -15,6 +15,42 @@ static var kit := KIT
 static func use_kit(league_id: String) -> void:
 	kit = KITS.get(league_id, KIT)
 
+## W21-4: the Larger Text setting (Game Settings, off by default). Screens read `large`
+## as they lay out; `large_text.gd` keeps everything else at `floor_px()` or more.
+static var large := false
+const CLEAR_FONT := "res://assets/ui/fonts/PixelifySansClear.ttf"
+static var _plain_letters: PackedByteArray
+
+## Turns the setting on or off for whatever is laid out next. Every screen shares the
+## one FONT, so its letters change in place: the clearer B and 7 have the same widths.
+static func set_large(on: bool) -> void:
+	if large == on: return
+	large = on
+	var face: FontFile = FONT # the shared resource itself, not a copy
+	if _plain_letters.is_empty(): _plain_letters = face.data
+	face.data = (load(CLEAR_FONT) as FontFile).data if on else _plain_letters
+
+## The least size any text has with Larger Text on: about 13 points on an iPhone, which shows
+## 540 units across its 390 points upright and 576 down its 390 points sideways.
+static func floor_px() -> int:
+	var root := (Engine.get_main_loop() as SceneTree).root
+	return 19 if root.size.x > root.size.y else 18
+
+## `size` for text drawn by hand: at least the floor while the setting is on.
+static func drawn_px(size: int) -> int:
+	return maxi(size, floor_px()) if large else size
+
+## The same for one line that has only `room` across: as near the floor as fits, and never
+## smaller than `size`.
+static func fit_px(text: String, size: int, room: float) -> int:
+	var px := drawn_px(size)
+	while px > size and FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room: px -= 1
+	return px
+
+## `normal`, or `big` while the setting is on.
+static func pick(normal: Variant, big: Variant) -> Variant:
+	return big if large else normal
+
 static func kit_id() -> String:
 	return kit.trim_suffix("/").get_file()
 const IVORY := Color("f4e6cd")

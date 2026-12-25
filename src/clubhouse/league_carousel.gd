@@ -13,6 +13,7 @@ signal chosen(index: int)
 signal room_changed(color: Color)
 
 const FONT = preload("res://assets/ui/fonts/PixelifySans.ttf")
+const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const CARD_RATIO := 1.4 # height over width: a playing card
 const SIDE_SCALE := 0.8
 const SPACING := 0.74 # centre to neighbour, in card widths
@@ -325,7 +326,7 @@ func _draw_card(entry: Dictionary, rect: Rect2, index: int, fade: float, dim: fl
 	plate_box.set_corner_radius_all(int(5 * k))
 	draw_style_box(plate_box, plate)
 	var title: String = entry.get("name", "")
-	var title_size := int(maxf(12.0, 19.0 * k))
+	var title_size := UiTheme.drawn_px(int(maxf(12.0, 19.0 * k)))
 	while title_size > 10 and FONT.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size).x > plate.size.x - 10 * k:
 		title_size -= 1
 	var ink := Color(look.ink, a)
@@ -337,11 +338,11 @@ func _draw_card(entry: Dictionary, rect: Rect2, index: int, fade: float, dim: fl
 	draw_string(FONT, Vector2(plate.position.x, base_y), title, HORIZONTAL_ALIGNMENT_CENTER, plate.size.x, title_size, ink)
 	var subtitle: String = entry.get("subtitle", "")
 	if not subtitle.is_empty():
-		var sub_size := int(maxf(10.0, 13.0 * k))
+		var sub_size := UiTheme.fit_px(subtitle, int(maxf(10.0, 13.0 * k)), art.size.x)
 		draw_string(FONT, Vector2(art.position.x, plate.end.y + 8 * k + sub_size * 0.8), subtitle, HORIZONTAL_ALIGNMENT_CENTER, art.size.x, sub_size, Color(look.edge, 0.9 * a))
 	if pending:
 		# "Coming Soon" stamped across the picture.
-		var stamp_size := int(maxf(11.0, 16.0 * k))
+		var stamp_size := UiTheme.fit_px("COMING SOON", int(maxf(11.0, 16.0 * k)), art.size.x)
 		var band := Rect2(Vector2(art.position.x, art.get_center().y - stamp_size * 0.9), Vector2(art.size.x, stamp_size * 1.8))
 		draw_rect(band, Color(look.plate, 0.88 * a))
 		draw_line(band.position, Vector2(band.end.x, band.position.y), Color(look.edge, 0.8 * a), maxf(1.0, k))

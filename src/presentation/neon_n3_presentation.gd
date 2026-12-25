@@ -3,6 +3,7 @@ extends Node2D
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const Assets = preload("res://src/presentation/item_assets.gd")
 const FONT = preload("res://assets/ui/fonts/PixelifySans.ttf")
+const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 var lab: Control
 var director: Node
 var lane_id := 0
@@ -45,16 +46,16 @@ func _draw() -> void:
  if lab.lane == null or lab.state not in ["aim","holding","rolling"] or lab.settings_panel.visible or not lab.motion.sound.enabled: return
  if owns("charm.lane_reader"):
   var at: Vector2 = lab.screen_point(Lane.world(-0.42,8.5,0.02))
-  draw_style_box(_plate,Rect2(at-Vector2(4,19),Vector2(170,26)))
+  draw_style_box(_plate,Rect2(at-Vector2(4,19),Vector2(UiTheme.pick(170,210),26)))
   if _chart: draw_texture_rect(_chart,Rect2(at-Vector2(1,17),Vector2(20,20)),false)
-  draw_string(FONT,at+Vector2(23,0),lane_name,HORIZONTAL_ALIGNMENT_LEFT,140,14,Color("a3c6d9"))
+  draw_string(FONT,at+Vector2(23,0),lane_name,HORIZONTAL_ALIGNMENT_LEFT,UiTheme.pick(140,180),UiTheme.drawn_px(14),Color("a3c6d9"))
  if owns("charm.dry_side") and (lab.state in ["aim","holding"] or side_age < 1.2):
   var a: Vector2 = lab.screen_point(Lane.world(-Lane.LANE_HALF_WIDTH,Lane.TWO_TONE_LEFT_END_F,0.02))
   var b: Vector2 = lab.screen_point(Lane.world(0,Lane.TWO_TONE_LEFT_END_F,0.02))
   var c: Vector2 = lab.screen_point(Lane.world(Lane.LANE_HALF_WIDTH,Lane.TWO_TONE_LEFT_END_F,0.02))
   var ink := Color("64dacb") if side_seen and side_left else Color("728799")
   draw_line(a,b,ink,4,true);draw_line(b,c,Color("51496c"),3,true)
-  draw_string(FONT,a-Vector2(0,7),("LEFT" if side_left else "RIGHT")+" · 34ft" if side_seen else "34ft",HORIZONTAL_ALIGNMENT_LEFT,-1,14,ink)
+  draw_string(FONT,a-Vector2(0,7),("LEFT" if side_left else "RIGHT")+" · 34ft" if side_seen else "34ft",HORIZONTAL_ALIGNMENT_LEFT,-1,UiTheme.drawn_px(14),ink)
  if armed in ["consumable.hook_shot","consumable.line_call"] and lab.state in ["aim","holding"]:
   var points := PackedVector2Array()
   var spin: float = lab.charged_spin()*lab.hook_scale() if armed == "consumable.hook_shot" else 0.0

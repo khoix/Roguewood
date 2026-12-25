@@ -6,6 +6,7 @@ extends PanelContainer
 ## Developmental look; final presentation, VFX and audio are E12/E20.
 signal step_revealed(step: Dictionary, index: int, skipped: bool)
 signal finished
+const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const ScoreLog = preload("res://src/rules/score_log.gd")
 const STEP_SEC := 0.3
@@ -201,6 +202,19 @@ func fit(portrait: bool) -> void:
 	counters.add_theme_font_size_override("font_size", _counter_size)
 	_fit_counters()
 	log_scroll.custom_minimum_size.y = 72 if portrait else 150
+	hint.add_theme_font_size_override("font_size", UiTheme.pick(16, 22))
+	_rack_row.add_theme_constant_override("separation", UiTheme.pick(24, 10))
+	for unit in _tally.find_children("Unit", "Label", true, false): unit.add_theme_font_size_override("font_size", _tally_unit())
+	if UiTheme.large: # W21-4: a bigger rack and legend; sideways the list gives the room
+		if not portrait: header.get_parent().custom_minimum_size.y = 36
+		rack_view.custom_minimum_size = Vector2(258, 214) if portrait else Vector2(244, 178)
+		_counter_size = 30
+		log_scroll.custom_minimum_size.y = 72
+		_fit_counters()
+	rack_view.queue_redraw()
+
+func _tally_unit() -> int:
+	return UiTheme.pick(TALLY_UNIT, 24)
 
 ## reports: the frame's LaneWorld reports, used only for roll attribution.
 ## `_pace` is accepted and ignored: the reveal has one pace since UI-5, and the art
@@ -415,7 +429,7 @@ func _fit_counters() -> void:
 	var big := int(round(_counter_size * TALLY_SCALE))
 	var tally_room := _measure("999 Value\n× 999 Mult", big)
 	_tally.custom_minimum_size.x = tally_room
-	var unit := _measure("VALUE", TALLY_UNIT) + _measure("×", big) + 16.0
+	var unit := _measure("VALUE", _tally_unit()) + _measure("×", big) + 16.0
 	var widest: String = [_value_number.text, _mult_number.text].reduce(func(a, b): return a if a.length() >= b.length() else b)
 	var n := big
 	while n > 16 and _measure(widest, n) + unit > tally_room:
@@ -496,25 +510,31 @@ func current_pin() -> int:
 func _draw_rack() -> void:
 	var view_size := rack_view.size
 	var font := get_theme_default_font()
+	# W21-4: with Larger Text the rack is drawn `k` times its size (its box is bigger too).
+	var lg := UiTheme.large
+	var k := (1.36 if view_size.y > 200.0 else 1.1) if lg else 1.0
+	var number_px := (24 if k > 1.2 else 21) if lg else 16
+	var legend_px := 19 if lg else 13
+	var legend_step := (88.0 if k > 1.2 else 80.0) if lg else 70.0
 	for position in range(1, 11):
 		var at := Lane.spot(position)
-		var center := Vector2(view_size.x * 0.5 + at.x / Lane.PIN_SPACING * 44.0, view_size.y - 44.0 - (at.y - Lane.HEAD_PIN_F) / Lane.ROW_SPACING * 36.0)
+		var center := Vector2(view_size.x * 0.5 + at.x / Lane.PIN_SPACING * 44.0 * k, view_size.y - (52.0 if lg else 44.0) - (at.y - Lane.HEAD_PIN_F) / Lane.ROW_SPACING * 36.0 * k)
 		var roll: int = _roll_of.get(position, 0)
 		if roll > 0:
-			rack_view.draw_circle(center, 17.0, ROLL_COLORS[roll - 1])
+			rack_view.draw_circle(center, 17.0 * k, ROLL_COLORS[roll - 1])
 		else:
-			rack_view.draw_arc(center, 16.0, 0.0, TAU, 24, Color.WHITE, 3.0, true)
+			rack_view.draw_arc(center, 16.0 * k, 0.0, TAU, 24, Color.WHITE, 3.0, true)
 		if current_pin() == position:
-			rack_view.draw_arc(center, 22.0, 0.0, TAU, 24, HIGHLIGHT, 4.0, true)
+			rack_view.draw_arc(center, 22.0 * k, 0.0, TAU, 24, HIGHLIGHT, 4.0, true)
 		var label := str(position)
-		var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-		rack_view.draw_string(font, center + Vector2(-width * 0.5, 6.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.BLACK if roll > 0 else Color.WHITE)
+		var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, number_px).x
+		rack_view.draw_string(font, center + Vector2(-width * 0.5, 8.0 if lg else 6.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, number_px, Color.BLACK if roll > 0 else Color.WHITE)
 	var legend := Vector2(4.0, view_size.y - 6.0)
 	for roll in 2:
-		rack_view.draw_circle(legend + Vector2(6.0 + roll * 70.0, -5.0), 6.0, ROLL_COLORS[roll])
-		rack_view.draw_string(font, legend + Vector2(16.0 + roll * 70.0, 0.0), "Roll %d" % (roll + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.8))
-	rack_view.draw_arc(legend + Vector2(146.0, -5.0), 6.0, 0.0, TAU, 12, Color.WHITE, 2.0, true)
-	rack_view.draw_string(font, legend + Vector2(156.0, 0.0), "Stood", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.8))
+		rack_view.draw_circle(legend + Vector2(6.0 + roll * legend_step, -5.0), 6.0, ROLL_COLORS[roll])
+		rack_view.draw_string(font, legend + Vector2(16.0 + roll * legend_step, 0.0), "Roll %d" % (roll + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, legend_px, Color(1, 1, 1, 0.8))
+	rack_view.draw_arc(legend + Vector2(6.0 + 2.0 * legend_step, -5.0), 6.0, 0.0, TAU, 12, Color.WHITE, 2.0, true)
+	rack_view.draw_string(font, legend + Vector2(16.0 + 2.0 * legend_step, 0.0), "Stood", HORIZONTAL_ALIGNMENT_LEFT, -1, legend_px, Color(1, 1, 1, 0.8))
 
 
 # UI-80: the tally and the styled title.
@@ -558,7 +578,7 @@ func _tally_row(node_name: String, sign_text: String, unit_text: String, ink: Co
 	unit.text = unit_text
 	unit.custom_minimum_size.x = 52
 	unit.size_flags_vertical = Control.SIZE_SHRINK_END
-	unit.add_theme_font_size_override("font_size", TALLY_UNIT)
+	unit.add_theme_font_size_override("font_size", _tally_unit())
 	unit.add_theme_color_override("font_color", Color(ink, 0.7))
 	row.add_child(unit)
 	return number
@@ -580,7 +600,7 @@ func _show_title(title: String) -> void:
 	_title_box.add_child(plaque)
 	var frame := Label.new()
 	frame.text = parts[0].to_upper()
-	frame.add_theme_font_size_override("font_size", 17)
+	frame.add_theme_font_size_override("font_size", UiTheme.pick(17, 25))
 	frame.add_theme_color_override("font_color", BRASS)
 	plaque.add_child(frame)
 	var ink: Color = {"Strike": Color(1.0, 0.85, 0.35), "Spare": VALUE_INK}.get(parts[1], IVORY)
@@ -589,7 +609,7 @@ func _show_title(title: String) -> void:
 	var mark := Label.new()
 	mark.name = "Mark"
 	mark.text = parts[1].to_upper()
-	mark.add_theme_font_size_override("font_size", 17)
+	mark.add_theme_font_size_override("font_size", UiTheme.pick(17, 25))
 	mark.add_theme_color_override("font_color", Color(0.05, 0.06, 0.08))
 	pill.add_child(mark)
 

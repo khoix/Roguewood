@@ -223,7 +223,7 @@ JOURNEYS["J03C27"] = ("res://tests/salvage_c27_journey.gd", "ROGUEWOOD_J03C27_OK
 CONTENT["J03C27"] = "salvage_c20"
 JOURNEYS["JUI53"] = ("res://tests/pins_view_journey.gd", "ROGUEWOOD_UI53_OK", "artifacts/ui-53", ("ui53_pins", "ui53_pull", "ui53_pins_landscape"), 600, ["--fixed-fps", "60"])
 CONTENT["JUI53"] = "house"
-JOURNEYS["JUI61"] = ("res://tests/lane_view_journey.gd", "ROGUEWOOD_UI61_OK", "artifacts/ui-61", ("ui61_hand", "ui61_house", "ui61_warped", "ui61_two_tone_narrow", "ui61_grit", "ui61_inlay", "ui61_crowned", "ui61_mirror", "ui61_ghost", "ui61_mill", "ui61_slag", "ui61_thorns", "ui61_wind", "ui61_moss", "ui61_landscape", "ui61_mill_landscape", "ui61_slag_landscape", "ui61_thorns_landscape", "ui61_wind_landscape", "ui61_moss_landscape"), 600, ["--fixed-fps", "60"])
+JOURNEYS["JUI61"] = ("res://tests/lane_view_journey.gd", "ROGUEWOOD_UI61_OK", "artifacts/ui-61", ("ui61_hand", "ui61_house", "ui61_warped", "ui61_two_tone_narrow", "ui61_grit", "ui61_inlay", "ui61_crowned", "ui61_mirror", "ui61_ghost", "ui61_mill", "ui61_slag", "ui61_thorns", "ui61_wind", "ui61_moss", "ui61_landscape", "ui61_mill_landscape", "ui61_slag_landscape", "ui61_thorns_landscape", "ui61_wind_landscape", "ui61_moss_landscape", "ui61_thorns_turned", "ui61_wind_turned", "ui61_moss_turned"), 600, ["--fixed-fps", "60"])
 CONTENT["JUI61"] = "house"
 # UI-94: the Inventory's Charm tiles, names only and fitted, in three window sizes.
 JOURNEYS["JUI94"] = ("res://tests/charm_tiles_journey.gd", "ROGUEWOOD_UI94_OK", "artifacts/ui-94", ("ui94_450x800", "ui94_390x844", "ui94_844x390"), 900, ["--fixed-fps", "60"])
@@ -433,6 +433,10 @@ CONTENT["JLOAD"] = "house"
 # ABOUT-1: the Clubhouse menu's About page, its version details and update check.
 JOURNEYS["JABOUT"] = ("res://tests/about_journey.gd", "ROGUEWOOD_JABOUT_OK", "artifacts/about", ("beta_clubhouse", "beta_title", "about_native", "about_update", "about_landscape", "game_settings_landscape"), 300, [])
 CONTENT["JABOUT"] = "house"
+# W21-4 (TEXT-2): the Larger Text setting: no text too small or cut short in either
+# orientation, and off again everything is what it was.
+JOURNEYS["JLARGE"] = ("res://tests/large_text_journey.gd", "ROGUEWOOD_JLARGE_OK", "artifacts/large-text", tuple("large_" + view + side for view in ["club_settings", "club_board", "club_binder", "club_trophies", "club_goals", "menu_settings", "aim", "second_roll", "review", "shop", "offer", "inventory"] for side in ["", "_wide"]), 600, ["--fixed-fps", "60"])
+CONTENT["JLARGE"] = "house"
 # Wave 2: retain the complete J11 flow and add Clubhouse art/layout assertions.
 JOURNEYS["J11ART"] = ("res://tests/art_club_journey.gd", "ROGUEWOOD_J11_OK", "artifacts/e16-art/native",
     ("clubhouse_locked_720", "clubhouse_mastered_1280", "clubhouse_trophies_bottom_720", "clubhouse_discovered_1280"), 1200, ["--fixed-fps", "60"])

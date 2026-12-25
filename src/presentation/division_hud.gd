@@ -126,6 +126,7 @@ func _ready() -> void:
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title_label.clip_text = true
+	title_label.resized.connect(_fit_title)
 	score_label = _bar_label(_bottom_row, "MatchScore", 28, UiTheme.IVORY)
 	frames_label = _bar_label(_bottom_row, "FramesLeft", 18, UiTheme.SEA_GLASS)
 	frames_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -143,7 +144,7 @@ func _ready() -> void:
 	badge.name = "RuleBadge"
 	badge.custom_minimum_size = Vector2(200, 48)
 	badge.add_theme_font_size_override("font_size", 18)
-	badge.pressed.connect(func(): rule_panel.visible = not rule_panel.visible)
+	badge.pressed.connect(toggle_rules)
 	badges.add_child(badge)
 	extra_rule_badges = HBoxContainer.new()
 	extra_rule_badges.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -168,6 +169,8 @@ func _ready() -> void:
 	rule_panel.offset_right = -12.0
 	rule_panel.hide()
 	add_child(rule_panel)
+	rule_panel.gui_input.connect(func(event): # W21-4: it covers the rival's panel, which opened it
+		if UiTheme.large and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed: rule_panel.hide())
 	rule_text = _label(rule_panel, "RuleText", 22)
 	# Reaction bubble: purely visual, so it can never take a touch or block a throw.
 	reaction = PanelContainer.new()
@@ -494,7 +497,10 @@ func layout_regions(bar_rect: Rect2, bubble: Rect2, portrait: bool, slim: bool =
 	_bottom_row.visible = portrait
 	badge.custom_minimum_size = Vector2(0, 40)
 	# The roll view's slim bar: the match and its score only.
-	badges.visible = not slim
+	badges.visible = not slim and not (UiTheme.large and portrait) # W21-4: the rival panel opens the rules
+	title_label.add_theme_font_size_override("font_size", UiTheme.pick(20, 25))
+	_fit_title.call_deferred()
+	money.add_theme_font_size_override("font_size", UiTheme.pick(26, 30))
 	money_slot.visible = not slim and not money_hidden
 	frames_label.visible = not slim
 	_bar_width = bar_rect.size.x
@@ -527,7 +533,7 @@ func layout_regions(bar_rect: Rect2, bubble: Rect2, portrait: bool, slim: bool =
 		_reaction_portrait = portrait
 		reaction.add_theme_stylebox_override("panel", UiTheme.frame("panel", 14.0, 8.0 if portrait else 10.0))
 	reaction_text.custom_minimum_size.x = maxf(bubble.size.x - 28.0 - reaction_portrait.custom_minimum_size.x - 10.0, 80.0)
-	reaction_text.add_theme_font_size_override("font_size", 18 if portrait else 17)
+	reaction_text.add_theme_font_size_override("font_size", UiTheme.pick(18 if portrait else 17, 22))
 	for sheet in [intro, result]:
 		sheet.offset_top = sheet_top if sheet_top >= 0.0 else bar_rect.position.y
 		sheet.offset_left = 12.0
@@ -541,6 +547,10 @@ func layout_regions(bar_rect: Rect2, bubble: Rect2, portrait: bool, slim: bool =
 ## button): a long score, frame count and two-rule badge step down in size until
 ## the row fits, and as a last resort the frame count is cut short.
 const BAR_STEPS := [[28, 18, 18], [28, 16, 16], [26, 15, 16], [24, 15, 15], [22, 14, 15], [20, 14, 14]] # score, frames, badge
+## W21-4: the same steps with Larger Text on, for portrait's two rows (which have no
+## badge) and for a single row; none goes under the setting's floor.
+const LARGE_STEPS := [[40, 26, 22], [34, 24, 22], [30, 22, 20], [26, 20, 20], [24, 20, 20], [22, 20, 20]]
+const LARGE_ROW_STEPS := [[34, 25, 23], [30, 23, 21], [28, 22, 20], [26, 20, 20], [24, 20, 20], [22, 20, 20]]
 var result_sections: VBoxContainer
 var result_view: VBoxContainer
 var menu_room: Control
@@ -563,10 +573,26 @@ func badge_lines() -> int:
 ## taller system font on another machine. The lab reserves this much more.
 const BAR_USUAL := 106.0 # frame, the money row, the gap and a 40 px badge row
 func bar_extra() -> float:
-	if _badge_raw.is_empty():
+	if _badge_raw.is_empty() or UiTheme.large: # W21-4: no badge in that bar
 		return 0.0
 	var rows: float = bar.get_theme_stylebox("panel").get_minimum_size().y + money.get_parent().custom_minimum_size.y + 2.0
 	return maxf(0.0, ceilf(rows + badge.get_parent().get_combined_minimum_size().y - BAR_USUAL))
+
+func toggle_rules() -> void:
+	rule_panel.visible = not rule_panel.visible
+
+## W21-4: with Larger Text a long title steps down, then gives way to its short form
+## ("Boss 3/3": the panel under the bar names the rival), so it is not cut mid-word.
+func _fit_title() -> void:
+	if not UiTheme.large or title_label.size.x <= 0.0: return
+	var room := title_label.size.x
+	for words in ([_titles[1]] if _slim else _titles):
+		for px in range(25, UiTheme.floor_px() - 1, -1):
+			if title_label.get_theme_font("font").get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room: continue
+			title_label.text = words
+			title_label.add_theme_font_size_override("font_size", px)
+			return
+	title_label.text = _titles[1] if room > 90.0 else ""
 
 func _fit_bar() -> void:
 	if _bar_width <= 0.0:
@@ -575,7 +601,9 @@ func _fit_bar() -> void:
 	var room: float = _bar_width - bar.get_theme_stylebox("panel").get_minimum_size().x
 	frames_label.clip_text = false
 	frames_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	for step in BAR_STEPS.slice(4 if _bar_slim else 0):
+	var steps: Array = BAR_STEPS.slice(4 if _bar_slim else 0)
+	if UiTheme.large: steps = LARGE_STEPS if _bar_portrait and not _bar_slim else LARGE_ROW_STEPS
+	for step in steps:
 		score_label.add_theme_font_size_override("font_size", step[0])
 		frames_label.add_theme_font_size_override("font_size", step[1])
 		# A stacked two-rule badge is 16 at most, so the bar's extra height is fixed.
@@ -613,6 +641,7 @@ func show_match(view: Dictionary) -> void:
 	info.text = view.text
 	_titles = [view.get("title", view.text), view.get("short_title", view.get("title", view.text))]
 	title_label.text = _titles[1 if _slim else 0]
+	_fit_title()
 	score_label.text = view.get("score", "")
 	frames_label.text = view.get("frames", "")
 	_badge_raw = view.badge

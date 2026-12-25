@@ -138,7 +138,7 @@ func _others() -> void:
 ## (the Moss's comes out as tall as the Wind's, so nothing says that it changed).
 func _nature(view, suffix: String) -> void:
 	var strips := [range(LaneSpec.moss_samples()).map(func(i): return 0.3 - 0.0075 * i), range(LaneSpec.moss_samples()).map(func(_i): return -0.1)]
-	for shown in [[LaneSpec.THORNS, "Thorns", "Thorn clumps lie scattered across the middle of the lane, across every straight line to the pocket. Each one a ball hits slows it and knocks it sideways, so curve around them."],
+	for shown in [[LaneSpec.THORNS, "Thorns", "Thorn clumps lie scattered over every straight line to the pocket. Each one a ball hits slows it and knocks it sideways, so curve around them."],
 			[LaneSpec.WIND, "Wind", "A crosswind pushes every straight throw sideways. It keeps shifting until you let go. Curved throws ignore it."],
 			[LaneSpec.MOSS, "Moss", "Moss grows over every line already rolled this match. Roll the same line again and the ball drags, slides off it and hits softer."]]:
 		view.open(view.spec(shown[0], {}, shown[1], shown[2], [], [], {"thorns": LaneSpec.thorn_clumps(49), "moss": strips}))
@@ -153,7 +153,7 @@ func _nature(view, suffix: String) -> void:
 func _centred(view, label: String) -> void:
 	var map = view.map
 	var r: Rect2 = map.lane_rect()
-	var left: float = r.position.x - map.GUTTER_PX - map.TICKS_PX
+	var left: float = r.position.x - map.GUTTER_PX - map.ticks_px()
 	var right: float = map.size.x - (left + map.content_width(r.size.x))
 	_check(left > 8.0 and absf(left - right) <= 1.5, "%s: the lane drawing is centred (margins %.0f and %.0f)" % [label, left, right])
 	# The capitals rule: every line of every label on the map starts with a capital.
@@ -191,3 +191,10 @@ func _landscape() -> void:
 	await _capture("ui61_slag_landscape")
 	await _nature(view, "_landscape")
 	await _tap(view.close_button)
+	# Turned upright again: the sheet is laid out for the new width, its note included.
+	root.size = PORTRAIT
+	for i in 6: await process_frame
+	await _nature(view, "_turned")
+	view.close()
+	root.size = Vector2i(844, 390)
+	for i in 6: await process_frame
