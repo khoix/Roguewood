@@ -322,6 +322,8 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 		# of its own (Glass Pin's transform) is told by the item's tradeoff; its trigger
 		# alone would repeat the first effect's.
 		if text.is_empty(): continue
+		if effect.op == "grow_value" and item.effects.any(func(e): return e.get("condition", {}).has("nth_fall")):
+			continue # E18-C54 (the Cicada Pin): it counts the falls "every fourth fall" tells of
 		if String(effect.get("per", "")) == "toppled_rising": # E18-C50 (Food Chain)
 			text = "each pin another pin topples pays more than the last: %s" % _rising(float(effect.amount), 3) + " and so on"
 		elif effect.has("per_step"): # E18-C50 (the Heartwood Ball): "×1 Mult, +0.1 more per year in the deck, up to ×2"

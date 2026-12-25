@@ -89,6 +89,8 @@ const SETS := {
 	"nature_c52": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/nature_c52_league.json", "unlocks": "res://content/fixtures/nature_c52_unlocks.json"},
 	# J03C53 only (E18-C53): Nature's tactical cards and the Greenhouse.
 	"nature_c53": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/nature_c53_league.json", "unlocks": "res://content/fixtures/nature_c53_unlocks.json"},
+	# J03C54 only (E18-C54): Nature's mastery goals, bound, and their items.
+	"nature_c54": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/nature_c54_league.json", "unlocks": "res://content/fixtures/nature_c54_unlocks.json"},
 }
 ## KIT-1 (W18-7): the live Leagues whose kits can carry into one another, in board order.
 const LEAGUES := ["house", "neon", "salvage", "royal", "spectral", "foundry"]
@@ -125,7 +127,8 @@ const PENDING := {"league.nature": [
 	"ball.hive", "ball.heartwood", "pin.goose", "pin.mushroom", "charm.winter_store", "charm.wildwood", # E18-C51
 	"ball.acorn", "ball.homing", "pin.honeycomb", "pin.orchard", "pin.clover", "ball_mod.moss_wrap", "ball_mod.beeswax", "ball_mod.harvest_edge",
 	"pin_mod.graft", "pin_mod.honey_jar", "pin_mod.ivy", "charm.almanac", "charm.busy_bees", "charm.food_chain", "charm.second_crop", "charm.late_bloomer", # E18-C52
-	"consumable.smoker", "consumable.leap_year", "consumable.replant", "consumable.tanglevine", "shop_upgrade.greenhouse"]} # E18-C53
+	"consumable.smoker", "consumable.leap_year", "consumable.replant", "consumable.tanglevine", "shop_upgrade.greenhouse", # E18-C53
+	"pin.cicada", "pin_mod.evergreen", "charm.queen_bee", "charm.compost"]} # E18-C54
 
 ## The catalogue without the items of Leagues not yet live, unless `league_id` is one.
 static func without_pending(catalogue: Dictionary, league_id: String) -> Dictionary:

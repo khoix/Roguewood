@@ -23,6 +23,7 @@ const VINE := "consumable.tanglevine"
 const ALL_SPOTS := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 var inputs := {}
+var journey := "J03C53" # the name in its log lines
 
 func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -70,7 +71,7 @@ func _dealt(item_id: String) -> String:
 	_check(lab.run.place(item_id, 0, "card:new").is_empty(), "a %s card joins the deck" % item_id)
 	_deal_all()
 	for i in 2: await process_frame
-	print("J03C53 fixture: %s dealt" % item_id)
+	print("%s fixture: %s dealt" % [journey, item_id])
 	return lab.run.cards.keys().filter(func(uid): return uid not in known)[0]
 
 ## A tap, and nothing after it: what it opens is answered by the next one.
@@ -110,8 +111,8 @@ func _banked(label: String, between: Dictionary, extras: Dictionary = {}) -> Dic
 	var built := Builder.build(inputs.loadout, lab.content.catalogue, reports, extras, inputs.context.merged(between, true))
 	var expected := Rules.resolve(built.frame) if built.ok else {"score": -1}
 	var banked: int = RivalRules.bank(inputs.rules, expected).score if built.ok else -1
-	print("J03C53 %s: category=%s banked=%d expected=%d fallen=%s" % [label, scored.result.category, scored.banked, banked, str(reports.map(func(r): return _sorted(r.roll_result.fallen_positions)))])
-	for text in _log_texts(): print("J03C53   " + text)
+	print("%s %s: category=%s banked=%d expected=%d fallen=%s" % [journey, label, scored.result.category, scored.banked, banked, str(reports.map(func(r): return _sorted(r.roll_result.fallen_positions)))])
+	for text in _log_texts(): print(journey + "   " + text)
 	_check(built.ok and scored.banked == banked, "%s banks the independent resolution (%d vs %d) %s" % [label, scored.banked, banked, "" if built.ok else str(built.errors)])
 	return {"result": scored.result, "banked": int(scored.banked), "reports": reports, "match_over": bool(scored.match_over)}
 

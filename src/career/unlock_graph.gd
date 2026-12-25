@@ -24,7 +24,8 @@ const METRICS := {"strikes": ["career", "attempt"], "spares": ["career", "attemp
 	"rescues": ["career", "attempt"], "two_tone_halves": ["attempt"], "modded_strikes": ["career", "attempt"], "rust_strikes": ["career", "attempt"],
 	"head_first": ["career", "attempt"], "one_and_done_strikes": ["career", "attempt"], "crown_strikes": ["career", "attempt"], # E18-C33
 	"retriggers": ["career", "attempt"], "silence_strikes": ["career", "attempt"], "fading_spares": ["career", "attempt"], # E18-C39
-	"heavy_strikes": ["career", "attempt"], "blast_pins": ["career", "attempt"], "pressure_frames": ["career", "attempt"]} # W20-10 (E18-C47)
+	"heavy_strikes": ["career", "attempt"], "blast_pins": ["career", "attempt"], "pressure_frames": ["career", "attempt"], # W20-10 (E18-C47)
+	"honeyed_pins": ["career", "attempt"], "regrown_pins": ["career", "attempt"], "season_strikes": ["attempt"]} # W21-13 (E18-C54)
 const KINDS := ["boss", "championship", "mastery"]
 const COSMETIC_MILESTONES := ["first_clears", "championships", "mastery"]
 

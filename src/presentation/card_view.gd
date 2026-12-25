@@ -382,6 +382,9 @@ const SHORT := {
 	"consumable.smoker": {"hint": "Honey lets go", "detail": "This roll · Still pays"}, "consumable.leap_year": {"hint": "Next season now", "detail": "For the whole run"},
 	"consumable.replant": {"hint": "Stand a pin up", "detail": "Before roll 2"}, "consumable.tanglevine": {"hint": "Ties two pins", "detail": "One falls, both do"},
 	"shop_upgrade.greenhouse": {"hint": "Keep an offer", "detail": "$1 less per visit"},
+	# W21-13 (E18-C54, DC-NA4): Nature's mastery items.
+	"pin.cicada": {"detail": "Every fourth fall"}, "pin_mod.evergreen": {"hint": "Best season", "detail": "All year round"},
+	"charm.queen_bee": {"hint": "Honey stays", "detail": "+10 Value a frame"}, "charm.compost": {"hint": "+2 Value for good", "detail": "Per regrown pin"},
 }
 
 ## The short rule for a card face: an icon (value, mult, money or the category),

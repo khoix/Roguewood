@@ -19,6 +19,7 @@ const ScoreLog = preload("res://src/rules/score_log.gd")
 const CardView = preload("res://src/presentation/card_view.gd")
 const ItemPhysics = preload("res://src/simulation/item_physics.gd")
 const CareerProfile = preload("res://src/persistence/career_profile.gd")
+const Seasons = preload("res://src/rules/seasons.gd")
 const DivisionRun = preload("res://src/rules/division_run.gd")
 const Inventory = preload("res://src/rules/run_inventory.gd")
 const Shop = preload("res://src/rules/shop.gd")
@@ -200,24 +201,42 @@ static func _frames_under(league: Dictionary, rule: String) -> int:
 				frames += run.frames_per_match()
 	return frames
 
+## W21-13 (E18-C54): the different seasons a run's frames come in, without a Leap Year.
+static func _seasons_of(league: Dictionary) -> int:
+	var seasons := {}
+	var match_index := 0
+	for division in league.divisions:
+		var run = DivisionRun.create(division)
+		for index in division.matches.size():
+			run.match_index = index
+			for frame in run.frames_per_match():
+				seasons[Seasons.at(match_index, frame + 1)] = true
+			match_index += 1
+	return seasons.size()
+
 static func _reachable(failures: Array[String]) -> void:
 	var registry: Dictionary = Contracts.read_json("res://content/career/unlocks.json")
 	var most := {}
 	var leagues: Array = ContentSet.LEAGUES.map(func(id): return ContentSet.load_set(id))
 	var foundry: Dictionary = Contracts.read_json("res://content/leagues/foundry.json")
 	leagues.append({"divisions": ContentSet.assign_lanes(foundry.get("divisions", []))}) # W20-10: not live until W20-12
+	var nature: Dictionary = Contracts.read_json("res://content/leagues/nature.json")
+	leagues.append({"divisions": ContentSet.assign_lanes(nature.get("divisions", []))}) # W21-13: not live until W21-15
 	for league in leagues:
 		for metric in RULE_METRICS:
 			most[metric] = maxi(int(most.get(metric, 0)), _frames_under(league, RULE_METRICS[metric]))
-	_expect(most == {"fading_spares": 4, "silence_strikes": 8, "one_and_done_strikes": 6, "rust_strikes": 6, "two_tone_halves": 14, "pressure_frames": 6},
+	most["season_strikes"] = _seasons_of(leagues[-1]) # W21-13: only distinct seasons count
+	_expect(most == {"fading_spares": 4, "silence_strikes": 8, "one_and_done_strikes": 6, "rust_strikes": 6, "two_tone_halves": 14, "pressure_frames": 6, "season_strikes": 4},
 		"the most frames a run plays under each rule: %s" % str(most), failures)
 	var goals: Array = registry.get("objectives", []).duplicate()
 	var d39: Variant = Contracts.read_json("res://content/catalogue/batches/E17-D39.json")
 	goals.append_array(d39.get("mastery_goals", []) if d39 is Dictionary else []) # W20-10: Foundry's, bound at W20-12
+	goals.append_array(Contracts.read_json("res://content/catalogue/batches/E17-D45.json").get("mastery_goals", [])) # W21-13: Nature's, bound at W21-15
+	_expect(goals.any(func(g): return g.get("id", "") == "mastery.four_seasons"), "Nature's Four Seasons is among the goals checked", failures)
 	_expect(goals.any(func(g): return g.get("id", "") == "mastery.under_pressure"), "Foundry's Under Pressure is among the goals checked", failures)
 	var checked := 0
 	for goal in goals:
-		if goal.get("scope", "") != "attempt" or not RULE_METRICS.has(goal.get("metric", "")):
+		if goal.get("scope", "") != "attempt" or not most.has(goal.get("metric", "")):
 			continue
 		checked += 1
 		var limit := int(most[goal.metric])
@@ -225,7 +244,7 @@ static func _reachable(failures: Array[String]) -> void:
 			limit = mini(2, limit) # Only distinct sides count.
 		_expect(int(goal.threshold) <= limit,
 			"%s asks %d %s in one run; a run allows %d" % [goal.id, int(goal.threshold), goal.metric, limit], failures)
-	_expect(checked >= 5, "the per-run rule goals are checked (%d)" % checked, failures)
+	_expect(checked >= 6, "the per-run rule goals are checked (%d)" % checked, failures)
 
 static func _echo_pin(catalogue: Dictionary, failures: Array[String]) -> void:
 	var strike := [C36._report(1, ALL, ALL)]

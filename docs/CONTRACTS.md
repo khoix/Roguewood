@@ -493,6 +493,14 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **`ShopPanel.offer_kept(index)`** and `keep_button`: an offer's data carries `keep` ("Keep", "Let Go" or ""); a kept offer's `status` is KEPT.
 - **Content set `nature_c53`:** a fixture League of one Division (House Oil twice, Queenie on the Moss).
 
+**E18-C54 (DC-NA4, W21-13, Nature's mastery goals and items):**
+- **Batch E17-D45:** `pin.cicada`, `pin_mod.evergreen`, `charm.queen_bee`, `charm.compost`, on E18-C50's rules, pending as W21-10's to W21-12's; and `mastery_goals` `mastery.beekeeper`, `mastery.second_growth`, `mastery.four_seasons`, each with its own gate, bound by W21-15.
+- **Metrics:** `honeyed_pins` and `regrown_pins` (career, attempt) and `season_strikes` (attempt: the different seasons struck in, `tally.seasons`, optional and additive).
+- **A resolved frame's `facts`** may carry `honeyed` and `regrown`, the counts per `honeyed` and per `regrown` use, each only above 0. `CareerProfile.frame_stats`' `rack` takes `honeyed`, `regrown` and `season`.
+- **`CareerProfile.follows(career, objectives, metric)`:** a followed goal, not yet complete, counts it. `ThrowLab.season_shown()` is also true while one counts `season_strikes`.
+- **`ScoreLog.item_text`** leaves out the growth of an item whose effect asks for `nth_fall`: it is that count.
+- **Content set `nature_c54`:** a fixture League of one Division whose registry also binds the three goals; run_tests.gd checks that this is all it adds to production's.
+
 **E22-L03 (the Salvage League live):**
 - **Content set `salvage`:** content/leagues/salvage.json on the production catalogue and registry (`league.salvage`, open from the start, third on the board).
 - **`ContentSet.PENDING` is empty.** A later League lists its items there until it is live. Once unlocked, a League's items join every League's shop (owner, 2026-11-30).

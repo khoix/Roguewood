@@ -637,7 +637,7 @@ static func _text(catalogue: Dictionary, failures: Array[String]) -> void:
 		"pin.test_orchard": "+5 Value when down (in Spring or Winter) · +15 Value when down (in Summer) · +45 Value when down (in Autumn)",
 		"pin.test_clover": "+5 Value when down · +50 Value when down (one fall in four)",
 		"pin.test_goose": "+5 Value × its spot number when down · After each frame it moves one spot along, changing places with the pin there",
-		"pin.test_cicada": "+120 Value when down (every fourth fall) · Grows +1 when down",
+		"pin.test_cicada": "+120 Value when down (every fourth fall)",
 		"ball_mod.test_moss_wrap": "Hook ×0.85 · Its ball rolls straight through the Thorns · Moss never slows its ball",
 		"ball_mod.test_harvest_edge": "+6 Mult (in Autumn)",
 		"pin_mod.test_graft": "Its pin also counts as the kind of a neighbour you choose",

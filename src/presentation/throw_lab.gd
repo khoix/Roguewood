@@ -1720,9 +1720,11 @@ func _nature_charms() -> Dictionary:
 func season() -> String:
 	return run.season(match_frame if state != "shop" else 1)
 
-## The player is shown it in the Nature League, and in any while an owned item reads it.
+## The player is shown it in the Nature League, and in any while an owned item reads it or
+## a followed goal counts it (W21-13).
 func season_shown() -> bool:
-	return run != null and world == null and puzzle == null and not practice_lane() and (String(content.get("id", "")).begins_with("nature") or run.reads_season())
+	return run != null and world == null and puzzle == null and not practice_lane() and (String(content.get("id", "")).begins_with("nature") or run.reads_season()
+		or (not _uncounted() and CareerProfile.follows(career, career_graph.get("objectives", []), "season_strikes")))
 
 ## The frame's rule context before it banks: its place in the match, the strike streak
 ## and the match score against its target (0 in Practice, which has none).
@@ -1876,7 +1878,8 @@ func _score_frame() -> void:
 		"first_fallen": int(result.get("facts", {}).get("first_fallen", 0)), "single_roll": RivalRules.single_roll(active_rules()), # E18-C33
 		"retriggers": int(result.get("retriggers", 0)), "silence": active_rules().any(func(r): return RivalRules.kind(r) == "silence"), # E18-C39
 		"fading": active_rules().any(func(r): return RivalRules.kind(r) == "fading"),
-		"pressure": active_rules().any(func(r): return RivalRules.kind(r) == "min_bank"), "banked": int(banked.score), "target": 0 if division.practice else division.target()}) # W20-10
+		"pressure": active_rules().any(func(r): return RivalRules.kind(r) == "min_bank"), "banked": int(banked.score), "target": 0 if division.practice else division.target(), # W20-10
+		"honeyed": int(result.get("facts", {}).get("honeyed", 0)), "regrown": int(result.get("facts", {}).get("regrown", 0)), "season": season()}) # W21-13
 	var counted: Dictionary = _tour_frame(stats,banked.score) if not tour.is_empty() else CareerProfile.bank_frame(career, career_attempt, frame_number, stats, {"league": _league_key(),
 		"practice": _uncounted(), "division": division.division_number(), "total": total_score, "frame_score": int(banked.score)},
 		career_graph.get("objectives", []))
@@ -3875,6 +3878,23 @@ func _on_pins_sell(tile_name: String) -> void:
 	pins_view.close()
 	shop_panel.open_sell_confirm(_tile_ref(tile_name))
 
+## W21-13 (E18-C54): what a pin has kept: the falls it has counted (the Cicada Pin) and the
+## honey on it now, this frame's and the frames' before (the Queen Bee). While the frame is
+## bowled, its own falls so far count too: a regrown pin's.
+func _kept_said(entry: Dictionary, item: Dictionary, position: int) -> Array:
+	var lines: Array = []
+	var bowling: bool = position > 0 and state not in ["frame_done", "shop"]
+	var fell := frame_reports.filter(func(r): return r.roll_result.fallen_positions.any(func(p): return int(p) == position)).size() if bowling else 0
+	for effect in item.get("effects", []):
+		if effect.get("condition", {}).has("nth_fall"):
+			var every := int(effect.condition.nth_fall)
+			var left := every - (int(entry.get("growth", 0)) + fell) % every
+			lines.append("Down %d of %d times: %s" % [every - left, every, "The next fall pays." if left == 1 else "It pays in %d more." % left])
+	var honey := int(frame_leave.get("honey", {}).get(position, 0)) if bowling and frame_leave.has("honey") else int(entry.get("honey", 0))
+	if honey > 0 and fell == 0:
+		lines.append("Honeyed: +%d Value when it falls." % honey)
+	return lines
+
 ## A pin's place in the Pins view: art, badge and its full description.
 func _pin_entry(entry: Dictionary, where: String, position: int) -> Dictionary:
 	var item_id := String(entry.get("item_id", ""))
@@ -3889,6 +3909,7 @@ func _pin_entry(entry: Dictionary, where: String, position: int) -> Dictionary:
 		lines.append("%s: %s" % [_names.get(mod, mod), Sentence.cap(_effect_text(run.item(mod)))])
 		if position > 0 and run.reaches(mod) and run.mod_links.has(position):
 			lines.append(_link_said(mod, position, int(run.mod_links[position])))
+	lines.append_array(_kept_said(entry, item, position))
 	if position > 0 and run.mended_spot == position:
 		lines.append("The Repair Bench mends this spot: Its modification works through Rust.")
 	return {"item_id": item_id, "mod": mod, "text": "\n".join(lines)}

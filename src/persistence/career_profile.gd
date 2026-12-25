@@ -39,7 +39,8 @@ const SCHEMA_VERSION := 2
 const MODDED_PINS := 5 # E18-C28: Full Kit's rack (owner, 2026-11-30)
 const COUNTED := ["strikes", "spares", "curved_strikes", "controlled_curves", "rescues", "modded_strikes", "rust_strikes",
 	"head_first", "one_and_done_strikes", "crown_strikes", "retriggers", "silence_strikes", "fading_spares", # E18-C39
-	"heavy_strikes", "blast_pins", "pressure_frames"] # W20-10 (E18-C47)
+	"heavy_strikes", "blast_pins", "pressure_frames", # W20-10 (E18-C47)
+	"honeyed_pins", "regrown_pins"] # W21-13 (E18-C54)
 const DEEP_DIVISION := 4 # KIT-1 (owner, 2026-12-08): a run "of D4 or more"
 const CROWN_JEWELS := ["pin.ruby", "pin.gold", "pin.throne"] # E18-C33: Crown Jewels' rack (owner, 2026-12-07)
 
@@ -216,6 +217,10 @@ static func bank_frame(career: Dictionary, uid: int, frame_number: int, stats: D
 	for half in stats.get("halves", []):
 		if half not in tally.get("halves", []):
 			tally["halves"] = tally.get("halves", []) + [half]
+	# E18-C54: the seasons struck in this attempt.
+	for season in stats.get("seasons", []):
+		if season not in tally.get("seasons", []):
+			tally["seasons"] = tally.get("seasons", []) + [season]
 	_check_mastery(career, uid, objectives, out)
 	return out
 
@@ -250,6 +255,8 @@ static func progress(career: Dictionary, objective: Dictionary, uid: int) -> int
 		return career.tally.materials.size()
 	if objective.metric == "two_tone_halves":
 		return career.tally.get("halves", []).size()
+	if objective.metric == "season_strikes":
+		return career.tally.get("seasons", []).size()
 	return int(career.tally.counts.get(objective.metric, 0))
 
 ## What one scored frame contributes: {strikes, spares, curved_strikes (a strike
@@ -268,13 +275,15 @@ static func progress(career: Dictionary, objective: Dictionary, uid: int) -> int
 ## card's mass, as the roll's log reports it), blast_pins (the pins blasts knocked down,
 ## directly or through the pins they moved, as FrameBuilder counts them) and
 ## pressure_frames (a frame that banked at least half the match target while Pressure
-## Gauge was in force).
+## Gauge was in force); W21-13's honeyed_pins and regrown_pins (the honeyed pins the frame
+## knocked down and the regrown pins it knocked down again, as the result counts them) and
+## seasons (the frame's season, for a strike).
 ## `lane`: the match's lane condition. `rack`: {modified (pins carrying a modification
 ## on the run's rack), rust (Rust in force), first_fallen (the frame's first pin down,
 ## 0 for none), single_roll (One and Done in force), retriggers (the resolved frame's),
 ## silence and fading (each rule in force, after any tactic), and W20-10's pressure
 ## (Pressure Gauge in force, after any tactic), banked (what the frame banked) and target
-## (the match target)}.
+## (the match target), and W21-13's honeyed, regrown (the result's counts) and season}.
 static func frame_stats(category: String, reports: Array, pins: Dictionary, curved: Callable, lane: String = "", rack: Dictionary = {}) -> Dictionary:
 	var materials: Array = []
 	for report in reports:
@@ -299,7 +308,9 @@ static func frame_stats(category: String, reports: Array, pins: Dictionary, curv
 		"fading_spares": 1 if category == "spare" and bool(rack.get("fading", false)) else 0,
 		"heavy_strikes": 1 if strike and not reports.is_empty() and float(reports[0].get("knockdown_log", {}).get("mass", 1.0)) > 1.0 + 1e-6 else 0,
 		"blast_pins": _blast_pins(reports),
-		"pressure_frames": 1 if bool(rack.get("pressure", false)) and int(rack.get("target", 0)) > 0 and int(rack.get("banked", 0)) * 2 >= int(rack.target) else 0}
+		"pressure_frames": 1 if bool(rack.get("pressure", false)) and int(rack.get("target", 0)) > 0 and int(rack.get("banked", 0)) * 2 >= int(rack.target) else 0,
+		"honeyed_pins": maxi(int(rack.get("honeyed", 0)), 0), "regrown_pins": maxi(int(rack.get("regrown", 0)), 0),
+		"seasons": [String(rack.season)] if strike and not String(rack.get("season", "")).is_empty() else []}
 
 ## W20-10: the pins blasts knocked down in a frame (FrameBuilder.blasted's count: a fallen
 ## pin whose knockdown names a blast, directly or through the pins it moved).
@@ -343,6 +354,10 @@ static func goals(career: Dictionary, objectives: Array, uid: int, limit: int = 
 ## The followed goals not yet complete, with progress; empty when none is followed.
 static func followed(career: Dictionary, objectives: Array, uid: int) -> Array:
 	return goals(career, objectives, uid).filter(func(g): return g.id in career.get("tracked", []))
+
+## Whether a followed goal still open counts this metric.
+static func follows(career: Dictionary, objectives: Array, metric: String) -> bool:
+	return objectives.any(func(o): return o.metric == metric and o.id in career.get("tracked", []) and not career.get("mastery", {}).has(o.id))
 
 ## One line for the menu.
 static func summary(career: Dictionary, objectives: Array) -> String:
