@@ -179,6 +179,8 @@ func _run() -> void:
 	await _press(scene,"Safe Lane")
 	lab = scene.lab
 	_check(lab.tour.leg==1 and lab.shop.visit==0,"Start without shop")
+	var place: String = root.get_node("Graphics").crash.place(scene)
+	_check(place.begins_with("Endless Tour · Leg 1 · ") and place.contains(" League · Division 1 · Match 1 · Frame 1 · Roll 1 · "), "CRASH-1: the crash record names the Tour (%s)" % place)
 	await _wait_for(func(): return not scene.endless_music.playing and lab.motion.sound.fade > 0.99, "the Endless track fades out", 240)
 	_check(not scene.endless_music.playing and lab.league_theme.music.playing and lab.motion.sound.fade > 0.99, "MUSIC-3: the leg plays its League's track")
 	await _focus_accept(scene.menu_button)

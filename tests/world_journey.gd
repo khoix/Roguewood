@@ -23,6 +23,8 @@ func _play() -> void:
 	lab = scene.lab
 	lab.trial_log_path = ""
 	_check(not scene.retry_button.visible and lab.run.charms.is_empty(), "No puzzle reroll or Charms")
+	var place: String = root.get_node("Graphics").crash.place(scene)
+	_check(place.begins_with("Around The World · Frame 1 · Roll "), "CRASH-1: the crash record names Around The World (%s)" % place)
 	_check(lab.league_theme.music.playing and lab.league_theme.music.stream.resource_path == "res://assets/audio/music/puzzle.ogg", "MUSIC-2: Around The World plays the puzzle track")
 	_check(lab.banner_words().get("title") == "Around The World" and lab.banner_words().get("subtitle") == lab.world.label(), "The lane-end sign names the circuit and its target")
 

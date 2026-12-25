@@ -90,6 +90,33 @@ STYLE = (
     "#rw-label{position:absolute;visibility:hidden;pointer-events:none;font:700 26px/1 system-ui,sans-serif;letter-spacing:.08em;color:#f4e6cd;text-shadow:0 2px 0 #101820,0 0 6px #101820;}"
     "#rw-lost small{display:block;margin-top:14px;font-size:13px;color:#95d9cb;}"
 )
+## CRASH-1 (W21-1): this page's note for the crash record (src/platform/crash_record.gd),
+## open before the engine loads. The page writes what only it can see: hidden, out of focus,
+## closed, its WebGL context lost, the engine trapped. The game writes the rest (`note`).
+## One localStorage key per page; a lock held for the page's life tells the next start which
+## notes belong to another tab still open (without the Web Locks API, none do).
+SESSION = (
+    "(function(){var P='rw.session.',K='rw.crashes',id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),open=[];"
+    "function stamp(){var t=new Date(),p=function(n){return(n<10?'0':'')+n;};return t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes())+':'+p(t.getSeconds());}"
+    "var away=function(){return document.hidden?stamp():'';},s={id:id,page:{began:stamp(),at:'',build:String(window.rwBuild||''),away:away(),blur:'',closed:'',lost:'',stopped:'',error:''},game:{}};"
+    "if(s.page.build.charAt(0)==='_')s.page.build='';"
+    "function save(){s.page.at=stamp();try{localStorage.setItem(P+id,JSON.stringify(s));}catch(e){}}"
+    "function set(k,v){s.page[k]=v;save();}"
+    "function others(){var out=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(P)===0&&k!==P+id&&open.indexOf(k)<0)out.push(k);}}catch(e){}return out;}"
+    "document.addEventListener('visibilitychange',function(){set('away',away());});"
+    "window.addEventListener('blur',function(){set('blur',stamp());});window.addEventListener('focus',function(){set('blur','');});"
+    "window.addEventListener('pagehide',function(){set('closed',stamp());});window.addEventListener('pageshow',function(e){if(e.persisted)set('closed','');});"
+    # The engine's code cannot go on after a trap, a full stack or no memory: the page stays, frozen.
+    "function heard(e){if(s.page.stopped)return;var m=String(e&&e.message||e),dead=(window.WebAssembly&&e instanceof WebAssembly.RuntimeError)||e instanceof RangeError||/out of memory|Aborted[(]/i.test(m);"
+    "s.page.error=(m+' '+String(e&&e.stack||'').split(/[^!-~]+/).join(' ')).slice(0,600);if(dead)s.page.stopped=stamp();save();}"
+    "window.addEventListener('error',function(e){heard(e.error||e.message);});window.addEventListener('unhandledrejection',function(e){heard(e.reason);});"
+    "if(navigator.locks)try{navigator.locks.request(P+id,function(){return new Promise(function(){});}).catch(function(){});"
+    "navigator.locks.query().then(function(q){open=q.held.map(function(l){return l.name;});}).catch(function(){});}catch(e){}"
+    "window.rwSession={note:function(t){try{s.game=JSON.parse(t);}catch(e){}save();},lost:function(at){set('lost',at);},agent:function(){return navigator.userAgent;},"
+    "ended:function(){var out=[];others().forEach(function(k){try{out.push(JSON.parse(localStorage.getItem(k)));}catch(e){}});out.sort(function(a,b){return a.page.at<b.page.at?-1:1;});return JSON.stringify(out);},"
+    "forget:function(){others().forEach(function(k){localStorage.removeItem(k);});},"
+    "kept:function(){try{return localStorage.getItem(K)||'';}catch(e){return '';}},keep:function(t){try{localStorage.setItem(K,t);}catch(e){}}};save();})();"
+)
 ## PERF-1, before the engine starts: the saved Resolution level caps the canvas's
 ## pixel density (Low: 2x), and a lost WebGL context shows the reload screen (the run
 ## is saved after every roll) and is noted for the Performance log.
@@ -99,7 +126,7 @@ EARLY = (
     "window.rwDensity={real:real,cap:0};try{if(localStorage.getItem('rw.resolution')==='low')window.rwDensity.cap=2;}catch(e){}"
     "try{Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:function(){var r=real()||1,c=window.rwDensity.cap;return c>0?Math.min(r,c):r;}});}catch(e){}"
     "function stamp(){var t=new Date(),p=function(n){return(n<10?'0':'')+n;};return t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes())+':'+p(t.getSeconds());}"
-    "function lost(){if(document.getElementById('rw-lost'))return;try{localStorage.setItem('rw.contextLost',stamp());}catch(e){}"
+    "function lost(){if(document.getElementById('rw-lost'))return;var at=stamp();window.rwSession.lost(at);try{localStorage.setItem('rw.contextLost',at);}catch(e){}"
     "var o=document.createElement('div');o.id='rw-lost';"
     "o.innerHTML='<div class=\"rw-card\"><b>The lane lost its picture</b><p>The browser took back its graphics memory. Your run is saved after every roll.</p><button type=\"button\">Tap to Reload</button><small>Graphics in the menu can lighten the load (Resolution and Texture Detail: Low).</small></div>';"
     "o.addEventListener('click',function(){location.reload();});document.body.appendChild(o);}"
@@ -136,11 +163,12 @@ def main():
     text = open(path, encoding="utf-8").read()
     match = re.search(r'^html/head_include="(.*)"$', text, re.M)
     head = match.group(1).replace('\\"', '"')
-    head = re.sub(r"<script id=\"rw-(?:loader|early)-js\">.*?</script>", "", head)
+    head = re.sub(r"<script id=\"rw-(?:loader|early|session)-js\">.*?</script>", "", head)
     head = re.sub(r"#status-progress\{[^}]*\}", "", head)
     head = re.sub(r"@keyframes rw-[a-z]+\{(?:[^{}]*\{[^}]*\})*\}", "", head)
     head = re.sub(r"#rw-[^{]*\{[^}]*\}", "", head)
     head = head.replace("</style>", STYLE + "</style>", 1)
+    head += '<script id="rw-session-js">' + SESSION + "</script>"
     head += '<script id="rw-early-js">' + EARLY + "</script>"
     head += '<script id="rw-loader-js">' + SCRIPT + "</script>"
     escaped = head.replace("\\", "\\\\").replace('"', '\\"')

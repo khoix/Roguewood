@@ -54,6 +54,7 @@ func _capture() -> void:
 		_label(box, "In-play material · no effects", 16)
 	for i in range(20): await process_frame
 	await RenderingServer.frame_post_draw
+	DirAccess.make_dir_recursive_absolute(destination.get_base_dir()) # G24: it may run first
 	var result := root.get_texture().get_image().save_png(destination)
 	print("ROGUEWOOD_BALL_CONTACT_OK" if result == OK else "CONTACT_FAILED")
 	quit(0 if result == OK else 1)
