@@ -35,7 +35,7 @@ func _run() -> void:
 	lab = scene.lab
 	lab.trial_log_path = ""
 	_check(lab.content.id == "nature_c54", "the C54 fixture League is loaded")
-	_check([BEEKEEPER, GROWTH, SEASONS].all(func(id): return _goal(id).get("league", "") == "league.nature_c54"), "its registry binds the three goals")
+	_check([BEEKEEPER, GROWTH, SEASONS].all(func(id): return _goal(id).get("league", "") == "league.nature"), "its registry has the three goals, the Nature League's (E22-L07)")
 	await _focus_accept(scene.options)
 	await _focus_accept(lab.settings_panel.reduced_motion)
 	await _focus_accept(lab.settings_panel.assist)

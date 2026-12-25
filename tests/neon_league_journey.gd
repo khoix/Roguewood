@@ -41,8 +41,8 @@ func _run() -> void:
 	root.add_child(scene)
 	await process_frame
 	await _wait_for(func(): return scene.enter.has_focus(), "menu focus")
-	_check(scene.content.id == "house" and scene.league.item_count == 6 and not scene.league.get_item_text(scene.league.item_count - 1).contains("Campaign") and scene.league.get_item_text(1) == "Neon League" and not scene.league.is_item_disabled(1),
-		"the board lists the Neon League after the House League, open from the start (Salvage third, E22-L03; Royal, Spectral and Foundry after), and no test Campaign")
+	_check(scene.content.id == "house" and scene.league.item_count == 7 and not scene.league.get_item_text(scene.league.item_count - 1).contains("Campaign") and scene.league.get_item_text(1) == "Neon League" and not scene.league.is_item_disabled(1),
+		"the board lists the Neon League after the House League, open from the start (Salvage third, E22-L03; Royal, Spectral, Foundry and Nature after), and no test Campaign")
 	await _choose_neon()
 	_check(scene.content.id == "neon" and scene.content.divisions.size() == 8 and scene.kit.item_count == 2 and scene.kit.get_item_text(0) == "Neon Kit"
 		and not scene.kit.is_item_disabled(0) and scene.kit.get_item_text(1) == "Afterglow Kit · Win the Neon League title" and scene.kit.is_item_disabled(1)
@@ -247,7 +247,7 @@ func _save_and_resume() -> void:
 	await _board_capture("jui75_continue_row")
 	# Right on the keys turns the cards; past the last League they wrap round to the House.
 	scene.carousel.grab_focus()
-	for i in scene.carousel.entries.size() - scene.league.selected: # Neon is second, Salvage (J22L03) third, Royal (J22L04) fourth; the Coming Soon cards follow
+	for i in scene.carousel.entries.size() - scene.league.selected: # Neon is second, the other Leagues, the puzzle and the Tour follow
 		await _action("ui_right")
 		_check(scene.carousel.has_focus(), "UI-75: the cards keep the keyboard focus as they turn")
 	await _wait_for(func(): return scene.content.id == "house" and scene.continue_button.visible and not scene.carousel.sliding(), "the board on the House League, Continue still offered")
