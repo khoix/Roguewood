@@ -17,6 +17,10 @@ extends RefCounted
 ## (`blast`, its lineage). A gutter ball's pinfall is voided except what a blast felled.
 ## A split ball (the Splitter Ball): both halves are the roll's ball; the roll is a gutter
 ## ball only when both leave the lane before either touches a pin.
+## W21-2 (E18-C48): vines. Two tied pins fall as one: as either falls, whatever felled it,
+## the other falls on the same tick (cause and reason "vine", from the first), keeping a
+## blast's lineage. A pin that something had already set moving keeps that cause. A tie
+## holds for one fall, and snaps when both go together.
 const Lane = preload("res://src/simulation/lane_spec.gd")
 
 const TICKS_PER_SECOND := 120
@@ -71,6 +75,10 @@ var _grace := 0
 ## meets two in one tick), whether the ball has split, and each half's leaving the lane.
 var first_ball_pin := 0
 var split := false
+## W21-2: the ties still holding ([[spot, spot]]), and what they pulled since the lane last
+## looked ([[pin pulled, pin that fell]]).
+var vines: Array = []
+var pulled: Array = []
 var _out := [false, false]
 var _done := [false, false]
 var _stalls := [0, 0]
@@ -120,6 +128,8 @@ func step(observation: Dictionary) -> bool:
 				_fall(position, "tilt")
 		if pin.reason != "off_deck" and (seen.linear > QUIET_LINEAR or seen.angular > QUIET_ANGULAR):
 			quiet = false
+	if not vines.is_empty():
+		_pull(observation.pins)
 	_quiet = _quiet + 1 if quiet and ball_done else 0
 	if _quiet >= SETTLE_TICKS:
 		_finish("settled")
@@ -246,10 +256,40 @@ func _fall(position: int, reason: String) -> void:
 		pin.cause = "environment"
 	sequence.append(position)
 
+## W21-2: every tie with one pin down pulls the other (a pulled pin can pull in its turn).
+func _pull(seen: Dictionary = {}) -> void:
+	var again := true
+	while again:
+		again = false
+		for pair in vines.duplicate():
+			var a := int(pair[0])
+			var b := int(pair[1])
+			if not pins[a].fallen and not pins[b].fallen:
+				continue
+			vines.erase(pair) # it holds for one fall
+			if pins[a].fallen and pins[b].fallen:
+				continue
+			var from: Dictionary = pins[a] if pins[a].fallen else pins[b]
+			var to: Dictionary = pins[b] if pins[a].fallen else pins[a]
+			var spot := b if pins[a].fallen else a
+			var moving: bool = seen.has(spot) and (seen[spot].linear > QUIET_LINEAR or seen[spot].angular > QUIET_ANGULAR)
+			if to.depth == 0 or not moving:
+				to.cause = "vine"
+				to.source = a if spot == b else b
+				to.depth = int(from.depth) + 1
+				to.blast = int(from.blast)
+				if to.struck < 0:
+					to.struck = tick
+			_fall(spot, "vine")
+			pulled.append([spot, a if spot == b else b])
+			again = true
+
 func _finish(kind: String) -> void:
 	for position in positions:
 		if not pins[position].fallen and pins[position].tilt > LEAN_TILT_DEG:
 			_fall(position, "lean")
+	if not vines.is_empty():
+		_pull()
 	if gutter:
 		# W20-6: what a blast felled still counts (the Shrapnel Coat's burst).
 		var kept: Array[int] = []

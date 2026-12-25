@@ -81,7 +81,9 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 				banked = event.score
 			"linked":
 				# E18-C42: a rivet pulled its pin down at the frame's end.
-				step.text = "Rivet: Pin %d falls too, held to a pin that fell" % int(event.spot)
+				# W21-2: or a vine pulled it down, or it grew back before the second roll.
+				step.text = {"vined": "Vine: Pin %d falls too, tied to a pin that fell", "regrown": "Regrowth: Pin %d stands up again before the second roll"}.get(
+					String(event.get("kind", "")), "Rivet: Pin %d falls too, held to a pin that fell") % int(event.spot)
 				step.symbol = "◆"
 				step.pin = int(event.spot)
 			"rule":
@@ -169,6 +171,8 @@ static func steps(result: Dictionary, frame: Dictionary, names: Dictionary = {},
 					step.text += " (Powder Keg: %s lost in the burst)" % _n(event.keg_from)
 				if event.phase == "standing":
 					step.text += " (standing)"
+				if bool(event.get("regrown", false)) and not event.get("condition", {}).has("regrown"): # W21-2: its second fall
+					step.text += " (grew back)"
 				if int(event.get("repeat", 0)) > 0:
 					var by := ""
 					if not String(event.get("cause", "")).is_empty():
@@ -336,6 +340,12 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 		parts.append("it never cracks")
 	if bool(item.get("rivet", false)):
 		parts.append("riveted to a neighbour you choose: When either falls, the other falls at the frame's end")
+	# W21-2 (E18-C48): Nature's item keys.
+	if item.has("honeys"):
+		parts.append(("when it falls on the first roll, it honeys every pin left standing" if item.get("category", "") == "pin" else "honeys every pin its first roll leaves standing")
+			+ ": Only a square hit frees them" + (", and each pays +%d Value" % int(item.honeys) if int(item.honeys) > 0 else ""))
+	if bool(item.get("regrows", false)):
+		parts.append("knocked down on the first roll, it grows back before the second")
 	if int(item.get("heat", 0)) > 0:
 		parts.append("roll %d in a row with it overheats, and the count starts again" % int(item.heat))
 	# E18-C26: the modifications it keeps working through Rust.
@@ -374,6 +384,10 @@ static func item_text(item: Dictionary, names: Dictionary = {}) -> String:
 		parts.append("its ball hops the Rolling Mill's grooves, whatever its spin")
 	if bool(physics.get("slag_hold", false)):
 		parts.append("its ball rolls over the Slag Heap's lumps")
+	if bool(physics.get("honey_off", false)): # W21-2: Smoker and Beeswax
+		parts.append("honeyed pins fall like any other this roll, and still pay")
+	elif physics.has("honey_reach"):
+		parts.append("frees honeyed pins on any contact" if float(physics.honey_reach) >= 0.17 else "frees honeyed pins on a wider hit")
 	if physics.has("chain_blast"):
 		parts.append("a blast that knocks down %d or more pins sets off one more at the farthest of them, once a frame" % int(physics.chain_blast.min))
 	if physics.has("split"):
@@ -445,6 +459,8 @@ static func condition_text(condition: Dictionary, facts: Dictionary = {}, names:
 			"heavy_ball": parts.append("thrown with a heavy ball" if v else "not thrown with a heavy ball")
 			"heavy_pin": parts.append("heavier than Wood" if v else "not heavier than Wood")
 			"gutter": parts.append("dropped into a gutter" if v else "stayed on the lane")
+			"honeyed": parts.append("honeyed" if v else "no honey") # W21-2
+			"regrown": parts.append("grew back" if v else "before growing back")
 			"prev_bank_min", "prev_bank_under":
 				var wanted := "%s %s of the target" % ["at least" if key == "prev_bank_min" else "under", share_text(int(v))]
 				parts.append(("last frame banked %d, %s" % [int(facts.prev_bank), wanted]) if facts.has("prev_bank") else "last frame banked " + wanted)
@@ -485,6 +501,8 @@ static func _per_text(per: String, names: Dictionary) -> String:
 		# W20-6 (E18-C43): blasts and mass.
 		"blasted": return " per pin a blast knocks down"
 		"blasts": return " per blast"
+		"honeyed": return " per honeyed pin down" # W21-2
+		"regrown": return " per regrown pin down again"
 		"mass_above": return " per 0.1× of the ball's mass above standard"
 		"mass_below": return " per 0.1× of the ball's mass below standard"
 		"heavy_pins": return " per pin heavier than Wood on the rack"

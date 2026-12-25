@@ -86,6 +86,8 @@ static func _knockdown_log(record: Dictionary, errors: Array[String]) -> void:
 				if source != 0 or depth != 0: errors.append("Environment knockdown has no source or depth")
 			"blast": # W20-6 (E18-C43): from the pin at the blast's centre, or 0 for a point
 				if source == position or depth != 1 or not entry.has("blast"): errors.append("Blast knockdown is depth 1, names its blast, and is not its own source")
+			"vine": # W21-2 (E18-C48): from the pin it was tied to
+				if source == 0 or source == position or depth < 1: errors.append("A vine's knockdown names the pin it was tied to")
 		# W20-6: the blast a pin fell to (directly or through the pins it moved), one of the roll's.
 		if entry.has("blast") and int(entry.blast) > record.get("blasts", []).size(): errors.append("Knockdown names a blast the roll did not have")
 	for blast in record.get("blasts", []):
@@ -168,6 +170,8 @@ const V2_TRIGGERS := ["match_end", "sold"]
 const V2_OPS := ["retrigger", "transform", "copy_right", "copy_neighbour", "copy_left", "retrigger_bonus", "copy_previous", "toppled_value", "crack", "charge", "bank_floor", "lose_value"] # W20-10: lose_value
 ## E18-C42 (W20-5): Foundry's item keys and each new op's owners, trigger and whole range.
 const FOUNDRY_KEYS := ["relays_direct", "uncrackable", "rivet", "heat"]
+## W21-2 (E18-C48): Nature's item keys (honey, regrowth).
+const NATURE_KEYS := ["honeys", "regrows"]
 const SHAPED := {"toppled_value": [THROWN, "ball", 0, 99], "crack": [["pin", "pin_mod"], "fallen", 1, 100],
 	"charge": [["pin", "pin_mod"], "standing", 1, 1000000], "bank_floor": [["charm"], "charm", 1, 100]}
 ## E18-C35: a retrigger's owner and its targets (the first is the default): what is
@@ -182,7 +186,7 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 	var ids := {}
 	for item in items:
 		if version < 2:
-			var uses_v2: bool = item.has("physics") or item.has("reach") or item.has("resists") or item.has("mends") or FOUNDRY_KEYS.any(func(k): return item.has(k)) or item.effects.any(func(e): return e.has("condition") or e.has("per") or e.op in V2_OPS or e.trigger in V2_TRIGGERS)
+			var uses_v2: bool = item.has("physics") or item.has("reach") or item.has("resists") or item.has("mends") or (FOUNDRY_KEYS + NATURE_KEYS).any(func(k): return item.has(k)) or item.effects.any(func(e): return e.has("condition") or e.has("per") or e.op in V2_OPS or e.trigger in V2_TRIGGERS)
 			if uses_v2: errors.append(item.id + ": conditions, scaling, retriggers, growth and physics need catalogue v2")
 		if item.has("physics"):
 			# E18-C14: a ball modification may carry what it brings to its ball's roll;
@@ -194,8 +198,8 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 				errors.append(item.id + ": a Charm's physics is auto_hook alone, a spin above 0 and at most 1 (W19-9a), or chain_blast alone (E18-C43)")
 			if item.category == "pin_mod" and item.physics.keys() != ["mass_scale"]:
 				errors.append(item.id + ": a pin modification's physics is mass_scale alone (E18-C43)")
-			if item.category == "ball_mod" and item.physics.keys().any(func(k): return k not in ["gutter_rebound", "spin_response", "mass_scale", "drift_hold", "phase_first", "phase_roll", "gutter_burst", "mill_hold", "slag_hold"]):
-				errors.append(item.id + ": a ball modification's physics is gutter_rebound, spin_response, mass_scale, drift_hold, phasing, gutter_burst, mill_hold or slag_hold (E18-C24, E18-C35, E18-C43, E18-C45)")
+			if item.category == "ball_mod" and item.physics.keys().any(func(k): return k not in ["gutter_rebound", "spin_response", "mass_scale", "drift_hold", "phase_first", "phase_roll", "gutter_burst", "mill_hold", "slag_hold", "honey_reach"]):
+				errors.append(item.id + ": a ball modification's physics is gutter_rebound, spin_response, mass_scale, drift_hold, phasing, gutter_burst, mill_hold, slag_hold or honey_reach (E18-C24, E18-C35, E18-C43, E18-C45, E18-C48)")
 			# W20-6: a ball's speed, rack-following mass, blast at first contact and split; a
 			# pin's blast when it falls.
 			for key in ["speed_scale", "rack_mass", "contact_burst", "split"]:
@@ -208,8 +212,11 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			# Mill's grooves, the Slag Heap's lumps), as True Rail's against Warped Boards.
 			for key in ["mill_hold", "slag_hold"]:
 				if item.physics.has(key) and (item.category != "ball_mod" or item.physics[key] != true): errors.append(item.id + ": %s is true on a ball modification" % key)
-			if item.category == "consumable" and item.physics.keys().any(func(k): return k not in ["spin_response", "mass_scale", "oil_hold", "phase_first", "phase_roll", "float"]):
-				errors.append(item.id + ": a tactical card's physics is spin_response, mass_scale, oil_hold, phasing or float (E18-C27, E18-C35, W19-9a)")
+			if item.category == "consumable" and item.physics.keys().any(func(k): return k not in ["spin_response", "mass_scale", "oil_hold", "phase_first", "phase_roll", "float", "honey_off"]):
+				errors.append(item.id + ": a tactical card's physics is spin_response, mass_scale, oil_hold, phasing, float or honey_off (E18-C27, E18-C35, W19-9a, E18-C48)")
+			# W21-2: Beeswax's reach (a ball modification's) and Smoker's roll without honey (a card's).
+			if item.physics.has("honey_reach") and item.category != "ball_mod": errors.append(item.id + ": honey_reach belongs to a ball modification")
+			if item.physics.has("honey_off") and (item.category != "consumable" or item.physics.honey_off != true): errors.append(item.id + ": honey_off is true on a tactical card")
 			# W19-9a: a floating throw (Apparition) cannot hook, so it scales no hook.
 			if item.physics.has("float") and (item.category != "consumable" or item.physics.has("spin_response")): errors.append(item.id + ": only a tactical card floats its throw, and a floating ball has no hook to scale")
 			if item.physics.has("oil_hold") and item.category not in ["ball", "consumable"]: errors.append(item.id + ": only a ball, or a tactical card for its throw, plays the lane as House Oil")
@@ -243,6 +250,10 @@ static func _catalogue(items: Array, version: int, errors: Array[String]) -> voi
 			errors.append(item.id + ": a rivet is a pin modification that reaches its chosen neighbour")
 		if item.has("heat") and (item.category not in THROWN or not (item.heat is float or item.heat is int) or item.heat != floor(item.heat) or item.heat < 2 or item.heat > 10):
 			errors.append(item.id + ": heat is what is thrown's overheat limit, 2-10 rolls in a row")
+		# W21-2: what sends bees to the leave (a pin that falls on roll 1, or the ball that threw
+		# it), and what grows back before roll 2 (a pin).
+		if item.has("honeys") and item.category not in ["pin", "ball"]: errors.append(item.id + ": honeys belongs to a pin or a ball")
+		if item.has("regrows") and (item.category != "pin" or item.regrows != true): errors.append(item.id + ": regrows is true on a pin")
 		if item.effects.any(func(e): return e.op in ["copy_right", "copy_left"]) and (item.category != "charm" or item.effects.size() != 1):
 			errors.append(item.id + ": a copy is a Charm's only effect")
 		if ids.has(item.id): errors.append("Duplicate item ID: " + item.id)

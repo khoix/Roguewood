@@ -94,6 +94,7 @@ const Streams = preload("res://src/procedural/random_streams.gd")
 const League = preload("res://src/rules/league_run.gd")
 const ItemPhysics = preload("res://src/simulation/item_physics.gd")
 const Tactics = preload("res://src/rules/tactics.gd")
+const Regrowth = preload("res://src/rules/regrowth.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
 const LeagueTheme = preload("res://src/presentation/league_theme.gd")
 const LeagueSign = preload("res://assets/leagues/league_sign.gd") # the lane-end sign (play notes, 2026-12-21)
@@ -211,6 +212,7 @@ var armed_tactical := ""
 var keep_card := ""
 var cycling := false
 var frame_tactics: Dictionary = {} # roll index -> tactical item ids
+var frame_leave: Dictionary = {} # W21-2: what honey holds and what grew back before roll 2 (Regrowth)
 var frame_actions: Array = [] # E18-C06: instant tactics played this frame (Tactics actions)
 var tactic_sheet: Control
 var _tactic: Dictionary = {} # the instant tactic being chosen: {uid, item_id, kind, values, ...}
@@ -1282,6 +1284,11 @@ func blast_rules() -> Dictionary:
 		out["burst_spots"] = {keg: Tactics.KEG_BURST.duplicate()}
 	if Tactics.braced(frame_actions, frame_reports.size() + 1): # W20-9: Hard Hat's roll
 		out["braced"] = true
+	if not frame_leave.get("honey", {}).is_empty(): # W21-2: the pins honey holds this roll
+		out["sticky"] = frame_leave.honey.keys()
+	var vines := Tactics.vines(frame_actions, frame_reports) # W21-2: the ties still holding
+	if not vines.is_empty():
+		out["vines"] = vines
 	var charms := frame_charms()
 	if not charms.is_empty() and RivalRules.frozen(active_rules()):
 		charms = charms.slice(1)
@@ -1572,9 +1579,20 @@ func _advance() -> void:
 	if roll_index == 1 and not report.knockdown_log.standing.is_empty() and not RivalRules.single_roll(active_rules()):
 		roll_index = 2
 		rack = report.rack_after
+		_between_rolls(report)
 		_new_roll()
 	else:
 		_score_frame()
+
+## W21-2 (E18-C48): what grows back and what turns sticky before roll 2 (Regrowth), kept
+## with the frame and saved with the checkpoint the new roll writes.
+func _between_rolls(report: Dictionary) -> void:
+	frame_leave = {}
+	if run == null:
+		return
+	frame_leave = Regrowth.between(RivalRules.frame_loadout(active_rules(), run.loadout(), run.item), run.item, report)
+	if frame_leave.has("regrown"):
+		rack = LaneWorld.regrow(rack, frame_leave.regrown)
 
 ## The frame's rule context before it banks: its place in the match, the strike streak
 ## and the match score against its target (0 in Practice, which has none).
@@ -1586,6 +1604,7 @@ func frame_context() -> Dictionary:
 		"money": run.money, # E18-C31: money held before this frame (the Coffer Pin)
 		"decree": Tactics.decree(frame_actions), # E18-C32: Royal Decree's spot this frame (0: none)
 		"keg": Tactics.keg(frame_actions), # W20-9: the Powder Keg's spot this frame (0: none)
+		"honey": frame_leave.get("honey", {}), "regrown": frame_leave.get("regrown", []), # W21-2: before roll 2
 		"match_banks": division.match_points.duplicate(), "match_kind": String(division.current().get("kind", "")), # E18-C42: the previous frames' banks; the kind of match
 		"floor_used": run.floor_used} # E18-C42: a bank floor already used this match
 
@@ -1644,7 +1663,7 @@ func _score_frame() -> void:
 	var banked: Dictionary = RivalRules.bank(active_rules(), result)
 	if not tour.is_empty():
 		Tour.judge(tour,active_rules(),frame_reports,_handedness,banked,result)
-	if "courtesy_pin" in active_rules() and built.frame.rolls.reduce(func(total,r): return total+r.fallen_positions.size(),0)!=9:
+	if "courtesy_pin" in active_rules() and Rules.standing_after(built.frame.rolls).size() != 1:
 		banked.score = 0
 		banked.notes.append("Courtesy Pin · Leave one pin standing")
 	if "toll_lane" in active_rules(): tour.toll = int(tour.get("toll",0))+frame_reports.size()
@@ -1680,10 +1699,8 @@ func _score_frame() -> void:
 		if change.get("crack", false): # W20-16: the modification that cracked it, for its own cue
 			steps[-1]["lost"] = String(change.get("lost", ""))
 	Tactics.restore_swaps(run, frame_actions) # a Reserve Call lasts one frame; saved with the frame below
-	var down := {} # UI-64: the frame's mark (X, / or the pins down) for League's End
-	for roll in built.frame.rolls:
-		for position in roll.fallen_positions: down[int(position)] = true
-	var outcome: Dictionary = division.record_frame(banked.score, Division.frame_mark(String(result.category), down.size()))
+	# UI-64: the frame's mark (X, / or the pins down) for League's End
+	var outcome: Dictionary = division.record_frame(banked.score, Division.frame_mark(String(result.category), 10 - Rules.standing_after(built.frame.rolls).size()))
 	total_score += int(banked.score)
 	if not division.practice:
 		RunHighlights.record(_run_highlights, frame_number, built, result, int(banked.score))
@@ -1844,6 +1861,7 @@ func _advance_frame() -> void:
 	frame_reports = []
 	frame_tactics = {}
 	frame_actions = []
+	frame_leave = {}
 	frame_mods = {}
 	frame_growth = {}
 	rack = Lane.fresh_rack()
@@ -2249,7 +2267,7 @@ func _checkpoint(phase: String) -> void:
 			"score": s.result.score, "income": s.income, "match_over": s.match_over, "match_won": s.match_won, "frame_number": s.frame_number}
 	var lab := {"frame_number": frame_number, "roll_index": roll_index, "match_number": match_number, "match_frame": match_frame,
 		"total_score": total_score, "launch_serial": _launch_serial, "rack": rack, "frame_reports": frame_reports,
-		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "match_mended": match_mended, "match_quenched": match_quenched, "ghost_path": ghost_path, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
+		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "match_mended": match_mended, "match_quenched": match_quenched, "frame_leave": frame_leave, "ghost_path": ghost_path, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
 		"settlement": settlement, "last_scored": last_scored, "pending": pending_launch if phase == "committed" else null,
 		"result": _result_view if phase == "division_over" else null}
 	lab["run_highlights"] = _run_highlights
@@ -2310,6 +2328,7 @@ func _restore(payload: Dictionary) -> void:
 	frame_actions = lab.get("frame_actions", [])
 	frame_mods = lab.frame_mods
 	frame_growth = lab.get("frame_growth", {})
+	frame_leave = lab.get("frame_leave", {})
 	match_mended = bool(lab.get("match_mended", false))
 	match_quenched = bool(lab.get("match_quenched", false))
 	ghost_path = lab.get("ghost_path", [])

@@ -389,6 +389,8 @@ func apply_frame(result: Dictionary, frame: Dictionary, crack: int = 0, quenched
 		if event.op != "transform" or (quenched and String(event.get("into", "")) == WOOD):
 			continue
 		var position := int(String(event.source).get_slice(":", 1))
+		if transformed.any(func(t): return int(t.position) == position):
+			continue # W21-2: a pin that fell twice breaks once
 		var roll := _draw_effect(100)
 		if roll < int(event.amount) and rack.has(position):
 			var before: Dictionary = rack[position]
@@ -403,6 +405,8 @@ func apply_frame(result: Dictionary, frame: Dictionary, crack: int = 0, quenched
 		var position := int(String(event.source).get_slice(":", 1))
 		if not rack.has(position) or uncrackable(String(rack[position].item_id)):
 			continue
+		if transformed.any(func(t): return int(t.position) == position and t.has("crack")):
+			continue # W21-2: a pin that fell twice cracks once
 		var roll := _draw_effect(100)
 		if roll < int(event.amount):
 			var before: Dictionary = rack[position]

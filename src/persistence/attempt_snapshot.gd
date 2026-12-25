@@ -55,6 +55,9 @@ static func build(parts: Dictionary, content: Dictionary, content_set: String = 
 		lab["match_mended"] = true
 	if bool(parts.lab.get("match_quenched", false)): # W20-9: a Quench this match. Optional, like match_mended.
 		lab["match_quenched"] = true
+	# W21-2 (E18-C48): what grew back and what honey holds before roll 2. Optional, like frame_actions.
+	if not parts.lab.get("frame_leave", {}).is_empty():
+		lab["frame_leave"] = parts.lab.frame_leave.duplicate(true)
 	# E18-C34: the Ghost Line's previous line this match. Optional, like match_mended.
 	if not parts.lab.get("ghost_path", []).is_empty():
 		lab["ghost_path"] = parts.lab.ghost_path.duplicate()
@@ -169,6 +172,15 @@ static func normalized_lab(lab: Dictionary) -> Dictionary:
 	for roll in out.get("frame_growth", {}):
 		growth[int(roll)] = int(out.frame_growth[roll])
 	out["frame_growth"] = growth
+	var leave: Dictionary = out.get("frame_leave", {}) # W21-2
+	if leave.has("honey"):
+		var honey := {}
+		for spot in leave.honey:
+			honey[int(spot)] = int(leave.honey[spot])
+		leave.honey = honey
+	if leave.has("regrown"):
+		leave.regrown = leave.regrown.map(func(p): return int(p))
+	out["frame_leave"] = leave
 	out["match_mended"] = bool(out.get("match_mended", false))
 	out["match_quenched"] = bool(out.get("match_quenched", false))
 	out["ghost_path"] = out.get("ghost_path", []).map(func(x): return float(x))

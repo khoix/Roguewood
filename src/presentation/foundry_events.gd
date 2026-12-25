@@ -30,6 +30,7 @@ const AbilityEvents = preload("res://src/presentation/ability_events.gd")
 ## `links` are the rack's pin modification links ({spot: its chosen neighbour}).
 static func project(frame: Dictionary, event: Dictionary, owners: Dictionary, links: Dictionary = {}) -> Array:
 	var phase: String = event.get("phase", "")
+	if phase == "linked" and event.has("kind"): return [] # W21-2: a vine's or a regrown pin's, not the Rivet's
 	if phase == "linked":
 		var spot := int(event.get("spot", 0))
 		return [{"id": "pin_mod.rivet", "key": "fo3:rivet:%d" % spot, "phase": phase, "position": spot, "positions": _pair(frame, links, spot), "amount": 0.0, "op": "", "caption": "PULLED"}]
