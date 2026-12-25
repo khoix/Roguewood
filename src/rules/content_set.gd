@@ -81,6 +81,8 @@ const SETS := {
 	"foundry_c46": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/foundry_c46_league.json", "unlocks": "res://content/fixtures/foundry_c46_unlocks.json"},
 	# J03C47 only (E18-C47): Foundry's nine mastery items, on House Oil.
 	"foundry_c47": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/foundry_c47_league.json", "unlocks": "res://content/fixtures/foundry_c47_unlocks.json"},
+	# J03C49 only (E18-C49): the Nature rules and lanes on three short Divisions.
+	"nature_c49": {"catalogue": "res://content/catalogue.json", "league": "res://content/fixtures/nature_c49_league.json", "unlocks": "res://content/fixtures/nature_c49_unlocks.json"},
 }
 ## KIT-1 (W18-7): the live Leagues whose kits can carry into one another, in board order.
 const LEAGUES := ["house", "neon", "salvage", "royal", "spectral", "foundry"]

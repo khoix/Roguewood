@@ -41,7 +41,8 @@ var physics: Dictionary = {}
 ## runs straight, with no side spin, as well as holding the oil). E18-C41 adds
 ## pin_mass_scale (Heavy Set: every pin's mass, times its own), mill_hold (a ball
 ## that hops the Rolling Mill's grooves whatever its spin) and slag_hold (a ball that
-## rolls over the Slag Heap's lumps): the hooks Foundry's lane items use.
+## rolls over the Slag Heap's lumps): the hooks Foundry's lane items use. E18-C49 adds
+## thorn_hold and moss_hold (a ball the Thorns or the Moss leave alone), for Nature's.
 ## W20-6 (E18-C43) adds blasts: gutter_burst (a ball modification's blast beside the
 ## gutter when its ball drops into one; the Shrapnel Coat), burst_spots (rack spot ->
 ## a blast at that pin when it falls, as a Fuse Pin's; the Powder Keg's named pin),
@@ -74,6 +75,16 @@ var _mirrored := false
 var slag: Array = []
 var _slag_hit: Array = []
 var _rides := false
+## E18-C49: Nature's lanes, set by the caller before the launch: the Thorns' clumps this
+## match (LaneSpec.thorn_clumps), the wind locked at the release (LaneSpec.wind_at) and the
+## match's earlier lines on the Moss (each a roll's report `moss_path`). The clumps this
+## roll has met (their indices, in order), its own line, and how far it ran on moss (m).
+var thorns: Array = []
+var wind := 0.0
+var moss: Array = []
+var _thorn_hit: Array = []
+var _moss_path: Array = []
+var _moss_run := 0.0
 ## W20-16 (AV-FO3): where a Flux Coat held this roll (mill_hold, slag_hold), for its cue
 ## alone, never in a report: {kind "groove", x, f} once where the steel begins, when the
 ## ball would have ridden the grooves, and {kind "lump", x, f} at each lump rolled over.
@@ -261,7 +272,7 @@ func _add_ball() -> void:
 	var zone := Lane.ball_friction(Lane.BALL_START_F)
 	var material := _material(zone, Lane.BALL_BOUNCE)
 	ball.physics_material_override = material
-	_riders = [{"body": ball, "material": material, "zone": zone, "mirrored": false, "last_f": Lane.BALL_START_F, "slag_hit": []}]
+	_riders = [{"body": ball, "material": material, "zone": zone, "mirrored": false, "last_f": Lane.BALL_START_F, "slag_hit": [], "thorn_f": Lane.BALL_START_F, "thorn_hit": []}]
 	ball.continuous_cd = true
 	ball.contact_monitor = true
 	ball.max_contacts_reported = 8
@@ -419,6 +430,9 @@ func _physics_process(_delta: float) -> void:
 			_ghost(rider)
 			_mill(rider)
 			_slag(rider)
+			_thorns(rider)
+			_wind(rider)
+			_moss(rider, _delta)
 		if _profile.has("split") and not _split_done:
 			_split()
 		if _blasting:
@@ -545,6 +559,59 @@ func _slag(rider: Dictionary) -> void:
 			_slag_hit.append(i) # the report's lumps, whichever half crossed them
 		body.apply_central_impulse(Vector3((1.0 if dx >= 0.0 else -1.0) * Lane.SLAG_IMPULSE, 0.0, 0.0))
 
+## Thorns (E18-C49): a ball whose centre crosses a clump keeps THORN_KEEP of its speed and
+## spin (never slowed below THORN_SLOWEST, so it always reaches the pins) and is knocked
+## sideways, away from the clump, once per clump. A ball that meets every lane as House
+## Oil, that the thorns leave alone (thorn_hold), or that is in a gutter, is untouched.
+func _thorns(rider: Dictionary) -> void:
+	var body: RigidBody3D = rider.body
+	var f := -body.global_position.z
+	var from: float = rider.thorn_f
+	rider.thorn_f = f
+	if lane_condition != Lane.THORNS or bool(rules.get("oil_hold", false)) or bool(rules.get("thorn_hold", false)) or absf(body.global_position.x) > Lane.LANE_HALF_WIDTH:
+		return
+	for i in thorns.size():
+		var clump: Dictionary = thorns[i]
+		var dx: float = body.global_position.x - float(clump.x)
+		if i in rider.thorn_hit or from >= float(clump.f) or f < float(clump.f) or absf(dx) > float(clump.r):
+			continue
+		rider.thorn_hit.append(i)
+		if i not in _thorn_hit:
+			_thorn_hit.append(i) # the report's clumps, whichever half met them
+		var keep := maxf(Lane.THORN_KEEP, minf(1.0, Lane.THORN_SLOWEST / maxf(body.linear_velocity.length(), 0.01)))
+		body.linear_velocity *= keep
+		body.angular_velocity *= keep
+		body.apply_central_impulse(Vector3((1.0 if dx >= 0.0 else -1.0) * Lane.THORN_IMPULSE, 0.0, 0.0))
+
+## Wind (E18-C49): pushes a straight ball sideways all the way to the head pin, whatever
+## its mass. A curved ball (its effective spin, as the Rolling Mill judges it), one that
+## meets every lane as House Oil, and one in a gutter are untouched.
+func _wind(rider: Dictionary) -> void:
+	var at: Vector3 = rider.body.global_position
+	if lane_condition != Lane.WIND or not _would_ride or bool(rules.get("oil_hold", false)) or absf(at.x) > Lane.LANE_HALF_WIDTH or -at.z >= Lane.HEAD_PIN_F:
+		return
+	rider.body.apply_central_force(Vector3(wind * rider.body.mass, 0.0, 0.0))
+
+## Moss (E18-C49): records this roll's line (a sample a foot from 10 to 45 ft, while it is
+## on the lane); wherever the ball is on an earlier roll's, the moss drags it and it slides
+## off sideways. A ball that meets every lane as House Oil, or that the moss leaves alone
+## (moss_hold), leaves its line but feels nothing.
+func _moss(rider: Dictionary, delta: float) -> void:
+	if lane_condition != Lane.MOSS:
+		return
+	var body: RigidBody3D = rider.body
+	var f := -body.global_position.z
+	var x := body.global_position.x
+	while body == ball and absf(x) <= Lane.LANE_HALF_WIDTH and _moss_path.size() < Lane.moss_samples() and f >= Lane.MOSS_START_F + _moss_path.size() * Lane.MOSS_STEP:
+		_moss_path.append(snappedf(x, 0.0001)) # the line is the ball's (the first half's)
+	var off := Lane.moss_offset(moss, f, x)
+	if is_nan(off) or bool(rules.get("oil_hold", false)) or bool(rules.get("moss_hold", false)):
+		return
+	var travel := Vector3(body.linear_velocity.x, 0.0, body.linear_velocity.z)
+	if body == ball:
+		_moss_run += travel.length() * delta
+	body.apply_central_force(-travel * Lane.MOSS_DRAG + Vector3((1.0 if off >= 0.0 else -1.0) * Lane.MOSS_SHED * body.mass, 0.0, 0.0))
+
 ## W20-6 (E18-C43): a splitting ball (`split`, the Splitter Ball) splits in two where it
 ## crosses its line (`at` m past the foul line, the arrows unless it says), unless the roll
 ## is already a gutter ball or the ball is off the lane there. The ball turns `angle`
@@ -579,7 +646,8 @@ func _split() -> void:
 		if ball.get_collision_exceptions().has(pins[position]): # a phantom or phased pin
 			half.add_collision_exception_with(pins[position])
 	var first: Dictionary = _riders[0]
-	_riders.append({"body": half, "material": material, "zone": first.zone, "mirrored": first.mirrored, "last_f": first.last_f, "slag_hit": first.slag_hit.duplicate()})
+	_riders.append({"body": half, "material": material, "zone": first.zone, "mirrored": first.mirrored, "last_f": first.last_f, "slag_hit": first.slag_hit.duplicate(),
+		"thorn_f": first.thorn_f, "thorn_hit": first.thorn_hit.duplicate()})
 	tracker.split_ball()
 
 ## W20-6 (E18-C43): the roll's blasts, in the order they can happen in one tick:
@@ -881,6 +949,13 @@ func _finish() -> void:
 		report["ghost_path"] = _path.duplicate() # E18-C34: the next roll's Ghost Line
 	if lane_condition == Lane.SLAG_HEAP:
 		report["slag_hits"] = _slag_hit.duplicate() # E18-C41: the lumps this roll crossed
+	if lane_condition == Lane.THORNS:
+		report["thorn_hits"] = _thorn_hit.duplicate() # E18-C49: the clumps this roll met
+	if lane_condition == Lane.WIND:
+		report["wind"] = wind # E18-C49: the wind it was thrown in
+	if lane_condition == Lane.MOSS:
+		report["moss_path"] = _moss_path.duplicate() # E18-C49: the strip it leaves, and how far it ran on earlier ones (m)
+		report["moss_run"] = snappedf(_moss_run, 0.01)
 	# W20-6 (E18-C43), each only when it happened: the blasts, the thrown ball's mass
 	# against the House ball's, and the split.
 	if not blasts.is_empty():

@@ -266,7 +266,7 @@ static func swap_charms(loadout: Dictionary, actions: Array) -> Dictionary:
 			continue
 		var a := int(action.slots[0]) - 1
 		var b := int(action.slots[1]) - 1
-		for key in ["charms", "charm_growth"]:
+		for key in ["charms", "charm_growth", "charm_asleep"]:
 			var row: Array = out.get(key, [])
 			if a >= 0 and b >= 0 and a < row.size() and b < row.size():
 				var held = row[a]

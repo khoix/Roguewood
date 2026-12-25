@@ -139,6 +139,9 @@ extends RefCounted
 ##   copy's and their retriggers); the event keeps the amount before as `faded_from`.
 ##   After Dull Pins when both apply. Charm, ball and frame Value and every Mult are
 ##   unchanged.
+## E18-C49 (W21-8, Nature's Hibernation) adds a Charm's `asleep` (optional boolean): it
+## does nothing, neither its charm nor its after-bank effects, but holds its slot and can
+## still be copied, as under Charm Freeze; one event of phase "rule" where it would apply.
 ##
 ## E18-C35 (W19-5, Spectral's item primitives) adds, all optional: roll `order` and
 ## `direct` (knockdown order, and the ball's own pins in it); a retrigger's `target`
@@ -273,6 +276,7 @@ const COURT_ORDER := "boss_rule.court_order"
 const MULT_CAP := "boss_rule.mult_cap"
 const SILENCE := "boss_rule.silence"
 const CHARM_FREEZE := "boss_rule.charm_freeze"
+const HIBERNATION := "boss_rule.hibernation"
 const FADING_SCALE := 0.5 # Fading: a first-roll pin's Value
 const BLAST_DOORS := "boss_rule.blast_doors"
 const LANE_ALIASES := {"lane.house": "lane_condition.house_oil", "lane.dry": "lane_condition.dry_backend"}
@@ -620,7 +624,7 @@ static func share_of(target: int, percent: int) -> int:
 static func _bank_floor(charms: Array, facts: Dictionary) -> Dictionary:
 	var best := {}
 	for i in charms.size():
-		if i == 0 and bool(facts.frozen):
+		if _off(charms, i, facts):
 			continue
 		var owners := [charms[i]]
 		if is_copy(charms[i]) and copy_target(charms, i) >= 0:
@@ -672,7 +676,7 @@ static func _grants(frame: Dictionary, rolls: Array, pins: Array, fallen: Dictio
 					_grant(granted, int(order[at + 1]), "pin:%d" % int(pin.position), index, int(effect.amount))
 			_leave(facts, kept)
 	for i in frame.charms.size():
-		if i == 0 and bool(facts.frozen):
+		if _off(frame.charms, i, facts):
 			continue
 		var owners := [frame.charms[i]]
 		if is_copy(frame.charms[i]) and copy_target(frame.charms, i) >= 0:
@@ -726,12 +730,21 @@ static func _apply_charm(state: Dictionary, charms: Array, i: int, trigger: Stri
 		if trigger == "charm":
 			state.events.append({"phase": "rule", "rule": CHARM_FREEZE, "charm": charms[0].item_id, "pin_value": state.value, "mult": state.mult})
 		return
+	if bool(charms[i].get("asleep", false)): # E18-C49: Hibernation
+		if trigger == "charm":
+			state.events.append({"phase": "rule", "rule": HIBERNATION, "charm": charms[i].item_id, "pin_value": state.value, "mult": state.mult})
+		return
 	_apply_effects(state, _at_slot(charms[i], i), trigger, source)
 	if not is_copy(charms[i]):
 		return
 	var target := copy_target(charms, i)
 	if target >= 0:
 		_apply_effects(state, _at_slot(charms[target], i), trigger, source, 0, "", target + 1)
+
+## Whether the Charm at slot i (0-based) does nothing this frame: the leftmost under Charm
+## Freeze, or one asleep under Hibernation.
+static func _off(charms: Array, i: int, facts: Dictionary) -> bool:
+	return (i == 0 and bool(facts.frozen)) or bool(charms[i].get("asleep", false))
 
 static func _at_slot(charm: Dictionary, i: int) -> Dictionary:
 	var out := charm.duplicate()
@@ -1276,7 +1289,9 @@ static func validate(frame: Dictionary) -> Array[String]:
 		if not charm is Dictionary:
 			errors.append("Charm must be an object")
 		else:
-			_unknown_keys(charm, ["item_id", "effects"] + (["growth"] if v2 else []), errors)
+			_unknown_keys(charm, ["item_id", "effects"] + (["growth", "asleep"] if v2 else []), errors)
+			if typeof(charm.get("asleep", false)) != TYPE_BOOL: # E18-C49: Hibernation
+				errors.append("Charm asleep must be a boolean")
 			if not _integer_between(charm.get("growth", 0), 0, 1000000):
 				errors.append("Charm growth must be a whole count")
 			_validate_owner(charm, "item_id", "charm.", ["charm", "after_bank", "match_end"] + (["sold"] if v2 else []), errors, v2)

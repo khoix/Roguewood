@@ -97,6 +97,8 @@ const Tactics = preload("res://src/rules/tactics.gd")
 const Regrowth = preload("res://src/rules/regrowth.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
 const LeagueTheme = preload("res://src/presentation/league_theme.gd")
+const NatureLane = preload("res://src/presentation/nature_lane.gd")
+const Weathervane = preload("res://src/presentation/weathervane.gd")
 const LeagueSign = preload("res://assets/leagues/league_sign.gd") # the lane-end sign (play notes, 2026-12-21)
 const RunHighlights = preload("res://src/rules/run_highlights.gd")
 const RunAwards = preload("res://src/clubhouse/run_awards.gd")
@@ -230,6 +232,15 @@ var match_quenched := false # W20-9: a Quench stopped every crack for the rest o
 ## E18-C34: the Ghost Line's previous line, the match's last roll on it (LaneSpec
 ## ghost samples); empty at a match's start, saved with the attempt.
 var ghost_path: Array = []
+## E18-C49 (Nature): the match's lines so far on the Moss (each a roll's moss_path) and the
+## run's Charm slot (1-based, 0: none) that Hibernation has asleep; both empty at a match's
+## start and saved with the attempt. When this roll's wind began (wind_now()).
+var moss: Array = []
+var match_asleep := 0
+var _wind_from_usec := 0
+var weathervane: Weathervane
+var _thorn_seed := 0
+var _thorn_clumps: Array = []
 var run: RunInventory
 var shop: Shop
 var shop_panel: ShopPanel
@@ -325,6 +336,9 @@ func _ready() -> void:
 	overlay.name = "AimOverlay"
 	overlay.lab = self
 	add_child(overlay)
+	weathervane = Weathervane.new()
+	weathervane.hide()
+	add_child(weathervane)
 	status = Label.new()
 	status.name = "ThrowStatus"
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -797,8 +811,16 @@ func _rack_entries(standing_only: bool) -> Array:
 		if standing_only and not standing.has(position):
 			out.append({"item_id": "", "mod": "", "text": "The %d-pin's spot: Empty, its pin is down this roll." % position})
 		else:
-			out.append(_pin_entry(run.rack.get(position, {}), "The %d-pin" % position, position))
+			out.append(_pin_entry(run.rack.get(_next_spot_of(position), {}), "The %d-pin" % position, position))
 	return out
+
+## E18-C49 (Migration): between frames the Pins view shows the next frame's rack: the spot
+## now of the pin that will stand at `position` (home again once the match is over).
+func _next_spot_of(position: int) -> int:
+	if state != "frame_done":
+		return position
+	var by := RunInventory.RACK_SIZE - run.shifted if division.match_over() else int(RivalRules.shifts(active_rules()))
+	return (position - 1 - by + RunInventory.RACK_SIZE) % RunInventory.RACK_SIZE + 1
 
 ## PIN-PICK: Choose on the Pins view answers the tactic's question.
 func _on_tactic_pick(tile_name: String) -> void:
@@ -1129,6 +1151,9 @@ func _new_roll(save: bool = true) -> void:
 	lane.lane_condition = division.current().get("lane_condition", "lane.house")
 	lane.ghost_path = ghost_path.duplicate()
 	lane.slag = slag_lumps() # E18-C41: the Slag Heap's lumps this match
+	lane.thorns = thorn_clumps() # E18-C49: Nature's lanes
+	lane.moss = moss.duplicate(true)
+	_wind_from_usec = _clock_usec
 	_arm_lane_rules()
 	var setup_at := Time.get_ticks_usec()
 	# W20-6: each pin's modification weighs in too, if it plays under the rules in force.
@@ -1143,6 +1168,9 @@ func _new_roll(save: bool = true) -> void:
 		LeagueTheme.dress_code_finish(lane, lane.lane_condition)
 	LeagueTheme.show_ghost_path(lane, ghost_path) # E18-C34: the previous line on the Ghost Line
 	LeagueTheme.show_slag(lane, lane.slag) # E18-C41: the lumps on the Slag Heap
+	NatureLane.show_thorns(lane, lane.thorns) # E18-C49: the brambles, the strips of moss, the leaves
+	NatureLane.show_moss(lane, moss)
+	NatureLane.show_wind(lane, wind_now, func(): return settings.reduced_motion)
 	share_shaders(lane)
 	if old_lane:
 		# Materials dressed onto the lane after this point (ball art, pin identities
@@ -1221,6 +1249,7 @@ func _process(delta: float) -> void:
 	var ringing: bool = state == "holding" or (state == "aim" and settings.assist)
 	ring_radius = Ring.radius(_clock_usec - _ring_start_usec, settings.reduced_motion) if ringing else Ring.RING_MAX
 	_update_ring()
+	_update_weathervane()
 	assist_panel.visible = settings.assist and state == "aim"
 	if state == "holding" and lane.state == "ready":
 		_flick.tick(_input_usec())
@@ -1229,6 +1258,15 @@ func _process(delta: float) -> void:
 		_result_timer += delta
 		if _result_timer >= RESULT_HOLD_SEC:
 			_advance()
+
+## E18-C49: the weathervane at the left side of the screen, like a gauge, while a ball may be
+## thrown on the Wind and until it has rolled.
+func _update_weathervane() -> void:
+	weathervane.visible = lane != null and lane.lane_condition == Lane.WIND and state in ["aim", "holding", "rolling"]
+	if weathervane.visible:
+		if lane.state == "ready" or weathervane.position == Vector2.ZERO: # it stays put once the hand leaves
+			weathervane.position = MatchPanels.vane_at(regions, [card_hand, panels.slip])
+		weathervane.show_wind(wind_now(), lane.state != "ready", settings.reduced_motion)
 
 func _update_ring() -> void:
 	_marker.visible = state in ["aim", "holding"]
@@ -1261,6 +1299,26 @@ func slag_lumps() -> Array:
 		return []
 	return Lane.slag_lumps(hash([equipment_seed, String(division.current().id)]))
 
+## E18-C49: the Thorns' clumps for this match, as the Slag Heap's lumps; laid once a match.
+func thorn_clumps() -> Array:
+	if division == null or String(division.current().get("lane_condition", "")) != Lane.THORNS:
+		return []
+	var laid := hash([equipment_seed, String(division.current().id)])
+	if _thorn_clumps.is_empty() or laid != _thorn_seed:
+		_thorn_seed = laid
+		_thorn_clumps = Lane.thorn_clumps(laid)
+	return _thorn_clumps
+
+## E18-C49: the wind across the Wind lane now (m/s², + to the bowler's right): it keeps
+## changing until the release, on this roll's own course, and then holds the value the ball
+## was thrown in. 0 on every other lane.
+func wind_now() -> float:
+	if lane == null or lane.lane_condition != Lane.WIND:
+		return 0.0
+	if lane.state != "ready":
+		return lane.wind
+	return Lane.wind_at(hash([equipment_seed, String(division.current().id), match_frame, roll_index]), (_clock_usec - _wind_from_usec) / 1000000.0)
+
 ## What the rules in force and the thrown card change in the next roll. `thrown`
 ## ({ball_id, mod}) is a committed launch's card on resume; otherwise the armed card.
 func _arm_lane_rules(thrown: Dictionary = {}) -> void:
@@ -1284,15 +1342,13 @@ func blast_rules() -> Dictionary:
 		out["burst_spots"] = {keg: Tactics.KEG_BURST.duplicate()}
 	if Tactics.braced(frame_actions, frame_reports.size() + 1): # W20-9: Hard Hat's roll
 		out["braced"] = true
-	if not frame_leave.get("honey", {}).is_empty(): # W21-2: the pins honey holds this roll
-		out["sticky"] = frame_leave.honey.keys()
+	var honey := RivalRules.honey(active_rules(), frame_leave.get("honey", {})) # W21-2: the pins honey holds this roll
+	if not honey.is_empty():
+		out["sticky"] = honey.keys()
 	var vines := Tactics.vines(frame_actions, frame_reports) # W21-2: the ties still holding
 	if not vines.is_empty():
 		out["vines"] = vines
-	var charms := frame_charms()
-	if not charms.is_empty() and RivalRules.frozen(active_rules()):
-		charms = charms.slice(1)
-	out.merge(ItemPhysics.charm_rules(charms.map(func(id): return run.item(String(id))), had.call("chain")))
+	out.merge(ItemPhysics.charm_rules(working_charms().map(func(id): return run.item(String(id))), had.call("chain")))
 	return out
 
 ## E18-C14: what the card brings to its own roll (ItemPhysics.roll_rules): a ball
@@ -1427,6 +1483,7 @@ func _commit_launch(launch: Dictionary, source: String) -> void:
 			tour.get_or_add("calls",{})[str(roll_index)] = called_pin()
 		if "blind_rack" in active_rules():
 			for pin in lane.pins.values(): pin.show()
+	lane.wind = wind_now() # E18-C49: locked at the release
 	var errors := lane.commit(launch)
 	if not errors.is_empty():
 		push_error("Rejected lab launch: " + str(errors))
@@ -1443,6 +1500,8 @@ func _commit_launch(launch: Dictionary, source: String) -> void:
 	# Saved before the roll animates: the spent cards and this launch are one
 	# transaction, and a restart re-simulates exactly this launch.
 	pending_launch = {"launch": launch.duplicate(true), "input": _last_input.duplicate(true)}
+	if lane.lane_condition == Lane.WIND:
+		pending_launch["wind"] = lane.wind # E18-C49: beside the launch, so a resumed roll meets the same wind
 	_checkpoint("committed")
 	_update_status()
 
@@ -1453,6 +1512,7 @@ func _resume_commit(pending: Dictionary) -> void:
 	var saved: Dictionary = pending.get("input", {}).get("equipment", {})
 	_arm_lane_rules({"ball_id": String(pending.launch.get("ball_id", HOUSE)), "mod": String(saved.get("mod", "")) if saved.get("mod") != null else "",
 		"tactical": String(saved.get("tactical", "")) if saved.get("tactical") != null else "", "roll_index": int(pending.launch.get("roll_index", frame_reports.size() + 1))})
+	lane.wind = float(pending.get("wind", 0.0))
 	var errors := lane.commit(pending.launch)
 	if not errors.is_empty():
 		push_error("Saved launch rejected on resume: " + str(errors))
@@ -1513,6 +1573,8 @@ func _on_roll_finished(report: Dictionary) -> void:
 		world_hit = before if world.target > before else 0 # ASTRA-WORLD-3: the dart flies on the next aim
 	if report.has("ghost_path"): # E18-C34: the next roll's Ghost Line
 		ghost_path = report.ghost_path.duplicate()
+	if Array(report.get("moss_path", [])).size() > 1: # E18-C49: moss grows on this roll's line
+		moss.append(report.moss_path.duplicate())
 	history.append(report)
 	if world != null and history.size() > 32: history.pop_front()
 	pending_launch = {}
@@ -1590,7 +1652,8 @@ func _between_rolls(report: Dictionary) -> void:
 	frame_leave = {}
 	if run == null:
 		return
-	frame_leave = Regrowth.between(RivalRules.frame_loadout(active_rules(), run.loadout(), run.item), run.item, report)
+	frame_leave = Regrowth.between(RivalRules.frame_loadout(active_rules(), run.loadout(), run.item), run.item, report,
+		RivalRules.between_rolls(active_rules()), run._draw_effect) # E18-C49: Overgrowth and Honeytrap
 	if frame_leave.has("regrown"):
 		rack = LaneWorld.regrow(rack, frame_leave.regrown)
 
@@ -1604,7 +1667,7 @@ func frame_context() -> Dictionary:
 		"money": run.money, # E18-C31: money held before this frame (the Coffer Pin)
 		"decree": Tactics.decree(frame_actions), # E18-C32: Royal Decree's spot this frame (0: none)
 		"keg": Tactics.keg(frame_actions), # W20-9: the Powder Keg's spot this frame (0: none)
-		"honey": frame_leave.get("honey", {}), "regrown": frame_leave.get("regrown", []), # W21-2: before roll 2
+		"honey": RivalRules.honey(active_rules(), frame_leave.get("honey", {})), "regrown": frame_leave.get("regrown", []), # W21-2: before roll 2
 		"match_banks": division.match_points.duplicate(), "match_kind": String(division.current().get("kind", "")), # E18-C42: the previous frames' banks; the kind of match
 		"floor_used": run.floor_used} # E18-C42: a bank floor already used this match
 
@@ -1626,7 +1689,7 @@ func _frame_inputs(preview: bool = false) -> Dictionary:
 	# House Pins scores every racked pin as plain Wood and Rust drops the pin
 	# modifications (RivalRules.frame_loadout); Dull Pins cuts pin Value by a quarter
 	# (frame_context); a Rule Waiver suspends the rival's rules for the frame (active_rules).
-	var loadout: Dictionary = Tactics.swap_charms(RivalRules.frame_loadout(active_rules(), run.loadout(), run.item), frame_actions) # E18-C38: Changeling
+	var loadout := frame_loadout()
 	if not frame_growth.is_empty():
 		loadout["roll_growth"] = frame_growth.duplicate()
 	if pending and run.cards.has(armed_ball) and int(run.cards[armed_ball].get("growth", 0)) > 0:
@@ -1637,11 +1700,20 @@ func _frame_inputs(preview: bool = false) -> Dictionary:
 		if "reverse_order" in active_rules():
 			loadout.charms.reverse()
 			if loadout.has("charm_growth"): loadout.charm_growth.reverse()
+			if loadout.has("charm_asleep"): loadout.charm_asleep.reverse()
 	# W20-23: a Pattern Recognition try that ends on roll 1 (solved or broken) banks that
 	# roll alone, as One and Done's frames do.
 	if not pattern_end.is_empty() and frame_reports.size() == 1:
 		context["single_roll"] = true
 	return {"loadout": loadout, "extras": extras, "context": context}
+
+## The run's loadout as this frame plays it: the rules in force, the Charm Hibernation has
+## asleep (E18-C49) and a Changeling's swap (E18-C38).
+func frame_loadout() -> Dictionary:
+	var out: Dictionary = RivalRules.frame_loadout(active_rules(), run.loadout(), run.item)
+	if match_asleep > 0 and RivalRules.sleeps(active_rules()):
+		out["charm_asleep"] = range(out.charms.size()).map(func(i): return i == match_asleep - 1)
+	return Tactics.swap_charms(out, frame_actions)
 
 ## Scores the completed frame from its roll reports and plays the explanation.
 func _score_frame() -> void:
@@ -1667,7 +1739,7 @@ func _score_frame() -> void:
 		banked.score = 0
 		banked.notes.append("Courtesy Pin · Leave one pin standing")
 	if "toll_lane" in active_rules(): tour.toll = int(tour.get("toll",0))+frame_reports.size()
-	for note in banked.notes:
+	for note in RivalRules.leave_notes(active_rules(), frame_leave) + banked.notes:
 		steps.append({"phase": "rule", "symbol": "✕", "pin": 0, "text": note, "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": banked.score})
 	# Frugal House: the payouts stay in the explanation, marked as kept by the house.
 	var paid: Dictionary = RivalRules.paid(active_rules(), result)
@@ -1702,6 +1774,16 @@ func _score_frame() -> void:
 	# UI-64: the frame's mark (X, / or the pins down) for League's End
 	var outcome: Dictionary = division.record_frame(banked.score, Division.frame_mark(String(result.category), 10 - Rules.standing_after(built.frame.rolls).size()))
 	total_score += int(banked.score)
+	if not outcome.over: # E18-C49: what Nature's rules do to the match's next frame
+		if match_frame == 1 and RivalRules.sleeps(active_rules()):
+			var best := RivalRules.top_charm(built.frame, int(result.score))
+			if not best.is_empty():
+				match_asleep = Tactics.run_slot(int(best.slot), actions)
+				var sleeper := String(run.charms[match_asleep - 1].item_id)
+				steps.append({"phase": "rule", "symbol": "◆", "pin": 0, "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": banked.score,
+					"text": "Hibernation: %s was worth the most, %d of the points, and falls asleep until the match ends" % [_names.get(sleeper, sleeper), int(best.points)]})
+		if RivalRules.shifts(active_rules()):
+			steps.append({"phase": "rule", "symbol": "◆", "pin": 0, "text": "Migration: Every pin moves one spot along for the next frame", "pin_value": steps[-1].pin_value, "mult": steps[-1].mult, "score": banked.score})
 	if not division.practice:
 		RunHighlights.record(_run_highlights, frame_number, built, result, int(banked.score))
 	# E15: the frame counts toward Career records and mastery once, saved before the
@@ -1801,6 +1883,7 @@ func _next_rack(visit_pit := false) -> void:
 		_next_practice_game()
 		return
 	if division.match_over():
+		run.restore_rack() # E18-C49: Migration's moves end with the match
 		if not tour.is_empty():
 			if division.outcome=="lost": _tour_result()
 			else: _tour_clear(visit_pit)
@@ -1813,6 +1896,8 @@ func _next_rack(visit_pit := false) -> void:
 	# W20-23: Pattern Recognition's rack is never reset: the next frame starts on the
 	# rack the last roll left, as the solver's lines do (tools/puzzle_solver.gd).
 	var carried: Dictionary = frame_reports[-1].rack_after if puzzle != null and puzzle.is_pattern() and not frame_reports.is_empty() else {}
+	if RivalRules.shifts(active_rules()): # E18-C49: Migration (a Rule Waiver this frame stops it)
+		run.shift_rack()
 	_advance_frame()
 	if not carried.is_empty(): rack = carried
 	match_frame += 1
@@ -1844,6 +1929,8 @@ func _next_practice_game() -> void:
 	match_mended = false
 	match_quenched = false
 	ghost_path = []
+	moss = []
+	match_asleep = 0
 	match_frame = 1
 	division.next_match()
 	equipment.start_match()
@@ -1955,6 +2042,8 @@ func _start_next_match() -> void:
 	match_mended = false
 	match_quenched = false
 	ghost_path = []
+	moss = []
+	match_asleep = 0
 	match_frame = 1
 	division.next_match()
 	if settings.equipment != _equipment_model or _equipment_model == "direct":
@@ -2271,7 +2360,7 @@ func _checkpoint(phase: String) -> void:
 			"score": s.result.score, "income": s.income, "match_over": s.match_over, "match_won": s.match_won, "frame_number": s.frame_number}
 	var lab := {"frame_number": frame_number, "roll_index": roll_index, "match_number": match_number, "match_frame": match_frame,
 		"total_score": total_score, "launch_serial": _launch_serial, "rack": rack, "frame_reports": frame_reports,
-		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "match_mended": match_mended, "match_quenched": match_quenched, "frame_leave": frame_leave, "ghost_path": ghost_path, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
+		"frame_tactics": frame_tactics, "frame_actions": frame_actions, "frame_mods": frame_mods, "frame_growth": frame_growth, "match_mended": match_mended, "match_quenched": match_quenched, "frame_leave": frame_leave, "ghost_path": ghost_path, "moss": moss, "match_asleep": match_asleep, "kept_last_frame": _kept_last_frame, "equipment_model": _equipment_model,
 		"settlement": settlement, "last_scored": last_scored, "pending": pending_launch if phase == "committed" else null,
 		"result": _result_view if phase == "division_over" else null}
 	lab["run_highlights"] = _run_highlights
@@ -2336,6 +2425,8 @@ func _restore(payload: Dictionary) -> void:
 	match_mended = bool(lab.get("match_mended", false))
 	match_quenched = bool(lab.get("match_quenched", false))
 	ghost_path = lab.get("ghost_path", [])
+	moss = lab.get("moss", [])
+	match_asleep = int(lab.get("match_asleep", 0))
 	_kept_last_frame = lab.kept_last_frame
 	_equipment_model = lab.equipment_model
 	settlement = lab.settlement if lab.settlement is Dictionary else {}
@@ -3308,7 +3399,20 @@ func floating() -> bool:
 func frame_charms() -> Array:
 	if run == null:
 		return []
-	return Tactics.swap_charms(RivalRules.frame_loadout(active_rules(), run.loadout(), run.item), frame_actions).get("charms", [])
+	return frame_loadout().get("charms", [])
+
+## Those of frame_charms() that do anything on the lane: not the one Charm Freeze stops, nor
+## the one Hibernation has asleep (E18-C49).
+func working_charms() -> Array:
+	if run == null:
+		return []
+	var loadout := frame_loadout()
+	var asleep: Array = loadout.get("charm_asleep", [])
+	var out: Array = []
+	for i in loadout.charms.size():
+		if not (i == 0 and RivalRules.frozen(active_rules())) and not (i < asleep.size() and asleep[i]):
+			out.append(loadout.charms[i])
+	return out
 
 ## W19-9a: the Ouija Ball's spin, or 0 while it does not work. It works while it is
 ## the frame's rightmost Charm: not when Charm Freeze stops it (the leftmost Charm, so
@@ -3319,7 +3423,7 @@ func ouija_spin() -> float:
 	if charms.is_empty() or spin_disabled() or floating():
 		return 0.0
 	var hook := float(run.item(String(charms[-1])).get("physics", {}).get("auto_hook", 0.0))
-	if hook <= 0.0 or (charms.size() == 1 and RivalRules.frozen(active_rules())):
+	if hook <= 0.0 or working_charms().is_empty() or working_charms()[-1] != charms[-1]:
 		return 0.0
 	return hook if settings.handedness == "left" else -hook
 
@@ -3387,9 +3491,12 @@ func _compose_status(relayout: bool = true) -> void:
 				if RivalRules.kind(rule) == "min_bank" and not division.practice: # E18-C41: Pressure Gauge's needle
 					status.text += "\nPressure Gauge: A frame under %d banks 0 (a fifth of %d)." % [RivalRules.needle(active_rules(), division.target()), division.target()]
 				elif RivalRules.kind(rule) in ["hook_scale", "lane_width", "ring_scale", "no_item_income", "pin_value_scale", "no_mods", "single_roll", "first_pin_required", "mult_cap", "silence", "charm_freeze", "fading",
-						"pin_mass_scale", "crack_chance", "direct_only"]:
+						"pin_mass_scale", "crack_chance", "direct_only", "rack_shift", "regrow", "sticky_leave", "sleep_top_charm"]:
 					var said := RivalRules.summary(rule).split(" — ", true, 1)
 					status.text += "\n" + (said[0] + ": " + Sentence.cap(said[1]) if said.size() == 2 else said[0])
+				if RivalRules.kind(rule) == "sleep_top_charm" and match_asleep > 0: # E18-C49: which one
+					var sleeper := String(run.charms[match_asleep - 1].item_id)
+					status.text += "\n%s is asleep until the match ends." % _names.get(sleeper, sleeper)
 			if lane != null and lane.lane_condition.begins_with("lane_condition.") and lane.lane_condition != "lane_condition.house_oil":
 				status.text += "\nLane: %s" % _lane_text(lane.lane_condition)
 			if not _league_note.is_empty():
@@ -3527,7 +3634,7 @@ func _describe(report: Dictionary) -> String:
 ## roll will meet it: its condition and the rules in force that change the roll.
 func open_lane() -> void:
 	if state not in ["aim", "frame_done"] or lane == null: return
-	lane_view.open(LaneView.spec(lane.lane_condition, lane_rules(), lane_name(), lane_notes(), ghost_path, lane.slag))
+	lane_view.open(LaneView.spec(lane.lane_condition, lane_rules(), lane_name(), lane_notes(), ghost_path, lane.slag, {"thorns": lane.thorns, "moss": moss}))
 
 ## The lane condition's name ("House Oil" for the standard lane).
 func lane_name() -> String:

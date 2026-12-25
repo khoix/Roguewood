@@ -53,6 +53,9 @@ func _simulate(tree: SceneTree, key: String, rack: Dictionary, launch: Dictionar
 	world.lane_condition = condition
 	world.ghost_path = rules.get("ghost_path", []) # E18-C34: the Ghost Line's previous line
 	world.slag = rules.get("slag", []) # E18-C41: the Slag Heap's lumps
+	world.thorns = rules.get("thorns", []) # E18-C49: Nature's lanes
+	world.wind = float(rules.get("wind", 0.0))
+	world.moss = rules.get("moss", [])
 	world.setup(rack, null, item_physics)
 	for i in idle_ticks:
 		await tree.physics_frame
@@ -134,6 +137,7 @@ func run(tree: SceneTree, report_path: String) -> Array[String]:
 	await _foundry_mass(tree, fixtures)
 	await _braced(tree, fixtures)
 	await _nature(tree, fixtures)
+	await _nature_lanes(tree, fixtures)
 	await _cards(tree, fixtures)
 	await _puzzles(tree)
 	await _whole_ball(tree)
@@ -741,6 +745,102 @@ func _nature(tree: SceneTree, fixtures: Array) -> void:
 	_check(same.call("vine.far", "vine.far#1"), "a pull repeats exactly")
 	_check(same.call("vine.gone", "vine.none") and fell.call("vine.missed") == [], "a tie to a pin that is not there does nothing, nor one whose pins both stand")
 	print("PHYSICS nature rack=%s some=%s spark=%s" % [str(fell.call("honey.rack")), str(fell.call("honey.some")), str(fell.call("honey.spark"))])
+
+## E18-C49: Nature's lanes. A thorn clump on the ball's line slows it, takes its spin and
+## knocks it aside, a heavier ball less, once and never to a crawl; every match's clumps
+## stop straight strikes and leave a wide hook's way clear. The wind moves a straight ball
+## as far as it blows, whatever its mass, and never a curve. Moss drags a ball on an
+## earlier line and slides it off, and lets one on fresh boards be. These runs stay out of
+## the digest.
+func _nature_lanes(tree: SceneTree, fixtures: Array) -> void:
+	var by := {}
+	for fixture in fixtures:
+		by[fixture.id] = fixture
+	var full: Dictionary = rack_of(by.pocket.rack)
+	var line := launch_of({"start_x": 0.11, "angle_deg": 0.0, "power": 0.5}, "line")
+	var slow := launch_of({"start_x": 0.11, "angle_deg": 0.0, "power": 0.0}, "slow")
+	var curve := launch_of({"start_x": 0.6, "angle_deg": 0.0, "power": 0.5, "spin": -0.55}, "curve")
+	var x := 0.11 * Lane.LANE_HALF_WIDTH
+	var one := [{"x": x - 0.02, "f": 9.0, "r": 0.07}]
+	var aside := [{"x": x - 0.1, "f": 9.0, "r": 0.07}]
+	var row: Array = range(8).map(func(i): return {"x": x + (0.3 if i % 2 == 0 else -0.3), "f": 8.0 + i * 0.6, "r": 0.5}) # wide, and knocking it left and right in turn
+	var strip: Array = range(Lane.moss_samples()).map(func(_i): return x - 0.01)
+	var apart: Array = range(Lane.moss_samples()).map(func(_i): return x - 0.1)
+	var jobs: Array = [
+		["wild.line", full, line, 0], ["wild.curve", full, curve, 0], ["wild.heavy", full, line, 0, {"mass_scale": 1.35}],
+		["wild.thorn", full, line, 0, {"thorns": one}, Lane.THORNS],
+		["wild.thorn#1", full, line, 0, {"thorns": one}, Lane.THORNS],
+		["wild.thorn_heavy", full, line, 0, {"thorns": one, "mass_scale": 1.35}, Lane.THORNS],
+		["wild.thorn_aside", full, line, 0, {"thorns": aside}, Lane.THORNS],
+		["wild.thorn_row", full, slow, 0, {"thorns": row}, Lane.THORNS],
+		["wild.thorn_held", full, line, 0, {"thorns": row, "oil_hold": true}, Lane.THORNS],
+		["wild.thorn_waved", full, line, 0, {"thorns": row, "thorn_hold": true}, Lane.THORNS],
+		["wild.thorn_elsewhere", full, line, 0, {"thorns": row}],
+		["wild.right", full, line, 0, {"wind": Lane.WIND_MAX}, Lane.WIND],
+		["wild.right#1", full, line, 0, {"wind": Lane.WIND_MAX}, Lane.WIND],
+		["wild.left", full, line, 0, {"wind": -Lane.WIND_MAX}, Lane.WIND],
+		["wild.gentle", full, line, 0, {"wind": Lane.WIND_MIN}, Lane.WIND],
+		["wild.right_heavy", full, line, 0, {"wind": Lane.WIND_MAX, "mass_scale": 1.35}, Lane.WIND],
+		["wild.right_curve", full, curve, 0, {"wind": Lane.WIND_MAX}, Lane.WIND],
+		["wild.right_held", full, line, 0, {"wind": Lane.WIND_MAX, "oil_hold": true}, Lane.WIND],
+		["wild.right_elsewhere", full, line, 0, {"wind": Lane.WIND_MAX}],
+		["wild.fresh", full, line, 0, {}, Lane.MOSS],
+		["wild.moss", full, line, 0, {"moss": [strip]}, Lane.MOSS],
+		["wild.moss#1", full, line, 0, {"moss": [strip]}, Lane.MOSS],
+		["wild.moss_apart", full, line, 0, {"moss": [apart]}, Lane.MOSS],
+		["wild.moss_held", full, line, 0, {"moss": [strip], "oil_hold": true}, Lane.MOSS],
+		["wild.moss_waved", full, line, 0, {"moss": [strip], "moss_hold": true}, Lane.MOSS],
+		["wild.moss_elsewhere", full, line, 0, {"moss": [strip]}]]
+	# Straight throws at the pocket from across the lane, and hooks from the right edge, on
+	# House Oil and on three matches' thorns.
+	var kinds := {"straight": [], "hook": []}
+	for from in [-0.6, -0.2, 0.1, 0.4]:
+		for to in [0.02, 0.06]:
+			kinds.straight.append(launch_of({"start_x": from, "angle_deg": rad_to_deg(atan((to - from * Lane.LANE_HALF_WIDTH) / (Lane.TARGET_PLANE_F - Lane.BALL_START_F))), "power": 0.85}, "straight"))
+	for throw in [[0.607, 0.0, 0.7, -0.75], [0.759, -0.5, 0.7, -0.5], [0.759, 0.0, 0.7, -1.0], [0.607, 0.2, 0.6, -1.0]]:
+		kinds.hook.append(launch_of({"start_x": throw[0], "angle_deg": throw[1], "power": throw[2], "spin": throw[3]}, "hook"))
+	for kind in kinds:
+		for i in kinds[kind].size():
+			jobs.append(["wild.%s.oil.%d" % [kind, i], full, kinds[kind][i], 0])
+			for seed in [1, 2, 3]:
+				jobs.append(["wild.%s.thorns.%d.%d" % [kind, i, seed], full, kinds[kind][i], 0, {"thorns": Lane.thorn_clumps(seed)}, Lane.THORNS])
+	await _run_jobs(tree, jobs)
+	var offset := func(key: String) -> float: return float(results.get(key, {}).get("knockdown_log", {}).get("target_offset", NAN)) * Lane.LANE_HALF_WIDTH
+	var same := func(a: String, b: String) -> bool: return not results.get(a, {}).is_empty() and results.get(a, {}).get("final_state") == results.get(b, {}).get("final_state")
+	var met := func(key: String) -> int: return int(results.get(key, {}).get("first_contact_tick", 0))
+	var knocked: float = offset.call("wild.thorn") - offset.call("wild.line")
+	var heavy: float = offset.call("wild.thorn_heavy") - offset.call("wild.heavy")
+	_check(knocked > 0.05 and results.get("wild.thorn", {}).get("thorn_hits", []) == [0] and met.call("wild.thorn") > met.call("wild.line") * 1.2, "Thorns: a clump on the line slows the ball and knocks it aside, away from it (%.3f m, first pin at %d against %d)" % [knocked, met.call("wild.thorn"), met.call("wild.line")])
+	_check(heavy > 0.0 and heavy < knocked * 0.9, "Thorns: a heavier ball is knocked less (%.3f m against %.3f)" % [heavy, knocked])
+	_check(same.call("wild.thorn", "wild.thorn#1"), "Thorns rolls repeat exactly")
+	_check(same.call("wild.thorn_aside", "wild.line") and results.get("wild.thorn_aside", {}).get("thorn_hits", [-1]).is_empty(), "Thorns: a clump off the ball's line does nothing")
+	_check(met.call("wild.thorn_row") > 0 and results.get("wild.thorn_row", {}).get("thorn_hits", []).size() == 8 and int(results.get("wild.thorn_row", {}).get("knockdown_log", {}).get("ticks", 9999)) < 1400,
+		"Thorns: the slowest ball through clump after clump still reaches the pins in good time (%s, %d ticks)" % [str(results.get("wild.thorn_row", {}).get("thorn_hits")), int(results.get("wild.thorn_row", {}).get("knockdown_log", {}).get("ticks", 0))])
+	_check(same.call("wild.thorn_held", "wild.line") and same.call("wild.thorn_waved", "wild.line") and same.call("wild.thorn_elsewhere", "wild.line"), "an oil-holding ball, one the thorns leave alone, and every other lane meet none")
+	var blown := {}
+	for key in ["right", "left", "gentle", "right_heavy"]:
+		blown[key] = offset.call("wild." + key) - offset.call("wild.heavy" if key == "right_heavy" else "wild.line")
+	_check(blown.right > 0.15 and absf(blown.right + blown.left) < 0.02 and blown.gentle > 0.03 and blown.gentle < blown.right * 0.4, "Wind: a straight ball is blown the way the wind goes, as far as it is strong (%s)" % str(blown))
+	_check(absf(blown.right_heavy - blown.right) < 0.01, "Wind: whatever the ball's mass (%s)" % str(blown))
+	_check(same.call("wild.right", "wild.right#1") and is_equal_approx(float(results.get("wild.right", {}).get("wind", 0.0)), Lane.WIND_MAX), "Wind rolls repeat exactly, and the report keeps the wind")
+	_check(same.call("wild.right_curve", "wild.curve") and same.call("wild.right_held", "wild.line") and same.call("wild.right_elsewhere", "wild.line"), "Wind: a curve, an oil-holding ball and every other lane feel none")
+	var slid: float = offset.call("wild.moss") - offset.call("wild.fresh")
+	_check(slid > 0.03 and met.call("wild.moss") > met.call("wild.fresh") * 1.05 and float(results.get("wild.moss", {}).get("moss_run", 0.0)) > 1.0, "Moss: on an earlier line the ball drags and slides off it (%.3f m, first pin at %d against %d)" % [slid, met.call("wild.moss"), met.call("wild.fresh")])
+	_check(same.call("wild.moss", "wild.moss#1"), "Moss rolls repeat exactly")
+	var left_line: Array = results.get("wild.fresh", {}).get("moss_path", [])
+	_check(same.call("wild.fresh", "wild.line") and left_line.size() == Lane.moss_samples() and left_line.all(func(v): return absf(float(v) - x) < 0.01), "Moss: the match's first roll runs as on House Oil and leaves its line")
+	_check(["moss_apart", "moss_held", "moss_waved", "moss_elsewhere"].all(func(k): return same.call("wild." + k, "wild.line")), "Moss: beside the strips, for an oil-holding ball, for one the moss leaves alone and on every other lane there is none")
+	_check(results.get("wild.moss_held", {}).get("moss_path", []).size() == Lane.moss_samples() and not results.get("wild.moss_elsewhere", {}).has("moss_path"), "every ball leaves its line on the Moss, and only there")
+	var tally := {}
+	for key in results.keys():
+		if String(key).begins_with("wild.straight.") or String(key).begins_with("wild.hook."):
+			var kind := ".".join(String(key).split(".").slice(1, 3))
+			var row_of: Array = tally.get(kind, [0, 0])
+			tally[kind] = [row_of[0] + int(results[key].roll_result.fallen_positions.size() == 10), row_of[1] + 1]
+	var rate := func(kind: String) -> float: return float(tally.get(kind, [0, 1])[0]) / float(tally.get(kind, [0, 1])[1])
+	_check(rate.call("straight.oil") >= 0.5 and rate.call("straight.thorns") <= 0.1, "Thorns stop straight strikes (%s)" % str(tally))
+	_check(rate.call("hook.oil") >= 0.5 and rate.call("hook.thorns") >= rate.call("hook.oil") * 0.7, "and leave a hook its strikes (%s)" % str(tally))
+	print("PHYSICS nature lanes thorn=%.3f heavy=%.3f · wind=%s · moss slid=%.3f run=%s · strikes %s" % [knocked, heavy, str(blown), slid, str(results.get("wild.moss", {}).get("moss_run")), str(tally)])
 
 ## W20-6 (E18-C43): mass in play. The Counterweight's mass follows the rack (light on
 ## Wood, heavier for each heavy pin; Heavy Set makes every pin heavy); a slower roll meets

@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "id": "league.nature_c49",
+  "name": "Nature League (E18-C49 fixture)",
+  "batch": "E18-C49",
+  "note": "Test fixture for J03C49 only (--content=nature_c49): Wren (Migration) on the Wind, Queenie (Honeytrap) on the Moss, then Briar, the Nature champion (Overgrowth and Hibernation) on the Moss, with a feature on the Thorns, one on the Wind and one on House Oil. The rack is three Ruby, three Prism and four Wood pins, so a pin that moves is seen to. Openers and features are won in a frame; bosses take two or three. The rivals are nature.json's, without Career rewards. Not a League players see; the real Nature League goes live with W21-15.",
+  "kit": {
+    "id": "kit.house",
+    "name": "House Kit",
+    "pins": [
+      "pin.ruby",
+      "pin.ruby",
+      "pin.ruby",
+      "pin.prism",
+      "pin.prism",
+      "pin.prism",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood",
+      "pin.wood"
+    ],
+    "deck": [
+      "ball.hook",
+      "ball.hook"
+    ],
+    "money": 6
+  },
+  "divisions": [
+    {
+      "schema_version": 1,
+      "division": 1,
+      "name": "Nature fixture · Division 1",
+      "frames_per_match": 3,
+      "matches": [
+        {
+          "id": "match.c49_d1_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 60
+        },
+        {
+          "id": "match.c49_d1_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 80,
+          "lane_condition": "lane_condition.thorns"
+        },
+        {
+          "id": "match.c49_d1_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 1800,
+          "rival": "rival.wren",
+          "lane_condition": "lane_condition.wind"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.wren",
+          "name": "Wren",
+          "initials": "WR",
+          "rule": "boss_rule.migration",
+          "intro": "Wren watches the birds and knows when they leave. Under Migration every pin moves one spot along after each frame, and spot 10 wraps around to spot 1: The rack you built for frame 1 is not the one you meet in frame 2. Bring pins that pay on any spot, and Charms that don't mind where they stand.",
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          },
+          "reactions": {
+            "entrance": "Hush. They're about to fly.",
+            "confident": "Your best pin just flew south.",
+            "impressed": "Oh! I'm writing that one down.",
+            "threatened": "You're scaring off the whole flock.",
+            "defeated": "First one I've seen in years. Yours.",
+            "victorious": "They always leave. So did your lead."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 2,
+      "name": "Nature fixture · Division 2",
+      "frames_per_match": 3,
+      "matches": [
+        {
+          "id": "match.c49_d2_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 1850
+        },
+        {
+          "id": "match.c49_d2_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 1900,
+          "lane_condition": "lane_condition.wind"
+        },
+        {
+          "id": "match.c49_d2_boss",
+          "kind": "boss",
+          "name": "Boss",
+          "target": 2400,
+          "rival": "rival.queenie",
+          "lane_condition": "lane_condition.moss"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.queenie",
+          "name": "Queenie",
+          "initials": "QN",
+          "rule": "boss_rule.honeytrap",
+          "intro": "Queenie keeps the hives behind the pin deck, and the bees do as they're told. Under Honeytrap every pin left standing after roll 1 is coated in honey: Only a square hit frees it, and the trap pays no honey bonus of its own. Strike and the bees stay home. Otherwise aim for the middle of the pin.",
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          },
+          "reactions": {
+            "entrance": "Do come in, dear. Mind the bees.",
+            "confident": "Stuck fast. Sweet, isn't it?",
+            "impressed": "Oh, lovely. They never left the hive.",
+            "threatened": "You're making my girls nervous.",
+            "defeated": "Take a jar with you. You've earned it.",
+            "victorious": "Sticky end, I'm afraid, dear."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "division": 3,
+      "name": "Nature fixture · Division 3",
+      "frames_per_match": 3,
+      "matches": [
+        {
+          "id": "match.c49_d3_opener",
+          "kind": "opener",
+          "name": "Opener",
+          "target": 2450
+        },
+        {
+          "id": "match.c49_d3_feature",
+          "kind": "feature",
+          "name": "Feature",
+          "target": 2500
+        },
+        {
+          "id": "match.c49_d3_boss",
+          "kind": "boss",
+          "name": "Championship",
+          "target": 3400,
+          "rival": "rival.briar_champion",
+          "lane_condition": "lane_condition.moss"
+        }
+      ],
+      "rivals": [
+        {
+          "id": "rival.briar_champion",
+          "name": "Briar, Nature Champion",
+          "initials": "BI",
+          "rule": "boss_rule.overgrowth",
+          "extra_rules": [
+            "boss_rule.hibernation"
+          ],
+          "of": "rival.briar",
+          "intro": "Briar holds the Nature title under the great oak, with the moss thick on the boards and Burl's winter on the way. Under Overgrowth a pin that fell on roll 1 grows back before roll 2, unless you strike. Under Hibernation the Charm that added the most in frame 1 sleeps through frame 2. Keep changing your line, and spread your scoring.",
+          "first_clear": {
+            "unlocks": [],
+            "text": "Fixture League: No Career reward."
+          },
+          "reactions": {
+            "entrance": "Title night. The oak is watching.",
+            "confident": "It grew back. Your Charm didn't wake.",
+            "impressed": "Even the oak shook at that.",
+            "threatened": "The roots are coming loose.",
+            "defeated": "The crown's yours. Wear it wild.",
+            "victorious": "The wood keeps its own."
+          }
+        }
+      ]
+    }
+  ]
+}

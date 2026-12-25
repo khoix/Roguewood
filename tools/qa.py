@@ -224,7 +224,7 @@ JOURNEYS["J03C27"] = ("res://tests/salvage_c27_journey.gd", "ROGUEWOOD_J03C27_OK
 CONTENT["J03C27"] = "salvage_c20"
 JOURNEYS["JUI53"] = ("res://tests/pins_view_journey.gd", "ROGUEWOOD_UI53_OK", "artifacts/ui-53", ("ui53_pins", "ui53_pull", "ui53_pins_landscape"), 600, ["--fixed-fps", "60"])
 CONTENT["JUI53"] = "house"
-JOURNEYS["JUI61"] = ("res://tests/lane_view_journey.gd", "ROGUEWOOD_UI61_OK", "artifacts/ui-61", ("ui61_hand", "ui61_house", "ui61_warped", "ui61_two_tone_narrow", "ui61_grit", "ui61_inlay", "ui61_crowned", "ui61_mirror", "ui61_ghost", "ui61_mill", "ui61_slag", "ui61_landscape", "ui61_mill_landscape", "ui61_slag_landscape"), 600, ["--fixed-fps", "60"])
+JOURNEYS["JUI61"] = ("res://tests/lane_view_journey.gd", "ROGUEWOOD_UI61_OK", "artifacts/ui-61", ("ui61_hand", "ui61_house", "ui61_warped", "ui61_two_tone_narrow", "ui61_grit", "ui61_inlay", "ui61_crowned", "ui61_mirror", "ui61_ghost", "ui61_mill", "ui61_slag", "ui61_thorns", "ui61_wind", "ui61_moss", "ui61_landscape", "ui61_mill_landscape", "ui61_slag_landscape", "ui61_thorns_landscape", "ui61_wind_landscape", "ui61_moss_landscape", "ui61_thorns_turned", "ui61_wind_turned", "ui61_moss_turned"), 600, ["--fixed-fps", "60"])
 CONTENT["JUI61"] = "house"
 # UI-94: the Inventory's Charm tiles, names only and fitted, in three window sizes.
 JOURNEYS["JUI94"] = ("res://tests/charm_tiles_journey.gd", "ROGUEWOOD_UI94_OK", "artifacts/ui-94", ("ui94_450x800", "ui94_390x844", "ui94_844x390"), 900, ["--fixed-fps", "60"])
@@ -270,6 +270,9 @@ CONTENT["J03C47"] = "foundry_c47"
 # E18-C48 (W21-2): Nature's primitives on fixture items in the real game.
 JOURNEYS["J03C48"] = ("res://tests/nature_c48_journey.gd", "ROGUEWOOD_J03C48_OK", "artifacts/e18-c48", ("c48_honey", "c48_honey_log", "c48_honey_log_landscape", "c48_vine_log", "c48_beeswax"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C48"] = "foundry_c41"
+# E18-C49 (W21-8): Nature's rules and lanes on their own fixture League.
+JOURNEYS["J03C49"] = ("res://tests/nature_c49_journey.gd", "ROGUEWOOD_J03C49_OK", "artifacts/e18-c49", ("c49_thorns", "c49_wind", "c49_wind_landscape", "c49_wind_locked", "c49_migration", "c49_honeytrap", "c49_overgrowth", "c49_hibernation"), 900, ["--fixed-fps", "60"])
+CONTENT["J03C49"] = "nature_c49"
 JOURNEYS["J03C30"] = ("res://tests/royal_c30_journey.gd", "ROGUEWOOD_J03C30_OK", "artifacts/e18-c30", ("c30_lord_tally", "c30_herald", "c30_champion"), 900, ["--fixed-fps", "60"])
 CONTENT["J03C30"] = "royal_c29"
 JOURNEYS["J03C31"] = ("res://tests/royal_c31_journey.gd", "ROGUEWOOD_J03C31_OK", "artifacts/e18-c31", ("c31_lord_tally", "c31_herald", "c31_champion"), 900, ["--fixed-fps", "60"])

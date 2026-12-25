@@ -61,6 +61,11 @@ static func build(parts: Dictionary, content: Dictionary, content_set: String = 
 	# E18-C34: the Ghost Line's previous line this match. Optional, like match_mended.
 	if not parts.lab.get("ghost_path", []).is_empty():
 		lab["ghost_path"] = parts.lab.ghost_path.duplicate()
+	# E18-C49: the Moss's lines this match and the Charm asleep. Optional, like ghost_path.
+	if not parts.lab.get("moss", []).is_empty():
+		lab["moss"] = parts.lab.moss.duplicate(true)
+	if int(parts.lab.get("match_asleep", 0)) > 0:
+		lab["match_asleep"] = int(parts.lab.match_asleep)
 	var out := {"attempt": int(parts.attempt), "seed": int(parts.seed), "phase": parts.phase, "content": content.duplicate(),
 		"content_set": content_set, "lab": lab, "run": parts.run.to_dict(), "shop": parts.shop.to_dict(),
 		"division": league_dict(parts.division.to_dict()), "equipment": parts.equipment.to_dict()}
@@ -180,10 +185,14 @@ static func normalized_lab(lab: Dictionary) -> Dictionary:
 		leave.honey = honey
 	if leave.has("regrown"):
 		leave.regrown = leave.regrown.map(func(p): return int(p))
+	if leave.has("drawn"): # E18-C49: those Overgrowth grew
+		leave.drawn = leave.drawn.map(func(p): return int(p))
 	out["frame_leave"] = leave
 	out["match_mended"] = bool(out.get("match_mended", false))
 	out["match_quenched"] = bool(out.get("match_quenched", false))
 	out["ghost_path"] = out.get("ghost_path", []).map(func(x): return float(x))
+	out["moss"] = out.get("moss", []).map(func(path): return path.map(func(x): return float(x)))
+	out["match_asleep"] = int(out.get("match_asleep", 0))
 	for report in out.frame_reports:
 		_int_launch(report.launch)
 		report.roll_result.roll_index = int(report.roll_result.roll_index)

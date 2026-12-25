@@ -44,7 +44,20 @@ static func run() -> Array[String]:
 	_expect(slag.zones.size() == 1 and slag.zones[0].kind == "slag" and slag.zones[0].from == Lane.SLAG_START_F and slag.zones[0].to == Lane.SLAG_END_F
 		and slag.zones[0].lumps == lumps and String(slag.zones[0].label).contains("20–40 ft"),
 		"the Slag Heap (E18-C41): 20 to 40 ft with this match's lumps", failures)
-	for zone in mill.zones + slag.zones:
+	var clumps := Lane.thorn_clumps(49)
+	var thorns := LaneView.spec(Lane.THORNS, {}, "", "", [], [], {"thorns": clumps})
+	_expect(thorns.zones.size() == 1 and thorns.zones[0].kind == "thorns" and thorns.zones[0].from == Lane.THORN_START_F and thorns.zones[0].to == Lane.THORN_END_F
+		and thorns.zones[0].clumps == clumps and String(thorns.zones[0].label).contains("8–45 ft") and thorns.oil_right == Lane.OIL_END_F,
+		"the Thorns (E18-C49): 8 to 45 ft with this match's clumps", failures)
+	var wind := LaneView.spec(Lane.WIND, {}, "", "")
+	_expect(wind.zones.size() == 1 and wind.zones[0].kind == "wind" and wind.zones[0].from == 0.0 and wind.zones[0].to == Lane.HEAD_PIN_F, "the Wind (E18-C49): the whole way to the head pin", failures)
+	var strips := [range(Lane.moss_samples()).map(func(_i): return 0.1)]
+	var moss := LaneView.spec(Lane.MOSS, {}, "", "", [], [], {"moss": strips})
+	var bare := LaneView.spec(Lane.MOSS, {}, "", "")
+	_expect(moss.zones.size() == 1 and moss.zones[0].kind == "moss" and moss.zones[0].from == Lane.MOSS_START_F and moss.zones[0].to == Lane.MOSS_END_F and moss.zones[0].strips == strips
+		and String(moss.zones[0].label).contains("10–45 ft") and String(bare.zones[0].label).contains("None grown yet"),
+		"the Moss (E18-C49): 10 to 45 ft with the match's strips, or none yet", failures)
+	for zone in mill.zones + slag.zones + thorns.zones + wind.zones + moss.zones + bare.zones:
 		for line in String(zone.label).split("\n"):
 			_expect(line.left(1) == line.left(1).to_upper(), "every line of %s's label starts with a capital: %s" % [zone.kind, line], failures)
 	var narrow := LaneView.spec("lane.house", RivalRules.lane_rules(["boss_rule.narrow_lane"]), "", "")

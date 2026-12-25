@@ -43,6 +43,12 @@ extends RefCounted
 ## the frame calculation (frame_context(): `direct_only`, a line of its own). Pressure
 ## Gauge decides what the match banks: a frame under a fifth of the boss target banks 0
 ## (bank(); never in Practice, which has no target).
+## E18-C49 (W21-8) adds the Nature rules. Migration moves every pin one spot along after
+## each frame (shifts(): RunInventory.shift_rack, undone when the match ends). Overgrowth
+## and Honeytrap work between a frame's two rolls (between_rolls(), read by Regrowth): one
+## fallen pin grows back, and every pin left standing turns sticky and pays nothing for
+## it. Hibernation puts the Charm that was worth the most points in the match's first frame
+## to sleep until the match ends (sleeps(), top_charm()).
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
 const CLEAN_SWEEP := "boss_rule.lab_clean_sweep"
@@ -53,12 +59,14 @@ const KINDS := {"boss_rule.lab_clean_sweep": "clean_sweep", "boss_rule.clean_swe
 	"boss_rule.frugal_house": "no_item_income", "boss_rule.dull_pins": "pin_value_scale", "boss_rule.rust": "no_mods",
 	"boss_rule.one_and_done": "single_roll", "boss_rule.court_order": "first_pin_required", "boss_rule.mult_cap": "mult_cap",
 	"boss_rule.silence": "silence", "boss_rule.charm_freeze": "charm_freeze", "boss_rule.fading": "fading",
-	"boss_rule.heavy_set": "pin_mass_scale", "boss_rule.brittle_rack": "crack_chance", "boss_rule.blast_doors": "direct_only", "boss_rule.pressure_gauge": "min_bank"}
+	"boss_rule.heavy_set": "pin_mass_scale", "boss_rule.brittle_rack": "crack_chance", "boss_rule.blast_doors": "direct_only", "boss_rule.pressure_gauge": "min_bank",
+	"boss_rule.migration": "rack_shift", "boss_rule.overgrowth": "regrow", "boss_rule.honeytrap": "sticky_leave", "boss_rule.hibernation": "sleep_top_charm"}
 const KNOWN := ["boss_rule.lab_clean_sweep", "boss_rule.clean_sweep", "boss_rule.dead_straight", "boss_rule.house_rules", "boss_rule.house_pins",
 	"boss_rule.oil_slick", "boss_rule.narrow_lane", "boss_rule.strobe", "boss_rule.frugal_house", "boss_rule.dull_pins", "boss_rule.rust",
 	"boss_rule.one_and_done", "boss_rule.court_order", "boss_rule.mult_cap",
 	"boss_rule.silence", "boss_rule.charm_freeze", "boss_rule.fading",
-	"boss_rule.heavy_set", "boss_rule.brittle_rack", "boss_rule.blast_doors", "boss_rule.pressure_gauge"]
+	"boss_rule.heavy_set", "boss_rule.brittle_rack", "boss_rule.blast_doors", "boss_rule.pressure_gauge",
+	"boss_rule.migration", "boss_rule.overgrowth", "boss_rule.honeytrap", "boss_rule.hibernation"]
 const MULT_CAP := 25 # owner, 2026-12-08: 20 at first, 30 with E22-L04's interim House-strength Royal Kit, 25 with KIT-2's Royal Kit
 const PIN_VALUE_SCALE := 0.75
 const HOOK_SCALE := 0.5
@@ -214,6 +222,59 @@ static func needle(rule_ids: Array, target: int) -> int:
 static func frozen(rule_ids: Array) -> bool:
 	return _has(rule_ids, "charm_freeze")
 
+## True when Migration is in force: every pin moves one spot along after the frame.
+static func shifts(rule_ids: Array) -> bool:
+	return _has(rule_ids, "rack_shift")
+
+## What the rules in force add between a frame's two rolls (Regrowth's `more`): Overgrowth
+## grows one fallen pin back, Honeytrap's honey sticks and pays nothing.
+static func between_rolls(rule_ids: Array) -> Dictionary:
+	var out := {}
+	if _has(rule_ids, "regrow"):
+		out["regrow"] = 1
+	if _has(rule_ids, "sticky_leave"):
+		out["honey"] = [0]
+	return out
+
+## The honey in force this roll: Honeytrap's own (it pays nothing) goes with the rule, so a
+## Rule Waiver frees the pins it held; an item's honey stays.
+static func honey(rule_ids: Array, held: Dictionary) -> Dictionary:
+	if _has(rule_ids, "sticky_leave"):
+		return held
+	var out := {}
+	for spot in held:
+		if int(held[spot]) > 0:
+			out[spot] = held[spot]
+	return out
+
+## True when Hibernation is in force: the match's first frame puts its best Charm to sleep.
+static func sleeps(rule_ids: Array) -> bool:
+	return _has(rule_ids, "sleep_top_charm")
+
+## The Charm a resolved frame was worth the most points with: each Charm's share is what
+## the frame's score loses without it (the frame resolved again with that Charm asleep), so
+## Value, Mult, retriggers and a floor all count as they paid. {slot (1-based, the frame's),
+## points}; the leftmost on a tie, {} when no Charm added any.
+static func top_charm(frame: Dictionary, score: int) -> Dictionary:
+	var best := {}
+	for i in frame.charms.size():
+		var without := frame.duplicate(true)
+		without.charms[i]["asleep"] = true
+		var points := score - int(Rules.resolve(without).get("score", score))
+		if points > int(best.get("points", 0)):
+			best = {"slot": i + 1, "points": points}
+	return best
+
+## What the rules did between a frame's two rolls, for the score log.
+static func leave_notes(rule_ids: Array, leave: Dictionary) -> Array:
+	var notes: Array = []
+	for spot in leave.get("drawn", []) if _has(rule_ids, "regrow") else []:
+		notes.append("Overgrowth: Pin %d grew back before the second roll" % int(spot))
+	if _has(rule_ids, "sticky_leave") and not leave.get("honey", {}).is_empty():
+		var n: int = leave.honey.size()
+		notes.append("Honeytrap: %d standing pin%s turned sticky after the first roll" % [n, "" if n == 1 else "s"])
+	return notes
+
 ## What the run is paid for a resolved frame: Frugal House takes every payout out of
 ## the result's future effects ({result, kept}: kept is the amount the house kept).
 ## The result itself is unchanged, so its calculation stays readable.
@@ -306,6 +367,14 @@ static func summary(rule_id: String) -> String:
 			return "Blast Doors — Only pins the ball itself knocks down add Value. Pins toppled by other pins add none."
 		"min_bank":
 			return "Pressure Gauge — A frame that banks under a fifth of the target counts 0."
+		"rack_shift":
+			return "Migration — After each frame every pin moves one spot along, and spot 10 wraps around to spot 1."
+		"regrow":
+			return "Overgrowth — One pin the first roll knocked down grows back before the second, unless you strike."
+		"sticky_leave":
+			return "Honeytrap — Pins left after the first roll are sticky: Only a square hit frees them."
+		"sleep_top_charm":
+			return "Hibernation — The Charm worth the most points in frame 1 sleeps until the match ends."
 	return rule_id
 
 ## All rules of a rival (a League champion can carry more than one), as one line.

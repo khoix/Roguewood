@@ -451,6 +451,16 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **FrameRules:** condition and per `honeyed` and `regrown`; `standing_after(rolls)` is what stands at the frame's end. **Use it, never "ten less the pins that fell".** Events: phase `linked` with `kind` `vined` or `regrown` (a Rivet's has no `kind`); `regrown: true` on a second fall's own.
 - **Tactics:** the frame action {`kind`: `tangle`, `item_id`, `roll`, `spots`: [a, b]} and `Tactics.vines(actions, reports)`, the ties still holding.
 
+**E18-C49 (NATURE-4, W21-8, Nature's rivals and lanes; live with W21-15):**
+- **Rule kinds** (`RivalRules.KINDS`): `rack_shift` (Migration), `regrow` (Overgrowth), `sticky_leave` (Honeytrap), `sleep_top_charm` (Hibernation). `between_rolls(rules)` is what they add to `Regrowth.between`, whose result gains `drawn` (the spots a rule grew back). `honey(rules, held)` is the honey in force: a waived Honeytrap's is dropped.
+- **`RunInventory.shift_rack()`** moves every rack pin one spot along; `restore_rack()` puts the player's order back at the match's end. `shifted` (0..9) is saved, optional and additive. **Between them the rack is not the player's own order.**
+- **Frame:** a Charm's `asleep` (optional boolean, v2): it does nothing but holds its slot and can be copied. The loadout carries it as `charm_asleep`; `ThrowLab.frame_loadout()` is the loadout as the frame plays it, `working_charms()` those that act on the lane.
+- **LaneSpec:** `thorn_clumps(seed)` ([{`x`, `f`, `r`}]), `wind_at(seed, seconds)` (m/s², + to the bowler's right), `wind_strength` (0..1), `moss_offset(strips, f, x)`. All deterministic.
+- **LaneWorld inputs**, set before the launch: `thorns`, `wind`, `moss` (earlier rolls' `moss_path`). Lane rules `thorn_hold` and `moss_hold` leave a ball alone; `oil_hold` covers all three lanes. **Report**, each on its own lane only: `thorn_hits`, `wind`, `moss_path` (a sample a foot from 10 to 45 ft), `moss_run` (m).
+- **Save:** lab `moss` and `match_asleep`, and `pending.wind` beside the launch, all optional and additive.
+- **`LaneView.spec`** takes a last argument `nature` {`thorns`, `moss`}. `MatchPanels.vane_at(layout, columns)` places the wind gauge.
+- **Content set `nature_c49`:** a fixture League of three short Divisions.
+
 **E22-L03 (the Salvage League live):**
 - **Content set `salvage`:** content/leagues/salvage.json on the production catalogue and registry (`league.salvage`, open from the start, third on the board).
 - **`ContentSet.PENDING` is empty.** A later League lists its items there until it is live. Once unlocked, a League's items join every League's shop (owner, 2026-11-30).

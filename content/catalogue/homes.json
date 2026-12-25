@@ -275,6 +275,13 @@
     "charm.powder_room": "foundry",
     "charm.redline": "foundry",
     "charm.pressure_cooker": "foundry",
-    "charm.overtime_shift": "foundry"
+    "charm.overtime_shift": "foundry",
+    "boss_rule.migration": "nature",
+    "boss_rule.overgrowth": "nature",
+    "boss_rule.honeytrap": "nature",
+    "boss_rule.hibernation": "nature",
+    "lane_condition.thorns": "nature",
+    "lane_condition.wind": "nature",
+    "lane_condition.moss": "nature"
   }
 }
