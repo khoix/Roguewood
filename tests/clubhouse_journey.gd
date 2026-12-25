@@ -263,10 +263,46 @@ func _perf1_graphics() -> void:
 	await _tap(gfx.find_child("GraphicsClearLog", true, false))
 	await _tap(gfx.log_toggle)
 	_check(not gfx.settings.perf_log and not gfx.readout.visible and gfx.log_entries.is_empty(), "PERF-1: Clear empties the log; it turns off")
+	await _crash_record(gfx)
 	await _action("ui_cancel")
 	_check(not gfx.is_open() and scene.club_menu.visible and scene.club_settings_list.get_node("ClubGraphics").has_focus(), "PERF-1: Escape on Graphics goes back to Game Settings")
 	await _tap(scene.club_settings_list.get_node("GameSettingsBack"))
 	await _tap(scene.club_menu_list.get_node("CloseClubMenu"))
+
+## CRASH-1 (W21-1): the crash record, on with the log off, on the Graphics page.
+func _crash_record(gfx: Node) -> void:
+	var record: Node = gfx.crash
+	_check(record._game.where == "Clubhouse · Lanes" and record.entries.is_empty() and gfx.crash_list.count.text == "No Crashes" and gfx.crash_list.clear_button.disabled,
+		"CRASH-1: with the log off the record knows the place, and has no crash (%s)" % record._game.where)
+	var note = JSON.parse_string(FileAccess.get_file_as_string(record.save_dir.path_join("crash_session.json")))
+	_check(note is Dictionary and note.game.where == "Clubhouse · Lanes", "CRASH-1: this session's note is on the device")
+	_check(record.worst_usec < 50000, "CRASH-1: a note costs %.2f ms, at worst %.2f ms" % [record.write_usec / 1000.0, record.worst_usec / 1000.0])
+	for sample in [["background", {"away": "2026-12-24 13:20:00"}, {"where": "Clubhouse · Binder", "vram": 96.4, "peak": 151.0, "tex": 80.0}],
+			["lost", {"lost": "2026-12-24 13:41:09"}, {"where": "House League · Division 5 · Match 3 · Frame 2 · Roll 1 · Rolling", "vram": 301.5, "peak": 318.2, "tex": 240.0, "long": {"ms": 640, "at": "2026-12-24 13:41:02", "where": "House League", "count": 4}}],
+			["stopped", {"stopped": "2026-12-24 13:55:30", "error": "RuntimeError: null function"}, {"where": "Endless Tour · Leg 4 · Royal League · Division 1 · Match 2 · Frame 1 · Roll 2 · Scoring", "vram": 201.0, "peak": 220.0, "tex": 150.0}],
+			["view", {}, {"where": "Seed Run · Neon League · Division 2 · Match 1 · Frame 3 · Roll 2 · Rolling", "vram": 231.0, "peak": 240.5, "tex": 180.0, "long": {"ms": 412, "at": "2026-12-24 14:03:20", "where": "Neon League", "count": 1}}]]:
+		var page: Dictionary = sample[1]
+		page.at = "2026-12-24 14:03:22"
+		record.keep({"id": "sample." + sample[0], "page": page, "game": sample[2]})
+	gfx.crash_list.refresh()
+	for i in 3: await process_frame
+	var slips: Array = gfx.crash_list.slips.get_children()
+	_check(gfx.crash_list.count.text == "3 Crashes" and slips.size() == 3 and gfx.crash_list.more.visible and _shown_text(slips[0]).contains("Seed Run · Neon League"),
+		"CRASH-1: the newest three are shown, the background one is not counted (%s, %d)" % [gfx.crash_list.count.text, slips.size()])
+	await _capture("crash_record")
+	var size := root.size
+	root.size = Vector2i(1280, 720)
+	for i in 4: await process_frame
+	await _capture("crash_record_wide")
+	root.size = size
+	for i in 4: await process_frame
+	await _tap(gfx.crash_list.copy_button)
+	_check(gfx.crash_list.copy_button.text == "Copied", "CRASH-1: Copy Record copies it")
+	await _tap(gfx.crash_list.clear_button)
+	_check(record.entries.is_empty() and gfx.crash_list.slips.get_child_count() == 0 and gfx.crash_list.count.text == "No Crashes", "CRASH-1: Clear empties the record")
+
+func _shown_text(node: Node) -> String:
+	return " ".join(node.find_children("*", "Label", true, false).map(func(l): return l.text))
 
 ## UI-39 (owner, 2026-11-21): How to Play's Practice: the House Ball and ten Wood
 ## pins, no shop, rules, cards or Charms; games of ten frames scored as normal, one

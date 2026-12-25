@@ -19,6 +19,8 @@ extends Node
 ## Low as it is at Normal. The log groups a run of long frames at one place into one
 ## line and notes each frame's CPU time and draw calls (CPU-bound or GPU-bound).
 const UiTheme = preload("res://src/presentation/house_ui_theme.gd")
+const CrashRecord = preload("res://src/platform/crash_record.gd")
+const CrashList = preload("res://src/presentation/crash_list.gd")
 const LEVELS := ["low", "normal", "high"]
 const DEFAULTS := {"resolution": "normal", "textures": "normal", "perf_log": false}
 const LOW_DENSITY := 2.0
@@ -42,6 +44,8 @@ var save_dir := "user://saves"
 var log_entries: Array = [] # {at, ms, where, vram}
 var long_frames := 0
 var swapped := 0 # textures drawn from a Low or High copy
+var crash: Node # CRASH-1: the record that is always on, whether or not the log is
+var crash_list: Control
 var page: CanvasLayer
 var readout: Label
 var resolution_choice: OptionButton
@@ -77,6 +81,10 @@ func _ready() -> void:
 		if arg.begins_with("--save-dir="): save_dir = arg.trim_prefix("--save-dir=")
 	_load()
 	get_tree().node_added.connect(_node_added)
+	crash = CrashRecord.new()
+	crash.save_dir = save_dir
+	crash.settings = settings
+	add_child(crash)
 	_apply_resolution()
 	_read_context_loss()
 	# PERF-3: marks at the start and end of every frame's _process calls, for each
@@ -509,8 +517,6 @@ func _process(delta: float) -> void:
 	if readout != null and Engine.get_process_frames() % 15 == 0:
 		readout.text = "%d fps · %d Long · %.0f MB" % [Engine.get_frames_per_second(), long_frames, _vram()]
 	if _log_dirty and Time.get_ticks_msec() / 1000.0 - _log_saved_at >= 2.0: _save_log()
-	if OS.has_feature("web") and Engine.get_process_frames() % 60 == 0:
-		JavaScriptBridge.eval("try{localStorage.setItem('rw.where', %s)}catch(e){}" % JSON.stringify(where()), true)
 
 static func _vram() -> float:
 	return Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0
@@ -573,14 +579,15 @@ func _save_log() -> void:
 	var file := FileAccess.open(_path("perf_log.json"), FileAccess.WRITE)
 	if file != null: file.store_string(JSON.stringify(log_entries))
 
-## The loader script notes a lost WebGL context (and where the game last was) before
-## it reloads; the log records it on the next start.
+## The loader script notes a lost WebGL context before it reloads; the log records it on
+## the next start, with the place the crash record kept (CRASH-1).
 func _read_context_loss() -> void:
 	if not OS.has_feature("web"): return
 	var lost = JavaScriptBridge.eval("(function(){try{var t=localStorage.getItem('rw.contextLost');localStorage.removeItem('rw.contextLost');return t||'';}catch(e){return '';}})()", true)
 	if typeof(lost) != TYPE_STRING or lost.is_empty(): return
-	var at = JavaScriptBridge.eval("(function(){try{return localStorage.getItem('rw.where')||'';}catch(e){return '';}})()", true)
-	log_entries.append({"at": lost, "ms": 0, "where": String(at) if at != null else "", "vram": 0.0, "added": 0, "what": "WebGL context lost. The page reloaded"})
+	var found: Array = crash.entries.filter(func(e): return e.page.get("lost", "") == lost)
+	var game: Dictionary = found.back().game if not found.is_empty() else {}
+	log_entries.append({"at": lost, "ms": 0, "where": String(game.get("where", "")), "vram": float(game.get("vram", 0.0)), "added": 0, "what": "WebGL context lost. The page reloaded"})
 	while log_entries.size() > LOG_SIZE: log_entries.pop_front()
 	_save_log()
 
@@ -679,6 +686,9 @@ func _build_page() -> void:
 		"low": "Low: Large art drawn from a smaller copy (512 px). Uses much less GPU memory.",
 		"normal": "Normal: The art as made.",
 		"high": "High: Large art smoothed when shown small (mipmaps). Uses more GPU memory."})
+	crash_list = CrashList.new()
+	crash_list.record = crash
+	box.add_child(crash_list)
 	log_toggle = CheckButton.new()
 	log_toggle.name = "GraphicsPerfLog"
 	log_toggle.text = "Performance Log"
@@ -776,6 +786,7 @@ func _refresh_page() -> void:
 		var choice: OptionButton = pair[0]
 		choice.select(LEVELS.find(level(pair[1])))
 		choice.get_meta("note").text = choice.get_meta("notes")[level(pair[1])]
+	crash_list.refresh()
 	log_toggle.set_pressed_no_signal(bool(settings.perf_log))
 	copy_button.text = "Copy Log"
 	var shown: Array = log_entries.slice(maxi(0, log_entries.size() - 12))
