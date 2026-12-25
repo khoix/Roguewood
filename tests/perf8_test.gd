@@ -120,4 +120,13 @@ static func run() -> Array[String]:
 	if shaded[0].get_shader_parameter("perf8_tint") != Color.RED or shaded[1].get_shader_parameter("perf8_tint") != Color.BLUE:
 		failures.append("PERF-8: a material keeps its parameters when its shader is shared")
 	holder.free()
+	# W21-19: the Performance Log asks nothing about a lane's view once the lane is gone. It
+	# is an engine error (which fails this run), and would stand in the crash record as the last.
+	var meter: Node = Graphics.new()
+	var view := SubViewport.new()
+	meter.measure_viewport(view)
+	view.free()
+	if meter._lane_render() != 0.0:
+		failures.append("W21-19: a freed lane's view takes no time")
+	meter.free()
 	return failures
