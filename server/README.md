@@ -57,6 +57,7 @@ location /api/scores {
 - **The proxy** must forward the `Host` header (a post from the game's own page is recognised by it) and must not cache `/api/scores`.
 - **Thirty posts and 240 token requests a minute** are allowed for each address that connects, refused ones included. Behind a proxy every player shares that allowance, so limit each player at the proxy too if the game gets busy.
 - **GitHub Pages cannot run it.** The game there keeps a Top 10 of its own on each device and never asks for a board; the same goes for itch.io. Any other page can name a server in `window.rwScoresURL` before the game starts (with `--origin` here). A native build takes `-- --score-url=http://127.0.0.1:8080/api/scores`.
+- **While it is down,** a run that began with it saves its score on the player's device, and the game sends it when the server is back. A score that arrives twice is one score.
 - **A run it never heard of,** such as one begun while it was down, is kept on the player's device.
 - **Without it** the game plays as before: a run's score is kept on the player's device, Top 10 shows those and says that the shared board is out of reach, and Try Seed still works.
 

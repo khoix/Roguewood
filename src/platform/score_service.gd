@@ -8,7 +8,9 @@ signal answered(answer: Dictionary) ## as `read`, with `board` and `posted`
 const RunCode = preload("res://src/rules/run_code.gd")
 const PATHS := {"league": "", "endless": "/endless", "world": "/world"}
 const PLACES := 10
+var passes: Node # RunPass, for a service that posts
 var _request: HTTPRequest
+var _turn := 0 # what was asked last; an earlier answer comes too late
 
 ## Where the shared boards are: beside the page on the Web, in the game's own folder
 ## (TOP10-HOST: a host may turn away requests outside its apps), except on a host that can
@@ -99,26 +101,49 @@ static func valid_circuit(row: Variant) -> bool:
 static func valid_tour(row: Variant) -> bool:
 	return _signed(row) and row.get("kit") in RunCode.KITS and _whole(row.get("leg"), 1, 1000000) and _whole(row.get("half_points"), 1, RunCode.MAX_SCORE)
 
+## What a board ranks a run by: a circuit's throws, a Tour's leg, a League run's score.
+static func ranked_by(entry: Dictionary) -> int:
+	if entry.has("trace"): return entry.trace.length()
+	return int(entry.leg if entry.has("leg") else entry.score)
+
+## A finished run as it is posted: its token in place of its pass.
 static func body(entry: Dictionary, initials: String) -> Dictionary:
-	return entry.merged({"initials": initials})
+	var sent := entry.merged({"initials": initials, "token": entry["pass"].token})
+	sent.erase("pass")
+	return sent
 
 func fetch(board: String) -> void:
-	_send(board, {})
+	cancel()
+	var turn := _turn
+	var answer := await _send(board, {})
+	_answer(turn, board, answer, false)
 
+## With a token that is still good, or once more with a new one (TOP10-TOKEN).
 func post(board: String, entry: Dictionary, initials: String) -> void:
-	_send(board, body(entry, initials))
+	cancel()
+	var turn := _turn
+	var answer := {}
+	for again in [false, true]:
+		var state: String = await passes.ready_to_post(entry, again)
+		if turn != _turn: return
+		answer = await _send(board, body(entry, initials)) if state == "ok" else {"state": state, "rows": [], "rank": -1, "taken": 0}
+		if answer.state != "expired": break
+	_answer(turn, board, answer, true)
+
+func _answer(turn: int, board: String, answer: Dictionary, posted: bool) -> void:
+	if turn == _turn: answered.emit(answer.merged({"board": board, "posted": posted}))
 
 func waiting() -> bool:
 	return _request != null
 
 func cancel() -> void:
+	_turn += 1
 	if _request == null: return
 	_request.cancel_request()
 	_request.queue_free()
 	_request = null
 
-func _send(board: String, entry: Dictionary) -> void:
-	cancel()
+func _send(board: String, entry: Dictionary) -> Dictionary:
 	var posting := not entry.is_empty()
 	var mine := HTTPRequest.new()
 	_request = mine
@@ -126,13 +151,14 @@ func _send(board: String, entry: Dictionary) -> void:
 	mine.body_size_limit = 32768
 	mine.max_redirects = 0
 	add_child(mine)
-	var done := func(result: int, code: int, _headers: PackedStringArray, bytes: PackedByteArray):
-		if mine != _request: return
-		cancel()
-		answered.emit(read(board, result, code, bytes).merged({"board": board, "posted": posting}))
-	mine.request_completed.connect(done)
 	var headers := PackedStringArray(["Accept: application/json"])
 	if posting: headers.append("Content-Type: application/json")
 	var url: String = endpoint().trim_suffix("/") + PATHS[board]
-	if mine.request(url, headers, HTTPClient.METHOD_POST if posting else HTTPClient.METHOD_GET, JSON.stringify(entry) if posting else "") != OK:
-		done.call_deferred(HTTPRequest.RESULT_CANT_CONNECT, 0, PackedStringArray(), PackedByteArray())
+	var reply: Array = [HTTPRequest.RESULT_CANT_CONNECT, 0, PackedStringArray(), PackedByteArray()]
+	if mine.request(url, headers, HTTPClient.METHOD_POST if posting else HTTPClient.METHOD_GET, JSON.stringify(entry) if posting else "") == OK:
+		reply = await mine.request_completed # never, once cancelled
+	else: await get_tree().process_frame
+	if mine == _request:
+		mine.queue_free()
+		_request = null
+	return read(board, reply[0], reply[1], reply[3])

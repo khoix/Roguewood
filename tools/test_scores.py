@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 from urllib.request import Request, urlopen
 
 import qa
@@ -32,8 +33,8 @@ TOURS = [("ZOE", "afterglow", 21, 192, [10, 5, 6]), ("MID", "afterglow", 3, 27, 
 
 
 @contextmanager
-def server(database):
-    command = ["node", "server/serve.mjs", "--api-only", "--testing", "--port", "0", "--db", str(database)]
+def server(database, port=0):
+    command = ["node", "server/serve.mjs", "--api-only", "--testing", "--port", str(port), "--db", str(database)]
     with subprocess.Popen(command, cwd=qa.ROOT, stdout=subprocess.PIPE, text=True) as process:
         try:
             address = process.stdout.readline().strip()
@@ -95,6 +96,30 @@ def token_journey(path, output, rendered):
         assert [row["initials"] for row in board] == ["TOK"], board
 
 
+def later_journey(path, output, rendered):
+    """TOP10-LATER: the server stops and starts as the journey asks, by a file each way."""
+    folder = Path(path) / "later"
+    folder.mkdir()
+    asked, now = folder / "asked", folder / "now"
+    asked.write_text("up")
+    port, played = 0, None
+    with ThreadPoolExecutor(1) as pool:
+        while played is None or not played.done():
+            if asked.read_text() == "up":
+                with server(folder / "scores.sqlite", port) as endpoint:
+                    port = int(endpoint.split(":")[2].split("/")[0])
+                    now.write_text("up")
+                    played = played or pool.submit(journey, 7, "ROGUEWOOD_JTOP10_STAGE7_OK", output, f"{path}/saves7", rendered,
+                                                   [f"--score-url={endpoint}", f"--server-dir={folder}"])
+                    while asked.read_text() != "down" and not played.done():
+                        time.sleep(0.05)
+                    board = json.load(urlopen(endpoint, timeout=5))["scores"]
+                now.write_text("down")
+            time.sleep(0.05)
+    played.result()
+    assert sorted(row["initials"] for row in board) == ["BAK", "TWO"], board
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rendered", action="store_true")
@@ -118,7 +143,8 @@ def main():
             for played in [pool.submit(journey, 2, "ROGUEWOOD_JTOP10_STAGE2_OK", output, f"{path}/saves2", args.rendered),
                            pool.submit(journey, 3, "ROGUEWOOD_JTOP10_STAGE3_OK", output, f"{path}/saves3", args.rendered, ["--score-url=http://127.0.0.1:9/api/scores"]),
                            pool.submit(case_journey, path, output, args.rendered),
-                           pool.submit(token_journey, path, output, args.rendered)]:
+                           pool.submit(token_journey, path, output, args.rendered),
+                           pool.submit(later_journey, path, output, args.rendered)]:
                 played.result()
     print("PASS JTOP10 · boards, posts, shared seeds and codes without a server")
 
