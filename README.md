@@ -12,7 +12,7 @@ The core promise: **build a scoring engine that changes how you want to bowl.** 
 - **The score:** each frame scores as Value × Mult and plays back step by step, so every effect explains itself.
 - **The run:** a League has eight Divisions. Each is an opener, a feature and a boss match, and Division 8 ends in the Championship. Miss a target and the run is over. At the features of Divisions 3 and 6 you choose between the Safe Lane and High Stakes, a harder target that pays more.
 - **The Pro Shop:** between matches, spend your winnings on Charms, balls, pins, modifications, tactical cards and shop upgrades. Your rack, your deck and the order of your Charms all matter.
-- **The collection:** 230 items (24 balls, 32 pins, 101 Charms, 32 modifications, 25 tactical cards and 16 shop upgrades) and 12 starting kits, two for each League.
+- **The collection:** 261 items (28 balls, 38 pins, 110 Charms, 39 modifications, 29 tactical cards and 17 shop upgrades) and 14 starting kits, two for each League.
 - **The Clubhouse:** pick a League, browse the Binder, see your trophies, follow goals and read the Top 10. Titles, first clears and goals unlock new items and kits for later runs.
 - **Saves:** the game saves at every step, so you can leave mid-match or mid-shop and carry on later. Player data can be exported to a file and imported elsewhere.
 
@@ -26,7 +26,7 @@ The core promise: **build a scoring engine that changes how you want to bowl.** 
 | Royal | One title, or Division 8 reached in two Leagues | Meeting strict standards | Lord Tally, The Herald, **The Duchess** |
 | Spectral | Two titles | Phasing, echoes and retriggers | The Hush, **The Winter Widow**, Wisp |
 | Foundry | Three titles | Heavy, fragile and explosive pins | Gauge, **Iron Mae**, Glassjaw, Foreman Kole |
-| Nature | Four titles | *Coming soon* | |
+| Nature | Four titles | Seasons, pins that grow back, and lanes that punish a straight ball | Wren, Queenie, Burl, **Briar** |
 
 Each rival brings a rule that bends the match, and each League has its own items, lanes, look and music.
 

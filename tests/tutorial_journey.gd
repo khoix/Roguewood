@@ -362,6 +362,11 @@ func _run() -> void:
 	await _tap(coach.next_button)
 	await _step("ready")
 	_check(coach.next_button.text == "Back to the Clubhouse" and coach.extra_button.visible and coach.extra_button.text == "Keep Practising", "the last card offers the Clubhouse or more practice")
+	for size in [PORTRAIT, Vector2i(390, 844), Vector2i(844, 390), PORTRAIT]: # G27: on an iPhone's screen too, turned with the card open
+		root.size = size
+		for i in 6: await process_frame
+		var view: Rect2 = scene.get_viewport_rect()
+		_check([coach.card, coach.next_button, coach.extra_button].all(func(c): return view.encloses(c.get_global_rect())) and coach.card.get_global_rect().size.x <= view.size.x - 31.0, "the last card and its buttons fit a %s screen (%s in %s)" % [size, coach.card.get_global_rect(), view.size])
 	await _capture("tut_ready")
 	await _tap(coach.next_button)
 	await _wait_for(func(): return scene.screen == "menu" and scene.coach == null and scene.content.id != "tutorial", "back in the Clubhouse")

@@ -103,6 +103,26 @@
       }
     },
     {
+      "id": "league.nature",
+      "name": "Nature League",
+      "content_set": "nature",
+      "access": [
+        "gate.house_champion",
+        "gate.neon_champion",
+        "gate.salvage_champion",
+        "gate.royal_champion",
+        "gate.spectral_champion",
+        "gate.foundry_champion"
+      ],
+      "access_count": 4,
+      "championship": {
+        "gates": [
+          "gate.nature_champion"
+        ],
+        "text": "Nature League champion trophy for the Clubhouse shelf."
+      }
+    },
+    {
       "id": "league.house_campaign",
       "name": "House Campaign",
       "content_set": "campaign",
@@ -295,6 +315,36 @@
       "name": "Foundry League champion"
     },
     {
+      "id": "gate.wren_cleared",
+      "kind": "boss",
+      "name": "Wren cleared"
+    },
+    {
+      "id": "gate.briar_cleared",
+      "kind": "boss",
+      "name": "Briar cleared"
+    },
+    {
+      "id": "gate.queenie_cleared",
+      "kind": "boss",
+      "name": "Queenie cleared"
+    },
+    {
+      "id": "gate.burl_cleared",
+      "kind": "boss",
+      "name": "Burl cleared"
+    },
+    {
+      "id": "gate.nature_champion_cleared",
+      "kind": "boss",
+      "name": "The Nature champion cleared"
+    },
+    {
+      "id": "gate.nature_champion",
+      "kind": "championship",
+      "name": "Nature League champion"
+    },
+    {
       "id": "gate.mastery_spare_hand",
       "kind": "mastery",
       "name": "Spare Hand"
@@ -383,6 +433,21 @@
       "id": "gate.mastery_under_pressure",
       "kind": "mastery",
       "name": "Under Pressure"
+    },
+    {
+      "id": "gate.mastery_beekeeper",
+      "kind": "mastery",
+      "name": "Beekeeper"
+    },
+    {
+      "id": "gate.mastery_second_growth",
+      "kind": "mastery",
+      "name": "Second Growth"
+    },
+    {
+      "id": "gate.mastery_four_seasons",
+      "kind": "mastery",
+      "name": "Four Seasons"
     }
   ],
   "objectives": [
@@ -637,6 +702,48 @@
         "gate.mastery_under_pressure"
       ],
       "reward": "Under Pressure ribbon for the trophy shelf; Redline, Pressure Cooker and Overtime Shift join the shop pool from your next run."
+    },
+    {
+      "id": "mastery.beekeeper",
+      "league": "league.nature",
+      "name": "Beekeeper",
+      "text": "Knock down 40 honeyed pins across your Career.",
+      "metric": "honeyed_pins",
+      "threshold": 40,
+      "scope": "career",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_beekeeper"
+      ],
+      "reward": "Beekeeper ribbon for the trophy shelf. The Queen Bee joins the shop pool from your next run."
+    },
+    {
+      "id": "mastery.second_growth",
+      "league": "league.nature",
+      "name": "Second Growth",
+      "text": "Knock down 25 regrown pins across your Career.",
+      "metric": "regrown_pins",
+      "threshold": 25,
+      "scope": "career",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_second_growth"
+      ],
+      "reward": "Second Growth ribbon for the trophy shelf. Compost joins the shop pool from your next run."
+    },
+    {
+      "id": "mastery.four_seasons",
+      "league": "league.nature",
+      "name": "Four Seasons",
+      "text": "Roll a strike in Spring, Summer, Autumn and Winter in one run.",
+      "metric": "season_strikes",
+      "threshold": 4,
+      "scope": "attempt",
+      "prerequisites": [],
+      "gates": [
+        "gate.mastery_four_seasons"
+      ],
+      "reward": "Four Seasons ribbon for the trophy shelf. The Cicada Pin and Evergreen join the shop pool from your next run."
     }
   ],
   "counters": {

@@ -36,25 +36,24 @@ func _run() -> void:
 	root.add_child(scene)
 	await process_frame
 	await _wait_for(func(): return scene.enter.has_focus(), "menu focus")
-	_check(scene.content.id == "house" and scene.league.item_count == 6 and scene.league.get_item_text(2) == "Salvage League" and not scene.league.is_item_disabled(2)
+	_check(scene.content.id == "house" and scene.league.item_count == 7 and scene.league.get_item_text(2) == "Salvage League" and not scene.league.is_item_disabled(2)
 		and scene.league.get_item_text(3) == "Royal League" and scene.league.is_item_disabled(3)
 		and scene.league.get_item_text(4) == "Spectral League" and scene.league.is_item_disabled(4)
-		and scene.league.get_item_text(5) == "Foundry League" and scene.league.is_item_disabled(5),
-		"the board lists the Salvage League third, open from the start (Royal, Spectral and Foundry after it, each waiting for titles: E22-L04, E22-L05, E22-L06)")
+		and scene.league.get_item_text(5) == "Foundry League" and scene.league.is_item_disabled(5)
+		and scene.league.get_item_text(6) == "Nature League" and scene.league.is_item_disabled(6),
+		"the board lists the Salvage League third, open from the start (Royal, Spectral, Foundry and Nature after it, each waiting for titles: E22-L04 to E22-L07)")
 	# UI-75: from the House, the last card peeks out on the left (the row wraps round).
-	# Owner, 2026-12-06: after the live Leagues come the ones still to come, as
-	# "Coming Soon" cards: Nature (owner, 2026-12-17; Foundry went live in E22-L06), waiting
-	# on the House's left. A tap on it
-	# brings it to the middle, but it cannot be entered, and the Clubhouse keeps the
-	# House's colours.
+	# Nature is the last League (E22-L07: no "Coming Soon" card is left). A tap on the arrow
+	# brings its card to the middle in its own colours, but it is locked and cannot be
+	# entered.
 	var carousel: Control = scene.carousel
 	await _show_carousel()
 	var last: int = carousel.entries.size() - 1
 	_check(carousel.selected == 0 and carousel.entries.size() == 9 and carousel.offset(last) < -0.9
 		and carousel.entries.slice(3).map(func(e): return e.name) == ["Royal League", "Spectral League", "Foundry League", "Nature League", "Puzzle Challenge", "Endless Tour"]
-		and carousel.entries.slice(3, 6).all(func(e): return e.locked and not e.get("pending", false)) and carousel.entries[6].get("pending", false)
+		and carousel.entries.slice(3, 7).all(func(e): return e.locked and not e.get("pending", false))
 		and carousel.entries[last-1].look == "puzzle" and carousel.entries[last].look == "endless",
-		"UI-75: after House, Neon and Salvage come Royal, Spectral and Foundry (live, locked: E22-L04, E22-L05, E22-L06), Nature as a Coming Soon card, then Puzzle Challenge and Endless Tour, waiting on the House's left")
+		"UI-75: after House, Neon and Salvage come Royal, Spectral, Foundry and Nature (live, locked: E22-L04 to E22-L07), then Puzzle Challenge and Endless Tour, waiting on the House's left")
 	var side: Rect2 = carousel.card_rect(last)
 	var middle: Rect2 = carousel.card_rect(0)
 	var at := carousel.get_global_rect().position + Vector2((maxf(side.position.x, carousel.ARROW.x + 4.0) + middle.position.x) * 0.5, side.position.y + side.size.y * 0.25)
@@ -73,12 +72,12 @@ func _run() -> void:
 	await _touch(arrow_at, true)
 	await _touch(arrow_at, false)
 	await _wait_for(func(): return carousel.selected == last - 2 and not carousel.sliding(), "the Nature card in the middle")
-	await _wait_for(func(): return not scene.clubhouse.grade.visible, "the House's colours again, after the puzzle's")
+	await _wait_for(func(): return scene.clubhouse.room_color.is_equal_approx(carousel.LOOKS.nature.room), "the Clubhouse in Nature's colours, after the puzzle's")
 	for i in 30: await process_frame
-	_check(scene.enter.disabled and scene.kit.disabled and scene.details.text == "The Nature League is coming soon."
-		and scene.league.selected == 0 and scene.content.id == "house" and not scene.clubhouse.grade.visible,
-		"a Coming Soon card cannot be entered; the board keeps the House League and the House's colours (%s)" % scene.details.text)
-	await _board_capture("jui85_coming_soon")
+	_check(scene.enter.disabled and scene.league.selected == 6 and scene.details.text.begins_with("Locked: Needs 4 of: House League champion")
+		and scene.clubhouse.grade.visible,
+		"a locked League shows its colours and cannot be entered (%s)" % scene.details.text)
+	await _board_capture("jui85_locked_nature")
 	# Four taps on the left arrow turn back through Foundry, Spectral and Royal to
 	# Salvage, and the Clubhouse eases into Salvage's colours.
 	for i in 4:

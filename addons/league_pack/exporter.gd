@@ -4,7 +4,7 @@ extends EditorExportPlugin
 ## separate pack. Keep shared card art, trophies and plaques in the base.
 ## Rival sheets are drawn at 240 px per face at most. The Web export keeps
 ## 320 px cells instead of 512 px. Native exports are unchanged.
-const LEAGUES := ["house", "neon", "salvage", "royal", "spectral", "foundry"]
+const LEAGUES := ["house", "neon", "salvage", "royal", "spectral", "foundry", "nature"]
 const EXCLUSIVE := [
 	"res://assets/leagues/neon/source.environment.png",
 	"res://assets/rivals/slick.png",

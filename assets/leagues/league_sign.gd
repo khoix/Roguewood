@@ -9,7 +9,9 @@ extends RefCounted
 ##   Royal (E22-L04): plum velvet in a gilt frame under a crown, rubies at the corners;
 ##   Spectral (E22-L05): frosted indigo velvet in tarnished silver, a bell, icicles;
 ##   Foundry (E22-L06): a bolted cast-iron plaque, molten lettering, a brass Division
-##   plate and the mould's heat glowing along its foot.
+##   plate and the mould's heat glowing along its foot;
+##   Nature (E22-L07): a slab of oak, bark still on, ivy over one corner and honeycomb
+##   in the other, the Division carved on a pale planed strip.
 ## Static, as the room's contract asks (no animated lighting). The lettering nodes
 ## keep their names and stay direct children of the room (`<title_name>`,
 ## "DivisionTitle"), as the League journeys read them.
@@ -50,6 +52,12 @@ const STYLES := {
 		"code": 5, "size": Vector2(3.2, 1.2), "grid": Vector2(192, 72), "tilt": 0.0,
 		"title": {"size": 160, "pixel": 0.0021, "color": "ffb347", "outline": "2a0e04", "outline_size": 12, "embolden": 0.4, "spacing": 4, "shadow": "5a1a04"},
 		"subtitle": {"size": 100, "pixel": 0.0020, "color": "1a1008", "outline": "e8c070", "outline_size": 3, "embolden": 0.7, "spacing": 4},
+	},
+	# E22-L07: a slab of oak with its bark on; leaf-pale lettering, the Division carved on a planed strip.
+	"nature": {
+		"code": 6, "size": Vector2(3.2, 1.2), "grid": Vector2(192, 72), "tilt": 0.0,
+		"title": {"size": 176, "pixel": 0.0024, "color": "f4f6e0", "outline": "7a9a3a", "outline_size": 10, "embolden": 0.7, "spacing": 8, "shadow": "140c06"},
+		"subtitle": {"size": 100, "pixel": 0.0020, "color": "2a1a0c", "outline": "e2c894", "outline_size": 3, "embolden": 0.7, "spacing": 4},
 	},
 }
 

@@ -136,9 +136,12 @@ func _large_text_changed() -> void:
 ## PERF-4 (the owner's phone log, 2026-11-24): this fixture art is a 1983 x 793 sheet;
 ## building it for every card dealt decoded the sheet again each time (15-50 ms per
 ## card on desktop), only for a catalogue card to ignore it. Callers ask for it only
-## when the item has no card art of its own (`fallback_for`).
+## for a lab card the catalogue does not know (`fallback_for`). W21-15: a catalogue item
+## whose card is not painted yet says so ("ART TO COME") in the hand and here too, as in
+## the shop; it showed another ball's picture (Nature's kits deal two such balls).
 static func fallback_for(item_id: String, index: int) -> Texture2D:
-	return illustration(index) if ItemAssets.slot(item_id, "card") == null else null
+	ItemAssets._ensure()
+	return illustration(index) if not ItemAssets._items.has(item_id) else null
 
 static func illustration(index: int) -> AtlasTexture:
 	var atlas := AtlasTexture.new()
@@ -168,8 +171,8 @@ func inspect(card: Dictionary, origin: Control, reduce: bool) -> void:
 	detail.text = "%s · %s\n%s" % [card.kind.capitalize(),card.get("rarity","common").capitalize(),rules]
 	detail.custom_minimum_size.x = UiTheme.pick(420, 470)
 	show()
-	# The card's own finish (a card without its own art keeps the plain one).
-	art.texture = _item_texture if _item_texture else illustration(int(card.get("art_index", 0)))
+	# The card's own finish (a card without its own art keeps the plain one, as set above).
+	if _item_texture: art.texture = _item_texture
 	card_view.preview_material(str(card.get("rarity", "common")) if _item_texture else "common")
 	_settle()
 	close_button.grab_focus()

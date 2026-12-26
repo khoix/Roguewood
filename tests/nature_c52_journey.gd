@@ -216,13 +216,12 @@ func _ivy_winter() -> void:
 func _graft_shop() -> void:
 	await _to_shop("the opener")
 	var run = lab.run
-	_check(not lab.shop.offers.is_empty() and not lab.shop.offers.any(func(o): return o.item_id in ContentSet.PENDING["league.nature"]) and POOL.all(func(id): return id in ContentSet.PENDING["league.nature"]), "the shop offers none of Nature's items yet (%s)" % str(lab.shop.offers.map(func(o): return o.item_id)))
+	_check(not lab.shop.offers.is_empty() and POOL.all(func(id): return float(run.item(id).pool_weight) == 1.0), "the sixteen are in the shop's pool (%s)" % str(lab.shop.offers.map(func(o): return o.item_id)))
 	_check(int(run.charms[4].get("growth", 0)) == 4, "Late Bloomer has grown to four")
-	run.item("pin_mod.graft").pool_weight = 1 # as W21-15 will stock it; back to 0 once bought
 	run.money += 20
 	lab.shop.offers[0].merge({"item_id": "pin_mod.graft", "sold": false, "price": 5}, true)
 	lab._refresh_shop()
-	print("J03C52 fixture: $20 more, and the Graft on offer 0 at $5 (weight 1, as W21-15 will)")
+	print("J03C52 fixture: $20 more, and the Graft on offer 0 at $5")
 	var before: int = run.money
 	await _focus_accept(lab.shop_panel.button_for_offer(0))
 	await process_frame
@@ -259,7 +258,6 @@ func _graft_shop() -> void:
 	_check(not lab.shop_panel.choice_sheet.visible and lab._choice.is_empty() and run.money == before - 5 and lab.shop_message == "Bought Graft: The 2-pin also counts as the 1-pin's kind, Wood Pin.", "the Graft is bought for $5, and the shop says so: %s" % lab.shop_message)
 	_check(run.rack[2].mod == "pin_mod.graft" and int(run.mod_links.get(2, 0)) == 1, "it sits on the 2-pin, grafted from the 1-pin")
 	_check(String(lab._pin_entry(run.rack[2], "rack", 2).text).contains("The 2-pin also counts as the 1-pin's kind, Wood Pin."), "the Pins view says the same: %s" % String(lab._pin_entry(run.rack[2], "rack", 2).text))
-	run.item("pin_mod.graft").pool_weight = 0
 	# Fixture (logged): Wood Grain, which counts a kind of pin, in Busy Bees' place.
 	run.charms[1] = Inventory._entry("charm.wood_grain", 0)
 	print("J03C52 fixture: Wood Grain seated in Busy Bees' place")

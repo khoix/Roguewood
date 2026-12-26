@@ -199,7 +199,7 @@ func build(at_league: String, at_division: int, at_championship: bool) -> void:
 		_box("ceiling", Vector3(0, CEILING + 0.16, slat), Vector3(CROSS_COLUMNS[-1] * 2.0 + 0.6, 0.06, 0.12))
 		slat += 0.55
 	for x in [-3.4, -1.2, 1.2, 3.4]: # the crossbar's lights, pooled on its floor
-		_lights.append([Vector2(x, CROSS_FRONT - 1.2), 1.6, 0.6, _neon_pair()[0] if league == "neon" else (SODIUM if league == "salvage" else (Color("ff9a4a") if league == "foundry" else Color("ffc46a")))])
+		_lights.append([Vector2(x, CROSS_FRONT - 1.2), 1.6, 0.6, _neon_pair()[0] if league == "neon" else (SODIUM if league == "salvage" else (Color("ff9a4a") if league == "foundry" else (Color("ffdc7a") if league == "nature" else Color("ffc46a"))))])
 	if league == "neon":
 		_neon_tubes(columns)
 		_neon_shoulders()
@@ -563,6 +563,19 @@ func _palette() -> Dictionary:
 			"blossom_a": [Color("ff7a1a"), false], "blossom_b": [Color("ffd27a"), false],
 			"runner": [Color("4a1a12"), false], "flag_a": [Color("e8b828"), false], "flag_b": [Color("1a1a1a"), false], "flag_c": [Color("ff7a1a"), false],
 		}
+	if league == "nature": # E22-L07: the House hall's shape in weathered oak, moss and wildflowers
+		var gold := Color("f0c040") if championship else Color("a88a48")
+		return {
+			"floor": [Color("4a4026"), false], "fascia": [Color("1a1a0e"), false], "trim": [Color("262412"), false], "edge": [gold, false], "cap": [Color("34381c"), false],
+			"column": [Color("4a3822"), false], "base": [Color("3e5a26"), false], "capital": [Color("4c6a2c"), false], "wall": [Color("2e2c1a"), false],
+			"beam": [Color("33281a"), false], "ceiling": [Color("14150c"), false],
+			"bulb": [Color("ffdc7a"), true], "wire": [Color("2e4a1c"), true],
+			"rail": [Color("6a5030"), false], "brass": [gold, false], "post": [Color("2e2214"), false], "planter": [Color("5a4a2c"), false],
+			"pine": [Color("2a5a2a"), false], "fern": [Color("6a9a3a"), false],
+			"trunk": [Color("3a2a18"), false], "topiary": [Color("4a7a2c"), false],
+			"blossom_a": [Color("f4eedc"), false], "blossom_b": [Color("e8a82c"), false],
+			"runner": [Color("3e5a22"), false], "flag_a": [Color("7aa040"), false], "flag_b": [Color("e8a82c"), false], "flag_c": [Color("c05a24"), false],
+		}
 	var brass := Color("e9b768") if championship else Color("b79050")
 	return {
 		"floor": [Color("5a3b22"), false], "fascia": [Color("24170d"), false], "trim": [Color("2e1d10"), false], "edge": [brass, false], "cap": [Color("3a281a"), false],
@@ -717,9 +730,10 @@ func _floor_material() -> ShaderMaterial:
 	var spectral := league == "spectral" # E22-L05: frosted indigo boards with silver seams
 	var foundry := league == "foundry" # E22-L06: sooty cast-iron tread plate, heat-scaled in patches
 	if foundry: m.set_shader_parameter("style", 2)
-	m.set_shader_parameter("tone_a", Color("1c1440") if neon else (Color("4c5153") if salvage else (Color("5a2a40") if royal else (Color("26304a") if spectral else (Color("36302e") if foundry else Color("664427"))))))
-	m.set_shader_parameter("tone_b", Color("140e2e") if neon else (Color("3c4042") if salvage else (Color("44203a") if royal else (Color("1c2438") if spectral else (Color("2a2422") if foundry else Color("4d311c"))))))
-	m.set_shader_parameter("seam", Color("0a0716") if neon else (Color("17191a") if salvage else (Color("8a6420") if royal else (Color("6a7a8c") if spectral else (Color("100c0a") if foundry else Color("2a190d"))))))
+	var nature := league == "nature" # E22-L07: weathered boards with moss in the seams
+	m.set_shader_parameter("tone_a", Color("1c1440") if neon else (Color("4c5153") if salvage else (Color("5a2a40") if royal else (Color("26304a") if spectral else (Color("36302e") if foundry else (Color("5e4e2c") if nature else Color("664427")))))))
+	m.set_shader_parameter("tone_b", Color("140e2e") if neon else (Color("3c4042") if salvage else (Color("44203a") if royal else (Color("1c2438") if spectral else (Color("2a2422") if foundry else (Color("463c20") if nature else Color("4d311c")))))))
+	m.set_shader_parameter("seam", Color("0a0716") if neon else (Color("17191a") if salvage else (Color("8a6420") if royal else (Color("6a7a8c") if spectral else (Color("100c0a") if foundry else (Color("35501c") if nature else Color("2a190d")))))))
 	m.set_shader_parameter("grid_a", Color("6a3418") if salvage else (Color("4a2a1c") if foundry else pair[0]))
 	m.set_shader_parameter("grid_b", Color("8a4a22") if salvage else (Color("8a3412") if foundry else pair[1]))
 	m.set_shader_parameter("gutter_x", Lane.LANE_HALF_WIDTH + Lane.GUTTER_WIDTH + 0.22)

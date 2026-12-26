@@ -2,7 +2,7 @@
  "schema_version": 1,
  "batch": "E17-D41",
  "status": "landed",
- "note": "Nature League items, batch 1 (NATURE-6, W21-10): the six earned items. The four rivals' first-clear rewards (Wren: Goose Pin; Briar: Mushroom Pin; Queenie: Hive Ball; Burl: Winter Store), the champion's (Wildwood) and the title's (Heartwood Ball), written and landed together by E18-C51 on E18-C48's and E18-C50's rules (honey, regrowth, seasons, a wandering pin, a ball card's years, a share of an earlier bank). They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until W21-15 registers Nature's gates, assigns them and sets their weights. Amounts are the approved plan's (handoffs/E17-L07.md); rarities and prices are provisional (E24).",
+ "note": "Nature League items, batch 1 (NATURE-6, W21-10): the six earned items. The four rivals' first-clear rewards (Wren: Goose Pin; Briar: Mushroom Pin; Queenie: Hive Ball; Burl: Winter Store), the champion's (Wildwood) and the title's (Heartwood Ball), written and landed together by E18-C51 on E18-C48's and E18-C50's rules (honey, regrowth, seasons, a wandering pin, a ball card's years, a share of an earlier bank). They land with shop weight 0 and ContentSet.PENDING keeps them out of the other Leagues until W21-15 registers Nature's gates, assigns them and sets their weights. Amounts are the approved plan's (handoffs/E17-L07.md); rarities and prices are provisional (E24). E22-L07 (W21-15) set the weights, the gates and the goals when the League went live.",
  "definitions": [],
  "landed": [
   {
@@ -14,7 +14,7 @@
      "rules.honey",
      "physics.spin_response"
     ],
-    "pool": "Queenie's first-clear reward (gate.queenie_cleared; assigned by W21-15). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "pool": "Queenie's first-clear reward (gate.queenie_cleared); shop weight 1 since the League went live (E22-L07).",
     "presentation_needs": "An amber ball with a honeycomb pattern; as it leaves the pins a few bees scatter to those still standing. Reduced motion shows the honey at once, with no flight.",
     "asset_ids": {
      "icon": "icon.ball.hive",
@@ -36,7 +36,7 @@
      "rules.per_years",
      "rules.per_step"
     ],
-    "pool": "The Nature title's reward (gate.nature_champion; assigned by W21-15). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "pool": "The Nature title's reward (gate.nature_champion); shop weight 1 since the League went live (E22-L07).",
     "presentation_needs": "A ball of polished heartwood whose growth rings show at the front, one more for each year. Reduced motion shows the rings still.",
     "asset_ids": {
      "icon": "icon.ball.heartwood",
@@ -58,7 +58,7 @@
      "rules.per_spot",
      "rules.wander"
     ],
-    "pool": "Wren's first-clear reward (gate.wren_cleared; assigned by W21-15). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "pool": "Wren's first-clear reward (gate.wren_cleared); shop weight 1 since the League went live (E22-L07).",
     "presentation_needs": "A pin painted as a grey goose with a cream neck; between frames it waddles to the next spot. Reduced motion shows it already there.",
     "asset_ids": {
      "icon": "icon.pin.goose",
@@ -80,7 +80,7 @@
      "rules.regrow",
      "rules.condition_regrown"
     ],
-    "pool": "Briar's first-clear reward (gate.briar_cleared; assigned by W21-15). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "pool": "Briar's first-clear reward (gate.briar_cleared); shop weight 1 since the League went live (E22-L07).",
     "presentation_needs": "A pin with a red, cream-spotted mushroom cap; it sprouts back up from the boards. Reduced motion shows it standing at once.",
     "asset_ids": {
      "icon": "icon.pin.mushroom",
@@ -102,7 +102,7 @@
      "rules.season",
      "rules.bank_share"
     ],
-    "pool": "Burl's first-clear reward (gate.burl_cleared; assigned by W21-15). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "pool": "Burl's first-clear reward (gate.burl_cleared); shop weight 1 since the League went live (E22-L07).",
     "presentation_needs": "A larder jar of acorns that fills in Autumn and empties in Winter. Reduced motion shows it full or empty.",
     "asset_ids": {
      "icon": "icon.charm.winter_store",
@@ -123,7 +123,7 @@
      "rules.regrow",
      "rules.condition_regrown"
     ],
-    "pool": "The Nature champion's first-clear reward (gate.nature_champion_cleared; assigned by W21-15). Until then its shop weight is 0, and ContentSet.PENDING keeps it out of every other League.",
+    "pool": "The Nature champion's first-clear reward (gate.nature_champion_cleared); shop weight 1 since the League went live (E22-L07).",
     "presentation_needs": "A sprig of oak growing through a cracked pin; it shoots up when the pin grows back. Reduced motion shows it grown.",
     "asset_ids": {
      "icon": "icon.charm.wildwood",

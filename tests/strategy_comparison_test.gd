@@ -73,6 +73,7 @@ static func run() -> Array[String]:
 	_routes(failures)
 	_measured(failures)
 	_wrapped(failures)
+	_nature(failures)
 	_melts_one(failures)
 	Sim.profile = previous_profile
 	Sim.FIRST_SEED = previous_seed
@@ -158,6 +159,43 @@ static func _wrapped(failures: Array[String]) -> void:
 		for pair in [["", case[1]], ["ball_mod.beeswax", case[1]], ["ball_mod.moss_wrap", case[2]]]:
 			if odds.call(case[0], pair[0]) != pair[1]: failures.append("%s on %s: %.2f of the odds, not %.2f" % [pair[0] if pair[0] else "A bare ball", case[0], odds.call(case[0], pair[0]), pair[1]])
 	if odds.call(Sim.Lane.THORNS, "ball_mod.moss_wrap", 2) != 0.48: failures.append("A Moss Wrap frees honeyed pins")
+
+## E22-L07 (W21-15): G21, a League's simulated shop offers its own items and the Leagues'
+## before it, never a later one's; honey kept into a frame stops most strikes, less so in
+## Beeswax; and an item is weighed over the whole year when what it pays turns with it.
+static func _nature(failures: Array[String]) -> void:
+	for case in [["house", 3], ["salvage", 3], ["royal", 4], ["foundry", 6], ["nature", 7], ["nature_c52", 0]]:
+		if Sim.opens(case[0]) != Sim.ContentSet.LEAGUES.slice(0, case[1]): failures.append("%s opens %s" % [case[0], str(Sim.opens(case[0]))])
+	var homes: Dictionary = Sim.Shop.Homes.data.homes
+	var later: Array = homes.keys().filter(func(id): return homes[id] in ["royal", "spectral", "foundry", "nature"])
+	if later.size() < 100: failures.append("The later Leagues' items were not read")
+	for set_id in ["house", "nature"]:
+		var content := Sim.ContentSet.load_set(set_id)
+		var run = Sim.RunInventory.create(content.catalogue, content.kit.pins, ["ball.house"], 40)
+		var seen := 0
+		for seed_value in 60:
+			var shop = Sim.Shop.create(content.catalogue, seed_value)
+			shop.open_leagues = Sim.opens(set_id)
+			shop.open_visit(run, 1)
+			seen += shop.offers.filter(func(o): return later.has(o.item_id)).size()
+		if (seen > 0) != (set_id == "nature"): failures.append("%s's shop offered %d of the later Leagues' items" % [set_id, seen])
+	var bought: Array = Sim.simulate(8, false, "house", "accurate", ["random_buyer"]).summary.strategies.random_buyer.top_purchases
+	if bought.is_empty() or bought.any(func(row): return row.get_slice("×", 0) in later): failures.append("A House run bought %s" % str(bought))
+	var items := {}
+	var nature := Sim.ContentSet.load_set("nature")
+	for item in nature.catalogue.items: items[item.id] = item
+	var kept := {"honey": {1: 25}}
+	for case in [["", 1, 0.07], ["ball_mod.beeswax", 1, 0.45], ["", 2, 0.48], ["ball_mod.beeswax", 2, 0.85]]:
+		var got := Sim._nature_scale("lane.house", false, case[1], 2, kept, true, items.get(case[0], {}))
+		if not is_equal_approx(got, case[2]): failures.append("%s, roll %d, on honeyed pins: %.2f of the odds, not %.2f" % [case[0] if case[0] else "A bare ball", case[1], got, case[2]])
+	Sim.profile = Sim.PROFILES.average
+	var run = Sim.RunInventory.create(nature.catalogue, nature.kit.pins, ["ball.house"], 6)
+	var deal := Sim._deal(run, Sim.strategies("nature").smart, [])
+	var bare := Sim._frame_value(run, run.loadout(), nature.catalogue, [], deal)
+	for id in ["charm.almanac", "charm.winter_store"]:
+		run.charms = [{"item_id": id, "growth": 0}]
+		if Sim._frame_value(run, run.loadout(), nature.catalogue, [], deal) <= bare: failures.append("%s is worth nothing over a year" % id)
+	run.charms = []
 
 ## W20-14: the Smelter takes one item, so the buyer melts the least of a mixed row, once a
 ## visit; without the Smelter it melts nothing.

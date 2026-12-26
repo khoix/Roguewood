@@ -1,0 +1,205 @@
+{
+ "schema_version": 1,
+ "pin_deck": "res://assets/leagues/nature/pin_deck.tres",
+ "league_id": "league.nature",
+ "delivery_status": "integrated",
+ "source": "source.environment.png",
+ "stages": [
+  {
+   "division": 1,
+   "championship": false,
+   "name": "Nature League · Division 1",
+   "environment_id": "environment.league.nature.division_01",
+   "signage_id": "signage.league.nature.division_01",
+   "backdrop_id": "backdrop.league.nature.division_01",
+   "art_intent": "Trailhead · the old alley's double doors under a cracked fanlight, ivy on the frame"
+  },
+  {
+   "division": 2,
+   "championship": false,
+   "name": "Nature League · Division 2",
+   "environment_id": "environment.league.nature.division_02",
+   "signage_id": "signage.league.nature.division_02",
+   "backdrop_id": "backdrop.league.nature.division_02",
+   "art_intent": "Fern hollow · ferns through panelled walls and a beam of late sun"
+  },
+  {
+   "division": 3,
+   "championship": false,
+   "name": "Nature League · Division 3",
+   "environment_id": "environment.league.nature.division_03",
+   "signage_id": "signage.league.nature.division_03",
+   "backdrop_id": "backdrop.league.nature.division_03",
+   "art_intent": "Rain room · a leaking plank ceiling, buckets and mossy seams"
+  },
+  {
+   "division": 4,
+   "championship": false,
+   "name": "Nature League · Division 4",
+   "environment_id": "environment.league.nature.division_04",
+   "signage_id": "signage.league.nature.division_04",
+   "backdrop_id": "backdrop.league.nature.division_04",
+   "art_intent": "Creek bridge · a stream down mossy stones and a broken footbridge"
+  },
+  {
+   "division": 5,
+   "championship": false,
+   "name": "Nature League · Division 5",
+   "environment_id": "environment.league.nature.division_05",
+   "signage_id": "signage.league.nature.division_05",
+   "backdrop_id": "backdrop.league.nature.division_05",
+   "art_intent": "Mushroom cellar · a stone arch and shelves of mushrooms by lantern light"
+  },
+  {
+   "division": 6,
+   "championship": false,
+   "name": "Nature League · Division 6",
+   "environment_id": "environment.league.nature.division_06",
+   "signage_id": "signage.league.nature.division_06",
+   "backdrop_id": "backdrop.league.nature.division_06",
+   "art_intent": "Apiary · stacked beehive boxes and a golden honeycomb"
+  },
+  {
+   "division": 7,
+   "championship": false,
+   "name": "Nature League · Division 7",
+   "environment_id": "environment.league.nature.division_07",
+   "signage_id": "signage.league.nature.division_07",
+   "backdrop_id": "backdrop.league.nature.division_07",
+   "art_intent": "Orchard · two trained apple trees in autumn gold"
+  },
+  {
+   "division": 8,
+   "championship": false,
+   "name": "Nature League · Division 8",
+   "environment_id": "environment.league.nature.division_08",
+   "signage_id": "signage.league.nature.division_08",
+   "backdrop_id": "backdrop.league.nature.division_08",
+   "art_intent": "Briar tunnel · an arch of thorny brambles and white flowers, first frost"
+  },
+  {
+   "division": 8,
+   "championship": true,
+   "name": "Nature Championship",
+   "environment_id": "environment.league.nature.championship",
+   "signage_id": "signage.league.nature.championship",
+   "backdrop_id": "backdrop.league.nature.championship",
+   "art_intent": "Championship, the great oak · an ancient oak through the ruined hall, hung with lanterns"
+  }
+ ],
+ "lanes": [
+  {
+   "condition_id": "lane_condition.house_oil",
+   "visual_id": "lane_visual.lane_condition.house_oil",
+   "name": "House Oil",
+   "oil_end_f": 12.192,
+   "deck_start_f": 17.288
+  },
+  {
+   "condition_id": "lane_condition.thorns",
+   "visual_id": "lane_visual.lane_condition.thorns",
+   "name": "Thorns",
+   "oil_end_f": 12.192,
+   "deck_start_f": 17.288
+  },
+  {
+   "condition_id": "lane_condition.wind",
+   "visual_id": "lane_visual.lane_condition.wind",
+   "name": "Wind",
+   "oil_end_f": 12.192,
+   "deck_start_f": 17.288
+  },
+  {
+   "condition_id": "lane_condition.moss",
+   "visual_id": "lane_visual.lane_condition.moss",
+   "name": "Moss",
+   "oil_end_f": 12.192,
+   "deck_start_f": 17.288
+  }
+ ],
+ "flank": {
+  "normal": "backdrop.ui.nature.normal",
+  "reduced": "backdrop.ui.nature.reduced"
+ },
+ "assets": {
+  "environment.league.nature.division_01": "res://assets/leagues/nature/environment.league.nature.division_01.tscn",
+  "signage.league.nature.division_01": "res://assets/leagues/nature/signage.league.nature.division_01.tres",
+  "backdrop.league.nature.division_01": "res://assets/leagues/nature/backdrop.league.nature.division_01.tres",
+  "environment.league.nature.division_02": "res://assets/leagues/nature/environment.league.nature.division_02.tscn",
+  "signage.league.nature.division_02": "res://assets/leagues/nature/signage.league.nature.division_02.tres",
+  "backdrop.league.nature.division_02": "res://assets/leagues/nature/backdrop.league.nature.division_02.tres",
+  "environment.league.nature.division_03": "res://assets/leagues/nature/environment.league.nature.division_03.tscn",
+  "signage.league.nature.division_03": "res://assets/leagues/nature/signage.league.nature.division_03.tres",
+  "backdrop.league.nature.division_03": "res://assets/leagues/nature/backdrop.league.nature.division_03.tres",
+  "environment.league.nature.division_04": "res://assets/leagues/nature/environment.league.nature.division_04.tscn",
+  "signage.league.nature.division_04": "res://assets/leagues/nature/signage.league.nature.division_04.tres",
+  "backdrop.league.nature.division_04": "res://assets/leagues/nature/backdrop.league.nature.division_04.tres",
+  "environment.league.nature.division_05": "res://assets/leagues/nature/environment.league.nature.division_05.tscn",
+  "signage.league.nature.division_05": "res://assets/leagues/nature/signage.league.nature.division_05.tres",
+  "backdrop.league.nature.division_05": "res://assets/leagues/nature/backdrop.league.nature.division_05.tres",
+  "environment.league.nature.division_06": "res://assets/leagues/nature/environment.league.nature.division_06.tscn",
+  "signage.league.nature.division_06": "res://assets/leagues/nature/signage.league.nature.division_06.tres",
+  "backdrop.league.nature.division_06": "res://assets/leagues/nature/backdrop.league.nature.division_06.tres",
+  "environment.league.nature.division_07": "res://assets/leagues/nature/environment.league.nature.division_07.tscn",
+  "signage.league.nature.division_07": "res://assets/leagues/nature/signage.league.nature.division_07.tres",
+  "backdrop.league.nature.division_07": "res://assets/leagues/nature/backdrop.league.nature.division_07.tres",
+  "environment.league.nature.division_08": "res://assets/leagues/nature/environment.league.nature.division_08.tscn",
+  "signage.league.nature.division_08": "res://assets/leagues/nature/signage.league.nature.division_08.tres",
+  "backdrop.league.nature.division_08": "res://assets/leagues/nature/backdrop.league.nature.division_08.tres",
+  "environment.league.nature.championship": "res://assets/leagues/nature/environment.league.nature.championship.tscn",
+  "signage.league.nature.championship": "res://assets/leagues/nature/signage.league.nature.championship.tres",
+  "backdrop.league.nature.championship": "res://assets/leagues/nature/backdrop.league.nature.championship.tres",
+  "lane_visual.lane_condition.house_oil": "res://assets/leagues/nature/lane_visual.lane_condition.house_oil.tres",
+  "lane_visual.lane_condition.thorns": "res://assets/leagues/nature/lane_visual.lane_condition.thorns.tres",
+  "lane_visual.lane_condition.wind": "res://assets/leagues/nature/lane_visual.lane_condition.wind.tres",
+  "lane_visual.lane_condition.moss": "res://assets/leagues/nature/lane_visual.lane_condition.moss.tres",
+  "backdrop.ui.nature.normal": "res://assets/ui/backdrops/nature_normal.tscn",
+  "backdrop.ui.nature.reduced": "res://assets/ui/backdrops/nature_reduced.tscn",
+  "trophy.nature": "res://assets/clubhouse/trophy.nature.png"
+ },
+ "note": "E22-L07 (W21-15): Nature's live theme. The nine painted rooms, the trophy, the rivals and their plaques are Nano art (docs/art/briefs/NATURE-NANO-prompts.md). The lane finishes (House Oil, Thorns, Wind, Moss; assets/leagues/nature/lane.gdshader), the pin deck, the flank backdrop (assets/ui/backdrops/nature_wood.gd), the celebrations and the stings (W21-14) are Claude's, drawn in code. The music is the owner's Nature track.",
+ "celebrations": {
+  "strike": [
+   "res://assets/ui/alley_screen/nature/strike_blossom.tscn",
+   "res://assets/ui/alley_screen/nature/strike_high_summer.tscn",
+   "res://assets/ui/alley_screen/nature/strike_leaf_fall.tscn",
+   "res://assets/ui/alley_screen/nature/strike_snowfall.tscn",
+   "res://assets/ui/alley_screen/nature/strike_timber.tscn"
+  ],
+  "spare": [
+   "res://assets/ui/alley_screen/nature/spare_squirrel.tscn",
+   "res://assets/ui/alley_screen/nature/spare_toadstools.tscn",
+   "res://assets/ui/alley_screen/nature/spare_woodpecker.tscn",
+   "res://assets/ui/alley_screen/nature/spare_pond.tscn",
+   "res://assets/ui/alley_screen/nature/spare_vine.tscn"
+  ],
+  "boss_defeated": {
+   "rival.wren": [
+    "res://assets/ui/alley_screen/nature/boss_wren_flock.tscn",
+    "res://assets/ui/alley_screen/nature/boss_wren_shift.tscn"
+   ],
+   "rival.briar": [
+    "res://assets/ui/alley_screen/nature/boss_briar_overgrown.tscn",
+    "res://assets/ui/alley_screen/nature/boss_briar_shears.tscn"
+   ],
+   "rival.queenie": [
+    "res://assets/ui/alley_screen/nature/boss_queenie_honey.tscn",
+    "res://assets/ui/alley_screen/nature/boss_queenie_hive.tscn"
+   ],
+   "rival.burl": [
+    "res://assets/ui/alley_screen/nature/boss_burl_asleep.tscn",
+    "res://assets/ui/alley_screen/nature/boss_burl_alarm.tscn"
+   ],
+   "rival.briar_champion": [
+    "res://assets/ui/alley_screen/nature/boss_briar_champion_crown.tscn",
+    "res://assets/ui/alley_screen/nature/boss_briar_champion_oak.tscn"
+   ]
+  }
+ },
+ "celebration_sounds": {
+  "strike": "res://assets/ui/alley_screen/nature/strike.wav",
+  "spare": "res://assets/ui/alley_screen/nature/spare.wav",
+  "boss_defeated": "res://assets/ui/alley_screen/nature/boss_defeated.wav"
+ },
+ "celebrations_complete": true
+}

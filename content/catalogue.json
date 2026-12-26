@@ -6768,6 +6768,98 @@
       }
     },
     {
+      "id": "kit.meadow",
+      "name": "Meadow Kit",
+      "category": "kit",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "initial",
+        "prerequisites": []
+      },
+      "earliest_division": 1,
+      "purchase_price": 0,
+      "resale_price": 0,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "When the Honeycomb Pin falls first, the spare gets harder, and the Clover Pins pay well only now and then.",
+      "synergy_tags": [
+        "growth",
+        "spare",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
+      "id": "kit.grove",
+      "name": "Grove Kit",
+      "category": "kit",
+      "rarity": "common",
+      "pool_weight": 0,
+      "unlock": {
+        "kind": "championship",
+        "prerequisites": [
+          "gate.nature_champion"
+        ]
+      },
+      "earliest_division": 1,
+      "purchase_price": 0,
+      "resale_price": 0,
+      "effects": [],
+      "limits": {
+        "max_owned": 1,
+        "charges": 0,
+        "exhaustion": "none"
+      },
+      "downside": "Four ball cards instead of six, and the Mushroom Pin at the head grows back, so its spares are harder.",
+      "synergy_tags": [
+        "season",
+        "regrowth",
+        "nature"
+      ],
+      "incompatibilities": [],
+      "assets": {
+        "icon": "",
+        "card": "",
+        "in_play": "",
+        "rarity_treatment": "",
+        "activation": "",
+        "sound": "",
+        "reduced_motion": ""
+      },
+      "completeness": {
+        "authored": true,
+        "mechanics": true,
+        "automated_validation": true,
+        "artwork": false,
+        "effects_audio": false,
+        "unlock_assigned": true,
+        "integrated": false
+      }
+    },
+    {
       "id": "charm.dry_side",
       "name": "Dry Side",
       "category": "charm",
@@ -15002,10 +15094,12 @@
       "name": "Hive Ball",
       "category": "ball",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.queenie_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 9,
@@ -15024,19 +15118,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
+        "icon": "res://assets/items/nature/icon.ball.hive.tres",
+        "card": "res://assets/items/nature/card.ball.hive.tres",
+        "in_play": "res://assets/items/nature/in_play.ball.hive.tres",
+        "rarity_treatment": "res://assets/items/nature/rarity_treatment.ball.hive.tres",
         "activation": "",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/nature/reduced_motion.ball.hive.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": false,
         "unlock_assigned": true,
         "integrated": false
@@ -15051,10 +15145,12 @@
       "name": "Heartwood Ball",
       "category": "ball",
       "rarity": "epic",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "championship",
+        "prerequisites": [
+          "gate.nature_champion"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 11,
@@ -15084,19 +15180,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
+        "icon": "res://assets/items/nature/icon.ball.heartwood.tres",
+        "card": "res://assets/items/nature/card.ball.heartwood.tres",
+        "in_play": "res://assets/items/nature/in_play.ball.heartwood.tres",
+        "rarity_treatment": "res://assets/items/nature/rarity_treatment.ball.heartwood.tres",
         "activation": "",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/nature/reduced_motion.ball.heartwood.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": false,
         "unlock_assigned": true,
         "integrated": false
@@ -15107,10 +15203,12 @@
       "name": "Goose Pin",
       "category": "pin",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.wren_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -15138,19 +15236,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
+        "icon": "res://assets/items/nature/icon.pin.goose.tres",
+        "card": "res://assets/items/nature/card.pin.goose.tres",
+        "in_play": "res://assets/items/nature/in_play.pin.goose.tres",
+        "rarity_treatment": "res://assets/items/nature/rarity_treatment.pin.goose.tres",
         "activation": "",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/nature/reduced_motion.pin.goose.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": false,
         "unlock_assigned": true,
         "integrated": false
@@ -15162,10 +15260,12 @@
       "name": "Mushroom Pin",
       "category": "pin",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.briar_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -15204,19 +15304,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
-        "in_play": "",
-        "rarity_treatment": "",
+        "icon": "res://assets/items/nature/icon.pin.mushroom.tres",
+        "card": "res://assets/items/nature/card.pin.mushroom.tres",
+        "in_play": "res://assets/items/nature/in_play.pin.mushroom.tres",
+        "rarity_treatment": "res://assets/items/nature/rarity_treatment.pin.mushroom.tres",
         "activation": "",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/nature/reduced_motion.pin.mushroom.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": false,
         "unlock_assigned": true,
         "integrated": false
@@ -15228,10 +15328,12 @@
       "name": "Winter Store",
       "category": "charm",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.burl_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 9,
@@ -15262,19 +15364,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/nature/icon.charm.winter_store.tres",
+        "card": "res://assets/items/nature/card.charm.winter_store.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/nature/rarity_treatment.charm.winter_store.tres",
         "activation": "",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/nature/reduced_motion.charm.winter_store.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": false,
         "unlock_assigned": true,
         "integrated": false
@@ -15285,10 +15387,12 @@
       "name": "Wildwood",
       "category": "charm",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "boss",
+        "prerequisites": [
+          "gate.nature_champion_cleared"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 10,
@@ -15321,19 +15425,19 @@
       ],
       "incompatibilities": [],
       "assets": {
-        "icon": "",
-        "card": "",
+        "icon": "res://assets/items/nature/icon.charm.wildwood.tres",
+        "card": "res://assets/items/nature/card.charm.wildwood.tres",
         "in_play": "",
-        "rarity_treatment": "",
+        "rarity_treatment": "res://assets/items/nature/rarity_treatment.charm.wildwood.tres",
         "activation": "",
         "sound": "",
-        "reduced_motion": ""
+        "reduced_motion": "res://assets/items/nature/reduced_motion.charm.wildwood.tres"
       },
       "completeness": {
         "authored": true,
         "mechanics": true,
         "automated_validation": true,
-        "artwork": false,
+        "artwork": true,
         "effects_audio": false,
         "unlock_assigned": true,
         "integrated": false
@@ -15345,7 +15449,7 @@
       "name": "Acorn Ball",
       "category": "ball",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -15370,7 +15474,7 @@
       "assets": {
         "icon": "",
         "card": "",
-        "in_play": "",
+        "in_play": "res://assets/items/nature/in_play.ball.acorn.tres",
         "rarity_treatment": "",
         "activation": "",
         "sound": "",
@@ -15398,7 +15502,7 @@
       "name": "Homing Ball",
       "category": "ball",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -15422,7 +15526,7 @@
       "assets": {
         "icon": "",
         "card": "",
-        "in_play": "",
+        "in_play": "res://assets/items/nature/in_play.ball.homing.tres",
         "rarity_treatment": "",
         "activation": "",
         "sound": "",
@@ -15444,7 +15548,7 @@
       "name": "Honeycomb Pin",
       "category": "pin",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -15498,7 +15602,7 @@
       "name": "Orchard Pin",
       "category": "pin",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -15578,7 +15682,7 @@
       "name": "Clover Pin",
       "category": "pin",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -15639,7 +15743,7 @@
       "name": "Moss Wrap",
       "category": "ball_mod",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -15690,7 +15794,7 @@
       "name": "Beeswax",
       "category": "ball_mod",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -15749,7 +15853,7 @@
       "name": "Harvest Edge",
       "category": "ball_mod",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -15807,7 +15911,7 @@
       "name": "Graft",
       "category": "pin_mod",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -15855,7 +15959,7 @@
       "name": "Honey Jar",
       "category": "pin_mod",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -15911,7 +16015,7 @@
       "name": "Ivy",
       "category": "pin_mod",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -15966,7 +16070,7 @@
       "name": "Almanac",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -16057,7 +16161,7 @@
       "name": "Busy Bees",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -16110,7 +16214,7 @@
       "name": "Food Chain",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -16163,7 +16267,7 @@
       "name": "Second Crop",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -16217,7 +16321,7 @@
       "name": "Late Bloomer",
       "category": "charm",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -16278,7 +16382,7 @@
       "name": "Smoker",
       "category": "consumable",
       "rarity": "common",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -16327,7 +16431,7 @@
       "name": "Leap Year",
       "category": "consumable",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -16372,7 +16476,7 @@
       "name": "Replant",
       "category": "consumable",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -16418,7 +16522,7 @@
       "name": "Tanglevine",
       "category": "consumable",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -16464,7 +16568,7 @@
       "name": "Greenhouse",
       "category": "shop_upgrade",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
         "kind": "initial",
         "prerequisites": []
@@ -16510,10 +16614,12 @@
       "name": "Cicada Pin",
       "category": "pin",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_four_seasons"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -16571,10 +16677,12 @@
       "name": "Evergreen",
       "category": "pin_mod",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_four_seasons"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 7,
@@ -16617,10 +16725,12 @@
       "name": "Queen Bee",
       "category": "charm",
       "rarity": "rare",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_beekeeper"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 8,
@@ -16664,10 +16774,12 @@
       "name": "Compost",
       "category": "charm",
       "rarity": "uncommon",
-      "pool_weight": 0,
+      "pool_weight": 1,
       "unlock": {
-        "kind": "initial",
-        "prerequisites": []
+        "kind": "mastery",
+        "prerequisites": [
+          "gate.mastery_second_growth"
+        ]
       },
       "earliest_division": 1,
       "purchase_price": 6,

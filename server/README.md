@@ -47,7 +47,7 @@ location /api/scores {
 | `--web DIR` | the export to serve | `build/web` |
 | `--origin URL` | a page on another address that may use the boards, e.g. `https://game.example` | none |
 
-**What it needs from the repository**, all from the same revision as the game it serves: `server/serve.mjs`, `server/scores.mjs`, `server/mount.cjs` (for a host's own app) and `content/leagues/{house,neon,salvage,royal,spectral,foundry}.json`. Update them and restart it when the game is updated: a League's new targets are refused until then.
+**What it needs from the repository**, all from the same revision as the game it serves: `server/serve.mjs`, `server/scores.mjs`, `server/mount.cjs` (for a host's own app) and `content/leagues/{house,neon,salvage,royal,spectral,foundry,nature}.json`. Update them and restart it when the game is updated: a League's new targets are refused until then.
 
 ## Keep in mind
 

@@ -178,7 +178,7 @@ func _shop_and_feature() -> void:
 	await _to_shop("the opener")
 	_check(_goose() == goose + 1 and int(lab.run.cards[_uid("ball.heartwood")].age) == 7, "in the shop the Goose has moved on, and the Heartwood Ball is a match older")
 	_check(not lab.shop.offers.is_empty() and not lab.shop.offers.any(func(o): return o.item_id in EARNED), "the shop offers none of the six yet (%s)" % str(lab.shop.offers.map(func(o): return o.item_id)))
-	_check(EARNED.all(func(id): return id in ContentSet.PENDING["league.nature"]), "they wait for the Nature League")
+	_check(EARNED.all(func(id): return not lab.run.item(id).unlock.prerequisites.is_empty()), "each waits for its own gate")
 	await _leave_shop()
 	await _aim()
 	await _match_done("the feature", await _nature_frame([HOOK, CLEANUP], [HOOK_SPIN, 0.0], "the feature"))

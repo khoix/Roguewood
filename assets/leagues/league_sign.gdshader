@@ -4,7 +4,7 @@ shader_type spatial;
 // code on a pixel grid so it reads as the game's pixel art. Static: the room's
 // contract is no animated lighting (J22L02ENV), so bulbs and tubes are simply lit.
 // style: 0 House marquee, 1 Neon tubes, 2 Salvage plate, 3 Royal velvet (E22-L04),
-// 4 Spectral frost (E22-L05), 5 Foundry cast iron (E22-L06).
+// 4 Spectral frost (E22-L05), 5 Foundry cast iron (E22-L06), 6 Nature oak (E22-L07).
 render_mode unshaded, cull_disabled;
 
 uniform int style = 0;
@@ -274,9 +274,54 @@ vec4 foundry(vec2 t, vec2 g) {
 	return vec4(col, 1.0);
 }
 
+// E22-L07 (W21-15): Nature: a slab of oak with its bark still on, the edge uneven; ivy over
+// the top left corner, honeycomb in the bottom right, and a planed strip for the Division.
+// The Championship's honeycomb runs along the whole foot and the bark is edged in gold.
+vec4 nature(vec2 t, vec2 g) {
+	vec2 e = min(t, g - 1.0 - t);
+	float fe = min(e.x, e.y) - floor(noise(t * 0.16 + 3.0) * 3.0); // the bark's uneven edge
+	if (fe < 0.0 || e.x + e.y < 6.0) return vec4(0.0);
+	vec2 gp = vec2(t.x * 0.035, t.y * 0.42);
+	float w = fbm(gp + vec2(0.0, fbm(gp * 0.7) * 2.2));
+	vec3 col = w < 0.40 ? hex(0x644424) : w < 0.58 ? hex(0x7a5630) : hex(0x906a3e); // oak grain
+	vec2 knot = (t - vec2(g.x * 0.83, g.y * 0.30)) * vec2(0.6, 1.0);
+	float ring = length(knot);
+	if (ring < 7.0) col = mod(ring, 2.4) < 1.0 ? hex(0x4a3018) : hex(0x82592e);
+	if (fe < 5.0) {
+		col = fbm(t * 0.4) < 0.5 ? hex(0x38281a) : hex(0x523c26); // bark
+		if (fe < 1.0) col = hex(0x140c06);
+		if (championship && fe >= 4.0) col = hex(0xf0c040);
+	}
+	// honeycomb in the lower right corner (the whole foot at the Championship)
+	vec2 h = vec2(g.x - 1.0 - t.x, g.y - 1.0 - t.y);
+	bool comb = fe >= 1.0 && (h.x + h.y * 1.5 < 34.0 || (championship && h.y < 9.0 + hash(vec2(floor(t.x / 6.0), 4.0)) * 4.0));
+	if (comb) {
+		float row = floor(t.y / 5.0);
+		vec2 cell = vec2(mod(t.x + mod(row, 2.0) * 3.0, 6.0) - 2.5, mod(t.y, 5.0) - 2.0);
+		bool wall = abs(cell.x) + abs(cell.y) * 0.7 > 2.9;
+		col = wall ? hex(0xf0b430) : hash(floor(vec2((t.x + mod(row, 2.0) * 3.0) / 6.0, row))) < 0.35 ? hex(0xffd878) : hex(0xb8701a);
+	}
+	// the planed strip the Division is carved on
+	float line = floor(g.y * subtitle_row);
+	float strip = rbox(t + 0.5, vec2(g.x * 0.5, line + 0.5), vec2(g.x * (subtitle_half + 0.03), 8.0), 3.0);
+	if (strip < 0.0) {
+		col = fbm(vec2(t.x * 0.05, t.y * 0.6) + 9.0) < 0.5 ? hex(0xc8a468) : hex(0xd8b87c);
+		if (strip > -1.0) col = hex(0x3a2410);
+	}
+	// ivy over the upper left corner and along the top edge, thinning out
+	float reach = t.x * 0.55 + t.y * 1.3;
+	if (strip >= 0.0 && reach < 40.0 + noise(vec2(t.x * 0.2, 1.0)) * 10.0 && t.x < g.x * 0.42) {
+		vec2 id = floor(t / 5.0);
+		vec2 q = t - id * 5.0 - vec2(2.0);
+		float leaf = hash(id + 21.0);
+		if (leaf < 0.72 && abs(q.x) + abs(q.y) < 3.1) col = q.x == 0.0 ? hex(0x9ccc5a) : leaf < 0.3 ? hex(0x5a8a34) : leaf < 0.55 ? hex(0x3e6a28) : hex(0x2e5220);
+	}
+	return vec4(col, 1.0);
+}
+
 void fragment() {
 	vec2 t = floor(UV * grid);
-	vec4 c = style == 1 ? neon(t, grid) : style == 2 ? salvage(t, grid) : style == 3 ? royal(t, grid) : style == 4 ? spectral(t, grid) : style == 5 ? foundry(t, grid) : house(t, grid);
+	vec4 c = style == 1 ? neon(t, grid) : style == 2 ? salvage(t, grid) : style == 3 ? royal(t, grid) : style == 4 ? spectral(t, grid) : style == 5 ? foundry(t, grid) : style == 6 ? nature(t, grid) : house(t, grid);
 	ALBEDO = c.rgb;
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5; // cut, not blended: the lettering sorts cleanly in front

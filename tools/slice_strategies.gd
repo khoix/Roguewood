@@ -41,11 +41,18 @@ extends SceneTree
 ## the Rolling Mill and the Slag Heap every build but the random buyer hooks (measured).
 ## E18-C49 (W21-8): NATURE_MODEL says how Nature's lanes and what grows between the rolls
 ## shift the model, from the physics measured in handoffs/E18-C49.md (only when they are in
-## play); `--content=nature_c49` plays its fixture League until Nature goes live. E18-C50: seasons, honey that stays, luck and what Nature's items
-## keep count of are played as in the lab.
+## play). E18-C50: seasons, honey that stays, luck and what Nature's items keep count of are
+## played as in the lab.
+## E22-L07 (W21-15): `--content=nature` plays the Nature League with the Meadow Kit and its
+## builds (beekeeper, harvest, second growth and the theme buyer). Honey a Charm keeps from
+## the last frame stops most first-roll strikes, a ball in Beeswax frees more of it, and
+## every build but the random buyer hooks in the Wind as on the Thorns (measured). The smart
+## buyer's frames now honey and regrow pins, and turn through the year when an item asks.
+## G21: each League's shop offers only the Leagues a Career that has just opened it would
+## have (`opens`), so an earlier League's numbers no longer see a later one's items.
 ## KIT-1 (W18-7): `--kit=<kit id>` starts every attempt with that kit, from any live
 ## League (ContentSet.find_kit), for `qa.py kits`' kit and League pairings.
-## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon|salvage|royal|spectral|foundry] [--profile=average] [--kit=kit.neon]
+## Usage: godot --headless --script res://tools/slice_strategies.gd -- [--runs=N] [--out=path] [--unlocked] [--content=neon|salvage|royal|spectral|foundry|nature] [--profile=average] [--kit=kit.neon]
 ## --compare runs matched-seed kit probes outside E24a (House by default). Example:
 ## --content=neon --compare --only=house_only,curve_score,curve_house --runs=500
 ## The first --only policy is the reference. Per-boss success is conditional
@@ -70,10 +77,12 @@ const Builder = preload("res://src/rules/frame_builder.gd")
 const Rules = preload("res://src/rules/frame_rules.gd")
 const RivalRules = preload("res://src/rules/rival_rules.gd")
 const Regrowth = preload("res://src/rules/regrowth.gd")
+const Seasons = preload("res://src/rules/seasons.gd")
 const ItemPhysics = preload("res://src/simulation/item_physics.gd")
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const Upgrades = preload("res://src/rules/upgrades.gd")
 const Contracts = preload("res://src/contracts/contracts.gd")
+const UnlockGraph = preload("res://src/career/unlock_graph.gd")
 const ALL := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 ## Ordinary-player pinfall model (synthetic, provisional).
 const STRIKE := 0.28 # House ball, straight, at the pocket
@@ -225,8 +234,13 @@ const FOUNDRY_MODEL := {"mill_straight_scale": 0.5, "slag_straight_scale": 0.5, 
 ## strikes and one who doesn't (the random buyer) about half, once the match has a first
 ## line. Honey on what the first roll left halves the spares, and a pin grown back costs a
 ## third. Migration and Hibernation are played as the lab plays them.
+## W21-15 measured the rest on the same physics (24 pocket throws a cell, straight and
+## hooked; handoffs/E22-L07.md): honey kept into a frame (Queen Bee) leaves a first roll 14
+## of 480 strikes against 21 of 48 on a clean rack; in Beeswax about half, and nearly all the
+## spares. The Acorn Ball's light weight costs no strikes.
 const NATURE_MODEL := {"thorns_straight_scale": 0.05, "thorns_curve_scale": 0.95, "wind_straight_scale": 0.8,
-	"moss_moved_scale": 0.95, "moss_repeat_scale": 0.5, "honey_spare_scale": 0.48, "regrown_spare_scale": 0.68}
+	"moss_moved_scale": 0.95, "moss_repeat_scale": 0.5, "honey_spare_scale": 0.48, "regrown_spare_scale": 0.68,
+	"kept_strike_scale": 0.07, "waxed_strike_scale": 0.45, "waxed_spare_scale": 0.85}
 ## W20-14: whether a roll counts the ball's own hits as measured (240 throws a cell, wide
 ## aim: 2.4 pins, 1.2 for the Spark Ball, whose burst fells most of what it met) or the one
 ## pin the earlier Leagues' budgets were tuned with. Set by simulate(): Foundry only.
@@ -257,6 +271,30 @@ const FOUNDRY_STRATEGIES := {
 }
 const FOUNDRY_SHARED := ["strike_chain", "house_only", "random_buyer"]
 const FOUNDRY_GATES := ["gate.gauge_cleared", "gate.iron_mae_cleared", "gate.glassjaw_cleared", "gate.foreman_kole_cleared", "gate.foundry_champion_cleared", "gate.foundry_champion"]
+## Nature builds (E22-L07; E17-L07's three committed builds): bees and honey that pay on
+## the spare; a rack and Charms that turn with the seasons; and pins that grow back and pay
+## twice. What the rivals, the title and the mastery goals unlock among them (the Hive and
+## Heartwood Balls, the Mushroom and Cicada Pins, Winter Store, Wildwood, Queen Bee, Compost,
+## Evergreen) is bought only once unlocked. `nature_first` is the theme buyer, as
+## `foundry_first`; left out of its list, because the simulator's throws get nothing from
+## them: Graft (it links no pins), the Moss Wrap (these players hook round the thorns and
+## move over on the moss) and the Acorn Ball (weight alone).
+const NATURE_THEME := ["pin.goose", "pin.mushroom", "ball.hive", "charm.winter_store", "charm.wildwood", "ball.heartwood", "pin.orchard", "pin.clover", "pin.honeycomb", "charm.almanac", "charm.food_chain", "charm.busy_bees", "charm.late_bloomer", "charm.second_crop", "ball_mod.harvest_edge", "ball_mod.beeswax", "pin_mod.honey_jar", "pin_mod.ivy", "ball.homing", "charm.queen_bee", "charm.compost", "pin.cicada", "pin_mod.evergreen"]
+const NATURE_STRATEGIES := {
+	"nature_beekeeper": {"pins": {"pin.honeycomb": [1, 2, 3, 5]}, "mods": {"pin_mod.honey_jar": [7, 10, 8, 9]}, "ball_mods": ["ball_mod.beeswax"],
+		"charms": ["charm.busy_bees", "charm.queen_bee", "charm.last_chance", "charm.flat_bonus", "charm.finisher"],
+		"balls": ["ball.hive", "ball.workhorse", "ball.house"], "roll2_balls": ["ball.spare_ball"], "spin": false, "plan": "strike"},
+	"nature_harvest": {"pins": {"pin.orchard": [1, 2, 3, 5, 4, 6]}, "mods": {"pin_mod.evergreen": [1, 2, 3]}, "ball_mods": ["ball_mod.harvest_edge"],
+		"charms": ["charm.almanac", "charm.winter_store", "charm.flat_bonus", "charm.finisher", "charm.turkey_club"],
+		"balls": ["ball.heartwood", "ball.hammer", "ball.workhorse", "ball.house"], "roll2_balls": ["ball.spare_ball"], "spin": false, "plan": "strike"},
+	"nature_second_growth": {"pins": {"pin.mushroom": [1, 2, 3, 5]},
+		"charms": ["charm.second_crop", "charm.wildwood", "charm.compost", "charm.last_chance", "charm.flat_bonus"],
+		"balls": ["ball.workhorse", "ball.house"], "roll2_balls": ["ball.spare_ball"], "spin": false, "plan": "strike"},
+	"nature_first": {"theme": NATURE_THEME, "pins": {}, "charms": [], "balls": ["ball.heartwood", "ball.homing", "ball.hive", "ball.workhorse", "ball.house"],
+		"roll2_balls": ["ball.spare_ball"], "spin": false, "plan": "strike"},
+}
+const NATURE_SHARED := ["strike_chain", "house_only", "random_buyer"]
+const NATURE_GATES := ["gate.wren_cleared", "gate.briar_cleared", "gate.queenie_cleared", "gate.burl_cleared", "gate.nature_champion_cleared", "gate.nature_champion"]
 const SPECTRAL_GATES := ["gate.hush_cleared", "gate.winter_widow_cleared", "gate.wisp_cleared", "gate.spectral_champion_cleared", "gate.spectral_champion"]
 
 ## P1. A probe buys its specified cards and build pieces, then fills from the
@@ -290,12 +328,19 @@ static func career_gates(text: String, set_id: String, kit_id: String) -> Dictio
 	var graph := ContentSet.career_graph()
 	var career: Dictionary = data.career
 	preload("res://src/persistence/career_profile.gd").credit_prior_totals(career, graph.objectives)
-	var access := preload("res://src/career/unlock_graph.gd").league_access(graph, career, graph.league_of_set.get(set_id, ""))
+	var access := UnlockGraph.league_access(graph, career, graph.league_of_set.get(set_id, ""))
 	if not access.is_empty(): return {"error": access}
 	var kits := preload("res://src/career/kit_carry.gd").picker(set_id, ContentSet.league_kits(set_id), career, graph)
 	if not kit_id.is_empty() and not kits.any(func(k): return k.open and k.kit.id == kit_id):
 		return {"error": "Kit unavailable to this Career: " + kit_id}
-	return {"gates": career.unlocked}
+	return {"gates": career.unlocked, "opens": ContentSet.LEAGUES.filter(func(id): return UnlockGraph.league_access(graph, career, graph.league_of_set.get(id, "")).is_empty())}
+
+## G21 (W21-15): the Leagues whose items a simulated shop offers: the House, Neon and
+## Salvage, open from the start, and each later one up to the League played, as in a Career
+## that has just opened it. A fixture League's shop keeps its whole pool ([]).
+static func opens(set_id: String) -> Array:
+	var at := ContentSet.LEAGUES.find(set_id)
+	return [] if at < 0 else ContentSet.LEAGUES.slice(0, maxi(at + 1, 3))
 
 func _init() -> void:
 	var compare := "--compare" in OS.get_cmdline_user_args()
@@ -361,14 +406,14 @@ func _init() -> void:
 	quit(0)
 
 static func strategies(set_id: String) -> Dictionary:
-	if set_id not in ["neon", "salvage", "royal", "spectral", "foundry"]:
+	if set_id not in ["neon", "salvage", "royal", "spectral", "foundry", "nature"]:
 		var house: Dictionary = STRATEGIES.duplicate()
 		house["smart"] = SMART
 		house["saver"] = SAVER
 		return house
-	var own: Dictionary = {"neon": NEON_STRATEGIES, "salvage": SALVAGE_STRATEGIES, "royal": ROYAL_STRATEGIES, "spectral": SPECTRAL_STRATEGIES, "foundry": FOUNDRY_STRATEGIES}[set_id]
+	var own: Dictionary = {"neon": NEON_STRATEGIES, "salvage": SALVAGE_STRATEGIES, "royal": ROYAL_STRATEGIES, "spectral": SPECTRAL_STRATEGIES, "foundry": FOUNDRY_STRATEGIES, "nature": NATURE_STRATEGIES}[set_id]
 	var out: Dictionary = own.duplicate()
-	for name in {"neon": NEON_SHARED, "salvage": SALVAGE_SHARED, "royal": ROYAL_SHARED, "spectral": SPECTRAL_SHARED, "foundry": FOUNDRY_SHARED}[set_id]:
+	for name in {"neon": NEON_SHARED, "salvage": SALVAGE_SHARED, "royal": ROYAL_SHARED, "spectral": SPECTRAL_SHARED, "foundry": FOUNDRY_SHARED, "nature": NATURE_SHARED}[set_id]:
 		out[name] = STRATEGIES[name]
 	out["smart"] = SMART
 	out["saver"] = SAVER
@@ -441,7 +486,9 @@ static func simulate(runs: int, unlocked: bool = false, set_id: String = "slice"
 		if compare:
 			stats["play"] = {"strike": 0, "spare": 0, "open": 0, "left_one": 0, "head_last": 0,
 				"retriggers": 0, "freeze_moves": 0, "balls": {}}
-			if career.has("gates"): stats["gates"] = career.gates
+			if career.has("gates"):
+				stats["gates"] = career.gates
+				stats["opens"] = career.opens
 		for seed_value in range(FIRST_SEED, FIRST_SEED + runs):
 			_attempt(name, all[name], seed_value, content, unlocked, stats)
 		if stats.by_seed.size() != runs: return {}
@@ -492,6 +539,7 @@ static func new_stats(match_count: int) -> Dictionary:
 
 ## One attempt: shop between matches, deck frames, synthetic pinfall, real scoring.
 static func _attempt(name: String, strategy: Dictionary, seed_value: int, content: Dictionary, unlocked: bool, stats: Dictionary) -> void:
+	_valued.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_value, "pinfall"]) # the same throws for every strategy on a seed
 	var policy := RandomNumberGenerator.new()
@@ -504,10 +552,11 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 	var run = RunInventory.create(catalogue, content.kit.pins, content.kit.deck, int(content.kit.money))
 	var shop = Shop.create(catalogue, hash([seed_value, "shop"]))
 	shop.specialists = content.get("specialists", {})
+	shop.open_leagues = stats.get("opens", opens(String(content.id))).duplicate() # G21
 	if RETURNING:
 		shop.unlocked = returning_gates(content.divisions)
 	if unlocked:
-		shop.unlocked = {"neon": NEON_GATES, "salvage": SALVAGE_GATES, "royal": ROYAL_GATES, "spectral": SPECTRAL_GATES, "foundry": FOUNDRY_GATES}.get(content.id, ["gate.surveyor_cleared", "gate.custodian_cleared"]).duplicate()
+		shop.unlocked = {"neon": NEON_GATES, "salvage": SALVAGE_GATES, "royal": ROYAL_GATES, "spectral": SPECTRAL_GATES, "foundry": FOUNDRY_GATES, "nature": NATURE_GATES}.get(content.id, ["gate.surveyor_cleared", "gate.custodian_cleared"]).duplicate()
 	if stats.has("gates"): shop.unlocked = stats.gates.duplicate()
 	var deck = Deck.create_with(run.deck_cards(), seed_value)
 	var league = League.create(content.divisions)
@@ -537,7 +586,7 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 				var lane := String(league.current_match().get("lane_condition", ""))
 				# W20-12: on Foundry's lanes a thinking player hooks (measured: a hook hops the
 				# Mill's grooves and rolls past the Slag Heap's lumps; handoffs/E22-L06.md).
-				var foundry_lane: bool = lane in [Lane.ROLLING_MILL, Lane.SLAG_HEAP, Lane.THORNS] and not strategy.get("random", false) # E18-C49: and on the Thorns
+				var foundry_lane: bool = lane in [Lane.ROLLING_MILL, Lane.SLAG_HEAP, Lane.THORNS, Lane.WIND] and not strategy.get("random", false) # E18-C49: and on the Thorns; W21-15: and in the Wind
 				var spin: float = 0.6 if (strategy.spin or ball.item_id == "ball.hook" or foundry_lane) else 0.0
 				spin = RivalRules.constrain_launch(league.rules(), {"spin": spin}).spin
 				if not ball.uid.is_empty():
@@ -782,8 +831,13 @@ static func _anchor(run, position: int) -> int:
 ## lane between the rolls of a second roll's spare odds (NATURE_MODEL). 1.0 elsewhere.
 ## E18-C52: a card's Moss Wrap (`mod`) rolls through the Thorns and the moss as on House Oil.
 static func _nature_scale(lane: String, curved: bool, roll_index: int, match_frame: int, leave: Dictionary, careless: bool, mod: Dictionary = {}) -> float:
+	var waxed: bool = Dictionary(mod.get("physics", {})).has("honey_reach") # Beeswax
 	if roll_index == 2:
-		return (NATURE_MODEL.honey_spare_scale if leave.has("honey") else 1.0) * (NATURE_MODEL.regrown_spare_scale if leave.has("regrown") else 1.0)
+		return ((NATURE_MODEL.waxed_spare_scale if waxed else NATURE_MODEL.honey_spare_scale) if leave.has("honey") else 1.0) * (NATURE_MODEL.regrown_spare_scale if leave.has("regrown") else 1.0)
+	return _nature_lane_scale(lane, curved, match_frame, careless, mod) \
+		* ((NATURE_MODEL.waxed_strike_scale if waxed else NATURE_MODEL.kept_strike_scale) if leave.has("honey") else 1.0) # W21-15: honey kept from the last frame
+
+static func _nature_lane_scale(lane: String, curved: bool, match_frame: int, careless: bool, mod: Dictionary) -> float:
 	var holds: Variant = mod.get("physics")
 	if holds is Dictionary and bool(holds.get({Lane.THORNS: "thorn_hold", Lane.MOSS: "moss_hold"}.get(lane, ""), false)):
 		return 1.0
@@ -1086,7 +1140,18 @@ static func _prepared_value(run, loadout: Dictionary, catalogue: Dictionary, pre
 		return _frame_value(run, loadout, catalogue, [], normal)
 	return (1.0 - PREP_WEIGHT) * _frame_value(run, loadout, catalogue, [], normal) + PREP_WEIGHT * _frame_value(run, loadout, catalogue, prep, boss)
 
+static var _valued := {} # one run's rack and Charms already weighed -> their value
+
+## What a rack and its Charms are worth a frame. The same ones come up again and again in a
+## shop (the base before each purchase, an offer still there after another is bought), and
+## their value never changes within a run, so each is worked out once (W21-15: Nature's
+## smart buyer weighs four seasons, and ran past CI's hour).
 static func _frame_value(run, loadout: Dictionary, catalogue: Dictionary, rules: Array = [], deal: Dictionary = {}) -> float:
+	var key := var_to_str([loadout, rules, deal])
+	if not _valued.has(key): _valued[key] = _weigh_frame(run, loadout, catalogue, rules, deal)
+	return _valued[key]
+
+static func _weigh_frame(run, loadout: Dictionary, catalogue: Dictionary, rules: Array, deal: Dictionary) -> float:
 	var total := 0.0
 	var plays := [[ALL, []], [[1, 2, 3, 4, 5, 6, 7, 8], [9]]]
 	var weights := [float(profile.strike), 1.0 - float(profile.strike)]
@@ -1121,6 +1186,53 @@ static func _frame_value(run, loadout: Dictionary, catalogue: Dictionary, rules:
 	for id in loadout.pins.values() + loadout.get("pin_mods", {}).values() + loadout.charms:
 		ids[id] = true
 	catalogue = {"items": ids.keys().map(func(id): return run.item(id)).filter(func(entry): return not entry.is_empty())}
+	# W21-15: an item that asks for the season, for luck or for a count of falls is weighed
+	# over four frames that meet each once; any other in one, as before.
+	var turns := 1
+	for item in catalogue.items:
+		if _turns(item): turns = Seasons.ORDER.size()
+	var clovers: Array = loadout.pins.keys().filter(func(p): return run.item(loadout.pins[p]).effects.any(func(e): return e.get("condition", {}).has("chance")))
+	var cicadas: Array = loadout.pins.keys().filter(func(p): return run.item(loadout.pins[p]).effects.any(func(e): return e.get("condition", {}).has("nth_fall")))
+	var keepers := Regrowth.charms(loadout.charms.map(func(id): return run.item(id)))
+	var harvest := 0.0
+	# A frame no item can tell from one already weighed (a season none asks for, a draw that
+	# pays or misses alike) is worth the same: it is not weighed again.
+	var asked := {}
+	var stores: bool = catalogue.items.any(func(i): return i.get("effects", []).any(func(e): return e.op == "bank_share"))
+	var seen := {}
+	if turns > 1:
+		for item in catalogue.items:
+			for e in item.get("effects", []):
+				for season in e.get("condition", {}).get("season", []): asked[season] = true
+	for turn in turns:
+		var before := total
+		var alike := []
+		if turns > 1:
+			alike = [Seasons.ORDER[turn] if asked.has(Seasons.ORDER[turn]) else "", int(harvest) if stores else 0, turn if not cicadas.is_empty() else 0,
+				clovers.map(func(p): return [(int(p) + turn) % 4, (int(p) + turn + 2) % 4].map(func(d): return run.item(loadout.pins[p]).effects.map(func(e): return 25 * d < int(e.get("condition", {}).get("chance", 0)))))]
+			if seen.has(alike):
+				total += seen[alike] / turns
+				if Seasons.ORDER[turn] == "autumn": harvest = (total - before) * turns
+				continue
+			context["season"] = Seasons.ORDER[turn]
+			context["harvest"] = int(harvest)
+			if not cicadas.is_empty(): loadout = loadout.merged({"pin_growth": loadout.pin_growth.duplicate()}, true)
+			for p in clovers: context.get_or_add("luck", {})[int(p)] = [25 * ((int(p) + turn) % 4), 25 * ((int(p) + turn + 2) % 4)]
+			for p in cicadas: loadout.pin_growth[p] = turn
+		var value := _turn_value(run, loadout, catalogue, rules, context, plays, weights, ball, cleanup, spin, keepers.regrow)
+		if value < 0.0: return -1.0
+		seen[alike] = value
+		total += value / turns
+		if turns > 1 and Seasons.ORDER[turn] == "autumn": harvest = (total - before) * turns
+	return total
+
+## Whether what an item pays changes from frame to frame by itself.
+static func _turns(item: Dictionary) -> bool:
+	return bool(item.get("evergreen", false)) or item.get("effects", []).any(func(e):
+		return ["season", "chance", "nth_fall"].any(func(k): return Dictionary(e.get("condition", {})).has(k)))
+
+static func _turn_value(run, loadout: Dictionary, catalogue: Dictionary, rules: Array, base: Dictionary, plays: Array, weights: Array, ball: String, cleanup: String, spin: float, regrow: int) -> float:
+	var total := 0.0
 	# CI #805 (2026-12-10): each valuation drew its accuracy grade from a new, randomly
 	# seeded generator, so the same seed bought differently from one run to the next
 	# (Neon novice smart D1: 0.50, then 0.435, on one commit). A fixed seed per play.
@@ -1128,8 +1240,16 @@ static func _frame_value(run, loadout: Dictionary, catalogue: Dictionary, rules:
 		var valuing := RandomNumberGenerator.new()
 		valuing.seed = hash(["valuation", i])
 		var reports: Array = [_report(1, plays[i][0], ALL, ball, spin, valuing, rules)]
+		var context := base
 		if not plays[i][1].is_empty():
-			reports.append(_report(2, plays[i][1], ALL.filter(func(p): return p not in plays[i][0]), cleanup, spin, valuing, rules))
+			# W21-15: what grows back or turns sticky between the rolls; a regrown pin falls again.
+			var more: Dictionary = RivalRules.between_rolls(rules)
+			more["charm_regrow"] = regrow
+			var leave := Regrowth.between(loadout, run.item, reports[0], more, func(n): return valuing.randi_range(0, n - 1))
+			var back: Array = leave.get("regrown", [])
+			for key in ["honey", "regrown"]:
+				if leave.has(key): context = context.merged({key: leave[key]}, true)
+			reports.append(_report(2, plays[i][1] + back, ALL.filter(func(p): return p not in plays[i][0]) + back, cleanup, spin, valuing, rules))
 		Rules.trusted = true # these reports are the ones every played frame checks
 		var built := Builder.build(loadout, catalogue, reports, {}, context)
 		if not built.ok:

@@ -31,8 +31,8 @@ static func _covers_the_game(failures: Array[String]) -> void:
 		var seen := {}
 		for id in list: seen[id] = true
 		_check(failures, seen.size() == list.size(), "an entry is listed twice")
-	_check(failures, Code.LEAGUES.slice(0, 6) == ["house", "neon", "salvage", "royal", "spectral", "foundry"], "the League bits moved")
-	_check(failures, Code.GATES[0] == "gate.custodian_cleared" and Code.GATES[38] == "gate.wisp_cleared" and Code.GATES.size() == 48, "the gate bits moved (%d gates)" % Code.GATES.size())
+	_check(failures, Code.LEAGUES.slice(0, 7) == ["house", "neon", "salvage", "royal", "spectral", "foundry", "nature"], "the League bits moved")
+	_check(failures, Code.GATES[0] == "gate.custodian_cleared" and Code.GATES[38] == "gate.wisp_cleared" and Code.GATES[47] == "gate.mastery_under_pressure" and Code.GATES.size() == 57, "the gate bits moved (%d gates)" % Code.GATES.size())
 	_check(failures, Code.GATES.size() <= 60, "the pool no longer fits its 15 digits")
 
 static func _sample() -> Dictionary:
@@ -58,9 +58,9 @@ static func _round_trip(failures: Array[String]) -> void:
 	_check(failures, Code.start("house", "kit.house", 7, ["gate.mastery_spare_hand"], []).pool == "0", "a gate that opens nothing changed the code")
 
 static func _refusals(failures: Array[String]) -> void:
-	for change in [["FOUNDRY", "LAB"], ["FOUNDRY", "NATURE"], ["FORGE", "UNKNOWN"], ["2147483646", "0"],
-			["2147483646", "2147483647"], ["2147483646", "3.2"], ["2147483646", "02"], ["2147483646", "-5"], ["4000000001", "0004000000001"], ["4000000001", "2000000000000"],
-			["4000000001", "4000000000000000000001"], ["4000000001", "G"], ["4000000001", ""], ["-21-", "-40-"], ["-21-", "-021-"], ["-21-", "--"],
+	for change in [["FOUNDRY", "LAB"], ["FOUNDRY", "MARSH"], ["FORGE", "UNKNOWN"], ["2147483646", "0"],
+			["2147483646", "2147483647"], ["2147483646", "3.2"], ["2147483646", "02"], ["2147483646", "-5"], ["4000000001", "0004000000001"], ["4000000001", "200000000000000"],
+			["4000000001", "4000000000000000000001"], ["4000000001", "G"], ["4000000001", ""], ["-21-", "-80-"], ["-21-", "-021-"], ["-21-", "--"],
 			["ABCDEF1", "BAD"], ["ABCDEF1", "ABCDEF1-ABC"], ["ABCDEF1", "ABCDEFG"]]:
 		var text := TEXT.replace(change[0], change[1])
 		_check(failures, Code.parse(text).is_empty(), "accepted %s" % text)

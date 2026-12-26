@@ -601,7 +601,7 @@ func _codes_only() -> void:
 	await _snap("codes")
 	await _focus_accept(sheet.try_button)
 	await _enter_lane()
-	_check(lab.content.id == "foundry" and lab.content.kit.id == "kit.forge" and lab.equipment_seed == 57063 and lab.shop.open_leagues == RunCode.LEAGUES, "a League and kit this Career has not opened")
+	_check(lab.content.id == "foundry" and lab.content.kit.id == "kit.forge" and lab.equipment_seed == 57063 and lab.shop.open_leagues == RunCode.LEAGUES.slice(0, 6), "a League and kit this Career has not opened; the shop sells the six Leagues the code names, not Nature's (E22-L07)")
 	scene.open_menu()
 	await _focus_accept(scene.back)
 	await _wait_for(func(): return scene.screen == "menu", "the Clubhouse")

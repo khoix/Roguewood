@@ -35,7 +35,7 @@ func _run() -> void:
 	lab = scene.lab
 	lab.trial_log_path = ""
 	_check(lab.content.id == "nature_c54", "the C54 fixture League is loaded")
-	_check([BEEKEEPER, GROWTH, SEASONS].all(func(id): return _goal(id).get("league", "") == "league.nature_c54"), "its registry binds the three goals")
+	_check([BEEKEEPER, GROWTH, SEASONS].all(func(id): return _goal(id).get("league", "") == "league.nature"), "its registry has the three goals, the Nature League's (E22-L07)")
 	await _focus_accept(scene.options)
 	await _focus_accept(lab.settings_panel.reduced_motion)
 	await _focus_accept(lab.settings_panel.assist)
@@ -187,13 +187,13 @@ func _four_strikes() -> void:
 	_check(_met(SEASONS) and lab.career.tally.seasons == ["autumn", "winter", "spring", "summer"], "a strike in all four completes Four Seasons")
 	await _capture("c54_four_seasons_log")
 
-## The goals' gates are the Career's and saved; until W21-15 they open nothing.
+## The goals' gates are the Career's and saved; what they open joins the next run's shop.
 func _goals_met() -> void:
 	await _to_shop("the opener")
 	if lab.save_store != null:
 		var saved: Dictionary = lab.save_store.read("career").payload
 		_check([BEEKEEPER, GROWTH, SEASONS].all(func(id): return saved.mastery.has(id) and _goal(id).gates[0] in saved.unlocked), "the three goals and their gates are saved")
-	_check(not lab.shop.offers.any(func(o): return o.item_id in ["pin.cicada", "pin_mod.evergreen", "charm.queen_bee", "charm.compost"]), "the shop does not sell the four yet")
+	_check(not lab.shop.offers.any(func(o): return o.item_id in ["pin.cicada", "pin_mod.evergreen", "charm.queen_bee", "charm.compost"]), "the shop does not sell the four in this run")
 
 func _capture(label: String) -> void:
 	print("J03C54 %s lab=%s season=%s lane=%s score=%d" % [label, lab.state, lab.season(), lab.lane.lane_condition, lab.division.match_score])

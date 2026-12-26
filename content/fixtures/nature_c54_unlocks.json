@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "batch": "E18-C54 fixture",
-  "note": "Test registry for the nature_c54 content set (J03C54 only): the production registry (content/career/unlocks.json) plus the fixture League and Nature's three mastery goals (batch E17-D45), bound to it with their gates, which open nothing yet: the four items stay initial until W21-15. qa.py content checks that everything else matches production.",
+  "note": "Test registry for the nature_c54 content set (J03C54 only): the production registry (content/career/unlocks.json) plus the fixture League. Nature's three mastery goals (batch E17-D45) and their gates are production's since E22-L07. qa.py content checks that everything else matches production.",
   "leagues": [
     {
       "id": "league.house",
@@ -100,6 +100,26 @@
           "gate.foundry_champion"
         ],
         "text": "Foundry League champion trophy for the Clubhouse shelf."
+      }
+    },
+    {
+      "id": "league.nature",
+      "name": "Nature League",
+      "content_set": "nature",
+      "access": [
+        "gate.house_champion",
+        "gate.neon_champion",
+        "gate.salvage_champion",
+        "gate.royal_champion",
+        "gate.spectral_champion",
+        "gate.foundry_champion"
+      ],
+      "access_count": 4,
+      "championship": {
+        "gates": [
+          "gate.nature_champion"
+        ],
+        "text": "Nature League champion trophy for the Clubhouse shelf."
       }
     },
     {
@@ -291,6 +311,36 @@
       "id": "gate.foundry_champion",
       "kind": "championship",
       "name": "Foundry League champion"
+    },
+    {
+      "id": "gate.wren_cleared",
+      "kind": "boss",
+      "name": "Wren cleared"
+    },
+    {
+      "id": "gate.briar_cleared",
+      "kind": "boss",
+      "name": "Briar cleared"
+    },
+    {
+      "id": "gate.queenie_cleared",
+      "kind": "boss",
+      "name": "Queenie cleared"
+    },
+    {
+      "id": "gate.burl_cleared",
+      "kind": "boss",
+      "name": "Burl cleared"
+    },
+    {
+      "id": "gate.nature_champion_cleared",
+      "kind": "boss",
+      "name": "The Nature champion cleared"
+    },
+    {
+      "id": "gate.nature_champion",
+      "kind": "championship",
+      "name": "Nature League champion"
     },
     {
       "id": "gate.mastery_spare_hand",
@@ -653,7 +703,7 @@
     },
     {
       "id": "mastery.beekeeper",
-      "league": "league.nature_c54",
+      "league": "league.nature",
       "name": "Beekeeper",
       "text": "Knock down 40 honeyed pins across your Career.",
       "metric": "honeyed_pins",
@@ -667,7 +717,7 @@
     },
     {
       "id": "mastery.second_growth",
-      "league": "league.nature_c54",
+      "league": "league.nature",
       "name": "Second Growth",
       "text": "Knock down 25 regrown pins across your Career.",
       "metric": "regrown_pins",
@@ -681,7 +731,7 @@
     },
     {
       "id": "mastery.four_seasons",
-      "league": "league.nature_c54",
+      "league": "league.nature",
       "name": "Four Seasons",
       "text": "Roll a strike in Spring, Summer, Autumn and Winter in one run.",
       "metric": "season_strikes",

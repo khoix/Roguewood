@@ -57,6 +57,9 @@ func _ready() -> void:
 	modifications = preload("res://src/presentation/modification_art.gd").new()
 	modifications.lab = lab
 	add_child(modifications)
+	var growth := preload("res://src/presentation/nature_growth.gd").new() # E22-L07: honey, vines and new growth on the pins
+	growth.lab = lab
+	add_child(growth)
 	abilities = preload("res://src/presentation/ability_director.gd").new()
 	abilities.lab = lab
 	add_child(abilities)

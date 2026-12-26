@@ -32,7 +32,8 @@ def wanted():
         tail = goal["id"].split(".")[1]
         out[f"ribbon.{tail}"] = f"assets/clubhouse/ribbon.{tail}.png"
         for item in items:
-            if set(goal["gates"]) & set(item["unlock"].get("prerequisites", [])):
+            # An item still waiting for its painted card shows the game's marked stand-in.
+            if set(goal["gates"]) & set(item["unlock"].get("prerequisites", [])) and item["assets"]["card"]:
                 out[f"card.{item['id']}"] = item["assets"]["card"].removeprefix("res://")
     return out
 

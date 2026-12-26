@@ -16,9 +16,9 @@ const MAX_SEED := 2147483646 # bootstrap.new_run_seed's own limit
 const MAX_SCORE := 9007199254740991 # the largest whole number JSON keeps exactly
 const MAX_MATCHES := 24
 const LONGEST := 96
-const LEAGUES := ["house", "neon", "salvage", "royal", "spectral", "foundry"]
+const LEAGUES := ["house", "neon", "salvage", "royal", "spectral", "foundry", "nature"]
 const KITS := ["kit.house", "kit.tournament", "kit.neon", "kit.afterglow", "kit.salvage",
-	"kit.scrapyard", "kit.royal", "kit.court", "kit.spectral", "kit.seance", "kit.foundry", "kit.forge"]
+	"kit.scrapyard", "kit.royal", "kit.court", "kit.spectral", "kit.seance", "kit.foundry", "kit.forge", "kit.meadow", "kit.grove"]
 ## The gates that open shop items (UnlockGraph.items_by_gate). RW1's 39 first.
 const GATES := [
 	"gate.custodian_cleared", "gate.dj_flicker_cleared", "gate.duchess_cleared",
@@ -38,6 +38,10 @@ const GATES := [
 	"gate.gauge_cleared", "gate.iron_mae_cleared", "gate.glassjaw_cleared", "gate.foreman_kole_cleared",
 	"gate.foundry_champion", "gate.foundry_champion_cleared",
 	"gate.mastery_heavy_hitter", "gate.mastery_demolition", "gate.mastery_under_pressure",
+	# Nature's (Wave 21)
+	"gate.wren_cleared", "gate.briar_cleared", "gate.queenie_cleared", "gate.burl_cleared",
+	"gate.nature_champion", "gate.nature_champion_cleared",
+	"gate.mastery_beekeeper", "gate.mastery_second_growth", "gate.mastery_four_seasons",
 ]
 const HEX := "0123456789abcdef"
 const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZ"

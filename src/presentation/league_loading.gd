@@ -26,6 +26,8 @@ const LINES := {
 		"The Winter Widow keeps the thermostat at frost.", "The pins were here before you. Long before.", "If the ball rolls back on its own, let it."],
 	"foundry": ["Gauge is tapping the dial again.", "Iron Mae is warming up with the anvil.", "Mind the slag. It's still warm.",
 		"Glassjaw is cooling a fresh rack.", "Foreman Kole wants to see your hard hat.", "The night shift never clocks out."],
+	"nature": ["The geese know the way. Ask Wren.", "Briar left the gate open. Something grew through it.", "Queenie says the bees are only curious.",
+		"Burl will be up in the spring. Or sooner.", "Someone watered the lane.", "Mind the brambles. They were here first."],
 	# W19-13h (owner, 2026-12-17: "It also needs a load screen as well."): Puzzle Challenge's.
 	"puzzle": ["The Anchor has outlasted three lanes.", "Someone bolted the Anchor to the floor.", "The Anchor practised its stubborn face.",
 		"One frame. No excuses.", "Nine pins volunteered. One refused.", "Chalk up. One frame to get it right."],

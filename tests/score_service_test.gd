@@ -34,7 +34,7 @@ static func _answers(failures: Array[String]) -> void:
 	got = _read("league", 200, {"scores": [_row(300)], "rank": 0})
 	_check(failures, got.rank == 0, "a post outside the ten was read as %s" % str(got.rank))
 	# A row this build cannot start (a newer League, say) leaves its place empty.
-	got = _read("league", 200, {"scores": [_row(300), _row(250).merged({"league": "nature"}, true), _row(200)]})
+	got = _read("league", 200, {"scores": [_row(300), _row(250).merged({"league": "marsh"}, true), _row(200)]})
 	_check(failures, got.state == "ok" and got.rows.map(func(r): return r.place) == [1, 3], "a row it cannot start was read as %s" % str(got.rows))
 	got = _read("world", 200, {"scores": [{"initials": "ABC", "throws": 31}, {"initials": "<b>", "throws": 32}, {"initials": "TIE", "throws": 33.0}]})
 	_check(failures, got.state == "ok" and got.rows.map(func(r): return [r.place, r.initials, int(r.throws)]) == [[1, "ABC", 31], [3, "TIE", 33]], "circuits were read as %s" % str(got.rows))
@@ -62,7 +62,7 @@ static func _places(failures: Array[String]) -> void:
 	_check(failures, Scores.place_for(short, 60) == 1 and Scores.place_for(short, 3) == 3 and Scores.place_for(short, 0) == 0, "an open place takes any score but none")
 	_check(failures, Scores.place_for(_read("league", 200, {"scores": []}), 1) == 1, "the first score leads an empty board")
 	# Rows this build cannot read still hold their places.
-	var newer := _read("league", 200, {"scores": range(10).map(func(i): return _row(100 - i * 10) if i < 8 else _row(100 - i * 10).merged({"league": "nature"}, true))})
+	var newer := _read("league", 200, {"scores": range(10).map(func(i): return _row(100 - i * 10) if i < 8 else _row(100 - i * 10).merged({"league": "marsh"}, true))})
 	_check(failures, Scores.place_for(newer, 1) == 0 and Scores.place_for(newer, 35) == 8, "a newer League's rows hold their places (%d, %d)" % [Scores.place_for(newer, 1), Scores.place_for(newer, 35)])
 	for state in ["offline", "busy"]:
 		_check(failures, Scores.place_for({"state": state, "rows": [], "rank": -1, "taken": 0}, 500) == 0, "no answer (%s) is not an open board" % state)

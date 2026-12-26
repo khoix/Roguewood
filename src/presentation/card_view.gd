@@ -368,7 +368,7 @@ const SHORT := {
 	"charm.dead_weight": {"detail": "Per heavy pin"}, "charm.clean_hit": {"detail": "Ball's own hits only"},
 	# W21-10 (E18-C51, DC-NA1): Nature's earned items.
 	"ball.hive": {"hint": "Honeys the leave", "detail": "+25 Value each"}, "ball.heartwood": {"hint": "Up to ×2 Mult", "detail": "+0.1 per year"},
-	"pin.goose": {"hint": "+5 Value × spot", "detail": "Moves every frame"}, "pin.mushroom": {"hint": "+5, then +20", "detail": "Grows back once"},
+	"pin.goose": {"hint": "+5 Value × spot", "detail": "Moves every frame"}, "pin.mushroom": {"hint": "+5 Value, then +20", "detail": "Grows back once"},
 	"charm.winter_store": {"hint": "A fifth of Autumn", "detail": "Banked in Winter"}, "charm.wildwood": {"hint": "×2 Mult", "detail": "Spare · Pin regrows"},
 	# W21-11 (E18-C52, DC-NA2): Nature's opening pool.
 	"ball.acorn": {"hint": "Gains weight", "detail": "Per strike, to ×1.5"}, "ball.homing": {"hint": "Returns to hand", "detail": "After a strike"},

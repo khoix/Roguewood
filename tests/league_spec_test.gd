@@ -366,7 +366,7 @@ static func _nature(specs: Array, roster: Dictionary, ahead: Dictionary, catalog
 	_expect(nature.kits.size() == 2 and kit.id == "kit.meadow" and kit.unlock == "initial" and items.get("kit.meadow", {}).get("category") == "kit"
 		and kit.pins.size() == 10 and int(kit.money) == 6
 		and (kit.pins + kit.deck).all(func(id): return catalogue.items.any(func(i): return i.id == id and i.unlock.kind == "initial")),
-		"the Meadow Kit is initial and carries only items available from the start (interim until the kit step)", failures)
+		"the Meadow Kit is initial and carries only items available from the start", failures)
 	var grove: Dictionary = nature.kits[1]
 	_expect(grove.id == "kit.grove" and grove.unlock == "gate.nature_champion" and items.get("kit.grove", {}).get("category") == "kit",
 		"the Grove Kit waits for the Nature title", failures)
@@ -383,9 +383,12 @@ static func _nature(specs: Array, roster: Dictionary, ahead: Dictionary, catalog
 	for rule in ["boss_rule.migration", "boss_rule.overgrowth", "boss_rule.honeytrap", "boss_rule.hibernation"]:
 		_expect(items.get(rule, {}).get("category") == "boss_rule", "%s is an authored boss rule" % rule, failures)
 	var graph: Dictionary = ContentSet.career_graph()
-	_expect(not ContentSet.SETS.has("nature") and "nature" not in ContentSet.LEAGUES and not graph.leagues.has("league.nature")
-		and preload("res://src/bootstrap/bootstrap.gd").PENDING_LEAGUES.any(func(p): return p[0] == "nature"),
-		"Nature is pending until E22-L07: no content set, not in the registry, a Coming Soon card on the Board", failures)
+	var registered: Dictionary = graph.leagues.get("league.nature", {})
+	_expect(ContentSet.SETS.has("nature") and "nature" in ContentSet.LEAGUES and registered.get("content_set") == "nature"
+		and registered.get("access", []) == nature.access and int(registered.get("access_count", 0)) == int(nature.access_count)
+		and registered.get("championship", {}).get("gates", []) == ["gate.nature_champion"]
+		and not preload("res://src/bootstrap/bootstrap.gd").PENDING_LEAGUES.any(func(p): return p[0] == "nature"),
+		"E22-L07 (W21-15): Nature is live: its content set, the registry's League with the spec's access, its title gate, no Coming Soon card", failures)
 	_expect(preload("res://src/presentation/soundtrack.gd").TRACKS.get("league.nature", "") == "res://assets/audio/music/nature.ogg",
 		"MUSIC-2: the owner's Nature track is wired", failures)
 	var copy: Dictionary = nature.duplicate(true)

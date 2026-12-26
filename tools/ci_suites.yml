@@ -1,7 +1,7 @@
 # QA-10 (owner, 2026-12-05): CI's test list, read by `python3 tools/qa.py matrix`.
 # CI runs each shard with `qa.py matrix --shard <shard> --part <k/n> --workers 3`: three
 # commands at a time, the art shard split across two jobs, the simulations (sim, W19-12b)
-# in two jobs of their own, each command allowed an hour (a League's `balance` plays its
+# in three jobs of their own, each command allowed an hour (a League's `balance` plays its
 # committed builds 200 seeds each). Locally, `qa.py matrix`
 # runs the same list (for a wave close or a CI outage); day to day, `qa.py batch`.
 #
@@ -162,6 +162,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J22L05 --rendered
       python3 tools/qa.py e2e --journey J22L06
       xvfb-run -a python3 tools/qa.py e2e --journey J22L06 --rendered
+      python3 tools/qa.py e2e --journey J22L07
+      xvfb-run -a python3 tools/qa.py e2e --journey J22L07 --rendered
       python3 tools/qa.py e2e --journey J11
       xvfb-run -a python3 tools/qa.py e2e --journey J11 --rendered
       python3 tools/qa.py e2e --journey JTUT
@@ -186,6 +188,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey JABOUT --rendered
       python3 tools/qa.py e2e --journey JLARGE
       xvfb-run -a python3 tools/qa.py e2e --journey JLARGE --rendered
+      python3 tools/qa.py e2e --journey JTURN
+      xvfb-run -a python3 tools/qa.py e2e --journey JTURN --rendered
       python3 tools/qa.py e2e --journey J12
       xvfb-run -a python3 tools/qa.py e2e --journey J12 --rendered
       python3 tools/qa.py experiment
@@ -194,8 +198,8 @@ suites:
     run: |
       python3 tools/qa.py import
       python3 tools/qa.py slice
-      # W19-12b: in this order, each sim part gets about half the committed builds
-      for league in foundry spectral house neon salvage royal; do
+      # W19-12b, W21-15: in this order, each of the three sim parts gets about a third of the work (Nature, the longest, runs beside Neon only)
+      for league in foundry nature house spectral neon salvage royal; do
       python3 tools/qa.py balance --league $league
       done
   - name: Import the project for the art shard
@@ -536,6 +540,8 @@ suites:
       xvfb-run -a python3 tools/qa.py e2e --journey J22L05ART --rendered
       python3 tools/qa.py e2e --journey J22L06ART
       xvfb-run -a python3 tools/qa.py e2e --journey J22L06ART --rendered
+      python3 tools/qa.py e2e --journey J22L07ART
+      xvfb-run -a python3 tools/qa.py e2e --journey J22L07ART --rendered
       python3 tools/qa.py e2e --journey JAVSP2B
       xvfb-run -a python3 tools/qa.py e2e --journey JAVSP2B --rendered
       python3 tools/qa.py e2e --journey JAVFO2B

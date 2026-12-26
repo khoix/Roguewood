@@ -35,7 +35,7 @@ static func run() -> Array[String]:
 		"pin.crucible": ["value", "+15 Value", "Per pin blasted"],
 		# E18-C51 (W21-10): Nature's earned items, each by its signature effect.
 		"ball.hive": ["ball", "Honeys the leave", "+25 Value each"], "ball.heartwood": ["mult", "Up to ×2 Mult", "+0.1 per year"],
-		"pin.goose": ["value", "+5 Value × spot", "Moves every frame"], "pin.mushroom": ["value", "+5, then +20", "Grows back once"],
+		"pin.goose": ["value", "+5 Value × spot", "Moves every frame"], "pin.mushroom": ["value", "+5 Value, then +20", "Grows back once"],
 		"charm.winter_store": ["charm", "A fifth of Autumn", "Banked in Winter"], "charm.wildwood": ["mult", "×2 Mult", "Spare · Pin regrows"],
 		# E18-C52 (W21-11): Nature's opening pool.
 		"ball.acorn": ["ball", "Gains weight", "Per strike, to ×1.5"], "ball.homing": ["ball", "Returns to hand", "After a strike"],

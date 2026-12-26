@@ -18,6 +18,7 @@ func _run() -> void:
 	await _focus_accept(scene.enter)
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "slice ready")
 	lab = scene.lab
+	lab.shop.open_leagues = ["house"] # the shop of a player who has not opened the later Leagues, so a new League's items never crowd out this journey's
 	await _toggle_assist()
 	await _arm("ball.echo")
 	await _throw(STRIKE)

@@ -41,13 +41,13 @@ const LOOKS := {
 	# E22-L06: Foundry, live, in its soot and molten orange.
 	"foundry": {"felt": Color("2a1a14"), "felt_dark": Color("150c08"), "edge": Color("e0612a"), "inner": Color("6e4a36"),
 		"ink": Color("f4e2cf"), "accent": Color("ffb347"), "plate": Color("2a140b"), "room": Color("1a120e")},
+	# E22-L07: Nature, live, in its moss, leaf and honey gold.
+	"nature": {"felt": Color("1f2e1a"), "felt_dark": Color("0f180c"), "edge": Color("9ccc5a"), "inner": Color("4a6b3a"),
+		"ink": Color("eef2dc"), "accent": Color("d9b44a"), "plate": Color("172312"), "room": Color("141c0e")},
 	"endless": {"felt": Color("104952"), "felt_dark": Color("08212c"), "edge": Color("f2cb80"), "inner": Color("37a89f"),
 		"ink": Color("fff2d6"), "accent": Color("79efcf"), "plate": Color("09212a"), "room": Color("0a262b")},
-	# Leagues still to come (owner, 2026-12-06): placeholder cards in a hint of their
-	# planned dress, under "Coming Soon". Their painted themes replace these.
-	# The Nature League (owner, 2026-12-17: "another Coming Soon card"): moss and leaf.
-	"nature": {"felt": Color("1f2e1a"), "felt_dark": Color("0f180c"), "edge": Color("9ccc5a"), "inner": Color("4a6b3a"),
-		"ink": Color("eef2dc"), "accent": Color("d9b44a"), "plate": Color("172312"), "room": HOUSE_ROOM},
+	# Leagues still to come (owner, 2026-12-06) take a placeholder look here, a hint of their
+	# planned dress under "Coming Soon", until their painted theme replaces it.
 	# W19-13h (owner, 2026-12-17): Puzzle Challenge, a card of its own after the
 	# Leagues, "significantly different": crimson and ivory.
 	"puzzle": {"felt": Color("4a1420"), "felt_dark": Color("23070d"), "edge": Color("f2e6d0"), "inner": Color("b0404c"),

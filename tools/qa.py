@@ -110,6 +110,7 @@ JOURNEYS = {
     "J22L04": ("res://tests/royal_league_journey.gd", "ROGUEWOOD_J22L04_OK", "artifacts/e22-l04", ("j22r_locked", "j22r_board", "j22r_lord_tally", "j22r_d2_inlay", "j22r_d3_crowned", "j22_routes_d3", "j22_routes_d3_landscape", "j22_routes_d6", "j22_routes_d6_landscape", "j22r_champion", "j22r_title", "j22r_attempt2"), 1800, ["--fixed-fps", "60"]),
     "J22L05": ("res://tests/spectral_league_journey.gd", "ROGUEWOOD_J22L05_OK", "artifacts/e22-l05", ("j22s_locked", "j22s_board", "j22s_hush", "j22s_d2_mirror", "j22s_d3_ghost_line", "j22_routes_d3", "j22_routes_d3_landscape", "j22_routes_d6", "j22_routes_d6_landscape", "j22s_champion", "j22s_title", "j22s_attempt2"), 1800, ["--fixed-fps", "60"]),
     "J22L06": ("res://tests/foundry_league_journey.gd", "ROGUEWOOD_J22L06_OK", "artifacts/e22-l06", ("j22f_locked", "j22f_board", "j22f_gauge", "j22f_d2_rolling_mill", "j22f_d3_slag_heap", "j22_routes_d3", "j22_routes_d3_landscape", "j22_routes_d6", "j22_routes_d6_landscape", "j22f_kole", "j22f_champion", "j22f_title", "j22f_attempt2"), 1800, ["--fixed-fps", "60"]),
+    "J22L07": ("res://tests/nature_league_journey.gd", "ROGUEWOOD_J22L07_OK", "artifacts/e22-l07", ("j22e_locked", "j22e_board", "j22e_wren", "j22e_d2_wind", "j22e_regrown", "j22e_d3_thorns", "j22e_queenie", "j22e_honey", "j22_routes_d3", "j22_routes_d3_landscape", "j22_routes_d6", "j22_routes_d6_landscape", "j22e_d6_moss", "j22e_burl", "j22e_champion", "j22e_title", "j22e_attempt2"), 1800, ["--fixed-fps", "60"]),
     "J03C04": ("res://tests/mods_c04_journey.gd", "ROGUEWOOD_J03C04_OK", "artifacts/e18-c04", ("c04_shop", "c04_strike", "c04_open"), 900, ["--fixed-fps", "60"]),
     "J03C03": ("res://tests/crown_c03_journey.gd", "ROGUEWOOD_J03C03_OK", "artifacts/e18-c03", ("c03_split", "c03_strike"), 600, ["--fixed-fps", "60"]),
     "J03C01": ("res://tests/charm_c01_journey.gd", "ROGUEWOOD_J03C01_OK", "artifacts/e18-c01", ("c01_strike", "c01_streak", "c01_spare", "c01_open"), 600, ["--fixed-fps", "60"]),
@@ -202,7 +203,7 @@ JOURNEYS["J22L02LIVEART"] = _neon_live[:3] + (_neon_live[3] + ("live_pin_deck_no
 # Content set per journey (E13, ADR 008): mechanism journeys keep the lab fixtures;
 # the shell journey and J06 stage 1 play the production slice (the game's default).
 CONTENT = {"J03C18": "neon", "J03C05": "house_c05", "J09": "slice", "J02": "lab", "J03": "lab", "J04": "lab", "J05": "lab", "J07": "lab", "J08": "lab"}
-CONTENT.update({"J21R03": "house_c05", "J21R04": "house_c05", "J22L01": "house", "J22L02": "house", "J22L03": "house", "J22L04": "house", "J22L05": "house", "J22L06": "house"})
+CONTENT.update({"J21R03": "house_c05", "J21R04": "house_c05", "J22L01": "house", "J22L02": "house", "J22L03": "house", "J22L04": "house", "J22L05": "house", "J22L06": "house", "J22L07": "house"})
 CONTENT.update({"J03C13": "neon_c13"})
 CONTENT["JWORLD"] = "house"
 CONTENT["JPUZZLE"] = "house"
@@ -319,6 +320,8 @@ JOURNEYS["J22L05ART"] = ("res://tests/spectral_art_journey.gd", "ROGUEWOOD_SPECT
 CONTENT["J22L05ART"] = "spectral"
 JOURNEYS["J22L06ART"] = ("res://tests/foundry_art_journey.gd", "ROGUEWOOD_FOUNDRY_ART_OK", "artifacts/e22-l06-art", tuple("foundry_d%d%s_%s" % (d, "c" if c else "", view) for d,c in [(i,False) for i in range(1,9)]+[(8,True)] for view in ["portrait","landscape"]) + ("foundry_lane_house_oil", "foundry_lane_rolling_mill", "foundry_lane_slag_heap", "foundry_in_play_pins", "foundry_in_play_counterweight", "foundry_in_play_wrecking", "foundry_in_play_cannonball", "foundry_in_play_splitter", "foundry_in_play_spark", "foundry_spark_armed", "foundry_in_play_hot_iron", "foundry_items_game_sizes", "foundry_items_game_sizes_2", "foundry_items_game_sizes_3", "foundry_celebrations", "foundry_celebrations_2", "foundry_rivals_plaques_trophy"), 300, ["--fixed-fps", "60"])
 CONTENT["J22L06ART"] = "foundry"
+JOURNEYS["J22L07ART"] = ("res://tests/nature_art_journey.gd", "ROGUEWOOD_NATURE_ART_OK", "artifacts/e22-l07-art", tuple("nature_d%d%s_%s" % (d, "c" if c else "", view) for d,c in [(i,False) for i in range(1,9)]+[(8,True)] for view in ["portrait","landscape"]) + ("nature_lane_house_oil", "nature_lane_thorns", "nature_lane_wind", "nature_lane_moss", "nature_in_play_pins", "nature_in_play_hive", "nature_in_play_heartwood", "nature_in_play_acorn", "nature_in_play_homing", "nature_growth_lane", "nature_growth_pins", "nature_items_game_sizes", "nature_celebrations", "nature_celebrations_2", "nature_rivals_plaques_trophy"), 300, ["--fixed-fps", "60"])
+CONTENT["J22L07ART"] = "nature"
 JOURNEYS["J22L03TROPHY"] = ("res://tests/salvage_trophy_contact.gd", "ROGUEWOOD_SALVAGE_TROPHY_OK", "artifacts/e22-l03-art/trophy", ("normal", "reduced"), 180, ["--fixed-fps", "60"])
 JOURNEYS["JAVS1"] = ("res://tests/salvage_s1_art_journey.gd", "ROGUEWOOD_J03C23_OK", "artifacts/av-s1/native", tuple("s1_%s_%s_%s" % (boss, view, motion) for boss in ["moll", "grimewell", "rust"] for view in ["portrait", "landscape"] for motion in ["normal", "reduced"]) + tuple("s1_%s_rack_detail" % boss for boss in ["moll", "grimewell", "rust"]) + tuple("s1_paid_" + id + "_" + op for id, op in [("pin_chain","add_value"),("pin_polished","add_value"),("pin_mod_copper_coating","add_value"),("pin_mod_copper_coating","payout"),("ball_rebuilt","add_mult"),("ball_mod_title_weld","add_mult"),("charm_carbon_copy","add_mult")]) + ("s1_paid_polished_dull", "s1_paid_title_rust") + tuple("s1_" + boss + "_effects_off" for boss in ["moll", "grimewell", "rust"]), 1200, ["--fixed-fps", "60"])
 CONTENT["JAVS1"] = "salvage_c20"
@@ -453,6 +456,9 @@ CONTENT["JABOUT"] = "house"
 # orientation, and off again everything is what it was.
 JOURNEYS["JLARGE"] = ("res://tests/large_text_journey.gd", "ROGUEWOOD_JLARGE_OK", "artifacts/large-text", tuple("large_" + view + side for view in ["club_settings", "club_board", "club_binder", "club_trophies", "club_goals", "menu_settings", "aim", "second_roll", "review", "shop", "offer", "inventory"] for side in ["", "_wide"]), 600, ["--fixed-fps", "60"])
 CONTENT["JLARGE"] = "house"
+# W21-15 (gaps G25 to G28): pages stay on the screen, and are laid out again when the phone turns.
+JOURNEYS["JTURN"] = ("res://tests/turned_sheets_journey.gd", "ROGUEWOOD_JTURN_OK", "artifacts/turned", tuple("turn_" + page + large + side for page in ["pins", "pick", "tactic", "offer", "inventory", "sell", "place", "manage"] for large in ["", "_large"] for side in ["", "_wide"]) + ("turn_notice",), 600, ["--fixed-fps", "60"])
+CONTENT["JTURN"] = "house"
 # Wave 2: retain the complete J11 flow and add Clubhouse art/layout assertions.
 JOURNEYS["J11ART"] = ("res://tests/art_club_journey.gd", "ROGUEWOOD_J11_OK", "artifacts/e16-art/native",
     ("clubhouse_locked_720", "clubhouse_mastered_1280", "clubhouse_trophies_bottom_720", "clubhouse_discovered_1280"), 1200, ["--fixed-fps", "60"])
@@ -617,8 +623,8 @@ JOURNEYS["JUIA9SP"] = ("res://tests/spectral_celebration_journey.gd", "ROGUEWOOD
 # its scene list waits beside the scenes for W20-12, E22-L06).
 JOURNEYS["JUIA9FO"] = ("res://tests/foundry_celebration_journey.gd", "ROGUEWOOD_UIA9FO_OK", "artifacts/w20-11/scenes",
                        ("strike_drop_forge", "spare_sparks", "boss_iron_mae_champion_cast_reduced"), 300, [])
-# W21-14 (Claude, 2026-12-25): the twenty Nature celebrations (Nature is not live yet; its
-# scene list waits beside the scenes for W21-15, E22-L07).
+# W21-14 (Claude, 2026-12-25): the twenty Nature celebrations (live since
+# W21-15, E22-L07).
 JOURNEYS["JUIA9NA"] = ("res://tests/nature_celebration_journey.gd", "ROGUEWOOD_UIA9NA_OK", "artifacts/w21-14/scenes",
                        ("strike_blossom", "spare_squirrel", "boss_briar_champion_oak_reduced"), 300, [])
 
@@ -695,7 +701,9 @@ def run(args, marker=None, log_path=None, timeout=120):
 # tools/web_music.py); the budget comes down with them, from 60 MB.
 # G12 (owner, 2026-12-14): a soft limit of 50 MB, never a failure. Over it, `web` still
 # passes; its PASS line, and a local run's own warning, say so (CI does not fail on size).
-WEB_PCK_BUDGET_MB = 50
+# G23 (W21-15): 55 MB with Nature live (50.86 MB, from 47.31), leaving room for its art
+# pack 2 (W21-17). Claude's call, 2026-12-25, for the owner to change (PR of W21-15).
+WEB_PCK_BUDGET_MB = 55
 PASS_NOTE = "" # WEB-SIZE: what a command adds to its PASS line
 
 
@@ -883,7 +891,7 @@ def main():
     parser.add_argument("--runs", type=int, default=50,
                         help="slice: seeded games per strategy. QA-7: 50 shows the simulation still runs; 400 regenerates ADR 008's balance report")
     parser.add_argument("--journey", choices=sorted(JOURNEYS), default="J01")
-    parser.add_argument("--league", choices=["house", "neon", "salvage", "royal", "spectral", "foundry"],
+    parser.add_argument("--league", choices=["house", "neon", "salvage", "royal", "spectral", "foundry", "nature"],
                         help="balance and kits: one League only (W19-12b: CI runs balance one League per command); batch: balance:house")
     parser.add_argument("--rendered", action="store_true", help="Use a real display; on Linux run via xvfb-run")
     parser.add_argument("--draw", choices=["all", "captures"],
@@ -960,7 +968,7 @@ def _dispatch(args):
         # same budgets and flags each pairing outside them. It reports; it does not fail.
         balance = json.loads((ROOT / "content/balance/E24a.json").read_text())
         budgets = balance["budgets"]
-        leagues = ("house", "neon", "salvage", "royal", "spectral", "foundry")
+        leagues = ("house", "neon", "salvage", "royal", "spectral", "foundry", "nature")
         if args.league: # W19-12b: CI runs one League per command (the sim shard allows each an hour)
             leagues = (args.league,)
         profiles = ("novice", "average", "accurate")

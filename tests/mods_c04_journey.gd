@@ -30,6 +30,7 @@ func _run() -> void:
 	await _action("ui_accept")
 	await _wait_for(func(): return scene.lab != null and scene.lab.state == "aim", "throw lab ready")
 	lab = scene.lab
+	lab.shop.open_leagues = ["house"] # the shop of a player who has not opened the later Leagues, so a new League's items never crowd out this journey's
 	lab.trial_log_path = ""
 	await _focus_accept(scene.options)
 	await _focus_accept(lab.settings_panel.reduced_motion)

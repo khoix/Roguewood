@@ -75,6 +75,7 @@ var choice_detail: Label
 var choice_confirm: Button
 var _choice_labels: Array = []
 var _choice_visuals: Array = []
+var _choice_rack: Array = []
 var _choice_selected := -1
 var _pointer := false # the last press came from a finger or the mouse, not focus and accept
 var choice_touched := false # a finger or the mouse picked a place (not only focus) since the sheet opened
@@ -128,10 +129,12 @@ var reduced_motion := false
 var _veil: ColorRect
 var _offers: Array = []
 var _offer_index := -1
+var _offer_fit := 0 # the latest fit of the offer sheet: an older one waiting a frame gives way
 var _money := 0
 
 func _ready() -> void:
 	name = "ShopPanel"
+	get_viewport().size_changed.connect(_on_turned, CONNECT_DEFERRED)
 	add_theme_stylebox_override("panel", UiTheme.frame("shop", 20.0, 16.0))
 	# UI-2: landscape puts the offers on a three-column shelf beside the scrolling
 	# shop text and actions; portrait keeps one scrolling column.
@@ -511,6 +514,21 @@ func _fit_sheet(sheet: Control, wanted: Vector2) -> void:
 	sheet.position = ((screen - sheet.size) * 0.5).floor()
 	_raise(sheet)
 
+## G28 (W21-15): the phone turned with a sheet open: lay each open one out for the new
+## screen, keeping what was picked on it.
+func _on_turned() -> void:
+	if not is_inside_tree(): return
+	if sell_sheet.visible: _fit_sell()
+	if offer_sheet.visible: _fit_offer()
+	if sell_confirm_sheet.visible: _fit_sell_confirm()
+	if choice_sheet.visible:
+		var picked := _choice_selected
+		var touched := choice_touched
+		show_choices(choice_prompt.text, _choice_labels, _choice_visuals, _choice_rack)
+		if picked >= 0:
+			select_choice(picked)
+			choice_touched = touched
+
 ## A tapped offer opens large, with its full text and price. Buying is the Buy
 ## button's job; an offer that cannot be bought still opens, and says why.
 func open_offer(index: int) -> void:
@@ -519,14 +537,6 @@ func open_offer(index: int) -> void:
 	if String(offer.get("item_id", "")).is_empty() or offer.state in ["sold", "empty"]: return
 	close_sell()
 	_offer_index = index
-	var screen := get_viewport_rect().size
-	# W21-4: sideways, Larger Text has no height for the words under the card.
-	var beside: bool = UiTheme.large and screen.x > screen.y
-	_offer_middle.vertical = not beside
-	_offer_middle.add_theme_constant_override("separation", 20 if beside else 8)
-	var width := 210.0 if beside else floorf(clampf(minf(screen.x - 160.0, (screen.y - 420.0) / CardView.ASPECT), 150.0, 300.0))
-	var sheet_width := 780.0 if beside else 520.0
-	offer_card.custom_minimum_size = Vector2(width, floorf(width * CardView.ASPECT))
 	offer_card.set_item(String(offer.item_id), {}, String(offer.get("name", "")))
 	offer_card.show_face(true)
 	offer_card.set_state("", "", "", String(offer.get("text", "")))
@@ -546,15 +556,34 @@ func open_offer(index: int) -> void:
 		pair[0].custom_minimum_size.x = pair[2] if keep_button.visible else pair[1]
 	offer_sheet.show()
 	(offer_back if buy_button.disabled else buy_button).grab_focus()
+	_fit_offer()
+
+## The open offer's card, words and buttons, sized for the screen as it is now (it is
+## called again when the phone turns, G28). Sideways the words go beside the card when
+## Larger Text is on (W21-4) or they would not fit under it (G25: the longest rules).
+func _fit_offer(beside := UiTheme.large) -> void:
+	var index := _offer_index
+	var screen := get_viewport_rect().size
+	beside = beside and screen.x > screen.y
+	_offer_middle.vertical = not beside
+	_offer_middle.add_theme_constant_override("separation", 20 if beside else 8)
+	var width := 210.0 if beside else floorf(clampf(minf(screen.x - 160.0, (screen.y - 420.0) / CardView.ASPECT), 150.0, 300.0))
+	var sheet_width := 780.0 if beside else 520.0
+	offer_card.custom_minimum_size = Vector2(width, floorf(width * CardView.ASPECT))
 	# Wrapped text has no height until it has a width: give the sheet its width,
 	# then fit its height once the labels have wrapped.
 	_fit_sheet(offer_sheet, Vector2(sheet_width, 10000.0))
 	offer_sheet.modulate.a = 0.0
+	_offer_fit += 1
+	var fit := _offer_fit
 	for i in 2:
 		await get_tree().process_frame
-		if not is_inside_tree() or not offer_sheet.visible or _offer_index != index: return
+		if not is_inside_tree() or not offer_sheet.visible or _offer_index != index or _offer_fit != fit: return
 		offer_sheet.size.y = 0.0
 		_fit_sheet(offer_sheet, Vector2(sheet_width, offer_sheet.get_combined_minimum_size().y))
+	if not beside and screen.x > screen.y and offer_sheet.get_combined_minimum_size().y > screen.y - 8.0:
+		_fit_offer(true)
+		return
 	offer_sheet.modulate.a = 1.0
 
 func close_offer() -> void:
@@ -624,9 +653,6 @@ func open_sell_confirm(ref: String) -> void:
 	var owned: Dictionary = _sellables.get(ref, {})
 	if owned.is_empty(): return
 	_sell_pending = ref
-	var screen := get_viewport_rect().size
-	var width := floorf(clampf(minf(screen.x - 200.0, (screen.y - 420.0) / CardView.ASPECT), 120.0, 240.0))
-	sell_card.custom_minimum_size = Vector2(width, floorf(width * CardView.ASPECT))
 	var item_id := String(owned.get("item_id", ""))
 	sell_card.visible = not item_id.is_empty()
 	if sell_card.visible:
@@ -640,6 +666,13 @@ func open_sell_confirm(ref: String) -> void:
 	sell_confirm.text = "Sell +$%d" % int(owned.get("value", 0))
 	sell_confirm_sheet.show()
 	sell_confirm.grab_focus()
+	_fit_sell_confirm()
+
+func _fit_sell_confirm() -> void:
+	var ref := _sell_pending
+	var screen := get_viewport_rect().size
+	var width := floorf(clampf(minf(screen.x - 200.0, (screen.y - 420.0) / CardView.ASPECT), 120.0, 240.0))
+	sell_card.custom_minimum_size = Vector2(width, floorf(width * CardView.ASPECT))
 	_fit_sheet(sell_confirm_sheet, Vector2(480.0, 10000.0))
 	sell_confirm_sheet.modulate.a = 0.0
 	for i in 2:
@@ -659,6 +692,16 @@ func close_sell_confirm() -> void:
 	var tile := sell_button(ref)
 	if tile != null and tile.is_visible_in_tree(): tile.grab_focus()
 
+## The item's picture on a tile. One still to be painted shows its card's own dimmed mark,
+## so a pin never looks like an empty spot (W21-15).
+func _draw_on(tile: Button, item_id: String) -> void:
+	tile.icon = ItemAssets.slot(item_id, "icon") as Texture2D if not item_id.is_empty() else null
+	var pending := tile.icon == null and not item_id.is_empty()
+	if pending: tile.icon = load(CardView.DIR + CardView.category_icon(item_id) + ".svg")
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		if pending: tile.add_theme_color_override("icon_%s_color" % state, Color(1, 1, 1, 0.45))
+		else: tile.remove_theme_color_override("icon_%s_color" % state)
+
 ## A square tile: the item's art, its modification's badge, a short caption. A press
 ## from a finger or the mouse is told apart from focus and accept (_pointer).
 ## `corner` (UI-51, owner 2026-11-25: "Put the numbers for each pin card in the top left
@@ -670,7 +713,7 @@ func _tile(parent: Control, node_name: String, item_id: String, mod: String, cap
 	tile.text = "" if corner else caption
 	tile.custom_minimum_size = tile_size
 	tile.set_meta("art_tile", true) # ModificationArt badges it but keeps its art
-	tile.icon = ItemAssets.slot(item_id, "icon") as Texture2D if not item_id.is_empty() else null
+	_draw_on(tile, item_id)
 	tile.set_meta("own_item", item_id) # PERF-2: the id, not the texture (which would keep its full-size sheet)
 	tile.expand_icon = true
 	tile.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -999,6 +1042,7 @@ func _scroll_home() -> void:
 ## {item_id, mod}, for the map's pins that are not choices. Without visuals the
 ## choices are a list of rows, each applied at once.
 func show_choices(prompt: String, labels: Array, visuals: Array = [], rack: Array = []) -> void:
+	_choice_rack = rack
 	choice_prompt.text = prompt
 	_choice_labels = labels
 	_choice_visuals = visuals
@@ -1166,7 +1210,7 @@ func _preview(index: int, on: bool) -> void:
 		# Larger while previewed, so the new modification reads at a glance.
 		ModArt._badge(tile, placing if on else String(v.get("mod", "")), int(tile.custom_minimum_size.x * 0.46) if on else extent)
 	else:
-		tile.icon = (ItemAssets.slot(placing, "icon") as Texture2D) if on else (ItemAssets.slot(String(tile.get_meta("own_item", "")), "icon") as Texture2D if not String(tile.get_meta("own_item", "")).is_empty() else null)
+		_draw_on(tile, placing if on else String(tile.get_meta("own_item", "")))
 		ModArt._badge(tile, String(v.get("keeps_mod", "")) if on else String(v.get("mod", "")), extent)
 	tile.set_meta("previewing", placing if on else "")
 	if on and is_inside_tree():

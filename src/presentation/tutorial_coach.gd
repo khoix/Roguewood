@@ -92,9 +92,12 @@ func _ready() -> void:
 	counter = _label(box, "CoachCounter", 15, Color("9aa8a6"))
 	title_label = _label(box, "CoachTitle", 26, UiTheme.BRASS)
 	body = _label(box, "CoachBody", 20, UiTheme.IVORY)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 10)
+	# G27 (W21-15): the last card's two buttons are wider than a 450-unit phone, so they
+	# stack there instead of widening the card.
+	var row := HFlowContainer.new()
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("h_separation", 10)
+	row.add_theme_constant_override("v_separation", 8)
 	box.add_child(row)
 	skip_button = _button(row, "CoachSkip", "Skip Tutorial", func(): _finish("skip"))
 	extra_button = _button(row, "CoachExtra", "Keep Practising", func(): _finish("practice"))

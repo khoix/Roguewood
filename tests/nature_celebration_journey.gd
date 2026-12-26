@@ -8,7 +8,6 @@ extends SceneTree
 ## and late frames are identical, no two variants end on the same picture, and contact
 ## frames are saved (not committed).
 const LeagueTheme = preload("res://src/presentation/league_theme.gd")
-const RivalArt = preload("res://src/presentation/rival_art.gd")
 const LIST := "res://assets/ui/alley_screen/nature/celebrations.json"
 const NAMES := {"rival.wren": "Wren", "rival.briar": "Briar", "rival.queenie": "Queenie", "rival.burl": "Burl", "rival.briar_champion": "Briar, Nature Champion"}
 var failures: Array = []
@@ -87,9 +86,8 @@ func _case(event: String, path: String, context: Dictionary) -> void:
 	var ctx := context.merged({"event": event, "reduced_motion": false, "reduced_flash": false})
 	node.play(ctx)
 	_check(is_equal_approx(node.duration(), expected), "%s lasts %.1f s (%.2f)" % [name, expected, node.duration()])
-	# A rival whose portrait sheet has landed (E21, Codex) shows it; until then the frame
-	# shows a "?" (Nature's sheets are cut and wired in W21-15).
-	if event == "boss_defeated" and not RivalArt.entry(String(context.rival_id)).is_empty():
+	# The rival's own portrait (cut from Nano's sheets and wired in E22-L07), not a "?".
+	if event == "boss_defeated":
 		_check(node.texture != null, name + " shows its rival's portrait")
 	var shots: Array = []
 	for at in [0.1, 0.45, 0.9]:
