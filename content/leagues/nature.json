@@ -37,12 +37,12 @@
       "name": "Meadow Kit",
       "unlock": "initial",
       "pins": [
+        "pin.orchard",
+        "pin.clover",
+        "pin.clover",
+        "pin.wood",
         "pin.honeycomb",
         "pin.wood",
-        "pin.wood",
-        "pin.clover",
-        "pin.wood",
-        "pin.clover",
         "pin.wood",
         "pin.wood",
         "pin.wood",
@@ -53,11 +53,11 @@
         "ball.acorn",
         "ball.hook",
         "ball.hook",
-        "ball.spare_ball",
-        "ball.spare_ball"
+        "ball.hammer",
+        "ball.hammer"
       ],
       "money": 6,
-      "note": "E17-L07's planned loadout, from Nature's own items: a Honeycomb Pin at the head spot, two Clover Pins and seven Wood; two Acorn, two Hook and two Spare Balls, $6. W21-15 measured it in its difficulty band; the interim kit it replaces (three Grower Pins) won far too often (handoffs/E22-L07.md). The loadout is the owner's, settled in W21-16."
+      "note": "The owner's pick from Claude's probes (W21-16, 2026-12-25 ET): an Orchard Pin at the head, Clover Pins at 2 and 3, a Honeycomb Pin at 5 and six Wood; two Acorn, two Hook and two Hammer Balls, $6 (handoffs/W21-16.md)."
     },
     {
       "id": "kit.grove",
@@ -65,8 +65,8 @@
       "unlock": "gate.nature_champion",
       "pins": [
         "pin.mushroom",
-        "pin.orchard",
-        "pin.orchard",
+        "pin.wood",
+        "pin.wood",
         "pin.wood",
         "pin.wood",
         "pin.wood",
@@ -76,13 +76,13 @@
         "pin.wood"
       ],
       "deck": [
+        "ball.heartwood",
+        "ball.heartwood",
         "ball.homing",
-        "ball.homing",
-        "ball.workhorse",
-        "ball.workhorse"
+        "ball.homing"
       ],
-      "money": 10,
-      "note": "Nature's title kit, E17-L07's planned loadout: a Mushroom Pin at the head, Orchard Pins at 2 and 3 and seven Wood; two Homing and two Workhorse Balls, $10. The loadout is the owner's, settled in W21-16."
+      "money": 6,
+      "note": "Nature's title kit, the owner's pick from Claude's probes (W21-16, 2026-12-25 ET): a Mushroom Pin at the head and nine Wood; two Heartwood and two Homing Balls, $6 (handoffs/W21-16.md)."
     }
   ],
   "championship": {

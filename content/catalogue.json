@@ -6786,7 +6786,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "When the Honeycomb Pin falls first, the spare gets harder, and the Clover Pins pay well only now and then.",
+      "downside": "The Honeycomb Pin makes some spares harder, the Orchard Pin pays little for half the year, and the Clover Pins pay well only now and then.",
       "synergy_tags": [
         "growth",
         "spare",
@@ -6833,7 +6833,7 @@
         "charges": 0,
         "exhaustion": "none"
       },
-      "downside": "Four ball cards instead of six, and the Mushroom Pin at the head grows back, so its spares are harder.",
+      "downside": "Four ball cards instead of six, and the Heartwood Balls start as plain balls: They need whole years to pay.",
       "synergy_tags": [
         "season",
         "regrowth",

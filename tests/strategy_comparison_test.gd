@@ -74,6 +74,7 @@ static func run() -> Array[String]:
 	_measured(failures)
 	_wrapped(failures)
 	_nature(failures)
+	_nature_balls(failures)
 	_melts_one(failures)
 	Sim.profile = previous_profile
 	Sim.FIRST_SEED = previous_seed
@@ -196,6 +197,33 @@ static func _nature(failures: Array[String]) -> void:
 		run.charms = [{"item_id": id, "growth": 0}]
 		if Sim._frame_value(run, run.loadout(), nature.catalogue, [], deal) <= bare: failures.append("%s is worth nothing over a year" % id)
 	run.charms = []
+
+## W21-16: Nature's players throw the kits' own balls before the House Ball, and a Hook Ball
+## on the lanes that fight a straight one; an Acorn Ball strikes less at first and more grown.
+static func _nature_balls(failures: Array[String]) -> void:
+	var nature := Sim.ContentSet.load_set("nature")
+	var run = Sim.RunInventory.create(nature.catalogue, nature.kit.pins, nature.kit.deck, 6)
+	var smart: Dictionary = Sim.strategies("nature").smart
+	var policy := RandomNumberGenerator.new()
+	for case in [[nature.kit.deck, "", 1, [], "ball.hammer"], [["ball.acorn", "ball.homing"], "", 1, [], "ball.acorn"], [["ball.homing"], "", 1, [], "ball.homing"],
+		[nature.kit.deck, Sim.Lane.THORNS, 1, [], "ball.hook"], [nature.kit.deck, Sim.Lane.WIND, 1, [], "ball.hook"], [nature.kit.deck, Sim.Lane.THORNS, 2, [], "ball.hammer"],
+		[nature.kit.deck, Sim.Lane.THORNS, 1, ["boss_rule.dead_straight"], "ball.hammer"], [nature.kits[1].deck, "", 1, [], "ball.heartwood"]]:
+		var hand := Hand.new(case[0].map(func(id): return {"kind": "ball", "uid": id, "item_id": id}))
+		var got: String = Sim._pick_ball(smart, hand, policy, case[3], case[2], case[1]).item_id
+		if got != case[4]: failures.append("Roll %d on %s with %s: the player throws %s, not %s" % [case[2], case[1] if case[1] else "a plain lane", str(case[0]), got, case[4]])
+	if Sim.strategies("house").smart.has("lane_balls") or "ball.acorn" in Sim.strategies("foundry").smart.balls: failures.append("Nature's ball order reached another League")
+	var uid := ""
+	for key in run.cards:
+		if run.cards[key].item_id == "ball.acorn": uid = key
+	for case in [[0, -0.0225], [3, 0.0], [13, 0.075], [40, 0.075]]:
+		run.cards[uid]["strikes"] = case[0]
+		if not is_equal_approx(Sim.own_strike(run, "ball.acorn", uid), case[1]): failures.append("An Acorn Ball with %d strikes adds %.4f to its strike odds, not %.4f" % [case[0], Sim.own_strike(run, "ball.acorn", uid), case[1]])
+	if Sim.own_strike(run, "ball.homing", "") != 0.0: failures.append("A Homing Ball strikes unlike a House Ball")
+
+class Hand:
+	var cards: Array
+	func _init(value: Array) -> void: cards = value
+	func options() -> Array: return cards
 
 ## W20-14: the Smelter takes one item, so the buyer melts the least of a mixed row, once a
 ## visit; without the Smelter it melts nothing.

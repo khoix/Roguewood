@@ -64,11 +64,13 @@ static func run() -> Array[String]:
 	var stakes: Array = nature.divisions.map(func(d): return not d.matches[1].get("high_stakes", {}).is_empty())
 	_expect(stakes == [false, false, true, false, false, true, false, false], "High Stakes are offered at Divisions 3 and 6 (W20-13)", failures)
 	var grove: Dictionary = nature.kits[1]
-	_expect(nature.kits.size() == 2 and nature.kit.id == "kit.meadow" and nature.kit.unlock == "initial" and nature.kit.pins[0] == "pin.honeycomb" and nature.kit.pins[3] == "pin.clover" and nature.kit.pins[5] == "pin.clover" and nature.kit.pins.count("pin.wood") == 7
-		and nature.kit.deck.count("ball.acorn") == 2 and nature.kit.deck.count("ball.hook") == 2 and nature.kit.deck.count("ball.spare_ball") == 2 and nature.kit.deck.size() == 6 and int(nature.kit.money) == 6 and grove.id == "kit.grove" and grove.unlock == "gate.nature_champion"
-		and grove.pins[0] == "pin.mushroom" and grove.pins.count("pin.orchard") == 2 and grove.deck.count("ball.homing") == 2 and grove.deck.count("ball.workhorse") == 2 and grove.deck.size() == 4 and int(grove.money) == 10
-		and nature.kits.all(func(k): return ContentSet.validate_kit(k, nature.catalogue).is_empty()),
-		"the Meadow Kit (a Honeycomb Pin at 1, Clover Pins at 4 and 6; two Acorn, Hook and Spare Balls; $6) is initial, and the Grove Kit (a Mushroom Pin, two Orchard Pins; two Homing and two Workhorse Balls; $10) waits for the title", failures)
+	_expect(nature.kits.size() == 2 and nature.kit.id == "kit.meadow" and nature.kit.unlock == "initial" and int(nature.kit.money) == 6
+		and nature.kit.pins == ["pin.orchard", "pin.clover", "pin.clover", "pin.wood", "pin.honeycomb", "pin.wood", "pin.wood", "pin.wood", "pin.wood", "pin.wood"]
+		and nature.kit.deck == ["ball.acorn", "ball.acorn", "ball.hook", "ball.hook", "ball.hammer", "ball.hammer"],
+		"the Meadow Kit is the owner's pick (W21-16): an Orchard Pin at 1, Clovers at 2 and 3, a Honeycomb at 5; two Acorn, Hook and Hammer Balls; $6", failures)
+	_expect(grove.id == "kit.grove" and grove.unlock == "gate.nature_champion" and int(grove.money) == 6 and grove.pins[0] == "pin.mushroom" and grove.pins.count("pin.wood") == 9
+		and grove.deck == ["ball.heartwood", "ball.heartwood", "ball.homing", "ball.homing"] and nature.kits.all(func(k): return ContentSet.validate_kit(k, nature.catalogue).is_empty()),
+		"the Grove Kit is the owner's pick (W21-16): a Mushroom Pin at 1, two Heartwood and two Homing Balls, $6, for the title", failures)
 	var items := {}
 	for item in nature.catalogue.items:
 		items[item.id] = item

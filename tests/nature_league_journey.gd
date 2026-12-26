@@ -98,9 +98,9 @@ func _run() -> void:
 	deck.sort()
 	var rack: Array = range(1, 11).map(func(p): return lab.run.rack[p].item_id)
 	_check(scene.session.league_id == "league.nature" and scene.session.kit_id == "kit.meadow" and lab.run.money == 6
-		and deck == ["ball.acorn", "ball.acorn", "ball.hook", "ball.hook", "ball.spare_ball", "ball.spare_ball"]
-		and rack.count("pin.wood") == 7 and rack[0] == "pin.honeycomb" and rack[3] == "pin.clover" and rack[5] == "pin.clover",
-		"the attempt starts with the Meadow Kit (a Honeycomb Pin at 1, Clovers at 4 and 6; two Acorn, Hook and Spare Balls): %s, %s and $%d" % [str(deck), str(rack), lab.run.money])
+		and deck == ["ball.acorn", "ball.acorn", "ball.hammer", "ball.hammer", "ball.hook", "ball.hook"]
+		and rack.count("pin.wood") == 6 and rack[0] == "pin.orchard" and rack[1] == "pin.clover" and rack[2] == "pin.clover" and rack[4] == "pin.honeycomb",
+		"the attempt starts with the Meadow Kit (an Orchard Pin at 1, Clovers at 2 and 3, a Honeycomb at 5; two Acorn, Hook and Hammer Balls): %s, %s and $%d" % [str(deck), str(rack), lab.run.money])
 	_check(lab.card_hand.buttons.values().all(func(b): return ItemArt.slot(b.item_id, "card") != null and b.art.texture == ItemArt.slot(b.item_id, "card")),
 		"a card in the hand shows its own picture, never another ball's")
 	for id in ["pin.honeycomb", "pin.wood", ""]:
