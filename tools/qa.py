@@ -375,7 +375,7 @@ CONTENT["JAVSP2B"] = "spectral"
 JOURNEYS["JAVFO2B"] = ("res://tests/foundry_pack2_binder_journey.gd", "ROGUEWOOD_FOUNDRY_PACK2_BINDER_OK", "artifacts/av-fo2/binder", tuple("fo2_binder_" + item + "_" + view for item in ["kit_foundry", "kit_forge", "ball_wrecking", "charm_powder_room"] for view in ["portrait", "landscape"]), 600, ["--fixed-fps", "60"])
 CONTENT["JAVFO2B"] = "foundry"
 # W21-17 (AV-NA2): Nature's art pack 2 in the Clubhouse Binder.
-JOURNEYS["JAVNA2B"] = ("res://tests/nature_pack2_binder_journey.gd", "ROGUEWOOD_NATURE_PACK2_BINDER_OK", "artifacts/av-na2/binder", tuple("na2_binder_" + item + "_" + view for item in ["ball_homing", "pin_orchard", "consumable_tanglevine", "charm_food_chain"] for view in ["portrait", "landscape"]), 600, ["--fixed-fps", "60"])
+JOURNEYS["JAVNA2B"] = ("res://tests/nature_pack2_binder_journey.gd", "ROGUEWOOD_NATURE_PACK2_BINDER_OK", "artifacts/av-na2/binder", tuple("na2_binder_" + item + "_" + view for item in ["kit_meadow", "kit_grove", "ball_homing", "pin_orchard", "consumable_tanglevine", "charm_food_chain"] for view in ["portrait", "landscape"]), 600, ["--fixed-fps", "60"])
 CONTENT["JAVNA2B"] = "nature"
 JOURNEYS["JAVSP3A"] = ("res://tests/spectral_c36_effects_journey.gd", "ROGUEWOOD_J03C36_OK", "artifacts/av-sp3/a", ('sp3_ball_revenant_reduced', 'sp3_ball_spectre_reduced', 'sp3_charm_requiem_reduced', 'sp3_pin_bell_reduced', 'sp3_pin_frost_reduced', 'sp3_pin_phantom', 'sp3_pin_phantom_reduced'), 1200, ["--fixed-fps", "60"])
 CONTENT["JAVSP3A"] = "spectral_c34"

@@ -56,3 +56,9 @@ The kit must look clearly different from every kit in the first image. Draw only
 - Checks every pin and ball against the game's own art first; a small fault is fixed on the image, anything else gets a corrective prompt.
 - Cuts them out with `tools/author_kit_art.py`, wires both kits' icon, card, frame and reduced-motion slots, and checks them on the League Board and in the Binder.
 - Shows the owner both in the real game before anything is committed.
+
+## Received and reviewed (2026-12-26)
+One try of each, both used. Every piece was checked at full size against the game's own art.
+- **Image 15, the Meadow Kit:** four pins and three balls as asked, each matching its item. The Hook and Hammer Balls are smoother than the rest because their own item art is. Used as received; the generator's corner mark drops in the cut.
+- **Image 16, the Grove Kit:** the Mushroom Pin matches, seen from a little lower, with gills. The Heartwood and Homing Balls were drawn to other designs (the Homing Ball without its two dark bars, its arrow green), so Claude set the game's own art in their places, behind the moss.
+- The owner saw both cut out and in the Binder, with the balls before and after: "Yes, use both".

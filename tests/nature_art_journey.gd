@@ -28,6 +28,7 @@ const ITEMS_2 := ["ball.acorn", "ball.homing", "pin.honeycomb", "pin.orchard", "
 	"ball_mod.harvest_edge", "pin_mod.graft", "pin_mod.honey_jar", "pin_mod.ivy", "pin_mod.evergreen", "consumable.smoker", "consumable.leap_year",
 	"consumable.replant", "consumable.tanglevine", "charm.almanac", "charm.busy_bees", "charm.food_chain", "charm.second_crop", "charm.late_bloomer",
 	"charm.queen_bee", "charm.compost", "shop_upgrade.greenhouse"]
+const KITS := ["kit.meadow", "kit.grove"]
 const RIBBONS := ["beekeeper", "second_growth", "four_seasons"]
 const RIVALS := ["rival.wren", "rival.briar", "rival.queenie", "rival.burl", "rival.briar_champion"]
 const MOODS := ["entrance", "confident", "impressed", "threatened", "defeated", "victorious"]
@@ -211,7 +212,7 @@ func _sheets() -> void:
 	# The items at game sizes: the shop tile (64) and the inspector card (160), framed.
 	await _item_sheet(sheet, ITEMS, "nature_items_game_sizes")
 	await _item_sheet(sheet, ITEMS_2.slice(0, 15), "nature_items_game_sizes_2")
-	await _item_sheet(sheet, ITEMS_2.slice(15), "nature_items_game_sizes_3")
+	await _item_sheet(sheet, ITEMS_2.slice(15) + KITS, "nature_items_game_sizes_3")
 	await _sheet_rest(sheet, layer)
 
 func _item_sheet(sheet: Control, items: Array, capture: String) -> void:

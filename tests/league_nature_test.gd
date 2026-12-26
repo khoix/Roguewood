@@ -142,10 +142,11 @@ static func _specialists(nature: Dictionary, items: Dictionary, failures: Array[
 
 ## The art: all 31 items have every art slot, their own cells of the two packs' sheets
 ## (pins and balls their in-play look too, static, from nature_identity.gdshader), and the
-## three ribbons are painted (W21-17). The kits' pictures follow their loadouts (W21-16).
+## three ribbons are painted (W21-17). The kits' own pictures
+## show the pins and balls they hold (W21-16).
 ## The rivals have sheets and plaques.
 static func _art(items: Dictionary, failures: Array[String]) -> void:
-	_expect(NATURE.all(func(id): return items[id].completeness.artwork), "all 31 Nature items have their art", failures)
+	_expect((NATURE + ["kit.meadow", "kit.grove"]).all(func(id): return items[id].completeness.artwork), "all 31 Nature items and both kits have their art", failures)
 	var cells := {}
 	for id in NATURE:
 		var a: Dictionary = items[id].assets
