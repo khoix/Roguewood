@@ -15,6 +15,7 @@ var tacticals: Dictionary = {} # uid -> item_id, not yet used
 var exhausted: Array = []
 var frame := 0
 var tactical_rolls: Array = []
+var returned: Array = [] # the deck's homing cards; none come back here
 
 ## tactical_uids optionally names each tactical (a run's card uids), so a used one
 ## can be dropped from the collection.
