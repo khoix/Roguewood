@@ -32,6 +32,7 @@ extends Node3D
 ## Cosmetic only: no collision, no physics, never touched by a roll. Each material's
 ## boxes are merged into one mesh, a few draws in all.
 const Lane = preload("res://src/simulation/lane_spec.gd")
+const Sides = preload("res://src/presentation/alley_sides.gd")
 const STEM_HALF := 1.9 # the stem's half width
 const BACK_Z := -21.0 # the room picture: the U's back wall
 const FRONT_Z := 3.0
@@ -45,6 +46,7 @@ var league := "house"
 var division := 1
 var championship := false
 var _parts: Dictionary = {} # material key -> SurfaceTool
+var _frame := Transform3D.IDENTITY # STAGES: where the piece being built stands, and its size
 ## UI-A8b (owner, 2026-11-25: "The alleyway shoulders need more details and
 ## definition. Shadowing, perhaps. It doesn't look done."): the floor's shader draws
 ## pixel boards (House) or tiles (Neon), darkens beside the gutters and toward the
@@ -57,7 +59,8 @@ shader_type spatial;
 render_mode unshaded, cull_disabled;
 uniform vec3 tone_a; uniform vec3 tone_b; uniform vec3 seam;
 uniform vec3 grid_a; uniform vec3 grid_b;
-uniform int style = 0; // 0: boards (House); 1: tiles (Neon); 2: tread plate (Salvage)
+uniform int style = 0; // 0: boards (House); 1: tiles (Neon); 2: tread plate (Salvage);
+// 3: chequered marble (Royal); 4: flagstones (Spectral); 5: iron setts (Foundry); 6: the wood's floor (Nature)
 uniform float texel = 0.03;
 uniform float gutter_x; uniform float stem_x; uniform float cross_x; uniform float cross_front;
 // PERF-6: lamp light baked once per build into a small map over the floor (rgb its
@@ -88,6 +91,43 @@ void fragment() {
 		col = mix(tone_a, tone_b, hash(cell) * 0.7);
 		vec2 f = fract(p / 0.6);
 		if (f.x < texel / 0.6 || f.y < texel / 0.6) col = mix(col, mod(cell.x + cell.y, 2.0) < 1.0 ? grid_a : grid_b, 0.3);
+	} else if (style == 3) { // squares on the slant, veined, a gilt line round each
+		vec2 q = vec2(p.x + p.y, p.x - p.y) / 0.62;
+		vec2 cell = floor(q);
+		col = mod(cell.x + cell.y, 2.0) < 1.0 ? tone_a : tone_b;
+		col *= 0.93 + 0.1 * hash(cell);
+		float vein = abs(sin(p.x * 9.0 + sin(p.y * 5.0 + cell.x) * 2.0 + cell.y * 3.0));
+		if (vein < 0.09) col *= 0.86;
+		vec2 f = fract(q);
+		if (min(f.x, f.y) < texel / 0.62 * 1.2) col = seam;
+	} else if (style == 4) { // uneven flags in rows, frost in the joints
+		float row = floor(p.y / 0.55);
+		float wide = 0.45 + 0.4 * hash(vec2(row, 9.0));
+		float at = p.x / wide + hash(vec2(row, 4.0));
+		vec2 cell = vec2(floor(at), row);
+		col = mix(tone_a, tone_b, hash(cell));
+		col *= 0.92 + 0.12 * hash(floor(p / 0.09));
+		if (fract(at) < texel / wide || fract(p.y / 0.55) < texel / 0.55) col = seam;
+		if (hash(floor(p / 0.06) + cell) > 0.965) col = mix(col, grid_a, 0.6); // frost, dust or starlight
+	} else if (style == 5) { // iron setts, scaled, with heat in some of the joints
+		float row = floor(p.y / 0.24);
+		vec2 cell = vec2(floor(p.x / 0.36 + mod(row, 2.0) * 0.5), row);
+		col = mix(tone_a, tone_b, hash(cell));
+		col *= 0.9 + 0.16 * hash(floor(p / 0.06));
+		float hot = hash(floor(p / vec2(0.72, 0.96)) + 5.0);
+		if (hash(cell + 2.0) > 0.93) col = mix(col, grid_a, 0.45);
+		if (fract(p.x / 0.36 + mod(row, 2.0) * 0.5) < texel / 0.36 || fract(p.y / 0.24) < texel / 0.24) col = hot > 0.72 ? (hot > 0.88 ? grid_b : grid_a) : seam;
+	} else if (style == 6) { // earth in soft patches, with grass or snow, and fallen leaves
+		vec2 b = p / 0.5;
+		vec2 i = floor(b); vec2 f = fract(b); f = f * f * (3.0 - 2.0 * f);
+		float n = mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+		n = floor(n * 6.0) / 6.0; // in steps, like the rest of the art
+		col = mix(tone_a, tone_b, n);
+		float speck = hash(floor(p / texel));
+		if (n > 0.6 && speck > 0.55) col = mix(col, seam, 0.65);
+		if (speck > 0.985) col = grid_a;
+		vec2 leaf = floor(p / vec2(texel * 2.0, texel));
+		if (hash(leaf + 17.0) > 0.982) col = mix(grid_b, seam, hash(leaf));
 	} else {
 		// Tread plate: 1.2 m plates of raised diamonds, rust in patches, riveted seams.
 		vec2 plate = floor(p / 1.2);
@@ -122,11 +162,13 @@ render_mode cull_disabled;
 uniform vec3 albedo : source_color;
 uniform float rim_px = 1.5;
 uniform float rim_shade = 0.7;
+uniform vec3 lift = vec3(0.0); // STAGES: light of its own colour on every face, so it reads in the dark
 void fragment() {
 	vec2 d = min(UV, 1.0 - UV) * UV2; // metres to the face's nearest edge
 	float e = min(d.x, d.y);
 	float w = min(fwidth(e) * rim_px, 0.2 * min(UV2.x, UV2.y));
 	ALBEDO = albedo * COLOR.rgb * (e < w ? rim_shade : 1.0);
+	EMISSION = ALBEDO * lift;
 	ROUGHNESS = 0.9;
 }
 """
@@ -206,6 +248,9 @@ func build(at_league: String, at_division: int, at_championship: bool) -> void:
 	elif league == "salvage":
 		_salvage_lights()
 		_salvage_shoulders()
+	elif league in Sides.LEAGUES:
+		Sides.dress(self)
+		palette.merge(Sides.palette(league, Sides.room(self)), true)
 	else:
 		_house_lights()
 		_house_shoulders()
@@ -524,18 +569,12 @@ func _palette() -> Dictionary:
 			"cube_a": [Color("7a3a2a"), false], "cube_b": [Color("3e5a6a"), false], "cube_c": [Color("6a6a3a"), false], "cube_band": [Color("2a2a2a"), false],
 			"crate": [Color("6a4a2a"), false], "crate_slat": [Color("4a321c"), false], "trophy": [Color("f2c46a"), true],
 		}
-	if league == "royal": # E22-L04: the House hall's shape in the court's plum and gilt
+	if league == "royal": # E22-L04: the hall's shape (what stands beside the lane is alley_sides.gd's) in the court's plum and gilt
 		var gilt := Color("f0c860") if championship else Color("d0a848")
 		return {
 			"floor": [Color("4a2236"), false], "fascia": [Color("1e0c16"), false], "trim": [Color("2a1020"), false], "edge": [gilt, false], "cap": [Color("3a1a2c"), false],
 			"column": [Color("e8dcc8"), false], "base": [gilt.darkened(0.2), false], "capital": [gilt, false], "wall": [Color("4a1a32"), false],
 			"beam": [Color("3a1428"), false], "ceiling": [Color("1e0c16"), false],
-			"bulb": [Color("ffe0a0"), true], "wire": [Color("2a1a10"), true],
-			"rail": [gilt, false], "brass": [gilt, false], "post": [Color("2a1020"), false], "planter": [Color("e8dcc8"), false],
-			"pine": [Color("1f4a32"), false], "fern": [Color("2f6a3a"), false],
-			"trunk": [Color("3a2616"), false], "topiary": [Color("265a34"), false],
-			"blossom_a": [Color("d0243c"), false], "blossom_b": [Color("f4ead8"), false],
-			"runner": [Color("8f1d2c"), false], "flag_a": [Color("2a4aa0"), false], "flag_b": [Color("8f1d2c"), false], "flag_c": [Color("e6b84a"), false],
 		}
 	if league == "spectral": # E22-L05: the House hall's shape in the manor's silver, indigo and frost
 		var silver := Color("e0ecf4") if championship else Color("9aa8b8")
@@ -543,12 +582,6 @@ func _palette() -> Dictionary:
 			"floor": [Color("1c2438"), false], "fascia": [Color("0a0e1a"), false], "trim": [Color("10162a"), false], "edge": [silver, false], "cap": [Color("182034"), false],
 			"column": [Color("2a3248"), false], "base": [silver.darkened(0.3), false], "capital": [silver, false], "wall": [Color("161e36"), false],
 			"beam": [Color("121a30"), false], "ceiling": [Color("070a14"), false],
-			"bulb": [Color("c8f4ff"), true], "wire": [Color("0c1018"), true],
-			"rail": [silver, false], "brass": [silver, false], "post": [Color("10162a"), false], "planter": [Color("3a4458"), false],
-			"pine": [Color("2a4a50"), false], "fern": [Color("5a8a8a"), false],
-			"trunk": [Color("1a1a22"), false], "topiary": [Color("3a5a60"), false],
-			"blossom_a": [Color("e8f4fa"), false], "blossom_b": [Color("8ff0dc"), false],
-			"runner": [Color("3a2450"), false], "flag_a": [Color("5a3a7a"), false], "flag_b": [Color("2a4a6a"), false], "flag_c": [Color("8ff0dc"), false],
 		}
 	if league == "foundry": # E22-L06: the House hall's shape in the works' soot, riveted iron and ember
 		var copper := Color("ffa24a") if championship else Color("c0703a")
@@ -556,12 +589,6 @@ func _palette() -> Dictionary:
 			"floor": [Color("36302e"), false], "fascia": [Color("141010"), false], "trim": [Color("1e1816"), false], "edge": [copper, false], "cap": [Color("2a2220"), false],
 			"column": [Color("2e2a2a"), false], "base": [copper.darkened(0.35), false], "capital": [Color("5a5456"), false], "wall": [Color("2e1c16"), false],
 			"beam": [Color("221a18"), false], "ceiling": [Color("0c0808"), false],
-			"bulb": [Color("ffb04a"), true], "wire": [Color("100c0a"), true],
-			"rail": [copper, false], "brass": [copper, false], "post": [Color("1e1816"), false], "planter": [Color("4a4446"), false],
-			"pine": [Color("2a2624"), false], "fern": [Color("7a3a1c"), false],
-			"trunk": [Color("1a1414"), false], "topiary": [Color("3a3230"), false],
-			"blossom_a": [Color("ff7a1a"), false], "blossom_b": [Color("ffd27a"), false],
-			"runner": [Color("4a1a12"), false], "flag_a": [Color("e8b828"), false], "flag_b": [Color("1a1a1a"), false], "flag_c": [Color("ff7a1a"), false],
 		}
 	if league == "nature": # E22-L07: the House hall's shape in weathered oak, moss and wildflowers
 		var gold := Color("f0c040") if championship else Color("a88a48")
@@ -569,12 +596,6 @@ func _palette() -> Dictionary:
 			"floor": [Color("4a4026"), false], "fascia": [Color("1a1a0e"), false], "trim": [Color("262412"), false], "edge": [gold, false], "cap": [Color("34381c"), false],
 			"column": [Color("4a3822"), false], "base": [Color("3e5a26"), false], "capital": [Color("4c6a2c"), false], "wall": [Color("2e2c1a"), false],
 			"beam": [Color("33281a"), false], "ceiling": [Color("14150c"), false],
-			"bulb": [Color("ffdc7a"), true], "wire": [Color("2e4a1c"), true],
-			"rail": [Color("6a5030"), false], "brass": [gold, false], "post": [Color("2e2214"), false], "planter": [Color("5a4a2c"), false],
-			"pine": [Color("2a5a2a"), false], "fern": [Color("6a9a3a"), false],
-			"trunk": [Color("3a2a18"), false], "topiary": [Color("4a7a2c"), false],
-			"blossom_a": [Color("f4eedc"), false], "blossom_b": [Color("e8a82c"), false],
-			"runner": [Color("3e5a22"), false], "flag_a": [Color("7aa040"), false], "flag_b": [Color("e8a82c"), false], "flag_c": [Color("c05a24"), false],
 		}
 	var brass := Color("e9b768") if championship else Color("b79050")
 	return {
@@ -603,12 +624,15 @@ func _neon_pair() -> Array:
 	return [Color("ff4fd8"), Color("3ff2ff")] # the entry lounge
 
 func _box(key: String, centre: Vector3, extent: Vector3, yaw: float = 0.0) -> void:
+	_slab(key, centre, extent, Basis(Vector3.UP, yaw))
+
+## A box turned any way.
+func _slab(key: String, centre: Vector3, extent: Vector3, turn: Basis) -> void:
 	if not _parts.has(key):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		_parts[key] = st
 	var st: SurfaceTool = _parts[key]
-	var turn := Basis(Vector3.UP, yaw)
 	var h := extent * 0.5
 	for axis in 3:
 		for sgn in [-1.0, 1.0]:
@@ -624,7 +648,7 @@ func _box(key: String, centre: Vector3, extent: Vector3, yaw: float = 0.0) -> vo
 			var size := Vector2(extent[(axis + 1) % 3], extent[(axis + 2) % 3])
 			var order := [0, 1, 2, 0, 2, 3] if sgn > 0.0 else [0, 2, 1, 0, 3, 2]
 			for k in order:
-				var at: Vector3 = centre + turn * quad[k]
+				var at: Vector3 = _frame * (centre + turn * quad[k])
 				# Contact shade: darker toward the floor (not on flat trims, nor below it).
 				var contact := 1.0
 				if extent.y >= 0.1 and at.y > -0.07:
@@ -654,6 +678,7 @@ func _commit(palette: Dictionary) -> void:
 			var part := ShaderMaterial.new()
 			part.shader = _part_shader
 			part.set_shader_parameter("albedo", spec[0])
+			part.set_shader_parameter("lift", Sides.LIFT.get(league, Vector3.ZERO))
 			material = part
 		var node := MeshInstance3D.new()
 		node.name = "Alley_" + key
@@ -726,16 +751,15 @@ func _floor_material() -> ShaderMaterial:
 	var salvage := league == "salvage"
 	var pair: Array = _neon_pair()
 	m.set_shader_parameter("style", 1 if neon else (2 if salvage else 0))
-	var royal := league == "royal" # E22-L04: plum boards with gilt seams
-	var spectral := league == "spectral" # E22-L05: frosted indigo boards with silver seams
-	var foundry := league == "foundry" # E22-L06: sooty cast-iron tread plate, heat-scaled in patches
-	if foundry: m.set_shader_parameter("style", 2)
-	var nature := league == "nature" # E22-L07: weathered boards with moss in the seams
-	m.set_shader_parameter("tone_a", Color("1c1440") if neon else (Color("4c5153") if salvage else (Color("5a2a40") if royal else (Color("26304a") if spectral else (Color("36302e") if foundry else (Color("5e4e2c") if nature else Color("664427")))))))
-	m.set_shader_parameter("tone_b", Color("140e2e") if neon else (Color("3c4042") if salvage else (Color("44203a") if royal else (Color("1c2438") if spectral else (Color("2a2422") if foundry else (Color("463c20") if nature else Color("4d311c")))))))
-	m.set_shader_parameter("seam", Color("0a0716") if neon else (Color("17191a") if salvage else (Color("8a6420") if royal else (Color("6a7a8c") if spectral else (Color("100c0a") if foundry else (Color("35501c") if nature else Color("2a190d")))))))
-	m.set_shader_parameter("grid_a", Color("6a3418") if salvage else (Color("4a2a1c") if foundry else pair[0]))
-	m.set_shader_parameter("grid_b", Color("8a4a22") if salvage else (Color("8a3412") if foundry else pair[1]))
+	m.set_shader_parameter("tone_a", Color("1c1440") if neon else (Color("4c5153") if salvage else Color("664427")))
+	m.set_shader_parameter("tone_b", Color("140e2e") if neon else (Color("3c4042") if salvage else Color("4d311c")))
+	m.set_shader_parameter("seam", Color("0a0716") if neon else (Color("17191a") if salvage else Color("2a190d")))
+	m.set_shader_parameter("grid_a", Color("6a3418") if salvage else pair[0])
+	m.set_shader_parameter("grid_b", Color("8a4a22") if salvage else pair[1])
+	if league in Sides.LEAGUES: # STAGES: a floor of the League's own, coloured by the room
+		var look: Array = Sides.floor_look(league, Sides.room(self))
+		var parts := ["style", "tone_a", "tone_b", "seam", "grid_a", "grid_b"]
+		for k in parts.size(): m.set_shader_parameter(parts[k], look[k] if k == 0 else Color(look[k]))
 	m.set_shader_parameter("gutter_x", Lane.LANE_HALF_WIDTH + Lane.GUTTER_WIDTH + 0.22)
 	m.set_shader_parameter("stem_x", STEM_HALF)
 	m.set_shader_parameter("cross_x", CROSS_HALF)

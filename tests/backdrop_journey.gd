@@ -10,6 +10,7 @@ extends SceneTree
 ## - its cost per frame is small (rendered: wall time with the backdrop against hidden).
 ## Captures every room in portrait and landscape (not committed).
 const SCRIPTS := {"house": "res://assets/ui/backdrops/house_night.gd", "neon": "res://assets/ui/backdrops/neon_city.gd"}
+const Sides = preload("res://src/presentation/alley_sides.gd")
 var failures: Array = []
 var artifact_dir := ""
 var report := {}
@@ -52,6 +53,7 @@ func _run() -> void:
 	for league in ["house", "neon"]:
 		await _league(league)
 	await _salvage()
+	await _own_sides()
 	if not artifact_dir.is_empty():
 		var file := FileAccess.open(artifact_dir.path_join("report.json"), FileAccess.WRITE)
 		if file: file.store_string(JSON.stringify(report, "\t"))
@@ -206,6 +208,37 @@ func _salvage() -> void:
 	yard.phase = 9.0
 	var still_b := await _shot()
 	_check(not _rendered() or still_a.get_data() == still_b.get_data(), "salvage: reduced motion holds one still picture")
+	scene.queue_free()
+	for i in 5: await process_frame
+
+## STAGES (owner, 2026-12-25): Royal, Spectral, Foundry and Nature have lane sides of
+## their own. In a House match the alley is rebuilt for each of their rooms: no
+## collision, nothing on a pin-deck wall's face, and about the House's cost per frame.
+## Their own art journeys (J22L04ART to J22L07ART) capture every room.
+func _own_sides() -> void:
+	root.size = Vector2i(540, 960)
+	var scene = load("res://src/bootstrap/bootstrap.tscn").instantiate()
+	root.add_child(scene)
+	await _wait(func(): return scene.get("enter") != null and scene.enter.is_visible_in_tree())
+	for i in 5: await process_frame
+	scene._begin_attempt(1)
+	_check(await _wait(func(): return scene.lab != null and scene.lab.state == "aim"), "lane sides: the stand-in match reaches aim")
+	var lab = scene.lab
+	var alley = lab.alley
+	alley.build("house", 1, false)
+	for i in 10: await process_frame
+	var house := await _frame_ms(60) if _rendered() else 0.0
+	for league in Sides.LEAGUES:
+		for room in range(1, 10):
+			alley.build(league, mini(room, 8), room == 9)
+			_check(alley.find_children("*", "CollisionObject3D", true, false).is_empty(), "%s room %d has no collision" % [league, room])
+			_check_no_shared_faces("%s room %d" % [league, room], lab, alley)
+		if _rendered():
+			for i in 10: await process_frame
+			var own := await _frame_ms(60)
+			report[league + "_sides_ms"] = [own, house]
+			print("STAGES %s frame ms: %.2f, House %.2f" % [league, own, house])
+			_check(own < house * 1.5 + 2.0, "%s: its lane side costs about the House's per frame (%.2f against %.2f ms)" % [league, own, house])
 	scene.queue_free()
 	for i in 5: await process_frame
 
