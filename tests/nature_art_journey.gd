@@ -23,6 +23,11 @@ const Deck = preload("res://src/rules/card_deck.gd")
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const NatureLane = preload("res://src/presentation/nature_lane.gd")
 const ITEMS := ["pin.goose", "pin.mushroom", "ball.hive", "ball.heartwood", "charm.winter_store", "charm.wildwood"]
+# W21-17 (AV-NA2): pack 2.
+const ITEMS_2 := ["ball.acorn", "ball.homing", "pin.honeycomb", "pin.orchard", "pin.clover", "pin.cicada", "ball_mod.moss_wrap", "ball_mod.beeswax",
+	"ball_mod.harvest_edge", "pin_mod.graft", "pin_mod.honey_jar", "pin_mod.ivy", "pin_mod.evergreen", "consumable.smoker", "consumable.leap_year",
+	"consumable.replant", "consumable.tanglevine", "charm.almanac", "charm.busy_bees", "charm.food_chain", "charm.second_crop", "charm.late_bloomer",
+	"charm.queen_bee", "charm.compost", "shop_upgrade.greenhouse"]
 const RIBBONS := ["beekeeper", "second_growth", "four_seasons"]
 const RIVALS := ["rival.wren", "rival.briar", "rival.queenie", "rival.burl", "rival.briar_champion"]
 const MOODS := ["entrance", "confident", "impressed", "threatened", "defeated", "victorious"]
@@ -120,7 +125,7 @@ func _lanes() -> void:
 func _in_play() -> void:
 	lab.dress_stage(3, false)
 	for i in 6: await process_frame
-	var racked := {1: "pin.goose", 2: "pin.mushroom", 3: "pin.goose", 5: "pin.mushroom"}
+	var racked := {1: "pin.goose", 2: "pin.mushroom", 3: "pin.honeycomb", 4: "pin.orchard", 5: "pin.mushroom", 6: "pin.clover", 7: "pin.goose", 10: "pin.cicada"}
 	for position in racked:
 		var pin: RigidBody3D = lab.lane.pins.get(position)
 		_check(pin != null and PinIdentity.dress(pin, racked[position]) and pin.get_meta("art_item_id", "") == racked[position], "nature: the %s takes its in-play look" % racked[position])
@@ -205,6 +210,8 @@ func _sheets() -> void:
 	layer.add_child(sheet)
 	# The items at game sizes: the shop tile (64) and the inspector card (160), framed.
 	await _item_sheet(sheet, ITEMS, "nature_items_game_sizes")
+	await _item_sheet(sheet, ITEMS_2.slice(0, 15), "nature_items_game_sizes_2")
+	await _item_sheet(sheet, ITEMS_2.slice(15), "nature_items_game_sizes_3")
 	await _sheet_rest(sheet, layer)
 
 func _item_sheet(sheet: Control, items: Array, capture: String) -> void:
@@ -229,7 +236,7 @@ func _item_sheet(sheet: Control, items: Array, capture: String) -> void:
 		icon.position = Vector2(104, 112)
 		icon.size = Vector2(64, 64)
 		frame.add_child(icon)
-		_check(card.texture != null and icon.texture != null and items.size() == 6 and frame.get_theme_stylebox("panel") is StyleBoxFlat, "nature: %s's card, icon and frame" % id)
+		_check(card.texture != null and icon.texture != null and frame.get_theme_stylebox("panel") is StyleBoxFlat, "nature: %s's card, icon and frame" % id)
 	await _capture(capture)
 	_clear(sheet)
 

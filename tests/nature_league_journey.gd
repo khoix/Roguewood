@@ -101,11 +101,11 @@ func _run() -> void:
 		and deck == ["ball.acorn", "ball.acorn", "ball.hook", "ball.hook", "ball.spare_ball", "ball.spare_ball"]
 		and rack.count("pin.wood") == 7 and rack[0] == "pin.honeycomb" and rack[3] == "pin.clover" and rack[5] == "pin.clover",
 		"the attempt starts with the Meadow Kit (a Honeycomb Pin at 1, Clovers at 4 and 6; two Acorn, Hook and Spare Balls): %s, %s and $%d" % [str(deck), str(rack), lab.run.money])
-	_check(lab.card_hand.buttons.values().all(func(b): return b.art.texture == ItemArt.slot(b.item_id, "card") if ItemArt.slot(b.item_id, "card") != null else b.art_pending),
-		"a card in the hand shows its own picture, or that it is still to come (W21-17), never another ball's")
+	_check(lab.card_hand.buttons.values().all(func(b): return ItemArt.slot(b.item_id, "card") != null and b.art.texture == ItemArt.slot(b.item_id, "card")),
+		"a card in the hand shows its own picture, never another ball's")
 	for id in ["pin.honeycomb", "pin.wood", ""]:
 		var tile: Button = lab.shop_panel._tile(lab, "Probe", id, "", "1", Vector2(90, 90), true)
-		_check((tile.icon == null) == id.is_empty(), "in the Pins view %s" % ("an empty spot is empty" if id.is_empty() else "%s shows a pin, painted or not" % id))
+		_check((tile.icon == null) == id.is_empty(), "in the Pins view %s" % ("an empty spot is empty" if id.is_empty() else "%s shows its pin" % id))
 		tile.free()
 	_check(NATURE_REWARDS.all(func(id): return not _in_pool(id)), "the six rival and title rewards are not in a first attempt's pool")
 	_check(_in_pool("pin.honeycomb") and _in_pool("ball.acorn") and _in_pool("consumable.tanglevine") and _in_pool("shop_upgrade.greenhouse"), "Nature's initial items are in the pool")
