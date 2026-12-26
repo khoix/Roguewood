@@ -74,13 +74,14 @@ func _check_in() -> void:
 	elif nothing_yet(_progress.call()): await _ask(mine)
 	else: leave() # its first match was over before the server answered
 
-## Whether a finished run can post now: "ok", "refused" for good, or "offline". `again`: its
-## token was turned away.
-func ready_to_post(pass_: Dictionary, progress: Dictionary, again := false) -> String:
+## Whether a finished run (as TopTen.offer takes it) can post now: "ok", "refused" for good,
+## or "offline". `again`: its token was turned away.
+func ready_to_post(entry: Dictionary, again := false) -> String:
 	while _busy: await get_tree().process_frame
+	var pass_: Dictionary = entry.get("pass", {})
 	if not usable(pass_): return "refused"
 	if not again and Time.get_ticks_msec() - int(_taken.get(pass_.token, -FRESH)) < FRESH: return "ok"
-	return await _ask(pass_, progress)
+	return await _ask(pass_, progress_of(entry))
 
 ## A pass's next token for the run's progress, or its first with none.
 func _ask(pass_: Dictionary, progress := {}) -> String:

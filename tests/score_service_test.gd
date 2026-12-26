@@ -89,8 +89,10 @@ static func _bodies(failures: Array[String]) -> void:
 	var entry := _row(300)
 	entry.erase("initials")
 	entry.matches = [[300, 200, 2]]
-	_check(failures, Scores.body(entry, "ACE").keys().size() == 10 and Scores.body(entry, "ACE").initials == "ACE", "posts %s" % str(Scores.body(entry, "ACE")))
-	_check(failures, not entry.has("initials"), "posting changed the run's own entry")
+	entry["pass"] = {"token": "t"}
+	var sent := Scores.body(entry, "ACE")
+	_check(failures, sent.keys().size() == 11 and sent.initials == "ACE" and sent.token == "t" and not sent.has("pass"), "posts %s" % str(sent))
+	_check(failures, not entry.has("initials") and entry.has("pass"), "posting changed the run's own entry")
 
 static func _wheels(failures: Array[String]) -> void:
 	_check(failures, Wheel.turned("A", 1) == "B" and Wheel.turned("A", -1) == "Z" and Wheel.turned("Z", 1) == "A" and Wheel.turned("M", 27) == "N", "a wheel does not turn through the alphabet and round")

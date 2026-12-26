@@ -30,6 +30,7 @@ const RunCode = preload("res://src/rules/run_code.gd")
 const TopTen = preload("res://src/presentation/top_ten.gd")
 const DeviceScores = preload("res://src/persistence/device_scores.gd")
 const RunPass = preload("res://src/platform/run_pass.gd")
+const UnsentScores = preload("res://src/platform/unsent_scores.gd")
 const MusicFetch = preload("res://src/platform/music_fetch.gd")
 const LeagueLoading = preload("res://src/presentation/league_loading.gd")
 const Circuit = preload("res://src/rules/around_world.gd")
@@ -116,6 +117,7 @@ var club_menu_list: VBoxContainer
 var _return_league := "" # ASTRA-ENDLESS: the board's League while a tour leg (or W20-17's shared seed) plays another
 var scores: TopTen # W20-17: a run's code, its end's prompt and Try Seed; the Clubhouse's page has its own
 var passes: RunPass # TOP10-TOKEN: what shows the score server that a run was played
+var unsent: UnsentScores # TOP10-LATER: the scores still to be posted
 var _shared_run := {} # the start a run code named, while its run is on
 var club_options: ClubOptions
 ## UI-24 (owner, 2026-11-19): How to Play offers a choice, the tutorial or Talk the
@@ -396,11 +398,16 @@ func _ready() -> void:
 	store = SaveStore.create(save_dir)
 	passes = RunPass.new(store)
 	add_child(passes)
+	unsent = UnsentScores.new(store, passes)
+	unsent.may = func() -> bool: return screen == "menu" and not _awaiting_title
+	unsent.settled.connect(_score_settled)
+	add_child(unsent)
 	_load_career()
 	clubhouse.graph = career_graph
 	clubhouse.settings = throw_settings
 	clubhouse.career_changed.connect(_save_career)
 	clubhouse.settled.connect(_ask_owed_score, CONNECT_DEFERRED)
+	clubhouse.settled.connect(func(): unsent.send(), CONNECT_DEFERRED)
 	_build_session_menu()
 	_build_club_menu()
 	confirm = ConfirmOverlay.new()
@@ -547,6 +554,7 @@ func _title_done() -> void:
 	_play_clubhouse_music()
 	_first_action().grab_focus()
 	_ask_owed_score()
+	unsent.send()
 
 func _button(parent: Node, label: String, node_name: String, width: float) -> Button:
 	var button := Button.new()
@@ -1030,6 +1038,7 @@ func _build_club_menu() -> void:
 	scores.settings = throw_settings
 	scores.device = DeviceScores.new(store)
 	scores.passes = passes
+	scores.unsent = unsent
 	add_child(scores)
 	scores.closed.connect(_scores_closed)
 	scores.posted.connect(func(): if _owed_open: store.clear("score"))
@@ -1038,6 +1047,7 @@ func _build_club_menu() -> void:
 		var board := TopTen.new() # TOP10-TAB: the Clubhouse's own
 		board.in_club = true
 		board.device = scores.device
+		board.unsent = unsent
 		board.try_requested.connect(_try_run)
 		clubhouse.adopt_scores(board)
 		board.clip.covered = _club_covered
@@ -1082,6 +1092,14 @@ func _finished_run() -> Dictionary:
 	if content.has("tour"): return Tour.completed(lab.tour) if lab.state == "division_over" else {}
 	if content.id not in ContentSet.LEAGUES or not _shared_run.is_empty(): return {}
 	return RunCode.completed(lab)
+
+## TOP10-LATER: a score that waited is on the shared board, or never will be. Said on the
+## Lanes page and, when it is open, the Top 10's.
+func _score_settled(words: String) -> void:
+	notice.text = words if notice.text.is_empty() else notice.text + "\n" + words
+	notice.show()
+	var page: Control = clubhouse.scores_page
+	if page != null and page.visible: page.told(words)
 
 ## TOP10-TOKEN: a run whose end could ask to post it has the score server's token from its
 ## start. `fresh`: it was not saved before.
@@ -1129,7 +1147,7 @@ func _ask_owed_score() -> void:
 		store.clear("score")
 		return
 	_asking_owed = true
-	var keep := func(): store.write("score", owed.payload) # with its run's newest token
+	var keep := func(): if store.exists("score"): store.write("score", owed.payload) # with its run's newest token
 	passes.renewed.connect(keep)
 	var focus: Array[Control] = [null]
 	var settled: bool = await scores.offer(owed.payload, func() -> bool:
@@ -1364,6 +1382,7 @@ func reset_player_data() -> void:
 	store.clear("score")
 	store.clear("boards")
 	passes.clear()
+	unsent.clear()
 	var kept := {}
 	for key in SESSION_ONLY_SETTINGS:
 		if throw_settings.has(key): kept[key] = throw_settings[key]

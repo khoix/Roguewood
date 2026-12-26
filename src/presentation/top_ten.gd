@@ -12,6 +12,8 @@ extends ColorRect
 ## device's own (device_scores.gd), and the page and the prompt say so.
 ## TOP10-TOKEN (W21-6): a shared board takes only a run it knows of, whose entry carries its
 ## `pass` (run_pass.gd). A run without one, or one that is refused, is kept on the device.
+## TOP10-LATER (W21-7): a run the shared board knows of, which ends while it does not answer,
+## is saved on the device's and posted when the board is back (unsent_scores.gd).
 ## TOP10-PROMPT (owner, 2026-12-23): a score is not posted from a button to be found.
 ## `offer` asks for three initials, on letter wheels, when a League run, a Tour or a circuit
 ## ends and its score makes the ten.
@@ -22,6 +24,7 @@ const RunCode = preload("res://src/rules/run_code.gd")
 const Scores = preload("res://src/platform/score_service.gd")
 const DeviceScores = preload("res://src/persistence/device_scores.gd")
 const RunPass = preload("res://src/platform/run_pass.gd")
+const Unsent = preload("res://src/platform/unsent_scores.gd")
 const Clip = preload("res://src/platform/clip.gd")
 const Wheel = preload("res://src/presentation/letter_wheel.gd")
 const Sheet = preload("res://src/presentation/endless_board.gd")
@@ -39,6 +42,8 @@ const NAMES := {"league": "Top 10", "endless": "Endless Tour", "world": "Around 
 const POSTING := {"league": "Posting shows everyone your initials, score and run.", "endless": "Posting shows your initials, leg, points and kit.", "world": "Posting shows everyone your initials and throws."}
 const POSTING_HERE := "Saving keeps your score on this device."
 const UNKNOWN_HERE := "The shared board could not confirm this run. Saving keeps your score on this device."
+const LATER := "The shared board is out of reach. Your score is saved here now, and posted when the board is back."
+const SAVED_FOR_LATER := "Saved. It will be posted when the shared board is back."
 const KEPT_HERE := "These scores are kept on this device."
 const OFFLINE_HERE := "The shared board is out of reach. These scores are kept on this device."
 var in_club := false # the Clubhouse's page: no scrim, frame, title or Back, and it keeps no focus
@@ -46,6 +51,7 @@ var settings := {} # the shell's throw settings: the last initials are kept in t
 var scores: Scores
 var device: DeviceScores # this device's boards, set by the shell
 var passes: RunPass # the runs' tokens, set by the shell
+var unsent: Unsent # the scores still to be posted, set by the shell
 var clip: Clip
 var card: PanelContainer
 var title: Label
@@ -71,7 +77,7 @@ var _here := false # what is asked about goes on this device's board
 var _page_note := "" # the page's own line, back when a passing one is done
 var _entry := {} # the finished run or circuit it was opened from
 var _posted := false
-var _renewed := false # its token was turned away once
+var _later := false # and is posted when the shared board answers
 var _context := {} # the start on the ticket
 var _head: BoxContainer
 var _heading: Control
@@ -97,6 +103,7 @@ func _ready() -> void:
 	color = Ui.SCRIM
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	scores = Scores.new()
+	scores.passes = passes
 	add_child(scores)
 	scores.answered.connect(_answered)
 	_ahead = Scores.new()
@@ -262,13 +269,6 @@ func _build_ticket(parent: Node) -> void:
 static func _board_of(entry: Dictionary) -> String:
 	return "world" if entry.has("trace") else ("endless" if entry.has("leg") else "league")
 
-## What its board ranks by: a circuit's throws, a Tour's leg, a run's score.
-static func _score(entry: Dictionary) -> int:
-	match _board_of(entry):
-		"world": return entry.trace.length()
-		"endless": return int(entry.leg)
-	return int(entry.score)
-
 ## Tour Points from the halves they are kept in: "13", or "13.5".
 static func _points(row: Dictionary) -> String:
 	return ("%d" if int(row.half_points) % 2 == 0 else "%.1f") % (0.5 * int(row.half_points))
@@ -287,42 +287,41 @@ static func _known(entry: Dictionary) -> bool:
 ## asks for initials when it makes the ten, and returns when the player has posted or
 ## skipped. At once when there is nothing to ask: a score the board would not keep. With no
 ## shared board, none that answers or one that does not know the run, it is this device's
-## board that is asked.
-## `may`: the score is kept until it is settled (CASE-SCORE), so a shared board that does
-## not answer leaves it for later; asked again once the board has answered, as the player
-## may have moved on by then. True when the score is settled: asked about, or not one to
-## ask about; false when it can be asked about later.
+## board that is asked. A run the shared board knows of is asked about whenever that board
+## does not answer: its place there is not known yet.
+## `may`: the score is kept until it is settled (CASE-SCORE); asked again once the board has
+## answered, as the player may have moved on by then. True when the score is settled: asked
+## about, or not one to ask about; false when it can be asked about later.
 func offer(entry: Dictionary, may := Callable()) -> bool:
 	if entry.is_empty(): return true
 	if not Scores.available(): return false
+	var later := false
 	if _known(entry):
 		if _standing.get("state", "") != "ok":
 			if not _ahead.waiting(): look_ahead(entry) # not asked yet, or no answer: once more
 			var until := Time.get_ticks_msec() + PATIENCE
 			while _standing.is_empty() and Time.get_ticks_msec() < until: await get_tree().process_frame
 		_ahead.cancel()
-		if _standing.get("state", "") != "ok" and may.is_valid():
-			_standing = {}
-			return false
+		later = _standing.get("state", "") != "ok"
 	if _standing.get("state", "") != "ok": _standing = device.read(_board_of(entry))
-	var place := Scores.place_for(_standing, _score(entry), int(entry.get("half_points", 0)))
+	var place := Scores.place_for(_standing, Scores.ranked_by(entry), int(entry.get("half_points", 0)))
 	var here: bool = _standing.get("device", false)
 	_standing = {}
-	if place == 0: return true
+	if place == 0 and not (later and Scores.ranked_by(entry) > 0): return true
 	if may.is_valid() and not may.call(): return false
-	open(_board_of(entry), entry, place, here)
+	open(_board_of(entry), entry, place, here, later)
 	await closed
 	return true
 
 ## Opens on `on` ("league", "endless" or "world"). `entry`: the finished run, Tour or circuit
 ## it is opened for, {} in the Clubhouse and for its Try Seed; place: the end's prompt
-## (`offer`), the place it would take; here: on this device's board.
-func open(on: String = "league", entry: Dictionary = {}, place := 0, here := false) -> void:
-	_prompting = place > 0
+## (`offer`), the place it would take; here: on this device's board; later: and to be posted.
+func open(on: String = "league", entry: Dictionary = {}, place := 0, here := false, later := false) -> void:
+	_prompting = place > 0 or later
 	_here = here
+	_later = later
 	_entry = entry
 	_posted = false
-	_renewed = false
 	_context = {}
 	theme = Ui.build()
 	card.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if in_club else Ui.frame("panel", 18, 14))
@@ -333,10 +332,11 @@ func open(on: String = "league", entry: Dictionary = {}, place := 0, here := fal
 	_board_box.visible = in_club
 	_post_box.visible = _prompting
 	if _prompting:
-		for part in [_drums, post_button, place_text]: part.show()
+		for part in [_drums, post_button]: part.show()
+		if place == 0: title.text = "Save Your Score"
 		_offer_place(place)
 		_score_caption.text = {"league": "Your Score", "endless": "You Reached", "world": "Your Throws"}[on]
-		score_plate.text = ("Leg %d" if on == "endless" else "%d") % _score(entry)
+		score_plate.text = ("Leg %d" if on == "endless" else "%d") % Scores.ranked_by(entry)
 		points_text.visible = on == "endless"
 		if on == "endless": points_text.text = _points(entry) + (" Tour Point" if int(entry.half_points) == 2 else " Tour Points")
 		var kept := str(settings.get("initials", ""))
@@ -377,11 +377,23 @@ func _show_device(words: String) -> void:
 	_fill(device.read(board).rows)
 	_say("")
 
+## A score that waited is settled: the page's board again, under these words.
+func told(words: String) -> void:
+	_show_board(board)
+	_page_note = words
+	_say("")
+
+func _still_to_post() -> String:
+	var waiting := unsent.count(board) if unsent != null else 0
+	return "" if waiting == 0 else (" One score is still to be posted." if waiting == 1 else " %d scores are still to be posted." % waiting)
+
 func _posting_note() -> String:
 	if not _here: return POSTING[board]
+	if _later: return LATER
 	return UNKNOWN_HERE if Scores.shared() and not _known(_entry) else POSTING_HERE
 
 func _offer_place(place: int) -> void:
+	place_text.visible = place > 0
 	place_text.text = ("Number %d On This Device" if _here else "Number %d On The Board") % place
 	post_button.text = "Save Score" if _here else "Post Score"
 
@@ -454,31 +466,26 @@ func _post() -> void:
 	settings["initials"] = initials()
 	post_button.disabled = true
 	if _here:
-		_answered(device.post(board, _posting(), initials()))
+		_answered(_save_here())
 		return
 	_say("Posting…")
-	_send()
+	scores.post(board, _entry, initials())
 
-## With a token that is still good, or once more with a new one.
-func _send() -> void:
-	var entry := _entry
-	var state: String = await passes.ready_to_post(entry["pass"], RunPass.progress_of(entry), _renewed)
-	if not visible or not is_same(entry, _entry): return
-	if state == "ok": scores.post(board, _posting().merged({"token": entry["pass"].token}), initials())
-	else: _answered({"state": state, "board": board, "posted": true})
-
-func _posting() -> Dictionary:
-	var sent := _entry.duplicate()
-	sent.erase("pass")
-	return sent
+## On this device's board, and among those to be posted when the shared one is back.
+func _save_here() -> Dictionary:
+	if _later and not unsent.add(board, _entry, initials()):
+		return {"state": "unsaved", "board": board, "posted": true}
+	var kept := _entry.duplicate()
+	kept.erase("pass")
+	return device.post(board, kept, initials())
 
 ## The shared board will not have this run: this device's may.
 func _refused() -> void:
 	_entry["pass"].token = ""
 	_here = true
-	var place := Scores.place_for(device.read(board), _score(_entry), int(_entry.get("half_points", 0)))
+	var place := Scores.place_for(device.read(board), Scores.ranked_by(_entry), int(_entry.get("half_points", 0)))
 	_offer_place(place)
-	for part in [_drums, post_button, place_text]: part.visible = place > 0
+	for part in [_drums, post_button]: part.visible = place > 0
 	_say(_posting_note() if place > 0 else "The shared board could not confirm this run.")
 	if place > 0: return
 	title.text = "Not Posted"
@@ -490,19 +497,18 @@ func _answered(answer: Dictionary) -> void:
 	post_button.disabled = _posted
 	if answer.state != "ok" and not answer.posted:
 		if device.read(board).rows.is_empty(): _say(OFFLINE)
-		else: _show_device(OFFLINE_HERE)
+		else: _show_device(OFFLINE_HERE + _still_to_post())
 		return
-	if answer.state == "expired" and not _renewed:
-		_renewed = true
-		post_button.disabled = true
-		_send()
-		return
+	if answer.state == "offline" and not _here: # it stopped answering with the prompt open
+		_here = true
+		_later = true
+		answer = _save_here()
 	if answer.state in ["expired", "refused"]:
 		_refused()
 		return
 	if answer.state != "ok":
 		var refused: String = {"blocked": "Choose different initials.", "busy": "Too many posts right now. Try again in a minute.",
-			"unsaved": "This device could not keep your score. Try again."}.get(answer.state, "The board did not confirm your score. Try again.")
+			"unsaved": "This device could not keep your score. Try again."}[answer.state]
 		_say(refused)
 		return
 	_fill(answer.rows, int(answer.rank))
@@ -511,7 +517,8 @@ func _answered(answer: Dictionary) -> void:
 		posted.emit()
 		_show_placed()
 		post_button.disabled = true
-		_say(("You placed number %d on this device." if _here else "You placed number %d.") % answer.rank if answer.rank > 0 else "Posted. The Top 10 is still ahead of you.")
+		if _later: _say(SAVED_FOR_LATER)
+		else: _say(("You placed number %d on this device." if _here else "You placed number %d.") % answer.rank if answer.rank > 0 else "Posted. The Top 10 is still ahead of you.")
 	else: _say("")
 
 ## The prompt has done its part: the board with the run on it, its score beside it, and
