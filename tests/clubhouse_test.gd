@@ -166,7 +166,7 @@ static func _goals(graph: Dictionary, failures: Array[String]) -> void:
 		var goal: Dictionary = rows[i]
 		_expect(objectives[i].has("league") and goal.league_name == graph.leagues[goal.league].name and Page.LOOKS.has(String(goal.league).get_slice(".", 1)),
 			"%s names its League (%s)" % [goal.id, goal.league], failures)
-		# An item whose card is not painted yet (Nature's until W21-17) has no small copy to make.
+		# An item whose card is not painted yet has no small copy to make.
 		for asset in [goal.asset] + goal.items.filter(func(item): return bool(_entry(graph.catalogue.items, item.id).completeness.artwork)).map(func(item): return "card." + item.id):
 			_expect(ResourceLoader.exists(Page.ART_DIR + asset + ".png"), "%s has a small %s (run tools/author_goal_art.py)" % [goal.id, asset], failures)
 	var curve: Dictionary = rows.filter(func(g): return g.id == "mastery.true_curve")[0]

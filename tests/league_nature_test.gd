@@ -37,7 +37,7 @@ const NATURE := ["ball.acorn", "ball.heartwood", "ball.hive", "ball.homing",
 	"pin_mod.evergreen", "pin_mod.graft", "pin_mod.honey_jar", "pin_mod.ivy", "shop_upgrade.greenhouse"]
 ## The owner's rule (2026-12-22): bees and honey support the League, they don't lead it.
 const BEES := ["ball.hive", "ball_mod.beeswax", "charm.busy_bees", "charm.queen_bee", "consumable.smoker", "pin.honeycomb", "pin_mod.honey_jar"]
-## Pack 1 (2026-12-23): the unlock spine's art. The other 25 come with pack 2 (W21-17).
+## Pack 1 (2026-12-23): the unlock spine's art. Pack 2 (W21-17): the other 25.
 const DRAWN := ["pin.goose", "pin.mushroom", "ball.hive", "charm.winter_store", "charm.wildwood", "ball.heartwood"]
 const RIVALS := ["rival.wren", "rival.briar", "rival.queenie", "rival.burl", "rival.briar_champion"]
 const TITLES := ["gate.house_champion", "gate.neon_champion", "gate.salvage_champion", "gate.royal_champion", "gate.spectral_champion", "gate.foundry_champion"]
@@ -138,17 +138,17 @@ static func _specialists(nature: Dictionary, items: Dictionary, failures: Array[
 	var tagged: Array = NATURE.filter(func(id): return nature.specialists.tags.any(func(t): return t in items[id].synergy_tags))
 	_expect(tagged.size() >= 18 and tagged.all(func(id): return biased.pool_weight(items[id]) == 2.0), "a specialist counts twice in Nature: %s" % str(tagged), failures)
 
-## The art: pack 1's six spine items have every art slot (pins and balls their in-play
-## look, static, from nature_identity.gdshader); the Acorn and Homing Balls have their
-## look too. The other 25 items and the kits wait for pack 2 (W21-17) and are flagged so.
-## The three ribbons are stand-ins until then; the rivals have sheets and plaques.
+## The art: all 31 items have every art slot, their own cells of the two packs' sheets
+## (pins and balls their in-play look too, static, from nature_identity.gdshader), and the
+## three ribbons are painted (W21-17). The kits' pictures follow their loadouts (W21-16).
+## The rivals have sheets and plaques.
 static func _art(items: Dictionary, failures: Array[String]) -> void:
-	_expect(NATURE.all(func(id): return items[id].completeness.artwork == (id in DRAWN)), "six Nature items have their art; the rest are flagged until pack 2", failures)
+	_expect(NATURE.all(func(id): return items[id].completeness.artwork), "all 31 Nature items have their art", failures)
 	var cells := {}
-	for id in DRAWN:
+	for id in NATURE:
 		var a: Dictionary = items[id].assets
 		var slots := ["icon", "card", "rarity_treatment", "reduced_motion"] + (["in_play"] if items[id].category in ["pin", "ball"] else [])
-		var sheet := "source.nature_items.png"
+		var sheet := "source.nature_items.png" if id in DRAWN else "source.nature_items_2.png"
 		var resolves: bool = items[id].completeness.artwork and slots.all(func(s): return ResourceLoader.exists(a[s]))
 		_expect(resolves and (load(a.card) as AtlasTexture).atlas.resource_path.ends_with(sheet), "%s: its Nano art resolves (%s)" % [id, sheet], failures)
 		if not resolves: continue
@@ -158,7 +158,8 @@ static func _art(items: Dictionary, failures: Array[String]) -> void:
 	for goal in ["beekeeper", "second_growth", "four_seasons"]:
 		_expect(ResourceLoader.exists("res://assets/clubhouse/ribbon.%s.png" % goal) and ResourceLoader.exists("res://assets/clubhouse/goals/ribbon.%s.png" % goal),
 			"the %s ribbon and its small picture are drawn (GOALS-CARDS)" % goal, failures)
-	for look in [["pin.goose", 0], ["pin.mushroom", 1], ["ball.hive", 2], ["ball.heartwood", 3], ["ball.acorn", 4], ["ball.homing", 5]]:
+	for look in [["pin.goose", 0], ["pin.mushroom", 1], ["ball.hive", 2], ["ball.heartwood", 3], ["ball.acorn", 4], ["ball.homing", 5],
+			["pin.honeycomb", 6], ["pin.orchard", 7], ["pin.clover", 8], ["pin.cicada", 9]]:
 		var material: Material = load(items[look[0]].assets.in_play) if ResourceLoader.exists(items[look[0]].assets.in_play) else null
 		_expect(material is ShaderMaterial and int(material.get_shader_parameter("identity")) == look[1] and not "TIME" in material.shader.code, "%s's in-play look is its own, and static" % look[0], failures)
 	for rival in RIVALS:

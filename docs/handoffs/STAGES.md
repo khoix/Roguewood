@@ -2,7 +2,7 @@
 
 ## Assignment
 - **Owner:** Claude, from the owner, about the Nature pictures: "The stage alongside the lane in the images looks a lot like all the other stages. Do all of the stage lanes look about the same with little various? If so, that needs to be corrected."
-- **State:** DONE. Not tried on a phone.
+- **State:** DONE; the owner picked all four from pictures (2026-12-25 ET: "Yes, use them all"); PR #228, merged 2026-12-26. Not tried on a phone.
 - **Paths:** `src/presentation/alley_sides.gd` (new), `src/presentation/alley_interior.gd`, `tests/lane_sides_test.gd` (new, in `qa.py unit`), `tests/backdrop_journey.gd` (JUIA8 `_own_sides`).
 
 ## What was wrong

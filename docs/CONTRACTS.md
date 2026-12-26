@@ -547,7 +547,7 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **`CardInspector.fallback_for(item_id, index)`** gives the fixture picture only to a card the catalogue does not know. A catalogue item without card art says "Art to come" in the hand and the inspector, as in the shop.
 - **Pages follow the phone:** the Pins view (`_on_turned`), the shop's offer, sell and choice sheets and a tactical card's sheet are laid out again on a size change, keeping the pin picked and the question asked (JTURN). Sideways, an offer too tall for the screen puts its words beside the card.
 - **League sign style 6** (`nature`) in assets/leagues/league_sign.gd and .gdshader. `LeagueTheme.FIXTURE_THEMES` maps `league.nature_c49` to `league.nature`.
-- **assets/items/nature/nature_identity.gdshader:** `identity` 0 Goose Pin, 1 Mushroom Pin, 2 Hive Ball, 3 Heartwood Ball, 4 Acorn Ball, 5 Homing Ball.
+- **assets/items/nature/nature_identity.gdshader:** `identity` 0 Goose Pin, 1 Mushroom Pin, 2 Hive Ball, 3 Heartwood Ball, 4 Acorn Ball, 5 Homing Ball, 6 Honeycomb Pin, 7 Orchard Pin, 8 Clover Pin, 9 Cicada Pin.
 - **tools/slice_strategies.gd** takes `--content=nature` (NATURE_STRATEGIES, NATURE_THEME, NATURE_GATES; the builds `nature_beekeeper`, `nature_harvest`, `nature_second_growth` and the theme buyer `nature_first`). `opens(set_id)` is the simulated shop's `open_leagues` (G21): House, Neon and Salvage, and each later League up to the one played. `qa.py balance` checks all seven Leagues; `builds.strategies.nature` is reported, not in `enforce`, until W21-16.
 - **`WEB_PCK_BUDGET_MB`** is 55 (was 50).
 
