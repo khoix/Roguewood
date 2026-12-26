@@ -1,14 +1,14 @@
 extends "res://tests/salvage_c24_journey.gd"
 ## JAVNA2B (W21-17, AV-NA2; as JAVFO2B): Nature's art pack 2 in the Clubhouse Binder,
 ## through the real Clubhouse controls, with no inventory fixture. Every pack-2 item
-## shows its painted card (not the "art to come" mark); four open
+## and both kits (W21-16) show their painted card (not the "art to come" mark); six open
 ## in the Binder's preview, which fits the screen, in portrait and landscape.
 const Assets = preload("res://src/presentation/item_assets.gd")
 const PACK2 := ["ball.acorn", "ball.homing", "pin.honeycomb", "pin.orchard", "pin.clover", "pin.cicada", "ball_mod.moss_wrap", "ball_mod.beeswax",
 	"ball_mod.harvest_edge", "pin_mod.graft", "pin_mod.honey_jar", "pin_mod.ivy", "pin_mod.evergreen", "consumable.smoker", "consumable.leap_year",
 	"consumable.replant", "consumable.tanglevine", "charm.almanac", "charm.busy_bees", "charm.food_chain", "charm.second_crop", "charm.late_bloomer",
-	"charm.queen_bee", "charm.compost", "shop_upgrade.greenhouse"]
-const OPENED := ["ball.homing", "pin.orchard", "consumable.tanglevine", "charm.food_chain"]
+	"charm.queen_bee", "charm.compost", "shop_upgrade.greenhouse", "kit.meadow", "kit.grove"]
+const OPENED := ["kit.meadow", "kit.grove", "ball.homing", "pin.orchard", "consumable.tanglevine", "charm.food_chain"]
 
 func _run() -> void:
 	for arg in OS.get_cmdline_user_args():

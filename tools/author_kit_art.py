@@ -38,6 +38,10 @@ assets/items/kits/sources/FOUNDRY-NANO-kits.webp, with the pieces Nano mixed up 
 Claude from the game's own item art (recorded in the brief). Their outlines are dark and the
 Tempered Pins violet, so only the edges next to the backdrop are unmixed (the item sheets' key).
 
+KIT-NA (W21-16, G8; docs/art/briefs/NATURE-NANO-kits-prompts.md, images 15 and 16) adds the
+Meadow Kit (a gardener's trug) and the Grove Kit (a chest in an oak stump), Nano's, one image
+each; the Grove Kit's two balls are the game's own item art, set in by Claude.
+
     python3 tools/author_kit_art.py      # needs numpy, Pillow and scipy
 """
 import json
@@ -68,6 +72,9 @@ KIT_ART = {  # id -> (raw sheet, bounds of the piece, rarity treatment, close ke
     # W20-15 (AV-FO2, G8): Foundry's two kits (one image), in Foundry's card frame
     "kit.foundry": ("FOUNDRY-NANO-kits.webp", (0, 0, 1376, 1536), "res://assets/items/foundry/rarity_treatment.pin.tempered.tres", "edges"),
     "kit.forge": ("FOUNDRY-NANO-kits.webp", (1376, 0, 2752, 1536), "res://assets/items/foundry/rarity_treatment.pin.tempered.tres", "edges"),
+    # W21-16 (G8): Nature's two kits, in Nature's card frame
+    "kit.meadow": ("NATURE-NANO-kit_meadow.webp", (0, 0, 2048, 2048), "res://assets/items/nature/rarity_treatment.pin.orchard.tres", "edges"),
+    "kit.grove": ("NATURE-NANO-kit_grove.webp", (0, 0, 2048, 2048), "res://assets/items/nature/rarity_treatment.pin.orchard.tres", "edges"),
 }
 FLOORS = {"kit.seance": 1534}  # the first row of a floor Nano drew under the kit (its blended top edge)
 SLOT_DIR = {"kit.salvage": ROOT / "assets/items/salvage"}  # existing slot files, repointed
