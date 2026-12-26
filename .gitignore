@@ -9,4 +9,5 @@ tests/web/node_modules/
 
 # The score server's boards (server/README.md)
 *.sqlite
+token.key
 *.sqlite-*

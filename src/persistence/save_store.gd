@@ -12,7 +12,7 @@ extends RefCounted
 ## then the backup; an unreadable file is quarantined as <kind>.corrupt.json (never
 ## silently deleted) and the caller is told what happened.
 const FORMAT := "roguewood"
-const KINDS := ["attempt", "career", "endless", "seed", "score", "boards"]
+const KINDS := ["attempt", "career", "endless", "seed", "score", "boards", "passes"]
 
 var directory := ""
 ## kind -> {from_version: Callable(payload) -> payload}; each step moves one version up.
@@ -22,7 +22,8 @@ var migrations: Dictionary = {}
 ## it shares the attempt's version and chain.
 ## CASE-SCORE: "score" is a finished run's entry for the Top 10, still to be asked about.
 ## TOP10-LOCAL: "boards" is the Top 10 kept on this device (device_scores.gd).
-var versions: Dictionary = {"attempt": 2, "career": 2, "endless": 1, "seed": 2, "score": 1, "boards": 1}
+## TOP10-TOKEN: "passes" is each board's last run token (run_pass.gd), never exported.
+var versions: Dictionary = {"attempt": 2, "career": 2, "endless": 1, "seed": 2, "score": 1, "boards": 1, "passes": 1}
 
 ## A store with the game's migration chains (attempt v1 -> v2, ADR 008; Career
 ## v1 -> v2, ADR 010).

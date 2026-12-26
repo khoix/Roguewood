@@ -127,8 +127,16 @@ static func same_build(context: Dictionary, build: String = here()) -> bool:
 ## facts of the run. The server adds the matches up itself. {} when it cannot be shared.
 static func completed(lab) -> Dictionary:
 	if lab.content.id not in LEAGUES or lab.division.practice or not lab.division.is_finished(): return {}
-	var entry := start(lab.content.id, lab.content.kit.id, lab.equipment_seed, lab.shop.unlocked, lab.shop.open_leagues)
+	var entry := of(lab)
 	if not valid(entry): return {}
 	entry.score = lab.total_score
-	entry.matches = lab.division.results.map(func(m): return [int(m.score), int(m.target), int(m.frames)])
+	entry.matches = matches(lab)
 	return entry
+
+## The start of the run on the lane.
+static func of(lab) -> Dictionary:
+	return start(lab.content.id, lab.content.kit.id, lab.equipment_seed, lab.shop.unlocked, lab.shop.open_leagues)
+
+## Its matches so far, each [score, target, frames].
+static func matches(lab) -> Array:
+	return lab.division.results.map(func(m): return [int(m.score), int(m.target), int(m.frames)])

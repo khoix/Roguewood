@@ -7,6 +7,7 @@ import { dirname, extname, resolve, sep } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { parseArgs } from "node:util";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { runBook, signingKey } from "./runs.mjs";
 import { blockedInitials, leagues, makeTourValidator, makeValidator, validateWorld } from "./scores.mjs";
 
 const specs = leagues.map(id =>
@@ -51,9 +52,12 @@ function leaderboard(filename) {
     VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING`);
   const prune = db.prepare(`DELETE FROM league_scores WHERE id NOT IN (SELECT id FROM league_scores ${order})`);
   return {
+    db,
+    name: "league",
     close: () => db.close(),
     validate,
     world: {
+      name: "world",
       validate: validateWorld,
       list: () => ({ scores: circuit.all() }),
       post({ initials, throws }) {
@@ -71,6 +75,7 @@ function leaderboard(filename) {
       },
     },
     endless: {
+      name: "endless",
       validate: validateTour,
       list: () => ({ scores: tours.all() }),
       post({ initials, seed, kit, leg, half_points }) {
@@ -118,9 +123,9 @@ function error(response, status, message) {
   json(response, status, { error: message });
 }
 
-// One fixed one-minute window per peer. No IP addresses on disk. Bound the
+// One fixed one-minute window per peer, for posts and for tokens apart. No IP addresses on disk. Bound the
 // table as well, even if the service is reached from many different peers.
-function rateLimit() {
+function rateLimit(most) {
   const counts = new Map();
   let expires = 0;
   return peer => {
@@ -132,12 +137,12 @@ function rateLimit() {
     if (!counts.has(peer) && counts.size >= 4096) return false;
     const count = (counts.get(peer) || 0) + 1;
     counts.set(peer, count);
-    return count <= 30;
+    return count <= most;
   };
 }
 
-const maxBody = 8192;
-async function scoresAPI(request, response, board, allowed, origin) {
+const maxBody = 16384; // a circuit's 8,000 throws and its token
+async function scoresAPI(request, response, board, allowed, origin, runs) {
   const client = request.headers.origin;
   if (origin && client === origin) {
     response.setHeader("Access-Control-Allow-Origin", origin);
@@ -151,9 +156,9 @@ async function scoresAPI(request, response, board, allowed, origin) {
     response.writeHead(204, { "Access-Control-Allow-Methods": "GET, POST", "Access-Control-Allow-Headers": "Content-Type" });
     return response.end();
   }
-  if (request.method === "GET") return json(response, 200, board.list());
+  if (request.method === "GET" && board.list) return json(response, 200, board.list());
   if (request.method !== "POST") {
-    response.setHeader("Allow", "GET, POST, OPTIONS");
+    response.setHeader("Allow", board.list ? "GET, POST, OPTIONS" : "POST, OPTIONS");
     return error(response, 405, "Method not allowed");
   }
   if (!allowed(request.socket.remoteAddress)) {
@@ -173,12 +178,24 @@ async function scoresAPI(request, response, board, allowed, origin) {
     }
     parts.push(part);
   }
-  let entry;
-  try { entry = board.validate(JSON.parse(Buffer.concat(parts).toString("utf8"))); }
+  let data;
+  try { data = JSON.parse(Buffer.concat(parts).toString("utf8")); }
   catch { return error(response, 400, "Invalid JSON"); }
+  if (data === null || typeof data !== "object") return error(response, 400, "Invalid JSON");
+  if (!board.validate) { // a token to begin or renew
+    const client = { agent: request.headers["user-agent"], peer: request.socket.remoteAddress };
+    const { status, body } = "token" in data ? runs.renew(data, client) : runs.begin(data, client);
+    return json(response, status, body);
+  }
+  const { token, ...card } = data;
+  const entry = board.validate(card);
   if (!entry) return error(response, 400, "Invalid scorecard");
   if (blockedInitials.has(entry.initials)) return error(response, 422, "Choose different initials");
-  json(response, 200, board.post(entry));
+  const { run, status, body } = runs.claim(board.name, card, token);
+  if (!run) return json(response, status, body);
+  const answer = board.post(entry);
+  runs.close(run, card, entry);
+  json(response, 200, answer);
 }
 
 const types = {
@@ -226,7 +243,9 @@ function staticFile(request, response, root, path, engine) {
   }
 }
 
-export function scoreServer({ web, db, origin }) {
+// `testing`: a private server for the tests, whose browser is driven by a program and whose
+// game runs faster than a player can. Never on a public board.
+export function scoreServer({ web, db, origin, testing = false, now }) {
   const root = web && realpathSync(web);
   if (root && !statSync(resolve(root, "index.html")).isFile()) throw new Error("Missing game export");
   if (origin && (!/^https?:\/\//.test(origin) || new URL(origin).origin !== origin))
@@ -238,13 +257,16 @@ export function scoreServer({ web, db, origin }) {
   if (existing && !existing.isFile()) throw new Error("Use a regular database file");
   const engine = compressedEngine(root);
   const board = leaderboard(file);
-  const allowed = rateLimit();
+  const runs = runBook({ db: board.db, key: signingKey(file), testing, now,
+    boards: { league: validate, world: validateWorld, endless: validateTour } });
+  const posts = rateLimit(30);
+  const tokens = rateLimit(240);
   const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     const path = req.url.split("?")[0];
-    const asked = { "/api/scores": board, "/api/scores/world": board.world, "/api/scores/endless": board.endless }[path];
+    const asked = { "/api/scores": board, "/api/scores/world": board.world, "/api/scores/endless": board.endless, "/api/scores/run": {} }[path];
     if (!asked) return staticFile(req, res, root, path, engine);
-    try { await scoresAPI(req, res, asked, allowed, origin); }
+    try { await scoresAPI(req, res, asked, asked.validate ? posts : tokens, origin, runs); }
     catch { error(res, 503, "Scores temporarily unavailable"); }
   });
   server.on("close", board.close);
@@ -255,10 +277,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { values } = parseArgs({ options: {
     host: { type: "string", default: "127.0.0.1" }, port: { type: "string", default: "8080" },
     web: { type: "string" }, db: { type: "string", default: fileURLToPath(new URL("../data/scores.sqlite", import.meta.url)) },
-    origin: { type: "string" }, "api-only": { type: "boolean" },
+    origin: { type: "string" }, "api-only": { type: "boolean" }, testing: { type: "boolean" },
   } });
   if (!values.db || (values.web && values["api-only"]) || !/^\d+$/.test(values.port))
-    throw new Error("Usage: node server/serve.mjs [--db FILE] [--web DIR | --api-only] [--host HOST] [--port PORT] [--origin URL]");
+    throw new Error("Usage: node server/serve.mjs [--db FILE] [--web DIR | --api-only] [--host HOST] [--port PORT] [--origin URL] [--testing]");
   const web = values["api-only"] ? null : values.web || fileURLToPath(new URL("../build/web", import.meta.url));
   const server = scoreServer({ ...values, web });
   server.listen(Number(values.port), values.host, () => {

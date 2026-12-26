@@ -38,7 +38,8 @@ static func shared() -> bool:
 static func available() -> bool:
 	return "--no-top10" not in OS.get_cmdline_user_args()
 
-## An answer as {state: "ok", "blocked", "busy" or "offline", rows, rank}. A row keeps its
+## An answer as {state: "ok", "blocked" (the initials), "busy", "expired" (the run's token,
+## TOP10-TOKEN), "refused" (the run) or "offline", rows, rank}. A row keeps its
 ## `place`; one this build cannot read is left out. rank: a post's place, 0 outside the
 ## ten, -1 when nothing was posted. taken: the places held, unread rows too.
 static func read(board: String, result: int, code: int, body: PackedByteArray) -> Dictionary:
@@ -46,6 +47,8 @@ static func read(board: String, result: int, code: int, body: PackedByteArray) -
 	if result != HTTPRequest.RESULT_SUCCESS: return answer
 	if code == 422: return answer.merged({"state": "blocked"}, true)
 	if code == 429: return answer.merged({"state": "busy"}, true)
+	if code == 401: return answer.merged({"state": "expired"}, true)
+	if code in [400, 403, 409]: return answer.merged({"state": "refused"}, true)
 	var json := JSON.new()
 	if code != 200 or json.parse(body.get_string_from_utf8()) != OK or not json.data is Dictionary or not json.data.get("scores") is Array:
 		return answer
