@@ -9,16 +9,18 @@ extends "res://tests/slice_journey.gd"
 ##   run's is skipped on the way to a third, whose empty score asks for nothing; a circuit
 ##   is closed and its own end asks the same; an Endless Tour is lost and its end asks too,
 ##   from the Clubhouse button and from the menu's Restart (TOP10-TOUR).
-## Stage 2, with no server (the GitHub preview): no Top 10 tab, the menu's Try Seed, and a
-##   run that ends without a prompt.
-## Stage 3, with a server that does not answer: a run ends without a prompt or a wait.
+## Stage 2, with no server (the GitHub preview; TOP10-LOCAL, W21-5): the tab holds this
+##   device's own boards and says so, a run's end keeps its score there, and the menu's Try
+##   Seed is as it was.
+## Stage 3, with a server that does not answer: the same, and the tab says that the shared
+##   board is out of reach.
 ## CASE-SCORE (owner, 2026-12-25: "Make sure they don't lose the opportunity to input their
 ## score when they install the trophy case. It should happen after the install."): a run that
 ## wins the trophy case is asked once the case is up. Stage 4, with the server: after the
 ## whole install; after one skipped; on leaving the Trophies page without installing; and a
 ## game closed partway through one, which stage 5 opens again on the same saves. Stages 2
-## and 3 win a case too: nothing is owed without a server, and a server that does not answer
-## leaves the score owed.
+## and 3 win a case too: without a server this device's board asks for it, and a server that
+## does not answer leaves the score owed.
 const LANDSCAPE := Vector2i(800, 450)
 const PHONE := Vector2i(390, 844)
 const RunCode = preload("res://src/rules/run_code.gd")
@@ -57,9 +59,10 @@ func _run() -> void:
 	elif stage == 5:
 		await _owed_at_the_start()
 	else:
-		if stage == 2: await _codes_only()
-		if failures.is_empty(): await _no_prompt()
-		if failures.is_empty(): await _no_board_with_a_case()
+		await _empty_device_board()
+		if stage == 2 and failures.is_empty(): await _codes_only()
+		if failures.is_empty(): await _keep_on_the_device()
+		if failures.is_empty(): await _case_without_the_shared_board()
 	if failures.is_empty(): print("ROGUEWOOD_JTOP10_STAGE%d_OK" % stage)
 	quit(0 if failures.is_empty() else 1)
 
@@ -236,14 +239,48 @@ func _to_clubhouse_unasked(what: String) -> void:
 	process_frame.disconnect(watch)
 	_check(not asked[0], "%s asks for no initials" % what)
 
-func _no_prompt() -> void:
+## TOP10-LOCAL (owner, 2026-12-24): "the top 10 can be local when the server is unavailable."
+func _empty_device_board() -> void:
+	var sheet := await _open_tab()
+	var words: String = sheet.KEPT_HERE if stage == 2 else sheet.OFFLINE
+	_check(await _wait_for(func(): return sheet.note.text == words, "the tab says whose scores these are", ROLL_FRAMES), "said: %s" % sheet.note.text)
+	_check(sheet.row_buttons().is_empty() and sheet.rows.get_child_count() == 10, "ten places, none taken")
+	await _snap("device_empty_%d" % stage, sheet)
+	await _leave_tab(sheet)
+
+func _keep_on_the_device() -> void:
+	var sheet: Control = scene.scores
 	await _focus_accept(scene.enter)
 	await _enter_lane()
 	await _lose()
-	_check(lab.total_score > 1, "a score worth posting")
+	var score: int = lab.total_score
+	_check(score > 1, "a score worth keeping")
 	await _focus_accept(lab.hud.menu_button)
 	await _through_awards()
-	await _to_clubhouse_unasked("a run with no board")
+	if not await _wait_for(func(): return sheet.visible, "the prompt, with no shared board", ROLL_FRAMES): return
+	_check(sheet.title.text == "You Made The Top 10!" and sheet.score_plate.text == str(score) and sheet.place_text.text == "Number 1 On This Device", "its place on this device (%s, %s)" % [sheet.score_plate.text, sheet.place_text.text])
+	_check(sheet.post_button.text == "Save Score" and sheet.note.text == "Saving keeps your score on this device." and sheet.close_button.text == "Skip", "nothing is posted (%s, %s)" % [sheet.post_button.text, sheet.note.text])
+	for ch in "ace": await _key(ch)
+	_check(sheet.note.text == "Saving keeps your score on this device.", "new initials change no words (%s)" % sheet.note.text)
+	await _snap("device_prompt_%d" % stage)
+	await _tap(sheet.post_button)
+	_check(sheet.note.text == "You placed number 1 on this device." and sheet.close_button.text == "Continue" and sheet.row_buttons().size() == 1, "kept at once (%s)" % sheet.note.text)
+	await _snap("device_saved_%d" % stage)
+	await _placed_in_landscape("device_saved_%d" % stage)
+	await _focus_accept(sheet.close_button)
+	await _to_clubhouse_unasked("a kept run")
+	sheet = await _open_tab()
+	var words: String = sheet.KEPT_HERE if stage == 2 else sheet.OFFLINE_HERE
+	if not await _wait_for(func(): return sheet.row_buttons().size() == 1, "the kept run on the tab", ROLL_FRAMES): return
+	_check(sheet.note.text == words and sheet.row_buttons()[0].accessibility_name.begins_with("Place 1. ACE. %d Points. House League." % score), "whose it is, and whose board (%s, %s)" % [sheet.note.text, sheet.row_buttons()[0].accessibility_name])
+	await _tap(sheet.row_buttons()[0])
+	_check(sheet.code_text.text.begins_with("RW2-HOUSE-HOUSE-") and not sheet.try_button.disabled and sheet.note.text == words, "its code can be copied and tried, and the line stays (%s, %s)" % [sheet.code_text.text, sheet.note.text])
+	await _snap("device_tab_%d" % stage, sheet)
+	for tab in ["endless", "world"]:
+		await _focus_accept(sheet.tabs[tab])
+		var said: String = sheet.KEPT_HERE if stage == 2 else sheet.OFFLINE
+		_check(await _wait_for(func(): return sheet.note.text == said, "the %s board" % tab, ROLL_FRAMES) and sheet.row_buttons().is_empty(), "each board is its own")
+	await _leave_tab(sheet)
 
 ## A run that wins the League title, and with it the trophy case, up to the Trophies page.
 ## As if its title were won: the frames thrown are a small, real score's.
@@ -353,11 +390,17 @@ func _owed_at_the_start() -> void:
 	_check(not scene.store.exists("score"), "posted, it is owed no more, though the board is still open")
 	await _skip_for_good("the posted score")
 
-func _no_board_with_a_case() -> void:
-	await _win_the_case()
+func _case_without_the_shared_board() -> void:
+	var score := await _win_the_case()
+	if score < 0: return
 	await _tap(scene.clubhouse.tab_buttons.goals)
-	await _stays_unasked(240, "a case won with no board")
-	_check(scene.store.exists("score") == (stage == 3), "the score is owed only where there is a server to ask")
+	if stage == 3: # the shared board may still take it: asked when it answers
+		await _stays_unasked(240, "a case won while the board is out of reach")
+		_check(scene.store.exists("score"), "the score is owed")
+		return
+	if not await _asked_once(score, "a case won with no server"): return
+	_check(scene.scores.post_button.text == "Save Score", "for this device's board")
+	await _skip_for_good("a case won with no server")
 
 func _capture_menu(label: String) -> void:
 	if DisplayServer.get_name() == "headless": return
@@ -590,7 +633,6 @@ func _post_tour() -> void:
 	await _leave_tab(sheet)
 
 func _codes_only() -> void:
-	_check(not scene.clubhouse.tab_buttons.has("scores"), "no Top 10 tab without a server")
 	var sheet := await _open_try_seed()
 	for text in [["hello, this is not a code", "That is not a run code."], ["RW1-NEON-NEON-123-0000000000-NATIVE", "That code is from an older version of the game."], ["", "Copy a run code first, then paste it here."]]:
 		sheet.clip.pasted.emit(text[0])

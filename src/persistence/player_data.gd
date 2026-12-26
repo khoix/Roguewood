@@ -6,7 +6,8 @@ extends RefCounted
 ## The file is JSON: {format, version, exported, career, attempt, settings}, where
 ## career and attempt are {schema_version, payload} as the save store reads them,
 ## so an export from an older game is migrated on import by the same chains as a
-## save. Graphics (graphics.json) and the performance log stay with the device.
+## save. The runs still open (endless, seed) and the Top 10 kept on the device (boards,
+## TOP10-LOCAL) travel the same way. Graphics (graphics.json) and the performance log stay with the device.
 ## Import checks the whole file before anything is written; a bad file changes
 ## nothing.
 const FORMAT := "roguewood-player-data"
@@ -17,7 +18,7 @@ const CareerProfile = preload("res://src/persistence/career_profile.gd")
 ## The export's text from `store` (SaveStore) and the settings beside the saves.
 static func export_text(store: RefCounted, settings_dir: String) -> String:
 	var data := {"format": FORMAT, "version": VERSION, "exported": Time.get_datetime_string_from_system(true) + "Z"}
-	for kind in ["career", "attempt", "endless", "seed"]:
+	for kind in ["career", "attempt", "endless", "seed", "boards"]:
 		var read: Dictionary = store.read(kind)
 		if read.ok:
 			data[kind] = {"schema_version": int(store.versions[kind]), "payload": read.payload}
@@ -42,8 +43,8 @@ static func parse(text: String, store: RefCounted) -> Dictionary:
 		return {"ok": false, "error": "This is not a Roguewood player data file."}
 	if int(data.get("version", 0)) > VERSION:
 		return {"ok": false, "error": "This file is from a newer version of Roguewood. Update the game first."}
-	var result := {"ok": true, "error": "", "career": null, "attempt": null, "endless": null, "seed": null, "settings": null}
-	for kind in ["career", "attempt", "endless", "seed"]:
+	var result := {"ok": true, "error": "", "career": null, "attempt": null, "endless": null, "seed": null, "boards": null, "settings": null}
+	for kind in ["career", "attempt", "endless", "seed", "boards"]:
 		var part = data.get(kind)
 		if part == null: continue
 		if not part is Dictionary or not part.get("payload") is Dictionary:
@@ -77,6 +78,8 @@ static func apply(parsed: Dictionary, store: RefCounted, settings_dir: String) -
 			errors.append_array(store.write(kind, parsed[kind]))
 		elif store.exists(kind):
 			store.clear(kind)
+	if parsed.get("boards") != null: # a file from before TOP10-LOCAL has none: this device's stay
+		errors.append_array(store.write("boards", parsed.boards))
 	if parsed.settings != null:
 		DirAccess.make_dir_recursive_absolute(settings_dir)
 		var file := FileAccess.open(settings_dir.path_join(SettingsName), FileAccess.WRITE)

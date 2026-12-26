@@ -4,7 +4,7 @@
 // through the browser's clipboard, a refused clipboard's older way and text prompt, and a
 // run from the board; that tab is then killed in mid run, and a new one continues it
 // (SEED-SAVE). Then the same build under a github.io name, as the GitHub preview:
-// Try Seed, no Top 10 tab and no board asked for.
+// Try Seed, this device's own Top 10 (TOP10-LOCAL) and no board asked for.
 // Usage: node tests/web/scores_journey.mjs <build dir> <artifact dir>
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
@@ -162,10 +162,13 @@ try {
 
   // An older browser there: no clipboard API at all.
   const preview = await play(pages, () => Object.defineProperty(Navigator.prototype, "clipboard", { value: undefined }));
-  assert.equal(preview.state.top10, undefined);
+  await preview.tap(preview.state.top10.entry.at);
+  await preview.until(s => s.top10.open && s.top10.note === "These scores are kept on this device.", "the preview's own Top 10");
+  assert.equal(preview.state.top10.rows, 0);
+  await preview.page.screenshot({ path: path.join(out, "top10_device.png") });
   preview.page.on("dialog", dialog => dialog.accept(FRIEND));
   await preview.tap(preview.state.menu.at);
-  await preview.until(s => s.try_seed.entry.visible, "the menu, with no Top 10 tab behind it");
+  await preview.until(s => s.try_seed.entry.visible, "the menu over it");
   await preview.tap(preview.state.try_seed.entry.at);
   await preview.until(s => s.try_seed.open && s.try_seed.paste.visible, "Try Seed without a board");
   await preview.tap(preview.state.try_seed.paste.at);

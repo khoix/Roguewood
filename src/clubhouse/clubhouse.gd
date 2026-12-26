@@ -3,8 +3,8 @@ extends Control
 ## - Lanes: the League Board ("board" in code), with the shell's League, kit, Continue
 ##   and Enter controls (handed in by the shell), each League's record and titles, and
 ##   the latest unlocks;
-## - Top 10: the shared boards and run codes (top_ten.gd, handed in by the shell), no
-##   tab where there is no score server;
+## - Top 10: the shared boards, or this device's where there are none, and run codes
+##   (top_ten.gd, handed in by the shell);
 ## - Binder: every collectible as Locked, Available, Discovered or Mastered, with
 ##   what unlocks it and its history (inspect a card for detail);
 ## - Trophies: League titles, mastery ribbons, rival plaques and club decorations;
