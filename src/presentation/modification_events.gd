@@ -5,7 +5,7 @@ static func owners(frame: Dictionary, items: Dictionary, snapshot: Dictionary) -
  var out:={}
  for pin in frame.get("pins",[]):
   var mod: String=snapshot.get("pin_mods",{}).get(int(pin.position),"")
-  out["pin:%d"%pin.position]=_joined(pin.effects,items.get(pin.item_id,{}),[mod],items)
+  out["pin:%d"%pin.position]=_joined(bare(pin),items.get(pin.item_id,{}),[mod],items)
  for roll in frame.get("rolls",[]):
   var extras:Array=[]
   var mod: String=snapshot.get("roll_mods",{}).get(int(roll.roll_index),"")
@@ -13,6 +13,10 @@ static func owners(frame: Dictionary, items: Dictionary, snapshot: Dictionary) -
   extras.append_array(snapshot.get("tactics",{}).get(int(roll.roll_index),[]))
   out["roll:%d"%roll.roll_index]=_joined(roll.effects,items.get(roll.ball_id,{}),extras,items)
  return out
+## W21-18: a pin's effects without its honey's, which FrameBuilder adds last and no item
+## owns. With it, a honeyed pin's own payment (any League's) had no owner, so no cue.
+static func bare(pin:Dictionary) -> Array:
+ return pin.effects.slice(0,-1) if int(pin.get("honey",0))>0 else pin.effects
 static func _joined(effects:Array,base:Dictionary,extras:Array,items:Dictionary) -> Array:
  var expected:Array=base.get("effects",[]).duplicate(true)
  var ids:Array=expected.map(func(_e):return base.get("id",""))

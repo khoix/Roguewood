@@ -29,7 +29,7 @@ func _played(action: Dictionary) -> void:
 	var id: String = action.item_id
 	played.append(id)
 	var target: Control = refit_glyph if id == "consumable.strip_and_refit" else glyph
-	target.show_cue(Assets.slot(id,"activation"), lab.settings.reduced_motion or lab.settings.reduced_flash, Assets.slot(id,"icon"), action if action.kind in ["move_mod", "decree", "second_roll", "swap_charms", "keg", "quench", "brace", "blowdown"] else {})
+	target.show_cue(Assets.slot(id,"activation"), lab.settings.reduced_motion or lab.settings.reduced_flash, Assets.slot(id,"icon"), action if action.kind in ["move_mod", "decree", "second_roll", "swap_charms", "keg", "quench", "brace", "blowdown", "replant", "turn_season", "tangle"] else {})
 	var before: int = lab.motion.sound.played
 	lab.motion.sound.cue(id, Assets.slot(id,"sound"), 2)
 	audio_events.append(lab.motion.sound.played > before)
@@ -67,6 +67,10 @@ func _process(_delta: float) -> void:
 	marker.size = Vector2(maxf(100, lab.card_hand.size.x-56),72)
 	visible = lab.state in ["aim", "holding", "rolling", "result", "tactic"] and not lab.settings_panel.visible
 	glyph.enabled = lab.motion.sound.enabled
+	# W21-18: beside the assist panel the notices stand where the cue does, over it;
+	# the cue then shows just above them.
+	var told: Rect2 = lab.toasts.get_global_rect().grow(6)
+	glyph.position = Vector2(0, told.position.y - position.y - glyph.size.y) if lab.toasts.is_visible_in_tree() and told.intersects(Rect2(position, glyph.size)) else Vector2.ZERO
 	refit_glyph.enabled = lab.motion.sound.enabled
 	refit_glyph.visible = refit_glyph.enabled and refit_glyph.style != null and refit_glyph.age < refit_glyph.style.duration and lab.state in ["aim","holding"] and not lab.settings_panel.visible and not lab.motion.sound.panel.visible
 	lab.hud.badge.queue_redraw()

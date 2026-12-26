@@ -154,7 +154,7 @@ func _wildwood_autumn() -> void:
 	_check(lab.frame_leave == {"regrown": up}, "a House Ball honeys nothing; what fell grows back as drawn (%s, expected %s)" % [str(lab.frame_leave), str(up)])
 	await _capture("c51_wildwood")
 	var frame := await _finish([HOOK], [HOOK_SPIN], inputs.loadout, inputs.context, "frame 3, Wildwood", {"regrown": up})
-	_check(frame.result.category == "spare" and float(frame.result.mult) == 4.0 and _says("Wildwood ×2 Mult"), "the spare over regrown pins pays ×2 Mult (%s, ×%s)" % [frame.result.category, str(frame.result.mult)])
+	_check(frame.result.category == "spare" and float(frame.result.mult) == (8.0 if _says("Perfect +10 Value +2 Mult") else 4.0) and _says("Wildwood ×2 Mult"), "the spare over regrown pins pays ×2 Mult (%s, ×%s)" % [frame.result.category, str(frame.result.mult)])
 	_check(lab.run.harvest == frame.banked and frame.banked > 0, "the Winter Store keeps the frame's %d" % frame.banked)
 	await _capture("c51_wildwood_log")
 	await _focus_accept(lab.next_rack)

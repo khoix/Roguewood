@@ -72,8 +72,8 @@ func _simulate(tree: SceneTree, key: String, rack: Dictionary, launch: Dictionar
 	results[key] = world.report.duplicate(true)
 	if bool(rules.get("braced", false)):
 		results[key]["loose_met"] = met
-	if rules.has("mill_hold") or rules.has("slag_hold"):
-		results[key]["held"] = world.get("held") # W20-16: where the Flux Coat held (never in a report)
+	if ["mill_hold", "slag_hold", "thorns", "moss"].any(func(rule): return rules.has(rule)):
+		results[key]["held"] = world.get("held") # W20-16, W21-18: where the Flux Coat held and what the Moss Wrap went through (never in a report)
 	if world.tracker != null: # E18-C20: when the ball first met a pin (not in the digest)
 		results[key]["first_contact_tick"] = world.tracker.first_contact_tick
 	viewport.queue_free()
@@ -840,6 +840,12 @@ func _nature_lanes(tree: SceneTree, fixtures: Array) -> void:
 	var rate := func(kind: String) -> float: return float(tally.get(kind, [0, 1])[0]) / float(tally.get(kind, [0, 1])[1])
 	_check(rate.call("straight.oil") >= 0.5 and rate.call("straight.thorns") <= 0.1, "Thorns stop straight strikes (%s)" % str(tally))
 	_check(rate.call("hook.oil") >= 0.5 and rate.call("hook.thorns") >= rate.call("hook.oil") * 0.7, "and leave a hook its strikes (%s)" % str(tally))
+	# W21-18: what the Moss Wrap went through, noted for its cue; no other ball notes any.
+	var noted := func(key: String) -> Array: return results.get(key, {}).get("held") if results.get(key, {}).get("held") is Array else [{}]
+	_check(noted.call("wild.thorn_waved").map(func(h): return [h.get("kind"), h.get("x"), h.get("f")]) == row.map(func(c): return ["thorns", c.x, c.f]), "each clump the Moss Wrap goes through is noted once, in order (%s)" % str(noted.call("wild.thorn_waved")))
+	var brushed: Array = noted.call("wild.moss_waved")
+	_check(brushed.size() == 1 and brushed[0].get("kind") == "moss" and float(brushed[0].get("f", -1.0)) >= Lane.MOSS_START_F and absf(float(brushed[0].get("x", 9.0)) - x) < 0.05, "an old line the Moss Wrap goes over is noted once, where it meets it (%s)" % str(brushed))
+	_check(["thorn", "thorn_held", "thorn_aside", "thorn_elsewhere", "moss", "moss_held", "moss_apart", "moss_elsewhere"].all(func(k): return noted.call("wild." + k).is_empty()), "a ball without the wrap, off the clumps and lines, or on another lane notes none")
 	print("PHYSICS nature lanes thorn=%.3f heavy=%.3f · wind=%s · moss slid=%.3f run=%s · strikes %s" % [knocked, heavy, str(blown), slid, str(results.get("wild.moss", {}).get("moss_run")), str(tally)])
 
 ## W20-6 (E18-C43): mass in play. The Counterweight's mass follows the rack (light on

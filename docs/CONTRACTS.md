@@ -607,6 +607,14 @@ When E18 lands an authored item, it moves to `content/catalogue.json` and its de
 - **A crack's score step carries `lost`,** the modification it lost (`pin_mod.hairline_crack`), so its cue is Hairline Crack's and not a Glass Pin's.
 - **Ability cues:** `details.lost` marks a cost and `details.zero` an explained zero; `AbilityDirector.cue` shows both and plays no sound for either.
 
+**AV-NA3 (Nature items' effects, sounds and looks, W21-18):** presentation only; no score, save or report changes, and the physics digest is unchanged.
+- **LaneWorld's `held`** gains the Moss Wrap's: `thorns` at each clump gone through (`thorn_hold`) and `moss` once a roll, where the ball first meets an old line (`moss_hold`). `foundry_lane` reads `groove` and `lump` alone, `nature_items` the two new kinds.
+- **`ModificationEvents.bare(pin)`:** a pin's effects without the honey's. Index an effect by it, never by `pin.effects`: honey adds an effect to a pin of any League.
+- **`NatureGrowth.look(item, amount)`:** a grown item's own copy of its in-play material (`grown`). The shared one is never changed.
+- **`NatureGrowth.waiting`:** honeyed spots whose bee is still in the air; the coat waits for it.
+- **`FoundryShop`** is the base of `NatureShop`: `_row_name`, `_busy`, `_baseline` and `_watch` are what a League's shop cues override.
+- **A played card's cue** stands above `ThrowLab.toasts` when the two would overlap.
+
 **W20-17 (ASTRA-TOP10, run codes and the Top 10):**
 - **`src/rules/run_code.gd`,** version `RW2`: `RW2-LEAGUE-KIT-SEED-POOL-OPENS-BUILD`, upper case when written, any case when read. `POOL` is the hex of the unlocked gates' bits (`GATES`), `OPENS` of the open Leagues' (`LEAGUES`; 0 is no filter). **Both lists are bit positions: only ever add to their ends** (run_code_test fails when a live League, kit or item gate has no place). A change that would read an old code as a different start needs a new version.
   - `start(league, kit, seed, gates, leagues)` and `parse(text)` give the context: {`version`, `league`, `kit`, `seed`, `pool`, `opens`, `build`}. `problem(text)` is the refusal a player reads. `completed(lab)` is a finished League run's context with `score` and `matches` ([points, target, frames] each), or {}.

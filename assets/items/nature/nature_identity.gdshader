@@ -4,6 +4,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 // coordinates turn with the body. Pins stand 0 to 0.38 m. A ball's finger holes and roll
 // spots are its own small meshes (lane_dressing.gd), not painted here.
 uniform int identity = 0; // 0 Goose Pin, 1 Mushroom Pin, 2 Hive Ball, 3 Heartwood Ball, 4 Acorn Ball, 5 Homing Ball, 6 Honeycomb Pin, 7 Orchard Pin, 8 Clover Pin, 9 Cicada Pin
+uniform float grown = -1.0; // W21-18: how far this one has come (NatureGrowth.look); -1: as its card is drawn. Heartwood: Years. Acorn: its mass, 0 to 1. Orchard: the season. Cicada: falls counted.
 varying vec3 local;
 void vertex() { local = VERTEX; }
 float band(float y, float a, float b) { return step(a,y) * (1.0-step(b,y)); }
@@ -92,7 +93,7 @@ void fragment() {
 		color = mix(vec3(0.47,0.15,0.08), vec3(0.66,0.25,0.13), smoothstep(-0.7, 0.8, figure)) * (0.94 + grain * 0.10);
 		if (figure > 0.93) color = vec3(0.33,0.10,0.05);
 		if (ring < 0.74) {
-			color = mix(vec3(0.90,0.63,0.38), vec3(0.74,0.40,0.21), step(0.5, fract(ring * 9.0 + 0.10 * sin(atan(n.y, n.z) * 5.0))));
+			color = mix(vec3(0.90,0.63,0.38), vec3(0.74,0.40,0.21), step(0.5, fract(ring * (grown < 0.0 ? 9.0 : (1.5 + grown) / 0.69) + 0.10 * sin(atan(n.y, n.z) * 5.0))));
 			if (ring > 0.69) color = vec3(0.38,0.13,0.07);
 		}
 		if (away(n, vec3(0.62, 0.72, 0.32)) < 0.26) { // the one green leaf, its rib along the middle
@@ -109,6 +110,7 @@ void fragment() {
 		vec3 ref = normalize(cross(up, vec3(0.0, 0.0, 1.0)));
 		float turn = atan(dot(n, cross(up, ref)), dot(n, ref));
 		color = mix(vec3(0.62,0.29,0.11), vec3(0.50,0.21,0.08), 0.5 + 0.5 * sin(turn * 14.0)) * (0.95 + grain * 0.08);
+		if (grown > 0.0) color = mix(color, vec3(0.20,0.09,0.05), 0.75 * grown); // toward old oak as it gains mass
 		rough = 0.16;
 		if (down > 2.86) color = vec3(0.33,0.19,0.09); // the point
 		if (down < 1.18) {
@@ -165,10 +167,19 @@ void fragment() {
 		vec2 spots[6] = vec2[](vec2(1.25, 0.150), vec2(2.35, 0.088), vec2(0.35, 0.080), vec2(-0.75, 0.140), vec2(-1.85, 0.075), vec2(-2.75, 0.165));
 		for (int i = 0; i < 6; i++) {
 			vec2 at = from(p, angle, spots[i].x, spots[i].y);
+			bool ripe = grown < 0.0 || (grown > 1.5 && grown < 2.5); // Autumn, as its card is drawn
+			if (grown > -0.5 && grown < 0.5) { // Spring: five pink petals round a yellow heart
+				float size = length(at);
+				float petal = 0.0235 * (0.62 + 0.38 * abs(cos(atan(at.y, at.x) * 2.5)));
+				if (size < petal) color = size < 0.0050 ? vec3(0.98,0.80,0.25) : (size > petal - 0.0028 ? vec3(0.78,0.27,0.45) : vec3(0.98,0.64,0.78));
+				continue;
+			}
+			if (grown > 2.5) continue; // Winter: the bare branch
 			for (int k = 0; k < 2; k++) {
-				float l = leaf(at - vec2(0.0, 0.016), k == 0 ? 0.5 : 2.5, 0.034, 0.008);
+				float l = leaf(at - vec2(0.0, 0.016), k == 0 ? 0.5 : 2.5, ripe ? 0.034 : 0.046, ripe ? 0.008 : 0.013);
 				if (l > 0.5) color = l > 1.5 ? vec3(0.62,0.80,0.36) : vec3(0.28,0.55,0.17);
 			}
+			if (!ripe) continue; // Summer: the leaves alone
 			float size = length(at);
 			if (size < 0.0225) {
 				color = mix(vec3(0.90,0.18,0.12), vec3(0.62,0.06,0.09), smoothstep(0.006, 0.022, length(at - vec2(-0.006, 0.006))));
@@ -200,7 +211,7 @@ void fragment() {
 		color = mix(vec3(0.58,0.44,0.29), vec3(0.74,0.60,0.43), smoothstep(-0.8, 0.7, figure)) * (0.94 + grain * 0.1);
 		if (figure > 0.965) color = vec3(0.38,0.27,0.17);
 		rough = 0.75;
-		float gap = (p.y - 0.225) * 0.075; // the split, widest at the crown
+		float gap = (p.y - 0.225) * (grown < 0.0 ? 0.075 : 0.035 + 0.075 * grown); // the split, widest at the crown, wider with each fall
 		if (p.y > 0.235 && min(abs(from(p, angle, 1.5707963, 0.0).x), abs(from(p, angle, -1.5707963, 0.0).x)) < gap) color = vec3(0.13,0.08,0.05);
 		vec2 at = from(p, angle, 1.5707963, 0.128) * 0.8;
 		float body = length(at / vec2(0.0150, 0.0420));

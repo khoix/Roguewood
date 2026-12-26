@@ -13,7 +13,7 @@ static func owners(frame: Dictionary, items: Dictionary, snapshot: Dictionary) -
 		var extras: Array = [mods.get(int(pin.position),"")]
 		for origin in effective.get("pin_mod_links",{}):
 			if int(effective.pin_mod_links[origin]) == int(pin.position) and mods.get(origin,"") == "pin_mod.spread": extras.append("pin_mod.spread")
-		out["pin:%d" % pin.position] = Mods._joined(pin.effects,items.get(pin.item_id,{}),extras,items)
+		out["pin:%d" % pin.position] = Mods._joined(Mods.bare(pin),items.get(pin.item_id,{}),extras,items)
 	return out
 
 static func project(frame: Dictionary, event: Dictionary, owners_by_source: Dictionary, result: Dictionary) -> Array:

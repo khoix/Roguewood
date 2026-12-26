@@ -24,7 +24,7 @@ var _pending: Array = [] # cues waiting for the shop to show
 
 func _ready() -> void:
 	row = HBoxContainer.new()
-	row.name = "FoundryUpgradeCue"
+	row.name = _row_name()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 10)
 	lab.shop_panel._main.add_child(row)
@@ -48,22 +48,34 @@ func _process(_delta: float) -> void:
 	if lab.shop != _shop or lab.run != _run:
 		_shop = lab.shop
 		_run = lab.run
-		_melted = _shop.smelted
-		_cast = _shop.cast_visit
 		_pending.clear()
+		_baseline()
+	_watch()
+	# One at a time, and after the other Leagues' rows, which share the shop's top line.
+	if lab.state == "shop" and not _busy() and not _pending.is_empty() and (glyph.style == null or glyph.age >= glyph.style.duration):
+		var next: Dictionary = _pending.pop_front()
+		# A cue for a visit the player has already left is dropped, not shown late.
+		if int(next.details.visit) == _shop.visit: _show(next.id, next.details, next.text)
+	row.visible = lab.state == "shop" and glyph.enabled and glyph.style != null and glyph.age < glyph.style.duration
+
+func _row_name() -> String: return "FoundryUpgradeCue"
+
+func _busy() -> bool:
+	return director != null and (director.royal_shop.row.visible or director.spectral_shop.row.visible)
+
+## What has already happened as a shop opens or is read back.
+func _baseline() -> void:
+	_melted = _shop.smelted
+	_cast = _shop.cast_visit
+
+## What has happened since: each thing once.
+func _watch() -> void:
 	if _shop.smelted != _melted:
 		_melted = _shop.smelted
 		_read(Shop.SMELTER)
 	if _shop.cast_visit != _cast:
 		_cast = _shop.cast_visit
 		_read(Shop.PATTERN)
-	# One at a time, and after the Royal and Spectral rows, which share the shop's top line.
-	var busy: bool = director != null and (director.royal_shop.row.visible or director.spectral_shop.row.visible)
-	if lab.state == "shop" and not busy and not _pending.is_empty() and (glyph.style == null or glyph.age >= glyph.style.duration):
-		var next: Dictionary = _pending.pop_front()
-		# A cue for a visit the player has already left is dropped, not shown late.
-		if int(next.details.visit) == _shop.visit: _show(next.id, next.details, next.text)
-	row.visible = lab.state == "shop" and glyph.enabled and glyph.style != null and glyph.age < glyph.style.duration
 
 ## This visit's melt or cast, from the newest entry of its slot in the selection log.
 func _read(slot: int) -> void:

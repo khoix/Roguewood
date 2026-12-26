@@ -22,6 +22,7 @@ const RivalArt = preload("res://src/presentation/rival_art.gd")
 const Deck = preload("res://src/rules/card_deck.gd")
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const NatureLane = preload("res://src/presentation/nature_lane.gd")
+const Growth = preload("res://src/presentation/nature_growth.gd")
 const ITEMS := ["pin.goose", "pin.mushroom", "ball.hive", "ball.heartwood", "charm.winter_store", "charm.wildwood"]
 # W21-17 (AV-NA2): pack 2.
 const ITEMS_2 := ["ball.acorn", "ball.homing", "pin.honeycomb", "pin.orchard", "pin.clover", "pin.cicada", "ball_mod.moss_wrap", "ball_mod.beeswax",
@@ -159,9 +160,10 @@ func _in_play() -> void:
 		var mesh: MeshInstance3D = null
 		for child in lab.lane.aim_ball.get_children():
 			if child is MeshInstance3D: mesh = child; break
-		_check(mesh != null and mesh.material_override == Assets.slot(ball_id, "in_play"), "nature: the %s takes its in-play look" % ball_id)
+		_check(mesh != null and mesh.material_override == (Growth.look(ball_id, 0.0) if ball_id in ["ball.heartwood", "ball.acorn"] else Assets.slot(ball_id, "in_play")), "nature: the %s takes its in-play look" % ball_id)
 		await _ball_capture("nature_in_play_" + ball_id.trim_prefix("ball."))
 	await _growth()
+	await _marks()
 
 ## Honey on pins 1, 4 and 7, pins 3 and 8 grown back, a vine between pins 2 and 10: the
 ## looks a roll's own rules put on (J03C48 and J03C53 play them), here all at once.
@@ -188,6 +190,64 @@ func _growth() -> void:
 	lab.frame_leave.erase("regrown")
 	for i in 3: await process_frame
 	_check(wears.call("Honey").is_empty() and wears.call("Vine").is_empty() and wears.call("Regrown").is_empty(), "nature: each look goes with its rule")
+
+## W21-18: how far each grown item has come, and each modification's mark. Orchard Pins at
+## 1 (Evergreen, always Autumn), 2 and 3 through the four seasons; new and old Ivy at 7 and
+## 4; a honeyed Honey Jar at 5; a Graft cut from the Orchard Pin at 6; Cicada Pins about to
+## pay at 10 and new at 9. Then the balls: a Heartwood of ten years, a grown Acorn, and the
+## three ball modifications.
+func _marks() -> void:
+	print("J22L07ART fixture: a rack of growth and marks, honey on 5, the season turned by hand")
+	var kept: Dictionary = lab.run.rack.duplicate(true)
+	var links: Dictionary = lab.run.mod_links.duplicate()
+	for step in [[1, "pin.orchard", "pin_mod.evergreen", {}], [2, "pin.orchard", "", {}], [3, "pin.orchard", "", {}], [4, "pin.wood", "pin_mod.ivy", {"rooted": 10, "root_spot": 4}],
+			[5, "pin.wood", "pin_mod.honey_jar", {}], [6, "pin.wood", "pin_mod.graft", {}], [7, "pin.wood", "pin_mod.ivy", {"rooted": 1, "root_spot": 7}],
+			[8, "pin.wood", "", {}], [9, "pin.cicada", "", {}], [10, "pin.cicada", "", {"growth": 3}]]:
+		lab.run.rack[step[0]].merge({"item_id": step[1], "mod": step[2], "growth": 0}, true)
+		lab.run.rack[step[0]].merge(step[3], true)
+	lab.run.mod_links[6] = 3
+	lab._new_roll(false)
+	lab.lane.rules["sticky"] = [5]
+	var shift: int = lab.run.season_shift
+	for turn in 4:
+		lab.run.season_shift = turn
+		for i in 6: await process_frame
+		var pins: Dictionary = lab.lane.pins
+		var at := {"spring": 0.0, "summer": 1.0, "autumn": 2.0, "winter": 3.0}[lab.season()] as float
+		_check(pins[2].get_meta("grown", "") == "pin.orchard:%.2f" % at and pins[1].get_meta("grown", "") == "pin.orchard:2.00", "nature: in %s the Orchard Pin wears its season, and the Evergreen's its Autumn (%s, %s)" % [lab.season(), pins[2].get_meta("grown", ""), pins[1].get_meta("grown", "")])
+		_check(pins[9].get_meta("grown", "") == "pin.cicada:0.00" and pins[10].get_meta("grown", "") == "pin.cicada:3.00", "nature: a Cicada Pin's shell splits as its falls count")
+		var marks := range(1, 11).map(func(p): return pins[p].get_node_or_null("ModificationOverlay"))
+		_check(marks[3].amount == 1.0 and is_equal_approx(marks[6].amount, 0.1) and marks[4].honey.visible and marks[5].tag != null, "nature: old Ivy is high and new Ivy low, the jar is full, and the Graft wears its tag")
+		_check(pins.values().all(func(p): return p.find_children("*", "CollisionObject3D", true, false).is_empty()), "nature: no mark has collision")
+		if _rendered():
+			var camera: Transform3D = lab._camera.transform
+			var head: Vector3 = pins[1].global_position
+			lab._camera.position = head + Vector3(0.0, 0.42, 1.0)
+			lab._camera.look_at(head + Vector3(0, 0.10, -0.38))
+			await _capture("nature_marks_" + lab.season())
+			lab._camera.transform = camera
+	lab.run.season_shift = shift
+	for step in [["ball.heartwood", "", {"age": 400}], ["ball.acorn", "", {"strikes": 10}], ["ball.house", "ball_mod.moss_wrap", {}], ["ball.house", "ball_mod.beeswax", {}], ["ball.house", "ball_mod.harvest_edge", {}]]:
+		for key in lab.run.cards.keys(): lab.run.cards.erase(key)
+		_check(lab.run.place(step[0], 0, "card:new").is_empty(), "nature: a %s card joins the deck" % step[0])
+		var uid: String = lab.run.cards.keys()[0]
+		lab.run.cards[uid].merge(step[2], true)
+		lab.run.cards[uid].mod = step[1]
+		lab.equipment = Deck.create_with(lab.run.deck_cards(), 1)
+		lab.equipment.start_frame()
+		lab.armed_ball = ""
+		lab._refresh_hand()
+		lab.card_hand.button_for(uid).pressed.emit()
+		for i in 8: await process_frame
+		var ball: Node3D = lab.lane.aim_ball
+		var mark: Node = ball.get_node_or_null("ModificationOverlay")
+		_check((mark != null and mark.item_id == step[1]) if not step[1].is_empty() else ball.get_meta("grown", "").begins_with(step[0]) and not ball.get_meta("grown", "").ends_with(":0.00"),
+			"nature: the ball shows %s (%s)" % [step[1] if not step[1].is_empty() else "how far it has come", ball.get_meta("grown", "")])
+		await _ball_capture("nature_marked_" + (step[1] if not step[1].is_empty() else step[0]).get_slice(".", 1))
+	lab.run.rack = kept
+	lab.run.mod_links = links
+	lab._new_roll(false)
+	for i in 3: await process_frame
 
 ## The armed ball close to, as the rack above: the camera moves in for the capture and goes back.
 func _ball_capture(label: String) -> void:

@@ -2848,3 +2848,65 @@ Runtime files, SHA-256: `assets/items/kits/kit.meadow.png` `a380b46e2ba36dc538cd
 `2ff7be78c6e5ab5208f6926ae2f7d750f7ebad562b645ec8a9ff4a4206d7951c` (1024 px; `tools/author_kit_art.py`, its "edges" key), with icon, card
 and reduced_motion AtlasTextures and Nature's frame. Art flags on for both kits: every Nature
 item and kit now has its art. WebP 0.9 import (PACK-A rule).
+
+## W21-18 — Nature items' effects, sounds and looks (AV-NA3, Claude, 2026-12-26)
+
+Nature's 31 items cue where they act: 23 on the score, 3 on the lane alone, 5 when played,
+back in the hand or in the shop. The owner saw them in a clip and a sheet of stills before
+they were committed ("Yes, use them all"). Original code-drawn cues
+(`src/presentation/nature_glyph.gd`; a cost or an unpaid count in cold steel and without a
+sound), each showing the resolver's or the lane's count or fact, never the animation's: bees,
+one for each honeyed pin (Hive Ball, Honeycomb Pin, Busy Bees, Queen Bee with a crown); honey
+drops (Honey Jar, Beeswax); a ring for each year (Heartwood Ball); an acorn with its mass
+(Acorn Ball); an arrow home (Homing Ball); a level line through thorns (Moss Wrap); a blade
+(Harvest Edge); webbed feet (Goose Pin); a sprout (Mushroom Pin, Wildwood, Replant), one for
+each regrown pin (Second Crop, Compost); the season's own sign (Orchard Pin, Evergreen,
+Almanac, Leap Year); three leaves, or four when lucky (Clover Pin); four marks (Cicada Pin); a
+join (Graft); climbing leaves (Ivy); a jar filling (Winter Store); a growing chain (Food
+Chain); a bud (Late Bloomer); a vine between two ends (Tanglevine); steam (Smoker); glass over
+a sprout (Greenhouse). Counted spots are ringed on the score rack.
+
+On the lane itself (`src/presentation/nature_items.gd`): bees fly from the cue to each pin
+they honey, whose coat shows as its bee lands; a regrown pin rises from turned earth; a Goose
+Pin waddles to its next spot; the Smoker's drift; the Homing Ball's card on its way back. None
+of it moves under reduced motion or flash. Still looks (`nature_growth.gd`,
+`nature_identity.gdshader`, `assets/items/nature/nature_mark.gd` and `.gdshader`, seven
+`in_play.<modification>.tscn`): the Orchard Pin in each season, the Cicada Pin's husk, the
+Heartwood Ball's rings, the Acorn Ball's colour, and a mark for each modification (Ivy as high
+as it has climbed, the Honey Jar empty or full, the Evergreen's sprig, the Graft's tag, Moss
+Wrap, Beeswax, and Harvest Edge glowing in Autumn). No collision.
+
+Original deterministic foley from `tools/author_foley.py` (a new "buzz") and
+`tools/author_nature_audio.py`, no donor recordings (mono 22050 Hz); manifest
+`assets/audio/nature_sources.json`:
+- ball.hive: buzz, 236 Hz, 0.70 s, layers at 0/0.09/0.18 s, peak -6.745 dBFS, RMS -19.260 dBFS. SHA256 `cfffa72d5274d81bb03cda18f16323bdc616f3ffa0a28930ba08ed8e71b1f03f`.
+- ball.heartwood: wood, 148 Hz, 0.60 s, layers at 0/0.13 s, peak -6.745 dBFS, RMS -26.183 dBFS. SHA256 `86bb6e9eba90d04d814fd8aa0550832f07bc01055b99500c815dfad18eba7b17`.
+- pin.goose: rubber, 392 Hz, 0.35 s, layers at 0/0.1 s, peak -6.745 dBFS, RMS -18.209 dBFS. SHA256 `4c22c9f28f7ef25215e54e03763b17c6352fe705fd237fd9e785d68f4de1801b`.
+- pin.mushroom: rubber, 620 Hz, 0.30 s, layers at 0 s, peak -6.745 dBFS, RMS -22.975 dBFS. SHA256 `0a896248edb4b2483bd5f20667c6881faceb064cbf3141f889e74670efb716d5`.
+- charm.winter_store: wood, 430 Hz, 0.60 s, layers at 0/0.09/0.17/0.27 s, peak -6.745 dBFS, RMS -23.142 dBFS. SHA256 `4f264fc492a5d19dde34e95eea1b8f1af162514bfbaa05453bb702aa995ffe8c`.
+- charm.wildwood: crack, 360 Hz, 0.60 s, layers at 0/0.12/0.26 s, peak -6.745 dBFS, RMS -26.492 dBFS. SHA256 `f59889ebbcabbd649a2b4b7c8b18ed0835dab466c4811d99a8512820ef3c2675`.
+- ball.acorn: wood, 690 Hz, 0.35 s, layers at 0/0.12 s, peak -6.745 dBFS, RMS -26.146 dBFS. SHA256 `6f78b456fc7613f0ae6bfccb228e8e39178316277a9faff3a78c606a674bc11d`.
+- ball.homing: cloth, 640 Hz, 0.60 s, layers at 0/0.11/0.22/0.33 s, peak -6.745 dBFS, RMS -19.182 dBFS. SHA256 `799fe391eb08f76ee3ffb684ee44e10967b8cfadd03973eb7cc89eba470afcf5`.
+- pin.honeycomb: glass, 210 Hz, 0.50 s, layers at 0/0.08 s, peak -6.745 dBFS, RMS -24.362 dBFS. SHA256 `df9a6f7f56ad315c82d0d4b62a532bec3a78809fbc437b37535d6604e0259c82`.
+- pin.orchard: wood, 270 Hz, 0.40 s, layers at 0/0.08 s, peak -6.745 dBFS, RMS -25.950 dBFS. SHA256 `646a55e2bb3fd9da037e58d58f4d9d61926916e7b7c313051aeb6f20860e7767`.
+- pin.clover: glass, 880 Hz, 0.50 s, layers at 0/0.08/0.16 s, peak -6.745 dBFS, RMS -23.520 dBFS. SHA256 `eb6b5580903d7a1c59a021005b033148a66e661de369a9957b2d7b2e8a2acd8f`.
+- ball_mod.moss_wrap: cloth, 210 Hz, 0.55 s, layers at 0/0.12 s, peak -6.745 dBFS, RMS -19.053 dBFS. SHA256 `697561a5a85862404fff5365e6188bfa7117340a3cdbb723797999bcc59753fd`.
+- ball_mod.beeswax: swish, 420 Hz, 0.45 s, layers at 0/0.1 s, peak -6.745 dBFS, RMS -20.388 dBFS. SHA256 `5711ed2912ff9b520437f0dd2288357fde9fdfb453bcc8777a5ed521148f0435`.
+- ball_mod.harvest_edge: metal, 780 Hz, 0.50 s, layers at 0/0.05 s, peak -6.745 dBFS, RMS -23.479 dBFS. SHA256 `aa61c9b0d759a15accedabf352d5c9f443fcaea3290c6b2cc6fbca5c51da75db`.
+- pin_mod.graft: cloth, 760 Hz, 0.40 s, layers at 0/0.14 s, peak -6.745 dBFS, RMS -18.487 dBFS. SHA256 `b3b33d7bdde9cc3a4d4b91f42a40456452f4e40b550a540053614b6db2506c53`.
+- pin_mod.honey_jar: glass, 540 Hz, 0.45 s, layers at 0/0.1 s, peak -6.745 dBFS, RMS -25.200 dBFS. SHA256 `d69d7dae673d2a17dadcd519159acb9931c6ca09a768f0f0dc8e8d270a31fdf1`.
+- pin_mod.ivy: paper, 420 Hz, 0.45 s, layers at 0/0.1/0.2 s, peak -6.745 dBFS, RMS -25.059 dBFS. SHA256 `99cb82ade4458bcd6913f10af75901f5b89a9ab3bce9af54295e362487e5ff39`.
+- charm.almanac: paper, 260 Hz, 0.50 s, layers at 0/0.17 s, peak -6.745 dBFS, RMS -24.510 dBFS. SHA256 `fbba484c156d084573e6ad7f73d65189302bec530617d53b3e7e81384c764932`.
+- charm.busy_bees: buzz, 290 Hz, 0.55 s, layers at 0/0.06/0.12 s, peak -6.745 dBFS, RMS -19.446 dBFS. SHA256 `92d88868816c244cdc975700b733b170b6ffb61da6dd1121b0fe94a99f5382fd`.
+- charm.food_chain: rubber, 180 Hz, 0.55 s, layers at 0/0.11/0.24 s, peak -6.745 dBFS, RMS -19.925 dBFS. SHA256 `46c7bd7faa8582e713ee74dea720068fd8655c74cb7aa49ff7ea4db74ee4f354`.
+- charm.second_crop: rubber, 500 Hz, 0.50 s, layers at 0/0.1/0.2 s, peak -6.745 dBFS, RMS -19.213 dBFS. SHA256 `9ba01b0c4484410beb486b5854bebea49247864be42a5848a9c2dd739a7055f1`.
+- charm.late_bloomer: glass, 392 Hz, 0.75 s, layers at 0/0.12/0.24/0.36 s, peak -6.745 dBFS, RMS -24.922 dBFS. SHA256 `9e01ad56b02742f2abf8ac3c75f1d44e959e4266afc056cf24bdd9366a75bf32`.
+- consumable.smoker: swish, 130 Hz, 0.75 s, layers at 0/0.3 s, peak -6.745 dBFS, RMS -20.619 dBFS. SHA256 `b18307a1e8f1d25aac7902e2342b0327a00e4762ba6d7082e7aad92a032824c4`.
+- consumable.leap_year: paper, 330 Hz, 0.60 s, layers at 0/0.1/0.2/0.3 s, peak -6.745 dBFS, RMS -23.327 dBFS. SHA256 `536b4cee37a439e4cf2c95e8f2ec902f4a4d6ce637f1ff31c5c9ce16b3758741`.
+- consumable.replant: cloth, 150 Hz, 0.55 s, layers at 0/0.2/0.33 s, peak -6.745 dBFS, RMS -20.301 dBFS. SHA256 `7e5ab03c0dae318a6461e7e788964273278fb4891d3fa4995a88a99e9db0b772`.
+- consumable.tanglevine: cloth, 540 Hz, 0.50 s, layers at 0/0.08/0.2 s, peak -6.745 dBFS, RMS -19.592 dBFS. SHA256 `d87489604902784330b65bdaa73eb2a165445104d956b4de7bbebf71bbf90551`.
+- shop_upgrade.greenhouse: glass, 1240 Hz, 0.65 s, layers at 0/0.09/0.2 s, peak -6.745 dBFS, RMS -23.464 dBFS. SHA256 `beca71150e9b6667cf6fdae9b8c46e94c8ad7acbf7e5e4cf84bc1b632bf7f2d2`.
+- pin.cicada: crack, 2600 Hz, 0.60 s, layers at 0/0.05/0.1/0.15/0.2/0.25 s, peak -6.745 dBFS, RMS -23.139 dBFS. SHA256 `d6b5e24418df4c00f83c4a30c18ebd937679f4863ab950260446ebd9542db8bd`.
+- pin_mod.evergreen: glass, 1560 Hz, 0.45 s, layers at 0/0.1 s, peak -6.745 dBFS, RMS -23.838 dBFS. SHA256 `31fd79af48d191599946297dc21b43174ab8037aded89cf59f24e706a9cb1cef`.
+- charm.queen_bee: buzz, 152 Hz, 0.80 s, layers at 0/0.1/0.2 s, peak -6.745 dBFS, RMS -20.349 dBFS. SHA256 `33b23e7bbdaa3897cd478729f81c12b700a4abb0f74b028af3935b3f6ab191ac`.
+- charm.compost: cloth, 95 Hz, 0.60 s, layers at 0/0.16 s, peak -6.745 dBFS, RMS -18.912 dBFS. SHA256 `2113d57b05e18b3105e5f50564197476f5bfaec8c9cc8776a610c5ceba050450`.
