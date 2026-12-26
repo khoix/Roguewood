@@ -114,6 +114,7 @@ func _stage_one() -> void:
 	scene.career.totals["fading_spares"] = 6
 	scene._save_career()
 	scene.store.write("boards", {"world": [{"initials": "ACE", "throws": 40}]}) # TOP10-LOCAL: this device's Top 10
+	scene.store.write("passes", {"world": {"board": "world", "start": {}, "token": "t"}}) # TOP10-TOKEN
 	await _open_page()
 	await _capture("jdata_page")
 	if FileAccess.file_exists(_export_path()): DirAccess.remove_absolute(_export_path())
@@ -219,7 +220,7 @@ func _reset_data() -> void:
 	await _tap(reset)
 	await _tap(popup.confirm_button)
 	await _wait_for(func(): return not scene.club_menu.visible and scene.screen == "menu", "back in the Clubhouse after the reset")
-	_check(int(scene.career.attempts) == 0 and not scene.continue_button.visible and not scene.store.read("career").ok and not scene.store.read("attempt").ok and not scene.store.read("seed").ok and not scene.store.exists("score") and not scene.store.exists("boards")
+	_check(int(scene.career.attempts) == 0 and not scene.continue_button.visible and not scene.store.read("career").ok and not scene.store.read("attempt").ok and not scene.store.read("seed").ok and not scene.store.exists("score") and not scene.store.exists("boards") and not scene.store.exists("passes")
 		and is_equal_approx(float(scene.throw_settings.sensitivity), 0.4) and scene.notice.text.contains("reset"),
 		"Reset: a fresh Career, no run, default settings (%s; %s)" % [scene.notice.text, str(scene.throw_settings.sensitivity)])
 	await _capture("jdata_reset")

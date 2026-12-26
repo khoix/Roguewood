@@ -24,8 +24,23 @@ function tempDir(t) {
   return dir;
 }
 
+const starts = {
+  league: ({ version, league, kit, seed, pool, opens, build }) => ({ version, league, kit, seed, pool, opens, build }),
+  endless: ({ seed, kit }) => ({ seed, kit }),
+  world: () => ({}),
+};
+// A phone's own words, so that the host's app, which runs as a public one does, takes it too.
+const device = { ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1",
+  screen: [390, 844], touch: 5, driven: false };
+async function withToken(api, board, data, headers = {}) {
+  if (data === null || typeof data !== "object") return data;
+  const begun = await fetch(api + "/run", { method: "POST", headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify({ board, start: starts[board](data), device }) });
+  return { ...data, token: (await begun.json()).token };
+}
+
 async function start(options) {
-  const server = scoreServer(options);
+  const server = scoreServer({ testing: true, ...options });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const host = "http://127.0.0.1:" + server.address().port;
@@ -34,11 +49,13 @@ async function start(options) {
     method: "POST", headers: { "Content-Type": "application/json", Origin: origin },
     body: JSON.stringify(data),
   });
+  // Each score with a run of its own behind it (W21-6; runs.test.mjs has the tokens' rules).
+  const signed = async (board, path, data, origin) => send(api + path, await withToken(api, board, data), origin);
   return {
     host, api,
-    post: (data, origin = host) => send(api, data, origin),
-    circuit: data => send(api + "/world", data, host),
-    tour: data => send(api + "/endless", data, host),
+    post: (data, origin = host) => signed("league", "", data, origin),
+    circuit: data => signed("world", "/world", data, host),
+    tour: data => signed("endless", "/endless", data, host),
     board: async (path = "") => (await fetch(api + path)).json(),
     close: () => new Promise(resolve => server.close(resolve)),
   };
@@ -167,7 +184,7 @@ test("the endpoint takes only the game's own origin, small JSON posts, and thirt
     assert.equal((await app.post(sample, "https://game.example.evil")).status, 403);
     assert.equal((await fetch(app.api, { method: "DELETE" })).status, 405);
     assert.equal((await fetch(app.api, { method: "POST", body: "{}" })).status, 415);
-    assert.equal((await app.post("x".repeat(8192))).status, 413);
+    assert.equal((await app.post("x".repeat(16384))).status, 413);
     assert.equal((await app.post({ ...sample, seed: null })).status, 400);
     assert.deepEqual(await app.board(), { scores: [] });
     const posted = await app.post(sample, origin);
@@ -207,8 +224,9 @@ test("a host's own app answers the address the game asks at", async t => {
   for (const page of ["/roguewood/", "/roguewood/index.html"])
     assert.equal(new URL(asked, site + page).href, site + "/roguewood/api/scores");
   const api = new URL(asked, site + "/roguewood/").href;
-  const post = (url, entry, player = "one", origin = site) => fetch(url, { method: "POST",
-    headers: { "Content-Type": "application/json", Origin: origin, "X-Player": player }, body: JSON.stringify(entry) });
+  const post = async (url, entry, player = "one", origin = site) => fetch(url, { method: "POST",
+    headers: { "Content-Type": "application/json", Origin: origin, "X-Player": player },
+    body: JSON.stringify(await withToken(api, url === api ? "league" : url.split("/").at(-1), entry, { "X-Player": player })) });
 
   assert.equal(await (await fetch(site + "/roguewood/index.html")).text(), "the game");
   assert.deepEqual(await (await fetch(api)).json(), { scores: [] });
@@ -217,8 +235,8 @@ test("a host's own app answers the address the game asks at", async t => {
   assert.equal((await (await post(api, { ...sample, seed: 124 })).json()).rank, 2, "a body the host has not read");
   parses = true;
   assert.equal(await (await fetch(api, { headers: { "X-Broken": "1" } })).text(), "refused", "the host lives on");
-  assert.equal((await post(api + "/world", { initials: "ZOE", trace: "1234567890908070605040302010000" })).status, 200);
-  assert.equal((await (await fetch(api + "/world")).json()).scores.length, 1);
+  assert.equal((await post(api + "/world", { initials: "ZOE", trace: "1234567890908070605040302010000" })).status, 409, "31 throws in no time (W21-6)");
+  assert.equal((await (await fetch(api + "/world")).json()).scores.length, 0);
   assert.equal((await post(api + "/endless", tour)).status, 200);
   assert.equal((await (await fetch(api + "/endless")).json()).scores.length, 1);
   assert.equal((await post(api, sample, "one", "https://game.example")).status, 403);

@@ -33,7 +33,7 @@ TOURS = [("ZOE", "afterglow", 21, 192, [10, 5, 6]), ("MID", "afterglow", 3, 27, 
 
 @contextmanager
 def server(database):
-    command = ["node", "server/serve.mjs", "--api-only", "--port", "0", "--db", str(database)]
+    command = ["node", "server/serve.mjs", "--api-only", "--testing", "--port", "0", "--db", str(database)]
     with subprocess.Popen(command, cwd=qa.ROOT, stdout=subprocess.PIPE, text=True) as process:
         try:
             address = process.stdout.readline().strip()
@@ -45,13 +45,21 @@ def server(database):
             process.wait(timeout=10)
 
 
-def post(url, entry):
-    request = Request(url, json.dumps(entry).encode(), {"Content-Type": "application/json"})
+def send(url, body):
+    request = Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
     with urlopen(request, timeout=5) as reply:
-        return json.load(reply)["rank"]
+        return json.load(reply)
 
 
 def fill(endpoint):
+    def post(url, entry):
+        """A run's token (TOP10-TOKEN), then its score."""
+        board = url[len(endpoint) + 1:] or "league"
+        told = {"league": ("version", "league", "kit", "seed", "pool", "opens", "build"), "endless": ("seed", "kit"), "world": ()}[board]
+        device = {"ua": "test_scores.py", "screen": [390, 844], "touch": 1, "driven": True}
+        token = send(endpoint + "/run", {"board": board, "start": {key: entry[key] for key in told}, "device": device})["token"]
+        return send(url, entry | {"token": token})["rank"]
+
     for rank, (initials, league, kit, seed, points, pool, opens, build) in enumerate(RUNS, start=1):
         assert post(endpoint, dict(version="RW2", league=league, kit="kit." + kit, seed=seed, build=build, initials=initials,
                                    score=points, pool=pool, opens=opens, matches=[[points, 200, 2]])) == rank
@@ -79,6 +87,14 @@ def case_journey(path, output, rendered):
         assert len(board) == 10 and sum(row["initials"] == "OWN" for row in board) == 1, board
 
 
+def token_journey(path, output, rendered):
+    """TOP10-TOKEN: only the runs the server knows of are on its board."""
+    with server(Path(path) / "tokens.sqlite") as endpoint:
+        journey(6, "ROGUEWOOD_JTOP10_STAGE6_OK", output, f"{path}/saves6", rendered, [f"--score-url={endpoint}"])
+        board = json.load(urlopen(endpoint, timeout=5))["scores"]
+        assert [row["initials"] for row in board] == ["TOK"], board
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rendered", action="store_true")
@@ -101,7 +117,8 @@ def main():
         with ThreadPoolExecutor() as pool:
             for played in [pool.submit(journey, 2, "ROGUEWOOD_JTOP10_STAGE2_OK", output, f"{path}/saves2", args.rendered),
                            pool.submit(journey, 3, "ROGUEWOOD_JTOP10_STAGE3_OK", output, f"{path}/saves3", args.rendered, ["--score-url=http://127.0.0.1:9/api/scores"]),
-                           pool.submit(case_journey, path, output, args.rendered)]:
+                           pool.submit(case_journey, path, output, args.rendered),
+                           pool.submit(token_journey, path, output, args.rendered)]:
                 played.result()
     print("PASS JTOP10 · boards, posts, shared seeds and codes without a server")
 

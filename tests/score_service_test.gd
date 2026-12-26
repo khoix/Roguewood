@@ -51,7 +51,9 @@ static func _answers(failures: Array[String]) -> void:
 static func _refusals(failures: Array[String]) -> void:
 	_check(failures, _read("league", 422, {"error": "x"}).state == "blocked", "blocked initials")
 	_check(failures, _read("league", 429, {"error": "x"}).state == "busy", "too many posts")
-	for case in [[404, {}], [500, {}], [400, {"error": "x"}], [200, "not json"], [200, ""], [200, []], [200, {}], [200, {"scores": 3}], [200, {"scores": [], "rank": 11}],
+	_check(failures, _read("league", 401, {"error": "x"}).state == "expired", "a token out of time")
+	for code in [400, 403, 409]: _check(failures, _read("league", code, {"error": "x"}).state == "refused", "%d refuses the run" % code)
+	for case in [[404, {}], [500, {}], [200, "not json"], [200, ""], [200, []], [200, {}], [200, {"scores": 3}], [200, {"scores": [], "rank": 11}],
 			[200, {"scores": [], "rank": -1}], [200, {"scores": [], "rank": "1"}], [200, {"scores": [], "rank": 0.5}]]:
 		_check(failures, _read("league", case[0], case[1]).state == "offline", "%s was read as an answer" % str(case))
 	_check(failures, _read("league", 200, {"scores": []}, HTTPRequest.RESULT_TIMEOUT).state == "offline", "a timeout was read as an answer")

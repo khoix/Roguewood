@@ -3,7 +3,8 @@
 // private board, as the production host does: the board, Copy Code and the menu's Try Seed
 // through the browser's clipboard, a refused clipboard's older way and text prompt, and a
 // run from the board; that tab is then killed in mid run, and a new one continues it
-// (SEED-SAVE). Then the same build under a github.io name, as the GitHub preview:
+// (SEED-SAVE). A run of the player's own takes its token from the server and, continued on a
+// new page, another (TOP10-TOKEN). Then the same build under a github.io name, as the GitHub preview:
 // Try Seed, this device's own Top 10 (TOP10-LOCAL) and no board asked for.
 // Usage: node tests/web/scores_journey.mjs <build dir> <artifact dir>
 import { createRequire } from "node:module";
@@ -21,14 +22,19 @@ mkdirSync(out, { recursive: true });
 const scratch = mkdtempSync(path.join(os.tmpdir(), "scores-"));
 const LEADER = "RW2-NEON-AFTERGLOW-123-3000000-B-ABCDEF1";
 const FRIEND = "RW2-FOUNDRY-FORGE-57063-0-3F-ABCDEF1";
-const server = scoreServer({ web: build, db: path.join(scratch, "scores.sqlite") });
+const server = scoreServer({ web: build, db: path.join(scratch, "scores.sqlite"), testing: true }); // this browser is driven by a program
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const port = server.address().port;
 const local = `http://127.0.0.1:${port}`;
-const send = (url, entry) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry) }).then(reply => reply.status);
-const run = { version: "RW2", league: "neon", kit: "kit.afterglow", seed: 123, pool: "3000000", opens: "b", build: "abcdef1",
-  initials: "ABC", score: 199, matches: [[199, 200, 2]] };
-assert.equal(await send(local + "/api/scores", run), 200);
+// A run's token, then its score, as the game sends them. It runs in the page too.
+const send = async (root, board, start, entry) => {
+  const post = (url, body) => fetch(root + "/api/scores" + url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const device = { ua: globalThis.navigator?.userAgent ?? "", screen: [390, 844], touch: 1, driven: true };
+  const { token } = await (await post("/run", { board, start, device })).json();
+  return (await post(board === "league" ? "" : "/" + board, { ...entry, ...start, token })).status;
+};
+const leader = { version: "RW2", league: "neon", kit: "kit.afterglow", seed: 123, pool: "3000000", opens: "b", build: "abcdef1" };
+assert.equal(await send(local, "league", leader, { initials: "ABC", score: 199, matches: [[199, 200, 2]] }), 200);
 
 // GitHub Pages is https, which Godot's Web build needs away from this machine: that name leads
 // here, to the same files, with a certificate made for this run.
@@ -48,7 +54,7 @@ async function play(origin, setUp = () => {}, context = null) {
     await context.addInitScript(setUp);
   }
   const page = await context.newPage();
-  const game = { context, page, state: null, errors: [], asked: [] };
+  const game = { context, page, state: null, errors: [], asked: [], tokens: [] };
   page.on("pageerror", error => game.errors.push(String(error)));
   page.on("console", message => {
     const text = message.text();
@@ -56,6 +62,9 @@ async function play(origin, setUp = () => {}, context = null) {
     else if (/SCRIPT ERROR|^ERROR:/.test(text)) game.errors.push(text);
   });
   page.on("request", request => { if (request.url().includes("/api/scores")) game.asked.push(request.method() + " " + new URL(request.url()).pathname); });
+  page.on("response", async reply => {
+    if (reply.url().endsWith("/api/scores/run")) game.tokens.push({ status: reply.status(), sent: reply.request().postDataJSON(), got: await reply.json() });
+  });
   game.until = async (test, label) => {
     const deadline = Date.now() + 120000;
     while (!game.state || !test(game.state)) {
@@ -125,10 +134,10 @@ try {
   await game.until(s => s.top10.copy.text === "Copied", "a refused copy, done the older way");
 
   // Browser QA cannot post, so the page itself does: the server knows its own game's page.
-  assert.equal(await game.page.evaluate(`(${send})("/api/scores/world", { initials: "ZOE", trace: "1234567890908070605040302010000" })`), 200);
+  assert.equal(await game.page.evaluate(`(${send})("", "world", {}, { initials: "ZOE", trace: "1234567890908070605040302010000" })`), 200);
   await game.tap(game.state.top10.world.at);
   await game.until(s => s.top10.board === "world" && s.top10.rows === 1, "Around The World's board");
-  assert.equal(await game.page.evaluate(`(${send})("/api/scores/endless", { initials: "ZOE", seed: 77, kit: "kit.neon", leg: 1, half_points: 4, routes: [1, 0, 0] })`), 200);
+  assert.equal(await game.page.evaluate(`(${send})("", "endless", { seed: 77, kit: "kit.neon" }, { initials: "ZOE", leg: 1, half_points: 4, routes: [1, 0, 0] })`), 200);
   await game.tap(game.state.top10.endless.at);
   await game.until(s => s.top10.board === "endless" && s.top10.rows === 1, "the Endless Tour's board");
   await game.tap(game.state.top10.leagues.at);
@@ -140,8 +149,8 @@ try {
   assert.deepEqual(game.state.shared, { seed: 123, kit: "kit.afterglow", league: "neon" });
   assert.equal(game.state.saved, false);
   await game.page.screenshot({ path: path.join(out, "try_seed.png") });
-  assert.deepEqual(game.asked, ["GET /api/scores", "POST /api/scores/world", "GET /api/scores/world",
-    "POST /api/scores/endless", "GET /api/scores/endless", "GET /api/scores"]);
+  assert.deepEqual(game.asked, ["GET /api/scores", "POST /api/scores/run", "POST /api/scores/world", "GET /api/scores/world",
+    "POST /api/scores/run", "POST /api/scores/endless", "GET /api/scores/endless", "GET /api/scores"]); // a shared seed takes no token
 
   // Owner, 2026-12-24: "A game crashed while I was trying a seed, and I was given no
   // opportunity to resume the game after restart."
@@ -157,8 +166,38 @@ try {
   await again.tap(again.state.continue_seed.at);
   await again.until(s => s.screen === "session" && s.state === "aim" && !s.loading.shown, "and goes on");
   assert.deepEqual(again.state.shared, { seed: 123, kit: "kit.afterglow", league: "neon" });
-  assert.deepEqual(again.errors, []);
+  assert.deepEqual([again.errors, again.tokens], [[], []]);
   await game.context.close();
+
+  // TOP10-TOKEN (owner, 2026-12-24): "If they come back to continue a run, a new token should
+  // be generated."
+  const token = async (game, label) => {
+    const deadline = Date.now() + 60000;
+    while (!game.tokens.length && Date.now() < deadline) await game.page.waitForTimeout(100);
+    const [{ status, sent, got }] = game.tokens;
+    assert.equal(status, 200, label);
+    const claims = JSON.parse(Buffer.from(got.token.split(".")[1], "base64url"));
+    assert.equal(claims.exp - claims.iat, 120);
+    assert.deepEqual([claims.ua, claims.screen], await game.page.evaluate(() => [navigator.userAgent, [screen.width, screen.height]]));
+    assert.deepEqual(sent.device, { ua: claims.ua, screen: claims.screen, touch: 1, driven: true });
+    console.log("PASS", label);
+    return { sent, token: got.token, claims };
+  };
+  const own = await play(local);
+  await own.tap(own.state.enter.at);
+  await own.until(s => s.screen === "session" && s.state === "aim" && !s.loading.shown, "a run of the player's own");
+  const first = await token(own, "takes a token");
+  assert.equal(first.sent.start.league, "house");
+  await own.page.waitForTimeout(1000);
+  await own.page.close();
+  const back = await play(local, () => {}, own.context);
+  await back.tap(back.state.continue.at);
+  await back.until(s => s.screen === "session" && s.state === "aim" && !s.loading.shown, "continued on a new page");
+  const second = await token(back, "takes another");
+  assert.equal(second.sent.token, first.token);
+  assert.deepEqual([second.claims.run, second.claims.n, second.claims.seed], [first.claims.run, 2, first.sent.start.seed]);
+  assert.deepEqual([...own.errors, ...back.errors], []);
+  await own.context.close();
 
   // An older browser there: no clipboard API at all.
   const preview = await play(pages, () => Object.defineProperty(Navigator.prototype, "clipboard", { value: undefined }));

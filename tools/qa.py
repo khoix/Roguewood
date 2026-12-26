@@ -745,6 +745,11 @@ def web_journey(exe, inject_failure):
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args):
             pass
+        def do_POST(self): # TOP10-TOKEN: no token here, said without an error in the browser's console
+            self.send_response(200)
+            self.send_header("Content-Length", "2")
+            self.end_headers()
+            self.wfile.write(b"{}")
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(target.parent)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
@@ -1125,7 +1130,7 @@ def _dispatch(args):
     elif args.command == "scores":
         # W20-17: the score server's own tests, then JTOP10 against a private one.
         mode = "rendered" if args.rendered else "headless" # CI runs both at once: a log each
-        run(["node", "--test", "server/scores.test.mjs"], log_path=ROOT / f"artifacts/top-scores/server-{mode}.log")
+        run(["node", "--test", "server/scores.test.mjs", "server/runs.test.mjs"], log_path=ROOT / f"artifacts/top-scores/server-{mode}.log")
         run([sys.executable, "tools/test_scores.py", *(["--rendered"] if args.rendered else [])], "PASS JTOP10",
             log_path=ROOT / f"artifacts/top-scores/journey-{mode}.log", timeout=700)
     elif args.command == "export":

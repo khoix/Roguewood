@@ -3,14 +3,15 @@
 //
 //   app.use(require("./server/mount.cjs"));
 //
-// It answers /api/scores, /api/scores/world and /api/scores/endless under the app's own
-// address and passes every other request on. Works before or after a JSON body parser. The scores are kept in
-// ~/.local/share/roguewood/scores.sqlite, or the file ROGUEWOOD_SCORES_DB names.
+// It answers /api/scores, and world, endless and run under it, at the app's own
+// address and passes every other request on. Works before or after a JSON body parser. The
+// scores are kept in ~/.local/share/roguewood/scores.sqlite, or the file ROGUEWOOD_SCORES_DB
+// names, and the key that signs run tokens beside them (runs.mjs).
 const { homedir } = require("node:os");
 const { join } = require("node:path");
 const { Readable } = require("node:stream");
 
-const paths = ["/api/scores", "/api/scores/world", "/api/scores/endless"];
+const paths = ["/api/scores", "/api/scores/world", "/api/scores/endless", "/api/scores/run"];
 const file = process.env.ROGUEWOOD_SCORES_DB || join(homedir(), ".local", "share", "roguewood", "scores.sqlite");
 
 // A failure here (an old Node, a folder it cannot write) must not take the host down with it:

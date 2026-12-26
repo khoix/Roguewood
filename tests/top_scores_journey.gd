@@ -21,6 +21,8 @@ extends "res://tests/slice_journey.gd"
 ## game closed partway through one, which stage 5 opens again on the same saves. Stages 2
 ## and 3 win a case too: without a server this device's board asks for it, and a server that
 ## does not answer leaves the score owed.
+## Stage 6, with an empty server: what a run's token goes through (TOP10-TOKEN, W21-6),
+## renewed, out of time, refused or missing.
 const LANDSCAPE := Vector2i(800, 450)
 const PHONE := Vector2i(390, 844)
 const RunCode = preload("res://src/rules/run_code.gd")
@@ -58,6 +60,8 @@ func _run() -> void:
 		await _after_the_install()
 	elif stage == 5:
 		await _owed_at_the_start()
+	elif stage == 6:
+		await _tokens()
 	else:
 		await _empty_device_board()
 		if stage == 2 and failures.is_empty(): await _codes_only()
@@ -259,9 +263,10 @@ func _keep_on_the_device() -> void:
 	await _through_awards()
 	if not await _wait_for(func(): return sheet.visible, "the prompt, with no shared board", ROLL_FRAMES): return
 	_check(sheet.title.text == "You Made The Top 10!" and sheet.score_plate.text == str(score) and sheet.place_text.text == "Number 1 On This Device", "its place on this device (%s, %s)" % [sheet.score_plate.text, sheet.place_text.text])
-	_check(sheet.post_button.text == "Save Score" and sheet.note.text == "Saving keeps your score on this device." and sheet.close_button.text == "Skip", "nothing is posted (%s, %s)" % [sheet.post_button.text, sheet.note.text])
+	var why: String = sheet.POSTING_HERE if stage == 2 else sheet.UNKNOWN_HERE
+	_check(sheet.post_button.text == "Save Score" and sheet.note.text == why and sheet.close_button.text == "Skip", "nothing is posted (%s, %s)" % [sheet.post_button.text, sheet.note.text])
 	for ch in "ace": await _key(ch)
-	_check(sheet.note.text == "Saving keeps your score on this device.", "new initials change no words (%s)" % sheet.note.text)
+	_check(sheet.note.text == why, "new initials change no words (%s)" % sheet.note.text)
 	await _snap("device_prompt_%d" % stage)
 	await _tap(sheet.post_button)
 	_check(sheet.note.text == "You placed number 1 on this device." and sheet.close_button.text == "Continue" and sheet.row_buttons().size() == 1, "kept at once (%s)" % sheet.note.text)
@@ -284,7 +289,7 @@ func _keep_on_the_device() -> void:
 
 ## A run that wins the League title, and with it the trophy case, up to the Trophies page.
 ## As if its title were won: the frames thrown are a small, real score's.
-func _win_the_case() -> int:
+func _win_the_case(token := "") -> int:
 	scene.career.championships.clear()
 	scene.career.get("club", {}).clear()
 	await _focus_accept(scene.enter)
@@ -292,6 +297,9 @@ func _win_the_case() -> int:
 	lab.career.championships["league.house"] = {"wins": 1, "first_attempt": lab.career_attempt, "last_attempt": lab.career_attempt}
 	await _lose()
 	_check(lab.trophy_case_pending(), "this run won the trophy case")
+	if not token.is_empty():
+		scene.passes.play("league", {}, func(): return {"matches": []}, true)
+		scene.passes._live.token = token
 	var score: int = lab.total_score
 	await _focus_accept(lab.hud.menu_button)
 	await _through_awards()
@@ -384,19 +392,23 @@ func _owed_at_the_start() -> void:
 	var owed: Dictionary = scene.store.read("score").get("payload", {})
 	if not await _asked_once(int(owed.get("score", 0)), "the game opened again"): return
 	await _capture_menu("prompt_at_the_start")
+	var kept := [""]
+	scene.passes.renewed.connect(func(): kept[0] = scene.store.read("score").payload["pass"].token)
 	for ch in "own": await _key(ch)
 	await _tap(sheet.post_button)
 	if not await _wait_for(func(): return sheet.note.text.begins_with("You placed"), "the server places it", ROLL_FRAMES): return
+	_check(not kept[0].is_empty() and kept[0] != owed["pass"].token, "with a new token, kept with the score until it was posted")
 	_check(not scene.store.exists("score"), "posted, it is owed no more, though the board is still open")
 	await _skip_for_good("the posted score")
 
 func _case_without_the_shared_board() -> void:
-	var score := await _win_the_case()
+	# Stage 3: as if the run had begun before the server stopped answering.
+	var score := await _win_the_case("a token" if stage == 3 else "")
 	if score < 0: return
 	await _tap(scene.clubhouse.tab_buttons.goals)
 	if stage == 3: # the shared board may still take it: asked when it answers
 		await _stays_unasked(240, "a case won while the board is out of reach")
-		_check(scene.store.exists("score"), "the score is owed")
+		_check(scene.store.read("score").payload["pass"].token == "a token", "the score is owed, with its run's token")
 		return
 	if not await _asked_once(score, "a case won with no server"): return
 	_check(scene.scores.post_button.text == "Save Score", "for this device's board")
@@ -418,9 +430,12 @@ func _lose(pins := true) -> void:
 	await _wait_for(func(): return lab.hud.result.visible, "League's End", ROLL_FRAMES)
 
 func _post_result() -> void:
+	var put_down: String = scene.passes._passes.league.token
+	_check(not put_down.is_empty() and scene.passes.held().is_empty(), "the run put down keeps its last token, and nothing renews it")
 	await _focus_accept(scene.continue_button)
 	await _enter_lane()
 	_check(lab.content.id == "house" and lab.equipment_seed == 1 and lab.shared.is_empty(), "the same House run")
+	_check(await _another_token(put_down), "continued with a new token")
 	await _lose()
 	_check(lab.division.outcome == "lost" and lab.total_score > 1, "a real, small score")
 	await _capture("result")
@@ -508,6 +523,10 @@ func _post_circuit() -> void:
 	almost.path = scene.store.directory.path_join(Circuit.FILE)
 	for symbol in "123456789090807060504030201000": almost._record(Circuit.COUNTS.find(symbol))
 	_check(almost.target == 22 and not almost.finished(), "one strike from the end")
+	# Its pass, as if the earlier throws had been thrown with it.
+	scene.passes.play("world", {}, func(): return {"trace": ""}, true)
+	_check(await _another_token(""), "a circuit's first token")
+	scene.passes.leave()
 	almost.save()
 	scene.throw_settings.assist = true
 	scene.carousel.grab_focus()
@@ -631,6 +650,94 @@ func _post_tour() -> void:
 	_no_note(sheet)
 	await _snap("tour_board", sheet)
 	await _leave_tab(sheet)
+
+## The run on the lane has a token, and not this one.
+func _another_token(than: String) -> bool:
+	return await _wait_for(func(): return scene.passes.held().get("token", than) != than, "a token", ROLL_FRAMES)
+
+## A new House run, from the Clubhouse to its end.
+func _another_run() -> void:
+	await _focus_accept(scene.enter)
+	await _enter_lane()
+	_check(await _another_token(""), "a run begins with a token")
+
+func _to_the_prompt() -> bool:
+	await _focus_accept(lab.hud.menu_button)
+	await _through_awards()
+	return await _wait_for(func(): return scene.scores.visible, "the prompt", ROLL_FRAMES)
+
+## TOP10-TOKEN (owner, 2026-12-24): each token is short-lived and good for one renewal, and a
+## score needs its run's own.
+func _tokens() -> void:
+	var sheet: Control = scene.scores
+	var passes: Node = scene.passes
+	await _another_run()
+	# As if the server had not answered as it began.
+	passes._live.token = ""
+	passes._asked = Time.get_ticks_msec() - passes.RETRY
+	_check(await _another_token(""), "asked again until the first match is over")
+	var first: String = passes.held().token
+	passes._asked = Time.get_ticks_msec() - passes.RENEW
+	_check(await _another_token(first), "a minute on, the token is renewed as the run is played")
+	_check(scene.store.read("passes").payload.league.token == passes.held().token, "and kept on the device")
+	await _lose()
+	if not await _to_the_prompt(): return
+	# As if the last renewal's answer had been lost, and the game thought its token good.
+	passes.held().token = first
+	passes._taken = {first: Time.get_ticks_msec()}
+	for ch in "tok": await _key(ch)
+	await _tap(sheet.post_button)
+	if not await _wait_for(func(): return sheet.note.text.begins_with("You placed"), "a token out of time is renewed and the score posted", ROLL_FRAMES): return
+	_check(sheet.row_buttons().filter(func(row): return row.accessibility_name.contains("TOK")).size() == 1, "once")
+	await _focus_accept(sheet.close_button)
+	await _to_clubhouse_unasked("a posted run")
+	# A token the server never signed: the score is not lost, but it is the device's.
+	await _another_run()
+	await _lose()
+	if not await _to_the_prompt(): return
+	_check(sheet.place_text.text.ends_with("On The Board"), "asked for the shared board (%s)" % sheet.place_text.text)
+	passes.held().token = "made.up.token"
+	for ch in "fkd": await _key(ch)
+	await _tap(sheet.post_button)
+	if not await _wait_for(func(): return sheet.note.text == sheet.UNKNOWN_HERE, "refused", ROLL_FRAMES): return
+	_check(sheet.title.text == "You Made The Top 10!" and sheet.place_text.text == "Number 1 On This Device" and sheet.post_button.text == "Save Score" and not sheet.post_button.disabled and sheet.initials() == "FKD", "offered this device's board instead (%s, %s)" % [sheet.place_text.text, sheet.post_button.text])
+	await _snap("refused")
+	await _tap(sheet.post_button)
+	_check(sheet.note.text == "You placed number 1 on this device." and scene.scores.device.read("league").rows.size() == 1, "and kept there (%s)" % sheet.note.text)
+	await _focus_accept(sheet.close_button)
+	await _to_clubhouse_unasked("a refused run")
+	# A score that is not the run the server was told of.
+	await _another_run()
+	await _lose()
+	first = passes.held().token
+	passes._check_in()
+	_check(await _another_token(first), "the server knows how the run ended")
+	if not await _to_the_prompt(): return
+	for part in [sheet._entry.matches[0], sheet._entry]: part[0 if part is Array else "score"] += 1
+	await _tap(sheet.post_button)
+	if not await _wait_for(func(): return sheet.note.text == sheet.UNKNOWN_HERE, "refused too", ROLL_FRAMES): return
+	_check(passes.held().is_empty() and not sheet.post_button.disabled, "for good")
+	# And with a device's board that would not keep it either, there is one way on.
+	var kept: Dictionary = scene.store.read("boards").payload
+	scene.store.write("boards", {"league": range(10).map(func(i): return RunCode.start("house", "kit.house", 50 + i, [], []).merged({"initials": "TOP", "score": 5000, "matches": 1}))})
+	sheet._refused()
+	_check(sheet.title.text == "Not Posted" and not sheet.post_button.visible and not sheet._drums.visible and sheet.close_button.text == "Continue" and sheet.note.text == "The shared board could not confirm this run.", "said plainly (%s, %s)" % [sheet.title.text, sheet.note.text])
+	await _snap("refused_for_good")
+	scene.store.write("boards", kept)
+	await _focus_accept(sheet.close_button)
+	await _to_clubhouse_unasked("a changed score")
+	# A run the server never heard of, such as one begun while it was down.
+	await _another_run()
+	passes.held().token = ""
+	await _lose()
+	passes._asked = Time.get_ticks_msec() - passes.RETRY
+	for i in 60: await process_frame
+	while passes._busy: await process_frame
+	_check(passes.held().is_empty() and passes._live.is_empty(), "too late to begin: its first match is over")
+	if not await _to_the_prompt(): return
+	_check(sheet.place_text.text.ends_with("On This Device") and sheet.note.text == sheet.UNKNOWN_HERE and sheet.post_button.text == "Save Score", "asked for this device's board (%s)" % sheet.place_text.text)
+	await _focus_accept(sheet.close_button)
+	await _to_clubhouse_unasked("a run without a token")
 
 func _codes_only() -> void:
 	var sheet := await _open_try_seed()

@@ -29,6 +29,7 @@ const KitCarry = preload("res://src/career/kit_carry.gd")
 const RunCode = preload("res://src/rules/run_code.gd")
 const TopTen = preload("res://src/presentation/top_ten.gd")
 const DeviceScores = preload("res://src/persistence/device_scores.gd")
+const RunPass = preload("res://src/platform/run_pass.gd")
 const MusicFetch = preload("res://src/platform/music_fetch.gd")
 const LeagueLoading = preload("res://src/presentation/league_loading.gd")
 const Circuit = preload("res://src/rules/around_world.gd")
@@ -114,6 +115,7 @@ var club_menu: Control
 var club_menu_list: VBoxContainer
 var _return_league := "" # ASTRA-ENDLESS: the board's League while a tour leg (or W20-17's shared seed) plays another
 var scores: TopTen # W20-17: a run's code, its end's prompt and Try Seed; the Clubhouse's page has its own
+var passes: RunPass # TOP10-TOKEN: what shows the score server that a run was played
 var _shared_run := {} # the start a run code named, while its run is on
 var club_options: ClubOptions
 ## UI-24 (owner, 2026-11-19): How to Play offers a choice, the tutorial or Talk the
@@ -392,6 +394,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--save-dir="): save_dir = arg.trim_prefix("--save-dir=")
 	store = SaveStore.create(save_dir)
+	passes = RunPass.new(store)
+	add_child(passes)
 	_load_career()
 	clubhouse.graph = career_graph
 	clubhouse.settings = throw_settings
@@ -1025,6 +1029,7 @@ func _build_club_menu() -> void:
 	scores = TopTen.new()
 	scores.settings = throw_settings
 	scores.device = DeviceScores.new(store)
+	scores.passes = passes
 	add_child(scores)
 	scores.closed.connect(_scores_closed)
 	scores.posted.connect(func(): if _owed_open: store.clear("score"))
@@ -1067,12 +1072,26 @@ func _open_result_scores() -> void:
 ## TOP10-PROMPT: the finished League run, Endless Tour or circuit whose end may ask to post
 ## it, or {}. A shared seed's run, a Tour still going and the browser QA's cannot post.
 func _run_to_post() -> Dictionary:
+	var entry := _finished_run()
+	return entry if entry.is_empty() else entry.merged({"pass": passes.held()})
+
+func _finished_run() -> Dictionary:
 	if lab == null or _score_offered or WebQA.requested(): return {}
 	if content.has("world"):
 		return {"trace": lab.world.trace} if lab.world.finished() else {}
 	if content.has("tour"): return Tour.completed(lab.tour) if lab.state == "division_over" else {}
 	if content.id not in ContentSet.LEAGUES or not _shared_run.is_empty(): return {}
 	return RunCode.completed(lab)
+
+## TOP10-TOKEN: a run whose end could ask to post it has the score server's token from its
+## start. `fresh`: it was not saved before.
+func _play_pass(fresh: bool) -> void:
+	if content.has("world"):
+		passes.play("world", {}, func(): return {"trace": lab.world.trace}, lab.world.trace.is_empty())
+	elif content.has("tour"):
+		passes.play("endless", {"seed": int(lab.tour.seed), "kit": lab.tour.kit}, func(): return RunPass.progress_of(lab.tour), fresh and int(lab.tour.leg) == 1)
+	elif content.id in ContentSet.LEAGUES and _shared_run.is_empty() and not lab.division.practice:
+		passes.play("league", RunCode.of(lab), func(): return {"matches": RunCode.matches(lab)}, fresh)
 
 ## Owner, 2026-12-23: "just prompt them at the end of their run after the League's end
 ## screen, and after the award screen if it triggers, to input their score." On the way
@@ -1110,11 +1129,14 @@ func _ask_owed_score() -> void:
 		store.clear("score")
 		return
 	_asking_owed = true
+	var keep := func(): store.write("score", owed.payload) # with its run's newest token
+	passes.renewed.connect(keep)
 	var focus: Array[Control] = [null]
 	var settled: bool = await scores.offer(owed.payload, func() -> bool:
 		focus[0] = get_viewport().gui_get_focus_owner()
 		_owed_open = _may_ask_owed()
 		return _owed_open)
+	passes.renewed.disconnect(keep)
 	_asking_owed = false
 	_owed_open = false
 	if not settled: return
@@ -1341,6 +1363,7 @@ func reset_player_data() -> void:
 	store.clear("seed")
 	store.clear("score")
 	store.clear("boards")
+	passes.clear()
 	var kept := {}
 	for key in SESSION_ONLY_SETTINGS:
 		if throw_settings.has(key): kept[key] = throw_settings[key]
@@ -1790,6 +1813,7 @@ func _begin_attempt(attempt: int, saved: Dictionary = {}, shared: Dictionary = {
 	lab.chrome = [menu_button, retry_button]
 	add_child(lab)
 	move_child(lab, 0)
+	_play_pass(saved.is_empty())
 	if content.id in ContentSet.LEAGUES and not content.has("tour"): # W20-17
 		lab.hud.scores_label = "Run Code"
 		lab.hud.scores_pressed.connect(_open_result_scores)
@@ -2287,6 +2311,7 @@ func _chosen_kit() -> Dictionary:
 
 func _clear_lab() -> void:
 	_hide_loading()
+	passes.leave()
 	if lab:
 		remove_child(lab)
 		lab.free()
