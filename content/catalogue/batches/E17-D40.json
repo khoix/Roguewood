@@ -153,12 +153,12 @@
       "id": "kit.meadow",
       "landed_in": "E22-L07",
       "design": {
-        "trigger": "Start a Nature League attempt with a Honeycomb Pin at 1, Clover Pins at 4 and 6 and seven Wood pins, a deck of two Acorn Balls, two Hook Balls and two Spare Balls (the House Ball is always available) and $6. The loadout is the owner's, settled in the kit step (W21-16).",
+        "trigger": "Start a Nature League attempt with an Orchard Pin at 1, Clover Pins at 2 and 3, a Honeycomb Pin at 5 and six Wood pins, a deck of two Acorn Balls, two Hook Balls and two Hammer Balls (the House Ball is always available) and $6. The owner's pick (W21-16).",
         "primitives": [
           "kit.loadout"
         ],
         "pool": "Starting kit: chosen on the League Board for the Nature League; available when the League opens (any four of the first six titles).",
-        "presentation_needs": "A kit card of a wildflower meadow with a honeycomb-patterned pin at the front of the rack, in late golden light; the binder shows its loadout.",
+        "presentation_needs": "A kit card of a gardener's trug of meadow turf holding its pins and balls; the binder shows its loadout.",
         "asset_ids": {
           "icon": "icon.kit.meadow",
           "card": "card.kit.meadow",
@@ -173,12 +173,12 @@
       "id": "kit.grove",
       "landed_in": "E22-L07",
       "design": {
-        "trigger": "Start a Nature League attempt with a Mushroom Pin at the head, Orchard Pins at 2 and 3 and seven Wood pins, a deck of two Homing Balls and two Workhorse Balls and $10. The loadout is the owner's, settled in the kit step (W21-16).",
+        "trigger": "Start a Nature League attempt with a Mushroom Pin at the head and nine Wood pins, a deck of two Heartwood Balls and two Homing Balls and $6. The owner's pick (W21-16).",
         "primitives": [
           "kit.loadout"
         ],
         "pool": "Starting kit: unlocked by the Nature League title (gate.nature_champion); E22-L07 registered the gate.",
-        "presentation_needs": "A kit card of an old orchard under a great oak, with fruit and mushrooms round the rack; the binder shows its loadout.",
+        "presentation_needs": "A kit card of a hollow oak stump holding its pin and balls; the binder shows its loadout.",
         "asset_ids": {
           "icon": "icon.kit.grove",
           "card": "card.kit.grove",

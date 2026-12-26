@@ -87,6 +87,7 @@ const ALL := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 ## Ordinary-player pinfall model (synthetic, provisional).
 const STRIKE := 0.28 # House ball, straight, at the pocket
 const BALL_STRIKE := {"ball.hammer": 0.10, "ball.hook": 0.08, "ball.wrecking": 0.10, "ball.spark": 0.03} # Hook's bonus needs spin; W20-14 measured the last two (handoffs/KIT-FO.md)
+const MASS_STRIKE := 0.15 # W21-16: the Acorn Ball's strikes per House Ball of mass over (or under) one, from 1,200 paired pocket throws a mass (0.85: 0.472, 1.0: 0.481, 1.15: 0.501, 1.35: 0.537, 1.5: 0.557; handoffs/W21-16.md)
 const CURVE_STRIKE := 0.05 # any charged (curved) shot: a better entry angle
 const HOOK_OVERCURVE := 0.10 # Hook Ball: chance a charged throw misses the pocket badly
 const ANCHOR_STRIKE := -0.03 # per racked Anchor (heavier pins)
@@ -281,17 +282,17 @@ const FOUNDRY_GATES := ["gate.gauge_cleared", "gate.iron_mae_cleared", "gate.gla
 ## move over on the moss) and the Acorn Ball (weight alone).
 const NATURE_THEME := ["pin.goose", "pin.mushroom", "ball.hive", "charm.winter_store", "charm.wildwood", "ball.heartwood", "pin.orchard", "pin.clover", "pin.honeycomb", "charm.almanac", "charm.food_chain", "charm.busy_bees", "charm.late_bloomer", "charm.second_crop", "ball_mod.harvest_edge", "ball_mod.beeswax", "pin_mod.honey_jar", "pin_mod.ivy", "ball.homing", "charm.queen_bee", "charm.compost", "pin.cicada", "pin_mod.evergreen"]
 const NATURE_STRATEGIES := {
-	"nature_beekeeper": {"pins": {"pin.honeycomb": [1, 2, 3, 5]}, "mods": {"pin_mod.honey_jar": [7, 10, 8, 9]}, "ball_mods": ["ball_mod.beeswax"],
-		"charms": ["charm.busy_bees", "charm.queen_bee", "charm.last_chance", "charm.flat_bonus", "charm.finisher"],
-		"balls": ["ball.hive", "ball.workhorse", "ball.house"], "roll2_balls": ["ball.spare_ball"], "spin": false, "plan": "strike"},
+	"nature_beekeeper": {"pins": {"pin.honeycomb": [1, 2, 3, 5]}, "mods": {"pin_mod.honey_jar": [7, 10, 8, 9]},
+		"charms": ["charm.busy_bees", "charm.queen_bee", "charm.late_bloomer", "charm.finisher"],
+		"balls": ["ball.hive", "ball.hammer", "ball.workhorse", "ball.house"], "spin": false, "plan": "strike"},
 	"nature_harvest": {"pins": {"pin.orchard": [1, 2, 3, 5, 4, 6]}, "mods": {"pin_mod.evergreen": [1, 2, 3]}, "ball_mods": ["ball_mod.harvest_edge"],
-		"charms": ["charm.almanac", "charm.winter_store", "charm.flat_bonus", "charm.finisher", "charm.turkey_club"],
-		"balls": ["ball.heartwood", "ball.hammer", "ball.workhorse", "ball.house"], "roll2_balls": ["ball.spare_ball"], "spin": false, "plan": "strike"},
+		"charms": ["charm.almanac", "charm.winter_store", "charm.late_bloomer", "charm.finisher"],
+		"balls": ["ball.heartwood", "ball.hammer", "ball.workhorse", "ball.house"], "spin": false, "plan": "strike"},
 	"nature_second_growth": {"pins": {"pin.mushroom": [1, 2, 3, 5]},
-		"charms": ["charm.second_crop", "charm.wildwood", "charm.compost", "charm.last_chance", "charm.flat_bonus"],
-		"balls": ["ball.workhorse", "ball.house"], "roll2_balls": ["ball.spare_ball"], "spin": false, "plan": "strike"},
-	"nature_first": {"theme": NATURE_THEME, "pins": {}, "charms": [], "balls": ["ball.heartwood", "ball.homing", "ball.hive", "ball.workhorse", "ball.house"],
-		"roll2_balls": ["ball.spare_ball"], "spin": false, "plan": "strike"},
+		"charms": ["charm.second_crop", "charm.wildwood", "charm.compost", "charm.late_bloomer", "charm.finisher"],
+		"balls": ["ball.hammer", "ball.workhorse", "ball.house"], "spin": false, "plan": "strike"},
+	"nature_first": {"theme": NATURE_THEME, "pins": {}, "charms": [], "balls": ["ball.heartwood", "ball.hammer", "ball.hive", "ball.workhorse", "ball.house"],
+		"spin": false, "plan": "strike"},
 }
 const NATURE_SHARED := ["strike_chain", "house_only", "random_buyer"]
 const NATURE_GATES := ["gate.wren_cleared", "gate.briar_cleared", "gate.queenie_cleared", "gate.burl_cleared", "gate.nature_champion_cleared", "gate.nature_champion"]
@@ -420,6 +421,12 @@ static func strategies(set_id: String) -> Dictionary:
 	if set_id == "foundry": # W20-14: they throw the League's own heavy ball first, and the Forge Kit's Counterweight before the House Ball
 		for name in ["smart", "saver", "strike_chain"]:
 			out[name] = out[name].merged({"balls": ["ball.wrecking"] + out[name].balls.filter(func(id): return id != "ball.house") + ["ball.counterweight", "ball.house"]}, true)
+	if set_id == "nature": # W21-16: they throw Nature's own balls (and the Workhorse) before the House Ball, and a Hook Ball where the lane fights a straight one
+		for name in out:
+			if name in ["house_only", "random_buyer"]: continue
+			var own_balls := ["ball.workhorse", "ball.acorn", "ball.homing", "ball.house"]
+			var order: Array = out[name].balls.filter(func(id): return id not in own_balls and id != "ball.heartwood")
+			out[name] = out[name].merged({"balls": ["ball.heartwood"] + order + own_balls, "lane_balls": {Lane.THORNS: ["ball.hook"], Lane.WIND: ["ball.hook"]}}, true)
 	return out
 
 ## only: run just these strategies. targets_path: a JSON [[opener, feature, boss], …]
@@ -582,8 +589,8 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 			var thrown := {}
 			var season: String = run.season(match_frame)
 			for roll_index in [1, 2]:
-				var ball := _pick_ball(strategy, deck, policy, league.rules(), roll_index)
 				var lane := String(league.current_match().get("lane_condition", ""))
+				var ball := _pick_ball(strategy, deck, policy, league.rules(), roll_index, lane)
 				# W20-12: on Foundry's lanes a thinking player hooks (measured: a hook hops the
 				# Mill's grooves and rolls past the Slag Heap's lumps; handoffs/E22-L06.md).
 				var foundry_lane: bool = lane in [Lane.ROLLING_MILL, Lane.SLAG_HEAP, Lane.THORNS, Lane.WIND] and not strategy.get("random", false) # E18-C49: and on the Thorns; W21-15: and in the Wind
@@ -604,7 +611,8 @@ static func _attempt(name: String, strategy: Dictionary, seed_value: int, conten
 					model_spin *= float(ItemPhysics.ball(run.item(ball.item_id)).get("spin_response", 1.0))
 				var fallen := _pinfall(rng, roll_index, rack, ball.item_id, model_spin, plan, run, league.rules(), lane, card_mod, ghost, strategy.get("head_last", false),
 					_nature_scale(lane, Lane.is_curved(model_spin), roll_index, match_frame, leave, strategy.get("random", false),
-						run.item(card_mod) if not RivalRules.mods_off(league.rules()) else {}))
+						run.item(card_mod) if not RivalRules.mods_off(league.rules()) else {}),
+					own_strike(run, ball.item_id, ball.uid))
 				if stats.has("play"):
 					stats.play.balls[ball.item_id] = int(stats.play.balls.get(ball.item_id, 0)) + 1
 				if roll_index == 1 and lane == Lane.GHOST_LINE:
@@ -747,7 +755,7 @@ static func _route_high(strategy: Dictionary, league, seed_value: int, name: Str
 
 ## The strategy's ball for this roll from the hand ({uid, item_id}); House if none.
 ## W19-12a: a build may name `roll2_balls` for the second ball (a Spare Ball on a spare).
-static func _pick_ball(strategy: Dictionary, deck, policy: RandomNumberGenerator, rules: Array, roll_index: int = 1) -> Dictionary:
+static func _pick_ball(strategy: Dictionary, deck, policy: RandomNumberGenerator, rules: Array, roll_index: int = 1, lane: String = "") -> Dictionary:
 	var balls: Array = deck.options().filter(func(o): return o.kind == "ball")
 	if strategy.get("random", false) and not strategy.has("theme"):
 		balls = balls.filter(func(o): return RivalRules.ball_allowed(rules, o.item_id))
@@ -755,8 +763,10 @@ static func _pick_ball(strategy: Dictionary, deck, policy: RandomNumberGenerator
 			return {"uid": "", "item_id": "ball.house"}
 		return balls[policy.randi_range(0, balls.size() - 1)]
 	var order: Array = (strategy.get("roll2_balls", []) + strategy.balls if roll_index == 2 else strategy.balls).duplicate().filter(func(b): return RivalRules.ball_allowed(rules, b))
+	if roll_index == 1 and strategy.has("lane_balls"): # W21-16
+		order = strategy.lane_balls.get(lane, []) + order
 	if RivalRules.spin_disabled(rules):
-		order.erase("ball.hook") # a Hook Ball cannot hook under Dead Straight
+		order = order.filter(func(b): return b != "ball.hook") # a Hook Ball cannot hook under Dead Straight
 	for wanted in order:
 		if wanted == "ball.house":
 			return {"uid": "", "item_id": "ball.house"}
@@ -765,8 +775,16 @@ static func _pick_ball(strategy: Dictionary, deck, policy: RandomNumberGenerator
 				return b
 	return {"uid": "", "item_id": "ball.house"}
 
+## W21-16: what the Acorn Ball's own mass, grown by the strikes this card has thrown, adds to
+## (or takes from) its strike odds. 0 for every other ball: BALL_STRIKE speaks for them.
+static func own_strike(run, ball: String, uid: String) -> float:
+	var item: Dictionary = run.item(ball)
+	if not item.get("physics", {}).has("strike_mass"):
+		return 0.0
+	return MASS_STRIKE * (float(item.physics.mass_scale) * ItemPhysics.strike_growth(item, run.card_strikes(uid)) - 1.0)
+
 ## Seeded pinfall for one roll: which racked pins fall, first direct hit first.
-static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, ball: String, spin: float, plan: String, run, rules: Array = [], lane: String = "", card_mod: String = "", ghost: int = 0, head_last: bool = false, nature: float = 1.0) -> Array:
+static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, ball: String, spin: float, plan: String, run, rules: Array = [], lane: String = "", card_mod: String = "", ghost: int = 0, head_last: bool = false, nature: float = 1.0, own_strike: float = 0.0) -> Array:
 	var order: Array = rack.duplicate()
 	for i in range(order.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
@@ -792,7 +810,7 @@ static func _pinfall(rng: RandomNumberGenerator, roll_index: int, rack: Array, b
 		if lane == Lane.MIRROR:
 			curve_scale *= SPECTRAL_MODEL.mirror_curve_scale
 		var hook_bonus: float = BALL_STRIKE.get(ball, 0.0) * (curve_scale if ball == "ball.hook" else 1.0)
-		var chance: float = float(profile.strike) + (hook_bonus if ball != "ball.hook" or curved else 0.0) + (CURVE_STRIKE * curve_scale if curved else 0.0) + ANCHOR_STRIKE * anchors
+		var chance: float = float(profile.strike) + (hook_bonus if ball != "ball.hook" or curved else 0.0) + (CURVE_STRIKE * curve_scale if curved else 0.0) + ANCHOR_STRIKE * anchors + own_strike
 		if "boss_rule.narrow_lane" in rules:
 			chance += NEON_MODEL.narrow_lane_strike
 		var mods_on: bool = not RivalRules.mods_off(rules)
