@@ -42,7 +42,7 @@ Reach Division 8 in any League, or win a title, to join the Tour. It travels thr
 
 ### Run codes and the Top 10
 
-A League run can be shared as a short code. Enter one under **Try Seed** in the Clubhouse menu to start from the same cards and shops. The Top 10 boards for League runs, the Endless Tour and Around The World need the small score server in [server/](server/README.md). Without it, everything else still works.
+A League run can be shared as a short code. Enter one under **Try Seed** in the Clubhouse menu to start from the same cards and shops. The Top 10 boards for League runs, the Endless Tour and Around The World are shared through the small score server in [server/](server/README.md). Without it, each device keeps its own.
 
 ## Getting started
 

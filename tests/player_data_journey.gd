@@ -113,6 +113,7 @@ func _stage_one() -> void:
 	print("JDATA fixture: a pre-fix Career with six Fading spares and no Last Light")
 	scene.career.totals["fading_spares"] = 6
 	scene._save_career()
+	scene.store.write("boards", {"world": [{"initials": "ACE", "throws": 40}]}) # TOP10-LOCAL: this device's Top 10
 	await _open_page()
 	await _capture("jdata_page")
 	if FileAccess.file_exists(_export_path()): DirAccess.remove_absolute(_export_path())
@@ -143,7 +144,7 @@ func _stage_two() -> void:
 	# The export: described, then Cancel.
 	await _tap(scene.data_import)
 	await _choose(_export_path())
-	_check(scene.data_status.text.contains("1 run") and scene.data_status.text.contains("a run in progress") and scene.data_import.text == "Replace My Data"
+	_check(scene.data_status.text.contains("1 run") and scene.data_status.text.contains("a run in progress, and its own Top 10") and scene.data_status.text.contains("run, Top 10 and settings") and scene.data_import.text == "Replace My Data"
 		and scene.data_cancel.visible and int(scene.career.attempts) == 0, "the page says what the file holds and waits: '%s'" % scene.data_status.text)
 	await _capture("jdata_confirm")
 	await _tap(scene.data_cancel)
@@ -158,6 +159,7 @@ func _stage_two() -> void:
 		"import immediately credits and saves prior Fading spares without attributing the award to this run")
 	_check(int(scene.career.attempts) == 1 and scene.continue_button.text.contains("Run 1") and is_equal_approx(float(scene.throw_settings.sensitivity), 1.3)
 		and scene.notice.text.contains("imported"), "Replace My Data: the Career, run 1 and the setting are this game's (%s; %s)" % [scene.continue_button.text, scene.notice.text])
+	_check(scene.scores.device.read("world").rows.size() == 1, "the file's Top 10 is this device's")
 	await _capture("jdata_imported")
 
 func _stage_three() -> void:
@@ -217,7 +219,7 @@ func _reset_data() -> void:
 	await _tap(reset)
 	await _tap(popup.confirm_button)
 	await _wait_for(func(): return not scene.club_menu.visible and scene.screen == "menu", "back in the Clubhouse after the reset")
-	_check(int(scene.career.attempts) == 0 and not scene.continue_button.visible and not scene.store.read("career").ok and not scene.store.read("attempt").ok and not scene.store.read("seed").ok and not scene.store.exists("score")
+	_check(int(scene.career.attempts) == 0 and not scene.continue_button.visible and not scene.store.read("career").ok and not scene.store.read("attempt").ok and not scene.store.read("seed").ok and not scene.store.exists("score") and not scene.store.exists("boards")
 		and is_equal_approx(float(scene.throw_settings.sensitivity), 0.4) and scene.notice.text.contains("reset"),
 		"Reset: a fresh Career, no run, default settings (%s; %s)" % [scene.notice.text, str(scene.throw_settings.sensitivity)])
 	await _capture("jdata_reset")

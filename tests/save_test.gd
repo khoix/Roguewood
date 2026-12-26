@@ -46,6 +46,7 @@ static func _player_data(failures: Array[String]) -> void:
 	store.write("career", career)
 	store.write("attempt", {"attempt": 4, "phase": "aim"})
 	store.write("seed", {"attempt": 1, "phase": "aim", "shared": {"seed": 7}})
+	store.write("boards", {"world": [{"initials": "ACE", "throws": 40}]}) # TOP10-LOCAL
 	var settings := FileAccess.open(here.path_join("settings.json"), FileAccess.WRITE)
 	settings.store_string(JSON.stringify({"sensitivity": 1.4}))
 	settings.close()
@@ -61,6 +62,7 @@ static func _player_data(failures: Array[String]) -> void:
 	_expect(PlayerData.apply(parsed, other, there).is_empty() and int(other.read("career").payload.attempts) == 4 and other.read("attempt").ok
 		and is_equal_approx(float(JSON.parse_string(FileAccess.get_file_as_string(there.path_join("settings.json"))).sensitivity), 1.4), "an import replaces the Career, run and settings", failures)
 	_expect(parsed.seed is Dictionary and other.read("seed").ok and int(other.read("seed").payload.shared.seed) == 7, "SEED-SAVE: the run from a run code travels too", failures)
+	_expect(parsed.get("boards") is Dictionary and other.read("boards").ok and other.read("boards").payload.world[0].initials == "ACE", "TOP10-LOCAL: the device's Top 10 travels too", failures)
 	for bad in ["", "not json", "{\"format\": \"other\"}", JSON.stringify({"format": PlayerData.FORMAT, "version": 1}),
 			JSON.stringify({"format": PlayerData.FORMAT, "version": 2, "career": {"schema_version": 2, "payload": {}}}),
 			JSON.stringify({"format": PlayerData.FORMAT, "version": 1, "career": {"schema_version": 9, "payload": CareerProfile.fresh()}}),
@@ -71,6 +73,7 @@ static func _player_data(failures: Array[String]) -> void:
 	var old: Dictionary = PlayerData.parse(JSON.stringify({"format": PlayerData.FORMAT, "version": 1, "career": {"schema_version": 1, "payload": v1}}), other)
 	_expect(old.ok and old.career.awards.has("gate.proprietor_cleared") and old.attempt == null, "a v1 Career in a file is migrated", failures)
 	_expect(PlayerData.apply(old, other, there).is_empty() and not other.read("attempt").ok and not other.read("seed").ok, "a file with no run clears this game's runs", failures)
+	_expect(other.read("boards").ok, "TOP10-LOCAL: an older file, with no Top 10 in it, leaves this device's", failures)
 
 static func _dir(name: String) -> String:
 	var path := ProjectSettings.globalize_path(ROOT).path_join(name)

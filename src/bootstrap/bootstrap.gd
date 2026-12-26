@@ -28,6 +28,7 @@ const TutorialCoach = preload("res://src/presentation/tutorial_coach.gd")
 const KitCarry = preload("res://src/career/kit_carry.gd")
 const RunCode = preload("res://src/rules/run_code.gd")
 const TopTen = preload("res://src/presentation/top_ten.gd")
+const DeviceScores = preload("res://src/persistence/device_scores.gd")
 const MusicFetch = preload("res://src/platform/music_fetch.gd")
 const LeagueLoading = preload("res://src/presentation/league_loading.gd")
 const Circuit = preload("res://src/rules/around_world.gd")
@@ -1023,6 +1024,7 @@ func _build_club_menu() -> void:
 	add_child(club_options)
 	scores = TopTen.new()
 	scores.settings = throw_settings
+	scores.device = DeviceScores.new(store)
 	add_child(scores)
 	scores.closed.connect(_scores_closed)
 	scores.posted.connect(func(): if _owed_open: store.clear("score"))
@@ -1030,6 +1032,7 @@ func _build_club_menu() -> void:
 	if "scores" in clubhouse.tabs:
 		var board := TopTen.new() # TOP10-TAB: the Clubhouse's own
 		board.in_club = true
+		board.device = scores.device
 		board.try_requested.connect(_try_run)
 		clubhouse.adopt_scores(board)
 		board.clip.covered = _club_covered
@@ -1093,7 +1096,8 @@ func _offer_score(entry: Dictionary) -> void:
 ## of a run that won the case is kept on disk until it has been asked about, so nothing the
 ## player does with the case, closing the game included, loses it. It is asked in the
 ## Clubhouse as soon as the case is up, or is left for later. A board that does not answer
-## leaves it owed: the next page asks again. False when it is not kept, to be asked at once.
+## leaves it owed: the next page asks again. With no shared board it is this device's that
+## asks, in the same place. False when it is not kept, to be asked at once.
 func _owe_score(entry: Dictionary) -> bool:
 	if entry.is_empty() or not TopTen.Scores.available(): return false
 	var errors: Array[String] = store.write("score", entry)
@@ -1221,7 +1225,7 @@ func _build_player_data(sheet: Control) -> void:
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size", 30)
 	club_data_list.add_child(heading)
-	var about := _data_caption("Your Career, any run in progress,\nand your throw and sound settings.\nGraphics stay with this device.")
+	var about := _data_caption("Your Career, any run in progress,\nthe Top 10 kept on this device, and\nyour throw and sound settings.\nGraphics stay with this device.")
 	about.name = "PlayerDataAbout"
 	about.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var gap := Control.new() # the buttons' frames and focus ring reach past their rects
@@ -1296,10 +1300,12 @@ func _import_read(text: String, error: String) -> void:
 	var s := CareerProfile.stats(parsed.career, career_graph.get("objectives", []))
 	var run := "a run in progress" if parsed.attempt != null else "no run in progress"
 	if parsed.get("endless")!=null: run += " and an Endless Tour"
+	var boards: bool = parsed.get("boards") != null
+	if boards: run += ", and its own Top 10"
 	var when := String(parsed.exported).substr(0, 10)
-	_data_say("This file%s: %d rival%s cleared, %d run%s, %s.\nReplace your Career, run and settings with it?" % [
+	_data_say("This file%s: %d rival%s cleared, %d run%s, %s.\nReplace your Career, run%s settings with it?" % [
 		" (%s)" % when if not when.is_empty() else "", int(s.rivals), "" if int(s.rivals) == 1 else "s",
-		int(s.attempts), "" if int(s.attempts) == 1 else "s", run], false)
+		int(s.attempts), "" if int(s.attempts) == 1 else "s", run, ", Top 10 and" if boards else " and"], false)
 	data_import.text = "Replace My Data"
 	data_files.picker_button = null # this press replaces; it opens no picker
 	data_cancel.show()
@@ -1321,7 +1327,7 @@ func _apply_import() -> void:
 
 func ask_reset_player_data() -> void:
 	_data_reset()
-	_ask("Reset Player Data?", "Your Career, any run in progress, and your throw and sound settings are deleted from this device. This cannot be undone. Export first to keep a copy.",
+	_ask("Reset Player Data?", "Your Career, any run in progress, the Top 10 kept on this device, and your throw and sound settings are deleted. This cannot be undone. Export first to keep a copy.",
 		"Reset", reset_player_data, true)
 
 ## UI-67: a fresh start on this device. Graphics stay, as they do on import.
@@ -1334,6 +1340,7 @@ func reset_player_data() -> void:
 	store.clear("endless")
 	store.clear("seed")
 	store.clear("score")
+	store.clear("boards")
 	var kept := {}
 	for key in SESSION_ONLY_SETTINGS:
 		if throw_settings.has(key): kept[key] = throw_settings[key]

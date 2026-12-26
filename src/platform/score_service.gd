@@ -10,19 +10,33 @@ const PATHS := {"league": "", "endless": "/endless", "world": "/world"}
 const PLACES := 10
 var _request: HTTPRequest
 
-## Where the boards are: beside the page on the Web, in the game's own folder (TOP10-HOST: a
-## host may turn away requests outside its apps), except on GitHub Pages, which has no
-## server (owner, D12: "run codes and Try seed but no shared board"); a page can name
-## another in window.rwScoresURL. Elsewhere --score-url. "" for none.
+## Where the shared boards are: beside the page on the Web, in the game's own folder
+## (TOP10-HOST: a host may turn away requests outside its apps), except on a host that can
+## keep none (`serverless`); a page can name another in window.rwScoresURL. Elsewhere
+## --score-url. "" for none.
 static func endpoint() -> String:
 	if OS.has_feature("web"):
-		return str(JavaScriptBridge.eval("window.rwScoresURL || (location.hostname.endsWith('.github.io') ? '' : new URL('api/scores', location.href).href)", true))
+		var named := str(JavaScriptBridge.eval("window.rwScoresURL || ''", true))
+		if not named.is_empty(): return named
+		if serverless(str(JavaScriptBridge.eval("location.hostname", true))): return ""
+		return str(JavaScriptBridge.eval("new URL('api/scores', location.href).href", true))
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--score-url="): return arg.trim_prefix("--score-url=")
 	return ""
 
-static func available() -> bool:
+## TOP10-LOCAL: GitHub Pages and itch.io serve files only, so nothing is asked of them.
+static func serverless(host: String) -> bool:
+	return [".github.io", ".itch.io", ".itch.zone"].any(func(ending): return host.ends_with(ending))
+
+## Whether this build has the shared boards. Without them, or while they do not answer, the
+## device's own are used (persistence/device_scores.gd).
+static func shared() -> bool:
 	return not endpoint().is_empty()
+
+## False only for the native journeys that are about something else (qa.py passes
+## --no-top10), so that a run's end does not stop to ask for initials.
+static func available() -> bool:
+	return "--no-top10" not in OS.get_cmdline_user_args()
 
 ## An answer as {state: "ok", "blocked", "busy" or "offline", rows, rank}. A row keeps its
 ## `place`; one this build cannot read is left out. rank: a post's place, 0 outside the
@@ -39,13 +53,15 @@ static func read(board: String, result: int, code: int, body: PackedByteArray) -
 		var rank: Variant = json.data.rank
 		if typeof(rank) not in [TYPE_INT, TYPE_FLOAT] or rank < 0 or rank > PLACES or int(rank) != rank: return answer
 		answer.rank = int(rank)
-	var rows: Array = json.data.scores.slice(0, PLACES)
-	answer.taken = rows.size()
-	for i in rows.size():
-		if _valid(board, rows[i]):
-			answer.rows.append(rows[i].merged({"place": i + 1}))
-	answer.state = "ok"
-	return answer
+	return answer.merged(placed(board, json.data.scores), true)
+
+## A board's own list, first place first, as an answer's `state`, `rows` and `taken`.
+static func placed(board: String, list: Array) -> Dictionary:
+	var found := list.slice(0, PLACES)
+	var rows := []
+	for i in found.size():
+		if valid(board, found[i]): rows.append(found[i].merged({"place": i + 1}))
+	return {"state": "ok", "rows": rows, "taken": found.size()}
 
 ## TOP10-PROMPT: the place a run's score, a circuit's throws or a Tour's leg (with its
 ## `half_points`) would take on an `answered` board, 0 when it would not be kept. A tie is
@@ -53,16 +69,16 @@ static func read(board: String, result: int, code: int, body: PackedByteArray) -
 static func place_for(answer: Dictionary, score: int, half_points := 0) -> int:
 	if answer.get("state", "") != "ok" or score < 1: return 0
 	for row in answer.rows:
-		if _beats(answer.get("board", ""), score, half_points, row): return int(row.place)
+		if beats(answer.get("board", ""), score, half_points, row): return int(row.place)
 	return answer.taken + 1 if answer.taken < PLACES else 0
 
-static func _beats(board: String, score: int, half_points: int, row: Dictionary) -> bool:
+static func beats(board: String, score: int, half_points: int, row: Dictionary) -> bool:
 	match board:
 		"world": return score < int(row.throws)
 		"endless": return score > int(row.leg) or (score == int(row.leg) and half_points > int(row.half_points))
 	return score > int(row.score)
 
-static func _valid(board: String, row: Variant) -> bool:
+static func valid(board: String, row: Variant) -> bool:
 	match board:
 		"world": return valid_circuit(row)
 		"endless": return valid_tour(row)
