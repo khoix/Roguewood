@@ -15122,8 +15122,8 @@
         "card": "res://assets/items/nature/card.ball.hive.tres",
         "in_play": "res://assets/items/nature/in_play.ball.hive.tres",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.ball.hive.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.ball.hive.tres",
+        "sound": "res://assets/audio/sound.ball.hive.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.ball.hive.tres"
       },
       "completeness": {
@@ -15131,7 +15131,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -15184,8 +15184,8 @@
         "card": "res://assets/items/nature/card.ball.heartwood.tres",
         "in_play": "res://assets/items/nature/in_play.ball.heartwood.tres",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.ball.heartwood.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.ball.heartwood.tres",
+        "sound": "res://assets/audio/sound.ball.heartwood.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.ball.heartwood.tres"
       },
       "completeness": {
@@ -15193,7 +15193,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -15240,8 +15240,8 @@
         "card": "res://assets/items/nature/card.pin.goose.tres",
         "in_play": "res://assets/items/nature/in_play.pin.goose.tres",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.pin.goose.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.pin.goose.tres",
+        "sound": "res://assets/audio/sound.pin.goose.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.pin.goose.tres"
       },
       "completeness": {
@@ -15249,7 +15249,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -15308,8 +15308,8 @@
         "card": "res://assets/items/nature/card.pin.mushroom.tres",
         "in_play": "res://assets/items/nature/in_play.pin.mushroom.tres",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.pin.mushroom.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.pin.mushroom.tres",
+        "sound": "res://assets/audio/sound.pin.mushroom.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.pin.mushroom.tres"
       },
       "completeness": {
@@ -15317,7 +15317,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -15368,8 +15368,8 @@
         "card": "res://assets/items/nature/card.charm.winter_store.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.charm.winter_store.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.charm.winter_store.tres",
+        "sound": "res://assets/audio/sound.charm.winter_store.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.charm.winter_store.tres"
       },
       "completeness": {
@@ -15377,7 +15377,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -15429,8 +15429,8 @@
         "card": "res://assets/items/nature/card.charm.wildwood.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.charm.wildwood.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.charm.wildwood.tres",
+        "sound": "res://assets/audio/sound.charm.wildwood.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.charm.wildwood.tres"
       },
       "completeness": {
@@ -15438,7 +15438,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -15476,8 +15476,8 @@
         "card": "res://assets/items/nature/card.ball.acorn.tres",
         "in_play": "res://assets/items/nature/in_play.ball.acorn.tres",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.ball.acorn.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.ball.acorn.tres",
+        "sound": "res://assets/audio/sound.ball.acorn.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.ball.acorn.tres"
       },
       "completeness": {
@@ -15485,7 +15485,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -15528,8 +15528,8 @@
         "card": "res://assets/items/nature/card.ball.homing.tres",
         "in_play": "res://assets/items/nature/in_play.ball.homing.tres",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.ball.homing.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.ball.homing.tres",
+        "sound": "res://assets/audio/sound.ball.homing.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.ball.homing.tres"
       },
       "completeness": {
@@ -15537,7 +15537,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -15582,8 +15582,8 @@
         "card": "res://assets/items/nature/card.pin.honeycomb.tres",
         "in_play": "res://assets/items/nature/in_play.pin.honeycomb.tres",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.pin.honeycomb.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.pin.honeycomb.tres",
+        "sound": "res://assets/audio/sound.pin.honeycomb.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.pin.honeycomb.tres"
       },
       "completeness": {
@@ -15591,7 +15591,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -15663,8 +15663,8 @@
         "card": "res://assets/items/nature/card.pin.orchard.tres",
         "in_play": "res://assets/items/nature/in_play.pin.orchard.tres",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.pin.orchard.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.pin.orchard.tres",
+        "sound": "res://assets/audio/sound.pin.orchard.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.pin.orchard.tres"
       },
       "completeness": {
@@ -15672,7 +15672,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -15724,8 +15724,8 @@
         "card": "res://assets/items/nature/card.pin.clover.tres",
         "in_play": "res://assets/items/nature/in_play.pin.clover.tres",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.pin.clover.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.pin.clover.tres",
+        "sound": "res://assets/audio/sound.pin.clover.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.pin.clover.tres"
       },
       "completeness": {
@@ -15733,7 +15733,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -15768,10 +15768,10 @@
       "assets": {
         "icon": "res://assets/items/nature/icon.ball_mod.moss_wrap.tres",
         "card": "res://assets/items/nature/card.ball_mod.moss_wrap.tres",
-        "in_play": "",
+        "in_play": "res://assets/items/nature/in_play.ball_mod.moss_wrap.tscn",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.ball_mod.moss_wrap.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.ball_mod.moss_wrap.tres",
+        "sound": "res://assets/audio/sound.ball_mod.moss_wrap.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.ball_mod.moss_wrap.tres"
       },
       "completeness": {
@@ -15779,7 +15779,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -15829,10 +15829,10 @@
       "assets": {
         "icon": "res://assets/items/nature/icon.ball_mod.beeswax.tres",
         "card": "res://assets/items/nature/card.ball_mod.beeswax.tres",
-        "in_play": "",
+        "in_play": "res://assets/items/nature/in_play.ball_mod.beeswax.tscn",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.ball_mod.beeswax.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.ball_mod.beeswax.tres",
+        "sound": "res://assets/audio/sound.ball_mod.beeswax.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.ball_mod.beeswax.tres"
       },
       "completeness": {
@@ -15840,7 +15840,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -15890,10 +15890,10 @@
       "assets": {
         "icon": "res://assets/items/nature/icon.ball_mod.harvest_edge.tres",
         "card": "res://assets/items/nature/card.ball_mod.harvest_edge.tres",
-        "in_play": "",
+        "in_play": "res://assets/items/nature/in_play.ball_mod.harvest_edge.tscn",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.ball_mod.harvest_edge.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.ball_mod.harvest_edge.tres",
+        "sound": "res://assets/audio/sound.ball_mod.harvest_edge.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.ball_mod.harvest_edge.tres"
       },
       "completeness": {
@@ -15901,7 +15901,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -15936,10 +15936,10 @@
       "assets": {
         "icon": "res://assets/items/nature/icon.pin_mod.graft.tres",
         "card": "res://assets/items/nature/card.pin_mod.graft.tres",
-        "in_play": "",
+        "in_play": "res://assets/items/nature/in_play.pin_mod.graft.tscn",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.pin_mod.graft.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.pin_mod.graft.tres",
+        "sound": "res://assets/audio/sound.pin_mod.graft.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.pin_mod.graft.tres"
       },
       "completeness": {
@@ -15947,7 +15947,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -15994,10 +15994,10 @@
       "assets": {
         "icon": "res://assets/items/nature/icon.pin_mod.honey_jar.tres",
         "card": "res://assets/items/nature/card.pin_mod.honey_jar.tres",
-        "in_play": "",
+        "in_play": "res://assets/items/nature/in_play.pin_mod.honey_jar.tscn",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.pin_mod.honey_jar.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.pin_mod.honey_jar.tres",
+        "sound": "res://assets/audio/sound.pin_mod.honey_jar.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.pin_mod.honey_jar.tres"
       },
       "completeness": {
@@ -16005,7 +16005,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -16049,10 +16049,10 @@
       "assets": {
         "icon": "res://assets/items/nature/icon.pin_mod.ivy.tres",
         "card": "res://assets/items/nature/card.pin_mod.ivy.tres",
-        "in_play": "",
+        "in_play": "res://assets/items/nature/in_play.pin_mod.ivy.tscn",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.pin_mod.ivy.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.pin_mod.ivy.tres",
+        "sound": "res://assets/audio/sound.pin_mod.ivy.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.pin_mod.ivy.tres"
       },
       "completeness": {
@@ -16060,7 +16060,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -16142,8 +16142,8 @@
         "card": "res://assets/items/nature/card.charm.almanac.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.charm.almanac.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.charm.almanac.tres",
+        "sound": "res://assets/audio/sound.charm.almanac.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.charm.almanac.tres"
       },
       "completeness": {
@@ -16151,7 +16151,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -16195,8 +16195,8 @@
         "card": "res://assets/items/nature/card.charm.busy_bees.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.charm.busy_bees.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.charm.busy_bees.tres",
+        "sound": "res://assets/audio/sound.charm.busy_bees.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.charm.busy_bees.tres"
       },
       "completeness": {
@@ -16204,7 +16204,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -16248,8 +16248,8 @@
         "card": "res://assets/items/nature/card.charm.food_chain.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.charm.food_chain.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.charm.food_chain.tres",
+        "sound": "res://assets/audio/sound.charm.food_chain.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.charm.food_chain.tres"
       },
       "completeness": {
@@ -16257,7 +16257,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -16302,8 +16302,8 @@
         "card": "res://assets/items/nature/card.charm.second_crop.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.charm.second_crop.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.charm.second_crop.tres",
+        "sound": "res://assets/audio/sound.charm.second_crop.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.charm.second_crop.tres"
       },
       "completeness": {
@@ -16311,7 +16311,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -16363,8 +16363,8 @@
         "card": "res://assets/items/nature/card.charm.late_bloomer.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.charm.late_bloomer.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.charm.late_bloomer.tres",
+        "sound": "res://assets/audio/sound.charm.late_bloomer.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.charm.late_bloomer.tres"
       },
       "completeness": {
@@ -16372,7 +16372,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -16409,8 +16409,8 @@
         "card": "res://assets/items/nature/card.consumable.smoker.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.consumable.smoker.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.consumable.smoker.tres",
+        "sound": "res://assets/audio/sound.consumable.smoker.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.consumable.smoker.tres"
       },
       "completeness": {
@@ -16418,7 +16418,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -16457,8 +16457,8 @@
         "card": "res://assets/items/nature/card.consumable.leap_year.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.consumable.leap_year.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.consumable.leap_year.tres",
+        "sound": "res://assets/audio/sound.consumable.leap_year.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.consumable.leap_year.tres"
       },
       "completeness": {
@@ -16466,7 +16466,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -16503,8 +16503,8 @@
         "card": "res://assets/items/nature/card.consumable.replant.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.consumable.replant.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.consumable.replant.tres",
+        "sound": "res://assets/audio/sound.consumable.replant.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.consumable.replant.tres"
       },
       "completeness": {
@@ -16512,7 +16512,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -16549,8 +16549,8 @@
         "card": "res://assets/items/nature/card.consumable.tanglevine.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.consumable.tanglevine.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.consumable.tanglevine.tres",
+        "sound": "res://assets/audio/sound.consumable.tanglevine.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.consumable.tanglevine.tres"
       },
       "completeness": {
@@ -16558,7 +16558,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -16595,8 +16595,8 @@
         "card": "res://assets/items/nature/card.shop_upgrade.greenhouse.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.shop_upgrade.greenhouse.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.shop_upgrade.greenhouse.tres",
+        "sound": "res://assets/audio/sound.shop_upgrade.greenhouse.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.shop_upgrade.greenhouse.tres"
       },
       "completeness": {
@@ -16604,7 +16604,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -16658,8 +16658,8 @@
         "card": "res://assets/items/nature/card.pin.cicada.tres",
         "in_play": "res://assets/items/nature/in_play.pin.cicada.tres",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.pin.cicada.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.pin.cicada.tres",
+        "sound": "res://assets/audio/sound.pin.cicada.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.pin.cicada.tres"
       },
       "completeness": {
@@ -16667,7 +16667,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }
@@ -16703,10 +16703,10 @@
       "assets": {
         "icon": "res://assets/items/nature/icon.pin_mod.evergreen.tres",
         "card": "res://assets/items/nature/card.pin_mod.evergreen.tres",
-        "in_play": "",
+        "in_play": "res://assets/items/nature/in_play.pin_mod.evergreen.tscn",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.pin_mod.evergreen.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.pin_mod.evergreen.tres",
+        "sound": "res://assets/audio/sound.pin_mod.evergreen.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.pin_mod.evergreen.tres"
       },
       "completeness": {
@@ -16714,7 +16714,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -16754,8 +16754,8 @@
         "card": "res://assets/items/nature/card.charm.queen_bee.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.charm.queen_bee.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.charm.queen_bee.tres",
+        "sound": "res://assets/audio/sound.charm.queen_bee.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.charm.queen_bee.tres"
       },
       "completeness": {
@@ -16763,7 +16763,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       },
@@ -16818,8 +16818,8 @@
         "card": "res://assets/items/nature/card.charm.compost.tres",
         "in_play": "",
         "rarity_treatment": "res://assets/items/nature/rarity_treatment.charm.compost.tres",
-        "activation": "",
-        "sound": "",
+        "activation": "res://assets/items/nature/activation.charm.compost.tres",
+        "sound": "res://assets/audio/sound.charm.compost.wav",
         "reduced_motion": "res://assets/items/nature/reduced_motion.charm.compost.tres"
       },
       "completeness": {
@@ -16827,7 +16827,7 @@
         "mechanics": true,
         "automated_validation": true,
         "artwork": true,
-        "effects_audio": false,
+        "effects_audio": true,
         "unlock_assigned": true,
         "integrated": false
       }

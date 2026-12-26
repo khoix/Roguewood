@@ -66,6 +66,7 @@ func _process(delta: float) -> void:
 	while _held < lane.held.size():
 		var hold: Dictionary = lane.held[_held]
 		_held += 1
+		if hold.kind not in ["groove", "lump"]: continue # W21-18: the Moss Wrap's (nature_items)
 		skids.append({"x": float(hold.x), "f": float(hold.f), "age": 0.0})
 		_cue("ball_mod.flux_coat", "held", Lane.world(hold.x, hold.f), {"caption": "HOLDS", "on": hold.kind})
 	while _blasts < lane.blasts.size():

@@ -7,7 +7,13 @@ extends Node
 ## - Regrown: a pin that grew back before roll 2 stands in moss with two leaves on its head.
 ## - Vines: a vine winds up each of two tied pins and hangs between them until one is down
 ##   the pit (the Tanglevine).
-## Everything is still, so Reduced Motion changes nothing.
+## W21-18: how far an item has come shows on it too. An Orchard Pin wears the season (an
+## Evergreen one its Autumn), a Cicada Pin's husk opens with each fall, a Heartwood Ball
+## has a ring for each year, an Acorn Ball darkens as it gains mass; and each modification's
+## mark (assets/items/nature/nature_mark.gd) shows its state: how high the Ivy has climbed,
+## honey in the Honey Jar, Harvest Edge in Autumn, the neighbour a Graft was cut from.
+## Everything is still, so Reduced Motion changes nothing. (The bees' flight and new growth
+## rising are nature_items': `waiting` holds back a coat until its bee lands.)
 const Lane = preload("res://src/simulation/lane_spec.gd")
 const SEGMENTS := 20
 const HONEY := 0
@@ -20,6 +26,10 @@ const STEM := Color(0.24, 0.40, 0.12)
 const TIED_AT := 0.255 # the height on each pin the strand hangs from, its neck
 const STRAND := 0.011 # half the strand's width
 const LINKS := 14
+const ACORN := [0.85, 1.5] # its mass at first and at most (content/catalogue.json)
+const Assets = preload("res://src/presentation/item_assets.gd")
+const Rules = preload("res://src/rules/rival_rules.gd")
+const Seasons = preload("res://src/rules/seasons.gd")
 const COAT := "shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 uniform int kind = 0;
@@ -59,12 +69,14 @@ void fragment() {
 	}
 }
 "
+static var _aged := {} # item and how far it has come -> its in-play material
 static var _looks := {} # coat -> its material
-static var _shells := {} # coat -> its mesh, just outside the pin's own profile
+static var _shells := {} # thickness -> its mesh, just outside the pin's own profile
 static var _sprig: ArrayMesh
 static var _leafy: StandardMaterial3D
 var lab: Control
 var strands: Array = [] # {a, b, reach, mesh}: a tie on show, following its two pins
+var waiting := {} # honeyed spots whose bee is still in the air (nature_items)
 var _lane_id := 0
 
 func _ready() -> void: name = "NatureGrowth"
@@ -77,6 +89,7 @@ func _process(_delta: float) -> void:
 		_lane_id = lane.get_instance_id()
 		strands.clear() # the old lane took its meshes with it
 	if lane.state in ["ready", "committed"]:
+		if lab.run != null: _come_along(lane)
 		var grown: Array = Array(lab.frame_leave.get("regrown", [])).map(func(p): return int(p))
 		var ties: Array = Array(lane.rules.get("vines", [])).filter(func(t): return lane.pins.has(int(t[0])) and lane.pins.has(int(t[1])))
 		var tied := {}
@@ -84,7 +97,7 @@ func _process(_delta: float) -> void:
 			for spot in tie: tied[int(spot)] = true
 		for spot in lane.pins:
 			var pin: Node3D = lane.pins[spot]
-			coat(pin, HONEY, not bool(lane.rules.get("honey_off", false)) and lane.honeyed(spot))
+			coat(pin, HONEY, not bool(lane.rules.get("honey_off", false)) and lane.honeyed(spot) and not waiting.has(spot))
 			coat(pin, MOSS, spot in grown)
 			coat(pin, VINE, tied.has(spot))
 		if ties.size() != strands.size():
@@ -101,6 +114,55 @@ func _process(_delta: float) -> void:
 	for strand in strands:
 		_hang(strand)
 
+## Each item's own growth, and each modification's state, on this lane's pins and ball.
+func _come_along(lane: Node3D) -> void:
+	var season := Seasons.ORDER.find(lab.season())
+	var mods: Dictionary = {}
+	if lab.run.rack.values().any(func(e): return String(e.get("mod", "")).begins_with("pin_mod.")):
+		mods = Rules.frame_loadout(lab.active_rules(), lab.run.loadout(), lab.run.item).get("pin_mods", {})
+	for spot in lane.pins:
+		var pin: Node3D = lane.pins[spot]
+		var entry: Dictionary = lab.run.rack.get(spot, {})
+		match String(pin.get_meta("art_item_id", "")):
+			"pin.orchard": wear(pin, "pin.orchard", 2.0 if mods.get(spot, "") == "pin_mod.evergreen" else float(season))
+			"pin.cicada": wear(pin, "pin.cicada", float(int(entry.get("growth", 0)) % 4))
+		var mark: Node = pin.get_node_or_null("ModificationOverlay")
+		if mark == null: continue
+		match String(mark.item_id):
+			"pin_mod.ivy": mark.climb(mini(int(entry.get("rooted", 0)) if int(entry.get("root_spot", 0)) == spot else 0, 10) / 10.0)
+			"pin_mod.honey_jar": mark.fill(lane.honeyed(spot) and not waiting.has(spot))
+			"pin_mod.graft": mark.cut_from(String(lab.run.rack.get(int(lab.run.mod_links.get(spot, 0)), {}).get("item_id", "")))
+	var card := String(lab.frame_cards.get(lab.roll_index, lab.armed_ball)) # the thrown card's, once it is thrown
+	for ball in [lane.ball, lane.aim_ball]:
+		if not is_instance_valid(ball): continue
+		match String(ball.get_meta("art_item_id", "")):
+			"ball.heartwood": wear(ball, "ball.heartwood", float(mini(lab.run.card_years(card), 10)))
+			"ball.acorn": wear(ball, "ball.acorn", clampf(lab.run.card_strikes(card) * 0.05 / (ACORN[1] - ACORN[0]), 0.0, 1.0))
+		var skin: Node = ball.get_node_or_null("ModificationOverlay")
+		if skin != null and String(skin.item_id) == "ball_mod.harvest_edge": skin.glow(season == 2)
+
+## The item's in-play look as far along as this one has come (`grown` in
+## nature_identity.gdshader). The shared material is never changed: a card or another pin
+## may show it.
+static func look(item_id: String, grown: float) -> Material:
+	var key := "%s:%.2f" % [item_id, grown]
+	if not _aged.has(key):
+		var base := Assets.slot(item_id, "in_play") as ShaderMaterial
+		if base == null: return null
+		_aged[key] = base.duplicate()
+		_aged[key].set_shader_parameter("grown", grown)
+	return _aged[key]
+
+static func wear(body: Node3D, item_id: String, grown: float) -> void:
+	var key := "%s:%.2f" % [item_id, grown]
+	if body.get_meta("grown", "") == key and body.get_meta("grown_mesh").material_override == _aged.get(key): return
+	for child in body.get_children():
+		if child is MeshInstance3D:
+			child.material_override = look(item_id, grown)
+			body.set_meta("grown", key)
+			body.set_meta("grown_mesh", child)
+			return
+
 ## Puts a coat on a pin, or takes it off. Returns whether the pin wears it now.
 static func coat(pin: Node3D, kind: int, on: bool) -> bool:
 	var worn := pin.get_node_or_null(String(COATS[kind][0]))
@@ -112,7 +174,7 @@ static func coat(pin: Node3D, kind: int, on: bool) -> bool:
 		return false
 	var shell := MeshInstance3D.new()
 	shell.name = COATS[kind][0]
-	shell.mesh = _shell(kind)
+	shell.mesh = shell_mesh(float(COATS[kind][1]))
 	shell.material_override = _look(kind)
 	pin.add_child(shell)
 	if kind == MOSS: # the new growth on its head
@@ -144,11 +206,11 @@ static func _leaf_look() -> StandardMaterial3D:
 		_leafy.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED # a thin leaf reads whichever way it faces
 	return _leafy
 
-static func _shell(kind: int) -> ArrayMesh:
-	if not _shells.has(kind):
+## A skin `out` metres off the pin's own profile.
+static func shell_mesh(out: float) -> ArrayMesh:
+	if not _shells.has(out):
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var out: float = COATS[kind][1]
 		var profile: Array = Lane.PIN_PROFILE.duplicate()
 		profile.append([Lane.PIN_HEIGHT + out, 0.0])
 		for ring in profile.size() - 1:
@@ -163,8 +225,8 @@ static func _shell(kind: int) -> ArrayMesh:
 					tool.set_smooth_group(0)
 					tool.add_vertex(corners[index])
 		tool.generate_normals()
-		_shells[kind] = tool.commit()
-	return _shells[kind]
+		_shells[out] = tool.commit()
+	return _shells[out]
 
 ## Two leaves on a short stem, as wide as the pin's belly.
 static func _sprig_mesh() -> ArrayMesh:

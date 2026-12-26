@@ -88,6 +88,8 @@ var _moss_run := 0.0
 ## W20-16 (AV-FO3): where a Flux Coat held this roll (mill_hold, slag_hold), for its cue
 ## alone, never in a report: {kind "groove", x, f} once where the steel begins, when the
 ## ball would have ridden the grooves, and {kind "lump", x, f} at each lump rolled over.
+## W21-18: likewise the Moss Wrap (thorn_hold, moss_hold): {kind "thorns", x, f} at each
+## clump gone through, {kind "moss", x, f} once, where the ball first meets an old line.
 var held: Array = []
 var _would_ride := false
 ## Each ball on the lane and what the lane has done to it: the ball, and (W20-6) the
@@ -568,12 +570,15 @@ func _thorns(rider: Dictionary) -> void:
 	var f := -body.global_position.z
 	var from: float = rider.thorn_f
 	rider.thorn_f = f
-	if lane_condition != Lane.THORNS or bool(rules.get("oil_hold", false)) or bool(rules.get("thorn_hold", false)) or absf(body.global_position.x) > Lane.LANE_HALF_WIDTH:
+	if lane_condition != Lane.THORNS or bool(rules.get("oil_hold", false)) or absf(body.global_position.x) > Lane.LANE_HALF_WIDTH:
 		return
 	for i in thorns.size():
 		var clump: Dictionary = thorns[i]
 		var dx: float = body.global_position.x - float(clump.x)
 		if i in rider.thorn_hit or from >= float(clump.f) or f < float(clump.f) or absf(dx) > float(clump.r):
+			continue
+		if bool(rules.get("thorn_hold", false)): # the Moss Wrap goes through: noted, and nothing caught
+			held.append({"kind": "thorns", "x": float(clump.x), "f": float(clump.f)})
 			continue
 		rider.thorn_hit.append(i)
 		if i not in _thorn_hit:
@@ -605,7 +610,11 @@ func _moss(rider: Dictionary, delta: float) -> void:
 	while body == ball and absf(x) <= Lane.LANE_HALF_WIDTH and _moss_path.size() < Lane.moss_samples() and f >= Lane.MOSS_START_F + _moss_path.size() * Lane.MOSS_STEP:
 		_moss_path.append(snappedf(x, 0.0001)) # the line is the ball's (the first half's)
 	var off := Lane.moss_offset(moss, f, x)
-	if is_nan(off) or bool(rules.get("oil_hold", false)) or bool(rules.get("moss_hold", false)):
+	if is_nan(off) or bool(rules.get("oil_hold", false)):
+		return
+	if bool(rules.get("moss_hold", false)):
+		if not held.any(func(h): return h.kind == "moss"): # noted once a roll
+			held.append({"kind": "moss", "x": x, "f": f})
 		return
 	var travel := Vector3(body.linear_velocity.x, 0.0, body.linear_velocity.z)
 	if body == ball:

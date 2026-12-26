@@ -62,6 +62,7 @@ func _ready() -> void:
 	add_child(growth)
 	abilities = preload("res://src/presentation/ability_director.gd").new()
 	abilities.lab = lab
+	abilities.nature_growth = growth
 	add_child(abilities)
 	tacticals = preload("res://src/presentation/tactical_art.gd").new()
 	tacticals.lab = lab

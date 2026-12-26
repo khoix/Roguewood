@@ -31,6 +31,10 @@ for i in range(int(rate * seconds)):
         value = .5 * math.sin(2*math.pi*(freq*t - freq*t*t*.7))*math.exp(-p*7) + .2*low*math.exp(-p*13)
     elif material == 'wood':
         value = (.5*math.sin(2*math.pi*freq*t)+.25*math.sin(2*math.pi*freq*2.73*t))*math.exp(-p*12)+.35*noise*math.exp(-p*40)
+    elif material == 'buzz':
+        # W21-18: wings. A reedy tone that wavers, swells and dies away.
+        turn = 2*math.pi*(freq*t + .9*math.sin(2*math.pi*7*t))
+        value = sum(math.sin(turn*k)/k for k in (1,2,3,4,5,7))*.4*math.sin(math.pi*p)**1.2*(.75+.25*math.sin(2*math.pi*31*t)) + .05*noise*math.sin(math.pi*p)
     elif material == 'paper':
         value = .5*(noise-low)*math.exp(-p*17)+.22*low*math.sin(math.pi*p*3)**2*math.exp(-p*4)
     else:

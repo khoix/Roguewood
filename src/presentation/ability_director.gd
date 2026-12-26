@@ -37,6 +37,9 @@ var royal_shop: Node
 var spectral_shop: Node
 var foundry_shop: Node
 var foundry_lane: Node2D
+var nature_growth: Node
+var nature_items: Node2D
+var nature_shop: Node
 func _ready() -> void:
 	name = "AbilityDirector"
 	marquee = TextureRect.new()
@@ -142,6 +145,15 @@ func _ready() -> void:
 	foundry_lane.lab = lab
 	foundry_lane.director = self
 	lab.motion.add_child(foundry_lane)
+	nature_items = preload("res://src/presentation/nature_items.gd").new()
+	nature_items.lab = lab
+	nature_items.director = self
+	nature_items.growth = nature_growth
+	lab.motion.add_child(nature_items)
+	nature_shop = preload("res://src/presentation/nature_shop.gd").new()
+	nature_shop.lab = lab
+	nature_shop.director = self
+	lab.motion.add_child(nature_shop)
 func _process(_delta: float) -> void:
 	if lab.run != null:
 		marquee.visible = lab.run.charms.any(func(e): return e.item_id == "charm.opening_act")
@@ -292,6 +304,11 @@ func _tally_step(step: Dictionary, index: int, skipped: bool) -> void:
 	var forged: Array = foundry.project(scored.frame,event,opening.owners(scored.frame,Assets._items,snapshot),snapshot.get("loadout",{}).get("pin_mod_links",{}))
 	activations = activations.filter(func(a): return a.id not in foundry.IDS and a.id not in foundry.COSTS)
 	activations.append_array(forged)
+	# W21-18 (AV-NA3): Nature's items, the same way, with the honey a falling pin pays.
+	var nature = preload("res://src/presentation/nature_events.gd")
+	var grown: Array = nature.project(scored.frame,event,opening.owners(scored.frame,Assets._items,snapshot),scored.result.get("events",[]))
+	activations = activations.filter(func(a): return a.id not in nature.IDS)
+	activations.append_array(grown)
 	# W17-3: under Frugal House the house keeps every item payout (the log strikes it);
 	# a kept payout plays no coin and no sound, whichever item owns it (Tin, Gold, Charms).
 	if event.get("op","") == "payout":
@@ -391,7 +408,7 @@ func _world_cue(id: String, event: String, point: Vector2, details: Dictionary =
 ## Highlight actual counted slots without replacing the rack's roll colours,
 ## position labels or standing outlines. The resolver-owned count stays on the cue.
 func counted_rack_positions() -> Array:
-	if not glyph.enabled or glyph.style == null or glyph.style.item_id not in ["charm.front_line","charm.corner_pockets","charm.head_pin","charm.back_row","pin_mod.keystone","pin_mod.lantern","ball_mod.echo_charge","consumable.double_take","consumable.pin_count","charm.cleanup_crew"] + preload("res://src/presentation/salvage_s5_events.gd").COUNTED + preload("res://src/presentation/royal_events.gd").IDS + preload("res://src/presentation/spectral_events.gd").IDS + preload("res://src/presentation/foundry_events.gd").IDS or glyph.age >= glyph.style.duration: return []
+	if not glyph.enabled or glyph.style == null or glyph.style.item_id not in ["charm.front_line","charm.corner_pockets","charm.head_pin","charm.back_row","pin_mod.keystone","pin_mod.lantern","ball_mod.echo_charge","consumable.double_take","consumable.pin_count","charm.cleanup_crew"] + preload("res://src/presentation/salvage_s5_events.gd").COUNTED + preload("res://src/presentation/royal_events.gd").IDS + preload("res://src/presentation/spectral_events.gd").IDS + preload("res://src/presentation/foundry_events.gd").IDS + preload("res://src/presentation/nature_events.gd").IDS or glyph.age >= glyph.style.duration: return []
 	return glyph.details.get("positions",[]).duplicate()
 func _draw_counted_rack() -> void:
 	var view: Control = lab.score_panel.rack_view
